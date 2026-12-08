@@ -12,20 +12,12 @@ pnpm add @corsair-dev/mercury
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `account.getTransaction` | `mercury.api.account.getTransaction` | `read` | Get transaction by ID. Mercury GET /api/v1/account/{accountId}/transaction/{transactionId}. |
-| `account.listCards` | `mercury.api.account.listCards` | `read` | Get cards for account. Mercury GET /api/v1/account/{accountId}/cards. |
-| `account.listStatements` | `mercury.api.account.listStatements` | `read` | Get account statements. Mercury GET /api/v1/account/{accountId}/statements. |
-| `account.listTransactions` | `mercury.api.account.listTransactions` | `read` | List account transactions. Mercury GET /api/v1/account/{accountId}/transactions. |
+| `accounts.getTransaction` | `mercury.api.accounts.getTransaction` | `read` | Get transaction by ID. Mercury GET /api/v1/account/{accountId}/transaction/{transactionId}. |
 | `accounts.list` | `mercury.api.accounts.list` | `read` | Get all accounts. Mercury GET /api/v1/accounts. |
-| `ar.getAttachments` | `mercury.api.ar.getAttachments` | `read` | Get an invoice attachment. Mercury GET /api/v1/ar/attachments/{attachmentId}. |
-| `ar.getCustomers` | `mercury.api.ar.getCustomers` | `read` | Get a customer. Mercury GET /api/v1/ar/customers/{customerId}. |
-| `ar.getInvoices` | `mercury.api.ar.getInvoices` | `read` | Get an invoice. Mercury GET /api/v1/ar/invoices/{invoiceId}. |
-| `ar.listCustomers` | `mercury.api.ar.listCustomers` | `read` | List all customers. Mercury GET /api/v1/ar/customers. |
-| `ar.listInvoices` | `mercury.api.ar.listInvoices` | `read` | List all invoices. Mercury GET /api/v1/ar/invoices. |
-| `ar.listInvoicesAttachments` | `mercury.api.ar.listInvoicesAttachments` | `read` | List invoice attachments. Mercury GET /api/v1/ar/invoices/{invoiceId}/attachments. |
-| `ar.listInvoicesPayments` | `mercury.api.ar.listInvoicesPayments` | `read` | List invoice payments. Mercury GET /api/v1/ar/invoices/{invoiceId}/payments. |
-| `ar.listInvoicesPdf` | `mercury.api.ar.listInvoicesPdf` | `read` | Download invoice PDF. Mercury GET /api/v1/ar/invoices/{invoiceId}/pdf. |
-| `ar.listProducts` | `mercury.api.ar.listProducts` | `read` | List all products. Mercury GET /api/v1/ar/products. |
+| `accounts.listCards` | `mercury.api.accounts.listCards` | `read` | Get cards for account. Mercury GET /api/v1/account/{accountId}/cards. |
+| `accounts.listStatements` | `mercury.api.accounts.listStatements` | `read` | Get account statements. Mercury GET /api/v1/account/{accountId}/statements. |
+| `accounts.listTransactions` | `mercury.api.accounts.listTransactions` | `read` | List account transactions. Mercury GET /api/v1/account/{accountId}/transactions. |
+| `attachments.get` | `mercury.api.attachments.get` | `read` | Get an invoice attachment. Mercury GET /api/v1/ar/attachments/{attachmentId}. |
 | `autoTransferRules.list` | `mercury.api.autoTransferRules.list` | `read` | Get all auto-transfer rules. Mercury GET /api/v1/auto-transfer-rules. |
 | `books.createBills` | `mercury.api.books.createBills` | `write` | Create a bill (accounts payable). Mercury POST /api/v1/books/bills. |
 | `books.createCloses` | `mercury.api.books.createCloses` | `destructive` | Close the books. Mercury POST /api/v1/books/closes. |
@@ -65,21 +57,25 @@ pnpm add @corsair-dev/mercury
 | `books.listTags` | `mercury.api.books.listTags` | `read` | List tags. Mercury GET /api/v1/books/tags. |
 | `books.listTransactions` | `mercury.api.books.listTransactions` | `read` | List a source account's transactions. Mercury GET /api/v1/books/transactions. |
 | `books.listVendors` | `mercury.api.books.listVendors` | `read` | List vendors with their IDs. Mercury GET /api/v1/books/vendors. |
-| `books.updateBill` | `mercury.api.books.updateBill` | `write` | Edit a bill (accounts payable). Mercury PATCH /api/v1/books/bill/{billId}. |
-| `books.updateInvoice` | `mercury.api.books.updateInvoice` | `write` | Edit an invoice (accounts receivable). Mercury PATCH /api/v1/books/invoice/{invoiceId}. |
-| `books.updateJournalEntries` | `mercury.api.books.updateJournalEntries` | `write` | Update multiple journal entries. Mercury PUT /api/v1/books/journal-entries. |
+| `books.updateBill` | `mercury.api.books.updateBill` | `destructive` | Edit a bill (accounts payable). Mercury PATCH /api/v1/books/bill/{billId}. |
+| `books.updateInvoice` | `mercury.api.books.updateInvoice` | `destructive` | Edit an invoice (accounts receivable). Mercury PATCH /api/v1/books/invoice/{invoiceId}. |
+| `books.updateJournalEntries` | `mercury.api.books.updateJournalEntries` | `destructive` | Update multiple journal entries. Mercury PUT /api/v1/books/journal-entries. |
 | `books.updateLedgers` | `mercury.api.books.updateLedgers` | `write` | Update ledgers (general ledger accounts). Mercury PUT /api/v1/books/ledgers. |
 | `books.updateLedgersOpeningBalances` | `mercury.api.books.updateLedgersOpeningBalances` | `destructive` | Set or clear ledger opening balances. Mercury PUT /api/v1/books/ledgers/opening-balances. |
 | `budgets.archive` | `mercury.api.budgets.archive` | `write` | Archive a budget. Mercury POST /api/v1/spend/budgets/{budgetId}/archive. |
 | `budgets.assignTransaction` | `mercury.api.budgets.assignTransaction` | `write` | Assign a transaction to a budget. Mercury POST /api/v1/spend/budgets/{budgetId}/assign-transaction. |
 | `budgets.create` | `mercury.api.budgets.create` | `write` | Create a budget. Mercury POST /api/v1/spend/budgets. |
+| `budgets.get` | `mercury.api.budgets.get` | `read` | Get a budget. Mercury GET /api/v1/spend/budgets/{budgetId}. |
+| `budgets.list` | `mercury.api.budgets.list` | `read` | List budgets. Mercury GET /api/v1/spend/budgets. |
+| `budgets.listExpenditures` | `mercury.api.budgets.listExpenditures` | `read` | List a budget's expenditures. Mercury GET /api/v1/spend/budgets/{budgetId}/expenditures. |
+| `budgets.listMembers` | `mercury.api.budgets.listMembers` | `read` | List a budget's members. Mercury GET /api/v1/spend/budgets/{budgetId}/members. |
 | `budgets.update` | `mercury.api.budgets.update` | `write` | Update a budget. Mercury POST /api/v1/spend/budgets/{budgetId}. |
 | `cards.cancel` | `mercury.api.cards.cancel` | `destructive` | Cancel a card. Mercury POST /api/v1/cards/{cardId}/cancel. |
 | `cards.create` | `mercury.api.cards.create` | `destructive` | Create a card. Mercury POST /api/v1/cards. |
 | `cards.freeze` | `mercury.api.cards.freeze` | `write` | Freeze a card. Mercury POST /api/v1/cards/{cardId}/freeze. |
 | `cards.get` | `mercury.api.cards.get` | `read` | Get a card. Mercury GET /api/v1/cards/{cardId}. |
 | `cards.list` | `mercury.api.cards.list` | `read` | List cards. Mercury GET /api/v1/cards. |
-| `cards.listReveal` | `mercury.api.cards.listReveal` | `read` | Reveal card details. Mercury GET /api/v1/cards/{cardId}/reveal. |
+| `cards.reveal` | `mercury.api.cards.reveal` | `destructive` | Reveal card details. Mercury GET /api/v1/cards/{cardId}/reveal. |
 | `cards.unfreeze` | `mercury.api.cards.unfreeze` | `write` | Unfreeze a card. Mercury POST /api/v1/cards/{cardId}/unfreeze. |
 | `cards.update` | `mercury.api.cards.update` | `write` | Update a card. Mercury POST /api/v1/cards/{cardId}. |
 | `categories.create` | `mercury.api.categories.create` | `write` | Create a new category. Mercury POST /api/v1/categories. |
@@ -90,61 +86,65 @@ pnpm add @corsair-dev/mercury
 | `credit.listStatements` | `mercury.api.credit.listStatements` | `read` | Get credit account statements. Mercury GET /api/v1/credit/{accountId}/statements. |
 | `customers.create` | `mercury.api.customers.create` | `write` | Create a customer. Mercury POST /api/v1/ar/customers. |
 | `customers.delete` | `mercury.api.customers.delete` | `destructive` | Delete a customer. Mercury DELETE /api/v1/ar/customers/{customerId}. |
-| `customers.update` | `mercury.api.customers.update` | `write` | Update a customer. Mercury POST /api/v1/ar/customers/{customerId}. |
+| `customers.get` | `mercury.api.customers.get` | `read` | Get a customer. Mercury GET /api/v1/ar/customers/{customerId}. |
+| `customers.list` | `mercury.api.customers.list` | `read` | List all customers. Mercury GET /api/v1/ar/customers. |
+| `customers.update` | `mercury.api.customers.update` | `destructive` | Update a customer. Mercury POST /api/v1/ar/customers/{customerId}. |
 | `events.get` | `mercury.api.events.get` | `read` | Get event by ID. Mercury GET /api/v1/events/{eventId}. |
 | `events.list` | `mercury.api.events.list` | `read` | Get all events. Mercury GET /api/v1/events. |
 | `invoices.cancel` | `mercury.api.invoices.cancel` | `destructive` | Cancel an invoice. Mercury POST /api/v1/ar/invoices/{invoiceId}/cancel. |
 | `invoices.create` | `mercury.api.invoices.create` | `destructive` | Create an invoice. Mercury POST /api/v1/ar/invoices. |
-| `invoices.update` | `mercury.api.invoices.update` | `write` | Update an invoice. Mercury POST /api/v1/ar/invoices/{invoiceId}. |
+| `invoices.downloadPdf` | `mercury.api.invoices.downloadPdf` | `read` | Download invoice PDF. Mercury GET /api/v1/ar/invoices/{invoiceId}/pdf. |
+| `invoices.get` | `mercury.api.invoices.get` | `read` | Get an invoice. Mercury GET /api/v1/ar/invoices/{invoiceId}. |
+| `invoices.list` | `mercury.api.invoices.list` | `read` | List all invoices. Mercury GET /api/v1/ar/invoices. |
+| `invoices.listAttachments` | `mercury.api.invoices.listAttachments` | `read` | List invoice attachments. Mercury GET /api/v1/ar/invoices/{invoiceId}/attachments. |
+| `invoices.listPayments` | `mercury.api.invoices.listPayments` | `read` | List invoice payments. Mercury GET /api/v1/ar/invoices/{invoiceId}/payments. |
+| `invoices.update` | `mercury.api.invoices.update` | `destructive` | Update an invoice. Mercury POST /api/v1/ar/invoices/{invoiceId}. |
 | `merchants.list` | `mercury.api.merchants.list` | `read` | List merchants. Mercury GET /api/v1/merchants. |
-| `organization.list` | `mercury.api.organization.list` | `read` | Get organization information. Mercury GET /api/v1/organization. |
+| `organization.get` | `mercury.api.organization.get` | `read` | Get organization information. Mercury GET /api/v1/organization. |
 | `paymentRequests.create` | `mercury.api.paymentRequests.create` | `destructive` | Request to send money. Mercury POST /api/v1/account/{accountId}/request-send-money. |
+| `paymentRequests.get` | `mercury.api.paymentRequests.get` | `read` | Get send money approval request by ID. Mercury GET /api/v1/request-send-money/{requestId}. |
+| `paymentRequests.list` | `mercury.api.paymentRequests.list` | `read` | List send money approval requests. Mercury GET /api/v1/request-send-money. |
 | `products.create` | `mercury.api.products.create` | `write` | Create a product. Mercury POST /api/v1/ar/products. |
 | `products.delete` | `mercury.api.products.delete` | `destructive` | Delete a product. Mercury DELETE /api/v1/ar/products/{productId}. |
-| `recipient.get` | `mercury.api.recipient.get` | `read` | Get recipient by ID. Mercury GET /api/v1/recipient/{recipientId}. |
+| `products.list` | `mercury.api.products.list` | `read` | List all products. Mercury GET /api/v1/ar/products. |
+| `receipts.create` | `mercury.api.receipts.create` | `write` | Request a receipt upload URL. Mercury POST /api/v1/spend/receipts. |
+| `receipts.get` | `mercury.api.receipts.get` | `read` | Get a receipt. Mercury GET /api/v1/spend/receipts/{receiptId}. |
+| `receipts.list` | `mercury.api.receipts.list` | `read` | List receipts. Mercury GET /api/v1/spend/receipts. |
+| `receipts.match` | `mercury.api.receipts.match` | `write` | Match a receipt. Mercury POST /api/v1/spend/receipts/{receiptId}/match. |
 | `recipientInvites.create` | `mercury.api.recipientInvites.create` | `destructive` | Create a recipient invite. Mercury POST /api/v1/recipients/invites. |
 | `recipientInvites.delete` | `mercury.api.recipientInvites.delete` | `destructive` | Delete a recipient invite. Mercury DELETE /api/v1/recipients/invites/{inviteId}. |
+| `recipientInvites.get` | `mercury.api.recipientInvites.get` | `read` | Get recipient invite by ID. Mercury GET /api/v1/recipients/invites/{inviteId}. |
+| `recipientInvites.list` | `mercury.api.recipientInvites.list` | `read` | List recipient invites. Mercury GET /api/v1/recipients/invites. |
 | `recipients.create` | `mercury.api.recipients.create` | `write` | Add a new recipient. Mercury POST /api/v1/recipients. |
 | `recipients.delete` | `mercury.api.recipients.delete` | `destructive` | Delete a recipient. Mercury DELETE /api/v1/recipient/{recipientId}. |
-| `recipients.getInvites` | `mercury.api.recipients.getInvites` | `read` | Get recipient invite by ID. Mercury GET /api/v1/recipients/invites/{inviteId}. |
+| `recipients.get` | `mercury.api.recipients.get` | `read` | Get recipient by ID. Mercury GET /api/v1/recipient/{recipientId}. |
 | `recipients.list` | `mercury.api.recipients.list` | `read` | Get all recipients. Mercury GET /api/v1/recipients. |
 | `recipients.listAttachments` | `mercury.api.recipients.listAttachments` | `read` | List all recipient attachments. Mercury GET /api/v1/recipients/attachments. |
-| `recipients.listInvites` | `mercury.api.recipients.listInvites` | `read` | List recipient invites. Mercury GET /api/v1/recipients/invites. |
-| `recipients.update` | `mercury.api.recipients.update` | `write` | Edit information about a specific recipient. Mercury POST /api/v1/recipient/{recipientId}. |
+| `recipients.update` | `mercury.api.recipients.update` | `destructive` | Edit information about a specific recipient. Mercury POST /api/v1/recipient/{recipientId}. |
 | `recipients.uploadAttachment` | `mercury.api.recipients.uploadAttachment` | `write` | Upload a recipient attachment. Mercury POST /api/v1/recipient/{recipientId}/attachments. |
 | `reimbursements.approve` | `mercury.api.reimbursements.approve` | `destructive` | Approve a reimbursement. Mercury POST /api/v1/spend/reimbursements/{reimbursementId}/approve. |
 | `reimbursements.cancel` | `mercury.api.reimbursements.cancel` | `write` | Cancel a reimbursement. Mercury POST /api/v1/spend/reimbursements/{reimbursementId}/cancel. |
 | `reimbursements.create` | `mercury.api.reimbursements.create` | `write` | Create a reimbursement. Mercury POST /api/v1/spend/reimbursements. |
 | `reimbursements.deny` | `mercury.api.reimbursements.deny` | `write` | Deny a reimbursement. Mercury POST /api/v1/spend/reimbursements/{reimbursementId}/deny. |
+| `reimbursements.get` | `mercury.api.reimbursements.get` | `read` | Get a reimbursement. Mercury GET /api/v1/spend/reimbursements/{reimbursementId}. |
+| `reimbursements.list` | `mercury.api.reimbursements.list` | `read` | List reimbursements. Mercury GET /api/v1/spend/reimbursements. |
 | `reimbursements.markPaid` | `mercury.api.reimbursements.markPaid` | `destructive` | Mark a reimbursement as paid outside Mercury. Mercury POST /api/v1/spend/reimbursements/{reimbursementId}/mark-paid. |
 | `reimbursements.unmarkPaid` | `mercury.api.reimbursements.unmarkPaid` | `destructive` | Unmark a reimbursement as paid outside Mercury. Mercury POST /api/v1/spend/reimbursements/{reimbursementId}/unmark-paid. |
 | `reimbursements.update` | `mercury.api.reimbursements.update` | `write` | Update a reimbursement. Mercury PUT /api/v1/spend/reimbursements/{reimbursementId}. |
-| `requestSendMoney.get` | `mercury.api.requestSendMoney.get` | `read` | Get send money approval request by ID. Mercury GET /api/v1/request-send-money/{requestId}. |
-| `requestSendMoney.list` | `mercury.api.requestSendMoney.list` | `read` | List send money approval requests. Mercury GET /api/v1/request-send-money. |
-| `requestTransfer.get` | `mercury.api.requestTransfer.get` | `read` | Get transfer approval request by ID. Mercury GET /api/v1/request-transfer/{requestId}. |
-| `requestTransfer.list` | `mercury.api.requestTransfer.list` | `read` | List transfer approval requests. Mercury GET /api/v1/request-transfer. |
+| `safes.downloadDocument` | `mercury.api.safes.downloadDocument` | `read` | Download SAFE document. Mercury GET /api/v1/safes/{safeRequestId}/document. |
 | `safes.get` | `mercury.api.safes.get` | `read` | Get SAFE by ID. Mercury GET /api/v1/safes/{safeRequestId}. |
 | `safes.list` | `mercury.api.safes.list` | `read` | Get all SAFEs. Mercury GET /api/v1/safes. |
-| `safes.listDocument` | `mercury.api.safes.listDocument` | `read` | Download SAFE document. Mercury GET /api/v1/safes/{safeRequestId}/document. |
-| `spend.createReceipts` | `mercury.api.spend.createReceipts` | `write` | Request a receipt upload URL. Mercury POST /api/v1/spend/receipts. |
-| `spend.createReceiptsMatch` | `mercury.api.spend.createReceiptsMatch` | `write` | Match a receipt. Mercury POST /api/v1/spend/receipts/{receiptId}/match. |
-| `spend.getBudgets` | `mercury.api.spend.getBudgets` | `read` | Get a budget. Mercury GET /api/v1/spend/budgets/{budgetId}. |
-| `spend.getReceipts` | `mercury.api.spend.getReceipts` | `read` | Get a receipt. Mercury GET /api/v1/spend/receipts/{receiptId}. |
-| `spend.getReimbursements` | `mercury.api.spend.getReimbursements` | `read` | Get a reimbursement. Mercury GET /api/v1/spend/reimbursements/{reimbursementId}. |
-| `spend.listBudgets` | `mercury.api.spend.listBudgets` | `read` | List budgets. Mercury GET /api/v1/spend/budgets. |
-| `spend.listBudgetsExpenditures` | `mercury.api.spend.listBudgetsExpenditures` | `read` | List a budget's expenditures. Mercury GET /api/v1/spend/budgets/{budgetId}/expenditures. |
-| `spend.listBudgetsMembers` | `mercury.api.spend.listBudgetsMembers` | `read` | List a budget's members. Mercury GET /api/v1/spend/budgets/{budgetId}/members. |
-| `spend.listReceipts` | `mercury.api.spend.listReceipts` | `read` | List receipts. Mercury GET /api/v1/spend/receipts. |
-| `spend.listReimbursements` | `mercury.api.spend.listReimbursements` | `read` | List reimbursements. Mercury GET /api/v1/spend/reimbursements. |
-| `statements.listPdf` | `mercury.api.statements.listPdf` | `read` | Download account statement PDF. Mercury GET /api/v1/statements/{statementId}/pdf. |
+| `statements.downloadPdf` | `mercury.api.statements.downloadPdf` | `read` | Download account statement PDF. Mercury GET /api/v1/statements/{statementId}/pdf. |
 | `tasks.get` | `mercury.api.tasks.get` | `read` | Get an active task. Mercury GET /api/v1/tasks/{taskId}. |
 | `tasks.list` | `mercury.api.tasks.list` | `read` | List tasks. Mercury GET /api/v1/tasks. |
-| `transaction.get` | `mercury.api.transaction.get` | `read` | Get a transaction by ID. Mercury GET /api/v1/transaction/{transactionId}. |
+| `transactions.get` | `mercury.api.transactions.get` | `read` | Get a transaction by ID. Mercury GET /api/v1/transaction/{transactionId}. |
 | `transactions.list` | `mercury.api.transactions.list` | `read` | List all transactions. Mercury GET /api/v1/transactions. |
 | `transactions.send` | `mercury.api.transactions.send` | `destructive` | Send money to a recipient. Mercury POST /api/v1/account/{accountId}/transactions. |
 | `transactions.update` | `mercury.api.transactions.update` | `write` | Update transaction metadata. Mercury PATCH /api/v1/transaction/{transactionId}. |
 | `transactions.uploadAttachment` | `mercury.api.transactions.uploadAttachment` | `write` | Upload a transaction attachment. Mercury POST /api/v1/transaction/{transactionId}/attachments. |
 | `transferRequests.create` | `mercury.api.transferRequests.create` | `destructive` | Request to transfer money. Mercury POST /api/v1/request-transfer. |
+| `transferRequests.get` | `mercury.api.transferRequests.get` | `read` | Get transfer approval request by ID. Mercury GET /api/v1/request-transfer/{requestId}. |
+| `transferRequests.list` | `mercury.api.transferRequests.list` | `read` | List transfer approval requests. Mercury GET /api/v1/request-transfer. |
 | `transfers.create` | `mercury.api.transfers.create` | `destructive` | Create an internal transfer. Mercury POST /api/v1/transfer. |
 | `treasury.list` | `mercury.api.treasury.list` | `read` | Get all treasury accounts. Mercury GET /api/v1/treasury. |
 | `treasury.listStatements` | `mercury.api.treasury.listStatements` | `read` | Get treasury account statements. Mercury GET /api/v1/treasury/{treasuryId}/statements. |

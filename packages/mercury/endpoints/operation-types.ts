@@ -15,20 +15,20 @@ export type MercuryJsonValue =
 	| { [key: string]: MercuryJsonValue | undefined };
 
 export const MERCURY_OPERATION_IDS = [
-	'account.getTransaction',
-	'account.listCards',
-	'account.listStatements',
-	'account.listTransactions',
+	'accounts.getTransaction',
+	'accounts.listCards',
+	'accounts.listStatements',
+	'accounts.listTransactions',
 	'accounts.list',
-	'ar.getAttachments',
-	'ar.getCustomers',
-	'ar.getInvoices',
-	'ar.listCustomers',
-	'ar.listInvoices',
-	'ar.listInvoicesAttachments',
-	'ar.listInvoicesPayments',
-	'ar.listInvoicesPdf',
-	'ar.listProducts',
+	'attachments.get',
+	'customers.get',
+	'invoices.get',
+	'customers.list',
+	'invoices.list',
+	'invoices.listAttachments',
+	'invoices.listPayments',
+	'invoices.downloadPdf',
+	'products.list',
 	'autoTransferRules.list',
 	'books.createBills',
 	'books.createCloses',
@@ -82,7 +82,7 @@ export const MERCURY_OPERATION_IDS = [
 	'cards.freeze',
 	'cards.get',
 	'cards.list',
-	'cards.listReveal',
+	'cards.reveal',
 	'cards.unfreeze',
 	'cards.update',
 	'categories.create',
@@ -100,19 +100,19 @@ export const MERCURY_OPERATION_IDS = [
 	'invoices.create',
 	'invoices.update',
 	'merchants.list',
-	'organization.list',
+	'organization.get',
 	'paymentRequests.create',
 	'products.create',
 	'products.delete',
-	'recipient.get',
+	'recipients.get',
 	'recipientInvites.create',
 	'recipientInvites.delete',
 	'recipients.create',
 	'recipients.delete',
-	'recipients.getInvites',
+	'recipientInvites.get',
 	'recipients.list',
 	'recipients.listAttachments',
-	'recipients.listInvites',
+	'recipientInvites.list',
 	'recipients.update',
 	'recipients.uploadAttachment',
 	'reimbursements.approve',
@@ -122,27 +122,27 @@ export const MERCURY_OPERATION_IDS = [
 	'reimbursements.markPaid',
 	'reimbursements.unmarkPaid',
 	'reimbursements.update',
-	'requestSendMoney.get',
-	'requestSendMoney.list',
-	'requestTransfer.get',
-	'requestTransfer.list',
+	'paymentRequests.get',
+	'paymentRequests.list',
+	'transferRequests.get',
+	'transferRequests.list',
 	'safes.get',
 	'safes.list',
-	'safes.listDocument',
-	'spend.createReceipts',
-	'spend.createReceiptsMatch',
-	'spend.getBudgets',
-	'spend.getReceipts',
-	'spend.getReimbursements',
-	'spend.listBudgets',
-	'spend.listBudgetsExpenditures',
-	'spend.listBudgetsMembers',
-	'spend.listReceipts',
-	'spend.listReimbursements',
-	'statements.listPdf',
+	'safes.downloadDocument',
+	'receipts.create',
+	'receipts.match',
+	'budgets.get',
+	'receipts.get',
+	'reimbursements.get',
+	'budgets.list',
+	'budgets.listExpenditures',
+	'budgets.listMembers',
+	'receipts.list',
+	'reimbursements.list',
+	'statements.downloadPdf',
 	'tasks.get',
 	'tasks.list',
-	'transaction.get',
+	'transactions.get',
 	'transactions.list',
 	'transactions.send',
 	'transactions.update',
@@ -11716,17 +11716,17 @@ export type MercuryUpdatewebhookUTCTime = string;
 export type MercuryUpdatewebhookWebhookEventType = string;
 
 export type MercuryOperationInputs = {
-	'account.getTransaction': {
+	'accounts.getTransaction': {
 		/** ID for a Mercury account. */
 		accountId: string;
 		/** ID for this transaction */
 		transactionId: string;
 	};
-	'account.listCards': {
+	'accounts.listCards': {
 		/** ID for a Mercury account. */
 		accountId: string;
 	};
-	'account.listStatements': {
+	'accounts.listStatements': {
 		/** ID for a Mercury account. */
 		accountId: string;
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
@@ -11742,7 +11742,7 @@ export type MercuryOperationInputs = {
 		/** Filter statements where the period start date is on or before this date. If the date is in the future, defaults to the current date. Format: YYYY-MM-DD */
 		end?: string;
 	};
-	'account.listTransactions': {
+	'accounts.listTransactions': {
 		/** ID for a Mercury account. */
 		accountId: string;
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
@@ -11781,19 +11781,19 @@ export type MercuryOperationInputs = {
 		/** The ID of the account to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. */
 		end_before?: string;
 	};
-	'ar.getAttachments': {
+	'attachments.get': {
 		/** ID for the attachment. */
 		attachmentId: string;
 	};
-	'ar.getCustomers': {
+	'customers.get': {
 		/** The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. */
 		customerId: string;
 	};
-	'ar.getInvoices': {
+	'invoices.get': {
 		/** ID for the invoice. */
 		invoiceId: string;
 	};
-	'ar.listCustomers': {
+	'customers.list': {
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
 		limit?: number;
 		/** The ID of the customer to start the page after (exclusive). When provided, results will begin with the customer immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. */
@@ -11803,7 +11803,7 @@ export type MercuryOperationInputs = {
 		/** Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' */
 		order?: 'asc' | 'desc';
 	};
-	'ar.listInvoices': {
+	'invoices.list': {
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
 		limit?: number;
 		/** Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' */
@@ -11813,19 +11813,19 @@ export type MercuryOperationInputs = {
 		/** The ID of the invoice to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. */
 		end_before?: string;
 	};
-	'ar.listInvoicesAttachments': {
+	'invoices.listAttachments': {
 		/** ID for the invoice. */
 		invoiceId: string;
 	};
-	'ar.listInvoicesPayments': {
+	'invoices.listPayments': {
 		/** ID for the invoice. */
 		invoiceId: string;
 	};
-	'ar.listInvoicesPdf': {
+	'invoices.downloadPdf': {
 		/** ID for the invoice. */
 		invoiceId: string;
 	};
-	'ar.listProducts': {
+	'products.list': {
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
 		limit?: number;
 		/** The ID of the product to start the page after (exclusive). When provided, results will begin with the product immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. */
@@ -12621,7 +12621,7 @@ export type MercuryOperationInputs = {
 		/** The ID of the card to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. */
 		end_before?: string;
 	};
-	'cards.listReveal': {
+	'cards.reveal': {
 		/** Unique identifier for a card */
 		cardId: string;
 	};
@@ -12819,7 +12819,7 @@ export type MercuryOperationInputs = {
 		/** Case-insensitive search term to filter merchants by name. */
 		search?: string;
 	};
-	'organization.list': Record<string, never>;
+	'organization.get': Record<string, never>;
 	'paymentRequests.create': {
 		/** ID for a Mercury account. */
 		accountId: string;
@@ -12854,7 +12854,7 @@ export type MercuryOperationInputs = {
 		/** The ID of an invoicing product. Use the /api/v1/ar/products endpoint to list your products. */
 		productId: string;
 	};
-	'recipient.get': {
+	'recipients.get': {
 		/** ID for a Mercury account. */
 		recipientId: string;
 	};
@@ -12903,7 +12903,7 @@ export type MercuryOperationInputs = {
 		/** ID for a Mercury account. */
 		recipientId: string;
 	};
-	'recipients.getInvites': {
+	'recipientInvites.get': {
 		/** ID for the invite */
 		inviteId: string;
 	};
@@ -12927,7 +12927,7 @@ export type MercuryOperationInputs = {
 		/** Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' */
 		order?: 'asc' | 'desc';
 	};
-	'recipients.listInvites': {
+	'recipientInvites.list': {
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
 		limit?: number;
 		/** The ID of the recipient invite to start the page after (exclusive). When provided, results will begin with the recipient invite immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. */
@@ -13021,11 +13021,11 @@ export type MercuryOperationInputs = {
 		merchantName: string;
 		notes?: string | null;
 	};
-	'requestSendMoney.get': {
+	'paymentRequests.get': {
 		/** ID for the send money approval request */
 		requestId: string;
 	};
-	'requestSendMoney.list': {
+	'paymentRequests.list': {
 		/** ID for a Mercury account. */
 		accountId?: string;
 		status?: 'pendingApproval' | 'approved' | 'rejected' | 'cancelled';
@@ -13036,11 +13036,11 @@ export type MercuryOperationInputs = {
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
 		limit?: number;
 	};
-	'requestTransfer.get': {
+	'transferRequests.get': {
 		/** ID for the transfer money approval request */
 		requestId: string;
 	};
-	'requestTransfer.list': {
+	'transferRequests.list': {
 		/** ID for a Mercury account. */
 		sourceAccountId?: string;
 		/** ID for a Mercury account. */
@@ -13062,32 +13062,32 @@ export type MercuryOperationInputs = {
 		safeRequestId: string;
 	};
 	'safes.list': Record<string, never>;
-	'safes.listDocument': {
+	'safes.downloadDocument': {
 		/** ID for the SAFE request */
 		safeRequestId: string;
 	};
-	'spend.createReceipts': {
+	'receipts.create': {
 		'idempotency-key'?: string;
 		fileName: string;
 	};
-	'spend.createReceiptsMatch': {
+	'receipts.match': {
 		/** ID for the receipt */
 		receiptId: string;
 		'idempotency-key'?: string;
 	};
-	'spend.getBudgets': {
+	'budgets.get': {
 		/** ID for the budget */
 		budgetId: string;
 	};
-	'spend.getReceipts': {
+	'receipts.get': {
 		/** ID for the receipt */
 		receiptId: string;
 	};
-	'spend.getReimbursements': {
+	'reimbursements.get': {
 		/** ID for the expense */
 		reimbursementId: string;
 	};
-	'spend.listBudgets': {
+	'budgets.list': {
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
 		limit?: number;
 		/** The ID of the budget to start the page at (inclusive). Cannot be combined with start_after or end_before. */
@@ -13099,7 +13099,7 @@ export type MercuryOperationInputs = {
 		/** Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' */
 		order?: 'asc' | 'desc';
 	};
-	'spend.listBudgetsExpenditures': {
+	'budgets.listExpenditures': {
 		/** ID for the budget */
 		budgetId: string;
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
@@ -13113,7 +13113,7 @@ export type MercuryOperationInputs = {
 		/** Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' */
 		order?: 'asc' | 'desc';
 	};
-	'spend.listBudgetsMembers': {
+	'budgets.listMembers': {
 		/** ID for the budget */
 		budgetId: string;
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
@@ -13127,7 +13127,7 @@ export type MercuryOperationInputs = {
 		/** Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' */
 		order?: 'asc' | 'desc';
 	};
-	'spend.listReceipts': {
+	'receipts.list': {
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
 		limit?: number;
 		/** The ID of the receipt to start the page at (inclusive). Cannot be combined with start_after or end_before. */
@@ -13139,7 +13139,7 @@ export type MercuryOperationInputs = {
 		/** Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' */
 		order?: 'asc' | 'desc';
 	};
-	'spend.listReimbursements': {
+	'reimbursements.list': {
 		/** Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 */
 		limit?: number;
 		/** The ID of the reimbursement to start the page at (inclusive). Cannot be combined with start_after or end_before. */
@@ -13151,7 +13151,7 @@ export type MercuryOperationInputs = {
 		/** Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' */
 		order?: 'asc' | 'desc';
 	};
-	'statements.listPdf': {
+	'statements.downloadPdf': {
 		/** ID for the account statement */
 		statementId: string;
 	};
@@ -13172,7 +13172,7 @@ export type MercuryOperationInputs = {
 		/** The ID of the task to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. */
 		end_before?: string;
 	};
-	'transaction.get': {
+	'transactions.get': {
 		/** ID for this transaction */
 		transactionId: string;
 	};
@@ -13363,20 +13363,20 @@ export type MercuryOperationInputs = {
 };
 
 export type MercuryOperationOutputs = {
-	'account.getTransaction': MercuryGettransactionTransaction;
-	'account.listCards': MercuryGetaccountcardsAccountCardsResponse;
-	'account.listStatements': MercuryGetaccountstatementsDepositoryAccountStatementsPaginatedResponse;
-	'account.listTransactions': MercuryListaccounttransactionsTransactionsResponse;
+	'accounts.getTransaction': MercuryGettransactionTransaction;
+	'accounts.listCards': MercuryGetaccountcardsAccountCardsResponse;
+	'accounts.listStatements': MercuryGetaccountstatementsDepositoryAccountStatementsPaginatedResponse;
+	'accounts.listTransactions': MercuryListaccounttransactionsTransactionsResponse;
 	'accounts.list': MercuryGetaccountsAccountsPaginatedResponse;
-	'ar.getAttachments': MercuryGetinvoiceattachmentApiV1ArAttachmentResponseData;
-	'ar.getCustomers': MercuryGetcustomerApiV1ArCustomerResponseData;
-	'ar.getInvoices': MercuryGetinvoiceApiV1ArInvoiceResponse;
-	'ar.listCustomers': MercuryListcustomersApiV1ArCustomerPaginatedResponseData;
-	'ar.listInvoices': MercuryListinvoicesApiV1ArInvoicesPaginatedResponse;
-	'ar.listInvoicesAttachments': MercuryListinvoiceattachmentsApiV1ArAttachmentsResponseData;
-	'ar.listInvoicesPayments': MercuryListinvoicepaymentsApiV1ArInvoicePaymentsResponse;
-	'ar.listInvoicesPdf': FileOutput;
-	'ar.listProducts': MercuryListproductsApiV1ArProductPaginatedResponseData;
+	'attachments.get': MercuryGetinvoiceattachmentApiV1ArAttachmentResponseData;
+	'customers.get': MercuryGetcustomerApiV1ArCustomerResponseData;
+	'invoices.get': MercuryGetinvoiceApiV1ArInvoiceResponse;
+	'customers.list': MercuryListcustomersApiV1ArCustomerPaginatedResponseData;
+	'invoices.list': MercuryListinvoicesApiV1ArInvoicesPaginatedResponse;
+	'invoices.listAttachments': MercuryListinvoiceattachmentsApiV1ArAttachmentsResponseData;
+	'invoices.listPayments': MercuryListinvoicepaymentsApiV1ArInvoicePaymentsResponse;
+	'invoices.downloadPdf': FileOutput;
+	'products.list': MercuryListproductsApiV1ArProductPaginatedResponseData;
 	'autoTransferRules.list': MercuryGetautotransferrulesAutoTransferRulesResponse;
 	'books.createBills': MercuryCreatebooksbillBooksAPIBill;
 	'books.createCloses': MercuryCreatebookscloseCreateBooksAPICloseResponse;
@@ -13446,7 +13446,7 @@ export type MercuryOperationOutputs = {
 	'cards.freeze': MercuryFreezecardCard;
 	'cards.get': MercuryGetcardCard;
 	'cards.list': MercuryListcardsCardListResponse;
-	'cards.listReveal': MercuryRevealcardpanCardRevealResponse;
+	'cards.reveal': MercuryRevealcardpanCardRevealResponse;
 	'cards.unfreeze': MercuryUnfreezecardCard;
 	'cards.update': MercuryUpdatecardCard;
 	'categories.create': MercuryCreatecategoryCategoryData;
@@ -13467,11 +13467,11 @@ export type MercuryOperationOutputs = {
 	'invoices.create': MercuryCreateinvoiceApiV1ArInvoiceResponse;
 	'invoices.update': MercuryUpdateinvoiceApiV1ArInvoiceResponse;
 	'merchants.list': MercuryListmerchantsMerchantsResponse;
-	'organization.list': MercuryGetorganizationOrganizationResponse;
+	'organization.get': MercuryGetorganizationOrganizationResponse;
 	'paymentRequests.create': MercuryRequestsendmoneySendMoneyApprovalRequestResponse;
 	'products.create': MercuryCreateproductApiV1ArProductResponseData;
 	'products.delete': MercuryJsonValue;
-	'recipient.get': MercuryGetrecipientRecipientInfo;
+	'recipients.get': MercuryGetrecipientRecipientInfo;
 	'recipientInvites.create': MercuryCreaterecipientinviteRecipientInviteApiResponse;
 	'recipientInvites.delete': {
 		/** Mercury accepted the call; it answered with no body. */
@@ -13484,10 +13484,10 @@ export type MercuryOperationOutputs = {
 		/** Mercury accepted the call; it answered with no body. */
 		success: true;
 	};
-	'recipients.getInvites': MercuryGetrecipientinviteRecipientInviteApiResponse;
+	'recipientInvites.get': MercuryGetrecipientinviteRecipientInviteApiResponse;
 	'recipients.list': MercuryGetrecipientsRecipientsPaginatedResponse;
 	'recipients.listAttachments': MercuryListrecipientsattachmentsRecipientsAttachmentsPaginatedResponse;
-	'recipients.listInvites': MercuryListrecipientinvitesRecipientInviteApiPaginatedResponse;
+	'recipientInvites.list': MercuryListrecipientinvitesRecipientInviteApiPaginatedResponse;
 	'recipients.update': MercuryUpdaterecipientRecipientInfo;
 	'recipients.uploadAttachment': {
 		/** Mercury accepted the call; it answered with no body. */
@@ -13516,30 +13516,30 @@ export type MercuryOperationOutputs = {
 		success: true;
 	};
 	'reimbursements.update': MercuryUpdatereimbursementApiV1CreateReimbursementResponse;
-	'requestSendMoney.get': MercuryGetsendmoneyapprovalrequestSendMoneyApprovalRequestResponse;
-	'requestSendMoney.list': MercuryListsendmoneyapprovalrequestsSendMoneyApprovalRequestsPaginatedResponse;
-	'requestTransfer.get': MercuryGettransfermoneyapprovalrequestTransferMoneyApprovalRequestResponse;
-	'requestTransfer.list': MercuryListtransfermoneyapprovalrequestsTransferMoneyApprovalRequestsPaginatedResponse;
+	'paymentRequests.get': MercuryGetsendmoneyapprovalrequestSendMoneyApprovalRequestResponse;
+	'paymentRequests.list': MercuryListsendmoneyapprovalrequestsSendMoneyApprovalRequestsPaginatedResponse;
+	'transferRequests.get': MercuryGettransfermoneyapprovalrequestTransferMoneyApprovalRequestResponse;
+	'transferRequests.list': MercuryListtransfermoneyapprovalrequestsTransferMoneyApprovalRequestsPaginatedResponse;
 	'safes.get': MercuryGetsaferequestAPISafeRequest;
 	'safes.list': Array<MercuryGetsaferequestsAPISafeRequest>;
-	'safes.listDocument': FileOutput;
-	'spend.createReceipts': MercuryCreatereceiptuploadurlApiV1ReceiptUploadUrlResponse;
-	'spend.createReceiptsMatch': {
+	'safes.downloadDocument': FileOutput;
+	'receipts.create': MercuryCreatereceiptuploadurlApiV1ReceiptUploadUrlResponse;
+	'receipts.match': {
 		/** Mercury accepted the call; it answered with no body. */
 		success: true;
 	};
-	'spend.getBudgets': MercuryGetbudgetApiV1SpendBudgetResponse;
-	'spend.getReceipts': MercuryGetreceiptApiV1ReceiptResponse;
-	'spend.getReimbursements': MercuryGetreimbursementApiV1ReimbursementResponse;
-	'spend.listBudgets': MercuryListbudgetsApiV1SpendBudgetsResponse;
-	'spend.listBudgetsExpenditures': MercuryGetbudgetexpendituresApiV1BudgetExpendituresResponse;
-	'spend.listBudgetsMembers': MercuryGetbudgetmembersApiV1BudgetMembersResponse;
-	'spend.listReceipts': MercuryListreceiptsApiV1ReceiptsPaginatedResponse;
-	'spend.listReimbursements': MercuryListreimbursementsApiV1ReimbursementsPaginatedResponse;
-	'statements.listPdf': FileOutput;
+	'budgets.get': MercuryGetbudgetApiV1SpendBudgetResponse;
+	'receipts.get': MercuryGetreceiptApiV1ReceiptResponse;
+	'reimbursements.get': MercuryGetreimbursementApiV1ReimbursementResponse;
+	'budgets.list': MercuryListbudgetsApiV1SpendBudgetsResponse;
+	'budgets.listExpenditures': MercuryGetbudgetexpendituresApiV1BudgetExpendituresResponse;
+	'budgets.listMembers': MercuryGetbudgetmembersApiV1BudgetMembersResponse;
+	'receipts.list': MercuryListreceiptsApiV1ReceiptsPaginatedResponse;
+	'reimbursements.list': MercuryListreimbursementsApiV1ReimbursementsPaginatedResponse;
+	'statements.downloadPdf': FileOutput;
 	'tasks.get': MercuryGettaskTask;
 	'tasks.list': MercuryListtasksTasksResponse;
-	'transaction.get': MercuryGettransactionbyidTransaction;
+	'transactions.get': MercuryGettransactionbyidTransaction;
 	'transactions.list': MercuryListtransactionsTransactionsPaginatedResponse;
 	'transactions.send': MercuryCreatetransactionTransaction;
 	'transactions.update': MercuryUpdatetransactionTransaction;

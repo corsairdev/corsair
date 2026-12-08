@@ -39,14 +39,14 @@ it('follows the documented account transaction offset', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(first))
 		.mockResolvedValueOnce(Response.json(second));
-	const page = await api.account.listTransactions({
+	const page = await api.accounts.listTransactions({
 		accountId,
 		limit: 1,
 		offset: 0,
 	});
 	expect(page).toEqual(first);
 	await expect(
-		api.account.listTransactions({
+		api.accounts.listTransactions({
 			accountId,
 			limit: 1,
 			offset: page.transactions?.length ?? 0,
@@ -116,7 +116,7 @@ it('keeps the account-not-found reason from Mercury', async () => {
 		.mockResolvedValue(
 			Response.json({ message: 'accountId not found' }, { status: 404 }),
 		);
-	const error = await api.account
+	const error = await api.accounts
 		.listTransactions({ accountId })
 		.catch((failure: unknown) => failure);
 	expect(error).toBeInstanceOf(ApiError);

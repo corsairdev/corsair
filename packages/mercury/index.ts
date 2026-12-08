@@ -12,8 +12,7 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type { MercuryAuthOptions } from './auth';
-import { mercuryAccountFields } from './auth';
-import { tryGetStoredKey } from './client';
+import { mercuryAccountFields, tryGetStoredKey } from './auth';
 import {
 	mercuryEndpointMeta as generatedEndpointMeta,
 	mercuryEndpointSchemas,
@@ -135,14 +134,15 @@ export function mercury<const T extends MercuryPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: MercuryKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
 				const secret =
-					options.webhookSecret ??
+					(isDefaultTenant ? options.webhookSecret?.trim() : undefined) ||
 					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature()));
 				if (!secret) throw new AuthMissingError('mercury', 'webhook_signature');
 				return secret;
 			}
-			if (options.key) return options.key;
+			if (isDefaultTenant && options.key) return options.key;
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (!storedKey) throw new AuthMissingError('mercury', 'api_key');
 			return storedKey;

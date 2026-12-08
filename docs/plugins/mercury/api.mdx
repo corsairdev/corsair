@@ -8,18 +8,18 @@ description: "API reference for the Mercury plugin in Corsair: every `mercury.ap
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## Account
+## Accounts
 
 ### getTransaction
 
-`account.getTransaction`
+`accounts.getTransaction`
 
 Get transaction by ID. Mercury GET /api/v1/account/&#123;accountId&#125;/transaction/&#123;transactionId&#125;.
 
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.account.getTransaction({ accountId: 'example', transactionId: 'example' });
+await corsair.mercury.api.accounts.getTransaction({ accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304', transactionId: 'd02e1bbb-b659-5464-820c-bd1ad9043cd6' });
 ```
 
 **Input**
@@ -298,16 +298,85 @@ await corsair.mercury.api.account.getTransaction({ accountId: 'example', transac
 
 ---
 
+### list
+
+`accounts.list`
+
+Get all accounts. Mercury GET /api/v1/accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+| `start_after` | `string` | No | The ID of the account to start the page after (exclusive). When provided, results will begin with the account immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the account to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| null` | No | List of accounts in the current page |
+| `page` | `object \| null` | No | Pagination information including cursors for navigating to next/previous pages |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```ts
+{
+  accountNumber?: string | null,
+  availableBalance?: number | null,
+  canReceiveTransactions?: boolean | null | null,
+  canSendRealTimePayments?: boolean | null,
+  createdAt?: string | null,
+  currentBalance?: number | null,
+  dashboardLink?: string | null,
+  id?: string | null,
+  kind?: string | null,
+  legalBusinessName?: string | null,
+  name?: string | null,
+  nickname?: string | null | null,
+  routingNumber?: string | null,
+  status?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```ts
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### listCards
 
-`account.listCards`
+`accounts.listCards`
 
 Get cards for account. Mercury GET /api/v1/account/&#123;accountId&#125;/cards.
 
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.account.listCards({ accountId: 'example' });
+await corsair.mercury.api.accounts.listCards({ accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304' });
 ```
 
 **Input**
@@ -355,14 +424,14 @@ await corsair.mercury.api.account.listCards({ accountId: 'example' });
 
 ### listStatements
 
-`account.listStatements`
+`accounts.listStatements`
 
 Get account statements. Mercury GET /api/v1/account/&#123;accountId&#125;/statements.
 
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.account.listStatements({ accountId: 'example' });
+await corsair.mercury.api.accounts.listStatements({ accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304' });
 ```
 
 **Input**
@@ -435,14 +504,14 @@ await corsair.mercury.api.account.listStatements({ accountId: 'example' });
 
 ### listTransactions
 
-`account.listTransactions`
+`accounts.listTransactions`
 
 List account transactions. Mercury GET /api/v1/account/&#123;accountId&#125;/transactions.
 
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.account.listTransactions({ accountId: 'example' });
+await corsair.mercury.api.accounts.listTransactions({ accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304' });
 ```
 
 **Input**
@@ -684,89 +753,18 @@ await corsair.mercury.api.account.listTransactions({ accountId: 'example' });
 
 ---
 
-## Accounts
+## Attachments
 
-### list
+### get
 
-`accounts.list`
-
-Get all accounts. Mercury GET /api/v1/accounts.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.accounts.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
-| `start_after` | `string` | No | The ID of the account to start the page after (exclusive). When provided, results will begin with the account immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the account to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accounts` | `object[] \| null` | No | List of accounts in the current page |
-| `page` | `object \| null` | No | Pagination information including cursors for navigating to next/previous pages |
-
-<AccordionGroup>
-<Accordion title="accounts full type">
-
-```ts
-{
-  accountNumber?: string | null,
-  availableBalance?: number | null,
-  canReceiveTransactions?: boolean | null | null,
-  canSendRealTimePayments?: boolean | null,
-  createdAt?: string | null,
-  currentBalance?: number | null,
-  dashboardLink?: string | null,
-  id?: string | null,
-  kind?: string | null,
-  legalBusinessName?: string | null,
-  name?: string | null,
-  nickname?: string | null | null,
-  routingNumber?: string | null,
-  status?: string | null,
-  type?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## Ar
-
-### getAttachments
-
-`ar.getAttachments`
+`attachments.get`
 
 Get an invoice attachment. Mercury GET /api/v1/ar/attachments/&#123;attachmentId&#125;.
 
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.ar.getAttachments({ attachmentId: 'example' });
+await corsair.mercury.api.attachments.get({ attachmentId: '45500fbd-7cf7-533b-8b28-cecddb342e07' });
 ```
 
 **Input**
@@ -784,461 +782,6 @@ await corsair.mercury.api.ar.getAttachments({ attachmentId: 'example' });
 | `fileName` | `string \| null` | No | The filename for the file. |
 | `id` | `string \| null` | No | ID for the attachment. |
 | `url` | `string \| null` | No | The signed download URL for the file itself. |
-
-
-
----
-
-### getCustomers
-
-`ar.getCustomers`
-
-Get a customer. Mercury GET /api/v1/ar/customers/&#123;customerId&#125;.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.ar.getCustomers({ customerId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string` | Yes | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `address` | `object \| null` | No | Customer address information for Accounts Receivable API |
-| `deletedAt` | `string \| null \| null` | No | — |
-| `email` | `string \| null` | No | — |
-| `id` | `string \| null` | No | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
-| `name` | `string \| null` | No | Name of customer. |
-
-<AccordionGroup>
-<Accordion title="address full type">
-
-```ts
-{
-  address1?: string | null,
-  address2?: string | null | null,
-  city?: string | null,
-  country?: string | null,
-  postalCode?: string | null,
-  region?: string | null
-} | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getInvoices
-
-`ar.getInvoices`
-
-Get an invoice. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.ar.getInvoices({ invoiceId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `invoiceId` | `string` | Yes | ID for the invoice. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `achDebitEnabled` | `boolean \| null` | No | Whether or not the invoice can be paid via ach debit. |
-| `amount` | `number \| null` | No | The total amount of the invoice line items plus taxes. |
-| `canceledAt` | `string \| null \| null` | No | — |
-| `ccEmails` | `string[] \| null` | No | Emails to be CCed on invoice notifications/reminders. |
-| `createdAt` | `string \| null` | No | — |
-| `creditCardEnabled` | `boolean \| null` | No | Whether or not the invoice can be paid via credit card. Requires stripe to be setup for the Mercury account. |
-| `currencyCode` | `string \| null` | No | — |
-| `customerId` | `string \| null` | No | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
-| `destinationAccountId` | `string \| null` | No | ID for a Mercury account. |
-| `dueDate` | `string \| null` | No | — |
-| `id` | `string \| null` | No | ID for the invoice. |
-| `internalNote` | `string \| null \| null` | No | Internal note for the invoice, visible by users in the mercury organization but not visible to payers. |
-| `invoiceDate` | `string \| null` | No | — |
-| `invoiceNumber` | `string \| null` | No | The payer facing invoice number/identifier. |
-| `lineItems` | `object[] \| null` | No | The line items for the invoice. |
-| `payerMemo` | `string \| null \| null` | No | Memo for the payer of the invoice. |
-| `poNumber` | `string \| null \| null` | No | Purchase order number for the invoice if applicable. |
-| `servicePeriodEndDate` | `string \| null \| null` | No | — |
-| `servicePeriodStartDate` | `string \| null \| null` | No | — |
-| `slug` | `string \| null` | No | Public slug for an invoice. Used to construct the pay page URL as well as the URL to retrieve the PDF of the invoice. |
-| `status` | `string \| null` | No | — |
-| `updatedAt` | `string \| null` | No | — |
-| `useRealAccountNumber` | `boolean \| null` | No | Whether or not the invoice payment instructions will show the real account and routing number for the destination account or use virtual account numbers instead. |
-
-<AccordionGroup>
-<Accordion title="lineItems full type">
-
-```ts
-{
-  name?: string | null,
-  productId?: string | null | null,
-  quantity?: number | null,
-  salesTaxRate?: number | null | null,
-  unitPrice?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listCustomers
-
-`ar.listCustomers`
-
-List all customers. Mercury GET /api/v1/ar/customers.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.ar.listCustomers({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-| `start_after` | `string` | No | The ID of the customer to start the page after (exclusive). When provided, results will begin with the customer immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the customer to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customers` | `object[] \| null` | No | The list of customers for this page |
-| `page` | `object \| null` | No | Pagination cursors for navigating to next/previous pages |
-
-<AccordionGroup>
-<Accordion title="customers full type">
-
-```ts
-{
-  address?: {
-    address1?: string | null,
-    address2?: string | null | null,
-    city?: string | null,
-    country?: string | null,
-    postalCode?: string | null,
-    region?: string | null
-  } | null | null,
-  deletedAt?: string | null | null,
-  email?: string | null,
-  id?: string | null,
-  name?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listInvoices
-
-`ar.listInvoices`
-
-List all invoices. Mercury GET /api/v1/ar/invoices.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.ar.listInvoices({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
-| `start_after` | `string` | No | The ID of the invoice to start the page after (exclusive). When provided, results will begin with the invoice immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the invoice to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `invoices` | `object[] \| null` | No | List of invoices in the current page |
-| `page` | `object \| null` | No | Pagination information including cursors for navigating to next/previous pages |
-
-<AccordionGroup>
-<Accordion title="invoices full type">
-
-```ts
-{
-  achDebitEnabled?: boolean | null,
-  amount?: number | null,
-  canceledAt?: string | null | null,
-  ccEmails?: string[] | null,
-  createdAt?: string | null,
-  creditCardEnabled?: boolean | null,
-  currencyCode?: string | null,
-  customerId?: string | null,
-  destinationAccountId?: string | null,
-  dueDate?: string | null,
-  id?: string | null,
-  internalNote?: string | null | null,
-  invoiceDate?: string | null,
-  invoiceNumber?: string | null,
-  payerMemo?: string | null | null,
-  poNumber?: string | null | null,
-  slug?: string | null,
-  status?: string | null,
-  updatedAt?: string | null,
-  useRealAccountNumber?: boolean | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listInvoicesAttachments
-
-`ar.listInvoicesAttachments`
-
-List invoice attachments. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;/attachments.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.ar.listInvoicesAttachments({ invoiceId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `invoiceId` | `string` | Yes | ID for the invoice. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `attachments` | `object[] \| null` | No | The list of attachments |
-
-<AccordionGroup>
-<Accordion title="attachments full type">
-
-```ts
-{
-  fileName?: string | null,
-  id?: string | null,
-  url?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listInvoicesPayments
-
-`ar.listInvoicesPayments`
-
-List invoice payments. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;/payments.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.ar.listInvoicesPayments({ invoiceId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `invoiceId` | `string` | Yes | ID for the invoice. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `payments` | `object[] \| null` | No | The payments applied to the invoice. |
-
-<AccordionGroup>
-<Accordion title="payments full type">
-
-```ts
-{
-  amount?: number | null,
-  appliedDate?: string | null,
-  cardCharge?: {
-    brand?: string | null,
-    last4?: string | null
-  } | null | null,
-  createdAt?: string | null,
-  currencyCode?: string | null,
-  id?: string | null,
-  manual?: {
-    method?: string | null
-  } | null | null,
-  transaction?: {
-    counterpartyName?: string | null,
-    id?: string | null,
-    kind?: string | null,
-    matchedBy?: string | null,
-    status?: string | null
-  } | null | null,
-  type?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listInvoicesPdf
-
-`ar.listInvoicesPdf`
-
-Download invoice PDF. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;/pdf.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.ar.listInvoicesPdf({ invoiceId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `invoiceId` | `string` | Yes | ID for the invoice. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
-| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
-| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
-| `byteLength` | `number` | Yes | Size of the file in bytes. |
-| `filename` | `string` | No | The file name, when known. |
-| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
-
-
-
----
-
-### listProducts
-
-`ar.listProducts`
-
-List all products. Mercury GET /api/v1/ar/products.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.ar.listProducts({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-| `start_after` | `string` | No | The ID of the product to start the page after (exclusive). When provided, results will begin with the product immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the product to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `object \| null` | No | Pagination cursors for navigating to next/previous pages |
-| `products` | `object[] \| null` | No | The list of products for this page |
-
-<AccordionGroup>
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="products full type">
-
-```ts
-{
-  description?: string | null | null,
-  id?: string | null,
-  name?: string | null,
-  unitPrice?: number | null,
-  updatedAt?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -1346,10 +889,10 @@ Create a bill (accounts payable). Mercury POST /api/v1/books/bills.
 
 ```ts
 await corsair.mercury.api.books.createBills({
-	dueDate: 'example',
-	effectiveDate: 'example',
-	lines: [{ ledgerId: 'example', description: 'example', amount: 1 }],
-	vendor: { tag: 'counterpartyId', contents: 'example' },
+	dueDate: '2026-05-01',
+	effectiveDate: '2026-04-01',
+	lines: [{ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199', description: 'April office supplies', amount: 1 }],
+	vendor: { tag: 'counterpartyId', contents: 'Invoice 1042, payment due May 1' },
 });
 ```
 
@@ -1458,7 +1001,7 @@ Close the books. Mercury POST /api/v1/books/closes.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.books.createCloses({ closeDate: 'example' });
+await corsair.mercury.api.books.createCloses({ closeDate: '2026-04-30' });
 ```
 
 **Input**
@@ -1490,11 +1033,11 @@ Create an invoice (accounts receivable). Mercury POST /api/v1/books/invoices.
 
 ```ts
 await corsair.mercury.api.books.createInvoices({
-	customer: 'example',
-	dueDate: 'example',
-	effectiveDate: 'example',
-	lines: [{ ledgerId: 'example', description: 'example', amount: 1 }],
-	referenceNumber: 'example',
+	customer: 'Northwind Labs',
+	dueDate: '2026-05-01',
+	effectiveDate: '2026-04-01',
+	lines: [{ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199', description: 'April office supplies', amount: 1 }],
+	referenceNumber: 'REF-1042',
 });
 ```
 
@@ -1586,13 +1129,13 @@ Create multiple journal entries. Mercury POST /api/v1/books/journal-entries.
 ```ts
 await corsair.mercury.api.books.createJournalEntries({
 	body: [{
-		datetime: 'example',
-		description: 'example',
+		datetime: '2026-04-01T10:00:00Z',
+		description: 'April office supplies',
 		lineEntries: [{
 			amount: 1,
 			debitCredit: 'debit',
-			description: 'example',
-			ledgerId: 'example',
+			description: 'April office supplies',
+			ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199',
 		}],
 	}],
 });
@@ -2100,11 +1643,11 @@ Create ledgers (general ledger accounts). Mercury POST /api/v1/books/ledgers.
 ```ts
 await corsair.mercury.api.books.createLedgers({
 	ledgers: [{
-		name: 'example',
+		name: 'Northwind Labs',
 		type: 'asset',
 		subType: 'currentAssets',
 		debitCredit: 'debit',
-		sortCode: 'example',
+		sortCode: '200000',
 	}],
 });
 ```
@@ -2186,7 +1729,7 @@ Match a transaction to bills or invoices. Mercury POST /api/v1/books/line-entry/
 
 ```ts
 await corsair.mercury.api.books.createLineEntryPaymentApplications({
-	lineEntryId: 'example',
+	lineEntryId: '362f3c77-e3ec-5e52-8f22-ab64a50d6cd0',
 	applications: [{ amount: 1 }],
 });
 ```
@@ -2310,8 +1853,8 @@ Match a payment to payroll runs. Mercury POST /api/v1/books/payroll-runs/payment
 
 ```ts
 await corsair.mercury.api.books.createPayrollRunsPayments({
-	applications: [{ payrollRunId: 'example', amount: 1 }],
-	lineEntryId: 'example',
+	applications: [{ payrollRunId: 'de4e3179-536a-5432-aa06-3b6da9d7668b', amount: 1 }],
+	lineEntryId: '362f3c77-e3ec-5e52-8f22-ab64a50d6cd0',
 });
 ```
 
@@ -2378,7 +1921,7 @@ await corsair.mercury.api.books.createRules({
 	}],
 	outputs: [{
 		tag: 'setLedger',
-		contents: { ledgerId: 'example' },
+		contents: { ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199' },
 	}],
 });
 ```
@@ -2532,8 +2075,8 @@ Categorize or split transactions. Mercury POST /api/v1/books/transactions/catego
 ```ts
 await corsair.mercury.api.books.createTransactionsCategorize({
 	items: [{
-		journalEntryId: 'example',
-		splits: [{ ledgerId: 'example', amount: 1 }],
+		journalEntryId: 'c170875c-9040-527b-b041-7f61c9b6ae29',
+		splits: [{ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199', amount: 1 }],
 	}],
 });
 ```
@@ -2602,7 +2145,7 @@ Delete multiple journal entries. Mercury DELETE /api/v1/books/journal-entries.
 
 ```ts
 await corsair.mercury.api.books.deleteManyJournalEntries({
-	journalEntryIds: ['example'],
+	journalEntryIds: ['c170875c-9040-527b-b041-7f61c9b6ae29'],
 });
 ```
 
@@ -2630,7 +2173,7 @@ Delete ledgers (general ledger accounts). Mercury DELETE /api/v1/books/ledgers.
 
 ```ts
 await corsair.mercury.api.books.deleteManyLedgers({
-	ledgerIds: ['example'],
+	ledgerIds: ['4d60e2f3-41ed-510a-a429-f2b9fe368199'],
 });
 ```
 
@@ -2680,7 +2223,7 @@ Unmatch a transaction from its bills, invoices, or payroll runs. Mercury DELETE 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.books.deleteManyLineEntryPaymentApplications({ lineEntryId: 'example' });
+await corsair.mercury.api.books.deleteManyLineEntryPaymentApplications({ lineEntryId: '362f3c77-e3ec-5e52-8f22-ab64a50d6cd0' });
 ```
 
 **Input**
@@ -2772,7 +2315,7 @@ Delete a categorization rule. Mercury DELETE /api/v1/books/rule/&#123;ruleId&#12
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.books.deleteRule({ ruleId: 'example' });
+await corsair.mercury.api.books.deleteRule({ ruleId: '8aac1836-3018-58ab-9977-92bb4c14c789' });
 ```
 
 **Input**
@@ -2803,7 +2346,7 @@ Retrieve a bill (accounts payable). Mercury GET /api/v1/books/bill/&#123;billId&
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.books.getBill({ billId: 'example' });
+await corsair.mercury.api.books.getBill({ billId: 'f9f2f44b-d1c4-51c3-9af4-bdfb3132f1cb' });
 ```
 
 **Input**
@@ -2867,7 +2410,7 @@ Retrieve an invoice (accounts receivable). Mercury GET /api/v1/books/invoice/&#1
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.books.getInvoice({ invoiceId: 'example' });
+await corsair.mercury.api.books.getInvoice({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
 ```
 
 **Input**
@@ -2931,7 +2474,7 @@ Retrieve a journal entry. Mercury GET /api/v1/books/journal-entry/&#123;journalE
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.books.getJournalEntry({ journalEntryId: 'example' });
+await corsair.mercury.api.books.getJournalEntry({ journalEntryId: 'c170875c-9040-527b-b041-7f61c9b6ae29' });
 ```
 
 **Input**
@@ -3415,7 +2958,7 @@ Retrieve a ledger (general ledger account). Mercury GET /api/v1/books/ledger/&#1
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.books.getLedger({ ledgerId: 'example' });
+await corsair.mercury.api.books.getLedger({ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199' });
 ```
 
 **Input**
@@ -3470,7 +3013,7 @@ Retrieve a payroll run. Mercury GET /api/v1/books/payroll-run/&#123;payrollRunId
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.books.getPayrollRun({ payrollRunId: 'example' });
+await corsair.mercury.api.books.getPayrollRun({ payrollRunId: 'de4e3179-536a-5432-aa06-3b6da9d7668b' });
 ```
 
 **Input**
@@ -3532,7 +3075,7 @@ Retrieve a transaction. Mercury GET /api/v1/books/transaction/&#123;transactionI
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.books.getTransaction({ transactionId: 'example', sourceAccountId: 'example' });
+await corsair.mercury.api.books.getTransaction({ transactionId: 'd02e1bbb-b659-5464-820c-bd1ad9043cd6', sourceAccountId: '01c34987-2eb0-563e-a6f4-5f182413fb88' });
 ```
 
 **Input**
@@ -4416,9 +3959,9 @@ Retrieve ledger balances over a date range. Mercury GET /api/v1/books/ledger-bal
 
 ```ts
 await corsair.mercury.api.books.listLedgerBalances({
-	ledgerIds: ['example'],
-	startDate: 'example',
-	endDate: 'example',
+	ledgerIds: ['4d60e2f3-41ed-510a-a429-f2b9fe368199'],
+	startDate: '2026-04-01',
+	endDate: '2026-04-30',
 });
 ```
 
@@ -4533,7 +4076,7 @@ List line entries (general ledger activity) across ledgers. Mercury GET /api/v1/
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.books.listLineEntries({ startDate: 'example', endDate: 'example' });
+await corsair.mercury.api.books.listLineEntries({ startDate: '2026-04-01', endDate: '2026-04-30' });
 ```
 
 **Input**
@@ -5208,9 +4751,9 @@ List a source account's transactions. Mercury GET /api/v1/books/transactions.
 
 ```ts
 await corsair.mercury.api.books.listTransactions({
-	sourceAccountId: 'example',
-	startDate: 'example',
-	endDate: 'example',
+	sourceAccountId: '01c34987-2eb0-563e-a6f4-5f182413fb88',
+	startDate: '2026-04-01',
+	endDate: '2026-04-30',
 	reviewStatus: 'reviewed',
 });
 ```
@@ -5339,7 +4882,7 @@ Edit a bill (accounts payable). Mercury PATCH /api/v1/books/bill/&#123;billId&#1
 **Risk:** `destructive`
 
 ```ts
-await corsair.mercury.api.books.updateBill({ billId: 'example' });
+await corsair.mercury.api.books.updateBill({ billId: 'f9f2f44b-d1c4-51c3-9af4-bdfb3132f1cb' });
 ```
 
 **Input**
@@ -5444,7 +4987,7 @@ Edit an invoice (accounts receivable). Mercury PATCH /api/v1/books/invoice/&#123
 **Risk:** `destructive`
 
 ```ts
-await corsair.mercury.api.books.updateInvoice({ invoiceId: 'example' });
+await corsair.mercury.api.books.updateInvoice({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
 ```
 
 **Input**
@@ -5537,7 +5080,7 @@ Update multiple journal entries. Mercury PUT /api/v1/books/journal-entries.
 
 ```ts
 await corsair.mercury.api.books.updateJournalEntries({
-	updates: [{ journalEntryId: 'example' }],
+	updates: [{ journalEntryId: 'c170875c-9040-527b-b041-7f61c9b6ae29' }],
 });
 ```
 
@@ -5599,7 +5142,7 @@ Update ledgers (general ledger accounts). Mercury PUT /api/v1/books/ledgers.
 
 ```ts
 await corsair.mercury.api.books.updateLedgers({
-	ledgers: [{ ledgerId: 'example' }],
+	ledgers: [{ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199' }],
 });
 ```
 
@@ -5682,7 +5225,7 @@ Set or clear ledger opening balances. Mercury PUT /api/v1/books/ledgers/opening-
 
 ```ts
 await corsair.mercury.api.books.updateLedgersOpeningBalances({
-	openingBalances: [{ ledgerId: 'example', balance: 1 }],
+	openingBalances: [{ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199', balance: 1 }],
 });
 ```
 
@@ -5746,7 +5289,7 @@ Archive a budget. Mercury POST /api/v1/spend/budgets/&#123;budgetId&#125;/archiv
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.budgets.archive({ budgetId: 'example' });
+await corsair.mercury.api.budgets.archive({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4' });
 ```
 
 **Input**
@@ -5777,7 +5320,7 @@ Assign a transaction to a budget. Mercury POST /api/v1/spend/budgets/&#123;budge
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.budgets.assignTransaction({ budgetId: 'example', transactionId: 'example' });
+await corsair.mercury.api.budgets.assignTransaction({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4', transactionId: 'd02e1bbb-b659-5464-820c-bd1ad9043cd6' });
 ```
 
 **Input**
@@ -5837,6 +5380,228 @@ await corsair.mercury.api.budgets.create({ frequency: 'oneTime' });
 
 ---
 
+### get
+
+`budgets.get`
+
+Get a budget. Mercury GET /api/v1/spend/budgets/&#123;budgetId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.budgets.get({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | ID for the budget |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amountPerUserPerPeriod` | `number \| null \| null` | No | A non-negative dollar amount |
+| `description` | `string \| null \| null` | No | — |
+| `endDate` | `string \| null \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID for the budget |
+| `name` | `string \| null \| null` | No | — |
+| `startDate` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`budgets.list`
+
+List budgets. Mercury GET /api/v1/spend/budgets.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.budgets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_at` | `string` | No | The ID of the budget to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the budget to start the page after (exclusive). When provided, results will begin with the budget immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the budget to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgets` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="budgets full type">
+
+```ts
+{
+  amountPerUserPerPeriod?: number | null | null,
+  description?: string | null | null,
+  endDate?: string | null | null,
+  frequency?: string | null,
+  id?: string | null,
+  name?: string | null | null,
+  startDate?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```ts
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listExpenditures
+
+`budgets.listExpenditures`
+
+List a budget's expenditures. Mercury GET /api/v1/spend/budgets/&#123;budgetId&#125;/expenditures.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.budgets.listExpenditures({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | ID for the budget |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_at` | `string` | No | The ID of the budget expenditure to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the budget expenditure to start the page after (exclusive). When provided, results will begin with the budget expenditure immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the budget expenditure to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expenditures` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expenditures full type">
+
+```ts
+{
+  assignedAmount?: number | null | null,
+  expenseId?: string | null | null,
+  id?: string | null,
+  transactionId?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```ts
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMembers
+
+`budgets.listMembers`
+
+List a budget's members. Mercury GET /api/v1/spend/budgets/&#123;budgetId&#125;/members.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.budgets.listMembers({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | ID for the budget |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_at` | `string` | No | The ID of the organization user to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the organization user to start the page after (exclusive). When provided, results will begin with the organization user immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the organization user to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```ts
+{
+  cycleRemaining?: number | null,
+  cycleSpent?: number | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  orgUserId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```ts
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### update
 
 `budgets.update`
@@ -5846,7 +5611,7 @@ Update a budget. Mercury POST /api/v1/spend/budgets/&#123;budgetId&#125;.
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.budgets.update({ budgetId: 'example' });
+await corsair.mercury.api.budgets.update({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4' });
 ```
 
 **Input**
@@ -5885,7 +5650,7 @@ Cancel a card. Mercury POST /api/v1/cards/&#123;cardId&#125;/cancel.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.cards.cancel({ cardId: 'example' });
+await corsair.mercury.api.cards.cancel({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
 ```
 
 **Input**
@@ -5979,7 +5744,7 @@ Create a card. Mercury POST /api/v1/cards.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.cards.create({ kind: 'debit', type: 'virtual', userId: 'example' });
+await corsair.mercury.api.cards.create({ kind: 'debit', type: 'virtual', userId: 'c2b2dc68-43e1-5d37-b6d6-c20a7e2a0f1a' });
 ```
 
 **Input**
@@ -6100,7 +5865,7 @@ Freeze a card. Mercury POST /api/v1/cards/&#123;cardId&#125;/freeze.
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.cards.freeze({ cardId: 'example' });
+await corsair.mercury.api.cards.freeze({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
 ```
 
 **Input**
@@ -6194,7 +5959,7 @@ Get a card. Mercury GET /api/v1/cards/&#123;cardId&#125;.
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.cards.get({ cardId: 'example' });
+await corsair.mercury.api.cards.get({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
 ```
 
 **Input**
@@ -6375,16 +6140,16 @@ await corsair.mercury.api.cards.list({});
 
 ---
 
-### listReveal
+### reveal
 
-`cards.listReveal`
+`cards.reveal`
 
 Reveal card details. Mercury GET /api/v1/cards/&#123;cardId&#125;/reveal.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
-await corsair.mercury.api.cards.listReveal({ cardId: 'example' });
+await corsair.mercury.api.cards.reveal({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
 ```
 
 **Input**
@@ -6428,7 +6193,7 @@ Unfreeze a card. Mercury POST /api/v1/cards/&#123;cardId&#125;/unfreeze.
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.cards.unfreeze({ cardId: 'example' });
+await corsair.mercury.api.cards.unfreeze({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
 ```
 
 **Input**
@@ -6522,7 +6287,7 @@ Update a card. Mercury POST /api/v1/cards/&#123;cardId&#125;.
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.cards.update({ cardId: 'example' });
+await corsair.mercury.api.cards.update({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
 ```
 
 **Input**
@@ -6634,7 +6399,7 @@ Create a new category. Mercury POST /api/v1/categories.
 
 ```ts
 await corsair.mercury.api.categories.create({
-	name: 'example',
+	name: 'Northwind Labs',
 	visibleForCardSpend: true,
 	visibleForOther: true,
 	visibleForReimbursements: true,
@@ -6675,7 +6440,7 @@ Delete a category. Mercury DELETE /api/v1/categories/&#123;expenseCategoryId&#12
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.categories.delete({ expenseCategoryId: 'example' });
+await corsair.mercury.api.categories.delete({ expenseCategoryId: '7f443fb5-6dc3-5b1d-9858-8797920f41d8' });
 ```
 
 **Input**
@@ -6764,7 +6529,7 @@ Edit a category. Mercury POST /api/v1/categories/&#123;expenseCategoryId&#125;.
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.categories.update({ expenseCategoryId: 'example' });
+await corsair.mercury.api.categories.update({ expenseCategoryId: '7f443fb5-6dc3-5b1d-9858-8797920f41d8' });
 ```
 
 **Input**
@@ -6844,7 +6609,7 @@ Get credit account statements. Mercury GET /api/v1/credit/&#123;accountId&#125;/
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.credit.listStatements({ accountId: 'example' });
+await corsair.mercury.api.credit.listStatements({ accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304' });
 ```
 
 **Input**
@@ -6940,7 +6705,7 @@ Create a customer. Mercury POST /api/v1/ar/customers.
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.customers.create({ email: 'ada@example.com', name: 'example' });
+await corsair.mercury.api.customers.create({ email: 'ada@example.com', name: 'Northwind Labs' });
 ```
 
 **Input**
@@ -7009,7 +6774,7 @@ Delete a customer. Mercury DELETE /api/v1/ar/customers/&#123;customerId&#125;.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.customers.delete({ customerId: 'example' });
+await corsair.mercury.api.customers.delete({ customerId: '1bbeb310-f442-5ba2-8bfa-8096a2af62a5' });
 ```
 
 **Input**
@@ -7025,6 +6790,122 @@ await corsair.mercury.api.customers.delete({ customerId: 'example' });
 
 ---
 
+### get
+
+`customers.get`
+
+Get a customer. Mercury GET /api/v1/ar/customers/&#123;customerId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.customers.get({ customerId: '1bbeb310-f442-5ba2-8bfa-8096a2af62a5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | Customer address information for Accounts Receivable API |
+| `deletedAt` | `string \| null \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `id` | `string \| null` | No | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `name` | `string \| null` | No | Name of customer. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```ts
+{
+  address1?: string | null,
+  address2?: string | null | null,
+  city?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  region?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`customers.list`
+
+List all customers. Mercury GET /api/v1/ar/customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_after` | `string` | No | The ID of the customer to start the page after (exclusive). When provided, results will begin with the customer immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the customer to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customers` | `object[] \| null` | No | The list of customers for this page |
+| `page` | `object \| null` | No | Pagination cursors for navigating to next/previous pages |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```ts
+{
+  address?: {
+    address1?: string | null,
+    address2?: string | null | null,
+    city?: string | null,
+    country?: string | null,
+    postalCode?: string | null,
+    region?: string | null
+  } | null | null,
+  deletedAt?: string | null | null,
+  email?: string | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```ts
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### update
 
 `customers.update`
@@ -7035,9 +6916,9 @@ Update a customer. Mercury POST /api/v1/ar/customers/&#123;customerId&#125;.
 
 ```ts
 await corsair.mercury.api.customers.update({
-	customerId: 'example',
+	customerId: '1bbeb310-f442-5ba2-8bfa-8096a2af62a5',
 	email: 'ada@example.com',
-	name: 'example',
+	name: 'Northwind Labs',
 	resendOpenInvoices: true,
 });
 ```
@@ -7112,7 +6993,7 @@ Get event by ID. Mercury GET /api/v1/events/&#123;eventId&#125;.
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.events.get({ eventId: 'example' });
+await corsair.mercury.api.events.get({ eventId: 'c1cbb946-647c-5bdb-8559-279a248ef901' });
 ```
 
 **Input**
@@ -7237,7 +7118,7 @@ Cancel an invoice. Mercury POST /api/v1/ar/invoices/&#123;invoiceId&#125;/cancel
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.invoices.cancel({ invoiceId: 'example' });
+await corsair.mercury.api.invoices.cancel({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
 ```
 
 **Input**
@@ -7266,11 +7147,11 @@ await corsair.mercury.api.invoices.create({
 	achDebitEnabled: true,
 	ccEmails: ['ada@example.com'],
 	creditCardEnabled: true,
-	customerId: 'example',
-	destinationAccountId: 'example',
-	dueDate: 'example',
-	invoiceDate: 'example',
-	lineItems: [{ name: 'example', unitPrice: 1, quantity: 1 }],
+	customerId: '1bbeb310-f442-5ba2-8bfa-8096a2af62a5',
+	destinationAccountId: 'af729a55-42e8-5548-8e37-98ee4a3a4a19',
+	dueDate: '2026-05-01',
+	invoiceDate: '2026-04-01',
+	lineItems: [{ name: 'Northwind Labs', unitPrice: 1, quantity: 1 }],
 	useRealAccountNumber: true,
 });
 ```
@@ -7361,24 +7242,304 @@ await corsair.mercury.api.invoices.create({
 
 ---
 
+### downloadPdf
+
+`invoices.downloadPdf`
+
+Download invoice PDF. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;/pdf.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.invoices.downloadPdf({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | ID for the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`invoices.get`
+
+Get an invoice. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.invoices.get({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | ID for the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `achDebitEnabled` | `boolean \| null` | No | Whether or not the invoice can be paid via ach debit. |
+| `amount` | `number \| null` | No | The total amount of the invoice line items plus taxes. |
+| `canceledAt` | `string \| null \| null` | No | — |
+| `ccEmails` | `string[] \| null` | No | Emails to be CCed on invoice notifications/reminders. |
+| `createdAt` | `string \| null` | No | — |
+| `creditCardEnabled` | `boolean \| null` | No | Whether or not the invoice can be paid via credit card. Requires stripe to be setup for the Mercury account. |
+| `currencyCode` | `string \| null` | No | — |
+| `customerId` | `string \| null` | No | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `destinationAccountId` | `string \| null` | No | ID for a Mercury account. |
+| `dueDate` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID for the invoice. |
+| `internalNote` | `string \| null \| null` | No | Internal note for the invoice, visible by users in the mercury organization but not visible to payers. |
+| `invoiceDate` | `string \| null` | No | — |
+| `invoiceNumber` | `string \| null` | No | The payer facing invoice number/identifier. |
+| `lineItems` | `object[] \| null` | No | The line items for the invoice. |
+| `payerMemo` | `string \| null \| null` | No | Memo for the payer of the invoice. |
+| `poNumber` | `string \| null \| null` | No | Purchase order number for the invoice if applicable. |
+| `servicePeriodEndDate` | `string \| null \| null` | No | — |
+| `servicePeriodStartDate` | `string \| null \| null` | No | — |
+| `slug` | `string \| null` | No | Public slug for an invoice. Used to construct the pay page URL as well as the URL to retrieve the PDF of the invoice. |
+| `status` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `useRealAccountNumber` | `boolean \| null` | No | Whether or not the invoice payment instructions will show the real account and routing number for the destination account or use virtual account numbers instead. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```ts
+{
+  name?: string | null,
+  productId?: string | null | null,
+  quantity?: number | null,
+  salesTaxRate?: number | null | null,
+  unitPrice?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`invoices.list`
+
+List all invoices. Mercury GET /api/v1/ar/invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+| `start_after` | `string` | No | The ID of the invoice to start the page after (exclusive). When provided, results will begin with the invoice immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the invoice to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | List of invoices in the current page |
+| `page` | `object \| null` | No | Pagination information including cursors for navigating to next/previous pages |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```ts
+{
+  achDebitEnabled?: boolean | null,
+  amount?: number | null,
+  canceledAt?: string | null | null,
+  ccEmails?: string[] | null,
+  createdAt?: string | null,
+  creditCardEnabled?: boolean | null,
+  currencyCode?: string | null,
+  customerId?: string | null,
+  destinationAccountId?: string | null,
+  dueDate?: string | null,
+  id?: string | null,
+  internalNote?: string | null | null,
+  invoiceDate?: string | null,
+  invoiceNumber?: string | null,
+  payerMemo?: string | null | null,
+  poNumber?: string | null | null,
+  slug?: string | null,
+  status?: string | null,
+  updatedAt?: string | null,
+  useRealAccountNumber?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```ts
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAttachments
+
+`invoices.listAttachments`
+
+List invoice attachments. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;/attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.invoices.listAttachments({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | ID for the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | The list of attachments |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```ts
+{
+  fileName?: string | null,
+  id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPayments
+
+`invoices.listPayments`
+
+List invoice payments. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;/payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.invoices.listPayments({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | ID for the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[] \| null` | No | The payments applied to the invoice. |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```ts
+{
+  amount?: number | null,
+  appliedDate?: string | null,
+  cardCharge?: {
+    brand?: string | null,
+    last4?: string | null
+  } | null | null,
+  createdAt?: string | null,
+  currencyCode?: string | null,
+  id?: string | null,
+  manual?: {
+    method?: string | null
+  } | null | null,
+  transaction?: {
+    counterpartyName?: string | null,
+    id?: string | null,
+    kind?: string | null,
+    matchedBy?: string | null,
+    status?: string | null
+  } | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### update
 
 `invoices.update`
 
 Update an invoice. Mercury POST /api/v1/ar/invoices/&#123;invoiceId&#125;.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mercury.api.invoices.update({
-	invoiceId: 'example',
+	invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939',
 	achDebitEnabled: true,
 	ccEmails: ['ada@example.com'],
 	creditCardEnabled: true,
-	dueDate: 'example',
-	invoiceDate: 'example',
-	invoiceNumber: 'example',
-	lineItems: [{ name: 'example', unitPrice: 1, quantity: 1 }],
+	dueDate: '2026-05-01',
+	invoiceDate: '2026-04-01',
+	invoiceNumber: 'INV-1042',
+	lineItems: [{ name: 'Northwind Labs', unitPrice: 1, quantity: 1 }],
 	useRealAccountNumber: true,
 });
 ```
@@ -7527,16 +7688,16 @@ await corsair.mercury.api.merchants.list({});
 
 ## Organization
 
-### list
+### get
 
-`organization.list`
+`organization.get`
 
 Get organization information. Mercury GET /api/v1/organization.
 
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.organization.list({});
+await corsair.mercury.api.organization.get({});
 ```
 
 **Input:** _empty object_
@@ -7584,11 +7745,11 @@ Request to send money. Mercury POST /api/v1/account/&#123;accountId&#125;/reques
 
 ```ts
 await corsair.mercury.api.paymentRequests.create({
-	accountId: 'example',
+	accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304',
 	amount: 1,
-	idempotencyKey: 'example',
+	idempotencyKey: '6cdc24ca-b6f4-4e69-8792-548656aec633',
 	paymentMethod: 'ach',
-	recipientId: 'example',
+	recipientId: 'e159e118-f5e9-5ad7-afab-61faf9825b85',
 });
 ```
 
@@ -7658,6 +7819,133 @@ await corsair.mercury.api.paymentRequests.create({
 
 ---
 
+### get
+
+`paymentRequests.get`
+
+Get send money approval request by ID. Mercury GET /api/v1/request-send-money/&#123;requestId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.paymentRequests.get({ requestId: '23d34f53-774f-576c-9104-a88e8bab05ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | ID for the send money approval request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | ID for a Mercury account. |
+| `amount` | `number \| null` | No | A positive dollar amount with at least 1 cent. |
+| `createdAt` | `string \| null` | No | — |
+| `memo` | `string \| null \| null` | No | — |
+| `numberOfApproversRequired` | `number \| null \| null` | No | Total number of approvals required for this payment to be sent. Omitted for older requests where the requirement is not available. |
+| `paymentMethod` | `string \| null` | No | — |
+| `recipientId` | `string \| null` | No | ID for a Mercury account. |
+| `requestId` | `string \| null` | No | — |
+| `requestedByUserId` | `string \| null` | No | ID for the user |
+| `requesterMayApprove` | `boolean \| null \| null` | No | True when the approval requirement recorded for this payment names the requester as its approver. Reflects the recorded requirement, not the requester's current standing, so submitting the approval can still be refused. The value persists after the request settles and says only whether the requirement names the requester; whether an approval is still outstanding is carried by numberOfApproversRequired and status. Omitted for older requests where the requirement is not available. |
+| `reviews` | `object[] \| null` | No | Approval decisions recorded against this request, ordered from oldest to most recent. |
+| `scheduledSendDate` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```ts
+{
+  reviewedAt?: string | null,
+  reviewerUserId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`paymentRequests.list`
+
+List send money approval requests. Mercury GET /api/v1/request-send-money.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.paymentRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | No | ID for a Mercury account. |
+| `status` | `pendingApproval \| approved \| rejected \| cancelled` | No | — |
+| `start_after` | `string` | No | The ID of the send money approval request to start the page after (exclusive). When provided, results will begin with the send money approval request immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the send money approval request to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `requests` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```ts
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```ts
+{
+  accountId?: string | null,
+  amount?: number | null,
+  createdAt?: string | null,
+  memo?: string | null | null,
+  numberOfApproversRequired?: number | null | null,
+  paymentMethod?: string | null,
+  recipientId?: string | null,
+  requestId?: string | null,
+  requestedByUserId?: string | null,
+  requesterMayApprove?: boolean | null | null,
+  reviews?: {
+    reviewedAt?: string | null,
+    reviewerUserId?: string | null,
+    status?: string | null
+  }[] | null,
+  scheduledSendDate?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Products
 
 ### create
@@ -7669,7 +7957,7 @@ Create a product. Mercury POST /api/v1/ar/products.
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.products.create({ name: 'example', unitPrice: 1 });
+await corsair.mercury.api.products.create({ name: 'Northwind Labs', unitPrice: 1 });
 ```
 
 **Input**
@@ -7705,7 +7993,7 @@ Delete a product. Mercury DELETE /api/v1/ar/products/&#123;productId&#125;.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.products.delete({ productId: 'example' });
+await corsair.mercury.api.products.delete({ productId: '8b22bb0d-24d5-57eb-8ec0-3d9134cdde16' });
 ```
 
 **Input**
@@ -7721,25 +8009,26 @@ await corsair.mercury.api.products.delete({ productId: 'example' });
 
 ---
 
-## Recipient
+### list
 
-### get
+`products.list`
 
-`recipient.get`
-
-Get recipient by ID. Mercury GET /api/v1/recipient/&#123;recipientId&#125;.
+List all products. Mercury GET /api/v1/ar/products.
 
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.recipient.get({ recipientId: 'example' });
+await corsair.mercury.api.products.list({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `recipientId` | `string` | Yes | ID for a Mercury account. |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_after` | `string` | No | The ID of the product to start the page after (exclusive). When provided, results will begin with the product immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the product to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
 
 
 
@@ -7747,225 +8036,198 @@ await corsair.mercury.api.recipient.get({ recipientId: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `address` | `object \| null` | No | — |
-| `attachments` | `object[] \| null` | No | — |
-| `checkInfo` | `object \| null` | No | — |
-| `contactEmail` | `string \| null \| null` | No | — |
-| `dateLastPaid` | `string \| null \| null` | No | — |
-| `defaultAddress` | `object \| null` | No | — |
-| `defaultPaymentMethod` | `string \| null` | No | — |
-| `domesticWireRoutingInfo` | `object \| null` | No | — |
-| `electronicRoutingInfo` | `object \| null` | No | — |
-| `emails` | `string[] \| null` | No | — |
-| `id` | `string \| null` | No | ID for a Mercury account. |
-| `internationalWireRoutingInfo` | `object \| null` | No | — |
-| `inviteId` | `string \| null \| null` | No | — |
-| `isBusiness` | `boolean \| null \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `nickname` | `string \| null \| null` | No | — |
-| `realTimePaymentRoutingInfo` | `object \| null` | No | — |
-| `status` | `string \| null` | No | — |
+| `page` | `object \| null` | No | Pagination cursors for navigating to next/previous pages |
+| `products` | `object[] \| null` | No | The list of products for this page |
 
 <AccordionGroup>
-<Accordion title="address full type">
+<Accordion title="page full type">
 
 ```ts
 {
-  address1?: string | null,
-  address2?: string | null | null,
-  city?: string | null,
-  country?: string | null,
-  name?: string | null,
-  postalCode?: string | null,
-  region?: string | null
-} | null | null
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
 ```
 </Accordion>
 
-<Accordion title="attachments full type">
+<Accordion title="products full type">
 
 ```ts
 {
-  fileName?: string | null,
-  formType?: string | null | null,
-  uploadedAt?: string | null,
-  url?: string | null
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null,
+  unitPrice?: number | null,
+  updatedAt?: string | null
 }[] | null
 ```
 </Accordion>
+</AccordionGroup>
 
-<Accordion title="checkInfo full type">
+
+
+---
+
+## Receipts
+
+### create
+
+`receipts.create`
+
+Request a receipt upload URL. Mercury POST /api/v1/spend/receipts.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.receipts.create({ fileName: 'invoice-1042.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency-key` | `string` | No | — |
+| `fileName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID for the receipt |
+| `upload` | `string \| null` | No | The presigned URL to upload the receipt file to. |
+
+
+
+---
+
+### get
+
+`receipts.get`
+
+Get a receipt. Mercury GET /api/v1/spend/receipts/&#123;receiptId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.receipts.get({ receiptId: 'c4d11606-6e56-5dbd-985b-c27babb853ec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiptId` | `string` | Yes | ID for the receipt |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `failureReason` | `string \| null \| null` | No | — |
+| `fileName` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID for the receipt |
+| `matchedAttachmentId` | `string \| null \| null` | No | ID for the attachment. |
+| `matchedTransactionId` | `string \| null \| null` | No | ID for this transaction |
+| `status` | `string \| null` | No | — |
+| `uploadedAt` | `string \| null \| null` | No | — |
+
+
+
+---
+
+### list
+
+`receipts.list`
+
+List receipts. Mercury GET /api/v1/spend/receipts.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.receipts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_at` | `string` | No | The ID of the receipt to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the receipt to start the page after (exclusive). When provided, results will begin with the receipt immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the receipt to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `receipts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
 
 ```ts
 {
-  address?: {
-    address1?: string | null,
-    address2?: string | null | null,
-    city?: string | null,
-    country?: string | null,
-    postalCode?: string | null,
-    region?: string | null
-  } | null
-} | null | null
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
 ```
 </Accordion>
 
-<Accordion title="defaultAddress full type">
+<Accordion title="receipts full type">
 
 ```ts
 {
-  address1?: string | null,
-  address2?: string | null | null,
-  city?: string | null,
-  country?: string | null,
-  postalCode?: string | null,
-  region?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="domesticWireRoutingInfo full type">
-
-```ts
-{
-  accountNumber?: string | null,
-  address?: {
-    address1?: string | null,
-    address2?: string | null | null,
-    city?: string | null,
-    country?: string | null,
-    postalCode?: string | null,
-    region?: string | null
-  } | null | null,
-  bankName?: string | null | null,
-  routingNumber?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="electronicRoutingInfo full type">
-
-```ts
-{
-  accountNumber?: string | null,
-  address?: {
-    address1?: string | null,
-    address2?: string | null | null,
-    city?: string | null,
-    country?: string | null,
-    postalCode?: string | null,
-    region?: string | null
-  } | null | null,
-  bankName?: string | null | null,
-  electronicAccountType?: string | null,
-  routingNumber?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="internationalWireRoutingInfo full type">
-
-```ts
-{
-  address?: {
-    address1?: string | null,
-    address2?: string | null | null,
-    city?: string | null,
-    country?: string | null,
-    postalCode?: string | null,
-    region?: string | null
-  } | null | null,
-  bankDetails?: {
-    bankCityState?: string | null,
-    bankCountry?: string | null,
-    bankName?: string | null
-  } | null | null,
-  correspondentInfo?: {
-    bankName?: string | null | null,
-    routingNumber?: string | null | null,
-    swiftCode?: string | null | null
-  } | null | null,
-  countrySpecific?: {
-    argentina?: {
-      legalId?: string | null
-    } | null | null,
-    australia?: {
-      bsbCode?: string | null
-    } | null | null,
-    brazil?: {
-      legalId?: string | null
-    } | null | null,
-    canada?: {
-      bankCode?: string | null,
-      transitNumber?: string | null
-    } | null | null,
-    chile?: {
-      legalId?: string | null
-    } | null | null,
-    colombia?: {
-      legalId?: string | null
-    } | null | null,
-    dominicanRepublic?: {
-      accountType?: string | null,
-      legalId?: string | null
-    } | null | null,
-    honduras?: {
-      accountType?: string | null,
-      legalId?: string | null
-    } | null | null,
-    india?: {
-      ifscCode?: string | null
-    } | null | null,
-    indonesia?: {
-      bankCode?: string | null
-    } | null | null,
-    kazakhstan?: {
-      legalId?: string | null
-    } | null | null,
-    pakistan?: {
-      legalId?: string | null,
-      legalIdType?: string | null
-    } | null | null,
-    paraguay?: {
-      legalId?: string | null
-    } | null | null,
-    philippines?: {
-      routingNumber?: string | null
-    } | null | null,
-    russia?: {
-      inn?: string | null
-    } | null | null,
-    southAfrica?: {
-      branchCode?: string | null
-    } | null | null
-  } | null,
-  emailAddress?: string | null | null,
-  iban?: string | null,
-  phoneNumber?: string | null | null,
-  swiftCode?: string | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="realTimePaymentRoutingInfo full type">
-
-```ts
-{
-  accountNumber?: string | null,
-  address?: {
-    address1?: string | null,
-    address2?: string | null | null,
-    city?: string | null,
-    country?: string | null,
-    postalCode?: string | null,
-    region?: string | null
-  } | null | null,
-  bankName?: string | null | null,
-  routingNumber?: string | null
-} | null | null
+  createdAt?: string | null,
+  failureReason?: string | null | null,
+  fileName?: string | null,
+  id?: string | null,
+  matchedAttachmentId?: string | null | null,
+  matchedTransactionId?: string | null | null,
+  status?: string | null,
+  uploadedAt?: string | null | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### match
+
+`receipts.match`
+
+Match a receipt. Mercury POST /api/v1/spend/receipts/&#123;receiptId&#125;/match.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.receipts.match({ receiptId: 'c4d11606-6e56-5dbd-985b-c27babb853ec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiptId` | `string` | Yes | ID for the receipt |
+| `idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
 
 
 
@@ -8034,7 +8296,7 @@ Delete a recipient invite. Mercury DELETE /api/v1/recipients/invites/&#123;invit
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.recipientInvites.delete({ inviteId: 'example' });
+await corsair.mercury.api.recipientInvites.delete({ inviteId: '2236dd05-ff15-5678-9f05-2f831db61efc' });
 ```
 
 **Input**
@@ -8055,6 +8317,112 @@ await corsair.mercury.api.recipientInvites.delete({ inviteId: 'example' });
 
 ---
 
+### get
+
+`recipientInvites.get`
+
+Get recipient invite by ID. Mercury GET /api/v1/recipients/invites/&#123;inviteId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.recipientInvites.get({ inviteId: '2236dd05-ff15-5678-9f05-2f831db61efc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inviteId` | `string` | Yes | ID for the invite |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactEmail` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | ID for the invite |
+| `name` | `string \| null` | No | Recipient name the invite was created for. |
+| `notes` | `string \| null \| null` | No | Notes shown to the recipient, if any. |
+| `onboardingUrl` | `string \| null` | No | URL where the recipient submits their payment details. |
+| `paymentMethods` | `string[] \| null` | No | Payment methods the recipient may submit details for. |
+| `recipientId` | `string \| null \| null` | No | ID for a Mercury account. |
+| `requireTaxDocument` | `boolean \| null` | No | Whether the recipient must upload a tax document. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`recipientInvites.list`
+
+List recipient invites. Mercury GET /api/v1/recipients/invites.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.recipientInvites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_after` | `string` | No | The ID of the recipient invite to start the page after (exclusive). When provided, results will begin with the recipient invite immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the recipient invite to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+| `status` | `created \| completed \| expired \| declined` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invites` | `object[] \| null` | No | List of invites in the current page. |
+| `page` | `object \| null` | No | Pagination cursors (inviteId) for navigating to next/previous pages. |
+
+<AccordionGroup>
+<Accordion title="invites full type">
+
+```ts
+{
+  contactEmail?: string | null,
+  createdAt?: string | null,
+  expiresAt?: string | null | null,
+  id?: string | null,
+  name?: string | null,
+  notes?: string | null | null,
+  onboardingUrl?: string | null,
+  paymentMethods?: string[] | null,
+  recipientId?: string | null | null,
+  requireTaxDocument?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```ts
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Recipients
 
 ### create
@@ -8068,7 +8436,7 @@ Add a new recipient. Mercury POST /api/v1/recipients.
 ```ts
 await corsair.mercury.api.recipients.create({
 	emails: ['ada@example.com'],
-	name: 'example',
+	name: 'Northwind Labs',
 });
 ```
 
@@ -8376,7 +8744,7 @@ Delete a recipient. Mercury DELETE /api/v1/recipient/&#123;recipientId&#125;.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.recipients.delete({ recipientId: 'example' });
+await corsair.mercury.api.recipients.delete({ recipientId: 'e159e118-f5e9-5ad7-afab-61faf9825b85' });
 ```
 
 **Input**
@@ -8397,23 +8765,23 @@ await corsair.mercury.api.recipients.delete({ recipientId: 'example' });
 
 ---
 
-### getInvites
+### get
 
-`recipients.getInvites`
+`recipients.get`
 
-Get recipient invite by ID. Mercury GET /api/v1/recipients/invites/&#123;inviteId&#125;.
+Get recipient by ID. Mercury GET /api/v1/recipient/&#123;recipientId&#125;.
 
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.recipients.getInvites({ inviteId: 'example' });
+await corsair.mercury.api.recipients.get({ recipientId: 'e159e118-f5e9-5ad7-afab-61faf9825b85' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `inviteId` | `string` | Yes | ID for the invite |
+| `recipientId` | `string` | Yes | ID for a Mercury account. |
 
 
 
@@ -8421,17 +8789,225 @@ await corsair.mercury.api.recipients.getInvites({ inviteId: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contactEmail` | `string \| null` | No | — |
-| `createdAt` | `string \| null` | No | — |
-| `expiresAt` | `string \| null \| null` | No | — |
-| `id` | `string \| null` | No | ID for the invite |
-| `name` | `string \| null` | No | Recipient name the invite was created for. |
-| `notes` | `string \| null \| null` | No | Notes shown to the recipient, if any. |
-| `onboardingUrl` | `string \| null` | No | URL where the recipient submits their payment details. |
-| `paymentMethods` | `string[] \| null` | No | Payment methods the recipient may submit details for. |
-| `recipientId` | `string \| null \| null` | No | ID for a Mercury account. |
-| `requireTaxDocument` | `boolean \| null` | No | Whether the recipient must upload a tax document. |
+| `address` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `checkInfo` | `object \| null` | No | — |
+| `contactEmail` | `string \| null \| null` | No | — |
+| `dateLastPaid` | `string \| null \| null` | No | — |
+| `defaultAddress` | `object \| null` | No | — |
+| `defaultPaymentMethod` | `string \| null` | No | — |
+| `domesticWireRoutingInfo` | `object \| null` | No | — |
+| `electronicRoutingInfo` | `object \| null` | No | — |
+| `emails` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | ID for a Mercury account. |
+| `internationalWireRoutingInfo` | `object \| null` | No | — |
+| `inviteId` | `string \| null \| null` | No | — |
+| `isBusiness` | `boolean \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `nickname` | `string \| null \| null` | No | — |
+| `realTimePaymentRoutingInfo` | `object \| null` | No | — |
 | `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```ts
+{
+  address1?: string | null,
+  address2?: string | null | null,
+  city?: string | null,
+  country?: string | null,
+  name?: string | null,
+  postalCode?: string | null,
+  region?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```ts
+{
+  fileName?: string | null,
+  formType?: string | null | null,
+  uploadedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="checkInfo full type">
+
+```ts
+{
+  address?: {
+    address1?: string | null,
+    address2?: string | null | null,
+    city?: string | null,
+    country?: string | null,
+    postalCode?: string | null,
+    region?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="defaultAddress full type">
+
+```ts
+{
+  address1?: string | null,
+  address2?: string | null | null,
+  city?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  region?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="domesticWireRoutingInfo full type">
+
+```ts
+{
+  accountNumber?: string | null,
+  address?: {
+    address1?: string | null,
+    address2?: string | null | null,
+    city?: string | null,
+    country?: string | null,
+    postalCode?: string | null,
+    region?: string | null
+  } | null | null,
+  bankName?: string | null | null,
+  routingNumber?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="electronicRoutingInfo full type">
+
+```ts
+{
+  accountNumber?: string | null,
+  address?: {
+    address1?: string | null,
+    address2?: string | null | null,
+    city?: string | null,
+    country?: string | null,
+    postalCode?: string | null,
+    region?: string | null
+  } | null | null,
+  bankName?: string | null | null,
+  electronicAccountType?: string | null,
+  routingNumber?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="internationalWireRoutingInfo full type">
+
+```ts
+{
+  address?: {
+    address1?: string | null,
+    address2?: string | null | null,
+    city?: string | null,
+    country?: string | null,
+    postalCode?: string | null,
+    region?: string | null
+  } | null | null,
+  bankDetails?: {
+    bankCityState?: string | null,
+    bankCountry?: string | null,
+    bankName?: string | null
+  } | null | null,
+  correspondentInfo?: {
+    bankName?: string | null | null,
+    routingNumber?: string | null | null,
+    swiftCode?: string | null | null
+  } | null | null,
+  countrySpecific?: {
+    argentina?: {
+      legalId?: string | null
+    } | null | null,
+    australia?: {
+      bsbCode?: string | null
+    } | null | null,
+    brazil?: {
+      legalId?: string | null
+    } | null | null,
+    canada?: {
+      bankCode?: string | null,
+      transitNumber?: string | null
+    } | null | null,
+    chile?: {
+      legalId?: string | null
+    } | null | null,
+    colombia?: {
+      legalId?: string | null
+    } | null | null,
+    dominicanRepublic?: {
+      accountType?: string | null,
+      legalId?: string | null
+    } | null | null,
+    honduras?: {
+      accountType?: string | null,
+      legalId?: string | null
+    } | null | null,
+    india?: {
+      ifscCode?: string | null
+    } | null | null,
+    indonesia?: {
+      bankCode?: string | null
+    } | null | null,
+    kazakhstan?: {
+      legalId?: string | null
+    } | null | null,
+    pakistan?: {
+      legalId?: string | null,
+      legalIdType?: string | null
+    } | null | null,
+    paraguay?: {
+      legalId?: string | null
+    } | null | null,
+    philippines?: {
+      routingNumber?: string | null
+    } | null | null,
+    russia?: {
+      inn?: string | null
+    } | null | null,
+    southAfrica?: {
+      branchCode?: string | null
+    } | null | null
+  } | null,
+  emailAddress?: string | null | null,
+  iban?: string | null,
+  phoneNumber?: string | null | null,
+  swiftCode?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="realTimePaymentRoutingInfo full type">
+
+```ts
+{
+  accountNumber?: string | null,
+  address?: {
+    address1?: string | null,
+    address2?: string | null | null,
+    city?: string | null,
+    country?: string | null,
+    postalCode?: string | null,
+    region?: string | null
+  } | null | null,
+  bankName?: string | null | null,
+  routingNumber?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -8714,82 +9290,16 @@ await corsair.mercury.api.recipients.listAttachments({});
 
 ---
 
-### listInvites
-
-`recipients.listInvites`
-
-List recipient invites. Mercury GET /api/v1/recipients/invites.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.recipients.listInvites({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-| `start_after` | `string` | No | The ID of the recipient invite to start the page after (exclusive). When provided, results will begin with the recipient invite immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the recipient invite to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
-| `status` | `created \| completed \| expired \| declined` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `invites` | `object[] \| null` | No | List of invites in the current page. |
-| `page` | `object \| null` | No | Pagination cursors (inviteId) for navigating to next/previous pages. |
-
-<AccordionGroup>
-<Accordion title="invites full type">
-
-```ts
-{
-  contactEmail?: string | null,
-  createdAt?: string | null,
-  expiresAt?: string | null | null,
-  id?: string | null,
-  name?: string | null,
-  notes?: string | null | null,
-  onboardingUrl?: string | null,
-  paymentMethods?: string[] | null,
-  recipientId?: string | null | null,
-  requireTaxDocument?: boolean | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### update
 
 `recipients.update`
 
 Edit information about a specific recipient. Mercury POST /api/v1/recipient/&#123;recipientId&#125;.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.mercury.api.recipients.update({ recipientId: 'example' });
+await corsair.mercury.api.recipients.update({ recipientId: 'e159e118-f5e9-5ad7-afab-61faf9825b85' });
 ```
 
 **Input**
@@ -9133,7 +9643,7 @@ Upload a recipient attachment. Mercury POST /api/v1/recipient/&#123;recipientId&
 
 ```ts
 await corsair.mercury.api.recipients.uploadAttachment({
-	recipientId: 'example',
+	recipientId: 'e159e118-f5e9-5ad7-afab-61faf9825b85',
 	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
 });
 ```
@@ -9185,7 +9695,7 @@ Approve a reimbursement. Mercury POST /api/v1/spend/reimbursements/&#123;reimbur
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.reimbursements.approve({ reimbursementId: 'example' });
+await corsair.mercury.api.reimbursements.approve({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17' });
 ```
 
 **Input**
@@ -9239,7 +9749,7 @@ Cancel a reimbursement. Mercury POST /api/v1/spend/reimbursements/&#123;reimburs
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.reimbursements.cancel({ reimbursementId: 'example' });
+await corsair.mercury.api.reimbursements.cancel({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17' });
 ```
 
 **Input**
@@ -9272,9 +9782,9 @@ Create a reimbursement. Mercury POST /api/v1/spend/reimbursements.
 ```ts
 await corsair.mercury.api.reimbursements.create({
 	amount: 1,
-	currency: 'example',
-	datePaidFor: 'example',
-	merchantName: 'example',
+	currency: 'USD',
+	datePaidFor: '2026-04-15',
+	merchantName: 'Northwind Office Supply',
 });
 ```
 
@@ -9311,7 +9821,7 @@ Deny a reimbursement. Mercury POST /api/v1/spend/reimbursements/&#123;reimbursem
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.reimbursements.deny({ reimbursementId: 'example', reason: 'example' });
+await corsair.mercury.api.reimbursements.deny({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17', reason: 'Duplicate expense' });
 ```
 
 **Input**
@@ -9334,6 +9844,128 @@ await corsair.mercury.api.reimbursements.deny({ reimbursementId: 'example', reas
 
 ---
 
+### get
+
+`reimbursements.get`
+
+Get a reimbursement. Mercury GET /api/v1/spend/reimbursements/&#123;reimbursementId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.reimbursements.get({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | ID for the expense |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The positive amount spent in the submitted currency. |
+| `attachments` | `object[] \| null` | No | — |
+| `categoryId` | `string \| null \| null` | No | ID for the category |
+| `currency` | `string \| null` | No | — |
+| `datePaidFor` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID for the expense |
+| `merchantName` | `string \| null \| null` | No | — |
+| `notes` | `string \| null \| null` | No | — |
+| `paymentStatus` | `string \| null` | No | Payout state, separate from review. - `pending`: no payout in progress. The reimbursement isn't approved yet, or it's approved and waiting for a payout batch. A canceled payout, or one Mercury retries automatically, also returns to `pending`. - `initiated`: the payout is in progress. - `paid`: the payout completed. - `failed`: the payout failed. Mercury retries in a later batch once the submitter fixes their payout account, unless they've left the organization. - `paidOutsideMercury`: an approver recorded that the submitter was paid outside Mercury, so Mercury won't pay it. Its review status is `approved`. |
+| `reviewStatus` | `string \| null` | No | Review state, separate from payment. - `submitted`: waiting for review. - `updatesRequested`: a reviewer asked the submitter for changes. - `approved`: a reviewer approved it. `paymentStatus` shows the payout. - `denied`: a reviewer denied it. - `canceled`: the submitter canceled it. |
+| `submittedAt` | `string \| null` | No | — |
+| `submitterUserId` | `string \| null` | No | ID for the user |
+| `transactionId` | `string \| null \| null` | No | ID for this transaction |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```ts
+{
+  fileName?: string | null,
+  id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`reimbursements.list`
+
+List reimbursements. Mercury GET /api/v1/spend/reimbursements.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.reimbursements.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_at` | `string` | No | The ID of the reimbursement to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the reimbursement to start the page after (exclusive). When provided, results will begin with the reimbursement immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the reimbursement to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `reimbursements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```ts
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reimbursements full type">
+
+```ts
+{
+  amount?: number | null,
+  attachments?: {
+    fileName?: string | null,
+    id?: string | null,
+    url?: string | null
+  }[] | null,
+  currency?: string | null,
+  id?: string | null,
+  paymentStatus?: string | null,
+  reviewStatus?: string | null,
+  submittedAt?: string | null,
+  submitterUserId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### markPaid
 
 `reimbursements.markPaid`
@@ -9343,7 +9975,7 @@ Mark a reimbursement as paid outside Mercury. Mercury POST /api/v1/spend/reimbur
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.reimbursements.markPaid({ reimbursementId: 'example' });
+await corsair.mercury.api.reimbursements.markPaid({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17' });
 ```
 
 **Input**
@@ -9375,7 +10007,7 @@ Unmark a reimbursement as paid outside Mercury. Mercury POST /api/v1/spend/reimb
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.reimbursements.unmarkPaid({ reimbursementId: 'example' });
+await corsair.mercury.api.reimbursements.unmarkPaid({ reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17' });
 ```
 
 **Input**
@@ -9407,11 +10039,11 @@ Update a reimbursement. Mercury PUT /api/v1/spend/reimbursements/&#123;reimburse
 
 ```ts
 await corsair.mercury.api.reimbursements.update({
-	reimbursementId: 'example',
+	reimbursementId: 'efff67ba-42b0-53bb-b921-389d577a1e17',
 	amount: 1,
-	currency: 'example',
-	datePaidFor: 'example',
-	merchantName: 'example',
+	currency: 'USD',
+	datePaidFor: '2026-04-15',
+	merchantName: 'Northwind Office Supply',
 });
 ```
 
@@ -9440,266 +10072,43 @@ await corsair.mercury.api.reimbursements.update({
 
 ---
 
-## Request Send Money
-
-### get
-
-`requestSendMoney.get`
-
-Get send money approval request by ID. Mercury GET /api/v1/request-send-money/&#123;requestId&#125;.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.requestSendMoney.get({ requestId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestId` | `string` | Yes | ID for the send money approval request |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accountId` | `string \| null` | No | ID for a Mercury account. |
-| `amount` | `number \| null` | No | A positive dollar amount with at least 1 cent. |
-| `createdAt` | `string \| null` | No | — |
-| `memo` | `string \| null \| null` | No | — |
-| `numberOfApproversRequired` | `number \| null \| null` | No | Total number of approvals required for this payment to be sent. Omitted for older requests where the requirement is not available. |
-| `paymentMethod` | `string \| null` | No | — |
-| `recipientId` | `string \| null` | No | ID for a Mercury account. |
-| `requestId` | `string \| null` | No | — |
-| `requestedByUserId` | `string \| null` | No | ID for the user |
-| `requesterMayApprove` | `boolean \| null \| null` | No | True when the approval requirement recorded for this payment names the requester as its approver. Reflects the recorded requirement, not the requester's current standing, so submitting the approval can still be refused. The value persists after the request settles and says only whether the requirement names the requester; whether an approval is still outstanding is carried by numberOfApproversRequired and status. Omitted for older requests where the requirement is not available. |
-| `reviews` | `object[] \| null` | No | Approval decisions recorded against this request, ordered from oldest to most recent. |
-| `scheduledSendDate` | `string \| null \| null` | No | — |
-| `status` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="reviews full type">
-
-```ts
-{
-  reviewedAt?: string | null,
-  reviewerUserId?: string | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### list
-
-`requestSendMoney.list`
-
-List send money approval requests. Mercury GET /api/v1/request-send-money.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.requestSendMoney.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accountId` | `string` | No | ID for a Mercury account. |
-| `status` | `pendingApproval \| approved \| rejected \| cancelled` | No | — |
-| `start_after` | `string` | No | The ID of the send money approval request to start the page after (exclusive). When provided, results will begin with the send money approval request immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the send money approval request to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `object \| null` | No | — |
-| `requests` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="requests full type">
-
-```ts
-{
-  accountId?: string | null,
-  amount?: number | null,
-  createdAt?: string | null,
-  memo?: string | null | null,
-  numberOfApproversRequired?: number | null | null,
-  paymentMethod?: string | null,
-  recipientId?: string | null,
-  requestId?: string | null,
-  requestedByUserId?: string | null,
-  requesterMayApprove?: boolean | null | null,
-  reviews?: {
-    reviewedAt?: string | null,
-    reviewerUserId?: string | null,
-    status?: string | null
-  }[] | null,
-  scheduledSendDate?: string | null | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## Request Transfer
-
-### get
-
-`requestTransfer.get`
-
-Get transfer approval request by ID. Mercury GET /api/v1/request-transfer/&#123;requestId&#125;.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.requestTransfer.get({ requestId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestId` | `string` | Yes | ID for the transfer money approval request |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `amount` | `number \| null` | No | A positive dollar amount with at least 1 cent. |
-| `createdAt` | `string \| null` | No | — |
-| `destinationAccountId` | `string \| null` | No | ID for a Mercury account. |
-| `memo` | `string \| null \| null` | No | Memo that appears on the resulting transaction. |
-| `note` | `string \| null \| null` | No | Internal note recorded on the request. Not shown to any counterparty. |
-| `numberOfApproversRequired` | `number \| null \| null` | No | Number of approvals required before the transfer is sent. |
-| `requestId` | `string \| null` | No | — |
-| `requestedByUserId` | `string \| null` | No | ID for the user |
-| `requesterMayApprove` | `boolean \| null \| null` | No | Whether the requester may approve this request. Omitted whenever numberOfApproversRequired is omitted. |
-| `reviews` | `object[] \| null` | No | Approval decisions recorded on this request, oldest first. |
-| `sourceAccountId` | `string \| null` | No | ID for a Mercury account. |
-| `status` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="reviews full type">
-
-```ts
-{
-  reviewedAt?: string | null,
-  reviewerUserId?: string | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### list
-
-`requestTransfer.list`
-
-List transfer approval requests. Mercury GET /api/v1/request-transfer.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.requestTransfer.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sourceAccountId` | `string` | No | ID for a Mercury account. |
-| `destinationAccountId` | `string` | No | ID for a Mercury account. |
-| `status` | `pendingApproval \| approved \| rejected \| cancelled` | No | — |
-| `start_at` | `string` | No | The ID of the transfer approval request to start the page at (inclusive). Cannot be combined with start_after or end_before. |
-| `start_after` | `string` | No | The ID of the transfer approval request to start the page after (exclusive). When provided, results will begin with the transfer approval request immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the transfer approval request to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `object \| null` | No | — |
-| `requests` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="requests full type">
-
-```ts
-{
-  amount?: number | null,
-  createdAt?: string | null,
-  destinationAccountId?: string | null,
-  memo?: string | null | null,
-  note?: string | null | null,
-  numberOfApproversRequired?: number | null | null,
-  requestId?: string | null,
-  requestedByUserId?: string | null,
-  requesterMayApprove?: boolean | null | null,
-  reviews?: {
-    reviewedAt?: string | null,
-    reviewerUserId?: string | null,
-    status?: string | null
-  }[] | null,
-  sourceAccountId?: string | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ## Safes
+
+### downloadDocument
+
+`safes.downloadDocument`
+
+Download SAFE document. Mercury GET /api/v1/safes/&#123;safeRequestId&#125;/document.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.safes.downloadDocument({ safeRequestId: '82117d25-a444-5536-8e9c-0a86abee171d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `safeRequestId` | `string` | Yes | ID for the SAFE request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
 
 ### get
 
@@ -9710,7 +10119,7 @@ Get SAFE by ID. Mercury GET /api/v1/safes/&#123;safeRequestId&#125;.
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.safes.get({ safeRequestId: 'example' });
+await corsair.mercury.api.safes.get({ safeRequestId: '82117d25-a444-5536-8e9c-0a86abee171d' });
 ```
 
 **Input**
@@ -9836,563 +10245,18 @@ await corsair.mercury.api.safes.list({});
 
 ---
 
-### listDocument
-
-`safes.listDocument`
-
-Download SAFE document. Mercury GET /api/v1/safes/&#123;safeRequestId&#125;/document.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.safes.listDocument({ safeRequestId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `safeRequestId` | `string` | Yes | ID for the SAFE request |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
-| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
-| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
-| `byteLength` | `number` | Yes | Size of the file in bytes. |
-| `filename` | `string` | No | The file name, when known. |
-| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
-
-
-
----
-
-## Spend
-
-### createReceipts
-
-`spend.createReceipts`
-
-Request a receipt upload URL. Mercury POST /api/v1/spend/receipts.
-
-**Risk:** `write`
-
-```ts
-await corsair.mercury.api.spend.createReceipts({ fileName: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idempotency-key` | `string` | No | — |
-| `fileName` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | ID for the receipt |
-| `upload` | `string \| null` | No | The presigned URL to upload the receipt file to. |
-
-
-
----
-
-### createReceiptsMatch
-
-`spend.createReceiptsMatch`
-
-Match a receipt. Mercury POST /api/v1/spend/receipts/&#123;receiptId&#125;/match.
-
-**Risk:** `write`
-
-```ts
-await corsair.mercury.api.spend.createReceiptsMatch({ receiptId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `receiptId` | `string` | Yes | ID for the receipt |
-| `idempotency-key` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
-
-
-
----
-
-### getBudgets
-
-`spend.getBudgets`
-
-Get a budget. Mercury GET /api/v1/spend/budgets/&#123;budgetId&#125;.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.spend.getBudgets({ budgetId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `budgetId` | `string` | Yes | ID for the budget |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `amountPerUserPerPeriod` | `number \| null \| null` | No | A non-negative dollar amount |
-| `description` | `string \| null \| null` | No | — |
-| `endDate` | `string \| null \| null` | No | — |
-| `frequency` | `string \| null` | No | — |
-| `id` | `string \| null` | No | ID for the budget |
-| `name` | `string \| null \| null` | No | — |
-| `startDate` | `string \| null \| null` | No | — |
-| `status` | `string \| null` | No | — |
-
-
-
----
-
-### getReceipts
-
-`spend.getReceipts`
-
-Get a receipt. Mercury GET /api/v1/spend/receipts/&#123;receiptId&#125;.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.spend.getReceipts({ receiptId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `receiptId` | `string` | Yes | ID for the receipt |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `createdAt` | `string \| null` | No | — |
-| `failureReason` | `string \| null \| null` | No | — |
-| `fileName` | `string \| null` | No | — |
-| `id` | `string \| null` | No | ID for the receipt |
-| `matchedAttachmentId` | `string \| null \| null` | No | ID for the attachment. |
-| `matchedTransactionId` | `string \| null \| null` | No | ID for this transaction |
-| `status` | `string \| null` | No | — |
-| `uploadedAt` | `string \| null \| null` | No | — |
-
-
-
----
-
-### getReimbursements
-
-`spend.getReimbursements`
-
-Get a reimbursement. Mercury GET /api/v1/spend/reimbursements/&#123;reimbursementId&#125;.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.spend.getReimbursements({ reimbursementId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `reimbursementId` | `string` | Yes | ID for the expense |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `amount` | `number \| null` | No | The positive amount spent in the submitted currency. |
-| `attachments` | `object[] \| null` | No | — |
-| `categoryId` | `string \| null \| null` | No | ID for the category |
-| `currency` | `string \| null` | No | — |
-| `datePaidFor` | `string \| null` | No | — |
-| `id` | `string \| null` | No | ID for the expense |
-| `merchantName` | `string \| null \| null` | No | — |
-| `notes` | `string \| null \| null` | No | — |
-| `paymentStatus` | `string \| null` | No | Payout state, separate from review. - `pending`: no payout in progress. The reimbursement isn't approved yet, or it's approved and waiting for a payout batch. A canceled payout, or one Mercury retries automatically, also returns to `pending`. - `initiated`: the payout is in progress. - `paid`: the payout completed. - `failed`: the payout failed. Mercury retries in a later batch once the submitter fixes their payout account, unless they've left the organization. - `paidOutsideMercury`: an approver recorded that the submitter was paid outside Mercury, so Mercury won't pay it. Its review status is `approved`. |
-| `reviewStatus` | `string \| null` | No | Review state, separate from payment. - `submitted`: waiting for review. - `updatesRequested`: a reviewer asked the submitter for changes. - `approved`: a reviewer approved it. `paymentStatus` shows the payout. - `denied`: a reviewer denied it. - `canceled`: the submitter canceled it. |
-| `submittedAt` | `string \| null` | No | — |
-| `submitterUserId` | `string \| null` | No | ID for the user |
-| `transactionId` | `string \| null \| null` | No | ID for this transaction |
-
-<AccordionGroup>
-<Accordion title="attachments full type">
-
-```ts
-{
-  fileName?: string | null,
-  id?: string | null,
-  url?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listBudgets
-
-`spend.listBudgets`
-
-List budgets. Mercury GET /api/v1/spend/budgets.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.spend.listBudgets({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-| `start_at` | `string` | No | The ID of the budget to start the page at (inclusive). Cannot be combined with start_after or end_before. |
-| `start_after` | `string` | No | The ID of the budget to start the page after (exclusive). When provided, results will begin with the budget immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the budget to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `budgets` | `object[] \| null` | No | — |
-| `page` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="budgets full type">
-
-```ts
-{
-  amountPerUserPerPeriod?: number | null | null,
-  description?: string | null | null,
-  endDate?: string | null | null,
-  frequency?: string | null,
-  id?: string | null,
-  name?: string | null | null,
-  startDate?: string | null | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listBudgetsExpenditures
-
-`spend.listBudgetsExpenditures`
-
-List a budget's expenditures. Mercury GET /api/v1/spend/budgets/&#123;budgetId&#125;/expenditures.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.spend.listBudgetsExpenditures({ budgetId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `budgetId` | `string` | Yes | ID for the budget |
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-| `start_at` | `string` | No | The ID of the budget expenditure to start the page at (inclusive). Cannot be combined with start_after or end_before. |
-| `start_after` | `string` | No | The ID of the budget expenditure to start the page after (exclusive). When provided, results will begin with the budget expenditure immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the budget expenditure to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `expenditures` | `object[] \| null` | No | — |
-| `page` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="expenditures full type">
-
-```ts
-{
-  assignedAmount?: number | null | null,
-  expenseId?: string | null | null,
-  id?: string | null,
-  transactionId?: string | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listBudgetsMembers
-
-`spend.listBudgetsMembers`
-
-List a budget's members. Mercury GET /api/v1/spend/budgets/&#123;budgetId&#125;/members.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.spend.listBudgetsMembers({ budgetId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `budgetId` | `string` | Yes | ID for the budget |
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-| `start_at` | `string` | No | The ID of the organization user to start the page at (inclusive). Cannot be combined with start_after or end_before. |
-| `start_after` | `string` | No | The ID of the organization user to start the page after (exclusive). When provided, results will begin with the organization user immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the organization user to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `members` | `object[] \| null` | No | — |
-| `page` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="members full type">
-
-```ts
-{
-  cycleRemaining?: number | null,
-  cycleSpent?: number | null,
-  email?: string | null,
-  firstName?: string | null,
-  lastName?: string | null,
-  orgUserId?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listReceipts
-
-`spend.listReceipts`
-
-List receipts. Mercury GET /api/v1/spend/receipts.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.spend.listReceipts({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-| `start_at` | `string` | No | The ID of the receipt to start the page at (inclusive). Cannot be combined with start_after or end_before. |
-| `start_after` | `string` | No | The ID of the receipt to start the page after (exclusive). When provided, results will begin with the receipt immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the receipt to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `object \| null` | No | — |
-| `receipts` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="receipts full type">
-
-```ts
-{
-  createdAt?: string | null,
-  failureReason?: string | null | null,
-  fileName?: string | null,
-  id?: string | null,
-  matchedAttachmentId?: string | null | null,
-  matchedTransactionId?: string | null | null,
-  status?: string | null,
-  uploadedAt?: string | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listReimbursements
-
-`spend.listReimbursements`
-
-List reimbursements. Mercury GET /api/v1/spend/reimbursements.
-
-**Risk:** `read`
-
-```ts
-await corsair.mercury.api.spend.listReimbursements({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
-| `start_at` | `string` | No | The ID of the reimbursement to start the page at (inclusive). Cannot be combined with start_after or end_before. |
-| `start_after` | `string` | No | The ID of the reimbursement to start the page after (exclusive). When provided, results will begin with the reimbursement immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
-| `end_before` | `string` | No | The ID of the reimbursement to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
-| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `object \| null` | No | — |
-| `reimbursements` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="page full type">
-
-```ts
-{
-  nextPage?: string | null,
-  previousPage?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="reimbursements full type">
-
-```ts
-{
-  amount?: number | null,
-  attachments?: {
-    fileName?: string | null,
-    id?: string | null,
-    url?: string | null
-  }[] | null,
-  currency?: string | null,
-  id?: string | null,
-  paymentStatus?: string | null,
-  reviewStatus?: string | null,
-  submittedAt?: string | null,
-  submitterUserId?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ## Statements
 
-### listPdf
+### downloadPdf
 
-`statements.listPdf`
+`statements.downloadPdf`
 
 Download account statement PDF. Mercury GET /api/v1/statements/&#123;statementId&#125;/pdf.
 
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.statements.listPdf({ statementId: 'example' });
+await corsair.mercury.api.statements.downloadPdf({ statementId: '6840a040-4ccc-586a-ac84-2522b42ad95a' });
 ```
 
 **Input**
@@ -10430,7 +10294,7 @@ Get an active task. Mercury GET /api/v1/tasks/&#123;taskId&#125;.
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.tasks.get({ taskId: 'example' });
+await corsair.mercury.api.tasks.get({ taskId: 'b78a3960-cf90-5175-a179-41c4dcf44296' });
 ```
 
 **Input**
@@ -10565,18 +10429,18 @@ await corsair.mercury.api.tasks.list({});
 
 ---
 
-## Transaction
+## Transactions
 
 ### get
 
-`transaction.get`
+`transactions.get`
 
 Get a transaction by ID. Mercury GET /api/v1/transaction/&#123;transactionId&#125;.
 
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.transaction.get({ transactionId: 'example' });
+await corsair.mercury.api.transactions.get({ transactionId: 'd02e1bbb-b659-5464-820c-bd1ad9043cd6' });
 ```
 
 **Input**
@@ -10854,8 +10718,6 @@ await corsair.mercury.api.transaction.get({ transactionId: 'example' });
 
 ---
 
-## Transactions
-
 ### list
 
 `transactions.list`
@@ -11131,11 +10993,11 @@ Send money to a recipient. Mercury POST /api/v1/account/&#123;accountId&#125;/tr
 
 ```ts
 await corsair.mercury.api.transactions.send({
-	accountId: 'example',
+	accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304',
 	amount: 1,
-	idempotencyKey: 'example',
+	idempotencyKey: '6cdc24ca-b6f4-4e69-8792-548656aec633',
 	paymentMethod: 'ach',
-	recipientId: 'example',
+	recipientId: 'e159e118-f5e9-5ad7-afab-61faf9825b85',
 });
 ```
 
@@ -11445,7 +11307,7 @@ Update transaction metadata. Mercury PATCH /api/v1/transaction/&#123;transaction
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.transactions.update({ transactionId: 'example' });
+await corsair.mercury.api.transactions.update({ transactionId: 'd02e1bbb-b659-5464-820c-bd1ad9043cd6' });
 ```
 
 **Input**
@@ -11735,7 +11597,7 @@ Upload a transaction attachment. Mercury POST /api/v1/transaction/&#123;transact
 
 ```ts
 await corsair.mercury.api.transactions.uploadAttachment({
-	transactionId: 'example',
+	transactionId: 'd02e1bbb-b659-5464-820c-bd1ad9043cd6',
 	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
 });
 ```
@@ -11790,9 +11652,9 @@ Request to transfer money. Mercury POST /api/v1/request-transfer.
 ```ts
 await corsair.mercury.api.transferRequests.create({
 	amount: 1,
-	destinationAccountId: 'example',
-	idempotencyKey: 'example',
-	sourceAccountId: 'example',
+	destinationAccountId: 'af729a55-42e8-5548-8e37-98ee4a3a4a19',
+	idempotencyKey: '6cdc24ca-b6f4-4e69-8792-548656aec633',
+	sourceAccountId: '01c34987-2eb0-563e-a6f4-5f182413fb88',
 });
 ```
 
@@ -11842,6 +11704,134 @@ await corsair.mercury.api.transferRequests.create({
 
 ---
 
+### get
+
+`transferRequests.get`
+
+Get transfer approval request by ID. Mercury GET /api/v1/request-transfer/&#123;requestId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.transferRequests.get({ requestId: '23d34f53-774f-576c-9104-a88e8bab05ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | ID for the transfer money approval request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | A positive dollar amount with at least 1 cent. |
+| `createdAt` | `string \| null` | No | — |
+| `destinationAccountId` | `string \| null` | No | ID for a Mercury account. |
+| `memo` | `string \| null \| null` | No | Memo that appears on the resulting transaction. |
+| `note` | `string \| null \| null` | No | Internal note recorded on the request. Not shown to any counterparty. |
+| `numberOfApproversRequired` | `number \| null \| null` | No | Number of approvals required before the transfer is sent. |
+| `requestId` | `string \| null` | No | — |
+| `requestedByUserId` | `string \| null` | No | ID for the user |
+| `requesterMayApprove` | `boolean \| null \| null` | No | Whether the requester may approve this request. Omitted whenever numberOfApproversRequired is omitted. |
+| `reviews` | `object[] \| null` | No | Approval decisions recorded on this request, oldest first. |
+| `sourceAccountId` | `string \| null` | No | ID for a Mercury account. |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```ts
+{
+  reviewedAt?: string | null,
+  reviewerUserId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`transferRequests.list`
+
+List transfer approval requests. Mercury GET /api/v1/request-transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.transferRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceAccountId` | `string` | No | ID for a Mercury account. |
+| `destinationAccountId` | `string` | No | ID for a Mercury account. |
+| `status` | `pendingApproval \| approved \| rejected \| cancelled` | No | — |
+| `start_at` | `string` | No | The ID of the transfer approval request to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the transfer approval request to start the page after (exclusive). When provided, results will begin with the transfer approval request immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the transfer approval request to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `requests` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```ts
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```ts
+{
+  amount?: number | null,
+  createdAt?: string | null,
+  destinationAccountId?: string | null,
+  memo?: string | null | null,
+  note?: string | null | null,
+  numberOfApproversRequired?: number | null | null,
+  requestId?: string | null,
+  requestedByUserId?: string | null,
+  requesterMayApprove?: boolean | null | null,
+  reviews?: {
+    reviewedAt?: string | null,
+    reviewerUserId?: string | null,
+    status?: string | null
+  }[] | null,
+  sourceAccountId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Transfers
 
 ### create
@@ -11855,9 +11845,9 @@ Create an internal transfer. Mercury POST /api/v1/transfer.
 ```ts
 await corsair.mercury.api.transfers.create({
 	amount: 1,
-	destinationAccountId: 'example',
-	idempotencyKey: 'example',
-	sourceAccountId: 'example',
+	destinationAccountId: 'af729a55-42e8-5548-8e37-98ee4a3a4a19',
+	idempotencyKey: '6cdc24ca-b6f4-4e69-8792-548656aec633',
+	sourceAccountId: '01c34987-2eb0-563e-a6f4-5f182413fb88',
 });
 ```
 
@@ -12384,7 +12374,7 @@ Get treasury account statements. Mercury GET /api/v1/treasury/&#123;treasuryId&#
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.treasury.listStatements({ treasuryId: 'example' });
+await corsair.mercury.api.treasury.listStatements({ treasuryId: '2305225d-8bf7-5053-9162-35ffa24d5493' });
 ```
 
 **Input**
@@ -12450,7 +12440,7 @@ Get treasury transactions. Mercury GET /api/v1/treasury/&#123;treasuryId&#125;/t
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.treasury.listTransactions({ treasuryId: 'example' });
+await corsair.mercury.api.treasury.listTransactions({ treasuryId: '2305225d-8bf7-5053-9162-35ffa24d5493' });
 ```
 
 **Input**
@@ -12515,7 +12505,7 @@ Get user by ID. Mercury GET /api/v1/users/&#123;userId&#125;.
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.users.get({ userId: 'example' });
+await corsair.mercury.api.users.get({ userId: 'c2b2dc68-43e1-5d37-b6d6-c20a7e2a0f1a' });
 ```
 
 **Input**
@@ -12649,7 +12639,7 @@ Delete a webhook endpoint. Mercury DELETE /api/v1/webhooks/&#123;webhookEndpoint
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mercury.api.webhooks.delete({ webhookEndpointId: 'example' });
+await corsair.mercury.api.webhooks.delete({ webhookEndpointId: '1e4fd707-4a9b-5d02-9392-fc59399ec14f' });
 ```
 
 **Input**
@@ -12679,7 +12669,7 @@ Get webhook endpoint by ID. Mercury GET /api/v1/webhooks/&#123;webhookEndpointId
 **Risk:** `read`
 
 ```ts
-await corsair.mercury.api.webhooks.get({ webhookEndpointId: 'example' });
+await corsair.mercury.api.webhooks.get({ webhookEndpointId: '1e4fd707-4a9b-5d02-9392-fc59399ec14f' });
 ```
 
 **Input**
@@ -12779,7 +12769,7 @@ Update an existing webhook endpoint. Mercury POST /api/v1/webhooks/&#123;webhook
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.webhooks.update({ webhookEndpointId: 'example' });
+await corsair.mercury.api.webhooks.update({ webhookEndpointId: '1e4fd707-4a9b-5d02-9392-fc59399ec14f' });
 ```
 
 **Input**
@@ -12820,7 +12810,7 @@ Verify a webhook endpoint. Mercury POST /api/v1/webhooks/&#123;webhookEndpointId
 **Risk:** `write`
 
 ```ts
-await corsair.mercury.api.webhooks.verify({ webhookEndpointId: 'example' });
+await corsair.mercury.api.webhooks.verify({ webhookEndpointId: '1e4fd707-4a9b-5d02-9392-fc59399ec14f' });
 ```
 
 **Input**
@@ -12841,3 +12831,4 @@ await corsair.mercury.api.webhooks.verify({ webhookEndpointId: 'example' });
 
 
 ---
+

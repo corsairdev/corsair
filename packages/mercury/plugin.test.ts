@@ -122,3 +122,21 @@ describe('error handlers', () => {
 		}
 	});
 });
+
+it('uses the named tenant signing key and requires approval for sensitive operations', async () => {
+	const plugin = mercury({ webhookSecret: 'default-signature' });
+	const ctx = {
+		tenantId: 'branch-office',
+		keys: { get_webhook_signature: async () => 'tenant-signature' },
+	};
+	await expect(keyBuilderOf(plugin)(ctx, 'webhook')).resolves.toBe(
+		'tenant-signature',
+	);
+	await expect(
+		keyBuilderOf(plugin)({ ...ctx, tenantId: 'default' }, 'webhook'),
+	).resolves.toBe('default-signature');
+	expect(plugin.endpointMeta?.['recipients.update']?.riskLevel).toBe(
+		'destructive',
+	);
+	expect(plugin.endpointMeta?.['cards.reveal']?.riskLevel).toBe('destructive');
+});

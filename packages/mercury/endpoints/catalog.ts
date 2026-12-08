@@ -9,25 +9,15 @@ import { mercurySchemaEntry } from './openapi-schema';
 import { createMercuryOperation as op } from './operations';
 
 export const mercuryEndpointsNested = {
-	account: {
-		getTransaction: op('account.getTransaction'),
-		listCards: op('account.listCards'),
-		listStatements: op('account.listStatements'),
-		listTransactions: op('account.listTransactions'),
-	},
 	accounts: {
+		getTransaction: op('accounts.getTransaction'),
 		list: op('accounts.list'),
+		listCards: op('accounts.listCards'),
+		listStatements: op('accounts.listStatements'),
+		listTransactions: op('accounts.listTransactions'),
 	},
-	ar: {
-		getAttachments: op('ar.getAttachments'),
-		getCustomers: op('ar.getCustomers'),
-		getInvoices: op('ar.getInvoices'),
-		listCustomers: op('ar.listCustomers'),
-		listInvoices: op('ar.listInvoices'),
-		listInvoicesAttachments: op('ar.listInvoicesAttachments'),
-		listInvoicesPayments: op('ar.listInvoicesPayments'),
-		listInvoicesPdf: op('ar.listInvoicesPdf'),
-		listProducts: op('ar.listProducts'),
+	attachments: {
+		get: op('attachments.get'),
 	},
 	autoTransferRules: {
 		list: op('autoTransferRules.list'),
@@ -85,6 +75,10 @@ export const mercuryEndpointsNested = {
 		archive: op('budgets.archive'),
 		assignTransaction: op('budgets.assignTransaction'),
 		create: op('budgets.create'),
+		get: op('budgets.get'),
+		list: op('budgets.list'),
+		listExpenditures: op('budgets.listExpenditures'),
+		listMembers: op('budgets.listMembers'),
 		update: op('budgets.update'),
 	},
 	cards: {
@@ -93,7 +87,7 @@ export const mercuryEndpointsNested = {
 		freeze: op('cards.freeze'),
 		get: op('cards.get'),
 		list: op('cards.list'),
-		listReveal: op('cards.listReveal'),
+		reveal: op('cards.reveal'),
 		unfreeze: op('cards.unfreeze'),
 		update: op('cards.update'),
 	},
@@ -110,6 +104,8 @@ export const mercuryEndpointsNested = {
 	customers: {
 		create: op('customers.create'),
 		delete: op('customers.delete'),
+		get: op('customers.get'),
+		list: op('customers.list'),
 		update: op('customers.update'),
 	},
 	events: {
@@ -119,35 +115,47 @@ export const mercuryEndpointsNested = {
 	invoices: {
 		cancel: op('invoices.cancel'),
 		create: op('invoices.create'),
+		downloadPdf: op('invoices.downloadPdf'),
+		get: op('invoices.get'),
+		list: op('invoices.list'),
+		listAttachments: op('invoices.listAttachments'),
+		listPayments: op('invoices.listPayments'),
 		update: op('invoices.update'),
 	},
 	merchants: {
 		list: op('merchants.list'),
 	},
 	organization: {
-		list: op('organization.list'),
+		get: op('organization.get'),
 	},
 	paymentRequests: {
 		create: op('paymentRequests.create'),
+		get: op('paymentRequests.get'),
+		list: op('paymentRequests.list'),
 	},
 	products: {
 		create: op('products.create'),
 		delete: op('products.delete'),
+		list: op('products.list'),
 	},
-	recipient: {
-		get: op('recipient.get'),
+	receipts: {
+		create: op('receipts.create'),
+		get: op('receipts.get'),
+		list: op('receipts.list'),
+		match: op('receipts.match'),
 	},
 	recipientInvites: {
 		create: op('recipientInvites.create'),
 		delete: op('recipientInvites.delete'),
+		get: op('recipientInvites.get'),
+		list: op('recipientInvites.list'),
 	},
 	recipients: {
 		create: op('recipients.create'),
 		delete: op('recipients.delete'),
-		getInvites: op('recipients.getInvites'),
+		get: op('recipients.get'),
 		list: op('recipients.list'),
 		listAttachments: op('recipients.listAttachments'),
-		listInvites: op('recipients.listInvites'),
 		update: op('recipients.update'),
 		uploadAttachment: op('recipients.uploadAttachment'),
 	},
@@ -156,46 +164,26 @@ export const mercuryEndpointsNested = {
 		cancel: op('reimbursements.cancel'),
 		create: op('reimbursements.create'),
 		deny: op('reimbursements.deny'),
+		get: op('reimbursements.get'),
+		list: op('reimbursements.list'),
 		markPaid: op('reimbursements.markPaid'),
 		unmarkPaid: op('reimbursements.unmarkPaid'),
 		update: op('reimbursements.update'),
 	},
-	requestSendMoney: {
-		get: op('requestSendMoney.get'),
-		list: op('requestSendMoney.list'),
-	},
-	requestTransfer: {
-		get: op('requestTransfer.get'),
-		list: op('requestTransfer.list'),
-	},
 	safes: {
+		downloadDocument: op('safes.downloadDocument'),
 		get: op('safes.get'),
 		list: op('safes.list'),
-		listDocument: op('safes.listDocument'),
-	},
-	spend: {
-		createReceipts: op('spend.createReceipts'),
-		createReceiptsMatch: op('spend.createReceiptsMatch'),
-		getBudgets: op('spend.getBudgets'),
-		getReceipts: op('spend.getReceipts'),
-		getReimbursements: op('spend.getReimbursements'),
-		listBudgets: op('spend.listBudgets'),
-		listBudgetsExpenditures: op('spend.listBudgetsExpenditures'),
-		listBudgetsMembers: op('spend.listBudgetsMembers'),
-		listReceipts: op('spend.listReceipts'),
-		listReimbursements: op('spend.listReimbursements'),
 	},
 	statements: {
-		listPdf: op('statements.listPdf'),
+		downloadPdf: op('statements.downloadPdf'),
 	},
 	tasks: {
 		get: op('tasks.get'),
 		list: op('tasks.list'),
 	},
-	transaction: {
-		get: op('transaction.get'),
-	},
 	transactions: {
+		get: op('transactions.get'),
 		list: op('transactions.list'),
 		send: op('transactions.send'),
 		update: op('transactions.update'),
@@ -203,6 +191,8 @@ export const mercuryEndpointsNested = {
 	},
 	transferRequests: {
 		create: op('transferRequests.create'),
+		get: op('transferRequests.get'),
+		list: op('transferRequests.list'),
 	},
 	transfers: {
 		create: op('transfers.create'),
@@ -227,22 +217,20 @@ export const mercuryEndpointsNested = {
 } as const;
 
 export const mercuryEndpointSchemas = {
-	'account.getTransaction': mercurySchemaEntry('account.getTransaction'),
-	'account.listCards': mercurySchemaEntry('account.listCards'),
-	'account.listStatements': mercurySchemaEntry('account.listStatements'),
-	'account.listTransactions': mercurySchemaEntry('account.listTransactions'),
+	'accounts.getTransaction': mercurySchemaEntry('accounts.getTransaction'),
+	'accounts.listCards': mercurySchemaEntry('accounts.listCards'),
+	'accounts.listStatements': mercurySchemaEntry('accounts.listStatements'),
+	'accounts.listTransactions': mercurySchemaEntry('accounts.listTransactions'),
 	'accounts.list': mercurySchemaEntry('accounts.list'),
-	'ar.getAttachments': mercurySchemaEntry('ar.getAttachments'),
-	'ar.getCustomers': mercurySchemaEntry('ar.getCustomers'),
-	'ar.getInvoices': mercurySchemaEntry('ar.getInvoices'),
-	'ar.listCustomers': mercurySchemaEntry('ar.listCustomers'),
-	'ar.listInvoices': mercurySchemaEntry('ar.listInvoices'),
-	'ar.listInvoicesAttachments': mercurySchemaEntry(
-		'ar.listInvoicesAttachments',
-	),
-	'ar.listInvoicesPayments': mercurySchemaEntry('ar.listInvoicesPayments'),
-	'ar.listInvoicesPdf': mercurySchemaEntry('ar.listInvoicesPdf'),
-	'ar.listProducts': mercurySchemaEntry('ar.listProducts'),
+	'attachments.get': mercurySchemaEntry('attachments.get'),
+	'customers.get': mercurySchemaEntry('customers.get'),
+	'invoices.get': mercurySchemaEntry('invoices.get'),
+	'customers.list': mercurySchemaEntry('customers.list'),
+	'invoices.list': mercurySchemaEntry('invoices.list'),
+	'invoices.listAttachments': mercurySchemaEntry('invoices.listAttachments'),
+	'invoices.listPayments': mercurySchemaEntry('invoices.listPayments'),
+	'invoices.downloadPdf': mercurySchemaEntry('invoices.downloadPdf'),
+	'products.list': mercurySchemaEntry('products.list'),
 	'autoTransferRules.list': mercurySchemaEntry('autoTransferRules.list'),
 	'books.createBills': mercurySchemaEntry('books.createBills'),
 	'books.createCloses': mercurySchemaEntry('books.createCloses'),
@@ -316,7 +304,7 @@ export const mercuryEndpointSchemas = {
 	'cards.freeze': mercurySchemaEntry('cards.freeze'),
 	'cards.get': mercurySchemaEntry('cards.get'),
 	'cards.list': mercurySchemaEntry('cards.list'),
-	'cards.listReveal': mercurySchemaEntry('cards.listReveal'),
+	'cards.reveal': mercurySchemaEntry('cards.reveal'),
 	'cards.unfreeze': mercurySchemaEntry('cards.unfreeze'),
 	'cards.update': mercurySchemaEntry('cards.update'),
 	'categories.create': mercurySchemaEntry('categories.create'),
@@ -334,21 +322,21 @@ export const mercuryEndpointSchemas = {
 	'invoices.create': mercurySchemaEntry('invoices.create'),
 	'invoices.update': mercurySchemaEntry('invoices.update'),
 	'merchants.list': mercurySchemaEntry('merchants.list'),
-	'organization.list': mercurySchemaEntry('organization.list'),
+	'organization.get': mercurySchemaEntry('organization.get'),
 	'paymentRequests.create': mercurySchemaEntry('paymentRequests.create'),
 	'products.create': mercurySchemaEntry('products.create'),
 	'products.delete': mercurySchemaEntry('products.delete'),
-	'recipient.get': mercurySchemaEntry('recipient.get'),
+	'recipients.get': mercurySchemaEntry('recipients.get'),
 	'recipientInvites.create': mercurySchemaEntry('recipientInvites.create'),
 	'recipientInvites.delete': mercurySchemaEntry('recipientInvites.delete'),
 	'recipients.create': mercurySchemaEntry('recipients.create'),
 	'recipients.delete': mercurySchemaEntry('recipients.delete'),
-	'recipients.getInvites': mercurySchemaEntry('recipients.getInvites'),
+	'recipientInvites.get': mercurySchemaEntry('recipientInvites.get'),
 	'recipients.list': mercurySchemaEntry('recipients.list'),
 	'recipients.listAttachments': mercurySchemaEntry(
 		'recipients.listAttachments',
 	),
-	'recipients.listInvites': mercurySchemaEntry('recipients.listInvites'),
+	'recipientInvites.list': mercurySchemaEntry('recipientInvites.list'),
 	'recipients.update': mercurySchemaEntry('recipients.update'),
 	'recipients.uploadAttachment': mercurySchemaEntry(
 		'recipients.uploadAttachment',
@@ -360,29 +348,27 @@ export const mercuryEndpointSchemas = {
 	'reimbursements.markPaid': mercurySchemaEntry('reimbursements.markPaid'),
 	'reimbursements.unmarkPaid': mercurySchemaEntry('reimbursements.unmarkPaid'),
 	'reimbursements.update': mercurySchemaEntry('reimbursements.update'),
-	'requestSendMoney.get': mercurySchemaEntry('requestSendMoney.get'),
-	'requestSendMoney.list': mercurySchemaEntry('requestSendMoney.list'),
-	'requestTransfer.get': mercurySchemaEntry('requestTransfer.get'),
-	'requestTransfer.list': mercurySchemaEntry('requestTransfer.list'),
+	'paymentRequests.get': mercurySchemaEntry('paymentRequests.get'),
+	'paymentRequests.list': mercurySchemaEntry('paymentRequests.list'),
+	'transferRequests.get': mercurySchemaEntry('transferRequests.get'),
+	'transferRequests.list': mercurySchemaEntry('transferRequests.list'),
 	'safes.get': mercurySchemaEntry('safes.get'),
 	'safes.list': mercurySchemaEntry('safes.list'),
-	'safes.listDocument': mercurySchemaEntry('safes.listDocument'),
-	'spend.createReceipts': mercurySchemaEntry('spend.createReceipts'),
-	'spend.createReceiptsMatch': mercurySchemaEntry('spend.createReceiptsMatch'),
-	'spend.getBudgets': mercurySchemaEntry('spend.getBudgets'),
-	'spend.getReceipts': mercurySchemaEntry('spend.getReceipts'),
-	'spend.getReimbursements': mercurySchemaEntry('spend.getReimbursements'),
-	'spend.listBudgets': mercurySchemaEntry('spend.listBudgets'),
-	'spend.listBudgetsExpenditures': mercurySchemaEntry(
-		'spend.listBudgetsExpenditures',
-	),
-	'spend.listBudgetsMembers': mercurySchemaEntry('spend.listBudgetsMembers'),
-	'spend.listReceipts': mercurySchemaEntry('spend.listReceipts'),
-	'spend.listReimbursements': mercurySchemaEntry('spend.listReimbursements'),
-	'statements.listPdf': mercurySchemaEntry('statements.listPdf'),
+	'safes.downloadDocument': mercurySchemaEntry('safes.downloadDocument'),
+	'receipts.create': mercurySchemaEntry('receipts.create'),
+	'receipts.match': mercurySchemaEntry('receipts.match'),
+	'budgets.get': mercurySchemaEntry('budgets.get'),
+	'receipts.get': mercurySchemaEntry('receipts.get'),
+	'reimbursements.get': mercurySchemaEntry('reimbursements.get'),
+	'budgets.list': mercurySchemaEntry('budgets.list'),
+	'budgets.listExpenditures': mercurySchemaEntry('budgets.listExpenditures'),
+	'budgets.listMembers': mercurySchemaEntry('budgets.listMembers'),
+	'receipts.list': mercurySchemaEntry('receipts.list'),
+	'reimbursements.list': mercurySchemaEntry('reimbursements.list'),
+	'statements.downloadPdf': mercurySchemaEntry('statements.downloadPdf'),
 	'tasks.get': mercurySchemaEntry('tasks.get'),
 	'tasks.list': mercurySchemaEntry('tasks.list'),
-	'transaction.get': mercurySchemaEntry('transaction.get'),
+	'transactions.get': mercurySchemaEntry('transactions.get'),
 	'transactions.list': mercurySchemaEntry('transactions.list'),
 	'transactions.send': mercurySchemaEntry('transactions.send'),
 	'transactions.update': mercurySchemaEntry('transactions.update'),
@@ -405,22 +391,22 @@ export const mercuryEndpointSchemas = {
 } satisfies RequiredPluginEndpointSchemas<typeof mercuryEndpointsNested>;
 
 export const mercuryEndpointMeta = {
-	'account.getTransaction': {
+	'accounts.getTransaction': {
 		riskLevel: 'read',
 		description:
 			'Get transaction by ID. Mercury GET /api/v1/account/{accountId}/transaction/{transactionId}.',
 	},
-	'account.listCards': {
+	'accounts.listCards': {
 		riskLevel: 'read',
 		description:
 			'Get cards for account. Mercury GET /api/v1/account/{accountId}/cards.',
 	},
-	'account.listStatements': {
+	'accounts.listStatements': {
 		riskLevel: 'read',
 		description:
 			'Get account statements. Mercury GET /api/v1/account/{accountId}/statements.',
 	},
-	'account.listTransactions': {
+	'accounts.listTransactions': {
 		riskLevel: 'read',
 		description:
 			'List account transactions. Mercury GET /api/v1/account/{accountId}/transactions.',
@@ -429,44 +415,44 @@ export const mercuryEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get all accounts. Mercury GET /api/v1/accounts.',
 	},
-	'ar.getAttachments': {
+	'attachments.get': {
 		riskLevel: 'read',
 		description:
 			'Get an invoice attachment. Mercury GET /api/v1/ar/attachments/{attachmentId}.',
 	},
-	'ar.getCustomers': {
+	'customers.get': {
 		riskLevel: 'read',
 		description:
 			'Get a customer. Mercury GET /api/v1/ar/customers/{customerId}.',
 	},
-	'ar.getInvoices': {
+	'invoices.get': {
 		riskLevel: 'read',
 		description: 'Get an invoice. Mercury GET /api/v1/ar/invoices/{invoiceId}.',
 	},
-	'ar.listCustomers': {
+	'customers.list': {
 		riskLevel: 'read',
 		description: 'List all customers. Mercury GET /api/v1/ar/customers.',
 	},
-	'ar.listInvoices': {
+	'invoices.list': {
 		riskLevel: 'read',
 		description: 'List all invoices. Mercury GET /api/v1/ar/invoices.',
 	},
-	'ar.listInvoicesAttachments': {
+	'invoices.listAttachments': {
 		riskLevel: 'read',
 		description:
 			'List invoice attachments. Mercury GET /api/v1/ar/invoices/{invoiceId}/attachments.',
 	},
-	'ar.listInvoicesPayments': {
+	'invoices.listPayments': {
 		riskLevel: 'read',
 		description:
 			'List invoice payments. Mercury GET /api/v1/ar/invoices/{invoiceId}/payments.',
 	},
-	'ar.listInvoicesPdf': {
+	'invoices.downloadPdf': {
 		riskLevel: 'read',
 		description:
 			'Download invoice PDF. Mercury GET /api/v1/ar/invoices/{invoiceId}/pdf.',
 	},
-	'ar.listProducts': {
+	'products.list': {
 		riskLevel: 'read',
 		description: 'List all products. Mercury GET /api/v1/ar/products.',
 	},
@@ -730,8 +716,8 @@ export const mercuryEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List cards. Mercury GET /api/v1/cards.',
 	},
-	'cards.listReveal': {
-		riskLevel: 'read',
+	'cards.reveal': {
+		riskLevel: 'destructive',
 		description:
 			'Reveal card details. Mercury GET /api/v1/cards/{cardId}/reveal.',
 	},
@@ -807,7 +793,7 @@ export const mercuryEndpointMeta = {
 		description: 'Create an invoice. Mercury POST /api/v1/ar/invoices.',
 	},
 	'invoices.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update an invoice. Mercury POST /api/v1/ar/invoices/{invoiceId}.',
 	},
@@ -815,7 +801,7 @@ export const mercuryEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List merchants. Mercury GET /api/v1/merchants.',
 	},
-	'organization.list': {
+	'organization.get': {
 		riskLevel: 'read',
 		description:
 			'Get organization information. Mercury GET /api/v1/organization.',
@@ -836,7 +822,7 @@ export const mercuryEndpointMeta = {
 		description:
 			'Delete a product. Mercury DELETE /api/v1/ar/products/{productId}.',
 	},
-	'recipient.get': {
+	'recipients.get': {
 		riskLevel: 'read',
 		description:
 			'Get recipient by ID. Mercury GET /api/v1/recipient/{recipientId}.',
@@ -863,7 +849,7 @@ export const mercuryEndpointMeta = {
 		description:
 			'Delete a recipient. Mercury DELETE /api/v1/recipient/{recipientId}.',
 	},
-	'recipients.getInvites': {
+	'recipientInvites.get': {
 		riskLevel: 'read',
 		description:
 			'Get recipient invite by ID. Mercury GET /api/v1/recipients/invites/{inviteId}.',
@@ -877,13 +863,13 @@ export const mercuryEndpointMeta = {
 		description:
 			'List all recipient attachments. Mercury GET /api/v1/recipients/attachments.',
 	},
-	'recipients.listInvites': {
+	'recipientInvites.list': {
 		riskLevel: 'read',
 		description:
 			'List recipient invites. Mercury GET /api/v1/recipients/invites.',
 	},
 	'recipients.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Edit information about a specific recipient. Mercury POST /api/v1/recipient/{recipientId}.',
 	},
@@ -930,22 +916,22 @@ export const mercuryEndpointMeta = {
 		description:
 			'Update a reimbursement. Mercury PUT /api/v1/spend/reimbursements/{reimbursementId}.',
 	},
-	'requestSendMoney.get': {
+	'paymentRequests.get': {
 		riskLevel: 'read',
 		description:
 			'Get send money approval request by ID. Mercury GET /api/v1/request-send-money/{requestId}.',
 	},
-	'requestSendMoney.list': {
+	'paymentRequests.list': {
 		riskLevel: 'read',
 		description:
 			'List send money approval requests. Mercury GET /api/v1/request-send-money.',
 	},
-	'requestTransfer.get': {
+	'transferRequests.get': {
 		riskLevel: 'read',
 		description:
 			'Get transfer approval request by ID. Mercury GET /api/v1/request-transfer/{requestId}.',
 	},
-	'requestTransfer.list': {
+	'transferRequests.list': {
 		riskLevel: 'read',
 		description:
 			'List transfer approval requests. Mercury GET /api/v1/request-transfer.',
@@ -958,59 +944,59 @@ export const mercuryEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get all SAFEs. Mercury GET /api/v1/safes.',
 	},
-	'safes.listDocument': {
+	'safes.downloadDocument': {
 		riskLevel: 'read',
 		description:
 			'Download SAFE document. Mercury GET /api/v1/safes/{safeRequestId}/document.',
 	},
-	'spend.createReceipts': {
+	'receipts.create': {
 		riskLevel: 'write',
 		description:
 			'Request a receipt upload URL. Mercury POST /api/v1/spend/receipts.',
 	},
-	'spend.createReceiptsMatch': {
+	'receipts.match': {
 		riskLevel: 'write',
 		description:
 			'Match a receipt. Mercury POST /api/v1/spend/receipts/{receiptId}/match.',
 	},
-	'spend.getBudgets': {
+	'budgets.get': {
 		riskLevel: 'read',
 		description: 'Get a budget. Mercury GET /api/v1/spend/budgets/{budgetId}.',
 	},
-	'spend.getReceipts': {
+	'receipts.get': {
 		riskLevel: 'read',
 		description:
 			'Get a receipt. Mercury GET /api/v1/spend/receipts/{receiptId}.',
 	},
-	'spend.getReimbursements': {
+	'reimbursements.get': {
 		riskLevel: 'read',
 		description:
 			'Get a reimbursement. Mercury GET /api/v1/spend/reimbursements/{reimbursementId}.',
 	},
-	'spend.listBudgets': {
+	'budgets.list': {
 		riskLevel: 'read',
 		description: 'List budgets. Mercury GET /api/v1/spend/budgets.',
 	},
-	'spend.listBudgetsExpenditures': {
+	'budgets.listExpenditures': {
 		riskLevel: 'read',
 		description:
 			"List a budget's expenditures. Mercury GET /api/v1/spend/budgets/{budgetId}/expenditures.",
 	},
-	'spend.listBudgetsMembers': {
+	'budgets.listMembers': {
 		riskLevel: 'read',
 		description:
 			"List a budget's members. Mercury GET /api/v1/spend/budgets/{budgetId}/members.",
 	},
-	'spend.listReceipts': {
+	'receipts.list': {
 		riskLevel: 'read',
 		description: 'List receipts. Mercury GET /api/v1/spend/receipts.',
 	},
-	'spend.listReimbursements': {
+	'reimbursements.list': {
 		riskLevel: 'read',
 		description:
 			'List reimbursements. Mercury GET /api/v1/spend/reimbursements.',
 	},
-	'statements.listPdf': {
+	'statements.downloadPdf': {
 		riskLevel: 'read',
 		description:
 			'Download account statement PDF. Mercury GET /api/v1/statements/{statementId}/pdf.',
@@ -1023,7 +1009,7 @@ export const mercuryEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List tasks. Mercury GET /api/v1/tasks.',
 	},
-	'transaction.get': {
+	'transactions.get': {
 		riskLevel: 'read',
 		description:
 			'Get a transaction by ID. Mercury GET /api/v1/transaction/{transactionId}.',

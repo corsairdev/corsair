@@ -50,25 +50,8 @@ const OperationSchema = z
 		base64Body: z.literal(true).optional(),
 		/** A route whose 429 means a daily quota is spent: sent once, never retried. */
 		singleAttempt: z.literal(true).optional(),
-		/**
-		 * A JSON list route that sends its next-page token only in a response
-		 * header: the output is `{ <items>: [...], nextCursor }`, and the
-		 * token goes back in the `input` field.
-		 */
-		headerCursor: z
-			.object({ header: z.string(), items: z.string(), input: z.string() })
-			.strict()
-			.optional(),
 		/** The key a JSON body is sent under, as a one-item list: `{ <key>: [body] }` (Ghost's format). */
 		bodyEnvelope: z.string().optional(),
-		/**
-		 * A route whose answer also carries a response header the caller needs
-		 * (a page's `ETag`, sent back as `If-Match`): it comes back as `field`.
-		 */
-		responseHeader: z
-			.object({ header: z.string(), field: z.string() })
-			.strict()
-			.optional(),
 		/** Query values every call sends (an API version the route is documented at). */
 		fixedQuery: z.record(z.string(), z.string()).optional(),
 		/** The API host the route lives on, where the vendor splits routes across hosts. */

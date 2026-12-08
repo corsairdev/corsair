@@ -6,9 +6,9 @@ domain: mercury.com
 description: "Read Mercury accounts and transactions, manage recipients and invoices, and send payments with explicit approval."
 recommendedAuth: api_key
 overviewNote: |
-  Use the Mercury API Tokens settings to create a token scoped to the endpoints you need. Set `sandbox` when using a token from Mercury's sandbox. Direct disbursements require a write token and an approved source IP. Payment requests use Mercury's dashboard approval workflow.
+  Use the Mercury API Tokens settings to create a token scoped to the endpoints you need. For the default tenant, set `sandbox` with a sandbox token. For named tenants, store `api_domain` with the token and set it to `https://api-sandbox.mercury.com` for sandbox or `https://api.mercury.com` for production. Direct disbursements require a write token and an approved source IP. Payment requests use Mercury's dashboard approval workflow.
 
-  Register the initial callback with `webhooks.create` using the bare HTTPS URL. Store the returned ID and secret on the receiving tenant as `webhook_endpoint_id` and `webhook_signature`. Then call `webhooks.update` with that endpoint ID and the callback URL containing `?webhook_endpoint_id=<returned-id>`. Mercury returns the signing secret only at creation. Mercury does not deliver webhooks from its sandbox.
+  Register the initial callback with `webhooks.create` using the bare HTTPS URL. Store the returned ID and secret on the receiving tenant as `webhook_endpoint_id` and `webhook_signature`. Then call `webhooks.update` with that endpoint ID and the callback URL containing `?webhook_endpoint_id=<returned-id>`. Mercury returns the signing secret only at creation. Passing `webhookSecret` overrides the stored secret for the default tenant. Mercury does not deliver webhooks from its sandbox.
 examples:
   read:
     path: accounts.list
@@ -19,74 +19,74 @@ examples:
     title: Create an expense category
     args: {"name": "Office supplies", "visibleForCardSpend": true, "visibleForOther": true, "visibleForReimbursements": true}
 apiExamples:
-  account.getTransaction:
-    args: {"accountId": "example", "transactionId": "example"}
-  account.listCards:
-    args: {"accountId": "example"}
-  account.listStatements:
-    args: {"accountId": "example"}
-  account.listTransactions:
-    args: {"accountId": "example"}
+  accounts.getTransaction:
+    args: {"accountId": "0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304", "transactionId": "d02e1bbb-b659-5464-820c-bd1ad9043cd6"}
+  accounts.listCards:
+    args: {"accountId": "0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304"}
+  accounts.listStatements:
+    args: {"accountId": "0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304"}
+  accounts.listTransactions:
+    args: {"accountId": "0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304"}
   accounts.list:
     args: {}
-  ar.getAttachments:
-    args: {"attachmentId": "example"}
-  ar.getCustomers:
-    args: {"customerId": "example"}
-  ar.getInvoices:
-    args: {"invoiceId": "example"}
-  ar.listCustomers:
+  attachments.get:
+    args: {"attachmentId": "45500fbd-7cf7-533b-8b28-cecddb342e07"}
+  customers.get:
+    args: {"customerId": "1bbeb310-f442-5ba2-8bfa-8096a2af62a5"}
+  invoices.get:
+    args: {"invoiceId": "6b802ba0-7d34-50a0-a198-cb1aa3482939"}
+  customers.list:
     args: {}
-  ar.listInvoices:
+  invoices.list:
     args: {}
-  ar.listInvoicesAttachments:
-    args: {"invoiceId": "example"}
-  ar.listInvoicesPayments:
-    args: {"invoiceId": "example"}
-  ar.listInvoicesPdf:
-    args: {"invoiceId": "example"}
-  ar.listProducts:
+  invoices.listAttachments:
+    args: {"invoiceId": "6b802ba0-7d34-50a0-a198-cb1aa3482939"}
+  invoices.listPayments:
+    args: {"invoiceId": "6b802ba0-7d34-50a0-a198-cb1aa3482939"}
+  invoices.downloadPdf:
+    args: {"invoiceId": "6b802ba0-7d34-50a0-a198-cb1aa3482939"}
+  products.list:
     args: {}
   autoTransferRules.list:
     args: {}
   books.createBills:
-    args: {"dueDate": "example", "effectiveDate": "example", "lines": [{"ledgerId": "example", "description": "example", "amount": 1}], "vendor": {"tag": "counterpartyId", "contents": "example"}}
+    args: {"dueDate": "2026-05-01", "effectiveDate": "2026-04-01", "lines": [{"ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199", "description": "April office supplies", "amount": 1}], "vendor": {"tag": "counterpartyId", "contents": "Invoice 1042, payment due May 1"}}
   books.createCloses:
-    args: {"closeDate": "example"}
+    args: {"closeDate": "2026-04-30"}
   books.createInvoices:
-    args: {"customer": "example", "dueDate": "example", "effectiveDate": "example", "lines": [{"ledgerId": "example", "description": "example", "amount": 1}], "referenceNumber": "example"}
+    args: {"customer": "Northwind Labs", "dueDate": "2026-05-01", "effectiveDate": "2026-04-01", "lines": [{"ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199", "description": "April office supplies", "amount": 1}], "referenceNumber": "REF-1042"}
   books.createJournalEntries:
-    args: {"body": [{"datetime": "example", "description": "example", "lineEntries": [{"amount": 1, "debitCredit": "debit", "description": "example", "ledgerId": "example"}]}]}
+    args: {"body": [{"datetime": "2026-04-01T10:00:00Z", "description": "April office supplies", "lineEntries": [{"amount": 1, "debitCredit": "debit", "description": "April office supplies", "ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199"}]}]}
   books.createLedgers:
-    args: {"ledgers": [{"name": "example", "type": "asset", "subType": "currentAssets", "debitCredit": "debit", "sortCode": "example"}]}
+    args: {"ledgers": [{"name": "Northwind Labs", "type": "asset", "subType": "currentAssets", "debitCredit": "debit", "sortCode": "200000"}]}
   books.createLineEntryPaymentApplications:
-    args: {"lineEntryId": "example", "applications": [{"amount": 1}]}
+    args: {"lineEntryId": "362f3c77-e3ec-5e52-8f22-ab64a50d6cd0", "applications": [{"amount": 1}]}
   books.createPayrollRunsPayments:
-    args: {"applications": [{"payrollRunId": "example", "amount": 1}], "lineEntryId": "example"}
+    args: {"applications": [{"payrollRunId": "de4e3179-536a-5432-aa06-3b6da9d7668b", "amount": 1}], "lineEntryId": "362f3c77-e3ec-5e52-8f22-ab64a50d6cd0"}
   books.createRules:
-    args: {"conditions": [{"tag": "amount", "contents": {"operator": "lessThan", "amount": 1}}], "outputs": [{"tag": "setLedger", "contents": {"ledgerId": "example"}}]}
+    args: {"conditions": [{"tag": "amount", "contents": {"operator": "lessThan", "amount": 1}}], "outputs": [{"tag": "setLedger", "contents": {"ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199"}}]}
   books.createTransactionsCategorize:
-    args: {"items": [{"journalEntryId": "example", "splits": [{"ledgerId": "example", "amount": 1}]}]}
+    args: {"items": [{"journalEntryId": "c170875c-9040-527b-b041-7f61c9b6ae29", "splits": [{"ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199", "amount": 1}]}]}
   books.deleteManyJournalEntries:
-    args: {"journalEntryIds": ["example"]}
+    args: {"journalEntryIds": ["c170875c-9040-527b-b041-7f61c9b6ae29"]}
   books.deleteManyLedgers:
-    args: {"ledgerIds": ["example"]}
+    args: {"ledgerIds": ["4d60e2f3-41ed-510a-a429-f2b9fe368199"]}
   books.deleteManyLineEntryPaymentApplications:
-    args: {"lineEntryId": "example"}
+    args: {"lineEntryId": "362f3c77-e3ec-5e52-8f22-ab64a50d6cd0"}
   books.deleteRule:
-    args: {"ruleId": "example"}
+    args: {"ruleId": "8aac1836-3018-58ab-9977-92bb4c14c789"}
   books.getBill:
-    args: {"billId": "example"}
+    args: {"billId": "f9f2f44b-d1c4-51c3-9af4-bdfb3132f1cb"}
   books.getInvoice:
-    args: {"invoiceId": "example"}
+    args: {"invoiceId": "6b802ba0-7d34-50a0-a198-cb1aa3482939"}
   books.getJournalEntry:
-    args: {"journalEntryId": "example"}
+    args: {"journalEntryId": "c170875c-9040-527b-b041-7f61c9b6ae29"}
   books.getLedger:
-    args: {"ledgerId": "example"}
+    args: {"ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199"}
   books.getPayrollRun:
-    args: {"payrollRunId": "example"}
+    args: {"payrollRunId": "de4e3179-536a-5432-aa06-3b6da9d7668b"}
   books.getTransaction:
-    args: {"transactionId": "example", "sourceAccountId": "example"}
+    args: {"transactionId": "d02e1bbb-b659-5464-820c-bd1ad9043cd6", "sourceAccountId": "01c34987-2eb0-563e-a6f4-5f182413fb88"}
   books.listBills:
     args: {}
   books.listCloses:
@@ -100,11 +100,11 @@ apiExamples:
   books.listJournalEntries:
     args: {}
   books.listLedgerBalances:
-    args: {"ledgerIds": ["example"], "startDate": "example", "endDate": "example"}
+    args: {"ledgerIds": ["4d60e2f3-41ed-510a-a429-f2b9fe368199"], "startDate": "2026-04-01", "endDate": "2026-04-30"}
   books.listLedgers:
     args: {}
   books.listLineEntries:
-    args: {"startDate": "example", "endDate": "example"}
+    args: {"startDate": "2026-04-01", "endDate": "2026-04-30"}
   books.listPayrollRuns:
     args: {}
   books.listReportsBalanceSheet:
@@ -122,190 +122,190 @@ apiExamples:
   books.listTags:
     args: {}
   books.listTransactions:
-    args: {"sourceAccountId": "example", "startDate": "example", "endDate": "example", "reviewStatus": "reviewed"}
+    args: {"sourceAccountId": "01c34987-2eb0-563e-a6f4-5f182413fb88", "startDate": "2026-04-01", "endDate": "2026-04-30", "reviewStatus": "reviewed"}
   books.listVendors:
     args: {}
   books.updateBill:
-    args: {"billId": "example"}
+    args: {"billId": "f9f2f44b-d1c4-51c3-9af4-bdfb3132f1cb"}
   books.updateInvoice:
-    args: {"invoiceId": "example"}
+    args: {"invoiceId": "6b802ba0-7d34-50a0-a198-cb1aa3482939"}
   books.updateJournalEntries:
-    args: {"updates": [{"journalEntryId": "example"}]}
+    args: {"updates": [{"journalEntryId": "c170875c-9040-527b-b041-7f61c9b6ae29"}]}
   books.updateLedgers:
-    args: {"ledgers": [{"ledgerId": "example"}]}
+    args: {"ledgers": [{"ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199"}]}
   books.updateLedgersOpeningBalances:
-    args: {"openingBalances": [{"ledgerId": "example", "balance": 1}]}
+    args: {"openingBalances": [{"ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199", "balance": 1}]}
   budgets.archive:
-    args: {"budgetId": "example"}
+    args: {"budgetId": "20438693-4b55-59eb-b45e-e300cf1054d4"}
   budgets.assignTransaction:
-    args: {"budgetId": "example", "transactionId": "example"}
+    args: {"budgetId": "20438693-4b55-59eb-b45e-e300cf1054d4", "transactionId": "d02e1bbb-b659-5464-820c-bd1ad9043cd6"}
   budgets.create:
     args: {"frequency": "oneTime"}
   budgets.update:
-    args: {"budgetId": "example"}
+    args: {"budgetId": "20438693-4b55-59eb-b45e-e300cf1054d4"}
   cards.cancel:
-    args: {"cardId": "example"}
+    args: {"cardId": "e845b4d2-cfed-531f-b042-2a4ab9655c94"}
   cards.create:
-    args: {"kind": "debit", "type": "virtual", "userId": "example"}
+    args: {"kind": "debit", "type": "virtual", "userId": "c2b2dc68-43e1-5d37-b6d6-c20a7e2a0f1a"}
   cards.freeze:
-    args: {"cardId": "example"}
+    args: {"cardId": "e845b4d2-cfed-531f-b042-2a4ab9655c94"}
   cards.get:
-    args: {"cardId": "example"}
+    args: {"cardId": "e845b4d2-cfed-531f-b042-2a4ab9655c94"}
   cards.list:
     args: {}
-  cards.listReveal:
-    args: {"cardId": "example"}
+  cards.reveal:
+    args: {"cardId": "e845b4d2-cfed-531f-b042-2a4ab9655c94"}
   cards.unfreeze:
-    args: {"cardId": "example"}
+    args: {"cardId": "e845b4d2-cfed-531f-b042-2a4ab9655c94"}
   cards.update:
-    args: {"cardId": "example"}
+    args: {"cardId": "e845b4d2-cfed-531f-b042-2a4ab9655c94"}
   categories.create:
-    args: {"name": "example", "visibleForCardSpend": true, "visibleForOther": true, "visibleForReimbursements": true}
+    args: {"name": "Northwind Labs", "visibleForCardSpend": true, "visibleForOther": true, "visibleForReimbursements": true}
   categories.delete:
-    args: {"expenseCategoryId": "example"}
+    args: {"expenseCategoryId": "7f443fb5-6dc3-5b1d-9858-8797920f41d8"}
   categories.list:
     args: {}
   categories.update:
-    args: {"expenseCategoryId": "example"}
+    args: {"expenseCategoryId": "7f443fb5-6dc3-5b1d-9858-8797920f41d8"}
   credit.list:
     args: {}
   credit.listStatements:
-    args: {"accountId": "example"}
+    args: {"accountId": "0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304"}
   customers.create:
-    args: {"email": "ada@example.com", "name": "example"}
+    args: {"email": "ada@example.com", "name": "Northwind Labs"}
   customers.delete:
-    args: {"customerId": "example"}
+    args: {"customerId": "1bbeb310-f442-5ba2-8bfa-8096a2af62a5"}
   customers.update:
-    args: {"customerId": "example", "email": "ada@example.com", "name": "example", "resendOpenInvoices": true}
+    args: {"customerId": "1bbeb310-f442-5ba2-8bfa-8096a2af62a5", "email": "ada@example.com", "name": "Northwind Labs", "resendOpenInvoices": true}
   events.get:
-    args: {"eventId": "example"}
+    args: {"eventId": "c1cbb946-647c-5bdb-8559-279a248ef901"}
   events.list:
     args: {}
   invoices.cancel:
-    args: {"invoiceId": "example"}
+    args: {"invoiceId": "6b802ba0-7d34-50a0-a198-cb1aa3482939"}
   invoices.create:
-    args: {"achDebitEnabled": true, "ccEmails": ["ada@example.com"], "creditCardEnabled": true, "customerId": "example", "destinationAccountId": "example", "dueDate": "example", "invoiceDate": "example", "lineItems": [{"name": "example", "unitPrice": 1, "quantity": 1}], "useRealAccountNumber": true}
+    args: {"achDebitEnabled": true, "ccEmails": ["ada@example.com"], "creditCardEnabled": true, "customerId": "1bbeb310-f442-5ba2-8bfa-8096a2af62a5", "destinationAccountId": "af729a55-42e8-5548-8e37-98ee4a3a4a19", "dueDate": "2026-05-01", "invoiceDate": "2026-04-01", "lineItems": [{"name": "Northwind Labs", "unitPrice": 1, "quantity": 1}], "useRealAccountNumber": true}
   invoices.update:
-    args: {"invoiceId": "example", "achDebitEnabled": true, "ccEmails": ["ada@example.com"], "creditCardEnabled": true, "dueDate": "example", "invoiceDate": "example", "invoiceNumber": "example", "lineItems": [{"name": "example", "unitPrice": 1, "quantity": 1}], "useRealAccountNumber": true}
+    args: {"invoiceId": "6b802ba0-7d34-50a0-a198-cb1aa3482939", "achDebitEnabled": true, "ccEmails": ["ada@example.com"], "creditCardEnabled": true, "dueDate": "2026-05-01", "invoiceDate": "2026-04-01", "invoiceNumber": "INV-1042", "lineItems": [{"name": "Northwind Labs", "unitPrice": 1, "quantity": 1}], "useRealAccountNumber": true}
   merchants.list:
     args: {}
-  organization.list:
+  organization.get:
     args: {}
   paymentRequests.create:
-    args: {"accountId": "example", "amount": 1, "idempotencyKey": "example", "paymentMethod": "ach", "recipientId": "example"}
+    args: {"accountId": "0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304", "amount": 1, "idempotencyKey": "6cdc24ca-b6f4-4e69-8792-548656aec633", "paymentMethod": "ach", "recipientId": "e159e118-f5e9-5ad7-afab-61faf9825b85"}
   products.create:
-    args: {"name": "example", "unitPrice": 1}
+    args: {"name": "Northwind Labs", "unitPrice": 1}
   products.delete:
-    args: {"productId": "example"}
-  recipient.get:
-    args: {"recipientId": "example"}
+    args: {"productId": "8b22bb0d-24d5-57eb-8ec0-3d9134cdde16"}
+  recipients.get:
+    args: {"recipientId": "e159e118-f5e9-5ad7-afab-61faf9825b85"}
   recipientInvites.create:
     args: {"contactEmail": "ada@example.com", "paymentMethods": ["ach"], "requireTaxDocument": true, "sendEmail": true}
   recipientInvites.delete:
-    args: {"inviteId": "example"}
+    args: {"inviteId": "2236dd05-ff15-5678-9f05-2f831db61efc"}
   recipients.create:
-    args: {"emails": ["ada@example.com"], "name": "example"}
+    args: {"emails": ["ada@example.com"], "name": "Northwind Labs"}
   recipients.delete:
-    args: {"recipientId": "example"}
-  recipients.getInvites:
-    args: {"inviteId": "example"}
+    args: {"recipientId": "e159e118-f5e9-5ad7-afab-61faf9825b85"}
+  recipientInvites.get:
+    args: {"inviteId": "2236dd05-ff15-5678-9f05-2f831db61efc"}
   recipients.list:
     args: {}
   recipients.listAttachments:
     args: {}
-  recipients.listInvites:
+  recipientInvites.list:
     args: {}
   recipients.update:
-    args: {"recipientId": "example"}
+    args: {"recipientId": "e159e118-f5e9-5ad7-afab-61faf9825b85"}
   recipients.uploadAttachment:
-    args: {"recipientId": "example", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+    args: {"recipientId": "e159e118-f5e9-5ad7-afab-61faf9825b85", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
   reimbursements.approve:
-    args: {"reimbursementId": "example"}
+    args: {"reimbursementId": "efff67ba-42b0-53bb-b921-389d577a1e17"}
   reimbursements.cancel:
-    args: {"reimbursementId": "example"}
+    args: {"reimbursementId": "efff67ba-42b0-53bb-b921-389d577a1e17"}
   reimbursements.create:
-    args: {"amount": 1, "currency": "example", "datePaidFor": "example", "merchantName": "example"}
+    args: {"amount": 1, "currency": "USD", "datePaidFor": "2026-04-15", "merchantName": "Northwind Office Supply"}
   reimbursements.deny:
-    args: {"reimbursementId": "example", "reason": "example"}
+    args: {"reimbursementId": "efff67ba-42b0-53bb-b921-389d577a1e17", "reason": "Duplicate expense"}
   reimbursements.markPaid:
-    args: {"reimbursementId": "example"}
+    args: {"reimbursementId": "efff67ba-42b0-53bb-b921-389d577a1e17"}
   reimbursements.unmarkPaid:
-    args: {"reimbursementId": "example"}
+    args: {"reimbursementId": "efff67ba-42b0-53bb-b921-389d577a1e17"}
   reimbursements.update:
-    args: {"reimbursementId": "example", "amount": 1, "currency": "example", "datePaidFor": "example", "merchantName": "example"}
-  requestSendMoney.get:
-    args: {"requestId": "example"}
-  requestSendMoney.list:
+    args: {"reimbursementId": "efff67ba-42b0-53bb-b921-389d577a1e17", "amount": 1, "currency": "USD", "datePaidFor": "2026-04-15", "merchantName": "Northwind Office Supply"}
+  paymentRequests.get:
+    args: {"requestId": "23d34f53-774f-576c-9104-a88e8bab05ce"}
+  paymentRequests.list:
     args: {}
-  requestTransfer.get:
-    args: {"requestId": "example"}
-  requestTransfer.list:
+  transferRequests.get:
+    args: {"requestId": "23d34f53-774f-576c-9104-a88e8bab05ce"}
+  transferRequests.list:
     args: {}
   safes.get:
-    args: {"safeRequestId": "example"}
+    args: {"safeRequestId": "82117d25-a444-5536-8e9c-0a86abee171d"}
   safes.list:
     args: {}
-  safes.listDocument:
-    args: {"safeRequestId": "example"}
-  spend.createReceipts:
-    args: {"fileName": "example"}
-  spend.createReceiptsMatch:
-    args: {"receiptId": "example"}
-  spend.getBudgets:
-    args: {"budgetId": "example"}
-  spend.getReceipts:
-    args: {"receiptId": "example"}
-  spend.getReimbursements:
-    args: {"reimbursementId": "example"}
-  spend.listBudgets:
+  safes.downloadDocument:
+    args: {"safeRequestId": "82117d25-a444-5536-8e9c-0a86abee171d"}
+  receipts.create:
+    args: {"fileName": "invoice-1042.pdf"}
+  receipts.match:
+    args: {"receiptId": "c4d11606-6e56-5dbd-985b-c27babb853ec"}
+  budgets.get:
+    args: {"budgetId": "20438693-4b55-59eb-b45e-e300cf1054d4"}
+  receipts.get:
+    args: {"receiptId": "c4d11606-6e56-5dbd-985b-c27babb853ec"}
+  reimbursements.get:
+    args: {"reimbursementId": "efff67ba-42b0-53bb-b921-389d577a1e17"}
+  budgets.list:
     args: {}
-  spend.listBudgetsExpenditures:
-    args: {"budgetId": "example"}
-  spend.listBudgetsMembers:
-    args: {"budgetId": "example"}
-  spend.listReceipts:
+  budgets.listExpenditures:
+    args: {"budgetId": "20438693-4b55-59eb-b45e-e300cf1054d4"}
+  budgets.listMembers:
+    args: {"budgetId": "20438693-4b55-59eb-b45e-e300cf1054d4"}
+  receipts.list:
     args: {}
-  spend.listReimbursements:
+  reimbursements.list:
     args: {}
-  statements.listPdf:
-    args: {"statementId": "example"}
+  statements.downloadPdf:
+    args: {"statementId": "6840a040-4ccc-586a-ac84-2522b42ad95a"}
   tasks.get:
-    args: {"taskId": "example"}
+    args: {"taskId": "b78a3960-cf90-5175-a179-41c4dcf44296"}
   tasks.list:
     args: {}
-  transaction.get:
-    args: {"transactionId": "example"}
+  transactions.get:
+    args: {"transactionId": "d02e1bbb-b659-5464-820c-bd1ad9043cd6"}
   transactions.list:
     args: {}
   transactions.send:
-    args: {"accountId": "example", "amount": 1, "idempotencyKey": "example", "paymentMethod": "ach", "recipientId": "example"}
+    args: {"accountId": "0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304", "amount": 1, "idempotencyKey": "6cdc24ca-b6f4-4e69-8792-548656aec633", "paymentMethod": "ach", "recipientId": "e159e118-f5e9-5ad7-afab-61faf9825b85"}
   transactions.update:
-    args: {"transactionId": "example"}
+    args: {"transactionId": "d02e1bbb-b659-5464-820c-bd1ad9043cd6"}
   transactions.uploadAttachment:
-    args: {"transactionId": "example", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+    args: {"transactionId": "d02e1bbb-b659-5464-820c-bd1ad9043cd6", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
   transferRequests.create:
-    args: {"amount": 1, "destinationAccountId": "example", "idempotencyKey": "example", "sourceAccountId": "example"}
+    args: {"amount": 1, "destinationAccountId": "af729a55-42e8-5548-8e37-98ee4a3a4a19", "idempotencyKey": "6cdc24ca-b6f4-4e69-8792-548656aec633", "sourceAccountId": "01c34987-2eb0-563e-a6f4-5f182413fb88"}
   transfers.create:
-    args: {"amount": 1, "destinationAccountId": "example", "idempotencyKey": "example", "sourceAccountId": "example"}
+    args: {"amount": 1, "destinationAccountId": "af729a55-42e8-5548-8e37-98ee4a3a4a19", "idempotencyKey": "6cdc24ca-b6f4-4e69-8792-548656aec633", "sourceAccountId": "01c34987-2eb0-563e-a6f4-5f182413fb88"}
   treasury.list:
     args: {}
   treasury.listStatements:
-    args: {"treasuryId": "example"}
+    args: {"treasuryId": "2305225d-8bf7-5053-9162-35ffa24d5493"}
   treasury.listTransactions:
-    args: {"treasuryId": "example"}
+    args: {"treasuryId": "2305225d-8bf7-5053-9162-35ffa24d5493"}
   users.get:
-    args: {"userId": "example"}
+    args: {"userId": "c2b2dc68-43e1-5d37-b6d6-c20a7e2a0f1a"}
   users.list:
     args: {}
   webhooks.create:
     args: {"url": "https://example.com/article"}
   webhooks.delete:
-    args: {"webhookEndpointId": "example"}
+    args: {"webhookEndpointId": "1e4fd707-4a9b-5d02-9392-fc59399ec14f"}
   webhooks.get:
-    args: {"webhookEndpointId": "example"}
+    args: {"webhookEndpointId": "1e4fd707-4a9b-5d02-9392-fc59399ec14f"}
   webhooks.list:
     args: {}
   webhooks.update:
-    args: {"webhookEndpointId": "example"}
+    args: {"webhookEndpointId": "1e4fd707-4a9b-5d02-9392-fc59399ec14f"}
   webhooks.verify:
-    args: {"webhookEndpointId": "example"}
+    args: {"webhookEndpointId": "1e4fd707-4a9b-5d02-9392-fc59399ec14f"}

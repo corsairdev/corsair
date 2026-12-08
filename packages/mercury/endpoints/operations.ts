@@ -3,12 +3,7 @@ import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { MercuryRequest } from '../client';
-import {
-	MERCURY_UPLOAD_MAX_BYTES,
-	makeMercuryHeaderPagedRequest,
-	makeMercuryHeaderRequest,
-	makeMercuryRequest,
-} from '../client';
+import { MERCURY_UPLOAD_MAX_BYTES, makeMercuryRequest } from '../client';
 import type { MercuryContext } from '../index';
 import type { MercuryOperationDefinition } from './manifest';
 import {
@@ -280,31 +275,6 @@ export function encodeSlashPath(value: string): string {
 	return segments.map(encodeURIComponent).join('/');
 }
 
-/** The longest next-page token passed back; anything longer is not one. */
-const MAX_CURSOR_LENGTH = 8192;
-
-/**
- * The next-page token from a paging header: null when the header is missing
- * or blank (the last page). A value with spaces or non-ASCII characters, or
- * one too long to be a token, is an error rather than a last page, so a
- * broken header never reads as "no more events".
- */
-export function nextCursorFrom(
-	id: string,
-	header: string,
-	raw: string | null,
-): string | null {
-	if (raw === null) return null;
-	const value = raw.trim();
-	if (value.length === 0) return null;
-	if (value.length > MAX_CURSOR_LENGTH || !/^[\x21-\x7E]+$/.test(value)) {
-		throw new Error(
-			`Mercury ${id} sent a ${header} header that is not a token`,
-		);
-	}
-	return value;
-}
-
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
@@ -479,24 +449,6 @@ export function createMercuryOperation<Id extends MercuryOperationId>(
 			// counting as a success.
 			decodeMaybeEmpty(id, await makeMercuryRequest(ctx, request));
 			response = { success: true };
-		} else if (operation.responseHeader) {
-			const kept = operation.responseHeader;
-			const answer = await makeMercuryHeaderRequest(ctx, request, kept.header);
-			response = {
-				...(answer.body as Record<string, unknown>),
-				[kept.field]: answer.header,
-			};
-		} else if (operation.headerCursor) {
-			const paging = operation.headerCursor;
-			const page = await makeMercuryHeaderPagedRequest(
-				ctx,
-				request,
-				paging.header,
-			);
-			response = {
-				[paging.items]: page.body,
-				nextCursor: nextCursorFrom(id, paging.header, page.header),
-			};
 		} else {
 			let result = await makeMercuryRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
