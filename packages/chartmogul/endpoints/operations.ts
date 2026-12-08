@@ -355,7 +355,13 @@ export function createChartMogulOperation<Id extends ChartMogulOperationId>(
 					headers[field.header ?? field.wire] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.wire] =
+						field.wire === 'filters' &&
+						operation.path.startsWith('/v2/metrics/') &&
+						typeof value === 'string' &&
+						value.startsWith('filters=')
+							? new URLSearchParams(value).get('filters')
+							: queryValue(value, field.join);
 					break;
 			}
 		}

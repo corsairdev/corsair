@@ -372,7 +372,21 @@
         "additionalProperties": false
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
       }
     },
     {
@@ -797,12 +811,14 @@
                   "type": "string"
                 },
                 "value": {
-                  "type": "string"
+                  "type": ["string", "number", "boolean"]
                 },
                 "source": {
                   "type": "string"
                 }
-              }
+              },
+              "required": ["type", "key", "value"],
+              "additionalProperties": false
             }
           },
           "overrides": {
@@ -1565,7 +1581,21 @@
         "additionalProperties": false
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
       }
     },
     {
@@ -1598,7 +1628,21 @@
         "required": ["customer_uuid"]
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
       }
     },
     {
@@ -1636,7 +1680,18 @@
         "required": ["customer_uuid"]
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "customer_uuid": {
+            "type": "string"
+          },
+          "invoices": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
       }
     },
     {
@@ -1651,20 +1706,58 @@
         "type": "object",
         "properties": {
           "from": {
-            "type": "object",
-            "properties": {
-              "customer_uuid": {
-                "type": "string"
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "customer_uuid": {
+                    "type": "string"
+                  }
+                },
+                "required": ["customer_uuid"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "data_source_uuid": {
+                    "type": "string"
+                  },
+                  "external_id": {
+                    "type": "string"
+                  }
+                },
+                "required": ["data_source_uuid", "external_id"],
+                "additionalProperties": false
               }
-            }
+            ]
           },
           "into": {
-            "type": "object",
-            "properties": {
-              "customer_uuid": {
-                "type": "string"
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "customer_uuid": {
+                    "type": "string"
+                  }
+                },
+                "required": ["customer_uuid"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "data_source_uuid": {
+                    "type": "string"
+                  },
+                  "external_id": {
+                    "type": "string"
+                  }
+                },
+                "required": ["data_source_uuid", "external_id"],
+                "additionalProperties": false
               }
-            }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2084,140 +2177,6 @@
             "description": "Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others.",
             "x-corsair-in": "query"
           },
-          "external_id": {
-            "type": "string",
-            "description": "A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters."
-          },
-          "date": {
-            "type": "string",
-            "description": "The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise."
-          },
-          "currency": {
-            "type": "string",
-            "description": "The three-letter currency code of the currency in which this invoice is being billed, e.g. USD, EUR, GBP. Refer to the full list of supported currencies ."
-          },
-          "line_items": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            },
-            "description": "A list of line item objects. See a list of line item attributes below."
-          },
-          "customer_external_id": {
-            "type": "string",
-            "description": "A unique identifier specified by you for the customer. Typically an identifier from your internal system. Accepts alphanumeric characters. This parameter is only required when importing invoices for merged customers in ChartMogul."
-          },
-          "data_source_uuid": {
-            "type": "string",
-            "description": "The ChartMogul UUID of the Data Source to which these invoices should be attributed. This parameter is only required when importing invoices for merged customers in ChartMogul."
-          },
-          "transactions": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            },
-            "description": "A list of transaction objects. See a list of transaction attributes below."
-          },
-          "due_date": {
-            "type": "string",
-            "description": "The date by which this invoice must be paid. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise."
-          },
-          "collection_method": {
-            "type": "string",
-            "description": "Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g., checks, manual bank transfers)."
-          },
-          "type": {
-            "type": "string",
-            "description": "Either payment or refund ."
-          },
-          "amount_in_cents": {
-            "type": "integer",
-            "description": "The partial amount paid/refunded for this invoice. Expected in cents (or pence for GBP, etc.). If this field is not mentioned it will default to full amount. The sum of the partial payments/refunds should not exceed the invoiced amount."
-          },
-          "quantity": {
-            "type": "integer",
-            "description": "The quantity/seats of the subscription being billed by this line item. Can be any non-zero integer. Defaults to 1 . Quantity value does not impact calculation of MRR. It is used for additional segmentation by subscription quantity and generating Subscription Quantity charts."
-          },
-          "discount_amount_in_cents": {
-            "type": "integer",
-            "description": "If any discount has been applied to this line item, then the discount amount in cents. Defaults to 0 . Discount amount does not impact calculation of MRR."
-          },
-          "discount_code": {
-            "type": "string",
-            "description": "If a discount has been applied to this line item, then an optional reference code to identify the discount."
-          },
-          "tax_amount_in_cents": {
-            "type": "integer",
-            "description": "The tax that has been applied to this line item, in cents. Defaults to 0 . If specified, we exclude tax amount from MRR."
-          },
-          "transaction_fees_in_cents": {
-            "type": "integer",
-            "description": "The final total transaction fees paid to billing provider and/or payment processor for this line item. Expected in cents (or pence for GBP, etc.)."
-          },
-          "account_code": {
-            "type": "string",
-            "description": "The unique account code of this line item used for the purposes of accounting and revenue recognition. Also called “account number” in some systems. Accepts a maximum of 30 alphanumeric characters."
-          },
-          "transaction_fees_currency": {
-            "type": "string",
-            "description": "The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies ."
-          },
-          "discount_description": {
-            "type": "string",
-            "description": "A short description of discount_amount_in_cents ."
-          },
-          "event_order": {
-            "type": "integer",
-            "description": "A numeric value that determines the sequence in which events are processed when multiple events occur at the same timestamp."
-          },
-          "usage_quantity": {
-            "type": "integer",
-            "description": "The usage quantity for a usage-based recurring line item. When provided, ChartMogul records this as the line item's usage, separately from the billed quantity."
-          },
-          "subscription_external_id": {
-            "type": "string",
-            "description": "A reference identifier for the trial subscription in your system. Accepts alphanumeric characters."
-          },
-          "subscription_set_external_id": {
-            "type": "string",
-            "description": "A reference identifier for a set of subscriptions in order to group several subscriptions into one set."
-          },
-          "plan_uuid": {
-            "type": "string",
-            "description": "The ChartMogul UUID of the plan associated with the trial. Required unless plan_external_id is provided."
-          },
-          "plan_external_id": {
-            "type": "string",
-            "description": "The external identifier of the plan. Can be used instead of plan_uuid . If both are provided, plan_external_id takes precedence."
-          },
-          "service_period_start": {
-            "type": "string",
-            "description": "The start of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise."
-          },
-          "service_period_end": {
-            "type": "string",
-            "description": "The end of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise."
-          },
-          "cancelled_at": {
-            "type": "string",
-            "description": "If this trial has been cancelled, the time of cancellation. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless otherwise specified."
-          },
-          "prorated": {
-            "type": "boolean",
-            "description": "If this is a prorated charge, then set this attribute to true ."
-          },
-          "proration_type": {
-            "type": "string",
-            "description": "If not provided, or set to differential , prorated line items are classified as an upgrade or downgrade and added to previously calculated MRR and subscription quantity. When there’s a plan change, differential behaves like full and does not take previously calculated MRR and subscription quantity into consideration. If set to full , prorated line items have a partial service period and do not take previously calculated MRR and subscription quantity into consideration. If set to differential_mrr , the amount from this prorated line item behaves like differential proration, which means it is added to previously calculated MRR. The quantity from this prorated line item behaves like full proration, which means it is not added to the previously calculated subscription quantity. If set to differential_always , prorated line items are always classified as an upgrade or downgrade and added to previously calculated MRR and subscription quantity, even when there’s a plan change."
-          },
-          "description": {
-            "type": "string",
-            "description": "A short description of the non-recurring item being charged to the customer."
-          },
-          "result": {
-            "type": "string",
-            "description": "Either successful or failed ."
-          },
           "invoices": {
             "type": "array",
             "items": {
@@ -2296,8 +2255,33 @@
                       },
                       "event_order": {
                         "type": "integer"
+                      },
+                      "account_code": {
+                        "type": "string",
+                        "description": "The unique account code of this line item used for the purposes of accounting and revenue recognition. Also called “account number” in some systems. Accepts a maximum of 30 alphanumeric characters."
+                      },
+                      "usage_quantity": {
+                        "type": "integer",
+                        "description": "The usage quantity for a usage-based recurring line item. When provided, ChartMogul records this as the line item's usage, separately from the billed quantity."
+                      },
+                      "plan_external_id": {
+                        "type": "string",
+                        "description": "The external identifier of the plan. Can be used instead of plan_uuid . If both are provided, plan_external_id takes precedence."
+                      },
+                      "cancelled_at": {
+                        "type": "string",
+                        "description": "If this trial has been cancelled, the time of cancellation. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless otherwise specified."
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "A short description of the non-recurring item being charged to the customer."
+                      },
+                      "external_id": {
+                        "type": "string"
                       }
-                    }
+                    },
+                    "required": ["type", "amount_in_cents"],
+                    "additionalProperties": false
                   }
                 },
                 "transactions": {
@@ -2313,28 +2297,41 @@
                       },
                       "result": {
                         "type": "string"
+                      },
+                      "external_id": {
+                        "type": "string",
+                        "description": "A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters."
+                      },
+                      "amount_in_cents": {
+                        "type": "integer",
+                        "description": "The partial amount paid/refunded for this invoice. Expected in cents (or pence for GBP, etc.). If this field is not mentioned it will default to full amount. The sum of the partial payments/refunds should not exceed the invoiced amount."
+                      },
+                      "transaction_fees_in_cents": {
+                        "type": "integer",
+                        "description": "The final total transaction fees paid to billing provider and/or payment processor for this line item. Expected in cents (or pence for GBP, etc.)."
+                      },
+                      "transaction_fees_currency": {
+                        "type": "string",
+                        "description": "The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies ."
                       }
-                    }
+                    },
+                    "required": ["date", "type", "result"],
+                    "additionalProperties": false
                   }
+                },
+                "collection_method": {
+                  "type": "string",
+                  "description": "Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g., checks, manual bank transfers)."
                 }
-              }
-            }
+              },
+              "required": ["external_id", "date", "currency", "line_items"],
+              "additionalProperties": false
+            },
+            "minItems": 1
           }
         },
         "additionalProperties": false,
-        "required": [
-          "customer_uuid",
-          "date",
-          "currency",
-          "line_items",
-          "customer_external_id",
-          "type",
-          "subscription_external_id",
-          "plan_uuid",
-          "service_period_start",
-          "service_period_end",
-          "result"
-        ]
+        "required": ["customer_uuid", "invoices"]
       },
       "output": {
         "type": "object",
@@ -2511,148 +2508,6 @@
             "description": "Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others.",
             "x-corsair-in": "query"
           },
-          "customer_external_id": {
-            "type": "string",
-            "description": "A unique identifier specified by you for the customer. Typically an identifier from your internal system. Accepts alphanumeric characters. Used together with data_source_uuid to identify the customer."
-          },
-          "data_source_uuid": {
-            "type": "string",
-            "description": "The ChartMogul UUID of the data source the customer belongs to. Used together with customer_external_id to identify the customer."
-          },
-          "external_id": {
-            "type": "string",
-            "description": "A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters."
-          },
-          "date": {
-            "type": "string",
-            "description": "The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise."
-          },
-          "currency": {
-            "type": "string",
-            "description": "The three-letter currency code of the currency in which this invoice is being billed, e.g. USD, EUR, GBP. Refer to the full list of supported currencies ."
-          },
-          "line_items": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            },
-            "description": "A list of line item objects. See a list of line item attributes below."
-          },
-          "transactions": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            },
-            "description": "A list of transaction objects. See a list of transaction attributes below."
-          },
-          "due_date": {
-            "type": "string",
-            "description": "The date by which this invoice must be paid. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise."
-          },
-          "collection_method": {
-            "type": "string",
-            "description": "Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g., checks, manual bank transfers)."
-          },
-          "billing_cycle_start": {
-            "type": "string",
-            "description": "The start of the billing cycle that this invoice's usage charges belong to. Must be an ISO 8601 -formatted date or datetime. Must be sent together with billing_cycle_end . ChartMogul groups the invoice's usage_based_recurring line items into this cycle. When a cycle ends without an invoice, ChartMogul records zero usage for it."
-          },
-          "billing_cycle_end": {
-            "type": "string",
-            "description": "The end of the billing cycle. Must be an ISO 8601 -formatted date or datetime, later than billing_cycle_start . If you send only one of the two fields, or the dates are invalid, the request fails with a 422 error."
-          },
-          "type": {
-            "type": "string",
-            "description": "Either payment or refund ."
-          },
-          "amount_in_cents": {
-            "type": "integer",
-            "description": "The partial amount paid/refunded for this invoice. Expected in cents (or pence for GBP, etc.). If this field is not mentioned it will default to full amount. The sum of the partial payments/refunds should not exceed the invoiced amount."
-          },
-          "quantity": {
-            "type": "integer",
-            "description": "The quantity/seats of the subscription being billed by this line item. Can be any non-zero integer. Defaults to 1 . Quantity value does not impact calculation of MRR. It is used for additional segmentation by subscription quantity and generating Subscription Quantity charts."
-          },
-          "discount_amount_in_cents": {
-            "type": "integer",
-            "description": "If any discount has been applied to this line item, then the discount amount in cents. Defaults to 0 . Discount amount does not impact calculation of MRR."
-          },
-          "discount_code": {
-            "type": "string",
-            "description": "If a discount has been applied to this line item, then an optional reference code to identify the discount."
-          },
-          "tax_amount_in_cents": {
-            "type": "integer",
-            "description": "The tax that has been applied to this line item, in cents. Defaults to 0 . If specified, we exclude tax amount from MRR."
-          },
-          "transaction_fees_in_cents": {
-            "type": "integer",
-            "description": "The final total transaction fees paid to billing provider and/or payment processor for this line item. Expected in cents (or pence for GBP, etc.)."
-          },
-          "account_code": {
-            "type": "string",
-            "description": "The unique account code of this line item used for the purposes of accounting and revenue recognition. Also called “account number” in some systems. Accepts a maximum of 30 alphanumeric characters."
-          },
-          "transaction_fees_currency": {
-            "type": "string",
-            "description": "The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies ."
-          },
-          "discount_description": {
-            "type": "string",
-            "description": "A short description of discount_amount_in_cents ."
-          },
-          "event_order": {
-            "type": "integer",
-            "description": "A numeric value that determines the sequence in which events are processed when multiple events occur at the same timestamp."
-          },
-          "usage_quantity": {
-            "type": "integer",
-            "description": "The usage quantity for a usage-based recurring line item. When provided, ChartMogul records this as the line item's usage, separately from the billed quantity."
-          },
-          "subscription_external_id": {
-            "type": "string",
-            "description": "A reference identifier for the trial subscription in your system. Accepts alphanumeric characters."
-          },
-          "subscription_set_external_id": {
-            "type": "string",
-            "description": "A reference identifier for a set of subscriptions in order to group several subscriptions into one set."
-          },
-          "plan_uuid": {
-            "type": "string",
-            "description": "The ChartMogul UUID of the plan associated with the trial. Required unless plan_external_id is provided."
-          },
-          "plan_external_id": {
-            "type": "string",
-            "description": "The external identifier of the plan. Can be used instead of plan_uuid . If both are provided, plan_external_id takes precedence."
-          },
-          "service_period_start": {
-            "type": "string",
-            "description": "The start of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise."
-          },
-          "service_period_end": {
-            "type": "string",
-            "description": "The end of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise."
-          },
-          "cancelled_at": {
-            "type": "string",
-            "description": "If this trial has been cancelled, the time of cancellation. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless otherwise specified."
-          },
-          "prorated": {
-            "type": "boolean",
-            "description": "If this is a prorated charge, then set this attribute to true ."
-          },
-          "proration_type": {
-            "type": "string",
-            "description": "If not provided, or set to differential , prorated line items are classified as an upgrade or downgrade and added to previously calculated MRR and subscription quantity. When there’s a plan change, differential behaves like full and does not take previously calculated MRR and subscription quantity into consideration. If set to full , prorated line items have a partial service period and do not take previously calculated MRR and subscription quantity into consideration. If set to differential_mrr , the amount from this prorated line item behaves like differential proration, which means it is added to previously calculated MRR. The quantity from this prorated line item behaves like full proration, which means it is not added to the previously calculated subscription quantity. If set to differential_always , prorated line items are always classified as an upgrade or downgrade and added to previously calculated MRR and subscription quantity, even when there’s a plan change."
-          },
-          "description": {
-            "type": "string",
-            "description": "A short description of the non-recurring item being charged to the customer."
-          },
-          "result": {
-            "type": "string",
-            "description": "Either successful or failed ."
-          },
           "invoices": {
             "type": "array",
             "items": {
@@ -2731,8 +2586,33 @@
                       },
                       "event_order": {
                         "type": "integer"
+                      },
+                      "account_code": {
+                        "type": "string",
+                        "description": "The unique account code of this line item used for the purposes of accounting and revenue recognition. Also called “account number” in some systems. Accepts a maximum of 30 alphanumeric characters."
+                      },
+                      "usage_quantity": {
+                        "type": "integer",
+                        "description": "The usage quantity for a usage-based recurring line item. When provided, ChartMogul records this as the line item's usage, separately from the billed quantity."
+                      },
+                      "plan_external_id": {
+                        "type": "string",
+                        "description": "The external identifier of the plan. Can be used instead of plan_uuid . If both are provided, plan_external_id takes precedence."
+                      },
+                      "cancelled_at": {
+                        "type": "string",
+                        "description": "If this trial has been cancelled, the time of cancellation. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless otherwise specified."
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "A short description of the non-recurring item being charged to the customer."
+                      },
+                      "external_id": {
+                        "type": "string"
                       }
-                    }
+                    },
+                    "required": ["type", "amount_in_cents"],
+                    "additionalProperties": false
                   }
                 },
                 "transactions": {
@@ -2748,28 +2628,56 @@
                       },
                       "result": {
                         "type": "string"
+                      },
+                      "external_id": {
+                        "type": "string",
+                        "description": "A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters."
+                      },
+                      "amount_in_cents": {
+                        "type": "integer",
+                        "description": "The partial amount paid/refunded for this invoice. Expected in cents (or pence for GBP, etc.). If this field is not mentioned it will default to full amount. The sum of the partial payments/refunds should not exceed the invoiced amount."
+                      },
+                      "transaction_fees_in_cents": {
+                        "type": "integer",
+                        "description": "The final total transaction fees paid to billing provider and/or payment processor for this line item. Expected in cents (or pence for GBP, etc.)."
+                      },
+                      "transaction_fees_currency": {
+                        "type": "string",
+                        "description": "The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies ."
                       }
-                    }
+                    },
+                    "required": ["date", "type", "result"],
+                    "additionalProperties": false
                   }
+                },
+                "collection_method": {
+                  "type": "string",
+                  "description": "Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g., checks, manual bank transfers)."
+                },
+                "billing_cycle_start": {
+                  "type": "string",
+                  "description": "The start of the billing cycle that this invoice's usage charges belong to. Must be an ISO 8601 -formatted date or datetime. Must be sent together with billing_cycle_end . ChartMogul groups the invoice's usage_based_recurring line items into this cycle. When a cycle ends without an invoice, ChartMogul records zero usage for it."
+                },
+                "billing_cycle_end": {
+                  "type": "string",
+                  "description": "The end of the billing cycle. Must be an ISO 8601 -formatted date or datetime, later than billing_cycle_start . If you send only one of the two fields, or the dates are invalid, the request fails with a 422 error."
                 }
-              }
-            }
+              },
+              "required": [
+                "external_id",
+                "date",
+                "currency",
+                "line_items",
+                "customer_external_id",
+                "data_source_uuid"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
           }
         },
         "additionalProperties": false,
-        "required": [
-          "customer_external_id",
-          "data_source_uuid",
-          "date",
-          "currency",
-          "line_items",
-          "type",
-          "subscription_external_id",
-          "plan_uuid",
-          "service_period_start",
-          "service_period_end",
-          "result"
-        ]
+        "required": ["invoices"]
       },
       "output": {
         "type": "object",
@@ -2943,7 +2851,8 @@
         "properties": {
           "invoice_uuid": {
             "type": "string",
-            "x-corsair-in": "path"
+            "x-corsair-in": "path",
+            "x-corsair-optional-segment": true
           },
           "external_id": {
             "type": "string",
@@ -2962,7 +2871,15 @@
           }
         },
         "additionalProperties": false,
-        "required": ["invoice_uuid"]
+        "required": [],
+        "anyOf": [
+          {
+            "required": ["invoice_uuid"]
+          },
+          {
+            "required": ["external_id", "data_source_uuid"]
+          }
+        ]
       }
     },
     {
@@ -3002,7 +2919,8 @@
         "properties": {
           "invoice_uuid": {
             "type": "string",
-            "x-corsair-in": "path"
+            "x-corsair-in": "path",
+            "x-corsair-optional-segment": true
           },
           "external_id": {
             "type": "string",
@@ -3025,7 +2943,15 @@
           }
         },
         "additionalProperties": false,
-        "required": ["invoice_uuid", "disabled"]
+        "required": ["disabled"],
+        "anyOf": [
+          {
+            "required": ["invoice_uuid"]
+          },
+          {
+            "required": ["external_id", "data_source_uuid"]
+          }
+        ]
       },
       "output": {
         "type": "object",
@@ -3342,7 +3268,21 @@
         "additionalProperties": false
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "invoices": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
       }
     },
     {
@@ -3358,7 +3298,8 @@
         "properties": {
           "invoice_uuid": {
             "type": "string",
-            "x-corsair-in": "path"
+            "x-corsair-in": "path",
+            "x-corsair-optional-segment": true
           },
           "external_id": {
             "type": "string",
@@ -3393,7 +3334,15 @@
           }
         },
         "additionalProperties": false,
-        "required": ["invoice_uuid"]
+        "required": [],
+        "anyOf": [
+          {
+            "required": ["invoice_uuid"]
+          },
+          {
+            "required": ["external_id", "data_source_uuid"]
+          }
+        ]
       },
       "output": {
         "type": "object",
@@ -3621,7 +3570,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           },
           "include_summary": {
@@ -3695,7 +3644,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           },
           "include_summary": {
@@ -3769,7 +3718,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           },
           "include_summary": {
@@ -3867,7 +3816,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           },
           "include_summary": {
@@ -3902,7 +3851,7 @@
                   "type": "integer"
                 },
                 "percentage-change": {
-                  "type": "integer"
+                  "type": "number"
                 }
               }
             }
@@ -3918,6 +3867,152 @@
               },
               "percentage-change": {
                 "type": "number"
+              }
+            }
+          },
+          "data_table": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "new_biz_mrr": {
+                  "type": "number"
+                },
+                "new_biz_activity_count": {
+                  "type": "integer"
+                },
+                "new_biz_customer_count": {
+                  "type": "integer"
+                },
+                "expansion_mrr": {
+                  "type": "number"
+                },
+                "expansion_activity_count": {
+                  "type": "integer"
+                },
+                "expansion_customer_count": {
+                  "type": "integer"
+                },
+                "contraction_mrr": {
+                  "type": "number"
+                },
+                "contraction_activity_count": {
+                  "type": "integer"
+                },
+                "contraction_customer_count": {
+                  "type": "integer"
+                },
+                "churn_mrr": {
+                  "type": "number"
+                },
+                "churn_activity_count": {
+                  "type": "integer"
+                },
+                "churn_customer_count": {
+                  "type": "integer"
+                },
+                "reactivation_mrr": {
+                  "type": "number"
+                },
+                "reactivation_activity_count": {
+                  "type": "integer"
+                },
+                "reactivation_customer_count": {
+                  "type": "integer"
+                },
+                "entered_mrr": {
+                  "type": "number"
+                },
+                "entered_activity_count": {
+                  "type": "integer"
+                },
+                "entered_customer_count": {
+                  "type": "integer"
+                },
+                "left_mrr": {
+                  "type": "number"
+                },
+                "left_activity_count": {
+                  "type": "integer"
+                },
+                "left_customer_count": {
+                  "type": "integer"
+                },
+                "net_movement_mrr": {
+                  "type": "number"
+                },
+                "net_movement_arr": {
+                  "type": "integer"
+                },
+                "original_new_biz_mrr": {
+                  "type": "number"
+                },
+                "original_new_biz_activity_count": {
+                  "type": "integer"
+                },
+                "original_new_biz_customer_count": {
+                  "type": "integer"
+                },
+                "original_churn_mrr": {
+                  "type": "number"
+                },
+                "original_churn_activity_count": {
+                  "type": "integer"
+                },
+                "original_churn_customer_count": {
+                  "type": "integer"
+                },
+                "original_reactivation_mrr": {
+                  "type": "number"
+                },
+                "original_reactivation_activity_count": {
+                  "type": "integer"
+                },
+                "original_reactivation_customer_count": {
+                  "type": "integer"
+                },
+                "reclassified_new_biz_mrr": {
+                  "type": "number"
+                },
+                "reclassified_new_biz_activity_count": {
+                  "type": "integer"
+                },
+                "reclassified_new_biz_customer_count": {
+                  "type": "integer"
+                },
+                "reclassified_churn_mrr": {
+                  "type": "number"
+                },
+                "reclassified_churn_activity_count": {
+                  "type": "integer"
+                },
+                "reclassified_churn_customer_count": {
+                  "type": "integer"
+                },
+                "reclassified_reactivation_mrr": {
+                  "type": "number"
+                },
+                "reclassified_reactivation_activity_count": {
+                  "type": "integer"
+                },
+                "reclassified_reactivation_customer_count": {
+                  "type": "integer"
+                },
+                "neutral_mrr": {
+                  "type": "number"
+                },
+                "neutral_activity_count": {
+                  "type": "integer"
+                },
+                "neutral_customer_count": {
+                  "type": "integer"
+                },
+                "mrr": {
+                  "type": "number"
+                }
               }
             }
           }
@@ -3952,7 +4047,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           }
         },
@@ -4055,7 +4150,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           },
           "include_summary": {
@@ -4101,6 +4196,20 @@
               },
               "percentage-change": {}
             }
+          },
+          "data_table": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "previous_subscribers": {
+                  "type": "integer"
+                },
+                "total_subscribers": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         }
       }
@@ -4133,7 +4242,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           },
           "include_summary": {
@@ -4308,7 +4417,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           },
           "include_summary": {
@@ -4483,7 +4592,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           },
           "include_summary": {
@@ -4517,7 +4626,7 @@
                 "reported_value": {},
                 "taken_at": {},
                 "percentage-change": {
-                  "type": "integer"
+                  "type": "number"
                 }
               }
             }
@@ -4533,6 +4642,152 @@
               },
               "percentage-change": {
                 "type": "number"
+              }
+            }
+          },
+          "data_table": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "new_biz_mrr": {
+                  "type": "number"
+                },
+                "new_biz_activity_count": {
+                  "type": "integer"
+                },
+                "new_biz_customer_count": {
+                  "type": "integer"
+                },
+                "expansion_mrr": {
+                  "type": "number"
+                },
+                "expansion_activity_count": {
+                  "type": "integer"
+                },
+                "expansion_customer_count": {
+                  "type": "integer"
+                },
+                "contraction_mrr": {
+                  "type": "number"
+                },
+                "contraction_activity_count": {
+                  "type": "integer"
+                },
+                "contraction_customer_count": {
+                  "type": "integer"
+                },
+                "churn_mrr": {
+                  "type": "number"
+                },
+                "churn_activity_count": {
+                  "type": "integer"
+                },
+                "churn_customer_count": {
+                  "type": "integer"
+                },
+                "reactivation_mrr": {
+                  "type": "number"
+                },
+                "reactivation_activity_count": {
+                  "type": "integer"
+                },
+                "reactivation_customer_count": {
+                  "type": "integer"
+                },
+                "entered_mrr": {
+                  "type": "number"
+                },
+                "entered_activity_count": {
+                  "type": "integer"
+                },
+                "entered_customer_count": {
+                  "type": "integer"
+                },
+                "left_mrr": {
+                  "type": "number"
+                },
+                "left_activity_count": {
+                  "type": "integer"
+                },
+                "left_customer_count": {
+                  "type": "integer"
+                },
+                "net_movement_mrr": {
+                  "type": "number"
+                },
+                "net_movement_arr": {
+                  "type": "integer"
+                },
+                "original_new_biz_mrr": {
+                  "type": "number"
+                },
+                "original_new_biz_activity_count": {
+                  "type": "integer"
+                },
+                "original_new_biz_customer_count": {
+                  "type": "integer"
+                },
+                "original_churn_mrr": {
+                  "type": "number"
+                },
+                "original_churn_activity_count": {
+                  "type": "integer"
+                },
+                "original_churn_customer_count": {
+                  "type": "integer"
+                },
+                "original_reactivation_mrr": {
+                  "type": "number"
+                },
+                "original_reactivation_activity_count": {
+                  "type": "integer"
+                },
+                "original_reactivation_customer_count": {
+                  "type": "integer"
+                },
+                "reclassified_new_biz_mrr": {
+                  "type": "number"
+                },
+                "reclassified_new_biz_activity_count": {
+                  "type": "integer"
+                },
+                "reclassified_new_biz_customer_count": {
+                  "type": "integer"
+                },
+                "reclassified_churn_mrr": {
+                  "type": "number"
+                },
+                "reclassified_churn_activity_count": {
+                  "type": "integer"
+                },
+                "reclassified_churn_customer_count": {
+                  "type": "integer"
+                },
+                "reclassified_reactivation_mrr": {
+                  "type": "number"
+                },
+                "reclassified_reactivation_activity_count": {
+                  "type": "integer"
+                },
+                "reclassified_reactivation_customer_count": {
+                  "type": "integer"
+                },
+                "neutral_mrr": {
+                  "type": "number"
+                },
+                "neutral_activity_count": {
+                  "type": "integer"
+                },
+                "neutral_customer_count": {
+                  "type": "integer"
+                },
+                "mrr": {
+                  "type": "number"
+                }
               }
             }
           }
@@ -4567,7 +4822,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           }
         },
@@ -4754,7 +5009,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           },
           "include_summary": {
@@ -4929,7 +5184,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           }
         },
@@ -5048,7 +5303,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           },
           "include_summary": {
@@ -5223,7 +5478,7 @@
           },
           "filters": {
             "type": "string",
-            "description": "A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., \"filters=currency~ANY~'USD'\" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters.",
+            "description": "A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul.",
             "x-corsair-in": "query"
           },
           "include_summary": {
@@ -5353,7 +5608,7 @@
                   "type": "string"
                 },
                 "value": {
-                  "type": "integer"
+                  "type": ["string", "number"]
                 }
               }
             }
@@ -5576,7 +5831,21 @@
         "additionalProperties": false
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
       }
     },
     {
@@ -5639,7 +5908,7 @@
                   "type": "string"
                 },
                 "value": {
-                  "type": "integer"
+                  "type": ["string", "number"]
                 }
               }
             }
@@ -5820,7 +6089,21 @@
         "additionalProperties": false
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "plan_groups": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
       }
     },
     {
@@ -6067,7 +6350,21 @@
         "additionalProperties": false
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
       }
     },
     {
@@ -6378,9 +6675,11 @@
                   "type": "string"
                 },
                 "value": {
-                  "type": "string"
+                  "type": ["string", "number", "boolean"]
                 }
-              }
+              },
+              "required": ["type", "key", "value"],
+              "additionalProperties": false
             }
           }
         },
@@ -6422,15 +6721,34 @@
           "subscriptions": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "data_source_uuid": {
-                  "type": "string"
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "data_source_uuid": {
+                      "type": "string"
+                    },
+                    "external_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["data_source_uuid", "external_id"],
+                  "additionalProperties": false
                 },
-                "external_id": {
-                  "type": "string"
+                {
+                  "type": "object",
+                  "properties": {
+                    "data_source_uuid": {
+                      "type": "string"
+                    },
+                    "uuid": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["data_source_uuid", "uuid"],
+                  "additionalProperties": false
                 }
-              }
+              ]
             }
           }
         },
@@ -6460,15 +6778,34 @@
           "subscriptions": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "data_source_uuid": {
-                  "type": "string"
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "data_source_uuid": {
+                      "type": "string"
+                    },
+                    "external_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["data_source_uuid", "external_id"],
+                  "additionalProperties": false
                 },
-                "external_id": {
-                  "type": "string"
+                {
+                  "type": "object",
+                  "properties": {
+                    "data_source_uuid": {
+                      "type": "string"
+                    },
+                    "uuid": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["data_source_uuid", "uuid"],
+                  "additionalProperties": false
                 }
-              }
+              ]
             }
           }
         },
@@ -6510,7 +6847,21 @@
         "required": ["customer_uuid"]
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
       }
     },
     {
@@ -6697,7 +7048,21 @@
         "additionalProperties": false
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
       }
     },
     {
@@ -6958,7 +7323,8 @@
         "properties": {
           "transaction_uuid": {
             "type": "string",
-            "x-corsair-in": "path"
+            "x-corsair-in": "path",
+            "x-corsair-optional-segment": true
           },
           "external_id": {
             "type": "string",
@@ -6977,7 +7343,15 @@
           }
         },
         "additionalProperties": false,
-        "required": ["transaction_uuid"]
+        "required": [],
+        "anyOf": [
+          {
+            "required": ["transaction_uuid"]
+          },
+          {
+            "required": ["external_id", "data_source_uuid"]
+          }
+        ]
       }
     },
     {
@@ -6993,7 +7367,8 @@
         "properties": {
           "transaction_uuid": {
             "type": "string",
-            "x-corsair-in": "path"
+            "x-corsair-in": "path",
+            "x-corsair-optional-segment": true
           },
           "external_id": {
             "type": "string",
@@ -7016,7 +7391,15 @@
           }
         },
         "additionalProperties": false,
-        "required": ["transaction_uuid", "disabled"]
+        "required": ["disabled"],
+        "anyOf": [
+          {
+            "required": ["transaction_uuid"]
+          },
+          {
+            "required": ["external_id", "data_source_uuid"]
+          }
+        ]
       },
       "output": {
         "type": "object",
@@ -7073,7 +7456,8 @@
         "properties": {
           "transaction_uuid": {
             "type": "string",
-            "x-corsair-in": "path"
+            "x-corsair-in": "path",
+            "x-corsair-optional-segment": true
           },
           "external_id": {
             "type": "string",
@@ -7102,7 +7486,15 @@
           }
         },
         "additionalProperties": false,
-        "required": ["transaction_uuid"]
+        "required": [],
+        "anyOf": [
+          {
+            "required": ["transaction_uuid"]
+          },
+          {
+            "required": ["external_id", "data_source_uuid"]
+          }
+        ]
       },
       "output": {
         "type": "object",
@@ -7135,6 +7527,9 @@
           "edit_history_summary": {
             "type": "object",
             "properties": {}
+          },
+          "amount_in_cents": {
+            "type": "integer"
           }
         }
       }
@@ -7152,7 +7547,8 @@
         "properties": {
           "transaction_uuid": {
             "type": "string",
-            "x-corsair-in": "path"
+            "x-corsair-in": "path",
+            "x-corsair-optional-segment": true
           },
           "external_id": {
             "type": "string",
@@ -7195,7 +7591,15 @@
           }
         },
         "additionalProperties": false,
-        "required": ["transaction_uuid"]
+        "required": [],
+        "anyOf": [
+          {
+            "required": ["transaction_uuid"]
+          },
+          {
+            "required": ["external_id", "data_source_uuid"]
+          }
+        ]
       },
       "output": {
         "type": "object",

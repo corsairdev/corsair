@@ -271,17 +271,11 @@ describe('requests', () => {
 
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = chartmogulOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
-		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
+			chartmogulEndpointsNested.account.ping(ctx(), {}),
 		).rejects.toThrow(/not JSON/);
+		expect(calls).toHaveLength(1);
 	});
 
 	it('refuses an object route that answers a list', async () => {

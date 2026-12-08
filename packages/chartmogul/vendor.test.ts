@@ -26,7 +26,7 @@ it('passes the customer cursor returned by ChartMogul', async () => {
 		.mockResolvedValueOnce(Response.json(second));
 	const page = await api.customers.list({ per_page: 50 });
 	expect(page).toEqual(first);
-	const cursor = (page as typeof first).cursor;
+	const cursor = page.cursor ?? undefined;
 	await expect(api.customers.list({ per_page: 50, cursor })).resolves.toEqual(
 		second,
 	);
@@ -106,5 +106,98 @@ it('sends Basic authentication with an empty password', async () => {
 	expect(init?.method).toBe('GET');
 	expect(new Headers(init?.headers).get('authorization')).toBe(
 		`Basic ${Buffer.from('mock-chartmogul-key:').toString('base64')}`,
+	);
+});
+
+it('imports invoices using the documented nested body', async () => {
+	const invoices = [
+		{
+			customer_external_id: 'cus_0001',
+			data_source_uuid: source,
+			external_id: 'inv_0001',
+			date: '2025-11-10 00:00:00',
+			currency: 'USD',
+			line_items: [{ type: 'one_time', amount_in_cents: 2500, quantity: 1 }],
+			transactions: [
+				{ date: '2025-11-10 00:00:00', type: 'payment', result: 'successful' },
+			],
+		},
+	];
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ invoices: [] }));
+	await api.invoices.createById({ invoices });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.chartmogul.com/v1/import/invoices',
+		expect.objectContaining({
+			method: 'POST',
+			body: JSON.stringify({ invoices }),
+		}),
+	);
+});
+
+it('uses the UUID-less route only with a complete external selector', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ disabled: true }));
+	await expect(
+		api.transactions.disable({ external_id: 'trans_00241', disabled: true }),
+	).rejects.toThrow(/data_source_uuid/);
+	expect(fetch).not.toHaveBeenCalled();
+	await api.transactions.disable({
+		external_id: 'trans_00241',
+		data_source_uuid: source,
+		disabled: true,
+	});
+	const [url, init] = fetch.mock.calls[0] ?? [];
+	expect(new URL(String(url)).pathname).toBe('/v1/transactions/disabled_state');
+	expect(Object.fromEntries(new URL(String(url)).searchParams)).toEqual({
+		external_id: 'trans_00241',
+		data_source_uuid: source,
+	});
+	expect(init?.method).toBe('PATCH');
+	expect(init?.body).toBe('{"disabled":true}');
+});
+
+it('normalizes copied CFL and exposes fractional metrics', async () => {
+	const response = {
+		entries: [
+			{ date: '2026-10-31', value: 109900, 'percentage-change': 690.65 },
+		],
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json(response));
+	for (const filters of [
+		"currency~ANY~'USD'",
+		'filters=currency~ANY~%27USD%27',
+	]) {
+		const result = await api.metrics.getMrr({
+			start: '2026-08-01',
+			end: '2026-10-31',
+			interval: 'month',
+			filters,
+		});
+		expect(result.entries?.[0]?.['percentage-change']).toBe(690.65);
+	}
+	const urls = fetch.mock.calls.map(([url]) => String(url));
+	expect(urls[0]).toBe(urls[1]);
+	expect(new URL(urls[0] ?? '').searchParams.get('filters')).toBe(
+		"currency~ANY~'USD'",
+	);
+});
+
+it('requires each custom attribute value and accepts numeric values', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ custom: { age: 8 } }));
+	const custom = [{ type: 'Integer', key: 'age', value: 8 }];
+	await api.customers.attributes({ customer_uuid: customer, custom });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.chartmogul.com/v1/customers/cus_ee325d54-7ab4-421b-cdb2-eb6b9e546034/attributes/custom',
+		expect.objectContaining({
+			method: 'POST',
+			body: JSON.stringify({ custom }),
+		}),
 	);
 });

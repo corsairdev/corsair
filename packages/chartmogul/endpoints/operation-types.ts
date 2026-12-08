@@ -230,9 +230,9 @@ export type ChartMogulOperationInputs = {
 	'customers.attributes': {
 		customer_uuid: string;
 		custom: Array<{
-			type?: string;
-			key?: string;
-			value?: string;
+			type: string;
+			key: string;
+			value: string | number | boolean;
 			source?: string;
 		}>;
 		overrides?: {
@@ -354,12 +354,22 @@ export type ChartMogulOperationInputs = {
 		validation_type?: string;
 	};
 	'customers.merge': {
-		from: {
-			customer_uuid?: string;
-		};
-		into: {
-			customer_uuid?: string;
-		};
+		from:
+			| {
+					customer_uuid: string;
+			  }
+			| {
+					data_source_uuid: string;
+					external_id: string;
+			  };
+		into:
+			| {
+					customer_uuid: string;
+			  }
+			| {
+					data_source_uuid: string;
+					external_id: string;
+			  };
 	};
 	'customers.tags': {
 		customer_uuid: string;
@@ -430,85 +440,21 @@ export type ChartMogulOperationInputs = {
 		customer_uuid: string;
 		/** Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. */
 		handle_as_user_edit?: boolean;
-		/** A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters. */
-		external_id?: string;
-		/** The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. */
-		date: string;
-		/** The three-letter currency code of the currency in which this invoice is being billed, e.g. USD, EUR, GBP. Refer to the full list of supported currencies . */
-		currency: string;
-		/** A list of line item objects. See a list of line item attributes below. */
-		line_items: Array<Record<string, ChartMogulJsonValue>>;
-		/** A unique identifier specified by you for the customer. Typically an identifier from your internal system. Accepts alphanumeric characters. This parameter is only required when importing invoices for merged customers in ChartMogul. */
-		customer_external_id: string;
-		/** The ChartMogul UUID of the Data Source to which these invoices should be attributed. This parameter is only required when importing invoices for merged customers in ChartMogul. */
-		data_source_uuid?: string;
-		/** A list of transaction objects. See a list of transaction attributes below. */
-		transactions?: Array<Record<string, ChartMogulJsonValue>>;
-		/** The date by which this invoice must be paid. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. */
-		due_date?: string;
-		/** Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g.,… */
-		collection_method?: string;
-		/** Either payment or refund . */
-		type: string;
-		/** The partial amount paid/refunded for this invoice. Expected in cents (or pence for GBP, etc.). If this field is not mentioned it will default to full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. */
-		amount_in_cents?: number;
-		/** The quantity/seats of the subscription being billed by this line item. Can be any non-zero integer. Defaults to 1 . Quantity value does not impact calculation of MRR. It is used for additional segmentation by subscription quantity and generating Subscription Quantity charts. */
-		quantity?: number;
-		/** If any discount has been applied to this line item, then the discount amount in cents. Defaults to 0 . Discount amount does not impact calculation of MRR. */
-		discount_amount_in_cents?: number;
-		/** If a discount has been applied to this line item, then an optional reference code to identify the discount. */
-		discount_code?: string;
-		/** The tax that has been applied to this line item, in cents. Defaults to 0 . If specified, we exclude tax amount from MRR. */
-		tax_amount_in_cents?: number;
-		/** The final total transaction fees paid to billing provider and/or payment processor for this line item. Expected in cents (or pence for GBP, etc.). */
-		transaction_fees_in_cents?: number;
-		/** The unique account code of this line item used for the purposes of accounting and revenue recognition. Also called “account number” in some systems. Accepts a maximum of 30 alphanumeric characters. */
-		account_code?: string;
-		/** The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . */
-		transaction_fees_currency?: string;
-		/** A short description of discount_amount_in_cents . */
-		discount_description?: string;
-		/** A numeric value that determines the sequence in which events are processed when multiple events occur at the same timestamp. */
-		event_order?: number;
-		/** The usage quantity for a usage-based recurring line item. When provided, ChartMogul records this as the line item's usage, separately from the billed quantity. */
-		usage_quantity?: number;
-		/** A reference identifier for the trial subscription in your system. Accepts alphanumeric characters. */
-		subscription_external_id: string;
-		/** A reference identifier for a set of subscriptions in order to group several subscriptions into one set. */
-		subscription_set_external_id?: string;
-		/** The ChartMogul UUID of the plan associated with the trial. Required unless plan_external_id is provided. */
-		plan_uuid: string;
-		/** The external identifier of the plan. Can be used instead of plan_uuid . If both are provided, plan_external_id takes precedence. */
-		plan_external_id?: string;
-		/** The start of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. */
-		service_period_start: string;
-		/** The end of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. */
-		service_period_end: string;
-		/** If this trial has been cancelled, the time of cancellation. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless otherwise specified. */
-		cancelled_at?: string;
-		/** If this is a prorated charge, then set this attribute to true . */
-		prorated?: boolean;
-		/** If not provided, or set to differential , prorated line items are classified as an upgrade or downgrade and added to previously calculated MRR and subscription quantity. When there’s a plan change, differential behaves like full and does not take previously calculated MRR and subscription… */
-		proration_type?: string;
-		/** A short description of the non-recurring item being charged to the customer. */
-		description?: string;
-		/** Either successful or failed . */
-		result: string;
-		invoices?: Array<{
-			external_id?: string;
-			date?: string;
-			currency?: string;
+		invoices: Array<{
+			external_id: string;
+			date: string;
+			currency: string;
 			due_date?: string;
 			customer_external_id?: string;
 			data_source_uuid?: string;
-			line_items?: Array<{
-				type?: string;
+			line_items: Array<{
+				type: string;
 				subscription_external_id?: string;
 				subscription_set_external_id?: string;
 				plan_uuid?: string;
 				service_period_start?: string;
 				service_period_end?: string;
-				amount_in_cents?: number;
+				amount_in_cents: number;
 				prorated?: boolean;
 				proration_type?: string;
 				quantity?: number;
@@ -519,100 +465,53 @@ export type ChartMogulOperationInputs = {
 				transaction_fees_currency?: string;
 				discount_description?: string;
 				event_order?: number;
+				/** The unique account code of this line item used for the purposes of accounting and revenue recognition. Also called “account number” in some systems. Accepts a maximum of 30 alphanumeric characters. */
+				account_code?: string;
+				/** The usage quantity for a usage-based recurring line item. When provided, ChartMogul records this as the line item's usage, separately from the billed quantity. */
+				usage_quantity?: number;
+				/** The external identifier of the plan. Can be used instead of plan_uuid . If both are provided, plan_external_id takes precedence. */
+				plan_external_id?: string;
+				/** If this trial has been cancelled, the time of cancellation. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless otherwise specified. */
+				cancelled_at?: string;
+				/** A short description of the non-recurring item being charged to the customer. */
+				description?: string;
+				external_id?: string;
 			}>;
 			transactions?: Array<{
-				date?: string;
-				type?: string;
-				result?: string;
+				date: string;
+				type: string;
+				result: string;
+				/** A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters. */
+				external_id?: string;
+				/** The partial amount paid/refunded for this invoice. Expected in cents (or pence for GBP, etc.). If this field is not mentioned it will default to full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. */
+				amount_in_cents?: number;
+				/** The final total transaction fees paid to billing provider and/or payment processor for this line item. Expected in cents (or pence for GBP, etc.). */
+				transaction_fees_in_cents?: number;
+				/** The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . */
+				transaction_fees_currency?: string;
 			}>;
+			/** Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g.,… */
+			collection_method?: string;
 		}>;
 	};
 	'invoices.createById': {
 		/** Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. */
 		handle_as_user_edit?: boolean;
-		/** A unique identifier specified by you for the customer. Typically an identifier from your internal system. Accepts alphanumeric characters. Used together with data_source_uuid to identify the customer. */
-		customer_external_id: string;
-		/** The ChartMogul UUID of the data source the customer belongs to. Used together with customer_external_id to identify the customer. */
-		data_source_uuid: string;
-		/** A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters. */
-		external_id?: string;
-		/** The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. */
-		date: string;
-		/** The three-letter currency code of the currency in which this invoice is being billed, e.g. USD, EUR, GBP. Refer to the full list of supported currencies . */
-		currency: string;
-		/** A list of line item objects. See a list of line item attributes below. */
-		line_items: Array<Record<string, ChartMogulJsonValue>>;
-		/** A list of transaction objects. See a list of transaction attributes below. */
-		transactions?: Array<Record<string, ChartMogulJsonValue>>;
-		/** The date by which this invoice must be paid. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. */
-		due_date?: string;
-		/** Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g.,… */
-		collection_method?: string;
-		/** The start of the billing cycle that this invoice's usage charges belong to. Must be an ISO 8601 -formatted date or datetime. Must be sent together with billing_cycle_end . ChartMogul groups the invoice's usage_based_recurring line items into this cycle. When a cycle ends without an invoice,… */
-		billing_cycle_start?: string;
-		/** The end of the billing cycle. Must be an ISO 8601 -formatted date or datetime, later than billing_cycle_start . If you send only one of the two fields, or the dates are invalid, the request fails with a 422 error. */
-		billing_cycle_end?: string;
-		/** Either payment or refund . */
-		type: string;
-		/** The partial amount paid/refunded for this invoice. Expected in cents (or pence for GBP, etc.). If this field is not mentioned it will default to full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. */
-		amount_in_cents?: number;
-		/** The quantity/seats of the subscription being billed by this line item. Can be any non-zero integer. Defaults to 1 . Quantity value does not impact calculation of MRR. It is used for additional segmentation by subscription quantity and generating Subscription Quantity charts. */
-		quantity?: number;
-		/** If any discount has been applied to this line item, then the discount amount in cents. Defaults to 0 . Discount amount does not impact calculation of MRR. */
-		discount_amount_in_cents?: number;
-		/** If a discount has been applied to this line item, then an optional reference code to identify the discount. */
-		discount_code?: string;
-		/** The tax that has been applied to this line item, in cents. Defaults to 0 . If specified, we exclude tax amount from MRR. */
-		tax_amount_in_cents?: number;
-		/** The final total transaction fees paid to billing provider and/or payment processor for this line item. Expected in cents (or pence for GBP, etc.). */
-		transaction_fees_in_cents?: number;
-		/** The unique account code of this line item used for the purposes of accounting and revenue recognition. Also called “account number” in some systems. Accepts a maximum of 30 alphanumeric characters. */
-		account_code?: string;
-		/** The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . */
-		transaction_fees_currency?: string;
-		/** A short description of discount_amount_in_cents . */
-		discount_description?: string;
-		/** A numeric value that determines the sequence in which events are processed when multiple events occur at the same timestamp. */
-		event_order?: number;
-		/** The usage quantity for a usage-based recurring line item. When provided, ChartMogul records this as the line item's usage, separately from the billed quantity. */
-		usage_quantity?: number;
-		/** A reference identifier for the trial subscription in your system. Accepts alphanumeric characters. */
-		subscription_external_id: string;
-		/** A reference identifier for a set of subscriptions in order to group several subscriptions into one set. */
-		subscription_set_external_id?: string;
-		/** The ChartMogul UUID of the plan associated with the trial. Required unless plan_external_id is provided. */
-		plan_uuid: string;
-		/** The external identifier of the plan. Can be used instead of plan_uuid . If both are provided, plan_external_id takes precedence. */
-		plan_external_id?: string;
-		/** The start of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. */
-		service_period_start: string;
-		/** The end of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. */
-		service_period_end: string;
-		/** If this trial has been cancelled, the time of cancellation. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless otherwise specified. */
-		cancelled_at?: string;
-		/** If this is a prorated charge, then set this attribute to true . */
-		prorated?: boolean;
-		/** If not provided, or set to differential , prorated line items are classified as an upgrade or downgrade and added to previously calculated MRR and subscription quantity. When there’s a plan change, differential behaves like full and does not take previously calculated MRR and subscription… */
-		proration_type?: string;
-		/** A short description of the non-recurring item being charged to the customer. */
-		description?: string;
-		/** Either successful or failed . */
-		result: string;
-		invoices?: Array<{
-			customer_external_id?: string;
-			data_source_uuid?: string;
-			external_id?: string;
-			date?: string;
-			currency?: string;
+		invoices: Array<{
+			customer_external_id: string;
+			data_source_uuid: string;
+			external_id: string;
+			date: string;
+			currency: string;
 			due_date?: string;
-			line_items?: Array<{
-				type?: string;
+			line_items: Array<{
+				type: string;
 				subscription_external_id?: string;
 				subscription_set_external_id?: string;
 				plan_uuid?: string;
 				service_period_start?: string;
 				service_period_end?: string;
-				amount_in_cents?: number;
+				amount_in_cents: number;
 				prorated?: boolean;
 				proration_type?: string;
 				quantity?: number;
@@ -623,16 +522,41 @@ export type ChartMogulOperationInputs = {
 				transaction_fees_currency?: string;
 				discount_description?: string;
 				event_order?: number;
+				/** The unique account code of this line item used for the purposes of accounting and revenue recognition. Also called “account number” in some systems. Accepts a maximum of 30 alphanumeric characters. */
+				account_code?: string;
+				/** The usage quantity for a usage-based recurring line item. When provided, ChartMogul records this as the line item's usage, separately from the billed quantity. */
+				usage_quantity?: number;
+				/** The external identifier of the plan. Can be used instead of plan_uuid . If both are provided, plan_external_id takes precedence. */
+				plan_external_id?: string;
+				/** If this trial has been cancelled, the time of cancellation. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless otherwise specified. */
+				cancelled_at?: string;
+				/** A short description of the non-recurring item being charged to the customer. */
+				description?: string;
+				external_id?: string;
 			}>;
 			transactions?: Array<{
-				date?: string;
-				type?: string;
-				result?: string;
+				date: string;
+				type: string;
+				result: string;
+				/** A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters. */
+				external_id?: string;
+				/** The partial amount paid/refunded for this invoice. Expected in cents (or pence for GBP, etc.). If this field is not mentioned it will default to full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. */
+				amount_in_cents?: number;
+				/** The final total transaction fees paid to billing provider and/or payment processor for this line item. Expected in cents (or pence for GBP, etc.). */
+				transaction_fees_in_cents?: number;
+				/** The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . */
+				transaction_fees_currency?: string;
 			}>;
+			/** Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g.,… */
+			collection_method?: string;
+			/** The start of the billing cycle that this invoice's usage charges belong to. Must be an ISO 8601 -formatted date or datetime. Must be sent together with billing_cycle_end . ChartMogul groups the invoice's usage_based_recurring line items into this cycle. When a cycle ends without an invoice,… */
+			billing_cycle_start?: string;
+			/** The end of the billing cycle. Must be an ISO 8601 -formatted date or datetime, later than billing_cycle_start . If you send only one of the two fields, or the dates are invalid, the request fails with a 422 error. */
+			billing_cycle_end?: string;
 		}>;
 	};
 	'invoices.delete': {
-		invoice_uuid: string;
+		invoice_uuid?: string;
 		/** A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. */
 		external_id?: string;
 		/** The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. */
@@ -645,7 +569,7 @@ export type ChartMogulOperationInputs = {
 		customer_uuid: string;
 	};
 	'invoices.disable': {
-		invoice_uuid: string;
+		invoice_uuid?: string;
 		/** A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. */
 		external_id?: string;
 		/** The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. */
@@ -683,7 +607,7 @@ export type ChartMogulOperationInputs = {
 		cursor?: string;
 	};
 	'invoices.update': {
-		invoice_uuid: string;
+		invoice_uuid?: string;
 		/** A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. */
 		external_id?: string;
 		/** The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. */
@@ -714,7 +638,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 		/** Set to true to add the summary key to the response. */
 		include_summary?: boolean;
@@ -726,7 +650,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 		/** Set to true to add the summary key to the response. */
 		include_summary?: boolean;
@@ -738,7 +662,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 		/** Set to true to add the summary key to the response. */
 		include_summary?: boolean;
@@ -750,7 +674,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 		/** Set to true to add the summary key to the response. */
 		include_summary?: boolean;
@@ -764,7 +688,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of month or unlimited . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 	};
 	'metrics.getFreeSubscribers': {
@@ -774,7 +698,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 		/** Set to true to add the summary key to the response. */
 		include_summary?: boolean;
@@ -788,7 +712,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 		/** Set to true to add the summary key to the response. */
 		include_summary?: boolean;
@@ -806,7 +730,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 		/** Set to true to add the summary key to the response. */
 		include_summary?: boolean;
@@ -824,7 +748,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 		/** Set to true to add the summary key to the response. */
 		include_summary?: boolean;
@@ -838,7 +762,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 	};
 	'metrics.getNetMrrChurn': {
@@ -848,7 +772,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 		/** Set to true to add the summary key to the response. */
 		include_summary?: boolean;
@@ -866,7 +790,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 	};
 	'metrics.getNetMrrRetention': {
@@ -876,7 +800,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 		/** Set to true to add the summary key to the response. */
 		include_summary?: boolean;
@@ -894,7 +818,7 @@ export type ChartMogulOperationInputs = {
 		end: string;
 		/** One of day , week , month , quarter , or year . */
 		interval: string;
-		/** A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or… */
+		/** A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. */
 		filters?: string;
 		/** Set to true to add the summary key to the response. */
 		include_summary?: boolean;
@@ -922,7 +846,7 @@ export type ChartMogulOperationInputs = {
 		win_likelihood?: number;
 		custom?: Array<{
 			key?: string;
-			value?: number;
+			value?: string | number;
 		}>;
 	};
 	'opportunities.delete': {
@@ -971,7 +895,7 @@ export type ChartMogulOperationInputs = {
 		win_likelihood?: number;
 		custom?: Array<{
 			key?: string;
-			value?: number;
+			value?: string | number;
 		}>;
 	};
 	'planGroups.create': {
@@ -1076,24 +1000,36 @@ export type ChartMogulOperationInputs = {
 	'subscriptions.attributes': {
 		subscription_uuid: string;
 		custom: Array<{
-			type?: string;
-			key?: string;
-			value?: string;
+			type: string;
+			key: string;
+			value: string | number | boolean;
 		}>;
 	};
 	'subscriptions.connect': {
 		customer_uuid: string;
-		subscriptions: Array<{
-			data_source_uuid?: string;
-			external_id?: string;
-		}>;
+		subscriptions: Array<
+			| {
+					data_source_uuid: string;
+					external_id: string;
+			  }
+			| {
+					data_source_uuid: string;
+					uuid: string;
+			  }
+		>;
 	};
 	'subscriptions.disconnect': {
 		customer_uuid: string;
-		subscriptions: Array<{
-			data_source_uuid?: string;
-			external_id?: string;
-		}>;
+		subscriptions: Array<
+			| {
+					data_source_uuid: string;
+					external_id: string;
+			  }
+			| {
+					data_source_uuid: string;
+					uuid: string;
+			  }
+		>;
 	};
 	'subscriptions.list': {
 		customer_uuid: string;
@@ -1189,7 +1125,7 @@ export type ChartMogulOperationInputs = {
 		transaction_fees_currency?: string;
 	};
 	'transactions.delete': {
-		transaction_uuid: string;
+		transaction_uuid?: string;
 		/** A unique external identifier of the transaction that you want to delete. Required together with data_source_uuid if transaction_uuid is not provided. */
 		external_id?: string;
 		/** The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. */
@@ -1198,7 +1134,7 @@ export type ChartMogulOperationInputs = {
 		handle_as_user_edit?: boolean;
 	};
 	'transactions.disable': {
-		transaction_uuid: string;
+		transaction_uuid?: string;
 		/** A unique external identifier of the transaction that you want to disable. Required together with data_source_uuid if transaction_uuid is not provided. */
 		external_id?: string;
 		/** The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. */
@@ -1209,7 +1145,7 @@ export type ChartMogulOperationInputs = {
 		disabled: boolean;
 	};
 	'transactions.get': {
-		transaction_uuid: string;
+		transaction_uuid?: string;
 		/** A unique external identifier of the transaction that you want to retrieve. Required together with data_source_uuid if transaction_uuid is not provided. */
 		external_id?: string;
 		/** The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. */
@@ -1222,7 +1158,7 @@ export type ChartMogulOperationInputs = {
 		with_disabled?: boolean;
 	};
 	'transactions.update': {
-		transaction_uuid: string;
+		transaction_uuid?: string;
 		/** A unique external identifier of the transaction that you want to update. Required together with data_source_uuid if transaction_uuid is not provided. */
 		external_id?: string;
 		/** The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. */
@@ -1308,7 +1244,11 @@ export type ChartMogulOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'contacts.list': Record<string, ChartMogulJsonValue>;
+	'contacts.list': {
+		entries?: Array<Record<string, ChartMogulJsonValue>> | null;
+		cursor?: string | null;
+		has_more?: boolean | null;
+	};
 	'contacts.merge': {
 		uuid?: string | null;
 		customer_uuid?: string | null;
@@ -1533,9 +1473,20 @@ export type ChartMogulOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'customers.list': Record<string, ChartMogulJsonValue>;
-	'customers.listActivities': Record<string, ChartMogulJsonValue>;
-	'customers.listInvoices': Record<string, ChartMogulJsonValue>;
+	'customers.list': {
+		entries?: Array<Record<string, ChartMogulJsonValue>> | null;
+		cursor?: string | null;
+		has_more?: boolean | null;
+	};
+	'customers.listActivities': {
+		entries?: Array<Record<string, ChartMogulJsonValue>> | null;
+		cursor?: string | null;
+		has_more?: boolean | null;
+	};
+	'customers.listInvoices': {
+		customer_uuid?: string | null;
+		invoices?: Array<Record<string, ChartMogulJsonValue>> | null;
+	};
 	'customers.merge': Record<string, ChartMogulJsonValue>;
 	'customers.tags': {
 		tags?: Array<string> | null;
@@ -1804,7 +1755,11 @@ export type ChartMogulOperationOutputs = {
 			edit_history_summary?: Record<string, ChartMogulJsonValue> | null;
 		}> | null;
 	};
-	'invoices.list': Record<string, ChartMogulJsonValue>;
+	'invoices.list': {
+		invoices?: Array<Record<string, ChartMogulJsonValue>> | null;
+		cursor?: string | null;
+		has_more?: boolean | null;
+	};
 	'invoices.update': {
 		uuid?: string | null;
 		external_id?: string | null;
@@ -1921,6 +1876,54 @@ export type ChartMogulOperationOutputs = {
 			previous?: number | null;
 			'percentage-change'?: number | null;
 		} | null;
+		data_table?: Array<{
+			date?: string | null;
+			new_biz_mrr?: number | null;
+			new_biz_activity_count?: number | null;
+			new_biz_customer_count?: number | null;
+			expansion_mrr?: number | null;
+			expansion_activity_count?: number | null;
+			expansion_customer_count?: number | null;
+			contraction_mrr?: number | null;
+			contraction_activity_count?: number | null;
+			contraction_customer_count?: number | null;
+			churn_mrr?: number | null;
+			churn_activity_count?: number | null;
+			churn_customer_count?: number | null;
+			reactivation_mrr?: number | null;
+			reactivation_activity_count?: number | null;
+			reactivation_customer_count?: number | null;
+			entered_mrr?: number | null;
+			entered_activity_count?: number | null;
+			entered_customer_count?: number | null;
+			left_mrr?: number | null;
+			left_activity_count?: number | null;
+			left_customer_count?: number | null;
+			net_movement_mrr?: number | null;
+			net_movement_arr?: number | null;
+			original_new_biz_mrr?: number | null;
+			original_new_biz_activity_count?: number | null;
+			original_new_biz_customer_count?: number | null;
+			original_churn_mrr?: number | null;
+			original_churn_activity_count?: number | null;
+			original_churn_customer_count?: number | null;
+			original_reactivation_mrr?: number | null;
+			original_reactivation_activity_count?: number | null;
+			original_reactivation_customer_count?: number | null;
+			reclassified_new_biz_mrr?: number | null;
+			reclassified_new_biz_activity_count?: number | null;
+			reclassified_new_biz_customer_count?: number | null;
+			reclassified_churn_mrr?: number | null;
+			reclassified_churn_activity_count?: number | null;
+			reclassified_churn_customer_count?: number | null;
+			reclassified_reactivation_mrr?: number | null;
+			reclassified_reactivation_activity_count?: number | null;
+			reclassified_reactivation_customer_count?: number | null;
+			neutral_mrr?: number | null;
+			neutral_activity_count?: number | null;
+			neutral_customer_count?: number | null;
+			mrr?: number | null;
+		}> | null;
 	};
 	'metrics.getCmrr': {
 		entries?: Array<{
@@ -1955,6 +1958,10 @@ export type ChartMogulOperationOutputs = {
 			previous?: number | null;
 			'percentage-change'?: ChartMogulJsonValue | null;
 		} | null;
+		data_table?: Array<{
+			previous_subscribers?: number | null;
+			total_subscribers?: number | null;
+		}> | null;
 	};
 	'metrics.getGrossMrrChurn': {
 		entries?: Array<{
@@ -2051,6 +2058,54 @@ export type ChartMogulOperationOutputs = {
 			previous?: number | null;
 			'percentage-change'?: number | null;
 		} | null;
+		data_table?: Array<{
+			date?: string | null;
+			new_biz_mrr?: number | null;
+			new_biz_activity_count?: number | null;
+			new_biz_customer_count?: number | null;
+			expansion_mrr?: number | null;
+			expansion_activity_count?: number | null;
+			expansion_customer_count?: number | null;
+			contraction_mrr?: number | null;
+			contraction_activity_count?: number | null;
+			contraction_customer_count?: number | null;
+			churn_mrr?: number | null;
+			churn_activity_count?: number | null;
+			churn_customer_count?: number | null;
+			reactivation_mrr?: number | null;
+			reactivation_activity_count?: number | null;
+			reactivation_customer_count?: number | null;
+			entered_mrr?: number | null;
+			entered_activity_count?: number | null;
+			entered_customer_count?: number | null;
+			left_mrr?: number | null;
+			left_activity_count?: number | null;
+			left_customer_count?: number | null;
+			net_movement_mrr?: number | null;
+			net_movement_arr?: number | null;
+			original_new_biz_mrr?: number | null;
+			original_new_biz_activity_count?: number | null;
+			original_new_biz_customer_count?: number | null;
+			original_churn_mrr?: number | null;
+			original_churn_activity_count?: number | null;
+			original_churn_customer_count?: number | null;
+			original_reactivation_mrr?: number | null;
+			original_reactivation_activity_count?: number | null;
+			original_reactivation_customer_count?: number | null;
+			reclassified_new_biz_mrr?: number | null;
+			reclassified_new_biz_activity_count?: number | null;
+			reclassified_new_biz_customer_count?: number | null;
+			reclassified_churn_mrr?: number | null;
+			reclassified_churn_activity_count?: number | null;
+			reclassified_churn_customer_count?: number | null;
+			reclassified_reactivation_mrr?: number | null;
+			reclassified_reactivation_activity_count?: number | null;
+			reclassified_reactivation_customer_count?: number | null;
+			neutral_mrr?: number | null;
+			neutral_activity_count?: number | null;
+			neutral_customer_count?: number | null;
+			mrr?: number | null;
+		}> | null;
 	};
 	'metrics.getMrrMovements': {
 		entries?: Array<{
@@ -2275,7 +2330,11 @@ export type ChartMogulOperationOutputs = {
 		created_at?: string | null;
 		updated_at?: string | null;
 	};
-	'opportunities.list': Record<string, ChartMogulJsonValue>;
+	'opportunities.list': {
+		entries?: Array<Record<string, ChartMogulJsonValue>> | null;
+		cursor?: string | null;
+		has_more?: boolean | null;
+	};
 	'opportunities.update': {
 		uuid?: string | null;
 		customer_uuid?: string | null;
@@ -2308,7 +2367,11 @@ export type ChartMogulOperationOutputs = {
 		uuid?: string | null;
 		plans_count?: number | null;
 	};
-	'planGroups.list': Record<string, ChartMogulJsonValue>;
+	'planGroups.list': {
+		plan_groups?: Array<Record<string, ChartMogulJsonValue>> | null;
+		cursor?: string | null;
+		has_more?: boolean | null;
+	};
 	'planGroups.listPlans': Record<string, ChartMogulJsonValue>;
 	'planGroups.update': {
 		uuid?: string | null;
@@ -2335,7 +2398,11 @@ export type ChartMogulOperationOutputs = {
 		interval_unit?: string | null;
 		external_id?: string | null;
 	};
-	'plans.list': Record<string, ChartMogulJsonValue>;
+	'plans.list': {
+		plans?: Array<Record<string, ChartMogulJsonValue>> | null;
+		cursor?: string | null;
+		has_more?: boolean | null;
+	};
 	'plans.update': {
 		uuid?: string | null;
 		data_source_uuid?: string | null;
@@ -2387,7 +2454,11 @@ export type ChartMogulOperationOutputs = {
 	};
 	'subscriptions.connect': Record<string, ChartMogulJsonValue>;
 	'subscriptions.disconnect': Record<string, ChartMogulJsonValue>;
-	'subscriptions.list': Record<string, ChartMogulJsonValue>;
+	'subscriptions.list': {
+		entries?: Array<Record<string, ChartMogulJsonValue>> | null;
+		cursor?: string | null;
+		has_more?: boolean | null;
+	};
 	'tasks.create': {
 		task_uuid?: string | null;
 		customer_uuid?: string | null;
@@ -2412,7 +2483,11 @@ export type ChartMogulOperationOutputs = {
 		created_at?: string | null;
 		updated_at?: string | null;
 	};
-	'tasks.list': Record<string, ChartMogulJsonValue>;
+	'tasks.list': {
+		entries?: Array<Record<string, ChartMogulJsonValue>> | null;
+		cursor?: string | null;
+		has_more?: boolean | null;
+	};
 	'tasks.update': {
 		task_uuid?: string | null;
 		customer_uuid?: string | null;
@@ -2482,6 +2557,7 @@ export type ChartMogulOperationOutputs = {
 		disabled_by?: ChartMogulJsonValue | null;
 		user_created?: boolean | null;
 		edit_history_summary?: Record<string, ChartMogulJsonValue> | null;
+		amount_in_cents?: number | null;
 	};
 	'transactions.update': {
 		uuid?: string | null;

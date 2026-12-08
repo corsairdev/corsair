@@ -278,7 +278,24 @@ await corsair.chartmogul.api.contacts.list({});
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -555,7 +572,7 @@ Add Custom Attributes to a Customer. ChartMogul POST /v1/customers/&#123;custome
 ```ts
 await corsair.chartmogul.api.customers.attributes({
 	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
-	custom: [{}],
+	custom: [{ type: 'String', key: 'channel', value: 'Facebook' }],
 });
 ```
 
@@ -572,9 +589,9 @@ await corsair.chartmogul.api.customers.attributes({
 
 ```ts
 {
-  type?: string,
-  key?: string,
-  value?: string,
+  type: string,
+  key: string,
+  value: string | number | boolean,
   source?: string
 }[]
 ```
@@ -1028,7 +1045,24 @@ await corsair.chartmogul.api.customers.list({});
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1055,7 +1089,24 @@ await corsair.chartmogul.api.customers.listActivities({ customer_uuid: '3f0e6a2c
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1083,7 +1134,23 @@ await corsair.chartmogul.api.customers.listInvoices({ customer_uuid: '3f0e6a2c-8
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string \| null` | No | — |
+| `invoices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1098,8 +1165,8 @@ Merge Customers. ChartMogul POST /v1/customers/merges.
 
 ```ts
 await corsair.chartmogul.api.customers.merge({
-	from: {},
-	into: {},
+	from: { customer_uuid: 'cus_f466e33d-ff2b-4a11-8f85-417eb02157a7' },
+	into: { customer_uuid: 'cus_2123290f-09c8-4628-a205-db5596bd58f7' },
 });
 ```
 
@@ -1115,7 +1182,10 @@ await corsair.chartmogul.api.customers.merge({
 
 ```ts
 {
-  customer_uuid?: string
+  customer_uuid: string
+} | {
+  data_source_uuid: string,
+  external_id: string
 }
 ```
 </Accordion>
@@ -1124,7 +1194,10 @@ await corsair.chartmogul.api.customers.merge({
 
 ```ts
 {
-  customer_uuid?: string
+  customer_uuid: string
+} | {
+  data_source_uuid: string,
+  external_id: string
 }
 ```
 </Accordion>
@@ -1380,17 +1453,20 @@ Import Invoices. ChartMogul POST /v1/import/customers/&#123;customer_uuid&#125;/
 
 ```ts
 await corsair.chartmogul.api.invoices.create({
-	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
-	date: 'example',
-	currency: 'USD',
-	line_items: [{}],
-	customer_external_id: 'example',
-	type: 'example',
-	subscription_external_id: 'example',
-	plan_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
-	service_period_start: 'example',
-	service_period_end: 'example',
-	result: 'example',
+	customer_uuid: 'cus_f466e33d-ff2b-4a11-8f85-417eb02157a7',
+	invoices: [{
+		external_id: 'inv_0001',
+		date: '2025-11-10 00:00:00',
+		currency: 'USD',
+		customer_external_id: 'cus_0001',
+		data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430',
+		line_items: [{
+			type: 'one_time',
+			description: 'Setup Fees',
+			amount_in_cents: 2500,
+			quantity: 1,
+		}],
+	}],
 });
 ```
 
@@ -1400,75 +1476,27 @@ await corsair.chartmogul.api.invoices.create({
 |------|------|----------|-------------|
 | `customer_uuid` | `string` | Yes | — |
 | `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
-| `external_id` | `string` | No | A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters. |
-| `date` | `string` | Yes | The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
-| `currency` | `string` | Yes | The three-letter currency code of the currency in which this invoice is being billed, e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
-| `line_items` | `object[]` | Yes | A list of line item objects. See a list of line item attributes below. |
-| `customer_external_id` | `string` | Yes | A unique identifier specified by you for the customer. Typically an identifier from your internal system. Accepts alphanumeric characters. This parameter is only required when importing invoices for merged customers in ChartMogul. |
-| `data_source_uuid` | `string` | No | The ChartMogul UUID of the Data Source to which these invoices should be attributed. This parameter is only required when importing invoices for merged customers in ChartMogul. |
-| `transactions` | `object[]` | No | A list of transaction objects. See a list of transaction attributes below. |
-| `due_date` | `string` | No | The date by which this invoice must be paid. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
-| `collection_method` | `string` | No | Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g., checks, manual bank transfers). |
-| `type` | `string` | Yes | Either payment or refund . |
-| `amount_in_cents` | `number` | No | The partial amount paid/refunded for this invoice. Expected in cents (or pence for GBP, etc.). If this field is not mentioned it will default to full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. |
-| `quantity` | `number` | No | The quantity/seats of the subscription being billed by this line item. Can be any non-zero integer. Defaults to 1 . Quantity value does not impact calculation of MRR. It is used for additional segmentation by subscription quantity and generating Subscription Quantity charts. |
-| `discount_amount_in_cents` | `number` | No | If any discount has been applied to this line item, then the discount amount in cents. Defaults to 0 . Discount amount does not impact calculation of MRR. |
-| `discount_code` | `string` | No | If a discount has been applied to this line item, then an optional reference code to identify the discount. |
-| `tax_amount_in_cents` | `number` | No | The tax that has been applied to this line item, in cents. Defaults to 0 . If specified, we exclude tax amount from MRR. |
-| `transaction_fees_in_cents` | `number` | No | The final total transaction fees paid to billing provider and/or payment processor for this line item. Expected in cents (or pence for GBP, etc.). |
-| `account_code` | `string` | No | The unique account code of this line item used for the purposes of accounting and revenue recognition. Also called “account number” in some systems. Accepts a maximum of 30 alphanumeric characters. |
-| `transaction_fees_currency` | `string` | No | The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
-| `discount_description` | `string` | No | A short description of discount_amount_in_cents . |
-| `event_order` | `number` | No | A numeric value that determines the sequence in which events are processed when multiple events occur at the same timestamp. |
-| `usage_quantity` | `number` | No | The usage quantity for a usage-based recurring line item. When provided, ChartMogul records this as the line item's usage, separately from the billed quantity. |
-| `subscription_external_id` | `string` | Yes | A reference identifier for the trial subscription in your system. Accepts alphanumeric characters. |
-| `subscription_set_external_id` | `string` | No | A reference identifier for a set of subscriptions in order to group several subscriptions into one set. |
-| `plan_uuid` | `string` | Yes | The ChartMogul UUID of the plan associated with the trial. Required unless plan_external_id is provided. |
-| `plan_external_id` | `string` | No | The external identifier of the plan. Can be used instead of plan_uuid . If both are provided, plan_external_id takes precedence. |
-| `service_period_start` | `string` | Yes | The start of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
-| `service_period_end` | `string` | Yes | The end of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
-| `cancelled_at` | `string` | No | If this trial has been cancelled, the time of cancellation. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless otherwise specified. |
-| `prorated` | `boolean` | No | If this is a prorated charge, then set this attribute to true . |
-| `proration_type` | `string` | No | If not provided, or set to differential , prorated line items are classified as an upgrade or downgrade and added to previously calculated MRR and subscription quantity. When there’s a plan change, differential behaves like full and does not take previously calculated MRR and subscription quantity into consideration. If set to full , prorated line items have a partial service period and do not take previously calculated MRR and subscription quantity into consideration. If set to differential_mrr , the amount from this prorated line item behaves like differential proration, which means it is added to previously calculated MRR. The quantity from this prorated line item behaves like full proration, which means it is not added to the previously calculated subscription quantity. If set to differential_always , prorated line items are always classified as an upgrade or downgrade and added to previously calculated MRR and subscription quantity, even when there’s a plan change. |
-| `description` | `string` | No | A short description of the non-recurring item being charged to the customer. |
-| `result` | `string` | Yes | Either successful or failed . |
-| `invoices` | `object[]` | No | — |
+| `invoices` | `object[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="line_items full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
-<Accordion title="transactions full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="invoices full type">
 
 ```ts
 {
-  external_id?: string,
-  date?: string,
-  currency?: string,
+  external_id: string,
+  date: string,
+  currency: string,
   due_date?: string,
   customer_external_id?: string,
   data_source_uuid?: string,
-  line_items?: {
-    type?: string,
+  line_items: {
+    type: string,
     subscription_external_id?: string,
     subscription_set_external_id?: string,
     plan_uuid?: string,
     service_period_start?: string,
     service_period_end?: string,
-    amount_in_cents?: number,
+    amount_in_cents: number,
     prorated?: boolean,
     proration_type?: string,
     quantity?: number,
@@ -1478,13 +1506,24 @@ await corsair.chartmogul.api.invoices.create({
     transaction_fees_in_cents?: number,
     transaction_fees_currency?: string,
     discount_description?: string,
-    event_order?: number
+    event_order?: number,
+    account_code?: string,
+    usage_quantity?: number,
+    plan_external_id?: string,
+    cancelled_at?: string,
+    description?: string,
+    external_id?: string
   }[],
   transactions?: {
-    date?: string,
-    type?: string,
-    result?: string
-  }[]
+    date: string,
+    type: string,
+    result: string,
+    external_id?: string,
+    amount_in_cents?: number,
+    transaction_fees_in_cents?: number,
+    transaction_fees_currency?: string
+  }[],
+  collection_method?: string
 }[]
 ```
 </Accordion>
@@ -1579,17 +1618,19 @@ Import Invoices by External ID. ChartMogul POST /v1/import/invoices.
 
 ```ts
 await corsair.chartmogul.api.invoices.createById({
-	customer_external_id: 'example',
-	data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
-	date: 'example',
-	currency: 'USD',
-	line_items: [{}],
-	type: 'example',
-	subscription_external_id: 'example',
-	plan_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
-	service_period_start: 'example',
-	service_period_end: 'example',
-	result: 'example',
+	invoices: [{
+		external_id: 'inv_0001',
+		date: '2025-11-10 00:00:00',
+		currency: 'USD',
+		customer_external_id: 'cus_0001',
+		data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430',
+		line_items: [{
+			type: 'one_time',
+			description: 'Setup Fees',
+			amount_in_cents: 2500,
+			quantity: 1,
+		}],
+	}],
 });
 ```
 
@@ -1598,77 +1639,27 @@ await corsair.chartmogul.api.invoices.createById({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
-| `customer_external_id` | `string` | Yes | A unique identifier specified by you for the customer. Typically an identifier from your internal system. Accepts alphanumeric characters. Used together with data_source_uuid to identify the customer. |
-| `data_source_uuid` | `string` | Yes | The ChartMogul UUID of the data source the customer belongs to. Used together with customer_external_id to identify the customer. |
-| `external_id` | `string` | No | A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters. |
-| `date` | `string` | Yes | The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
-| `currency` | `string` | Yes | The three-letter currency code of the currency in which this invoice is being billed, e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
-| `line_items` | `object[]` | Yes | A list of line item objects. See a list of line item attributes below. |
-| `transactions` | `object[]` | No | A list of transaction objects. See a list of transaction attributes below. |
-| `due_date` | `string` | No | The date by which this invoice must be paid. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
-| `collection_method` | `string` | No | Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g., checks, manual bank transfers). |
-| `billing_cycle_start` | `string` | No | The start of the billing cycle that this invoice's usage charges belong to. Must be an ISO 8601 -formatted date or datetime. Must be sent together with billing_cycle_end . ChartMogul groups the invoice's usage_based_recurring line items into this cycle. When a cycle ends without an invoice, ChartMogul records zero usage for it. |
-| `billing_cycle_end` | `string` | No | The end of the billing cycle. Must be an ISO 8601 -formatted date or datetime, later than billing_cycle_start . If you send only one of the two fields, or the dates are invalid, the request fails with a 422 error. |
-| `type` | `string` | Yes | Either payment or refund . |
-| `amount_in_cents` | `number` | No | The partial amount paid/refunded for this invoice. Expected in cents (or pence for GBP, etc.). If this field is not mentioned it will default to full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. |
-| `quantity` | `number` | No | The quantity/seats of the subscription being billed by this line item. Can be any non-zero integer. Defaults to 1 . Quantity value does not impact calculation of MRR. It is used for additional segmentation by subscription quantity and generating Subscription Quantity charts. |
-| `discount_amount_in_cents` | `number` | No | If any discount has been applied to this line item, then the discount amount in cents. Defaults to 0 . Discount amount does not impact calculation of MRR. |
-| `discount_code` | `string` | No | If a discount has been applied to this line item, then an optional reference code to identify the discount. |
-| `tax_amount_in_cents` | `number` | No | The tax that has been applied to this line item, in cents. Defaults to 0 . If specified, we exclude tax amount from MRR. |
-| `transaction_fees_in_cents` | `number` | No | The final total transaction fees paid to billing provider and/or payment processor for this line item. Expected in cents (or pence for GBP, etc.). |
-| `account_code` | `string` | No | The unique account code of this line item used for the purposes of accounting and revenue recognition. Also called “account number” in some systems. Accepts a maximum of 30 alphanumeric characters. |
-| `transaction_fees_currency` | `string` | No | The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
-| `discount_description` | `string` | No | A short description of discount_amount_in_cents . |
-| `event_order` | `number` | No | A numeric value that determines the sequence in which events are processed when multiple events occur at the same timestamp. |
-| `usage_quantity` | `number` | No | The usage quantity for a usage-based recurring line item. When provided, ChartMogul records this as the line item's usage, separately from the billed quantity. |
-| `subscription_external_id` | `string` | Yes | A reference identifier for the trial subscription in your system. Accepts alphanumeric characters. |
-| `subscription_set_external_id` | `string` | No | A reference identifier for a set of subscriptions in order to group several subscriptions into one set. |
-| `plan_uuid` | `string` | Yes | The ChartMogul UUID of the plan associated with the trial. Required unless plan_external_id is provided. |
-| `plan_external_id` | `string` | No | The external identifier of the plan. Can be used instead of plan_uuid . If both are provided, plan_external_id takes precedence. |
-| `service_period_start` | `string` | Yes | The start of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
-| `service_period_end` | `string` | Yes | The end of the service period of the trial subscription. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
-| `cancelled_at` | `string` | No | If this trial has been cancelled, the time of cancellation. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless otherwise specified. |
-| `prorated` | `boolean` | No | If this is a prorated charge, then set this attribute to true . |
-| `proration_type` | `string` | No | If not provided, or set to differential , prorated line items are classified as an upgrade or downgrade and added to previously calculated MRR and subscription quantity. When there’s a plan change, differential behaves like full and does not take previously calculated MRR and subscription quantity into consideration. If set to full , prorated line items have a partial service period and do not take previously calculated MRR and subscription quantity into consideration. If set to differential_mrr , the amount from this prorated line item behaves like differential proration, which means it is added to previously calculated MRR. The quantity from this prorated line item behaves like full proration, which means it is not added to the previously calculated subscription quantity. If set to differential_always , prorated line items are always classified as an upgrade or downgrade and added to previously calculated MRR and subscription quantity, even when there’s a plan change. |
-| `description` | `string` | No | A short description of the non-recurring item being charged to the customer. |
-| `result` | `string` | Yes | Either successful or failed . |
-| `invoices` | `object[]` | No | — |
+| `invoices` | `object[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="line_items full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
-<Accordion title="transactions full type">
-
-```ts
-{
-}[]
-```
-</Accordion>
-
 <Accordion title="invoices full type">
 
 ```ts
 {
-  customer_external_id?: string,
-  data_source_uuid?: string,
-  external_id?: string,
-  date?: string,
-  currency?: string,
+  customer_external_id: string,
+  data_source_uuid: string,
+  external_id: string,
+  date: string,
+  currency: string,
   due_date?: string,
-  line_items?: {
-    type?: string,
+  line_items: {
+    type: string,
     subscription_external_id?: string,
     subscription_set_external_id?: string,
     plan_uuid?: string,
     service_period_start?: string,
     service_period_end?: string,
-    amount_in_cents?: number,
+    amount_in_cents: number,
     prorated?: boolean,
     proration_type?: string,
     quantity?: number,
@@ -1678,13 +1669,26 @@ await corsair.chartmogul.api.invoices.createById({
     transaction_fees_in_cents?: number,
     transaction_fees_currency?: string,
     discount_description?: string,
-    event_order?: number
+    event_order?: number,
+    account_code?: string,
+    usage_quantity?: number,
+    plan_external_id?: string,
+    cancelled_at?: string,
+    description?: string,
+    external_id?: string
   }[],
   transactions?: {
-    date?: string,
-    type?: string,
-    result?: string
-  }[]
+    date: string,
+    type: string,
+    result: string,
+    external_id?: string,
+    amount_in_cents?: number,
+    transaction_fees_in_cents?: number,
+    transaction_fees_currency?: string
+  }[],
+  collection_method?: string,
+  billing_cycle_start?: string,
+  billing_cycle_end?: string
 }[]
 ```
 </Accordion>
@@ -1785,7 +1789,7 @@ await corsair.chartmogul.api.invoices.delete({ invoice_uuid: '3f0e6a2c-8b1d-4c7e
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `invoice_uuid` | `string` | Yes | — |
+| `invoice_uuid` | `string` | No | — |
 | `external_id` | `string` | No | A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. |
 | `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. |
 | `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
@@ -1839,7 +1843,7 @@ await corsair.chartmogul.api.invoices.deleteAll({ data_source_uuid: '3f0e6a2c-8b
 
 Disable an Invoice. ChartMogul PATCH /v1/invoices/&#123;invoice_uuid&#125;/disabled_state.
 
-**Risk:** `destructive` · **Irreversible**
+**Risk:** `destructive`
 
 ```ts
 await corsair.chartmogul.api.invoices.disable({ invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', disabled: true });
@@ -1849,7 +1853,7 @@ await corsair.chartmogul.api.invoices.disable({ invoice_uuid: '3f0e6a2c-8b1d-4c7
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `invoice_uuid` | `string` | Yes | — |
+| `invoice_uuid` | `string` | No | — |
 | `external_id` | `string` | No | A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. |
 | `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. |
 | `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
@@ -2044,7 +2048,24 @@ await corsair.chartmogul.api.invoices.list({});
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -2065,7 +2086,7 @@ await corsair.chartmogul.api.invoices.update({ invoice_uuid: '3f0e6a2c-8b1d-4c7e
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `invoice_uuid` | `string` | Yes | — |
+| `invoice_uuid` | `string` | No | — |
 | `external_id` | `string` | No | A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. |
 | `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. |
 | `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
@@ -2174,7 +2195,7 @@ Update an Invoice Status. ChartMogul PUT /v1/data_sources/&#123;data_source_uuid
 **Risk:** `write`
 
 ```ts
-await corsair.chartmogul.api.invoices.updateStatus({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', invoice_external_id: 'example', status: 'example' });
+await corsair.chartmogul.api.invoices.updateStatus({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', invoice_external_id: 'example', status: 'voided' });
 ```
 
 **Input**
@@ -2209,7 +2230,7 @@ Active Accounts. ChartMogul GET /v2/metrics/active_accounts.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getActiveAccounts({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getActiveAccounts({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -2219,7 +2240,7 @@ await corsair.chartmogul.api.metrics.getActiveAccounts({ start: 'example', end: 
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 | `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
 
 
@@ -2267,7 +2288,7 @@ Active Users. ChartMogul GET /v2/metrics/active_users.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getActiveUsers({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getActiveUsers({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -2277,7 +2298,7 @@ await corsair.chartmogul.api.metrics.getActiveUsers({ start: 'example', end: 'ex
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 | `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
 
 
@@ -2325,7 +2346,7 @@ All Subscriber Churn Rate. ChartMogul GET /v2/metrics/all_subscriber_churn.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getAllSubscriberChurn({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getAllSubscriberChurn({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -2335,7 +2356,7 @@ await corsair.chartmogul.api.metrics.getAllSubscriberChurn({ start: 'example', e
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 | `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
 
 
@@ -2393,7 +2414,7 @@ ARR. ChartMogul GET /v2/metrics/arr.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getArr({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getArr({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -2403,7 +2424,7 @@ await corsair.chartmogul.api.metrics.getArr({ start: 'example', end: 'example', 
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 | `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
 | `include_data_table` | `boolean` | No | Set to true to add the data_table key to the response. |
 
@@ -2415,6 +2436,7 @@ await corsair.chartmogul.api.metrics.getArr({ start: 'example', end: 'example', 
 |------|------|----------|-------------|
 | `entries` | `object[] \| null` | No | — |
 | `summary` | `object \| null` | No | — |
+| `data_table` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="entries full type">
@@ -2439,6 +2461,60 @@ await corsair.chartmogul.api.metrics.getArr({ start: 'example', end: 'example', 
 } | null
 ```
 </Accordion>
+
+<Accordion title="data_table full type">
+
+```ts
+{
+  date?: string | null,
+  new_biz_mrr?: number | null,
+  new_biz_activity_count?: number | null,
+  new_biz_customer_count?: number | null,
+  expansion_mrr?: number | null,
+  expansion_activity_count?: number | null,
+  expansion_customer_count?: number | null,
+  contraction_mrr?: number | null,
+  contraction_activity_count?: number | null,
+  contraction_customer_count?: number | null,
+  churn_mrr?: number | null,
+  churn_activity_count?: number | null,
+  churn_customer_count?: number | null,
+  reactivation_mrr?: number | null,
+  reactivation_activity_count?: number | null,
+  reactivation_customer_count?: number | null,
+  entered_mrr?: number | null,
+  entered_activity_count?: number | null,
+  entered_customer_count?: number | null,
+  left_mrr?: number | null,
+  left_activity_count?: number | null,
+  left_customer_count?: number | null,
+  net_movement_mrr?: number | null,
+  net_movement_arr?: number | null,
+  original_new_biz_mrr?: number | null,
+  original_new_biz_activity_count?: number | null,
+  original_new_biz_customer_count?: number | null,
+  original_churn_mrr?: number | null,
+  original_churn_activity_count?: number | null,
+  original_churn_customer_count?: number | null,
+  original_reactivation_mrr?: number | null,
+  original_reactivation_activity_count?: number | null,
+  original_reactivation_customer_count?: number | null,
+  reclassified_new_biz_mrr?: number | null,
+  reclassified_new_biz_activity_count?: number | null,
+  reclassified_new_biz_customer_count?: number | null,
+  reclassified_churn_mrr?: number | null,
+  reclassified_churn_activity_count?: number | null,
+  reclassified_churn_customer_count?: number | null,
+  reclassified_reactivation_mrr?: number | null,
+  reclassified_reactivation_activity_count?: number | null,
+  reclassified_reactivation_customer_count?: number | null,
+  neutral_mrr?: number | null,
+  neutral_activity_count?: number | null,
+  neutral_customer_count?: number | null,
+  mrr?: number | null
+}[] | null
+```
+</Accordion>
 </AccordionGroup>
 
 
@@ -2454,7 +2530,7 @@ CMRR. ChartMogul GET /v2/metrics/cmrr.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getCmrr({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getCmrr({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -2464,7 +2540,7 @@ await corsair.chartmogul.api.metrics.getCmrr({ start: 'example', end: 'example',
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of month or unlimited . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 
 
 
@@ -2515,7 +2591,7 @@ Free Subscribers. ChartMogul GET /v2/metrics/free_subscribers.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getFreeSubscribers({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getFreeSubscribers({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -2525,7 +2601,7 @@ await corsair.chartmogul.api.metrics.getFreeSubscribers({ start: 'example', end:
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 | `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
 | `include_data_table` | `boolean` | No | Set to true to add the data_table key to the response. |
 
@@ -2537,6 +2613,7 @@ await corsair.chartmogul.api.metrics.getFreeSubscribers({ start: 'example', end:
 |------|------|----------|-------------|
 | `entries` | `object[] \| null` | No | — |
 | `summary` | `object \| null` | No | — |
+| `data_table` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="entries full type">
@@ -2560,6 +2637,16 @@ await corsair.chartmogul.api.metrics.getFreeSubscribers({ start: 'example', end:
 } | null
 ```
 </Accordion>
+
+<Accordion title="data_table full type">
+
+```ts
+{
+  previous_subscribers?: number | null,
+  total_subscribers?: number | null
+}[] | null
+```
+</Accordion>
 </AccordionGroup>
 
 
@@ -2575,7 +2662,7 @@ Gross MRR Churn Rate. ChartMogul GET /v2/metrics/gross_mrr_churn.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getGrossMrrChurn({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getGrossMrrChurn({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -2585,7 +2672,7 @@ await corsair.chartmogul.api.metrics.getGrossMrrChurn({ start: 'example', end: '
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 | `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
 | `exclude_reactivations` | `boolean` | No | Set to true to leave Reactivation MRR out of the calculation. Affects only the net rates in the response; the gross rates never include Reactivation MRR. |
 | `exclude_contractions` | `boolean` | No | Set to true to leave Contraction MRR out of the calculation. |
@@ -2666,7 +2753,7 @@ Gross MRR Retention. ChartMogul GET /v2/metrics/gross_mrr_retention.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getGrossMrrRetention({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getGrossMrrRetention({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -2676,7 +2763,7 @@ await corsair.chartmogul.api.metrics.getGrossMrrRetention({ start: 'example', en
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 | `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
 | `exclude_reactivations` | `boolean` | No | Set to true to leave Reactivation MRR out of the calculation. Affects only the net rates in the response; the gross rates never include Reactivation MRR. |
 | `exclude_contractions` | `boolean` | No | Set to true to leave Contraction MRR out of the calculation. |
@@ -2767,7 +2854,7 @@ await corsair.chartmogul.api.metrics.getMrr({ start: '2026-08-01', end: '2026-10
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 | `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
 | `include_data_table` | `boolean` | No | Set to true to add the data_table key to the response. |
 
@@ -2779,6 +2866,7 @@ await corsair.chartmogul.api.metrics.getMrr({ start: '2026-08-01', end: '2026-10
 |------|------|----------|-------------|
 | `entries` | `object[] \| null` | No | — |
 | `summary` | `object \| null` | No | — |
+| `data_table` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="entries full type">
@@ -2804,6 +2892,60 @@ await corsair.chartmogul.api.metrics.getMrr({ start: '2026-08-01', end: '2026-10
 } | null
 ```
 </Accordion>
+
+<Accordion title="data_table full type">
+
+```ts
+{
+  date?: string | null,
+  new_biz_mrr?: number | null,
+  new_biz_activity_count?: number | null,
+  new_biz_customer_count?: number | null,
+  expansion_mrr?: number | null,
+  expansion_activity_count?: number | null,
+  expansion_customer_count?: number | null,
+  contraction_mrr?: number | null,
+  contraction_activity_count?: number | null,
+  contraction_customer_count?: number | null,
+  churn_mrr?: number | null,
+  churn_activity_count?: number | null,
+  churn_customer_count?: number | null,
+  reactivation_mrr?: number | null,
+  reactivation_activity_count?: number | null,
+  reactivation_customer_count?: number | null,
+  entered_mrr?: number | null,
+  entered_activity_count?: number | null,
+  entered_customer_count?: number | null,
+  left_mrr?: number | null,
+  left_activity_count?: number | null,
+  left_customer_count?: number | null,
+  net_movement_mrr?: number | null,
+  net_movement_arr?: number | null,
+  original_new_biz_mrr?: number | null,
+  original_new_biz_activity_count?: number | null,
+  original_new_biz_customer_count?: number | null,
+  original_churn_mrr?: number | null,
+  original_churn_activity_count?: number | null,
+  original_churn_customer_count?: number | null,
+  original_reactivation_mrr?: number | null,
+  original_reactivation_activity_count?: number | null,
+  original_reactivation_customer_count?: number | null,
+  reclassified_new_biz_mrr?: number | null,
+  reclassified_new_biz_activity_count?: number | null,
+  reclassified_new_biz_customer_count?: number | null,
+  reclassified_churn_mrr?: number | null,
+  reclassified_churn_activity_count?: number | null,
+  reclassified_churn_customer_count?: number | null,
+  reclassified_reactivation_mrr?: number | null,
+  reclassified_reactivation_activity_count?: number | null,
+  reclassified_reactivation_customer_count?: number | null,
+  neutral_mrr?: number | null,
+  neutral_activity_count?: number | null,
+  neutral_customer_count?: number | null,
+  mrr?: number | null
+}[] | null
+```
+</Accordion>
 </AccordionGroup>
 
 
@@ -2819,7 +2961,7 @@ MRR Movements. ChartMogul GET /v2/metrics/mrr_movements.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getMrrMovements({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getMrrMovements({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -2829,7 +2971,7 @@ await corsair.chartmogul.api.metrics.getMrrMovements({ start: 'example', end: 'e
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 
 
 
@@ -2908,7 +3050,7 @@ Net MRR Churn Rate. ChartMogul GET /v2/metrics/net_mrr_churn.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getNetMrrChurn({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getNetMrrChurn({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -2918,7 +3060,7 @@ await corsair.chartmogul.api.metrics.getNetMrrChurn({ start: 'example', end: 'ex
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 | `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
 | `exclude_reactivations` | `boolean` | No | Set to true to leave Reactivation MRR out of the calculation. Affects only the net rates in the response; the gross rates never include Reactivation MRR. |
 | `exclude_contractions` | `boolean` | No | Set to true to leave Contraction MRR out of the calculation. |
@@ -2999,7 +3141,7 @@ Net MRR Movements. ChartMogul GET /v2/metrics/net_mrr_movements.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getNetMrrMovements({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getNetMrrMovements({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -3009,7 +3151,7 @@ await corsair.chartmogul.api.metrics.getNetMrrMovements({ start: 'example', end:
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 
 
 
@@ -3066,7 +3208,7 @@ Net MRR Retention. ChartMogul GET /v2/metrics/net_mrr_retention.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getNetMrrRetention({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getNetMrrRetention({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -3076,7 +3218,7 @@ await corsair.chartmogul.api.metrics.getNetMrrRetention({ start: 'example', end:
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 | `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
 | `exclude_reactivations` | `boolean` | No | Set to true to leave Reactivation MRR out of the calculation. Affects only the net rates in the response; the gross rates never include Reactivation MRR. |
 | `exclude_contractions` | `boolean` | No | Set to true to leave Contraction MRR out of the calculation. |
@@ -3157,7 +3299,7 @@ Paid Subscriber Churn Rate. ChartMogul GET /v2/metrics/paid_subscriber_churn.
 **Risk:** `read`
 
 ```ts
-await corsair.chartmogul.api.metrics.getPaidSubscriberChurn({ start: 'example', end: 'example', interval: 'month' });
+await corsair.chartmogul.api.metrics.getPaidSubscriberChurn({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
 ```
 
 **Input**
@@ -3167,7 +3309,7 @@ await corsair.chartmogul.api.metrics.getPaidSubscriberChurn({ start: 'example', 
 | `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
 | `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
 | `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
-| `filters` | `string` | No | A set of filters to limit the results, formatted as CFL . Copy URL-encoded CFL from the app (e.g., filters=currency~ANY~%27USD%27 ) or write the expression manually and enclose the key-value pair in double quotes (e.g., "filters=currency~ANY~'USD'" ). To limit the results to certain countries or plans, use a filter; there are no separate geo and plans parameters. |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
 | `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
 
 
@@ -3232,7 +3374,7 @@ await corsair.chartmogul.api.opportunities.create({
 	owner: 'example',
 	pipeline: 'example',
 	pipeline_stage: 'example',
-	estimated_close_date: 'example',
+	estimated_close_date: '2024-04-21',
 	amount_in_cents: 1,
 	currency: 'USD',
 });
@@ -3260,7 +3402,7 @@ await corsair.chartmogul.api.opportunities.create({
 ```ts
 {
   key?: string,
-  value?: number
+  value?: string | number
 }[]
 ```
 </Accordion>
@@ -3415,7 +3557,24 @@ await corsair.chartmogul.api.opportunities.list({});
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -3454,7 +3613,7 @@ await corsair.chartmogul.api.opportunities.update({ opportunity_uuid: '3f0e6a2c-
 ```ts
 {
   key?: string,
-  value?: number
+  value?: string | number
 }[]
 ```
 </Accordion>
@@ -3617,7 +3776,24 @@ await corsair.chartmogul.api.planGroups.list({});
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_groups` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan_groups full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -3698,7 +3874,7 @@ await corsair.chartmogul.api.plans.create({
 	data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
 	name: 'example',
 	interval_count: 1,
-	interval_unit: 'example',
+	interval_unit: 'month',
 });
 ```
 
@@ -3818,7 +3994,24 @@ await corsair.chartmogul.api.plans.list({});
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plans` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plans full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -4083,7 +4276,7 @@ Add Custom Attributes to a Subscription. ChartMogul POST /v1/subscriptions/&#123
 ```ts
 await corsair.chartmogul.api.subscriptions.attributes({
 	subscription_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
-	custom: [{}],
+	custom: [{ type: 'String', key: 'channel', value: 'Facebook' }],
 });
 ```
 
@@ -4099,9 +4292,9 @@ await corsair.chartmogul.api.subscriptions.attributes({
 
 ```ts
 {
-  type?: string,
-  key?: string,
-  value?: string
+  type: string,
+  key: string,
+  value: string | number | boolean
 }[]
 ```
 </Accordion>
@@ -4142,7 +4335,7 @@ Connect Subscriptions. ChartMogul POST /v1/customers/&#123;customer_uuid&#125;/c
 ```ts
 await corsair.chartmogul.api.subscriptions.connect({
 	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
-	subscriptions: [{}],
+	subscriptions: [{ data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0001' }, { data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0002' }],
 });
 ```
 
@@ -4157,10 +4350,15 @@ await corsair.chartmogul.api.subscriptions.connect({
 <Accordion title="subscriptions full type">
 
 ```ts
-{
-  data_source_uuid?: string,
-  external_id?: string
-}[]
+(
+  {
+    data_source_uuid: string,
+    external_id: string
+  } | {
+    data_source_uuid: string,
+    uuid: string
+  }
+)[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -4183,7 +4381,7 @@ Disconnect Subscriptions. ChartMogul POST /v1/customers/&#123;customer_uuid&#125
 ```ts
 await corsair.chartmogul.api.subscriptions.disconnect({
 	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
-	subscriptions: [{}],
+	subscriptions: [{ data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0001' }, { data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0002' }],
 });
 ```
 
@@ -4198,10 +4396,15 @@ await corsair.chartmogul.api.subscriptions.disconnect({
 <Accordion title="subscriptions full type">
 
 ```ts
-{
-  data_source_uuid?: string,
-  external_id?: string
-}[]
+(
+  {
+    data_source_uuid: string,
+    external_id: string
+  } | {
+    data_source_uuid: string,
+    uuid: string
+  }
+)[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -4235,7 +4438,24 @@ await corsair.chartmogul.api.subscriptions.list({ customer_uuid: '3f0e6a2c-8b1d-
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -4381,7 +4601,24 @@ await corsair.chartmogul.api.tasks.list({});
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -4440,9 +4677,9 @@ Create a Transaction. ChartMogul POST /v1/import/invoices/&#123;invoice_uuid&#12
 ```ts
 await corsair.chartmogul.api.transactions.create({
 	invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
-	type: 'example',
-	date: 'example',
-	result: 'example',
+	type: 'refund',
+	date: '2025-12-25 18:10:00',
+	result: 'successful',
 });
 ```
 
@@ -4495,9 +4732,9 @@ Create a Transaction by External ID. ChartMogul POST /v1/import/transactions.
 await corsair.chartmogul.api.transactions.createById({
 	data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
 	invoice_external_id: 'example',
-	type: 'example',
-	date: 'example',
-	result: 'example',
+	type: 'refund',
+	date: '2025-12-25 18:10:00',
+	result: 'successful',
 });
 ```
 
@@ -4555,7 +4792,7 @@ await corsair.chartmogul.api.transactions.delete({ transaction_uuid: '3f0e6a2c-8
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `transaction_uuid` | `string` | Yes | — |
+| `transaction_uuid` | `string` | No | — |
 | `external_id` | `string` | No | A unique external identifier of the transaction that you want to delete. Required together with data_source_uuid if transaction_uuid is not provided. |
 | `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
 | `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
@@ -4578,7 +4815,7 @@ await corsair.chartmogul.api.transactions.delete({ transaction_uuid: '3f0e6a2c-8
 
 Disable a Transaction. ChartMogul PATCH /v1/transactions/&#123;transaction_uuid&#125;/disabled_state.
 
-**Risk:** `destructive` · **Irreversible**
+**Risk:** `destructive`
 
 ```ts
 await corsair.chartmogul.api.transactions.disable({ transaction_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', disabled: true });
@@ -4588,7 +4825,7 @@ await corsair.chartmogul.api.transactions.disable({ transaction_uuid: '3f0e6a2c-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `transaction_uuid` | `string` | Yes | — |
+| `transaction_uuid` | `string` | No | — |
 | `external_id` | `string` | No | A unique external identifier of the transaction that you want to disable. Required together with data_source_uuid if transaction_uuid is not provided. |
 | `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
 | `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
@@ -4633,7 +4870,7 @@ await corsair.chartmogul.api.transactions.get({ transaction_uuid: '3f0e6a2c-8b1d
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `transaction_uuid` | `string` | Yes | — |
+| `transaction_uuid` | `string` | No | — |
 | `external_id` | `string` | No | A unique external identifier of the transaction that you want to retrieve. Required together with data_source_uuid if transaction_uuid is not provided. |
 | `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
 | `validation_type` | `string` | No | The validation type of the transactions to be retrieved. Accepts the following values: valid , invalid , and all . Based on this value, returns valid, invalid or both valid and invalid transactions. The default value is valid . This parameter applies to read (GET) requests only. For update and delete operations, the value defaults to all , so records with validation errors can always be found and modified. |
@@ -4658,6 +4895,7 @@ await corsair.chartmogul.api.transactions.get({ transaction_uuid: '3f0e6a2c-8b1d
 | `disabled_by` | `any \| null` | No | — |
 | `user_created` | `boolean \| null` | No | — |
 | `edit_history_summary` | `object \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="edit_history_summary full type">
@@ -4689,7 +4927,7 @@ await corsair.chartmogul.api.transactions.update({ transaction_uuid: '3f0e6a2c-8
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `transaction_uuid` | `string` | Yes | — |
+| `transaction_uuid` | `string` | No | — |
 | `external_id` | `string` | No | A unique external identifier of the transaction that you want to update. Required together with data_source_uuid if transaction_uuid is not provided. |
 | `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
 | `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |

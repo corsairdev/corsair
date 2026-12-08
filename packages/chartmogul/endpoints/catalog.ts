@@ -333,7 +333,6 @@ export const chartmogulEndpointMeta = {
 	},
 	'invoices.disable': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Disable an Invoice. ChartMogul PATCH /v1/invoices/{invoice_uuid}/disabled_state.',
 	},
@@ -578,7 +577,6 @@ export const chartmogulEndpointMeta = {
 	},
 	'transactions.disable': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Disable a Transaction. ChartMogul PATCH /v1/transactions/{transaction_uuid}/disabled_state.',
 	},
