@@ -743,6 +743,9 @@ function pageToken(link: string | null): string | null {
 			!/(?:^|;)\s*rel=(?:"next"|next)(?:;|$)/i.test(match[2] ?? '')
 		)
 			continue;
+		if (!URL.canParse(match[1], 'https://api.lucid.co')) {
+			throw new Error('Lucid sent an invalid next Link header');
+		}
 		const url = new URL(match[1], 'https://api.lucid.co');
 		const token = url.searchParams.get('pageToken');
 		if (url.origin !== 'https://api.lucid.co' || !token) {

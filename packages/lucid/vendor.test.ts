@@ -270,3 +270,20 @@ it('rejects data-backed generators during document content replacement', () => {
 		}).success,
 	).toBe(true);
 });
+
+it('keeps invalid continuation URLs out of errors', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json([], {
+			headers: {
+				Link: '<https://api.lucid.co:99999/documents/search?pageToken=redaction-test-token>; rel="next"',
+			},
+		}),
+	);
+	const error = await createLucidOperation('documents.search')(ctx, {
+		keywords: 'Planning',
+	}).catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		message: 'Lucid sent an invalid next Link header',
+	});
+	expect(JSON.stringify(error)).not.toContain('redaction-test-token');
+});

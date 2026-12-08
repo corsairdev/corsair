@@ -63,7 +63,6 @@ pnpm add @corsair-dev/lucid
 | `dataSources.googleCloudStatus.getForSource` | `lucid.api.dataSources.googleCloudStatus.getForSource` | `read` | Get "Update Google Cloud Data Source" Job Status. |
 | `dataSources.googleCloudUpload.create` | `lucid.api.dataSources.googleCloudUpload.create` | `write` | Update Google Cloud Data Source from File. |
 | `dataSources.list` | `lucid.api.dataSources.list` | `read` | List Data Sources (GET /dataSources). |
-| `describeLink.create` | `lucid.api.describeLink.create` | `write` | Describe Link (POST /describeLink). |
 | `documents.cloudAws.create` | `lucid.api.documents.cloudAws.create` | `write` | Create Model from AWS Data Source. |
 | `documents.cloudAwsStatus.get` | `lucid.api.documents.cloudAwsStatus.get` | `read` | Get "Create Model from AWS Data Source" Job Status. |
 | `documents.cloudAwsSync.create` | `lucid.api.documents.cloudAwsSync.create` | `write` | Sync Model with AWS Data Source. |
@@ -80,8 +79,8 @@ pnpm add @corsair-dev/lucid
 | `documents.cloudGoogleCloudSyncStatus.get` | `lucid.api.documents.cloudGoogleCloudSyncStatus.get` | `read` | Get "Sync Model with Google Cloud Data Source" Job Status. |
 | `documents.cloudGoogleCloudViewTemplates.list` | `lucid.api.documents.cloudGoogleCloudViewTemplates.list` | `read` | Get Supported Google Cloud View Templates. |
 | `documents.copy.create` | `lucid.api.documents.copy.create` | `write` | Copy Document (POST /documents/copy). |
-| `documents.create.create` | `lucid.api.documents.create.create` | `write` | Create from Standard Import File. |
-| `documents.createResource` | `lucid.api.documents.createResource` | `write` | Create from JSON (POST /documents). |
+| `documents.create` | `lucid.api.documents.create` | `write` | Create from JSON (POST /documents). |
+| `documents.describeLink` | `lucid.api.documents.describeLink` | `read` | Describe Link (POST /describeLink). |
 | `documents.exportJobs.create` | `lucid.api.documents.exportJobs.create` | `write` | Export Document Asynchronously. |
 | `documents.exportJobs.get` | `lucid.api.documents.exportJobs.get` | `read` | Get Document Export Job Status. |
 | `documents.get` | `lucid.api.documents.get` | `read` | Get/Export Document. |
@@ -89,13 +88,14 @@ pnpm add @corsair-dev/lucid
 | `documents.import` | `lucid.api.documents.import` | `write` | Create from External File. |
 | `documents.importJobs.create` | `lucid.api.documents.importJobs.create` | `write` | Create Asynchronously. |
 | `documents.importJobs.get` | `lucid.api.documents.importJobs.get` | `read` | Get Document Creation Job Status. |
-| `documents.mermaidDiagrams.createByDocumentId` | `lucid.api.documents.mermaidDiagrams.createByDocumentId` | `write` | Create Mermaid Diagram. |
-| `documents.mermaidDiagrams.createResource` | `lucid.api.documents.mermaidDiagrams.createResource` | `write` | Create Mermaid Diagram in New Document. |
+| `documents.importStandard` | `lucid.api.documents.importStandard` | `write` | Create from Standard Import File. |
+| `documents.mermaidDiagrams.createDocument` | `lucid.api.documents.mermaidDiagrams.createDocument` | `write` | Create Mermaid Diagram in New Document. |
+| `documents.mermaidDiagrams.createInDocument` | `lucid.api.documents.mermaidDiagrams.createInDocument` | `write` | Create Mermaid Diagram. |
 | `documents.mermaidDiagrams.get` | `lucid.api.documents.mermaidDiagrams.get` | `read` | Get Mermaid Diagram. |
 | `documents.mermaidDiagrams.list` | `lucid.api.documents.mermaidDiagrams.list` | `read` | List Mermaid Diagrams. |
 | `documents.mermaidDiagrams.update` | `lucid.api.documents.mermaidDiagrams.update` | `write` | Update Mermaid Diagram. |
-| `documents.replaceContent.create` | `lucid.api.documents.replaceContent.create` | `write` | Replace Document Content. |
-| `documents.requestAccess.create` | `lucid.api.documents.requestAccess.create` | `write` | Request Document Access. |
+| `documents.replaceContent` | `lucid.api.documents.replaceContent` | `destructive` | Replace Document Content. |
+| `documents.requestAccess` | `lucid.api.documents.requestAccess` | `destructive` | Request Document Access. |
 | `documents.search` | `lucid.api.documents.search` | `read` | Search Documents (POST /documents/search). |
 | `documents.sharesTeams.delete` | `lucid.api.documents.sharesTeams.delete` | `destructive` | Delete Document Team Collaborator. |
 | `documents.sharesTeams.get` | `lucid.api.documents.sharesTeams.get` | `read` | Get Document Team Collaborator. |
