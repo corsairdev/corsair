@@ -29,7 +29,7 @@ export type MailboxvalidatorPluginOptions = {
 	/** Copy the MailboxValidator API key from your account dashboard. */
 	key?: string;
 	/**
-	 * Override the MailboxValidator API base URL, for example to use a proxy.
+	 * Override the MailboxValidator API base URL for the default tenant, for example to use a proxy.
 	 */
 	baseUrl?: string;
 	hooks?: InternalMailboxvalidatorPlugin['hooks'];
@@ -134,7 +134,8 @@ export function mailboxvalidator<const T extends MailboxvalidatorPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: MailboxvalidatorKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (ctx.tenantId === 'default' && options.key) return options.key;
+			if (!ctx.keys && ctx.tenantId === 'default' && options.key)
+				return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

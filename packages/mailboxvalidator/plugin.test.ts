@@ -43,8 +43,20 @@ describe('mailboxvalidator plugin', () => {
 	it('prefers the key from options', async () => {
 		const plugin = mailboxvalidator({ key: 'from-options' });
 		await expect(
-			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+			keyBuilderOf(plugin)({ tenantId: 'default' }, 'endpoint'),
 		).resolves.toBe('from-options');
+	});
+
+	it('uses the selected account key instead of the standalone option', async () => {
+		const plugin = mailboxvalidator({ key: 'standalone-key' });
+		const keys = { get_api_key: jest.fn().mockResolvedValue('selected-key') };
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'default', keys }, 'endpoint'),
+		).resolves.toBe('selected-key');
+		keys.get_api_key.mockResolvedValue(null);
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'default', keys }, 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 
 	it('reads the stored key', async () => {

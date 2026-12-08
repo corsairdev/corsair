@@ -109,3 +109,36 @@ it('keeps an exhausted-credit response distinct from invalid authentication', as
 	);
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+
+it('redacts a URL-encoded address while retaining the provider explanation', async () => {
+	const email = 'johndoe@example.com';
+	expectGet(
+		'https://api.mailboxvalidator.com/v2/validation/single?email=johndoe%40example.com&key=fixture-key&format=json',
+		{
+			error: {
+				error_code: 10006,
+				error_message: 'Invalid syntax for johndoe%40example.com.',
+			},
+		},
+		400,
+	);
+	await expect(api.emails.validate({ email })).rejects.toMatchObject({
+		status: 400,
+		body: { code: 10006 },
+		message: 'MailboxValidator HTTP 400: Invalid syntax for [REDACTED].',
+	});
+});
+
+it('omits a code outside the MailboxValidator error contract', async () => {
+	const email = 'johndoe@example.com';
+	expectGet(
+		'https://api.mailboxvalidator.com/v2/validation/single?email=johndoe%40example.com&key=fixture-key&format=json',
+		{ error: { error_code: 123456, error_message: 'Invalid request.' } },
+		400,
+	);
+	await expect(api.emails.validate({ email })).rejects.toMatchObject({
+		status: 400,
+		body: undefined,
+		message: 'MailboxValidator HTTP 400: Invalid request.',
+	});
+});

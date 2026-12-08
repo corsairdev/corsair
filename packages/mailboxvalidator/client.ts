@@ -270,7 +270,7 @@ export function withoutRequestData(
 		...credentials
 			.filter(Boolean)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(error.request).flatMap(requestSpellings),
 	].sort((a, b) => b.text.length - a.text.length);
 	const fields = errorFields(error.body);
 	const detail = errorFields(fields.error);
@@ -291,8 +291,8 @@ export function withoutRequestData(
 			? fields.error
 			: undefined);
 	const code =
-		typeof rawCode === 'number' ||
-		(typeof rawCode === 'string' && /^[A-Za-z0-9_-]+$/.test(rawCode))
+		(typeof rawCode === 'number' || typeof rawCode === 'string') &&
+		Object.hasOwn(documentedReasons, String(rawCode))
 			? rawCode
 			: undefined;
 	const status = error.status;
@@ -320,8 +320,6 @@ export function withoutRequestData(
 		safeMessage && safeMessage !== REDACTED
 			? safeMessage
 			: scrubSent(fallback, sent);
-	const safeCode =
-		typeof code === 'string' ? String(scrubSent(code, sent)) : code;
 	return new ApiError(
 		{ method: error.request.method, url: error.request.url },
 		{
@@ -329,7 +327,7 @@ export function withoutRequestData(
 			ok: false,
 			status,
 			statusText: '',
-			body: safeCode === undefined ? undefined : { code: safeCode },
+			body: code === undefined ? undefined : { code },
 		},
 		`MailboxValidator HTTP ${status}: ${reason}`,
 		{
@@ -403,6 +401,22 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
+}
+
+function requestSpellings(value: SentString): SentString[] {
+	const trimmed = value.text.trim();
+	const raw = trimmed.includes('@')
+		? [trimmed, trimmed.toLowerCase()]
+		: [trimmed];
+	const encoded = raw.flatMap((text) => {
+		const form = new URLSearchParams({ value: text })
+			.toString()
+			.slice('value='.length);
+		return [text, form, form.replaceAll('+', '%20')];
+	});
+	return [...new Set([value.text, ...encoded])]
+		.filter(Boolean)
+		.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW }));
 }
 
 function escapeRegExp(text: string): string {
