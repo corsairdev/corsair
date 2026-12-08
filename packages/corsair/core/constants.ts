@@ -545,6 +545,7 @@ export const BaseProviders = [
 	'microsoftbookings',
 	'microsoftclarity',
 	'microsoftplanner',
+	'microsofttodo',
 	'minerstat',
 	'minimax',
 	'mireye',
@@ -1494,6 +1495,7 @@ export const ProviderDisplayNames = {
 	microsoftbookings: 'Microsoft Bookings',
 	microsoftclarity: 'Microsoft Clarity',
 	microsoftplanner: 'Microsoft Planner',
+	microsofttodo: 'Microsoft To Do',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
 	mireye: 'Mireye',
@@ -2450,6 +2452,7 @@ export type AllProviders =
 	| 'microsoftbookings'
 	| 'microsoftclarity'
 	| 'microsoftplanner'
+	| 'microsofttodo'
 	| 'minerstat'
 	| 'minimax'
 	| 'mireye'
