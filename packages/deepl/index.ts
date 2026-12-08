@@ -122,8 +122,9 @@ export function deepl<const T extends DeepLPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: DeepLKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (isDefaultTenant && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

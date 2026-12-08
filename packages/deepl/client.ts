@@ -41,6 +41,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type DeepLCallContext = {
+	tenantId?: string;
 	key: string;
 	options: { baseUrl?: string };
 };
@@ -94,9 +95,15 @@ export type DeepLRequest = {
 	sensitive?: string[];
 };
 
+function configuredBaseUrl(ctx: DeepLCallContext): string | undefined {
+	return (ctx.tenantId ?? 'default') === 'default'
+		? ctx.options.baseUrl?.trim()
+		: undefined;
+}
+
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else DeepL's own. */
 export function baseUrlOf(ctx: DeepLCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
+	const configured = configuredBaseUrl(ctx);
 	if (!configured)
 		return ctx.key.endsWith(':fx')
 			? 'https://api-free.deepl.com'
