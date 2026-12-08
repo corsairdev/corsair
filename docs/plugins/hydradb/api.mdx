@@ -2661,7 +2661,7 @@ await corsair.hydradb.api.feedback.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `request_id` | `string` | Yes | The `request_id` from the query `meta` this feedback is about. |
+| `request_id` | `string` | Yes | Pass the query.search result’s requestId as request_id. |
 | `rating` | `positive \| negative \| neutral` | No | How good the query results were. |
 | `feedback` | `string` | No | Free-text comment. Required unless `ground_truth` is supplied. |
 | `ground_truth` | `object` | No | — |
@@ -2747,7 +2747,7 @@ await corsair.hydradb.api.query.search({
 | `acl` | `string[]` | No | Principals to answer as, for example emails or `user_email:`, `group:` or `domain:` principals. Omit it for no access scoping. |
 | `additional_graph_context` | `string` | No | Short factual hint that guides retrieval, for example `the user is on the billing page`. It is not a filter. |
 
-Only `query` and `database` are required; the other 23 fields of the request narrow or reshape the search, and `max_results` caps the chunks returned. This is a POST read HydraDB treats as idempotent, so the plugin replays it after a 5xx or a network failure.
+Only `query` and `database` are required; the other 23 fields of the request narrow or reshape the search, and `max_results` caps the chunks returned. This is a POST read HydraDB treats as idempotent, so the plugin replays it after HTTP 500, 502, 503 or a network failure.
 
 
 
@@ -2758,7 +2758,7 @@ Only `query` and `database` are required; the other 23 fields of the request nar
 | `result` | `object \| string` | Yes | — |
 | `requestId` | `string \| null` | No | Echoed from meta; pass it to feedback.create. |
 | `latencyMs` | `number \| null` | No | — |
-| `warnings` | `string[] \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="result full type">
@@ -2835,6 +2835,17 @@ Only `query` and `database` are required; the other 23 fields of the request nar
     sources?: any | null
   } | null
 } | string
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```ts
+(string | {
+  code: string,
+  message?: string,
+  collections?: string[]
+})[] | null
 ```
 </Accordion>
 </AccordionGroup>

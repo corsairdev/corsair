@@ -222,7 +222,10 @@ export const discover: HydraDbEndpoints['connectorsDiscover'] = (ctx, input) =>
 		({ id, cursor, limit }) => ({
 			method: 'GET',
 			path: `/connectors/${segment(id)}/discover`,
-			query: { cursor, limit },
+			query: {
+				cursor,
+				limit: limit === undefined ? undefined : Math.min(limit, 100),
+			},
 			replaySafe: false,
 			bare: true,
 		}),
@@ -386,10 +389,7 @@ export const createResource: HydraDbEndpoints['connectorsCreateResource'] = (
 			bare: true,
 		}),
 		{
-			log: ({ id }, result) => ({
-				id,
-				resourceId: result.resource_id,
-			}),
+			log: ({ id }) => ({ id }),
 		},
 	);
 
@@ -411,9 +411,8 @@ export const removeResource: HydraDbEndpoints['connectorsRemoveResource'] = (
 			bare: true,
 		}),
 		{
-			log: ({ id, resource_id }, result) => ({
+			log: ({ id }, result) => ({
 				id,
-				resourceId: resource_id,
 				deleted: result.deleted ?? undefined,
 			}),
 		},
@@ -438,9 +437,8 @@ export const updateResource: HydraDbEndpoints['connectorsUpdateResource'] = (
 			bare: true,
 		}),
 		{
-			log: ({ id, resource_id }, result) => ({
+			log: ({ id }, result) => ({
 				id,
-				resourceId: resource_id,
 				instructionsUpdated: result.custom_instructions_updated ?? undefined,
 			}),
 		},

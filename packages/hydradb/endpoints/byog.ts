@@ -27,8 +27,7 @@ export const queryManaged: HydraDbEndpoints['byogQueryManaged'] = (
 			replaySafe: true,
 		}),
 		{
-			log: ({ database }, result) => ({
-				database,
+			log: (_input, result) => ({
 				rows: result.length,
 			}),
 		},
@@ -52,8 +51,7 @@ export const listCollections: HydraDbEndpoints['byogListCollections'] = (
 			query: { database },
 		}),
 		{
-			log: ({ database }, result) => ({
-				database,
+			log: (_input, result) => ({
 				collections: result.collections.length,
 			}),
 		},
@@ -77,7 +75,7 @@ export const removeCollection: HydraDbEndpoints['byogRemoveCollection'] = (
 			body: { database, collection },
 		}),
 		{
-			log: ({ database, collection }) => ({ database, collection }),
+			log: () => ({}),
 		},
 	);
 
@@ -99,8 +97,7 @@ export const createDatabase: HydraDbEndpoints['byogCreateDatabase'] = (
 			body: { database },
 		}),
 		{
-			log: ({ database }, result) => ({
-				database,
+			log: (_input, result) => ({
 				status: result.status ?? undefined,
 			}),
 		},
@@ -124,8 +121,7 @@ export const removeDatabase: HydraDbEndpoints['byogRemoveDatabase'] = (
 			body: { database },
 		}),
 		{
-			log: ({ database }, result) => ({
-				database,
+			log: (_input, result) => ({
 				deletedCollections: result.deleted_collections?.length ?? undefined,
 			}),
 		},
@@ -146,8 +142,7 @@ export const query: HydraDbEndpoints['byogQuery'] = (ctx, input) =>
 			body: { database, query, collection, params },
 		}),
 		{
-			log: ({ database }, result) => ({
-				database,
+			log: (_input, result) => ({
 				rows: result.length,
 			}),
 		},

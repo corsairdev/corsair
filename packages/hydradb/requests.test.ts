@@ -511,7 +511,13 @@ describe('query', () => {
 			meta: {
 				request_id: 'req_1',
 				latency_ms: 42,
-				warnings: ['degraded'],
+				warnings: [
+					{
+						code: 'graph_read_failed',
+						message: 'Unavailable',
+						collections: ['notes'],
+					},
+				],
 			},
 		});
 
@@ -525,7 +531,13 @@ describe('query', () => {
 			result: { chunks },
 			requestId: 'req_1',
 			latencyMs: 42,
-			warnings: ['degraded'],
+			warnings: [
+				{
+					code: 'graph_read_failed',
+					message: 'Unavailable',
+					collections: ['notes'],
+				},
+			],
 		});
 		const [config, options] = lastCall();
 		expectAuth(config);
@@ -982,6 +994,7 @@ describe('webhooks', () => {
 				registered: true,
 				url: 'https://example.com/hooks',
 				signing_secret_configured: true,
+				signing_secret: 'test-generated-secret',
 			}),
 		);
 
@@ -994,6 +1007,7 @@ describe('webhooks', () => {
 			registered: true,
 			url: 'https://example.com/hooks',
 			signing_secret_configured: true,
+			signing_secret: 'test-generated-secret',
 		});
 		const [config, options] = lastCall();
 		expectAuth(config);

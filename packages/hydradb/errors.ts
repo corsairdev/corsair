@@ -67,7 +67,7 @@ export class HydraDbApiError extends ApiError {
 
 /**
  * Transport failure (fetch rejected or timed out): no HTTP status, and the
- * original error kept as the cause, since it carries no response data.
+ * original request setup error may contain credentials and is discarded.
  */
 export class HydraDbTransportError extends Error {
 	/** The HTTP method of the failed request. */

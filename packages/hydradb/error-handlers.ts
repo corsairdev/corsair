@@ -98,8 +98,7 @@ export const errorHandlers = {
 			headersRetryAfterMs: of(error)?.retryAfter,
 		}),
 	},
-	// Transport failures (HydraDbTransportError: no status, a cause kept from
-	// the original error). Replayed only on reads, like a 5xx.
+	// Transport failures (HydraDbTransportError: no HTTP status or raw diagnostics). Replayed only on reads, like a 5xx.
 	NETWORK_ERROR: {
 		match: (error: Error) =>
 			error instanceof HydraDbTransportError &&

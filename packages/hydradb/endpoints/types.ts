@@ -1481,7 +1481,20 @@ const QuerySearchResponseSchema = z.object({
 		.nullish()
 		.describe('Echoed from meta; pass it to feedback.create.'),
 	latencyMs: z.number().nullish(),
-	warnings: z.array(z.string()).nullish(),
+	warnings: z
+		.array(
+			z.union([
+				z.string(),
+				z
+					.object({
+						code: z.string(),
+						message: z.string().optional(),
+						collections: z.array(z.string()).optional(),
+					})
+					.loose(),
+			]),
+		)
+		.nullish(),
 });
 
 export type QuerySearchResponse = z.infer<typeof QuerySearchResponseSchema>;
@@ -2048,7 +2061,6 @@ const ConnectorsDiscoverInputSchema = z.object({
 		.number()
 		.int()
 		.min(1)
-		.max(100)
 		.optional()
 		.describe('Resources per page, from 1 to 100; larger values are clamped.'),
 });
@@ -2376,9 +2388,7 @@ const FeedbackCreateInputSchema = z
 		request_id: z
 			.string()
 			.uuid()
-			.describe(
-				'The `request_id` from the query `meta` this feedback is about.',
-			),
+			.describe('Pass the query.search result’s requestId as request_id.'),
 		rating: z
 			.enum(['positive', 'negative', 'neutral'])
 			.optional()

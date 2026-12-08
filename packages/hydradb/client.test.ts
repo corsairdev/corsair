@@ -349,8 +349,8 @@ describe('error mapping', () => {
 		expect(inspect(hydraError)).not.toContain('user@example.com');
 	});
 
-	it('keeps a transport failure on HydraDbTransportError with its cause', async () => {
-		const cause = new TypeError('fetch failed');
+	it('keeps a transport failure on HydraDbTransportError without leaking its cause', async () => {
+		const cause = new TypeError('sensitive header value');
 		mockRequest.mockRejectedValueOnce(cause);
 
 		const error = await makeHydraDbRequest(KEY, {
@@ -361,8 +361,8 @@ describe('error mapping', () => {
 
 		expect(error).toBeInstanceOf(HydraDbTransportError);
 		const transportError = error as HydraDbTransportError;
-		expect(transportError.message).toBe('fetch failed');
-		expect(transportError.cause).toBe(cause);
+		expect(transportError.message).toBe('HydraDB transport failed');
+		expect(transportError.cause).toBeUndefined();
 		expect(transportError.method).toBe('GET');
 		expect(transportError.replaySafe).toBe(true);
 		// Transport failures have no HTTP status at all.

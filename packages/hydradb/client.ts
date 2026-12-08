@@ -175,15 +175,7 @@ export async function makeHydraDbRequest(
 				replaySafe,
 			});
 		}
-		// DOMException (fetch timeouts) can fail instanceof Error across realms.
-		if (error instanceof Error || error instanceof DOMException) {
-			throw new HydraDbTransportError(error.message, {
-				cause: error,
-				method,
-				replaySafe,
-			});
-		}
-		throw new HydraDbTransportError('Unknown HydraDB error', {
+		throw new HydraDbTransportError('HydraDB transport failed', {
 			method,
 			replaySafe,
 		});

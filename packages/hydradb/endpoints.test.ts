@@ -474,15 +474,14 @@ describe('connectors', () => {
 		expect(mockLog).not.toHaveBeenCalled();
 	});
 
-	it.each([
-		['an empty connector id', { id: '' }],
-		['an unknown include filter', { include: 'stats' }],
-	])('rejects connector reads with %s', (_label, input) =>
-		expectRejected(Connectors.get, input),
-	);
-
-	it('rejects a discover limit above 100', async () => {
-		await expectRejected(Connectors.discover, { id: 'conn_1', limit: 101 });
+	it('rejects an empty connector ID and an unknown list filter', async () => {
+		await expectRejected(Connectors.get, { id: '' });
+		await expectRejected(Connectors.list, { include: 'stats' });
+	});
+	it('clamps discovery limits to 100', async () => {
+		mockRequest.mockResolvedValueOnce({ resources: [] });
+		await Connectors.discover(ctx, { id: 'conn_1', limit: 101 });
+		expect(lastOptions().query?.limit).toBe(100);
 	});
 });
 

@@ -1,5 +1,5 @@
 import { asRecord } from 'corsair/core';
-import type { HydraDbEndpoints } from '..';
+import type { HydraDbEndpoints } from '../index';
 import { call } from './call';
 import {
 	HydraDbEndpointInputSchemas as Inputs,
