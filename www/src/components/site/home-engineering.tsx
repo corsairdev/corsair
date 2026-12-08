@@ -2,9 +2,13 @@ import type { CSSProperties } from 'react';
 
 /**
  * The engineering behind it: webhooks, the index, and tools wrapped from how
- * agents call them. Three columns, each a wordless animation in the poster
- * palette (rust, amber, blue, ink) over its copy. Keyframes are in site.css
- * under "engineering". People link only on a shared email or the same
+ * agents call them. Three columns, each a wordless animation built from the
+ * Ausstellung pattern vocabulary (packages/brand design-catalog.html): thin
+ * ink guides that draw in, ripples, halftone dots, capsules that stretch from
+ * an anchored end, and a sun that passes. Same 160 × 96 viewBox as the
+ * catalog's block family; keyframes are in site.css under "engineering".
+ *
+ * Facts behind the copy: people link only on a shared email or the same
  * login/provider id (hub packages/search/src/people.mjs); plugin webhook
  * handlers upsert the cached records search reads.
  */
@@ -39,7 +43,9 @@ export function HomeEngineering() {
 			{ROWS.map(({ id, label, title, body, Art }, i) => (
 				<li key={id}>
 					<div className="eng-art" aria-hidden="true">
-						<Art />
+						<svg viewBox="0 0 160 96" className="eng-svg">
+							<Art />
+						</svg>
 					</div>
 					<span className="eng-label">
 						<b>{String(i + 1).padStart(2, '0')}</b> {label}
@@ -52,123 +58,173 @@ export function HomeEngineering() {
 	);
 }
 
-const vars = (o: Record<string, string>) => o as CSSProperties;
+const v = (o: Record<string, string>) => o as CSSProperties;
 
-/** Three apps send changes down their wires; each lands as a lit cell in the index. */
+/** Guide lines in the Construct manner: hairlines that draw in, one after another. */
+function Guide({
+	x1,
+	y1,
+	x2,
+	y2,
+	d,
+	cls = 'guide',
+}: {
+	x1: number;
+	y1: number;
+	x2: number;
+	y2: number;
+	d?: number;
+	cls?: string;
+}) {
+	return (
+		<line
+			x1={x1}
+			y1={y1}
+			x2={x2}
+			y2={y2}
+			pathLength={1}
+			className={cls}
+			style={d === undefined ? undefined : v({ animationDelay: `${d}s` })}
+		/>
+	);
+}
+
+/**
+ * Webhooks: the app ripples each time it changes, a packet rides the band to
+ * the index, and the index's halftone swells in a ripple where it lands.
+ */
 function WebhookArt() {
-	const rows = [
-		{ y: 40, cls: 'acc', cell: [2, 0], at: '0s' },
-		{ y: 80, cls: 'acc3', cell: [0, 1], at: '0.8s' },
-		{ y: 120, cls: 'acc2', cell: [1, 2], at: '1.6s' },
-	];
-	return (
-		<svg viewBox="0 0 240 160" className="eng-svg">
-			<circle cx="30" cy="40" r="13" className="acc" />
-			<rect x="17" y="67" width="26" height="26" className="acc3" />
-			<path d="M30 106 L44 132 L16 132 Z" className="acc2" />
-			{rows.map((r) => (
-				<line key={r.y} x1="52" y1={r.y} x2="146" y2={r.y} className="wire" />
-			))}
-			{[0, 1, 2].map((row) =>
-				[0, 1, 2].map((col) => (
-					<rect
-						key={`${row}${col}`}
-						x={152 + col * 26}
-						y={44 + row * 26}
-						width="22"
-						height="22"
-						className="cell"
-					/>
-				)),
-			)}
-			{rows.map((r) => (
-				<g key={`p${r.y}`}>
-					<circle
-						cx="52"
-						cy={r.y}
-						r="5"
-						className={`${r.cls} wh-pulse`}
-						style={{ animationDelay: r.at }}
-					/>
-					<rect
-						x={152 + r.cell[0] * 26}
-						y={44 + r.cell[1] * 26}
-						width="22"
-						height="22"
-						className={`${r.cls} wh-lit`}
-						style={{ animationDelay: r.at }}
-					/>
-				</g>
-			))}
-		</svg>
-	);
-}
-
-/** Bob in four apps: four marks travel to the middle and become one person. */
-function IndexArt() {
-	const bobs = [
-		{ x: 40, y: 34, dx: 80, dy: 46 },
-		{ x: 200, y: 34, dx: -80, dy: 46 },
-		{ x: 40, y: 132, dx: 80, dy: -52 },
-		{ x: 200, y: 132, dx: -80, dy: -52 },
-	];
-	return (
-		<svg viewBox="0 0 240 160" className="eng-svg">
-			{bobs.map((b) => (
-				<line
-					key={`l${b.x}${b.y}`}
-					x1={b.x}
-					y1={b.y}
-					x2="120"
-					y2="80"
-					className="wire dash"
-				/>
-			))}
-			<circle cx="40" cy="34" r="20" className="tile acc" />
-			<rect x="180" y="14" width="40" height="40" className="tile acc3" />
-			<path d="M40 104 L64 148 L16 148 Z" className="tile acc2" />
-			<path d="M180 148 L180 108 A40 40 0 0 1 220 148 Z" className="tile acc" />
-			{bobs.map((b) => (
+	const dots = [];
+	for (let r = 0; r < 6; r++)
+		for (let c = 0; c < 6; c++) {
+			const cx = 106 + 8 * c;
+			const cy = 28 + 8 * r;
+			dots.push(
 				<circle
-					key={`b${b.x}${b.y}`}
-					cx={b.x}
-					cy={b.y}
-					r="6"
-					className="ink ix-bob"
-					style={vars({ '--dx': `${b.dx}px`, '--dy': `${b.dy}px` })}
+					key={`${r}${c}`}
+					cx={cx}
+					cy={cy}
+					r={1.4}
+					className="ink wh-dot"
+					style={v({
+						animationDelay: `${(0.84 + Math.hypot(cx - 100, cy - 48) * 0.014).toFixed(2)}s`,
+					})}
+				/>,
+			);
+		}
+	return (
+		<>
+			<Guide x1={6} y1={48} x2={154} y2={48} cls="guide still" />
+			<Guide x1={96} y1={6} x2={96} y2={90} cls="guide still" />
+			{[0, 0.8, 1.6].map((d) => (
+				<circle
+					key={d}
+					cx={30}
+					cy={48}
+					r={9}
+					className="ring wh-ripple"
+					style={v({ animationDelay: `${d}s` })}
 				/>
 			))}
-			<g className="ix-one">
-				<circle cx="120" cy="70" r="9" className="ink" />
-				<path d="M103 98 A17 17 0 0 1 137 98 Z" className="ink" />
-			</g>
-		</svg>
+			<circle cx={30} cy={48} r={9} className="acc" />
+			<rect x={42} y={46} width={54} height={4} className="ink" />
+			<rect x={42} y={41} width={12} height={5} className="acc2 wh-packet" />
+			{dots}
+		</>
 	);
 }
 
-/** Four calls hopped one by one, then fused into one block and crossed in one move. */
-function WrapArt() {
-	const blocks = [
-		{ x: 32, cls: 'acc', dx: 32 },
-		{ x: 76, cls: 'acc2', dx: 16 },
-		{ x: 120, cls: 'acc3', dx: 0 },
-		{ x: 164, cls: 'ink', dx: -16 },
+/**
+ * Index: four apps in four shapes, each holding the same person (a paper dot).
+ * Guides draw in from each to the center circle, which takes one red dot,
+ * ripples once, and the guides draw back out.
+ */
+function IndexArt() {
+	const from: [number, number][] = [
+		[24, 22],
+		[136, 20],
+		[27, 74],
+		[136, 76],
 	];
 	return (
-		<svg viewBox="0 0 240 160" className="eng-svg">
-			<line x1="20" y1="112" x2="220" y2="112" className="wire" />
-			{blocks.map((b) => (
-				<rect
-					key={b.x}
-					x={b.x}
-					y="80"
-					width="28"
-					height="28"
-					className={`${b.cls} wr-block`}
-					style={vars({ '--dx': `${b.dx}px` })}
+		<>
+			<Guide x1={6} y1={48} x2={154} y2={48} cls="guide still" />
+			<Guide x1={80} y1={4} x2={80} y2={92} cls="guide still" />
+			{from.map(([x, y], i) => (
+				<Guide
+					key={`${x}${y}`}
+					x1={x}
+					y1={y}
+					x2={80}
+					y2={48}
+					d={i * 0.25}
+					cls="guide ix-link"
 				/>
 			))}
-			<circle cx="46" cy="64" r="7" className="ink wr-ball" />
-		</svg>
+			<polygon points="12,9 12,35 38,22" className="acc3" />
+			<rect x={126} y={10} width={20} height={20} className="acc" />
+			<rect x={12} y={68} width={30} height={12} rx={6} className="acc2" />
+			<path d="M124 82 A12 12 0 0 1 148 82 Z" className="ink" />
+			{[
+				[21, 22],
+				[136, 20],
+				[27, 74],
+				[136, 78],
+			].map(([x, y]) => (
+				<circle key={`p${x}${y}`} cx={x} cy={y} r={2.6} className="pap" />
+			))}
+			<circle cx={80} cy={48} r={16} className="ring ix-ripple" />
+			<circle cx={80} cy={48} r={16} className="ink" />
+			<circle cx={80} cy={48} r={6} className="acc ix-one" />
+		</>
+	);
+}
+
+/**
+ * Wrapped tools: a sun steps across the bars over four capsules, one call at a time. Then a
+ * single red capsule stretches from its anchored end over all four, and the
+ * sun passes the whole length in one move.
+ */
+function WrapArt() {
+	const parts = [
+		{ x: 16, cls: 'acc' },
+		{ x: 50, cls: 'acc2' },
+		{ x: 84, cls: 'acc3' },
+		{ x: 118, cls: 'ink' },
+	];
+	return (
+		<>
+			<Guide x1={6} y1={74} x2={154} y2={74} cls="guide still" />
+			{Array.from({ length: 14 }, (_, i) => (
+				<rect
+					key={i}
+					x={26 + 8 * i}
+					y={6}
+					width={2}
+					height={36}
+					className="ink stripe"
+				/>
+			))}
+			{parts.map((p) => (
+				<rect
+					key={p.x}
+					x={p.x}
+					y={52}
+					width={26}
+					height={14}
+					rx={7}
+					className={`${p.cls} wr-part`}
+				/>
+			))}
+			<rect
+				x={16}
+				y={52}
+				width={128}
+				height={14}
+				rx={7}
+				className="acc wr-long"
+			/>
+			<circle cx={29} cy={24} r={10} className="acc wr-sun" />
+		</>
 	);
 }

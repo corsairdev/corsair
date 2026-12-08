@@ -4711,209 +4711,260 @@ section.block.metrics > .wrap {
 	color: var(--muted-foreground);
 }
 .eng-svg {
-	width: 86%;
+	width: 88%;
 	height: auto;
 	overflow: visible;
+	color: var(--foreground);
 }
 .eng-svg .acc {
-	--c: var(--primary);
 	fill: var(--primary);
 }
 .eng-svg .acc2 {
-	--c: var(--warning);
 	fill: var(--warning);
 }
 .eng-svg .acc3 {
-	--c: var(--info);
 	fill: var(--info);
 }
 .eng-svg .ink {
-	--c: var(--foreground);
 	fill: var(--foreground);
 }
-.eng-svg .wire {
-	stroke: var(--border);
-	stroke-width: 2;
+.eng-svg .pap {
+	fill: var(--card);
 }
-.eng-svg .wire.dash {
-	stroke-dasharray: 4 5;
+.eng-svg .stripe {
+	opacity: 0.85;
 }
-.eng-svg .cell {
+.eng-svg .ring {
 	fill: none;
-	stroke: var(--border);
-	stroke-width: 1.5;
+	stroke: var(--primary);
+	stroke-width: 1.2;
+	opacity: 0;
+	transform-box: fill-box;
+	transform-origin: center;
 }
-.eng-svg .tile {
+.eng-svg .guide {
+	stroke: var(--foreground);
+	stroke-width: 0.6;
 	fill: none;
-	stroke: var(--c);
-	stroke-width: 4;
+}
+.eng-svg .guide.still {
+	opacity: 0.3;
 }
 
-/* webhooks: a pulse runs each wire, and its cell lights as it lands */
-.wh-pulse {
-	animation: wh-pulse 2.4s linear infinite both;
+/* webhooks: ripple out, packet rides the band, halftone swells where it lands (2.4s) */
+.wh-ripple {
+	animation: eng-ripple 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
 }
-.wh-lit {
-	opacity: 0;
-	animation: wh-lit 2.4s linear infinite both;
+.wh-packet {
+	animation: wh-packet 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite both;
 }
-@keyframes wh-pulse {
+.wh-dot {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: wh-dot 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
+}
+@keyframes eng-ripple {
+	0% {
+		transform: scale(1);
+		opacity: 0.9;
+	}
+	70%,
+	100% {
+		transform: scale(3.4);
+		opacity: 0;
+	}
+}
+@keyframes wh-packet {
 	0% {
 		transform: translateX(0);
+		opacity: 0;
+	}
+	6% {
 		opacity: 1;
 	}
-	38% {
-		transform: translateX(98px);
+	32% {
+		transform: translateX(42px);
 		opacity: 1;
 	}
-	44%,
+	38%,
 	100% {
-		transform: translateX(98px);
+		transform: translateX(42px);
 		opacity: 0;
 	}
 }
-@keyframes wh-lit {
-	0%,
-	36% {
-		opacity: 0;
+@keyframes wh-dot {
+	0% {
+		transform: scale(1);
+		fill: var(--foreground);
 	}
-	42%,
-	80% {
-		opacity: 1;
+	14% {
+		transform: scale(2.5);
+		fill: var(--info);
 	}
+	40%,
 	100% {
-		opacity: 0;
+		transform: scale(1);
+		fill: var(--foreground);
 	}
 }
 
-/* index: the four marks meet in the middle and become one person */
-.ix-bob {
-	animation: ix-bob 4.8s cubic-bezier(0.65, 0, 0.35, 1) infinite both;
+/* index: guides draw in one by one, the center takes one red dot and ripples (4.8s) */
+.ix-link {
+	stroke-dasharray: 1;
+	stroke-dashoffset: 1;
+	stroke-width: 0.9;
+	animation: ix-link 4.8s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
 }
 .ix-one {
-	transform-box: view-box;
-	transform-origin: 120px 82px;
-	animation: ix-one 4.8s cubic-bezier(0.65, 0, 0.35, 1) infinite both;
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: ix-one 4.8s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
 }
-@keyframes ix-bob {
-	0%,
-	15% {
-		transform: translate(0, 0);
-		opacity: 1;
+.ix-ripple {
+	animation: ix-ripple 4.8s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
+}
+@keyframes ix-link {
+	0% {
+		stroke-dashoffset: 1;
 	}
-	42% {
-		transform: translate(var(--dx), var(--dy));
-		opacity: 1;
+	18%,
+	78% {
+		stroke-dashoffset: 0;
 	}
-	48%,
-	84% {
-		transform: translate(var(--dx), var(--dy));
-		opacity: 0;
-	}
-	85% {
-		transform: translate(0, 0);
-		opacity: 0;
-	}
-	96%,
+	92%,
 	100% {
-		transform: translate(0, 0);
-		opacity: 1;
+		stroke-dashoffset: -1;
 	}
 }
 @keyframes ix-one {
 	0%,
-	40% {
-		opacity: 0;
-		transform: scale(0.5);
+	38% {
+		transform: scale(0);
 	}
-	50%,
+	46%,
 	80% {
-		opacity: 1;
 		transform: scale(1);
 	}
-	88%,
+	90%,
 	100% {
+		transform: scale(0);
+	}
+}
+@keyframes ix-ripple {
+	0%,
+	42% {
+		transform: scale(1);
 		opacity: 0;
-		transform: scale(0.5);
+	}
+	44% {
+		opacity: 0.9;
+	}
+	70%,
+	100% {
+		transform: scale(2.4);
+		opacity: 0;
 	}
 }
 
-/* wrapped tools: four hops, then the blocks fuse and one glide crosses them */
-.wr-ball {
-	animation: wr-ball 6s ease-in-out infinite both;
+/* wrapped tools: four stepped calls, then one capsule stretches and the sun passes once (6s) */
+.wr-sun {
+	animation: wr-sun 6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
 }
-.wr-block {
-	animation: wr-block 6s cubic-bezier(0.65, 0, 0.35, 1) infinite both;
+.wr-part {
+	animation: wr-part 6s linear infinite both;
 }
-@keyframes wr-ball {
-	0% {
-		transform: translate(0, 0);
+.wr-long {
+	transform-box: fill-box;
+	transform-origin: left center;
+	animation: wr-long 6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
+}
+@keyframes wr-sun {
+	0%,
+	4% {
+		transform: translateX(0);
 		opacity: 1;
 	}
-	5% {
-		transform: translate(22px, -22px);
+	9%,
+	12% {
+		transform: translateX(34px);
 	}
-	10% {
-		transform: translate(44px, 0);
-	}
-	15% {
-		transform: translate(66px, -22px);
-	}
+	17%,
 	20% {
-		transform: translate(88px, 0);
+		transform: translateX(68px);
 	}
-	25% {
-		transform: translate(110px, -22px);
-	}
+	25%,
 	30% {
-		transform: translate(132px, 0);
+		transform: translateX(102px);
 		opacity: 1;
 	}
-	34% {
-		transform: translate(132px, 0);
+	33% {
+		transform: translateX(102px);
 		opacity: 0;
 	}
-	35%,
+	34%,
 	50% {
-		transform: translate(32px, 0);
+		transform: translateX(0);
 		opacity: 0;
+	}
+	53% {
+		transform: translateX(0);
+		opacity: 1;
 	}
 	54% {
-		transform: translate(32px, 0);
-		opacity: 1;
-	}
-	78% {
-		transform: translate(116px, 0);
-		opacity: 1;
-	}
-	84% {
-		transform: translate(116px, 0);
-		opacity: 0;
-	}
-	92% {
-		transform: translate(0, 0);
-		opacity: 0;
-	}
-	100% {
-		transform: translate(0, 0);
-		opacity: 1;
-	}
-}
-@keyframes wr-block {
-	0%,
-	36% {
 		transform: translateX(0);
-		fill: var(--c);
+		animation-timing-function: linear;
 	}
-	48%,
-	84% {
-		transform: translateX(var(--dx));
-		fill: var(--primary);
+	76% {
+		transform: translateX(102px);
+		opacity: 1;
+	}
+	82% {
+		transform: translateX(102px);
+		opacity: 0;
+	}
+	90% {
+		transform: translateX(0);
+		opacity: 0;
 	}
 	96%,
 	100% {
 		transform: translateX(0);
-		fill: var(--c);
+		opacity: 1;
+	}
+}
+@keyframes wr-part {
+	0%,
+	36% {
+		opacity: 1;
+	}
+	40%,
+	88% {
+		opacity: 0;
+	}
+	94%,
+	100% {
+		opacity: 1;
+	}
+}
+@keyframes wr-long {
+	0%,
+	34% {
+		transform: scaleX(0.2);
+		opacity: 0;
+	}
+	36% {
+		transform: scaleX(0.2);
+		opacity: 1;
+	}
+	46%,
+	86% {
+		transform: scaleX(1);
+		opacity: 1;
+	}
+	92%,
+	100% {
+		transform: scaleX(1);
+		opacity: 0;
 	}
 }
 @media (max-width: 900px) {
@@ -4923,18 +4974,18 @@ section.block.metrics > .wrap {
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.wh-pulse,
-	.wh-lit,
-	.ix-bob,
+	.wh-ripple,
+	.wh-packet,
+	.wh-dot,
+	.ix-link,
 	.ix-one,
-	.wr-ball,
-	.wr-block {
+	.ix-ripple,
+	.wr-sun,
+	.wr-part,
+	.wr-long {
 		animation: none;
 	}
-	.wh-lit {
-		opacity: 1;
-	}
-	.ix-one {
-		opacity: 0;
+	.ix-link {
+		stroke-dashoffset: 0;
 	}
 }

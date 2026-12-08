@@ -83,7 +83,6 @@ export default async function Home() {
 				<section className="block" id="engineering">
 					<div className="wrap">
 						<div className="center-head">
-							<span className="eyebrow eyebrow-mark">Engineering</span>
 							<h2>The engineering behind it</h2>
 							<p>
 								Corsair does the work your agent would otherwise do in its own
