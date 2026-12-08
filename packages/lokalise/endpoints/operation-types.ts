@@ -498,7 +498,10 @@ export type LokaliseKeys = {
 		/** Number of words in the translation. */
 		words?: number | null;
 		/** Array consisting of <a href="#object-translation-statuses">Custom Translation Status</a> objects. */
-		custom_translation_statuses?: Array<LokaliseJsonValue> | null;
+		custom_translation_statuses?:
+			| Array<LokaliseJsonValue>
+			| Record<string, LokaliseJsonValue>
+			| null;
 		/** Identifier of the task, if the key is a part of one, or <code>null</code> if it's not. */
 		task_id?: number | null;
 	}> | null;
@@ -2035,7 +2038,7 @@ export type LokaliseOperationInputs = {
 		project_id: string;
 		/** Number of items to include (max 500). */
 		limit?: number;
-		/** Return results starting from this cursor. When using cursor pagination, this parameter should contain the <code>nextCursor</code> value from the previous response. Continue pagination until no <code>nextCursor</code> is returned in the response headers. */
+		/** Pass meta.nextCursor from the previous response body. Stop when it is null or absent. */
 		cursor?: number;
 	};
 	'projects.glossaryTerms.replace': {
@@ -2385,7 +2388,7 @@ export type LokaliseOperationInputs = {
 		/** Segment number */
 		segment_number: number;
 		/** The actual translation content. Use an JSON object for plural keys. */
-		value: string;
+		value: string | Record<string, string>;
 		/** Whether the Fuzzy flag is enabled. (Note: Fuzzy is called Unverified in the editor now). */
 		is_fuzzy?: boolean;
 		/** Whether the Reviewed flag is enabled. */
@@ -3467,7 +3470,10 @@ export type LokaliseOperationOutputs = {
 	'projects.keys.updateMany': {
 		project_id?: string | null;
 		keys?: Array<LokaliseKeys> | null;
-		errors?: Array<Record<string, LokaliseJsonValue>> | null;
+		errors?:
+			| Array<Record<string, LokaliseJsonValue>>
+			| Record<string, LokaliseJsonValue>
+			| null;
 	};
 	'projects.keysComments.create': {
 		project_id?: string | null;

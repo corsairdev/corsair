@@ -310,6 +310,7 @@ export function lokaliseErrorMessage(
 				(body as Record<string, unknown>)
 			: {};
 	let reason =
+		(Array.isArray(body) ? textOf(body) : undefined) ??
 		textOf(fields.message) ??
 		textOf(fields.error_description) ??
 		textOf(fields.title) ??
@@ -502,9 +503,7 @@ function unwrapped(body: unknown): unknown {
 	const fields = body as Record<string, unknown>;
 	const inner = fields.value;
 	return typeof fields.count === 'number' &&
-		typeof inner === 'object' &&
-		inner !== null &&
-		!Array.isArray(inner)
+		(typeof inner === 'string' || (typeof inner === 'object' && inner !== null))
 		? inner
 		: body;
 }

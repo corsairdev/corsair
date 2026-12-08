@@ -171,3 +171,48 @@ it('uses the numeric cursor from the glossary response body', async () => {
 		expect.objectContaining({ method: 'GET' }),
 	);
 });
+
+it('preserves empty bulk key error and translation status objects', async () => {
+	const result = {
+		keys: [{ key_id: 67, translations: [{ custom_translation_statuses: {} }] }],
+		errors: {},
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(result));
+	await expect(
+		createLokaliseOperation('projects.keys.updateMany')(ctx, {
+			project_id: projectId,
+			keys: [{ key_id: 67, description: 'Welcome label' }],
+		}),
+	).resolves.toEqual(result);
+});
+
+it('sends plural segment values as a JSON object', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ segment: {} }));
+	const value = { one: 'One item', other: 'Many items' };
+	await createLokaliseOperation('projects.keysSegments.replace')(ctx, {
+		project_id: projectId,
+		key_id: 67,
+		language_iso: 'en',
+		segment_number: 1,
+		value,
+	});
+	const [, init] = fetch.mock.calls[0] ?? [];
+	expect(JSON.parse(String(init?.body))).toMatchObject({ value });
+});
+
+it.each([
+	{ value: 'Project access denied' },
+	{ value: [{ message: 'Project access denied' }] },
+])('keeps wrapped Lokalise diagnostics', async ({ value }) => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ count: 1, value }, { status: 400 }));
+	await expect(
+		createLokaliseOperation('projects.list')(ctx, {}),
+	).rejects.toMatchObject({
+		status: 400,
+		message: 'Lokalise 400: Project access denied',
+	});
+});

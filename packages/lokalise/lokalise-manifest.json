@@ -2384,7 +2384,7 @@
           },
           "cursor": {
             "type": "integer",
-            "description": "Return results starting from this cursor. When using cursor pagination, this parameter should contain the <code>nextCursor</code> value from the previous response. Continue pagination until no <code>nextCursor</code> is returned in the response headers.",
+            "description": "Pass meta.nextCursor from the previous response body. Stop when it is null or absent.",
             "x-corsair-in": "query"
           }
         },
@@ -3344,10 +3344,18 @@
             }
           },
           "errors": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false
+              }
+            ]
           }
         }
       }
@@ -3696,8 +3704,18 @@
             "x-corsair-in": "path"
           },
           "value": {
-            "type": "string",
-            "description": "The actual translation content. Use an JSON object for plural keys."
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The actual translation content. Use an JSON object for plural keys."
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
           },
           "is_fuzzy": {
             "type": "boolean",
@@ -8352,9 +8370,17 @@
                 "description": "Number of words in the translation."
               },
               "custom_translation_statuses": {
-                "type": "array",
-                "items": {},
-                "description": "Array consisting of <a href=\"#object-translation-statuses\">Custom Translation Status</a> objects."
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {},
+                    "description": "Array consisting of <a href=\"#object-translation-statuses\">Custom Translation Status</a> objects."
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false
+                  }
+                ]
               },
               "task_id": {
                 "type": "number",
