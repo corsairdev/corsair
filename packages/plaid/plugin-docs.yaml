@@ -6,11 +6,13 @@ domain: plaid.com
 description: "Connect to Plaid to manage Items, retrieve financial data, and use Plaid products in the configured API environment."
 recommendedAuth: api_key
 overviewNote: |
-  Connect the client ID and secret for the same Plaid environment. Sandbox is the default. Production requires approval. Plaid decommissioned Development. For signed webhooks, connect the appropriate Plaid environment and either register a tenant-owned plaidCallback value on the webhook URL or link the provider IDs for an unscoped callback. Use a random callbackId, register it with the tenant, then append it as plaidCallback in the Plaid webhook URL.
+  Connect the client ID and secret for the same Plaid environment. Sandbox is the default. Production requires approval. Plaid decommissioned Development. For signed webhooks, connect the appropriate Plaid environment and either register a tenant-owned plaidCallback value on the webhook URL or link the provider IDs for an unscoped callback. The callback ID must contain 32 to 128 URL-safe characters (letters, digits, hyphens, and underscores). Register it with the tenant, then append it as plaidCallback in the Plaid webhook URL.
 
   ```ts
+  import { randomBytes } from 'node:crypto';
   import { setWebhookTenantLink } from 'corsair';
 
+  const callbackId = randomBytes(32).toString('base64url');
   await setWebhookTenantLink({
     database,
     kek,
