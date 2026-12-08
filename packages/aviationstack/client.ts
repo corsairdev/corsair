@@ -333,8 +333,7 @@ export function withoutRequestData(
 			: undefined;
 	const safeMessage =
 		typeof candidate === 'string' ? scrubSent(candidate, sent) : undefined;
-	const fallback =
-		mapped ?? (error.statusText || STATUS_CODES[status] || `HTTP ${status}`);
+	const fallback = mapped ?? STATUS_CODES[status] ?? `HTTP ${status}`;
 	const reason =
 		safeMessage && safeMessage !== REDACTED
 			? safeMessage
