@@ -367,6 +367,7 @@ export const BaseProviders = [
 	'freshsales',
 	'freshservice',
 	'front',
+	'fullstory',
 	'fundable',
 	'gagelist',
 	'gamma',
@@ -451,6 +452,7 @@ export const BaseProviders = [
 	'higgsfield',
 	'highlevel',
 	'honeybadger',
+	'honeycomb',
 	'honeyhive',
 	'hookdeck',
 	'hotspotsystem',
@@ -462,6 +464,7 @@ export const BaseProviders = [
 	'hunterio',
 	'hypeauditor',
 	'hyperbrowser',
+	'idealpostcodes',
 	'identitycheck',
 	'ignisign',
 	'imagekit',
@@ -702,6 +705,7 @@ export const BaseProviders = [
 	'postmark',
 	'postonce',
 	'powerbi',
+	'predictleads',
 	'prerender',
 	'printful',
 	'prismic',
@@ -995,17 +999,20 @@ export const BaseProviders = [
 	'zohobilling',
 	'zohobookings',
 	'zohobooks',
+	'zohobugtracker',
 	'zohocampaigns',
 	'zohocreator',
 	'zohocrm',
 	'zohodesk',
 	'zohoexpense',
 	'zohoforms',
+	'zohofsm',
 	'zohoinventory',
 	'zohoinvoice',
 	'zohomail',
 	'zohomeeting',
 	'zohopeople',
+	'zohorecruit',
 	'zohosalesiq',
 	'zohosheet',
 	'zohosign',
@@ -1369,6 +1376,7 @@ export const ProviderDisplayNames = {
 	freshsales: 'Freshsales',
 	freshservice: 'Freshservice',
 	front: 'Front',
+	fullstory: 'Fullstory',
 	fundable: 'Fundable',
 	gagelist: 'Gagelist',
 	gamma: 'Gamma',
@@ -1453,6 +1461,7 @@ export const ProviderDisplayNames = {
 	higgsfield: 'Higgsfield',
 	highlevel: 'HighLevel',
 	honeybadger: 'Honeybadger',
+	honeycomb: 'Honeycomb',
 	honeyhive: 'HoneyHive',
 	hookdeck: 'Hookdeck',
 	hotspotsystem: 'HotspotSystem',
@@ -1464,6 +1473,7 @@ export const ProviderDisplayNames = {
 	hunterio: 'Hunter.io',
 	hypeauditor: 'HypeAuditor',
 	hyperbrowser: 'Hyperbrowser',
+	idealpostcodes: 'Ideal Postcodes',
 	identitycheck: 'IdentityCheck',
 	ignisign: 'Ignisign',
 	imagekit: 'ImageKit',
@@ -1704,6 +1714,7 @@ export const ProviderDisplayNames = {
 	postmark: 'Postmark',
 	postonce: 'PostOnce',
 	powerbi: 'Power BI',
+	predictleads: 'PredictLeads',
 	prerender: 'Prerender',
 	printful: 'Printful',
 	prismic: 'Prismic',
@@ -1997,17 +2008,20 @@ export const ProviderDisplayNames = {
 	zohobilling: 'Zoho Billing',
 	zohobookings: 'Zoho Bookings',
 	zohobooks: 'Zoho Books',
+	zohobugtracker: 'Zoho BugTracker',
 	zohocampaigns: 'Zoho Campaigns',
 	zohocreator: 'Zoho Creator',
 	zohocrm: 'Zoho CRM',
 	zohodesk: 'Zoho Desk',
 	zohoexpense: 'Zoho Expense',
 	zohoforms: 'Zoho Forms',
+	zohofsm: 'Zoho FSM',
 	zohoinventory: 'Zoho Inventory',
 	zohoinvoice: 'Zoho Invoice',
 	zohomail: 'Zoho Mail',
 	zohomeeting: 'Zoho Meeting',
 	zohopeople: 'Zoho People',
+	zohorecruit: 'Zoho Recruit',
 	zohosalesiq: 'Zoho SalesIQ',
 	zohosheet: 'Zoho Sheet',
 	zohosign: 'Zoho Sign',
@@ -2378,6 +2392,7 @@ export type AllProviders =
 	| 'freshsales'
 	| 'freshservice'
 	| 'front'
+	| 'fullstory'
 	| 'fundable'
 	| 'gagelist'
 	| 'gamma'
@@ -2462,6 +2477,7 @@ export type AllProviders =
 	| 'higgsfield'
 	| 'highlevel'
 	| 'honeybadger'
+	| 'honeycomb'
 	| 'honeyhive'
 	| 'hookdeck'
 	| 'hotspotsystem'
@@ -2473,6 +2489,7 @@ export type AllProviders =
 	| 'hunterio'
 	| 'hypeauditor'
 	| 'hyperbrowser'
+	| 'idealpostcodes'
 	| 'identitycheck'
 	| 'ignisign'
 	| 'imagekit'
@@ -2713,6 +2730,7 @@ export type AllProviders =
 	| 'postmark'
 	| 'postonce'
 	| 'powerbi'
+	| 'predictleads'
 	| 'prerender'
 	| 'printful'
 	| 'prismic'
@@ -3006,17 +3024,20 @@ export type AllProviders =
 	| 'zohobilling'
 	| 'zohobookings'
 	| 'zohobooks'
+	| 'zohobugtracker'
 	| 'zohocampaigns'
 	| 'zohocreator'
 	| 'zohocrm'
 	| 'zohodesk'
 	| 'zohoexpense'
 	| 'zohoforms'
+	| 'zohofsm'
 	| 'zohoinventory'
 	| 'zohoinvoice'
 	| 'zohomail'
 	| 'zohomeeting'
 	| 'zohopeople'
+	| 'zohorecruit'
 	| 'zohosalesiq'
 	| 'zohosheet'
 	| 'zohosign'
