@@ -46,7 +46,10 @@ describe('heyreach plugin', () => {
 	it('prefers the key from options', async () => {
 		const plugin = heyreach({ ...{}, key: 'from-options' });
 		await expect(
-			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+			keyBuilderOf(plugin)(
+				{ tenantId: 'default', keys: { get_api_key: async () => null } },
+				'endpoint',
+			),
 		).resolves.toBe('from-options');
 	});
 
@@ -121,4 +124,15 @@ describe('error handlers', () => {
 			).resolves.toEqual({ maxRetries: 0 });
 		}
 	});
+});
+
+it('prefers the selected account key when it belongs to the default tenant', async () => {
+	const plugin = heyreach({ key: 'local-workspace-key' });
+	const ctx = {
+		tenantId: 'default',
+		keys: { get_api_key: async () => 'stored-organization-key' },
+	};
+	await expect(keyBuilderOf(plugin)(ctx, 'endpoint')).resolves.toBe(
+		'stored-organization-key',
+	);
 });

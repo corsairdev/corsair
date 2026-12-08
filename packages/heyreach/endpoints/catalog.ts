@@ -610,7 +610,7 @@ export const heyreachEndpointMeta = {
 		description: 'Get a LinkedIn account by id.',
 	},
 	'senders.getProxy': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Get the proxy assigned to a LinkedIn account. Returns only the country code for platform-managed proxies, or full connection details for custom proxies.',
 	},
@@ -656,8 +656,7 @@ export const heyreachEndpointMeta = {
 	},
 	'senders.updateInboxConfiguration': {
 		riskLevel: 'write',
-		description:
-			'Update the inbox scrape configuration. Controls how far back inbox messages are synced when the account connects. inboxScrapeMode: 0 = AllTime, 1 = HeyReachOnly.',
+		description: 'Set the inbox scrape mode to AllTime or HeyReachOnly.',
 	},
 	'senders.updateProxy': {
 		riskLevel: 'write',

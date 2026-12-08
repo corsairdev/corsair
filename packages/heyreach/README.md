@@ -76,7 +76,7 @@ pnpm add @corsair-dev/heyreach
 | `senders.connect` | `heyreach.api.senders.connect` | `write` | Connect a LinkedIn account using username and password. Returns immediately; poll GetAccountStatus to track progress. Provide either proxyCountryCode or customProxy, not both. Requires the Account Login API feature. |
 | `senders.delete` | `heyreach.api.senders.delete` | `destructive` | Remove a LinkedIn account. With force=true the account is first removed from all active campaigns before deletion. |
 | `senders.get` | `heyreach.api.senders.get` | `read` | Get a LinkedIn account by id. |
-| `senders.getProxy` | `heyreach.api.senders.getProxy` | `read` | Get the proxy assigned to a LinkedIn account. Returns only the country code for platform-managed proxies, or full connection details for custom proxies. |
+| `senders.getProxy` | `heyreach.api.senders.getProxy` | `destructive` | Get the proxy assigned to a LinkedIn account. Returns only the country code for platform-managed proxies, or full connection details for custom proxies. |
 | `senders.getProxyCountries` | `heyreach.api.senders.getProxyCountries` | `read` | Get all supported proxy country codes usable when connecting an account. |
 | `senders.getStatus` | `heyreach.api.senders.getStatus` | `read` | Get the current connection status of a LinkedIn account. Cached for 10 seconds. Poll after Connect, ConnectWithCookies, Reconnect, or Resync. |
 | `senders.list` | `heyreach.api.senders.list` | `read` | Get a paginated collection of all LinkedIn accounts. Get up to 100 accounts per request. |
@@ -85,7 +85,7 @@ pnpm add @corsair-dev/heyreach
 | `senders.reloginSalesNavigator` | `heyreach.api.senders.reloginSalesNavigator` | `write` | Re-authenticate the Sales Navigator session. Account must be connected and have an active Sales Navigator subscription. |
 | `senders.resync` | `heyreach.api.senders.resync` | `write` | Resync the profile of a LinkedIn account. Returns immediately; poll GetAccountStatus. |
 | `senders.submitPin` | `heyreach.api.senders.submitPin` | `write` | Submit a PIN for an account awaiting PIN verification. 409 if the account is not awaiting a PIN. |
-| `senders.updateInboxConfiguration` | `heyreach.api.senders.updateInboxConfiguration` | `write` | Update the inbox scrape configuration. Controls how far back inbox messages are synced when the account connects. inboxScrapeMode: 0 = AllTime, 1 = HeyReachOnly. |
+| `senders.updateInboxConfiguration` | `heyreach.api.senders.updateInboxConfiguration` | `write` | Set the inbox scrape mode to AllTime or HeyReachOnly. |
 | `senders.updateProxy` | `heyreach.api.senders.updateProxy` | `write` | Update the proxy assigned to a LinkedIn account. Provide either proxyCountryCode (platform-managed) or customProxy (your own). Providing both or neither returns 400. |
 | `senderVoices.get` | `heyreach.api.senderVoices.get` | `read` | Get the voice assigned to a sender (LinkedIn account). |
 | `senderVoices.remove` | `heyreach.api.senderVoices.remove` | `write` | Unassign the sender's voice. Succeeds when the sender has no voice. |

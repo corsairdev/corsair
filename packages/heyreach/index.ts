@@ -128,8 +128,9 @@ export function heyreach<const T extends HeyReachPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: HeyReachKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (ctx.tenantId === 'default' && options.key) return options.key;
 			const storedKey = await tryGetStoredKey(() => ctx.keys.get_api_key());
+			if (!storedKey && ctx.tenantId === 'default' && options.key)
+				return options.key;
 			if (!storedKey) throw new AuthMissingError('heyreach', 'api_key');
 			return storedKey;
 		},

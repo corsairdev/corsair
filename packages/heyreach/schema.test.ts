@@ -144,7 +144,7 @@ describe('risk levels (R8)', () => {
 	});
 
 	it('requires approval for GET requests that disclose live credentials', () => {
-		const restricted = new Set(['workspaceKeys.list']);
+		const restricted = new Set(['senders.getProxy', 'workspaceKeys.list']);
 		const wrong = heyreachOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
