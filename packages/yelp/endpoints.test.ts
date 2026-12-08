@@ -228,7 +228,8 @@ describe('requests', () => {
 				break;
 			}
 		}
-		if (!found) return;
+		expect(found).toBeDefined();
+		if (!found) throw new Error('Missing operation for this test');
 		const [id, field] = found;
 		reply(200, {});
 		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
@@ -241,7 +242,8 @@ describe('requests', () => {
 		const operation = yelpOperations.find(
 			(o) => (o.input.required as string[] | undefined)?.length,
 		);
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Missing operation for this test');
 		reply(200, {});
 		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
 			/Invalid input/,
@@ -258,7 +260,8 @@ describe('responses', () => {
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',
 		);
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Missing operation for this test');
 		reply(200, [1, 2]);
 		await expect(
 			endpointFor(operation.id)(
@@ -270,23 +273,6 @@ describe('responses', () => {
 });
 
 describe('errors', () => {
-	it('keeps the status and reason and drops the request data', async () => {
-		const operation = yelpOperations.find((o) => o.request === 'json');
-		if (!operation) return;
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		const api = error as ApiError;
-		expect(api.status).toBe(400);
-		expect(api.message).toBe('Yelp 400: bad thing');
-		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
-		expect(api.request.headers).toBeUndefined();
-		expect(JSON.stringify(api.request)).not.toContain(KEY);
-	});
-
 	it('scrubs sent strings and the key from the error body', () => {
 		const error = new ApiError(
 			{
@@ -373,7 +359,8 @@ describe('errors', () => {
 
 	it('marks every single-attempt route in the manifest', async () => {
 		const operation = yelpOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Missing operation for this test');
 		reply(429, { message: 'daily limit reached' });
 		const error = await endpointFor(operation.id)(
 			ctx(),

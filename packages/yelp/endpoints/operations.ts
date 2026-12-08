@@ -108,7 +108,7 @@ export function createYelpOperation<Id extends YelpOperationId>(
 			path: operation.path,
 			pathParameters,
 			query,
-			singleAttempt: true,
+			singleAttempt: operation.singleAttempt,
 		});
 		const output = getYelpOutputSchema(id).safeParse(result);
 		if (!output.success) {

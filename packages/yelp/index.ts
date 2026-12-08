@@ -111,14 +111,18 @@ export function yelp<const T extends YelpPluginOptions>(
 			const { DEFAULT: callerDefault, ...callerHandlers } =
 				options.errorHandlers || {};
 			return {
-				...specificDefaults,
 				...callerHandlers,
+				...Object.fromEntries(
+					Object.entries(specificDefaults).filter(
+						([name]) => !Object.hasOwn(callerHandlers, name),
+					),
+				),
 				DEFAULT: callerDefault || builtInDefault,
 			};
 		})(),
 		keyBuilder: async (ctx: YelpKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (ctx.tenantId === 'default' && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

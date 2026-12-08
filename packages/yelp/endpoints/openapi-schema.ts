@@ -469,7 +469,19 @@ function buildInputSchema(operation: YelpOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	if (!(schema instanceof z.ZodObject)) return schema;
 	return schema.strict().superRefine((input, ctx) => {
-		const { latitude, longitude, location } = input as Record<string, unknown>;
+		const { latitude, longitude, location, open_at, open_now } =
+			input as Record<string, unknown>;
+		if (
+			operation.id === 'businesses.search' &&
+			open_at !== undefined &&
+			open_now !== undefined
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['open_at'],
+				message: 'open_at and open_now cannot be combined',
+			});
+		}
 		const hasLatitude = latitude !== undefined;
 		const hasLongitude = longitude !== undefined;
 		if (hasLatitude !== hasLongitude) {

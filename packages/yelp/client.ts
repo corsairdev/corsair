@@ -17,6 +17,30 @@ export const YELP_DEFAULT_TIMEOUT_MS = 60_000;
 /** Largest file the upload routes send. */
 export const YELP_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
 
+type YelpThrottle = 'qps' | 'daily';
+const throttles = new WeakMap<ApiError, YelpThrottle>();
+
+function yelpErrorCode(body: unknown): string | undefined {
+	const envelope: unknown =
+		typeof body === 'object' && body !== null
+			? Reflect.get(body, 'error')
+			: undefined;
+	const code: unknown =
+		typeof envelope === 'object' && envelope !== null
+			? Reflect.get(envelope, 'code')
+			: undefined;
+	return typeof code === 'string' ? code : undefined;
+}
+
+export function yelpThrottle(error: ApiError): YelpThrottle | undefined {
+	const saved = throttles.get(error);
+	if (saved) return saved;
+	if (error.status !== 429) return;
+	const code = yelpErrorCode(error.body);
+	if (code === 'TOO_MANY_REQUESTS_PER_SECOND') return 'qps';
+	if (code === 'ACCESS_LIMIT_REACHED') return 'daily';
+}
+
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
 /**
@@ -216,9 +240,16 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
+	const throttle = yelpThrottle(error);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	if (throttle && typeof body === 'object' && body !== null) {
+		const envelope: unknown = Reflect.get(body, 'error');
+		if (typeof envelope === 'object' && envelope !== null) {
+			Reflect.set(envelope, 'code', yelpErrorCode(error.body));
+		}
+	}
 	const message = yelpErrorMessage(error.status, error.statusText, body);
-	return new ApiError(
+	const sanitized = new ApiError(
 		{
 			...error.request,
 			body: error.request.body === undefined ? undefined : REDACTED,
@@ -242,6 +273,8 @@ export function withoutRequestData(
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
+	if (throttle) throttles.set(sanitized, throttle);
+	return sanitized;
 }
 
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
@@ -307,7 +340,8 @@ export function yelpErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `Yelp ${status}: ${reason || statusText || 'request failed'}`;
+	const code = yelpErrorCode(body);
+	const text = `Yelp ${status}${code ? ` (${code})` : ''}: ${reason || statusText || 'request failed'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -385,6 +419,11 @@ function escapeRegExp(text: string): string {
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (
+		typeof value === 'number' &&
+		sent.some((item) => item.text === String(value))
+	)
+		return REDACTED;
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
@@ -408,7 +447,12 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		const result: Record<string, unknown> = {};
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
-			const name = scrubSent(key, sent, depth + 1) as string;
+			const protocolField =
+				(depth === 0 && key === 'error') ||
+				(depth === 1 && (key === 'code' || key === 'description'));
+			const name = protocolField
+				? key
+				: (scrubSent(key, sent, depth + 1) as string);
 			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
 				scrubSent(inner, sent, depth + 1);
 		}

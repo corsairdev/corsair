@@ -238,22 +238,20 @@ export type YelpOperationOutputs = {
 		/** Number of reviews for this business. */
 		review_count?: number | null;
 		/** List of category title and alias pairs associated with this business. */
-		categories?: Array<
-			Array<{
-				/** Alias of a category, when searching for business in certain categories, use alias rather than the title. */
-				alias?: string | null;
-				/** Title of a category for display purpose. */
-				title?: string | null;
-			}>
-		> | null;
+		categories?: Array<{
+			/** Alias of a category, when searching for business in certain categories, use alias rather than the title. */
+			alias?: string | null;
+			/** Title of a category for display purpose. */
+			title?: string | null;
+		}> | null;
 		/** Rating for this business (value ranges from 1, 1.5, ... 4.5, 5). */
-		rating?: YelpJsonValue | null;
+		rating?: number | null;
 		/** Coordinates of this business. */
 		coordinates?: {
 			/** Latitude position on map. */
-			latitude?: YelpJsonValue | null;
+			latitude?: number | null;
 			/** Longitude position on map. */
-			longitude?: YelpJsonValue | null;
+			longitude?: number | null;
 		} | null;
 		/** List of Yelp transactions that the business is registered for. Current supported values are **pickup**, **delivery** and **restaurant_reservation**. */
 		transactions?: Array<string> | null;
@@ -285,7 +283,7 @@ export type YelpOperationOutputs = {
 		/** Phone number of the business formatted nicely to be displayed to users. The format is the standard phone number format for the business's country. */
 		display_phone?: string | null;
 		/** Distance in meters from the search location. This value is in meters(m) regardless of the locale. */
-		distance?: YelpJsonValue | null;
+		distance?: number | null;
 		/** Various features or facilities provided by the business. **Yelp Places Premium tier** attributes, please apply [here](https://business.yelp.com/data/products/fusion/): * *liked_by_vegetarians* - is the business liked by vegetarians * *liked_by_vegans* - is the business liked by vegans *… */
 		attributes?: Record<string, YelpJsonValue> | null;
 	} & {
@@ -317,7 +315,7 @@ export type YelpOperationOutputs = {
 			/** Indicates what kind of messaging can be done with the business. e.g., "Request a Quote" for a home services business, or "Request a Consultation" for a legal services business. This text will be localized (see <a href="https://docs.developer.yelp.com/docs/graphql-localization"… */
 			use_case_text?: string | null;
 			/** Float number between 0 and 1, where 0 is never replies and 1 is always replies. <p>Yelp Places Premium tier, please apply [here](https://business.yelp.com/data/products/fusion/)</p> */
-			response_rate?: YelpJsonValue | null;
+			response_rate?: number | null;
 			/** Estimated response time in seconds. <p>Yelp Places Premium tier, please apply [here](https://business.yelp.com/data/products/fusion/)</p> */
 			response_time?: number | null;
 			/** Whether messaging is currently enabled. Access is disabled by default. See [Yelp Partner APIs](https://docs.developer.yelp.com/docs/yelp-partner-apis) on how to get access. */
@@ -353,7 +351,7 @@ export type YelpOperationOutputs = {
 			/** Business primary category */
 			primary_category?: string | null;
 			/** Popularity score */
-			score?: YelpJsonValue | null;
+			score?: number | null;
 		} | null;
 		/** Information about Request a Phone Call for this business. Access is disabled by default. See [Yelp Partner APIs](https://docs.developer.yelp.com/docs/yelp-partner-apis) on how to get access. */
 		rapc?: {
@@ -415,9 +413,9 @@ export type YelpOperationOutputs = {
 			/** Coordinates of this business. */
 			coordinates?: {
 				/** Latitude position on map. */
-				latitude?: YelpJsonValue | null;
+				latitude?: number | null;
 				/** Longitude position on map. */
-				longitude?: YelpJsonValue | null;
+				longitude?: number | null;
 			} | null;
 			/** Location of this business, including address, city, state, zip code and country. */
 			location?: {
@@ -463,22 +461,20 @@ export type YelpOperationOutputs = {
 			/** Number of reviews for this business. */
 			review_count?: number | null;
 			/** List of category title and alias pairs associated with this business. */
-			categories?: Array<
-				Array<{
-					/** Alias of a category, when searching for business in certain categories, use alias rather than the title. */
-					alias?: string | null;
-					/** Title of a category for display purpose. */
-					title?: string | null;
-				}>
-			> | null;
+			categories?: Array<{
+				/** Alias of a category, when searching for business in certain categories, use alias rather than the title. */
+				alias?: string | null;
+				/** Title of a category for display purpose. */
+				title?: string | null;
+			}> | null;
 			/** Rating for this business (value ranges from 1, 1.5, ... 4.5, 5). */
-			rating?: YelpJsonValue | null;
+			rating?: number | null;
 			/** Coordinates of this business. */
 			coordinates?: {
 				/** Latitude position on map. */
-				latitude?: YelpJsonValue | null;
+				latitude?: number | null;
 				/** Longitude position on map. */
-				longitude?: YelpJsonValue | null;
+				longitude?: number | null;
 			} | null;
 			/** List of Yelp transactions that the business is registered for. Current supported values are **pickup**, **delivery** and **restaurant_reservation**. */
 			transactions?: Array<string> | null;
@@ -510,7 +506,7 @@ export type YelpOperationOutputs = {
 			/** Phone number of the business formatted nicely to be displayed to users. The format is the standard phone number format for the business's country. */
 			display_phone?: string | null;
 			/** Distance in meters from the search location. This value is in meters(m) regardless of the locale. */
-			distance?: YelpJsonValue | null;
+			distance?: number | null;
 			/** Various features or facilities provided by the business. **Yelp Places Premium tier** attributes, please apply [here](https://business.yelp.com/data/products/fusion/): * *liked_by_vegetarians* - is the business liked by vegetarians * *liked_by_vegans* - is the business liked by vegans *… */
 			attributes?: Record<string, YelpJsonValue> | null;
 			/** Regular business hours. */
@@ -539,9 +535,9 @@ export type YelpOperationOutputs = {
 			/** Coordinates of this business. */
 			center?: {
 				/** Latitude position on map. */
-				latitude?: YelpJsonValue | null;
+				latitude?: number | null;
 				/** Longitude position on map. */
-				longitude?: YelpJsonValue | null;
+				longitude?: number | null;
 			} | null;
 		} | null;
 	};
@@ -562,22 +558,20 @@ export type YelpOperationOutputs = {
 			/** Number of reviews for this business. */
 			review_count?: number | null;
 			/** List of category title and alias pairs associated with this business. */
-			categories?: Array<
-				Array<{
-					/** Alias of a category, when searching for business in certain categories, use alias rather than the title. */
-					alias?: string | null;
-					/** Title of a category for display purpose. */
-					title?: string | null;
-				}>
-			> | null;
+			categories?: Array<{
+				/** Alias of a category, when searching for business in certain categories, use alias rather than the title. */
+				alias?: string | null;
+				/** Title of a category for display purpose. */
+				title?: string | null;
+			}> | null;
 			/** Rating for this business (value ranges from 1, 1.5, ... 4.5, 5). */
-			rating?: YelpJsonValue | null;
+			rating?: number | null;
 			/** Coordinates of this business. */
 			coordinates?: {
 				/** Latitude position on map. */
-				latitude?: YelpJsonValue | null;
+				latitude?: number | null;
 				/** Longitude position on map. */
-				longitude?: YelpJsonValue | null;
+				longitude?: number | null;
 			} | null;
 			/** List of Yelp transactions that the business is registered for. Current supported values are **pickup**, **delivery** and **restaurant_reservation**. */
 			transactions?: Array<string> | null;
@@ -609,11 +603,11 @@ export type YelpOperationOutputs = {
 			/** Phone number of the business formatted nicely to be displayed to users. The format is the standard phone number format for the business's country. */
 			display_phone?: string | null;
 			/** Distance in meters from the search location. This value is in meters(m) regardless of the locale. */
-			distance?: YelpJsonValue | null;
+			distance?: number | null;
 			/** Various features or facilities provided by the business. **Yelp Places Premium tier** attributes, please apply [here](https://business.yelp.com/data/products/fusion/): * *liked_by_vegetarians* - is the business liked by vegetarians * *liked_by_vegans* - is the business liked by vegans *… */
 			attributes?: Record<string, YelpJsonValue> | null;
 		}> | null;
-		/** Total number of businesses Yelp finds based on the search criteria. Sometimes, the value may exceed 240. In such case, you still can only get up to 240 businesses using multiple queries and combinations of the "limit" and "offset" parameters. */
+		/** Number of businesses Yelp found for the request. */
 		total?: number | null;
 	};
 	'businesses.searchByTransaction': {
@@ -633,22 +627,20 @@ export type YelpOperationOutputs = {
 			/** Number of reviews for this business. */
 			review_count?: number | null;
 			/** List of category title and alias pairs associated with this business. */
-			categories?: Array<
-				Array<{
-					/** Alias of a category, when searching for business in certain categories, use alias rather than the title. */
-					alias?: string | null;
-					/** Title of a category for display purpose. */
-					title?: string | null;
-				}>
-			> | null;
+			categories?: Array<{
+				/** Alias of a category, when searching for business in certain categories, use alias rather than the title. */
+				alias?: string | null;
+				/** Title of a category for display purpose. */
+				title?: string | null;
+			}> | null;
 			/** Rating for this business (value ranges from 1, 1.5, ... 4.5, 5). */
-			rating?: YelpJsonValue | null;
+			rating?: number | null;
 			/** Coordinates of this business. */
 			coordinates?: {
 				/** Latitude position on map. */
-				latitude?: YelpJsonValue | null;
+				latitude?: number | null;
 				/** Longitude position on map. */
-				longitude?: YelpJsonValue | null;
+				longitude?: number | null;
 			} | null;
 			/** List of Yelp transactions that the business is registered for. Current supported values are **pickup**, **delivery** and **restaurant_reservation**. */
 			transactions?: Array<string> | null;
@@ -680,11 +672,11 @@ export type YelpOperationOutputs = {
 			/** Phone number of the business formatted nicely to be displayed to users. The format is the standard phone number format for the business's country. */
 			display_phone?: string | null;
 			/** Distance in meters from the search location. This value is in meters(m) regardless of the locale. */
-			distance?: YelpJsonValue | null;
+			distance?: number | null;
 			/** Various features or facilities provided by the business. **Yelp Places Premium tier** attributes, please apply [here](https://business.yelp.com/data/products/fusion/): * *liked_by_vegetarians* - is the business liked by vegetarians * *liked_by_vegans* - is the business liked by vegans *… */
 			attributes?: Record<string, YelpJsonValue> | null;
 		}> | null;
-		/** Total number of businesses Yelp finds based on the search criteria. Sometimes, the value may exceed 240. In such case, you still can only get up to 240 businesses using multiple queries and combinations of the "limit" and "offset" parameters. */
+		/** Number of businesses Yelp found for the request. */
 		total?: number | null;
 	};
 	'categories.get': {

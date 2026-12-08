@@ -46,7 +46,7 @@ const OperationSchema = z
 		timeoutMs: z.number().int().positive().optional(),
 		/** A larger upload limit than the plugin's default, where the vendor documents one. */
 		maxUploadBytes: z.number().int().positive().optional(),
-		/** A route whose 429 means a daily quota is spent: sent once, never retried. */
+		/** Disable retries inside the HTTP transport. The endpoint binder applies its own retry policy. */
 		singleAttempt: z.literal(true).optional(),
 		/**
 		 * A JSON list route that sends its next-page token only in a response

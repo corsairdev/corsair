@@ -134,7 +134,8 @@ it('keeps the published TOKEN_INVALID description on a 401', async () => {
 	expect(errorHandlers.AUTH_ERROR.match(failure as ApiError)).toBe(true);
 	expect(failure).toMatchObject({
 		status: 401,
-		message: 'Yelp 401: Invalid API key or authorization header.',
+		message:
+			'Yelp 401 (TOKEN_INVALID): Invalid API key or authorization header.',
 	});
 	expect(fetchMock.mock.calls[0]?.[0]).toBe(
 		'https://api.yelp.com/v3/categories',
@@ -174,4 +175,128 @@ it('retries QPS throttling and leaves the exhausted daily quota alone', async ()
 	await expect(
 		errorHandlers.RATE_LIMIT_ERROR.handler(failure('ACCESS_LIMIT_REACHED')),
 	).resolves.toEqual({ maxRetries: 0 });
+});
+
+it('uses one comma-delimited value per multi-value search filter', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(Response.json({ businesses: [], total: 0 }));
+	await api.businesses.search({
+		location: 'San Francisco',
+		categories: ['bars', 'french'],
+		price: [1, 2],
+		attributes: ['hot_and_new', 'open_to_all'],
+	});
+	expect(fetchMock.mock.calls[0]?.[0]).toBe(
+		'https://api.yelp.com/v3/businesses/search?location=San%20Francisco&categories=bars%2Cfrench&price=1%2C2&attributes=hot_and_new%2Copen_to_all',
+	);
+});
+
+it('rejects mutually exclusive opening filters even when false and zero', async () => {
+	const { api, fetchMock } = connect();
+	await expect(
+		api.businesses.search({ location: 'Chicago', open_now: false, open_at: 0 }),
+	).rejects.toThrow(/cannot be combined/);
+	expect(fetchMock).not.toHaveBeenCalled();
+	fetchMock
+		.mockResolvedValueOnce(Response.json({ businesses: [] }))
+		.mockResolvedValueOnce(Response.json({ businesses: [] }));
+	await api.businesses.search({ location: 'Chicago', open_now: false });
+	await api.businesses.search({ location: 'Chicago', open_at: 0 });
+	expect(
+		fetchMock.mock.calls.map(([url]) => new URL(String(url)).search),
+	).toEqual([
+		'?location=Chicago&open_now=false',
+		'?location=Chicago&open_at=0',
+	]);
+});
+
+it('parses flat business categories on details and each search variant', async () => {
+	const { api, fetchMock } = connect();
+	const business = {
+		id: 'WavvLdfdP6g8aZTtbBQHTw',
+		rating: 4.5,
+		categories: [{ alias: 'pizza', title: 'Pizza' }],
+	};
+	const list = { businesses: [business], total: 1 };
+	fetchMock.mockResolvedValueOnce(Response.json(business));
+	for (let i = 0; i < 3; i++)
+		fetchMock.mockResolvedValueOnce(Response.json(list));
+	await expect(
+		api.businesses.get({ businessIdOrAlias: business.id }),
+	).resolves.toEqual(business);
+	await expect(
+		api.businesses.search({ location: 'San Francisco' }),
+	).resolves.toEqual(list);
+	await expect(
+		api.businesses.searchByPhone({ phone: '+14155550100' }),
+	).resolves.toEqual(list);
+	await expect(
+		api.businesses.searchByTransaction({
+			location: 'San Francisco',
+			transactionType: 'delivery',
+		}),
+	).resolves.toEqual(list);
+});
+
+it('carries Retry-After and protects numeric coordinate echoes in Yelp errors', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					code: 'ACCESS_LIMIT_REACHED',
+					description: 'Daily limit reached at latitude 37.786882',
+					latitude: 37.786882,
+				},
+			},
+			{ status: 429, headers: { 'Retry-After': '60' } },
+		),
+	);
+	const error = await api.businesses
+		.search({ latitude: 37.786882, longitude: -122.399972 })
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 429,
+		retryAfter: 60_000,
+		body: { error: { code: 'ACCESS_LIMIT_REACHED', latitude: '[REDACTED]' } },
+	});
+	expect(JSON.stringify(error)).not.toContain('37.786882');
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+
+	const throttled = new ApiError(
+		{ method: 'GET', url: '/v3/businesses/search' },
+		{
+			url: 'https://api.yelp.com/v3/businesses/search',
+			ok: false,
+			status: 429,
+			statusText: 'Too Many Requests',
+			body: { error: { code: 'TOO_MANY_REQUESTS_PER_SECOND' } },
+		},
+		'Too Many Requests',
+		{ retryAfter: 60_000 },
+	);
+	await expect(
+		errorHandlers.RATE_LIMIT_ERROR.handler(throttled),
+	).resolves.toMatchObject({ headersRetryAfterMs: 60_000 });
+});
+
+it('retries QPS throttling when a search term equals a Yelp response field', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					error: {
+						code: 'TOO_MANY_REQUESTS_PER_SECOND',
+						description: 'QPS limit reached',
+					},
+				},
+				{ status: 429 },
+			),
+		)
+		.mockResolvedValueOnce(Response.json({ businesses: [], total: 0 }));
+	await expect(
+		api.businesses.search({ location: 'San Francisco', term: 'error' }),
+	).resolves.toEqual({ businesses: [], total: 0 });
+	expect(fetchMock).toHaveBeenCalledTimes(2);
 });

@@ -1,5 +1,6 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { yelpThrottle } from './client';
 import { yelpEndpointMeta } from './endpoints/catalog';
 import { yelpOperations } from './endpoints/manifest';
 
@@ -42,18 +43,15 @@ export const errorHandlers = {
 		},
 		// The transport makes one attempt. Retry only the documented QPS response.
 		handler: async (error: Error) => {
-			const body: unknown = error instanceof ApiError ? error.body : undefined;
-			const failure: unknown =
-				typeof body === 'object' && body !== null
-					? Reflect.get(body, 'error')
-					: undefined;
-			const code: unknown =
-				typeof failure === 'object' && failure !== null
-					? Reflect.get(failure, 'code')
-					: undefined;
-			return code === 'TOO_MANY_REQUESTS_PER_SECOND'
-				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
-				: { maxRetries: 0 };
+			if (!(error instanceof ApiError) || yelpThrottle(error) !== 'qps')
+				return { maxRetries: 0 };
+			return {
+				maxRetries: 2,
+				retryStrategy: 'exponential_backoff' as const,
+				...(error.retryAfter === undefined
+					? {}
+					: { headersRetryAfterMs: error.retryAfter }),
+			};
 		},
 	},
 	AUTH_ERROR: {
