@@ -1,5 +1,5 @@
-// Generated from Dailybot's OpenAPI spec (https://www.dailybot.com/developers/api/ (reference pages, fetched as Markdown),
-// fetched 2026-12-08); dailybot-manifest.json is the same contract as JSON.
+// Generated from Dailybot's API reference pages (https://www.dailybot.com/developers/api/,
+// fetched as Markdown 2026-12-08; Dailybot publishes no OpenAPI file); dailybot-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
@@ -53,6 +53,7 @@ export const DAILYBOT_OPERATION_IDS = [
 	'formQuestions.reorder',
 	'formQuestions.update',
 	'formResponses.create',
+	'formResponses.decide',
 	'formResponses.delete',
 	'formResponses.get',
 	'formResponses.list',
@@ -187,7 +188,7 @@ export type DailybotOperationInputs = {
 		delivered?: boolean;
 		/** Page number (1-indexed). Default: 1. */
 		page?: number;
-		/** Items per page. Default: 25, max: 100. Alias: limit. */
+		/** Items per page. Default: 25, max: 100. */
 		page_size?: number;
 	};
 	'agentMessages.markRead': {
@@ -296,9 +297,9 @@ export type DailybotOperationInputs = {
 	'checkinResponses.list': {
 		/** Check-in UUID. */
 		uuid: string;
-		/** Inclusive start date (caller's timezone). Also accepted: date_start, date_from. Default: today. */
+		/** Inclusive start date (caller's timezone). Default: today. */
 		start_date?: string;
-		/** Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to. Default: today. */
+		/** Inclusive end date, 23:59:59 in caller's timezone. Default: today. */
 		end_date?: string;
 		/** Case-insensitive substring search on response content. Max 256 chars. */
 		search?: string;
@@ -306,7 +307,7 @@ export type DailybotOperationInputs = {
 		user?: string;
 		/** Page number (1-indexed). Default: 1. */
 		page?: number;
-		/** Items per page. Default: 50, max: 200. Alias: limit. */
+		/** Items per page. Default: 50, max: 200. */
 		page_size?: number;
 	};
 	'checkinResponses.replace': {
@@ -371,7 +372,7 @@ export type DailybotOperationInputs = {
 	'checkins.list': {
 		/** Page number (1-indexed). Default: 1. */
 		page?: number;
-		/** Items per page. Default: 50, max: 200. Alias: limit. */
+		/** Items per page. Default: 50, max: 200. */
 		page_size?: number;
 		/** Case-insensitive substring search on check-in name. Max 256 chars. */
 		search?: string;
@@ -538,6 +539,16 @@ export type DailybotOperationInputs = {
 		};
 		/** Provenance label, such as zapier:feedback-sync (up to 512 characters). */
 		submission_source?: string;
+	};
+	'formResponses.decide': {
+		/** Form UUID. */
+		uuid: string;
+		/** Form response UUID. */
+		response_uuid: string;
+		/** The decision: approved or denied. */
+		action_status: 'approved' | 'denied';
+		/** Short comment for the requester; only when the form has approval_flow_comments_enabled (over-limit comments are refused). */
+		comment?: string;
 	};
 	'formResponses.delete': {
 		/** Form UUID. */
@@ -781,25 +792,25 @@ export type DailybotOperationInputs = {
 		send_as_user?: string;
 	};
 	'kudos.list': {
-		/** Filter type: kudos_received or kudos_given (case-insensitive). Invalid values return 400 invalid_kudos_filter. */
+		/** Filter type: kudos_received or kudos_given (lowercase). Invalid values return 400 invalid_kudos_filter. */
 		filter?: 'kudos_received' | 'kudos_given';
 		/** Filter to kudos sent by a specific user. */
 		sender_uuid?: string;
 		/** Filter to kudos received by a specific user. */
 		receiver_uuid?: string;
-		/** Inclusive start date (caller's timezone). Also accepted: date_start, date_from. */
+		/** Inclusive start date (caller's timezone). */
 		start_date?: string;
-		/** Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to. */
+		/** Inclusive end date, 23:59:59 in caller's timezone. */
 		end_date?: string;
 		/** Case-insensitive substring search on the kudos message. Max 256 chars. */
 		search?: string;
 		/** Page number (1-indexed). Default: 1. */
 		page?: number;
-		/** Items per page. Default: 50, max: 200. Alias: limit. */
+		/** Items per page. Default: 50, max: 200. */
 		page_size?: number;
 	};
 	'kudos.listOrganization': {
-		/** Filter type: 'kudos_received' or 'kudos_given' (case-insensitive). Invalid values return 400 invalid_kudos_filter. */
+		/** Filter type: 'kudos_received' or 'kudos_given' (lowercase). Invalid values return 400 invalid_kudos_filter. */
 		filter?: 'kudos_received' | 'kudos_given';
 		/** Filter by sender (user who gave the kudo). Must be a valid UUID v4 or the request returns 400 invalid_sender_uuid. */
 		sender_uuid?: string;
@@ -817,7 +828,7 @@ export type DailybotOperationInputs = {
 		search?: string;
 		/** Page number (1-indexed). Default: 1. */
 		page?: number;
-		/** Items per page. Default: 25, max: 100. Alias: limit. */
+		/** Items per page. Default: 25, max: 100. */
 		page_size?: number;
 		/** Offset-based pagination (accepted for backward compatibility). */
 		offset?: number;
@@ -828,7 +839,7 @@ export type DailybotOperationInputs = {
 		team_uuid?: string;
 		/** Page number (1-indexed). Default: 1. */
 		page?: number;
-		/** Items per page. Default: 50, max: 200. Alias: limit. */
+		/** Items per page. Default: 50, max: 200. */
 		page_size?: number;
 	};
 	'labels.archive': {
@@ -1187,13 +1198,13 @@ export type DailybotOperationInputs = {
 	'workflows.list': {
 		/** Case-insensitive substring search on workflow name. Max 256 chars. */
 		search?: string;
-		/** Inclusive start date (caller's timezone). Also accepted: date_start, date_from. */
+		/** Inclusive start date (caller's timezone). */
 		start_date?: string;
-		/** Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to. */
+		/** Inclusive end date, 23:59:59 in caller's timezone. */
 		end_date?: string;
 		/** Page number (1-indexed). Default: 1. */
 		page?: number;
-		/** Items per page. Default: 25, max: 100. Alias: limit. */
+		/** Items per page. Default: 25, max: 100. */
 		page_size?: number;
 		/** Offset-based pagination (accepted for backward compatibility). */
 		offset?: number;
@@ -1514,6 +1525,11 @@ export type DailybotOperationOutputs = {
 				/** ISO 8601 */
 				created_at?: string | null;
 		  }
+		| {
+				/** Dailybot accepted the call; it answered with no body. */ success: true;
+		  };
+	'formResponses.decide':
+		| Record<string, DailybotJsonValue>
 		| {
 				/** Dailybot accepted the call; it answered with no body. */ success: true;
 		  };
@@ -1838,6 +1854,8 @@ export type DailybotOperationOutputs = {
 		/** Your organization UUID (organization.get uuid). */
 		organization_uuid?: string | null;
 		organization_name?: string | null;
+		/** Your email; only with include_email true. */
+		email?: string | null;
 	};
 	'messages.send':
 		| {
@@ -1856,13 +1874,14 @@ export type DailybotOperationOutputs = {
 				/** Dailybot accepted the call; it answered with no body. */ success: true;
 		  };
 	'organization.get': {
+		/** Organization UUID: store it as the webhook organization_id. */
+		uuid?: string | null;
 		image?: string | null;
 		/** Chat platform. */
 		platform?: string | null;
 		chat_platform_data?: Record<string, DailybotJsonValue> | null;
 		supported_domains?: Array<string> | null;
 		has_email_password_enabled?: boolean | null;
-		uuid?: DailybotJsonValue | null;
 		name?: DailybotJsonValue | null;
 		slug?: DailybotJsonValue | null;
 		plan?: DailybotJsonValue | null;

@@ -196,7 +196,7 @@
           },
           "page_size": {
             "type": "integer",
-            "description": "Items per page. Default: 25, max: 100. Alias: limit.",
+            "description": "Items per page. Default: 25, max: 100.",
             "x-corsair-in": "query"
           }
         },
@@ -771,12 +771,12 @@
           },
           "start_date": {
             "type": "string",
-            "description": "Inclusive start date (caller's timezone). Also accepted: date_start, date_from. Default: today.",
+            "description": "Inclusive start date (caller's timezone). Default: today.",
             "x-corsair-in": "query"
           },
           "end_date": {
             "type": "string",
-            "description": "Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to. Default: today.",
+            "description": "Inclusive end date, 23:59:59 in caller's timezone. Default: today.",
             "x-corsair-in": "query"
           },
           "search": {
@@ -796,7 +796,7 @@
           },
           "page_size": {
             "type": "integer",
-            "description": "Items per page. Default: 50, max: 200. Alias: limit.",
+            "description": "Items per page. Default: 50, max: 200.",
             "x-corsair-in": "query"
           }
         },
@@ -1122,7 +1122,7 @@
           },
           "page_size": {
             "type": "integer",
-            "description": "Items per page. Default: 50, max: 200. Alias: limit.",
+            "description": "Items per page. Default: 50, max: 200.",
             "x-corsair-in": "query"
           },
           "search": {
@@ -1980,6 +1980,47 @@
             "nullable": true
           }
         },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "formResponses.decide",
+      "method": "POST",
+      "path": "/v1/forms/{uuid}/responses/{response_uuid}/approval/",
+      "tag": "forms",
+      "summary": "Approve or deny a form response",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Form UUID.",
+            "x-corsair-in": "path"
+          },
+          "response_uuid": {
+            "type": "string",
+            "description": "Form response UUID.",
+            "x-corsair-in": "path"
+          },
+          "action_status": {
+            "type": "string",
+            "enum": ["approved", "denied"],
+            "description": "The decision: approved or denied."
+          },
+          "comment": {
+            "type": "string",
+            "description": "Short comment for the requester; only when the form has approval_flow_comments_enabled (over-limit comments are refused)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "response_uuid", "action_status"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": true
       }
     },
@@ -3488,7 +3529,7 @@
           "filter": {
             "type": "string",
             "enum": ["kudos_received", "kudos_given"],
-            "description": "Filter type: kudos_received or kudos_given (case-insensitive). Invalid values return 400 invalid_kudos_filter.",
+            "description": "Filter type: kudos_received or kudos_given (lowercase). Invalid values return 400 invalid_kudos_filter.",
             "x-corsair-in": "query"
           },
           "sender_uuid": {
@@ -3503,12 +3544,12 @@
           },
           "start_date": {
             "type": "string",
-            "description": "Inclusive start date (caller's timezone). Also accepted: date_start, date_from.",
+            "description": "Inclusive start date (caller's timezone).",
             "x-corsair-in": "query"
           },
           "end_date": {
             "type": "string",
-            "description": "Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to.",
+            "description": "Inclusive end date, 23:59:59 in caller's timezone.",
             "x-corsair-in": "query"
           },
           "search": {
@@ -3523,7 +3564,7 @@
           },
           "page_size": {
             "type": "integer",
-            "description": "Items per page. Default: 50, max: 200. Alias: limit.",
+            "description": "Items per page. Default: 50, max: 200.",
             "x-corsair-in": "query"
           }
         }
@@ -3565,7 +3606,7 @@
           "filter": {
             "type": "string",
             "enum": ["kudos_received", "kudos_given"],
-            "description": "Filter type: 'kudos_received' or 'kudos_given' (case-insensitive). Invalid values return 400 invalid_kudos_filter.",
+            "description": "Filter type: 'kudos_received' or 'kudos_given' (lowercase). Invalid values return 400 invalid_kudos_filter.",
             "x-corsair-in": "query"
           },
           "sender_uuid": {
@@ -3610,7 +3651,7 @@
           },
           "page_size": {
             "type": "integer",
-            "description": "Items per page. Default: 25, max: 100. Alias: limit.",
+            "description": "Items per page. Default: 25, max: 100.",
             "x-corsair-in": "query"
           },
           "offset": {
@@ -3671,7 +3712,7 @@
           },
           "page_size": {
             "type": "integer",
-            "description": "Items per page. Default: 50, max: 200. Alias: limit.",
+            "description": "Items per page. Default: 50, max: 200.",
             "x-corsair-in": "query"
           }
         }
@@ -4247,6 +4288,11 @@
           "organization_name": {
             "type": "string",
             "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "description": "Your email; only with include_email true.",
+            "nullable": true
           }
         },
         "additionalProperties": true
@@ -4678,6 +4724,11 @@
       "output": {
         "type": "object",
         "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Organization UUID: store it as the webhook organization_id.",
+            "nullable": true
+          },
           "image": {
             "type": "string",
             "nullable": true
@@ -4702,9 +4753,6 @@
           },
           "has_email_password_enabled": {
             "type": "boolean",
-            "nullable": true
-          },
-          "uuid": {
             "nullable": true
           },
           "name": {
@@ -5526,12 +5574,12 @@
           },
           "start_date": {
             "type": "string",
-            "description": "Inclusive start date (caller's timezone). Also accepted: date_start, date_from.",
+            "description": "Inclusive start date (caller's timezone).",
             "x-corsair-in": "query"
           },
           "end_date": {
             "type": "string",
-            "description": "Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to.",
+            "description": "Inclusive end date, 23:59:59 in caller's timezone.",
             "x-corsair-in": "query"
           },
           "page": {
@@ -5541,7 +5589,7 @@
           },
           "page_size": {
             "type": "integer",
-            "description": "Items per page. Default: 25, max: 100. Alias: limit.",
+            "description": "Items per page. Default: 25, max: 100.",
             "x-corsair-in": "query"
           },
           "offset": {

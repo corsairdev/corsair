@@ -12,7 +12,7 @@ import {
 import { DAILYBOT_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = dailybotOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 111;
+const OPERATION_COUNT = 112;
 
 describe('dailybot-manifest.json', () => {
 	it('matches the manifest schema', () => {

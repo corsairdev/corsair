@@ -77,6 +77,8 @@ export type DailybotRequest = {
 	 * values sent.
 	 */
 	sensitive?: string[];
+	/** Some map keys were too deep to collect: the error keeps no provider text. */
+	opaqueErrors?: boolean;
 };
 
 function configFor(base: string, key: string) {
@@ -95,18 +97,50 @@ function configFor(base: string, key: string) {
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core sleeps any `Retry-After` in full, however long (an hourly or daily
+ * reset), so it sends each request once (`maxRetries: 0`) and
+ * `makeDailybotRequest` retries a 429 itself: up to three times, after
+ * `Retry-After` (seconds) or 1, 2 and 4 seconds, and never when the wait would
+ * pass a minute or the body says a daily cap is spent. That 429 reaches the
+ * caller at once with its `retryAfter`.
  */
 export const DAILYBOT_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 3,
+	maxRetries: 0,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
 		retryAfter: 'retry-after',
 	},
 };
+
+/** How many times a 429 is retried. */
+export const DAILYBOT_MAX_RETRIES = 3;
+
+/** The longest wait before a retry; a longer `Retry-After` fails at once. */
+export const DAILYBOT_MAX_RETRY_WAIT_MS = 60_000;
+
+/** 429 codes for a daily or monthly cap: waiting out a retry won't lift them. */
+const DAILYBOT_CAP_CODES = new Set(['free_plan_daily_limit_exceeded']);
+
+/**
+ * The wait before retrying a failed call, or undefined when it must not be
+ * retried: not a 429, out of retries, a wait past a minute,
+ * or a spent daily cap.
+ */
+export function dailybotRetryWaitMs(
+	error: ApiError,
+	attempt: number,
+): number | undefined {
+	if (error.status !== 429 || attempt > DAILYBOT_MAX_RETRIES) return undefined;
+	// `unknown` because the error body is untrusted provider JSON.
+	const body = error.body as { code?: unknown } | null | undefined;
+	if (typeof body?.code === 'string' && DAILYBOT_CAP_CODES.has(body.code)) {
+		return undefined;
+	}
+	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
+	return wait > DAILYBOT_MAX_RETRY_WAIT_MS ? undefined : wait;
+}
 
 function mediaTypeFor(options: DailybotRequest): string | undefined {
 	if (options.mediaType) return options.mediaType;
@@ -116,8 +150,8 @@ function mediaTypeFor(options: DailybotRequest): string | undefined {
 }
 
 /**
- * Sends one Dailybot call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends one Dailybot call through core's transport; retries a 429 as
+ * `dailybotRetryWaitMs` allows and raises `ApiError` with the status.
  */
 export async function makeDailybotRequest(
 	ctx: DailybotCallContext,
@@ -138,15 +172,31 @@ export async function makeDailybotRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
-	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: DAILYBOT_RATE_LIMIT_CONFIG,
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+	for (let attempt = 1; ; attempt++) {
+		try {
+			return await request<unknown>(config, requestOptions, {
+				rateLimitConfig: DAILYBOT_RATE_LIMIT_CONFIG,
+			});
+		} catch (error) {
+			const wait =
+				error instanceof ApiError
+					? dailybotRetryWaitMs(error, attempt)
+					: undefined;
+			if (wait !== undefined) {
+				await new Promise((done) => setTimeout(done, wait));
+				continue;
+			}
+			if (error instanceof ApiError) {
+				throw withoutRequestData(
+					error,
+					ctx.key,
+					base,
+					options.sensitive,
+					options.opaqueErrors,
+				);
+			}
+			throw error;
 		}
-		throw error;
 	}
 }
 
@@ -170,6 +220,7 @@ export function withoutRequestData(
 	key?: string,
 	base: string = DAILYBOT_API_BASE,
 	sensitive: readonly string[] = [],
+	opaque = false,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
@@ -178,7 +229,10 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	// With map keys too deep to scrub, only Dailybot's machine code is kept.
+	const body = opaque
+		? opaqueBody(error.body)
+		: scrubSent(withoutEchoedValues(error.body), sent);
 	const message = dailybotErrorMessage(
 		error.status,
 		statusDescription(error.status),
@@ -210,6 +264,18 @@ export function withoutRequestData(
 	);
 }
 
+/** Dailybot's machine code alone (`plan_upgrade_required`), when nothing else can be kept. */
+// `unknown` because the error body is untrusted provider JSON.
+function opaqueBody(body: unknown): Record<string, string> {
+	const code =
+		typeof body === 'object' && body !== null && !Array.isArray(body)
+			? (body as Record<string, unknown>).code
+			: undefined;
+	return typeof code === 'string' && /^[a-z0-9_]{1,64}$/.test(code)
+		? { code }
+		: {};
+}
+
 const STATUS_TEXT: Record<number, string> = {
 	400: 'Bad Request',
 	401: 'Unauthorized',
@@ -236,6 +302,12 @@ export function statusDescription(status: number): string {
 	return (
 		STATUS_TEXT[status] ?? (status >= 500 ? 'Server Error' : 'Request Failed')
 	);
+}
+
+/** A part of a validation entry's location: a field name or a list index. */
+// `unknown` because the location list is untrusted provider JSON.
+function isPathPart(part: unknown): part is string | number {
+	return typeof part === 'string' || typeof part === 'number';
 }
 
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
@@ -271,11 +343,14 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(isPathPart)
+							.filter((part) => part !== 'body')
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path.filter(isPathPart).join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -313,7 +388,13 @@ export function dailybotErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `Dailybot ${status}: ${reason || statusText || 'request failed'}`;
+	// A plan refusal names its code (developers/errors: plan_upgrade_required,
+	// plan_free_api_keys_forbidden, plan_missing_core_api_integrations).
+	const plan =
+		typeof fields.code === 'string' && /^plan_[a-z_]{1,60}$/.test(fields.code)
+			? ` (${fields.code})`
+			: '';
+	const text = `Dailybot ${status}: ${reason || statusText || 'request failed'}${plan}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -363,6 +444,18 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
+		// A multipart upload: every field and each file's name was sent.
+		if (typeof FormData !== 'undefined' && value instanceof FormData) {
+			for (const [name, part] of value.entries()) {
+				visit(
+					typeof part === 'string' ? part : part.name,
+					depth + 1,
+					secret || SECRET_KEY.test(name),
+					sentBody,
+				);
+			}
+			return;
+		}
 		if (Array.isArray(value)) {
 			for (const item of value) visit(item, depth + 1, secret, sentBody);
 			return;
@@ -374,6 +467,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false, true);
+	visit(request.formData, 0, false, true);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -394,15 +488,24 @@ const EMAIL =
 	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 
 /**
+ * A phone number: `+` and 7 to 15 digits, or ten digits written
+ * `(415) 555-0142`, `415-555-0142` or `415.555.0142`. A provider's error text
+ * can quote a number the call never sent (a matched contact's phone). Each
+ * step takes one digit, so a long run of digits is scanned once.
+ */
+const PHONE =
+	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[.-])\d{3}[ .-]\d{4}(?![\w])/g;
+
+/**
  * Replaces every sent string inside an error body with [REDACTED], and every
- * email address with [email], sent or not.
+ * email address and phone number with [email] / [phone], sent or not.
  */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		// Emails first: a sent value inside an address would otherwise break it.
-		let text = value.replace(EMAIL, '[email]');
+		// Emails and phones first: a sent value inside one would otherwise break it.
+		let text = value.replace(EMAIL, '[email]').replace(PHONE, '[phone]');
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -422,11 +525,18 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
-			// A key can be caller data too (a field error keyed by an email).
+			// A key can be caller data too (a field error keyed by an email). A
+			// changed key becomes `[REDACTED]#n`, counted per object; a key that
+			// already looks like one is renamed too, so none overwrites another.
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			const kept = name === key && !key.startsWith(`${REDACTED}#`);
+			result[kept ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
 		}
 		return result;
 	}

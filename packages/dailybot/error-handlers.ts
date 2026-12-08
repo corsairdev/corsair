@@ -32,6 +32,24 @@ function isRead(error: Error): boolean {
 	return READ_ROUTES.has(`${method} ${error.request?.url}`);
 }
 
+/**
+ * Plan refusals (developers/errors, machine codes): a 403 whose code says the
+ * organization's plan lacks the route. A paid plan fixes it; signing in again
+ * doesn't.
+ */
+const PLAN_CODES = new Set([
+	'plan_upgrade_required',
+	'plan_free_api_keys_forbidden',
+	'plan_missing_core_api_integrations',
+]);
+
+function needsPlan(error: Error): boolean {
+	if (!(error instanceof ApiError)) return false;
+	// `unknown` because the error body is untrusted provider JSON.
+	const body = error.body as { code?: unknown } | null | undefined;
+	return typeof body?.code === 'string' && PLAN_CODES.has(body.code);
+}
+
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) => {
@@ -40,15 +58,17 @@ export const errorHandlers = {
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// Core's request() has already retried this 429 (three times, honouring
-		// Retry-After) before it reaches a handler. Retrying the endpoint again
+		// The client has already retried this 429 (up to three times, when the
+		// wait is a minute or less) before it reaches a handler. Retrying the endpoint again
 		// would multiply the attempts.
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	AUTH_ERROR: {
 		match: (error: Error) => {
 			const code = status(error);
-			if (code !== undefined) return code === 401 || code === 403;
+			if (code !== undefined) {
+				return code === 401 || (code === 403 && !needsPlan(error));
+			}
 			const msg = text(error);
 			return msg.includes('unauthorized') || msg.includes('forbidden');
 		},
@@ -70,6 +90,7 @@ export const errorHandlers = {
 				return (
 					code === 400 ||
 					code === 402 ||
+					(code === 403 && needsPlan(error)) ||
 					code === 405 ||
 					code === 406 ||
 					code === 409 ||

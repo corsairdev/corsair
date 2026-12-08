@@ -7,6 +7,8 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createDailybotOperation } from './endpoints';
 import { dailybotOperations } from './endpoints/manifest';
+import type { DailybotJsonValue } from './endpoints/operation-types';
+import { errorHandlers } from './error-handlers';
 import type { DailybotContext } from './index';
 import { dailybot } from './index';
 
@@ -278,10 +280,79 @@ describe('Dailybot errors', () => {
 		expect((error as ApiError).message).toContain(
 			'requires a paid Dailybot plan',
 		);
+		expect((error as ApiError).message).toContain('(plan_upgrade_required)');
 		expect((error as ApiError).body).toMatchObject({
 			code: 'plan_upgrade_required',
 		});
 		expect(JSON.stringify(error)).not.toContain(KEY);
+	});
+
+	it('rates a plan refusal as a bad request naming the plan, not a sign-in problem', () => {
+		// developers/errors, machine codes: plan 403s carry a stable code.
+		const refusal = (code: string) =>
+			new ApiError(
+				{ method: 'GET', url: '/v1/teams/' },
+				{
+					url: 'https://api.dailybot.com/v1/teams/',
+					ok: false,
+					status: 403,
+					statusText: 'Forbidden',
+					body: { detail: 'Not available on this plan.', code },
+				},
+				'Dailybot 403: Not available on this plan.',
+			);
+		for (const code of [
+			'plan_upgrade_required',
+			'plan_free_api_keys_forbidden',
+			'plan_missing_core_api_integrations',
+		]) {
+			expect(errorHandlers.BAD_REQUEST_ERROR.match(refusal(code))).toBe(true);
+			expect(errorHandlers.AUTH_ERROR.match(refusal(code))).toBe(false);
+		}
+		expect(errorHandlers.AUTH_ERROR.match(refusal('invalid_credentials'))).toBe(
+			true,
+		);
+	});
+
+	it('keeps no provider text when a metadata key sits too deep to scrub', async () => {
+		let nested: Record<string, DailybotJsonValue> = {
+			'Acme renewal Q3': 'yes',
+		};
+		for (let level = 0; level < 12; level++)
+			nested = { [`level${level}`]: nested };
+		respond([
+			[
+				400,
+				{
+					detail: 'Unknown metadata key "Acme renewal Q3".',
+					code: 'invalid_metadata',
+				},
+			],
+		]);
+		const error = await createDailybotOperation('agentEmails.send')(context(), {
+			agent_name: 'release-bot',
+			to: ['ops@acme.example'],
+			subject: 'billing-api 2.4.0 released',
+			body_html: '<p>Deployed to production.</p>',
+			metadata: nested,
+		}).catch((caught: unknown) => caught);
+		expect((error as ApiError).status).toBe(400);
+		expect((error as ApiError).body).toEqual({ code: 'invalid_metadata' });
+		expect((error as ApiError).message).toBe('Dailybot 400: Bad Request');
+	});
+
+	it('accepts an answer that looks like the empty-answer marker when the route documents any object', async () => {
+		respond([[200, { success: true }]]);
+		const sentMail = await createDailybotOperation('agentEmails.send')(
+			context(),
+			{
+				agent_name: 'release-bot',
+				to: ['ops@acme.example'],
+				subject: 'billing-api 2.4.0 released',
+				body_html: '<p>Deployed to production.</p>',
+			},
+		);
+		expect(sentMail).toEqual({ success: true });
 	});
 
 	it('names the failing field in a validation 400 (seen live)', async () => {
@@ -318,22 +389,62 @@ describe('Dailybot errors', () => {
 		expect(sent).toHaveLength(0);
 	});
 
-	it('retries a 429 after Retry-After, then succeeds', async () => {
-		respond([
-			[
-				429,
-				{ detail: 'Request was throttled.', code: 'throttled' },
-				{ 'retry-after': '1' },
-			],
-			[200, { uuid: ORG_UUID, name: 'Acme Corp' }],
-		]);
-		const org = await createDailybotOperation('organization.get')(
-			context(),
-			{},
-		);
-		expect(sent).toHaveLength(2);
-		expect(org).toMatchObject({ name: 'Acme Corp' });
-	}, 10_000);
+	it('waits the Retry-After (not the 1 s fallback) before retrying a 429', async () => {
+		jest.useFakeTimers();
+		try {
+			respond([
+				[
+					429,
+					{ detail: 'Request was throttled.', code: 'throttled' },
+					{ 'retry-after': '7' },
+				],
+				[200, { uuid: ORG_UUID, name: 'Acme Corp' }],
+			]);
+			const pending = createDailybotOperation('organization.get')(
+				context(),
+				{},
+			);
+			await jest.advanceTimersByTimeAsync(6_999);
+			expect(sent).toHaveLength(1);
+			await jest.advanceTimersByTimeAsync(1);
+			const org = await pending;
+			expect(sent).toHaveLength(2);
+			expect(org).toMatchObject({ name: 'Acme Corp' });
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it('fails at once on a spent free-plan daily cap, and on an hourly reset', async () => {
+		// developers/rate-limits: the daily cap's Retry-After counts to 00:00 UTC.
+		for (const [code, wait] of [
+			['free_plan_daily_limit_exceeded', '30'],
+			['throttled', '3600'],
+		] as const) {
+			sent = [];
+			respond([
+				[
+					429,
+					{
+						detail: `Request was throttled. Expected available in ${wait} seconds.`,
+						code,
+					},
+					{ 'retry-after': wait },
+				],
+			]);
+			const error = await createDailybotOperation('agentReports.create')(
+				context(),
+				{
+					agent_name: 'release-bot',
+					content: 'Released billing-api 2.4.0 to production.',
+				},
+			).catch((caught: unknown) => caught);
+			expect(sent).toHaveLength(1);
+			expect((error as ApiError).status).toBe(429);
+			expect((error as ApiError).retryAfter).toBe(Number(wait) * 1000);
+			jest.restoreAllMocks();
+		}
+	});
 });
 
 describe('Dailybot operations', () => {
@@ -357,6 +468,10 @@ describe('Dailybot operations', () => {
 			'checkins.updateConfig',
 			'checkinResponses.create',
 			'checkinResponses.replace',
+			'formResponses.update',
+			'formResponses.transition',
+			'formResponses.decide',
+			'agentMessages.send',
 			'checkinResponses.update',
 			'formResponses.create',
 			'forms.updateConfig',
@@ -422,7 +537,7 @@ describe('Dailybot operations', () => {
 	});
 
 	it('leaves out the Beta Plan routes, the commands platform and the sign-in routes', () => {
-		expect(Object.keys(meta)).toHaveLength(111);
+		expect(Object.keys(meta)).toHaveLength(112);
 		const routes = dailybotOperations.map((operation) => operation.path);
 		for (const left of [
 			/^\/v1\/plan\//,

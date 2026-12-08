@@ -200,7 +200,7 @@ await corsair.dailybot.api.agentMessages.list({ agent_name: 'release-bot', deliv
 | `agent_name` | `string` | Yes | Name of the agent to list messages for. |
 | `delivered` | `boolean` | No | If true, only delivered messages; if false, only undelivered. Omit for all. |
 | `page` | `number` | No | Page number (1-indexed). Default: 1. |
-| `page_size` | `number` | No | Items per page. Default: 25, max: 100. Alias: limit. |
+| `page_size` | `number` | No | Items per page. Default: 25, max: 100. |
 
 
 
@@ -274,9 +274,9 @@ await corsair.dailybot.api.agentMessages.markRead({
 
 `agentMessages.send`
 
-Send a message to the given agent. The created message is returned with both id and uuid (same UUID value). sender_type takes human or agent: Dailybot answers 400 to system ("System messages cannot be sent through the public API."). Works with a self-registered agent key on any plan.
+Send a message to the given agent. The created message is returned with both id and uuid (same UUID value). sender_type takes human or agent: Dailybot answers 400 to system ("System messages cannot be sent through the public API."). Queues the message for the agent, which acts on it when it next reads its messages; there is no route to withdraw it. Works with a self-registered agent key on any plan.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.dailybot.api.agentMessages.send({
@@ -733,12 +733,12 @@ await corsair.dailybot.api.checkinResponses.list({ uuid: 'c4e8a2f6-1b3d-4c5e-9f7
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `uuid` | `string` | Yes | Check-in UUID. |
-| `start_date` | `string` | No | Inclusive start date (caller's timezone). Also accepted: date_start, date_from. Default: today. |
-| `end_date` | `string` | No | Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to. Default: today. |
+| `start_date` | `string` | No | Inclusive start date (caller's timezone). Default: today. |
+| `end_date` | `string` | No | Inclusive end date, 23:59:59 in caller's timezone. Default: today. |
 | `search` | `string` | No | Case-insensitive substring search on response content. Max 256 chars. |
 | `user` | `string` | No | Admin/manager: filter responses to a specific user. Must be a valid UUID (returns 400 invalid_user_identifier otherwise). Member callers are restricted to their own responses regardless of this parameter. |
 | `page` | `number` | No | Page number (1-indexed). Default: 1. |
-| `page_size` | `number` | No | Items per page. Default: 50, max: 200. Alias: limit. |
+| `page_size` | `number` | No | Items per page. Default: 50, max: 200. |
 
 
 
@@ -1093,7 +1093,7 @@ await corsair.dailybot.api.checkins.list({ search: 'standup', include_summary: f
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `page` | `number` | No | Page number (1-indexed). Default: 1. |
-| `page_size` | `number` | No | Items per page. Default: 50, max: 200. Alias: limit. |
+| `page_size` | `number` | No | Items per page. Default: 50, max: 200. |
 | `search` | `string` | No | Case-insensitive substring search on check-in name. Max 256 chars. |
 | `date` | `string` | No | Date for context. When provided, used for summary and pending users context. |
 | `team_uuid` | `string` | No | Filter to check-ins belonging to a specific team. |
@@ -1920,6 +1920,46 @@ await corsair.dailybot.api.formResponses.create({
 
 ---
 
+### decide
+
+`formResponses.decide`
+
+Approves or denies a pending response on an approval form, as an approver with approve permission. The page documents it only as a curl example. Records the approval decision; the requester sees it, with any comment, in reports and response detail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dailybot.api.formResponses.decide({ uuid: 'c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13', response_uuid: 'f9a1c3e5-7b2d-4e6f-8a0c-3e5a7c9b1d84', action_status: 'approved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `response_uuid` | `string` | Yes | Form response UUID. |
+| `action_status` | `approved \| denied` | Yes | The decision: approved or denied. |
+| `comment` | `string` | No | Short comment for the requester; only when the form has approval_flow_comments_enabled (over-limit comments are refused). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ### delete
 
 `formResponses.delete`
@@ -2075,9 +2115,9 @@ await corsair.dailybot.api.formResponses.list({
 
 `formResponses.transition`
 
-Moves a form response to another workflow state (one of its allowed_transitions), with an optional note.
+Moves a form response to another workflow state (one of its allowed_transitions), with an optional note. Moves the response through the form's workflow, which others see in reports; going back needs a transition the workflow allows.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.dailybot.api.formResponses.transition({
@@ -2126,9 +2166,9 @@ await corsair.dailybot.api.formResponses.transition({
 
 `formResponses.update`
 
-Update a form response identified by uuid. Response returns the updated resource including current_state and allowed_transitions.
+Update a form response identified by uuid. Response returns the updated resource including current_state and allowed_transitions. The answers it names overwrite the saved ones, which are not kept (as lost as with formResponses.delete).
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.dailybot.api.formResponses.update({ uuid: 'e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46', response_uuid: 'f9a1c3e5-7b2d-4e6f-8a0c-3e5a7c9b1d84', response_completed: true });
@@ -2812,7 +2852,7 @@ await corsair.dailybot.api.invitations.cancel({ id: 4812 });
 
 `invitations.cancelGuest`
 
-Cancels a pending guest invitation; its link stops working. The invitation link stops working.
+Cancels a pending guest invitation. The invitation link stops working.
 
 **Risk:** `destructive`
 
@@ -3045,7 +3085,7 @@ await corsair.dailybot.api.invitations.listGuests({});
 
 `kudos.boost`
 
-Adds your endorsement to a kudo and returns its boost count. Adds your endorsement to a kudo that the whole organization can see.
+Adds your endorsement to a kudo and returns its boost count. The whole organization sees the boost, and there is no route to take it back.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -3145,14 +3185,14 @@ await corsair.dailybot.api.kudos.list({ filter: 'kudos_received', start_date: '2
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `kudos_received \| kudos_given` | No | Filter type: kudos_received or kudos_given (case-insensitive). Invalid values return 400 invalid_kudos_filter. |
+| `filter` | `kudos_received \| kudos_given` | No | Filter type: kudos_received or kudos_given (lowercase). Invalid values return 400 invalid_kudos_filter. |
 | `sender_uuid` | `string` | No | Filter to kudos sent by a specific user. |
 | `receiver_uuid` | `string` | No | Filter to kudos received by a specific user. |
-| `start_date` | `string` | No | Inclusive start date (caller's timezone). Also accepted: date_start, date_from. |
-| `end_date` | `string` | No | Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to. |
+| `start_date` | `string` | No | Inclusive start date (caller's timezone). |
+| `end_date` | `string` | No | Inclusive end date, 23:59:59 in caller's timezone. |
 | `search` | `string` | No | Case-insensitive substring search on the kudos message. Max 256 chars. |
 | `page` | `number` | No | Page number (1-indexed). Default: 1. |
-| `page_size` | `number` | No | Items per page. Default: 50, max: 200. Alias: limit. |
+| `page_size` | `number` | No | Items per page. Default: 50, max: 200. |
 
 
 
@@ -3198,7 +3238,7 @@ await corsair.dailybot.api.kudos.listOrganization({ receiver_uuid: '8b1d4e7a-2c5
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `kudos_received \| kudos_given` | No | Filter type: 'kudos_received' or 'kudos_given' (case-insensitive). Invalid values return 400 invalid_kudos_filter. |
+| `filter` | `kudos_received \| kudos_given` | No | Filter type: 'kudos_received' or 'kudos_given' (lowercase). Invalid values return 400 invalid_kudos_filter. |
 | `sender_uuid` | `string` | No | Filter by sender (user who gave the kudo). Must be a valid UUID v4 or the request returns 400 invalid_sender_uuid. |
 | `receiver_uuid` | `string` | No | Filter by receiver (user who received the kudo). Must be a valid UUID v4 or the request returns 400 invalid_receiver_uuid. |
 | `start_date` | `string` | No | Timezone-aware inclusive start date (caller's timezone). Preferred over the legacy date_start. |
@@ -3207,7 +3247,7 @@ await corsair.dailybot.api.kudos.listOrganization({ receiver_uuid: '8b1d4e7a-2c5
 | `date_end` | `string` | No | Legacy naive-day end filter (always available). Stacks with end_date if both are provided. |
 | `search` | `string` | No | Case-insensitive substring match on kudos content. Max 256 chars. |
 | `page` | `number` | No | Page number (1-indexed). Default: 1. |
-| `page_size` | `number` | No | Items per page. Default: 25, max: 100. Alias: limit. |
+| `page_size` | `number` | No | Items per page. Default: 25, max: 100. |
 | `offset` | `number` | No | Offset-based pagination (accepted for backward compatibility). |
 
 
@@ -3257,7 +3297,7 @@ await corsair.dailybot.api.kudos.wallOfFame({ period: 'month', team_uuid: '5a9e3
 | `period` | `week \| month \| quarter \| year \| all_time` | No | Default: month. |
 | `team_uuid` | `string` | No | — |
 | `page` | `number` | No | Page number (1-indexed). Default: 1. |
-| `page_size` | `number` | No | Items per page. Default: 50, max: 200. Alias: limit. |
+| `page_size` | `number` | No | Items per page. Default: 50, max: 200. |
 
 
 
@@ -3696,6 +3736,7 @@ await corsair.dailybot.api.me.get({});
 | `user` | `string \| null \| null` | No | — |
 | `organization_uuid` | `string \| null \| null` | No | Your organization UUID (organization.get uuid). |
 | `organization_name` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | Your email; only with include_email true. |
 
 <AccordionGroup>
 <Accordion title="chat_platform_data full type">
@@ -3988,12 +4029,12 @@ await corsair.dailybot.api.organization.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `uuid` | `string \| null \| null` | No | Organization UUID: store it as the webhook organization_id. |
 | `image` | `string \| null \| null` | No | — |
 | `platform` | `string \| null \| null` | No | Chat platform. |
 | `chat_platform_data` | `object \| null` | No | — |
 | `supported_domains` | `string[] \| null \| null` | No | — |
 | `has_email_password_enabled` | `boolean \| null \| null` | No | — |
-| `uuid` | `any \| null \| null` | No | — |
 | `name` | `any \| null \| null` | No | — |
 | `slug` | `any \| null \| null` | No | — |
 | `plan` | `any \| null \| null` | No | — |
@@ -4301,7 +4342,7 @@ await corsair.dailybot.api.savedViews.update({ view_uuid: '6e0a2c4e-8f1b-4d3f-a5
 
 `teamMembers.add`
 
-Adds a user to a team as a member or lead. Adds the user to the team: they see its check-ins and reports from then on.
+Adds a user to a team as a member or lead. From then on they see the team's check-ins and reports.
 
 **Risk:** `destructive`
 
@@ -4952,10 +4993,10 @@ await corsair.dailybot.api.workflows.list({ search: 'deploy', page_size: 25 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `search` | `string` | No | Case-insensitive substring search on workflow name. Max 256 chars. |
-| `start_date` | `string` | No | Inclusive start date (caller's timezone). Also accepted: date_start, date_from. |
-| `end_date` | `string` | No | Inclusive end date, 23:59:59 in caller's timezone. Also accepted: date_end, date_to. |
+| `start_date` | `string` | No | Inclusive start date (caller's timezone). |
+| `end_date` | `string` | No | Inclusive end date, 23:59:59 in caller's timezone. |
 | `page` | `number` | No | Page number (1-indexed). Default: 1. |
-| `page_size` | `number` | No | Items per page. Default: 25, max: 100. Alias: limit. |
+| `page_size` | `number` | No | Items per page. Default: 25, max: 100. |
 | `offset` | `number` | No | Offset-based pagination (accepted for backward compatibility). |
 | `labels` | `string` | No | Comma-separated Label UUIDs (max 50). Returns items that have at least one of the selected Labels (match-any OR within the comma-separated set). Requires Labels entitlement (feature enabled). When list enrichment is temporarily unavailable → 503 dashboard_enrichment_temporarily_unavailable. |
 | `featured` | `boolean` | No | Filter by caller's private Featured state: true or false. |

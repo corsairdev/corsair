@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from Dailybot's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from Dailybot's API reference pages:
 // one entry per operation in dailybot-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -78,6 +78,7 @@ export const dailybotEndpointsNested = {
 	},
 	formResponses: {
 		create: op('formResponses.create'),
+		decide: op('formResponses.decide'),
 		delete: op('formResponses.delete'),
 		get: op('formResponses.get'),
 		list: op('formResponses.list'),
@@ -229,6 +230,7 @@ export const dailybotEndpointSchemas = {
 	'formQuestions.reorder': dailybotSchemaEntry('formQuestions.reorder'),
 	'formQuestions.update': dailybotSchemaEntry('formQuestions.update'),
 	'formResponses.create': dailybotSchemaEntry('formResponses.create'),
+	'formResponses.decide': dailybotSchemaEntry('formResponses.decide'),
 	'formResponses.delete': dailybotSchemaEntry('formResponses.delete'),
 	'formResponses.get': dailybotSchemaEntry('formResponses.get'),
 	'formResponses.list': dailybotSchemaEntry('formResponses.list'),
@@ -341,9 +343,10 @@ export const dailybotEndpointMeta = {
 			'Marks agent messages as processed. Works with a self-registered agent key on any plan.',
 	},
 	'agentMessages.send': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Send a message to the given agent. The created message is returned with both id and uuid (same UUID value). sender_type takes human or agent: Dailybot answers 400 to system ("System messages cannot be sent through the public API."). Works with a self-registered agent key on any plan.',
+			'Send a message to the given agent. The created message is returned with both id and uuid (same UUID value). sender_type takes human or agent: Dailybot answers 400 to system ("System messages cannot be sent through the public API."). Queues the message for the agent, which acts on it when it next reads its messages; there is no route to withdraw it. Works with a self-registered agent key on any plan.',
 	},
 	'agentReports.create': {
 		riskLevel: 'write',
@@ -507,6 +510,12 @@ export const dailybotEndpointMeta = {
 		description:
 			"Submit a new response to a form. The content field maps each question UUID to its answer value. Optionally use automation mode (no submitter attribution), anonymous mode (random generated name), guest identity (external person metadata), or a submission source label for traceability. The response is posted to the form's report channels.",
 	},
+	'formResponses.decide': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Approves or denies a pending response on an approval form, as an approver with approve permission. The page documents it only as a curl example. Records the approval decision; the requester sees it, with any comment, in reports and response detail.',
+	},
 	'formResponses.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -523,14 +532,15 @@ export const dailybotEndpointMeta = {
 			"Paginated list of form responses. By default returns only the caller's own responses. With all=true or any advanced filter (submission_sources, submitter_user_ids, flow_status), returns all responses and requires VIEW_REPORTS permission. Supports full-text search, submission source filtering, workflow state filtering, approval flow status, date ranges, and sorting.",
 	},
 	'formResponses.transition': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Moves a form response to another workflow state (one of its allowed_transitions), with an optional note.',
+			"Moves a form response to another workflow state (one of its allowed_transitions), with an optional note. Moves the response through the form's workflow, which others see in reports; going back needs a transition the workflow allows.",
 	},
 	'formResponses.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Update a form response identified by uuid. Response returns the updated resource including current_state and allowed_transitions.',
+			'Update a form response identified by uuid. Response returns the updated resource including current_state and allowed_transitions. The answers it names overwrite the saved ones, which are not kept (as lost as with formResponses.delete).',
 	},
 	'forms.archive': {
 		riskLevel: 'destructive',
@@ -595,7 +605,7 @@ export const dailybotEndpointMeta = {
 	'invitations.cancelGuest': {
 		riskLevel: 'destructive',
 		description:
-			'Cancels a pending guest invitation; its link stops working. The invitation link stops working.',
+			'Cancels a pending guest invitation. The invitation link stops working.',
 	},
 	'invitations.create': {
 		riskLevel: 'destructive',
@@ -627,7 +637,7 @@ export const dailybotEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Adds your endorsement to a kudo and returns its boost count. Adds your endorsement to a kudo that the whole organization can see.',
+			'Adds your endorsement to a kudo and returns its boost count. The whole organization sees the boost, and there is no route to take it back.',
 	},
 	'kudos.give': {
 		riskLevel: 'destructive',
@@ -747,7 +757,7 @@ export const dailybotEndpointMeta = {
 	'teamMembers.add': {
 		riskLevel: 'destructive',
 		description:
-			'Adds a user to a team as a member or lead. Adds the user to the team: they see its check-ins and reports from then on.',
+			"Adds a user to a team as a member or lead. From then on they see the team's check-ins and reports.",
 	},
 	'teamMembers.get': {
 		riskLevel: 'read',

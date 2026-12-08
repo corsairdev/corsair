@@ -1,7 +1,7 @@
 ---
 title: "Dailybot plugin"
 sidebarTitle: "Overview"
-description: "Run Dailybot check-ins and forms, read and give kudos, manage workflows and labels, send bot messages and post agent reports (111 operations)."
+description: "Run Dailybot check-ins and forms, read and give kudos, manage workflows and labels, send bot messages and post agent reports (112 operations)."
 ---
 
 Use **Dailybot** through Corsair: one client, typed API calls, and incoming webhooks.
@@ -10,15 +10,15 @@ Create an API key on Dailybot's **Settings &gt; Integrations &gt; API keys** pag
 
 The `key` and `webhookSecret` options apply to the default tenant only; every other tenant uses its stored `api_key` and `webhook_signature`.
 
-Lists page with `page` and `page_size` (or `limit` and `offset` where the operation says so) and return `{count, next, previous, results}`. Dailybot rate-limits per key, per hour and per family of routes; above the limit it answers 429 with `Retry-After`, which the client honors.
+Lists page with `page` and `page_size` (or `limit` and `offset` where the operation says so) and return `{count, next, previous, results}`. Dailybot rate-limits per key, per hour and per family of routes; above the limit it answers 429 with `Retry-After` (seconds until the reset). The client retries a 429 itself, up to three times, only when that wait is a minute or less; an hourly reset, or a spent free-plan daily cap (`free_plan_daily_limit_exceeded`, reset at 00:00 UTC), comes back at once with its `retryAfter`. A plan refusal (403 `plan_upgrade_required` and the other `plan_*` codes) is reported as a bad request naming the code, not as a sign-in problem.
 
 Left out: the Plan (Beta) routes under `/v1/plan/` (Dailybot: "Beta... may change before general availability"), the commands platform (`/v1/platform/*`, which needs an exchange token minted per command run), OAuth 2 and the CLI's own sign-in routes, agent self-registration and claiming (anonymous or web-session calls), the deprecated `GET /v1/followups/`, and three routes the pages give no body for (`PATCH /v1/users/{uuid}/update-metadata/`, `PATCH /v1/teams/{team_uuid}/member/{user_uuid}/`, `PUT /v1/pending-invitations/{id}/`).
 
-Webhooks: a `callback_url` button on `messages.send` makes Dailybot POST a signed `button_click` event when someone clicks it, and a `modal_submit` event when a button's modal is submitted. Each POST carries `X-Dailybot-Signature: t=<unix>, v1=<hex>`, an HMAC-SHA256 of `<t>.<raw body>` keyed with the organization's callback signing secret (base64url; ask your Dailybot admin, the API never returns it). Store it as `webhook_signature` (or pass `webhookSecret`); `buttons.clicked` and `modals.submitted` refuse a bad signature or a timestamp more than five minutes off. A callback names its Dailybot organization (`organization.id`) but no Corsair tenant. Store the organization's `uuid` from `organization.get` as `organization_id` and each callback goes to the tenant that stored it; or point each tenant's buttons at a `callback_url` ending in `?tenantId=<tenant id>`. A callback that matches neither runs as the default tenant, whose secret refuses another organization's signature. This works with `processWebhook` (self-hosted); delivery through Hub needs Hub support. Dailybot's event subscriptions (`X-BEARER` token) and agent webhooks (`X-Webhook-Secret`) send a static secret instead of a signature and are not wired in.
+Webhooks: a `callback_url` button on `messages.send` makes Dailybot POST a signed `button_click` event when someone clicks it, and a `modal_submit` event when a button's modal is submitted. Each POST carries `X-Dailybot-Signature: t=<unix>, v1=<hex>`, an HMAC-SHA256 of `<t>.<raw body>` keyed with the organization's callback signing secret (base64url; ask your Dailybot admin, the API never returns it). Store it as `webhook_signature` (or pass `webhookSecret`); `buttons.clicked` and `modals.submitted` refuse a bad signature or a timestamp more than five minutes off. A callback names its Dailybot organization (`organization.id`) but no Corsair tenant. Store the organization's `uuid` from `organization.get` as `organization_id` and each callback goes to the tenant that stored it; or point each tenant's buttons at a `callback_url` ending in `?tenantId=<tenant id>`. A callback that matches neither runs as the default tenant, whose secret refuses another organization's signature. This works with `processWebhook` (self-hosted); delivery through Hub needs Hub support. Dailybot's event subscriptions (`X-BEARER` token) and agent webhooks (`X-Webhook-Secret`) authenticate with a static shared secret instead of a signature; their events are not built in this plugin yet.
 
 **What you get:**
 
-- 111 typed API operations
+- 112 typed API operations
 - 2 incoming webhook event types
 
 ## Setup

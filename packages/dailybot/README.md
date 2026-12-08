@@ -1,6 +1,6 @@
 # @corsair-dev/dailybot
 
-Work with Dailybot check-ins, forms, kudos, workflows, bot messages and agent reports (111 operations).
+Work with Dailybot check-ins, forms, kudos, workflows, bot messages and agent reports (112 operations).
 
 ## Install
 
@@ -18,7 +18,7 @@ pnpm add @corsair-dev/dailybot
 | `agentHealth.report` | `dailybot.api.agentHealth.report` | `write` | Reports the agent's health (ok and a short message); Dailybot registers the agent on its first report. The answer carries any messages queued for it. Works with a self-registered agent key on any plan. |
 | `agentMessages.list` | `dailybot.api.agentMessages.list` | `read` | Paginated list of messages for the given agent. Returns the standard envelope ({count, next, previous, results}). Each message includes both id and uuid (same UUID value). Works with a self-registered agent key on any plan. |
 | `agentMessages.markRead` | `dailybot.api.agentMessages.markRead` | `write` | Marks agent messages as processed. Works with a self-registered agent key on any plan. |
-| `agentMessages.send` | `dailybot.api.agentMessages.send` | `write` | Send a message to the given agent. The created message is returned with both id and uuid (same UUID value). sender_type takes human or agent: Dailybot answers 400 to system ("System messages cannot be sent through the public API."). Works with a self-registered agent key on any plan. |
+| `agentMessages.send` | `dailybot.api.agentMessages.send` | `destructive` | Send a message to the given agent. The created message is returned with both id and uuid (same UUID value). sender_type takes human or agent: Dailybot answers 400 to system ("System messages cannot be sent through the public API."). Queues the message for the agent, which acts on it when it next reads its messages; there is no route to withdraw it. Works with a self-registered agent key on any plan. |
 | `agentReports.create` | `dailybot.api.agentReports.create` | `write` | Body: agent_name, content, optional structured, metadata, is_milestone, co_authors. Response returns the created report with both id and uuid (same UUID value). Free plans allow 50 a day per organization (429 free_plan_daily_limit_exceeded). Works with a self-registered agent key on any plan. |
 | `agentWebhooks.deregister` | `dailybot.api.agentWebhooks.deregister` | `destructive` | Removes the agent's webhook; its messages wait for agentMessages.list or agentHealth.report again. |
 | `agentWebhooks.register` | `dailybot.api.agentWebhooks.register` | `destructive` | Registers a URL that receives the agent's messages as they arrive, with webhook_secret sent back as X-Webhook-Secret. Dailybot pushes the agent's messages (email replies included) to this URL. |
@@ -52,11 +52,12 @@ pnpm add @corsair-dev/dailybot
 | `formQuestions.reorder` | `dailybot.api.formQuestions.reorder` | `write` | Sets the order of a form's questions: question_uuids must list every question once. |
 | `formQuestions.update` | `dailybot.api.formQuestions.update` | `write` | Changes a form question. |
 | `formResponses.create` | `dailybot.api.formResponses.create` | `destructive` | Submit a new response to a form. The content field maps each question UUID to its answer value. Optionally use automation mode (no submitter attribution), anonymous mode (random generated name), guest identity (external person metadata), or a submission source label for traceability. The response is posted to the form's report channels. |
+| `formResponses.decide` | `dailybot.api.formResponses.decide` | `destructive` | Approves or denies a pending response on an approval form, as an approver with approve permission. The page documents it only as a curl example. Records the approval decision; the requester sees it, with any comment, in reports and response detail. |
 | `formResponses.delete` | `dailybot.api.formResponses.delete` | `destructive` | Deletes a form response. |
 | `formResponses.get` | `dailybot.api.formResponses.get` | `read` | Retrieve a single form response identified by uuid. Returns current_state, allowed_transitions, and content. |
 | `formResponses.list` | `dailybot.api.formResponses.list` | `read` | Paginated list of form responses. By default returns only the caller's own responses. With all=true or any advanced filter (submission_sources, submitter_user_ids, flow_status), returns all responses and requires VIEW_REPORTS permission. Supports full-text search, submission source filtering, workflow state filtering, approval flow status, date ranges, and sorting. |
-| `formResponses.transition` | `dailybot.api.formResponses.transition` | `write` | Moves a form response to another workflow state (one of its allowed_transitions), with an optional note. |
-| `formResponses.update` | `dailybot.api.formResponses.update` | `write` | Update a form response identified by uuid. Response returns the updated resource including current_state and allowed_transitions. |
+| `formResponses.transition` | `dailybot.api.formResponses.transition` | `destructive` | Moves a form response to another workflow state (one of its allowed_transitions), with an optional note. Moves the response through the form's workflow, which others see in reports; going back needs a transition the workflow allows. |
+| `formResponses.update` | `dailybot.api.formResponses.update` | `destructive` | Update a form response identified by uuid. Response returns the updated resource including current_state and allowed_transitions. The answers it names overwrite the saved ones, which are not kept (as lost as with formResponses.delete). |
 | `forms.archive` | `dailybot.api.forms.archive` | `destructive` | Sets the form inactive and archived. Idempotent — re-archiving returns 204. The form stops taking responses; it and its responses are kept. |
 | `forms.create` | `dailybot.api.forms.create` | `write` | Creates a new form with at least one question and optional configuration (workflow, permissions, approval, ChatOps command, report channels). Requires admin or manager role. |
 | `forms.get` | `dailybot.api.forms.get` | `read` | Retrieve a form by UUID. The read gate is org membership — any authenticated member of the organization can read any form. The privacy and available_on_list_view fields do not affect who can read the form; capabilities like editing, seeing responses, and changing workflow states are governed by the form's per-scope permissions (owner and org admins always have full access). |
@@ -69,14 +70,14 @@ pnpm add @corsair-dev/dailybot
 | `importantDates.get` | `dailybot.api.importantDates.get` | `read` | Returns a single important-date row by its own entry UUID (not the user UUID). Use this after create, or when you already have the date `uuid` from a list response. |
 | `importantDates.list` | `dailybot.api.importantDates.list` | `read` | Returns upcoming important dates visible for the given user (org-level dates plus that user's personal dates, including `time_off`). The path is singular `/v1/important-date/` — there is no `/v1/important-dates/` route. Query param is `uuid` (the user UUID), not `user_uuid`. |
 | `invitations.cancel` | `dailybot.api.invitations.cancel` | `destructive` | Revokes a pending invitation. Admins only. The invitation link stops working. |
-| `invitations.cancelGuest` | `dailybot.api.invitations.cancelGuest` | `destructive` | Cancels a pending guest invitation; its link stops working. The invitation link stops working. |
+| `invitations.cancelGuest` | `dailybot.api.invitations.cancelGuest` | `destructive` | Cancels a pending guest invitation. The invitation link stops working. |
 | `invitations.create` | `dailybot.api.invitations.create` | `destructive` | Invites up to 100 people to the organization by email (or chat-platform id), optionally as guests and into teams and check-ins. Admins only. Emails each person an invitation to join the organization. |
 | `invitations.get` | `dailybot.api.invitations.get` | `read` | Returns one pending invitation. Admins only. |
 | `invitations.getGuest` | `dailybot.api.invitations.getGuest` | `read` | Returns one pending guest invitation. |
 | `invitations.list` | `dailybot.api.invitations.list` | `read` | Lists pending platform invitations. Admins only. |
 | `invitations.listAll` | `dailybot.api.invitations.listAll` | `read` | Lists pending platform and guest invitations together. |
 | `invitations.listGuests` | `dailybot.api.invitations.listGuests` | `read` | Lists pending guest invitations. Admins only. |
-| `kudos.boost` | `dailybot.api.kudos.boost` | `destructive` | Adds your endorsement to a kudo and returns its boost count. Adds your endorsement to a kudo that the whole organization can see. |
+| `kudos.boost` | `dailybot.api.kudos.boost` | `destructive` | Adds your endorsement to a kudo and returns its boost count. The whole organization sees the boost, and there is no route to take it back. |
 | `kudos.give` | `dailybot.api.kudos.give` | `destructive` | Gives kudos to users (receivers or users_receivers) or teams, with an optional company value. send_as_user (admins only) gives it in a member's name. Posts the kudo in Slack, Microsoft Teams, Discord or Google Chat and notifies every receiver. |
 | `kudos.list` | `dailybot.api.kudos.list` | `read` | Paginated list of kudos the caller can access. Returns the standard envelope ({count, next, previous, results}). Supports sender/receiver filters, date range, and message search. |
 | `kudos.listOrganization` | `dailybot.api.kudos.listOrganization` | `read` | Returns all top-level kudos across the entire organization. Requires organization admin role. Accepts either an organization API key (X-API-KEY) or a CLI Bearer token (Authorization: Bearer <token>). Supports sender/receiver filters, both legacy naive and timezone-aware date ranges, and a filter type (kudos_received / kudos_given). Only top-level kudos are returned (replies excluded). Organization admins only. |
@@ -100,7 +101,7 @@ pnpm add @corsair-dev/dailybot
 | `savedViews.get` | `dailybot.api.savedViews.get` | `read` | Retrieve one saved view by UUID. |
 | `savedViews.list` | `dailybot.api.savedViews.list` | `read` | List named saved views for the caller. Optional surface filter. |
 | `savedViews.update` | `dailybot.api.savedViews.update` | `write` | Update name or filters on a saved view. |
-| `teamMembers.add` | `dailybot.api.teamMembers.add` | `destructive` | Adds a user to a team as a member or lead. Adds the user to the team: they see its check-ins and reports from then on. |
+| `teamMembers.add` | `dailybot.api.teamMembers.add` | `destructive` | Adds a user to a team as a member or lead. From then on they see the team's check-ins and reports. |
 | `teamMembers.get` | `dailybot.api.teamMembers.get` | `read` | Returns one member of a team and their team role. |
 | `teamMembers.list` | `dailybot.api.teamMembers.list` | `read` | Lists the members of a team. |
 | `teamMembers.remove` | `dailybot.api.teamMembers.remove` | `destructive` | Removes a user from a team. The user stops seeing the team's check-ins and reports. |

@@ -560,11 +560,9 @@ function buildOutputSchema(
 	}
 	if (!operation.emptyOk) return schema;
 	if (!bodyOnly) return z.union([schema, DailybotEmptyResponseSchema]);
-	// A body that came back is never the marker that stands for no body.
-	return schema.refine(
-		(value) => !DailybotEmptyResponseSchema.safeParse(value).success,
-		'the body is the empty-answer marker { success: true }, not the documented response',
-	);
+	// A body that came back is checked against the documented response alone:
+	// `{ success: true }` is a real answer where the route documents an open object.
+	return schema;
 }
 
 export function getDailybotOutputSchema(id: string): z.ZodType {
@@ -580,8 +578,8 @@ const bodySchemaCache = new Map<string, z.ZodType>();
 
 /**
  * The documented body alone. A route that may answer with no body still has
- * to match it when a body comes back: `{ success: true }` stands only for an
- * empty answer, never for a body that happens to look like it.
+ * to match it when a body comes back; `{ success: true }` stands for no body
+ * only when the transport saw none.
  */
 export function getDailybotResponseBodySchema(id: string): z.ZodType {
 	let schema = bodySchemaCache.get(id);
@@ -692,16 +690,43 @@ export function dailybotInputFields(id: string): readonly DailybotInputField[] {
  * collected.
  */
 // `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
+export function customerMapKeys(schema: unknown, value: unknown): string[] {
+	return customerMapKeyScan(schema, value).keys;
+}
+
+/** How deep the map-key walk goes. */
+const MAP_KEY_DEPTH = 10;
+
+/**
+ * customerMapKeys, and whether the walk saw every key: it stops ten levels
+ * down, and an object below that may hold keys it never collected.
+ */
+// `unknown` because the walk pairs a validated value with its raw JSON Schema.
+export function customerMapKeyScan(
 	schema: unknown,
 	value: unknown,
-	depth = 0,
+): { keys: string[]; complete: boolean } {
+	const scan = { complete: true };
+	const keys = walkMapKeys(schema, value, 0, scan);
+	return { keys, complete: scan.complete };
+}
+
+// `unknown` because the walk pairs a validated value with its raw JSON Schema.
+function walkMapKeys(
+	schema: unknown,
+	value: unknown,
+	depth: number,
+	scan: { complete: boolean },
 ): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
+	if (value === null || typeof value !== 'object') return [];
+	if (depth > MAP_KEY_DEPTH) {
+		scan.complete = false;
+		return [];
+	}
 	const options = alternatives(schema);
 	if (Array.isArray(value)) {
 		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
+		return value.flatMap((item) => walkMapKeys(items, item, depth + 1, scan));
 	}
 	const keys: string[] = [];
 	for (const [key, inner] of Object.entries(value)) {
@@ -709,10 +734,11 @@ export function customerMapKeys(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			for (const found of customerMapKeys(
+			for (const found of walkMapKeys(
 				declared.properties[key],
 				inner,
 				depth + 1,
+				scan,
 			))
 				keys.push(found);
 			continue;
@@ -721,7 +747,7 @@ export function customerMapKeys(
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		for (const found of customerMapKeys(map, inner, depth + 1))
+		for (const found of walkMapKeys(map, inner, depth + 1, scan))
 			keys.push(found);
 	}
 	return keys;

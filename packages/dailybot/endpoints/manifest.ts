@@ -2,7 +2,9 @@ import { z } from 'zod';
 import dailybotManifestJson from '../dailybot-manifest.json';
 
 /**
- * dailybot-manifest.json is Dailybot's published OpenAPI spec (https://www.dailybot.com/developers/api/ (reference pages, fetched as Markdown))
+ * dailybot-manifest.json is an OpenAPI document built from Dailybot's API reference pages
+ * (https://www.dailybot.com/developers/api/, fetched as Markdown; Dailybot
+ * publishes no OpenAPI file)
  * cut down to what this plugin uses: one entry per operation with a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the

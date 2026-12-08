@@ -5,7 +5,7 @@ import type { DailybotRequest } from '../client';
 import { makeDailybotRequest } from '../client';
 import type { DailybotContext } from '../index';
 import {
-	customerMapKeys,
+	customerMapKeyScan,
 	dailybotInputFields,
 	dailybotOperationFor,
 	getDailybotInputSchema,
@@ -18,6 +18,21 @@ import type {
 	DailybotOperationInputs,
 	DailybotOperationOutputs,
 } from './operation-types';
+
+/**
+ * The map keys the client scrubs from error bodies, and opaqueErrors when some
+ * sit deeper than the walk goes: the client then keeps no provider text.
+ */
+// `unknown` because the walk pairs a validated value with its raw JSON Schema.
+function errorScrub(
+	schema: unknown,
+	value: unknown,
+): { sensitive: string[]; opaqueErrors?: true } {
+	const scan = customerMapKeyScan(schema, value);
+	return scan.complete
+		? { sensitive: scan.keys }
+		: { sensitive: scan.keys, opaqueErrors: true };
+}
 
 export type DailybotOperationEndpoint<Id extends DailybotOperationId> =
 	CorsairEndpoint<
@@ -176,7 +191,7 @@ export function createDailybotOperation<Id extends DailybotOperationId>(
 			...(operation.emptyOk || operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			...errorScrub(operation.input, parsedInput.data),
 		};
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
