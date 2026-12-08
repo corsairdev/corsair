@@ -6,8 +6,20 @@ domain: plaid.com
 description: "Connect to Plaid to manage Items, retrieve financial data, and use Plaid products in the configured API environment."
 recommendedAuth: api_key
 overviewNote: |
-  Connect the client ID and secret for the same Plaid environment. Sandbox is the default. Production requires approval. Plaid decommissioned Development. For signed webhooks, connect the appropriate Plaid environment and either register a tenant-owned plaidCallback value on the webhook URL or link the provider IDs for an unscoped callback.
-factory: {"options": {}, "note": "Store environment with each connected account. Use the same Plaid environment for the account secret, Item tokens and webhook verification. The default tenant can pass environment and the matching key directly to the plugin."}
+  Connect the client ID and secret for the same Plaid environment. Sandbox is the default. Production requires approval. Plaid decommissioned Development. For signed webhooks, connect the appropriate Plaid environment and either register a tenant-owned plaidCallback value on the webhook URL or link the provider IDs for an unscoped callback. Use a random callbackId, register it with the tenant, then append it as plaidCallback in the Plaid webhook URL.
+
+  ```ts
+  import { setWebhookTenantLink } from 'corsair';
+
+  await setWebhookTenantLink({
+    database,
+    kek,
+    pluginId: 'plaid',
+    tenantId: 'acme',
+    link: { linkType: 'plaid_callback_id', externalId: callbackId },
+  });
+  ```
+factory: {"options": {}, "note": "Store environment with each connected account. Use the same Plaid environment for the account secret, Item tokens and webhook verification. The default tenant can pass environment and the matching key directly to the plugin. For a named Production account, run `pnpm corsair setup --plugin=plaid --tenant=acme api_key='<client_id>:<secret>' environment=production`."}
 examples:
   read:
     path: institutions.list
@@ -61,15 +73,15 @@ apiExamples:
   cra.report.get:
     args: {"user_id": "example", "products": [{"product": "cra_qualify", "version": "example"}], "decision_stage": "PREQUALIFICATION", "consumer_report_permissible_purpose": "WRITTEN_INSTRUCTION_PREQUALIFICATION"}
   cra.servicingSubscription.create:
-    args: {"user_id": "example", "scope": "CLIENT_USER", "products": [{"product": "cra_qualify", "version": "example"}]}
+    args: {"user_id": "usr_7eH3WnF8Gvvk5JJ", "scope": "CLIENT_USER", "products": [{"product": "cra_qualify", "version": "1.0.0"}]}
   cra.servicingSubscription.delete:
-    args: {"subscription_id": "f17efbdd-caab-4278-8ece-963511cd3d51"}
+    args: {"subscription_id": "cra-sub-sandbox-f17efbdd-caab-4278-8ece-963511cd3d51"}
   cra.servicingSubscription.get:
-    args: {"subscription_id": "f17efbdd-caab-4278-8ece-963511cd3d51"}
+    args: {"subscription_id": "cra-sub-sandbox-f17efbdd-caab-4278-8ece-963511cd3d51"}
   cra.servicingSubscription.list:
     args: {"user_id": "usr_abc123"}
   cra.servicingSubscription.update:
-    args: {"subscription_id": "f17efbdd-caab-4278-8ece-963511cd3d51"}
+    args: {"subscription_id": "cra-sub-sandbox-f17efbdd-caab-4278-8ece-963511cd3d51"}
   credit.bankIncome.get:
     args: {}
   credit.bankIncomePdf.get:
@@ -129,7 +141,7 @@ apiExamples:
   investments.refresh:
     args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA=="}
   investments.transactions.get:
-    args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "start_date": "2022-01-10T12:34:56Z", "end_date": "2026-03-31"}
+    args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "start_date": "2026-01-01", "end_date": "2026-03-31"}
   item.accessToken.invalidate:
     args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA=="}
   item.get:
@@ -143,7 +155,7 @@ apiExamples:
   liabilities.get:
     args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA=="}
   link.token.create:
-    args: {"client_name": "My Example Client", "language": "en", "country_codes": ["US"]}
+    args: {"client_name": "Northwind", "language": "en", "country_codes": ["US"], "user": {"client_user_id": "northwind-customer-78214"}, "products": ["transactions"]}
   link.token.get:
     args: {"link_token": "link-sandbox-af1a0311-da53-4636-b754-dd15cc058176"}
   oauth.introspect:
@@ -169,7 +181,7 @@ apiExamples:
   paymentInitiation.payment.reverse:
     args: {"payment_id": "payment-id-sandbox-feca8a7a-5591-4aef-9297-f3062bb735d3", "idempotency_key": "4f564531-52a7-417d-a658-55d2a531104b", "reference": "ref00001"}
   paymentInitiation.recipient.create:
-    args: {"name": "Sample Program"}
+    args: {"name": "Northwind Trading", "iban": "GB82WEST12345698765432"}
   paymentInitiation.recipient.get:
     args: {"recipient_id": "recipient-id-sandbox-9b6b4679-914b-445b-9450-efbdb80296f6"}
   paymentInitiation.recipient.list:
@@ -189,7 +201,7 @@ apiExamples:
   sandbox.craServicing.simulate:
     args: {"subscription_id": "f17efbdd-caab-4278-8ece-963511cd3d51"}
   sandbox.income.fireWebhook:
-    args: {"item_id": "eVBnVMp7zdTJLkRNr33Rs6zr7KNJqBFL9DrE6", "webhook": "https://portal.northwind.test/plaid/events", "webhook_code": "INCOME_VERIFICATION"}
+    args: {"item_id": "eVBnVMp7zdTJLkRNr33Rs6zr7KNJqBFL9DrE6", "webhook": "https://portal.northwind.test/plaid/events", "webhook_code": "INCOME_VERIFICATION", "verification_status": "VERIFICATION_STATUS_PROCESSING_COMPLETE"}
   sandbox.item.fireWebhook:
     args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "webhook_code": "DEFAULT_UPDATE"}
   sandbox.item.resetLogin:
@@ -197,7 +209,7 @@ apiExamples:
   sandbox.item.setVerificationStatus:
     args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "account_id": "zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN", "verification_status": "automatically_verified"}
   sandbox.payment.simulate:
-    args: {"payment_id": "payment-id-sandbox-feca8a7a-5591-4aef-9297-f3062bb735d3", "webhook": "https://portal.northwind.test/plaid/events", "status": "active"}
+    args: {"payment_id": "payment-id-sandbox-feca8a7a-5591-4aef-9297-f3062bb735d3", "webhook": "https://portal.northwind.test/plaid/events", "status": "PAYMENT_STATUS_INITIATED"}
   sandbox.processorToken.create:
     args: {"institution_id": "ins_56"}
   sandbox.publicToken.create:
@@ -207,7 +219,7 @@ apiExamples:
   sandbox.transfer.fireWebhook:
     args: {"webhook": "https://portal.northwind.test/plaid/events"}
   sandbox.transfer.simulate:
-    args: {"transfer_id": "4f564531-52a7-417d-a658-55d2a531104b", "event_type": "PROTECT_COMPUTE"}
+    args: {"transfer_id": "4f564531-52a7-417d-a658-55d2a531104b", "event_type": "posted"}
   sandbox.transferLedger.simulateAvailable:
     args: {}
   sandbox.transferLedgerDeposit.simulate:
@@ -215,7 +227,7 @@ apiExamples:
   sandbox.transferLedgerWithdraw.simulate:
     args: {"sweep_id": "4f564531-52a7-417d-a658-55d2a531104b", "event_type": "sweep.posted"}
   sandbox.transferRefund.simulate:
-    args: {"refund_id": "wallet-transaction-id-production-c5f8cd31-6cae-4cad-9b0d-f7c10be9cc4b", "event_type": "PROTECT_COMPUTE"}
+    args: {"refund_id": "4f564531-52a7-417d-a658-55d2a531104b", "event_type": "refund.failed"}
   sandbox.transferTestClock.advance:
     args: {"test_clock_id": "4f564531-52a7-417d-a658-55d2a531104b", "new_virtual_time": "2026-03-31T15:00:00Z"}
   sandbox.transferTestClock.create:
@@ -229,7 +241,7 @@ apiExamples:
   sandbox.user.resetLogin:
     args: {}
   session.token.create:
-    args: {"template_id": "idvtmp_7eH3WnF8Gvvk5JJ"}
+    args: {"template_id": "idvtmp_7eH3WnF8Gvvk5JJ", "user": {"client_user_id": "northwind-customer-78214"}}
   signal.decision.report:
     args: {"client_transaction_id": "payment-78214", "initiated": true}
   signal.evaluate:
@@ -243,11 +255,11 @@ apiExamples:
   statements.list:
     args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA=="}
   statements.refresh:
-    args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "start_date": "2022-01-10T12:34:56Z", "end_date": "2026-03-31"}
+    args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "start_date": "2026-01-01", "end_date": "2026-03-31"}
   transactions.enrich:
-    args: {"account_type": "checking", "transactions": [{"id": "54350110fedcbaf01234ffee", "description": "New connections are temporarily unavailable.", "amount": 1, "direction": "INFLOW", "iso_currency_code": "USD"}]}
+    args: {"account_type": "depository", "transactions": [{"id": "54350110fedcbaf01234ffee", "description": "New connections are temporarily unavailable.", "amount": 1, "direction": "INFLOW", "iso_currency_code": "USD"}]}
   transactions.get:
-    args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "start_date": "2022-01-10T12:34:56Z", "end_date": "2026-03-31"}
+    args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "start_date": "2026-01-01", "end_date": "2026-03-31"}
   transactions.recurring.get:
     args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA=="}
   transactions.refresh:
@@ -257,7 +269,7 @@ apiExamples:
   transfer.authorization.cancel:
     args: {"authorization_id": "4f564531-52a7-417d-a658-55d2a531104b"}
   transfer.authorization.create:
-    args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "account_id": "zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN", "type": "debit", "network": "ach", "amount": "12.34", "user": {"legal_name": "Northwind Trading LLC"}}
+    args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "account_id": "zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN", "type": "debit", "network": "ach", "amount": "12.34", "user": {"legal_name": "Northwind Trading LLC"}, "ach_class": "ccd"}
   transfer.cancel:
     args: {"transfer_id": "4f564531-52a7-417d-a658-55d2a531104b"}
   transfer.capabilities.get:
@@ -307,7 +319,7 @@ apiExamples:
   transfer.recurring.cancel:
     args: {"recurring_transfer_id": "4f564531-52a7-417d-a658-55d2a531104b"}
   transfer.recurring.create:
-    args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "idempotency_key": "4f564531-52a7-417d-a658-55d2a531104b", "account_id": "zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN", "type": "debit", "network": "ach", "amount": "12.34", "description": "New connections are temporarily unavailable.", "schedule": {"interval_unit": "week", "interval_count": 1, "interval_execution_day": 1, "start_date": "2022-01-10T12:34:56Z"}, "user": {"legal_name": "Northwind Trading LLC"}}
+    args: {"access_token": "pda-RDdg0TUCB0FB25_UPIlnhA==", "idempotency_key": "4f564531-52a7-417d-a658-55d2a531104b", "account_id": "zvyDgbeeDluZ43AJP6m5fAxDlgoZXDuoy5gjN", "type": "debit", "network": "ach", "amount": "12.34", "description": "New connections are temporarily unavailable.", "schedule": {"interval_unit": "week", "interval_count": 1, "interval_execution_day": 1, "start_date": "2022-01-10T12:34:56Z"}, "user": {"legal_name": "Northwind Trading LLC"}, "ach_class": "ccd"}
   transfer.recurring.get:
     args: {"recurring_transfer_id": "4f564531-52a7-417d-a658-55d2a531104b"}
   transfer.recurring.list:
@@ -331,7 +343,7 @@ apiExamples:
   user.items.get:
     args: {}
   user.items.remove:
-    args: {"item_ids": ["eVBnVMp7zdTJLkRNr33Rs6zr7KNJqBFL9DrE6"]}
+    args: {"item_ids": ["eVBnVMp7zdTJLkRNr33Rs6zr7KNJqBFL9DrE6"], "user_id": "usr_7eH3WnF8Gvvk5JJ"}
   user.products.terminate:
     args: {"user_id": "usr_abc123", "reason_code": "FRAUD_FIRST_PARTY"}
   user.transferLimits.get:

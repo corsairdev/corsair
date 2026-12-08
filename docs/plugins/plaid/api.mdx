@@ -3292,9 +3292,9 @@ Create a CRA servicing subscription.
 
 ```ts
 await corsair.plaid.api.cra.servicingSubscription.create({
-	user_id: 'example',
+	user_id: 'usr_7eH3WnF8Gvvk5JJ',
 	scope: 'CLIENT_USER',
-	products: [{ product: 'cra_qualify', version: 'example' }],
+	products: [{ product: 'cra_qualify', version: '1.0.0' }],
 });
 ```
 
@@ -3357,7 +3357,7 @@ Delete a CRA servicing subscription.
 **Risk:** `destructive`
 
 ```ts
-await corsair.plaid.api.cra.servicingSubscription.delete({ subscription_id: 'f17efbdd-caab-4278-8ece-963511cd3d51' });
+await corsair.plaid.api.cra.servicingSubscription.delete({ subscription_id: 'cra-sub-sandbox-f17efbdd-caab-4278-8ece-963511cd3d51' });
 ```
 
 **Input**
@@ -3388,7 +3388,7 @@ Get a CRA servicing subscription.
 **Risk:** `read`
 
 ```ts
-await corsair.plaid.api.cra.servicingSubscription.get({ subscription_id: 'f17efbdd-caab-4278-8ece-963511cd3d51' });
+await corsair.plaid.api.cra.servicingSubscription.get({ subscription_id: 'cra-sub-sandbox-f17efbdd-caab-4278-8ece-963511cd3d51' });
 ```
 
 **Input**
@@ -3518,7 +3518,7 @@ Update a CRA servicing subscription.
 **Risk:** `write`
 
 ```ts
-await corsair.plaid.api.cra.servicingSubscription.update({ subscription_id: 'f17efbdd-caab-4278-8ece-963511cd3d51' });
+await corsair.plaid.api.cra.servicingSubscription.update({ subscription_id: 'cra-sub-sandbox-f17efbdd-caab-4278-8ece-963511cd3d51' });
 ```
 
 **Input**
@@ -9081,7 +9081,7 @@ Get investment transactions.
 **Risk:** `read`
 
 ```ts
-await corsair.plaid.api.investments.transactions.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', start_date: '2022-01-10T12:34:56Z', end_date: '2026-03-31' });
+await corsair.plaid.api.investments.transactions.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', start_date: '2026-01-01', end_date: '2026-03-31' });
 ```
 
 **Input**
@@ -9806,9 +9806,11 @@ Create Link Token (POST /link/token/create).
 
 ```ts
 await corsair.plaid.api.link.token.create({
-	client_name: 'My Example Client',
+	client_name: 'Northwind',
 	language: 'en',
 	country_codes: ['US'],
+	user: { client_user_id: 'northwind-customer-78214' },
+	products: ['transactions'],
 });
 ```
 
@@ -11402,7 +11404,7 @@ Create payment recipient.
 **Risk:** `destructive`
 
 ```ts
-await corsair.plaid.api.paymentInitiation.recipient.create({ name: 'Sample Program' });
+await corsair.plaid.api.paymentInitiation.recipient.create({ name: 'Northwind Trading', iban: 'GB82WEST12345698765432' });
 ```
 
 **Input**
@@ -11817,7 +11819,12 @@ Manually fire an Income webhook.
 **Risk:** `destructive`
 
 ```ts
-await corsair.plaid.api.sandbox.income.fireWebhook({ item_id: 'eVBnVMp7zdTJLkRNr33Rs6zr7KNJqBFL9DrE6', webhook: 'https://portal.northwind.test/plaid/events', webhook_code: 'INCOME_VERIFICATION' });
+await corsair.plaid.api.sandbox.income.fireWebhook({
+	item_id: 'eVBnVMp7zdTJLkRNr33Rs6zr7KNJqBFL9DrE6',
+	webhook: 'https://portal.northwind.test/plaid/events',
+	webhook_code: 'INCOME_VERIFICATION',
+	verification_status: 'VERIFICATION_STATUS_PROCESSING_COMPLETE',
+});
 ```
 
 **Input**
@@ -11959,7 +11966,7 @@ Simulate a payment event in Sandbox.
 **Risk:** `write`
 
 ```ts
-await corsair.plaid.api.sandbox.payment.simulate({ payment_id: 'payment-id-sandbox-feca8a7a-5591-4aef-9297-f3062bb735d3', webhook: 'https://portal.northwind.test/plaid/events', status: 'active' });
+await corsair.plaid.api.sandbox.payment.simulate({ payment_id: 'payment-id-sandbox-feca8a7a-5591-4aef-9297-f3062bb735d3', webhook: 'https://portal.northwind.test/plaid/events', status: 'PAYMENT_STATUS_INITIATED' });
 ```
 
 **Input**
@@ -12188,7 +12195,7 @@ Simulate a transfer event in Sandbox.
 **Risk:** `write`
 
 ```ts
-await corsair.plaid.api.sandbox.transfer.simulate({ transfer_id: '4f564531-52a7-417d-a658-55d2a531104b', event_type: 'PROTECT_COMPUTE' });
+await corsair.plaid.api.sandbox.transfer.simulate({ transfer_id: '4f564531-52a7-417d-a658-55d2a531104b', event_type: 'posted' });
 ```
 
 **Input**
@@ -12358,7 +12365,7 @@ Simulate a refund event in Sandbox.
 **Risk:** `write`
 
 ```ts
-await corsair.plaid.api.sandbox.transferRefund.simulate({ refund_id: 'wallet-transaction-id-production-c5f8cd31-6cae-4cad-9b0d-f7c10be9cc4b', event_type: 'PROTECT_COMPUTE' });
+await corsair.plaid.api.sandbox.transferRefund.simulate({ refund_id: '4f564531-52a7-417d-a658-55d2a531104b', event_type: 'refund.failed' });
 ```
 
 **Input**
@@ -12637,7 +12644,10 @@ Create a Link token for Layer.
 **Risk:** `destructive`
 
 ```ts
-await corsair.plaid.api.session.token.create({ template_id: 'idvtmp_7eH3WnF8Gvvk5JJ' });
+await corsair.plaid.api.session.token.create({
+	template_id: 'idvtmp_7eH3WnF8Gvvk5JJ',
+	user: { client_user_id: 'northwind-customer-78214' },
+});
 ```
 
 **Input**
@@ -13123,7 +13133,7 @@ Refresh statements data.
 **Risk:** `destructive`
 
 ```ts
-await corsair.plaid.api.statements.refresh({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', start_date: '2022-01-10T12:34:56Z', end_date: '2026-03-31' });
+await corsair.plaid.api.statements.refresh({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', start_date: '2026-01-01', end_date: '2026-03-31' });
 ```
 
 **Input**
@@ -13158,7 +13168,7 @@ Enrich locally-held transaction data.
 
 ```ts
 await corsair.plaid.api.transactions.enrich({
-	account_type: 'checking',
+	account_type: 'depository',
 	transactions: [{
 		id: '54350110fedcbaf01234ffee',
 		description: 'New connections are temporarily unavailable.',
@@ -13307,7 +13317,7 @@ Get transaction data.
 **Risk:** `read`
 
 ```ts
-await corsair.plaid.api.transactions.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', start_date: '2022-01-10T12:34:56Z', end_date: '2026-03-31' });
+await corsair.plaid.api.transactions.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', start_date: '2026-01-01', end_date: '2026-03-31' });
 ```
 
 **Input**
@@ -14003,6 +14013,7 @@ await corsair.plaid.api.transfer.authorization.create({
 	network: 'ach',
 	amount: '12.34',
 	user: { legal_name: 'Northwind Trading LLC' },
+	ach_class: 'ccd',
 });
 ```
 
@@ -15761,6 +15772,7 @@ await corsair.plaid.api.transfer.recurring.create({
 		start_date: '2022-01-10T12:34:56Z',
 	},
 	user: { legal_name: 'Northwind Trading LLC' },
+	ach_class: 'ccd',
 });
 ```
 
@@ -16597,6 +16609,7 @@ Remove Items from a User.
 ```ts
 await corsair.plaid.api.user.items.remove({
 	item_ids: ['eVBnVMp7zdTJLkRNr33Rs6zr7KNJqBFL9DrE6'],
+	user_id: 'usr_7eH3WnF8Gvvk5JJ',
 });
 ```
 
