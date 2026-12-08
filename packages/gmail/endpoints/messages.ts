@@ -140,19 +140,28 @@ export const get: GmailEndpoints['messagesGet'] = async (ctx, input) => {
 
 	if (result.id && ctx.db.messages) {
 		try {
-			const subject = extractSubject(result);
-			const body = extractBody(result);
-			const from = extractFrom(result);
-			const to = extractTo(result);
-			await ctx.db.messages.upsertByEntityId(result.id, {
-				...result,
-				subject,
-				body,
-				from,
-				to,
-				id: result.id,
-				createdAt: new Date(),
-			});
+			// metadata/minimal reads carry no body and upsert replaces the stored
+			// row, so they must not overwrite a message that is already stored.
+			const headersOnly =
+				input.format === 'metadata' || input.format === 'minimal';
+			if (
+				!headersOnly ||
+				!(await ctx.db.messages.existsByEntityId(result.id))
+			) {
+				const subject = extractSubject(result);
+				const body = extractBody(result);
+				const from = extractFrom(result);
+				const to = extractTo(result);
+				await ctx.db.messages.upsertByEntityId(result.id, {
+					...result,
+					subject,
+					body,
+					from,
+					to,
+					id: result.id,
+					createdAt: new Date(),
+				});
+			}
 		} catch (error) {
 			console.warn('Failed to save message to database:', error);
 		}
