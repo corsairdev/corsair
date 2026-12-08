@@ -1,0 +1,765 @@
+---
+title: "Langbase API reference"
+sidebarTitle: "API"
+description: "API reference for the Langbase plugin in Corsair: every `langbase.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Chunks
+
+### create
+
+`chunks.create`
+
+Split text into chunks
+
+**Risk:** `write`
+
+```ts
+await corsair.langbase.api.chunks.create({ content: 'Split this text.', chunkMaxLength: 512 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | Yes | — |
+| `chunkMaxLength` | `number` | No | — |
+| `chunkOverlap` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chunks` | `string[]` | Yes | — |
+
+
+
+---
+
+## Health
+
+### get
+
+`health.get`
+
+Check that the Langbase API is up
+
+**Risk:** `read`
+
+```ts
+await corsair.langbase.api.health.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## Memory
+
+### create
+
+`memory.create`
+
+Create a memory
+
+**Risk:** `write`
+
+```ts
+await corsair.langbase.api.memory.create({ name: 'docs', description: 'Product docs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `owner_login` | `string` | No | — |
+
+
+
+---
+
+### delete
+
+`memory.delete`
+
+Delete a memory
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langbase.api.memory.delete({ memory_name: 'docs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### documents
+
+`memory.documents`
+
+List document names in a memory
+
+**Risk:** `read`
+
+```ts
+await corsair.langbase.api.memory.documents({ memory_name: 'docs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```ts
+{
+  name?: string,
+  status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`memory.list`
+
+List memories
+
+**Risk:** `read`
+
+```ts
+await corsair.langbase.api.memory.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memories` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="memories full type">
+
+```ts
+{
+  name?: string,
+  description?: string,
+  owner_login?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Messages
+
+### create
+
+`messages.create`
+
+Append messages to a thread
+
+**Risk:** `write`
+
+```ts
+await corsair.langbase.api.messages.create({
+	thread_id: '5c99a194-b084-4abb-9fb7-3045e4f7c4d4',
+	messages: [{ role: 'user', content: 'Hello' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `messages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  role: string,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: string,
+  role?: string,
+  content?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`messages.delete`
+
+Delete one thread message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langbase.api.messages.delete({ thread_id: '5c99a194-b084-4abb-9fb7-3045e4f7c4d4', message_id: 'msg-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### list
+
+`messages.list`
+
+List messages in a thread
+
+**Risk:** `read`
+
+```ts
+await corsair.langbase.api.messages.list({ thread_id: '5c99a194-b084-4abb-9fb7-3045e4f7c4d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: string,
+  role?: string,
+  content?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`messages.update`
+
+Update one thread message
+
+**Risk:** `write`
+
+```ts
+await corsair.langbase.api.messages.update({ thread_id: '5c99a194-b084-4abb-9fb7-3045e4f7c4d4', message_id: 'msg-1', content: 'Hello again' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `content` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: string,
+  role?: string,
+  content?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Models
+
+### list
+
+`models.list`
+
+List model ids
+
+**Risk:** `read`
+
+```ts
+await corsair.langbase.api.models.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `string[]` | Yes | — |
+
+
+
+---
+
+## Pipes
+
+### create
+
+`pipes.create`
+
+Create a pipe
+
+**Risk:** `write`
+
+```ts
+await corsair.langbase.api.pipes.create({ name: 'summary', model: 'openai:gpt-4o-mini' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `model` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `status` | `string` | No | — |
+| `model` | `string` | No | — |
+
+
+
+---
+
+### get
+
+`pipes.get`
+
+Read one pipe without its prompt
+
+**Risk:** `read`
+
+```ts
+await corsair.langbase.api.pipes.get({ owner_login: 'acme', pipe_name: 'summary' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_login` | `string` | Yes | — |
+| `pipe_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `status` | `string` | No | — |
+| `model` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`pipes.list`
+
+List pipes without their prompts
+
+**Risk:** `read`
+
+```ts
+await corsair.langbase.api.pipes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipes full type">
+
+```ts
+{
+  name?: string,
+  description?: string,
+  status?: string,
+  model?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`pipes.update`
+
+Update a pipe description, model, or status
+
+**Risk:** `write`
+
+```ts
+await corsair.langbase.api.pipes.update({ pipe_name: 'summary', description: 'Short summaries' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipe_name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `model` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `status` | `string` | No | — |
+| `model` | `string` | No | — |
+
+
+
+---
+
+## Threads
+
+### create
+
+`threads.create`
+
+Create a thread
+
+**Risk:** `write`
+
+```ts
+await corsair.langbase.api.threads.create({
+	messages: [{ role: 'user', content: 'Hello' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  role: string,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `created_at` | `number` | No | — |
+| `metadata` | `Record<string, string>` | Yes | — |
+
+
+
+---
+
+### delete
+
+`threads.delete`
+
+Delete a thread
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langbase.api.threads.delete({ thread_id: '5c99a194-b084-4abb-9fb7-3045e4f7c4d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`threads.get`
+
+Read a thread id and metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.langbase.api.threads.get({ thread_id: '5c99a194-b084-4abb-9fb7-3045e4f7c4d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `created_at` | `number` | No | — |
+| `metadata` | `Record<string, string>` | Yes | — |
+
+
+
+---
+
+### update
+
+`threads.update`
+
+Replace thread metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.langbase.api.threads.update({
+	thread_id: '5c99a194-b084-4abb-9fb7-3045e4f7c4d4',
+	metadata: { topic: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `metadata` | `Record<string, string>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `created_at` | `number` | No | — |
+| `metadata` | `Record<string, string>` | Yes | — |
+
+
+
+---
+
+## Traces
+
+### list
+
+`traces.list`
+
+List trace ids for one primitive
+
+**Risk:** `read`
+
+```ts
+await corsair.langbase.api.traces.list({ primitiveId: 'pipe_1', primitiveName: 'summary' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `primitiveId` | `string` | Yes | — |
+| `primitiveName` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traces` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="traces full type">
+
+```ts
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

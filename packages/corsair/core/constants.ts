@@ -451,6 +451,7 @@ export const BaseProviders = [
 	'kontentai',
 	'krakenio',
 	'labs64netlicensing',
+	'langbase',
 	'laposta',
 	'launchdarkly',
 	'leexi',
@@ -1331,6 +1332,7 @@ export const ProviderDisplayNames = {
 	kontentai: 'Kontent.ai',
 	krakenio: 'Kraken.io',
 	labs64netlicensing: 'Labs64 NetLicensing',
+	langbase: 'Langbase',
 	laposta: 'Laposta',
 	launchdarkly: 'LaunchDarkly',
 	leexi: 'Leexi',
@@ -2218,6 +2220,7 @@ export type AllProviders =
 	| 'kontentai'
 	| 'krakenio'
 	| 'labs64netlicensing'
+	| 'langbase'
 	| 'laposta'
 	| 'launchdarkly'
 	| 'leexi'
