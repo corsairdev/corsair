@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { smartsheetEndpointMeta } from './endpoints/catalog';
 import { smartsheetOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { smartsheet } from './index';
@@ -37,7 +38,9 @@ describe('smartsheet plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig).toEqual({ api_key: { account: ['region'] } });
+		expect(plugin.authConfig).toEqual({
+			api_key: { account: ['region', 'webhook_id'] },
+		});
 	});
 
 	it('prefers the key from options', async () => {
@@ -90,7 +93,7 @@ describe('smartsheet plugin', () => {
 });
 
 describe('error handlers', () => {
-	it('does not retry a 429 again (core already did)', async () => {
+	it('does not retry a 429 (Smartsheet asks for a 60 second wait)', async () => {
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(apiError(429))).toBe(true);
 		await expect(errorHandlers.RATE_LIMIT_ERROR.handler()).resolves.toEqual({
 			maxRetries: 0,
@@ -109,13 +112,17 @@ describe('error handlers', () => {
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = smartsheetOperations.find((o) => o.method === 'DELETE');
-		if (write) {
-			await expect(
-				errorHandlers.SERVER_ERROR.handler(
-					apiError(503, write.method, write.path),
-				),
-			).resolves.toEqual({ maxRetries: 0 });
-		}
+		// A route that changes data, picked by its risk level, never by its method.
+		const write = smartsheetOperations.find(
+			(o) =>
+				smartsheetEndpointMeta[o.id as keyof typeof smartsheetEndpointMeta]
+					?.riskLevel !== 'read',
+		);
+		if (!write) throw new Error('no write route');
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, write.method, write.path),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
 	});
 });

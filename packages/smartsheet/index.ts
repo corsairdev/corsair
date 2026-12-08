@@ -42,8 +42,10 @@ export type SmartsheetPluginOptions = {
 	 */
 	region?: SmartsheetRegion;
 	/**
-	 * The default tenant's webhook `sharedSecret` (from `webhooks.create`). Other
-	 * tenants use the `webhook_signature` stored on their account.
+	 * A webhook `sharedSecret` for the default tenant (from `webhooks.create`);
+	 * other tenants use the `webhook_signature` stored on their account. Optional:
+	 * a callback this secret doesn't verify is checked against the secret of the
+	 * webhook it names, read with the account's token.
 	 */
 	webhookSecret?: string;
 	webhookHooks?: InternalSmartsheetPlugin['webhookHooks'];
@@ -54,10 +56,11 @@ export type SmartsheetPluginOptions = {
 
 /**
  * One access token per connected account, sent as a Bearer token, with the
- * account's Smartsheet region beside it.
+ * account's Smartsheet region beside it. `webhook_id` routes a delivery whose
+ * URL names no tenant to the account that owns that webhook.
  */
 export const smartsheetAuthConfig = {
-	api_key: { account: ['region'] as const },
+	api_key: { account: ['region', 'webhook_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type SmartsheetContext = CorsairPluginContext<
@@ -159,7 +162,10 @@ export function smartsheet<const T extends SmartsheetPluginOptions>(
 			if (source === 'webhook') {
 				return (
 					local?.webhookSecret ??
-					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature())) ??
+					(await tryGetStoredKey(
+						() =>
+							ctx.keys?.get_webhook_signature() ?? Promise.resolve(undefined),
+					)) ??
 					''
 				);
 			}

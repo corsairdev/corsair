@@ -221,23 +221,22 @@ it('keeps Smartsheet error message and errorCode on a 404', async () => {
 	);
 });
 
-it('stops retrying a rate-limited call after core retries', async () => {
-	// 429 with errorCode 4003 "Rate limit exceeded."
+it('returns a rate-limited call at once with the documented wait', async () => {
+	// Smartsheet's 429: errorCode 4003 "Rate limit exceeded.", no Retry-After.
 	answer({
 		status: 429,
 		body: { errorCode: 4003, message: 'Rate limit exceeded.' },
-		headers: { 'retry-after': '0' },
 	});
 	const error = await createSmartsheetOperation('users.getMe')(ctx(), {}).catch(
 		(e: unknown) => e,
 	);
 	expect((error as ApiError).status).toBe(429);
 	expect((error as ApiError).message).toBe(
-		'Smartsheet 429: Rate limit exceeded. (errorCode 4003)',
+		'Smartsheet 429: Rate limit exceeded. (errorCode 4003) Smartsheet allows 300 requests per minute per API token (30 for attachments and cell history); wait at least 60 seconds before retrying.',
 	);
-	// One call plus core's three retries.
-	expect(sent).toHaveLength(4);
-}, 20_000);
+	// Retrying inside the same minute would only spend more of the limit.
+	expect(sent).toHaveLength(1);
+});
 
 it('sends EU and AU accounts to their own region', async () => {
 	answer({

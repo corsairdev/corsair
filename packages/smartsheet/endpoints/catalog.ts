@@ -16,12 +16,14 @@ export const smartsheetEndpointsNested = {
 		list: op('alternateEmails.list'),
 		makePrimary: op('alternateEmails.makePrimary'),
 	},
+	attachmentVersions: {
+		deleteAll: op('attachmentVersions.deleteAll'),
+	},
 	attachments: {
 		attachToComment: op('attachments.attachToComment'),
 		attachToRow: op('attachments.attachToRow'),
 		attachToSheet: op('attachments.attachToSheet'),
 		delete: op('attachments.delete'),
-		deleteVersions: op('attachments.deleteVersions'),
 		get: op('attachments.get'),
 		listOnDiscussion: op('attachments.listOnDiscussion'),
 		listOnRow: op('attachments.listOnRow'),
@@ -116,13 +118,15 @@ export const smartsheetEndpointsNested = {
 	images: {
 		listUrls: op('images.listUrls'),
 	},
+	proofRequests: {
+		deleteAll: op('proofRequests.deleteAll'),
+	},
 	proofs: {
 		attachFile: op('proofs.attachFile'),
 		create: op('proofs.create'),
 		createDiscussion: op('proofs.createDiscussion'),
 		createVersion: op('proofs.createVersion'),
 		delete: op('proofs.delete'),
-		deleteRequests: op('proofs.deleteRequests'),
 		deleteVersion: op('proofs.deleteVersion'),
 		get: op('proofs.get'),
 		list: op('proofs.list'),
@@ -166,6 +170,11 @@ export const smartsheetEndpointsNested = {
 	search: {
 		run: op('search.run'),
 	},
+	sentUpdateRequests: {
+		delete: op('sentUpdateRequests.delete'),
+		get: op('sentUpdateRequests.get'),
+		list: op('sentUpdateRequests.list'),
+	},
 	serverInfo: {
 		get: op('serverInfo.get'),
 	},
@@ -206,11 +215,8 @@ export const smartsheetEndpointsNested = {
 	},
 	updateRequests: {
 		delete: op('updateRequests.delete'),
-		deleteSent: op('updateRequests.deleteSent'),
 		get: op('updateRequests.get'),
-		getSent: op('updateRequests.getSent'),
 		list: op('updateRequests.list'),
-		listSent: op('updateRequests.listSent'),
 		send: op('updateRequests.send'),
 		update: op('updateRequests.update'),
 	},
@@ -257,6 +263,9 @@ export const smartsheetEndpointSchemas = {
 	'alternateEmails.makePrimary': smartsheetSchemaEntry(
 		'alternateEmails.makePrimary',
 	),
+	'attachmentVersions.deleteAll': smartsheetSchemaEntry(
+		'attachmentVersions.deleteAll',
+	),
 	'attachments.attachToComment': smartsheetSchemaEntry(
 		'attachments.attachToComment',
 	),
@@ -265,9 +274,6 @@ export const smartsheetEndpointSchemas = {
 		'attachments.attachToSheet',
 	),
 	'attachments.delete': smartsheetSchemaEntry('attachments.delete'),
-	'attachments.deleteVersions': smartsheetSchemaEntry(
-		'attachments.deleteVersions',
-	),
 	'attachments.get': smartsheetSchemaEntry('attachments.get'),
 	'attachments.listOnDiscussion': smartsheetSchemaEntry(
 		'attachments.listOnDiscussion',
@@ -347,12 +353,12 @@ export const smartsheetEndpointSchemas = {
 	'groups.removeMember': smartsheetSchemaEntry('groups.removeMember'),
 	'groups.update': smartsheetSchemaEntry('groups.update'),
 	'images.listUrls': smartsheetSchemaEntry('images.listUrls'),
+	'proofRequests.deleteAll': smartsheetSchemaEntry('proofRequests.deleteAll'),
 	'proofs.attachFile': smartsheetSchemaEntry('proofs.attachFile'),
 	'proofs.create': smartsheetSchemaEntry('proofs.create'),
 	'proofs.createDiscussion': smartsheetSchemaEntry('proofs.createDiscussion'),
 	'proofs.createVersion': smartsheetSchemaEntry('proofs.createVersion'),
 	'proofs.delete': smartsheetSchemaEntry('proofs.delete'),
-	'proofs.deleteRequests': smartsheetSchemaEntry('proofs.deleteRequests'),
 	'proofs.deleteVersion': smartsheetSchemaEntry('proofs.deleteVersion'),
 	'proofs.get': smartsheetSchemaEntry('proofs.get'),
 	'proofs.list': smartsheetSchemaEntry('proofs.list'),
@@ -391,6 +397,11 @@ export const smartsheetEndpointSchemas = {
 	'rows.sort': smartsheetSchemaEntry('rows.sort'),
 	'rows.update': smartsheetSchemaEntry('rows.update'),
 	'search.run': smartsheetSchemaEntry('search.run'),
+	'sentUpdateRequests.delete': smartsheetSchemaEntry(
+		'sentUpdateRequests.delete',
+	),
+	'sentUpdateRequests.get': smartsheetSchemaEntry('sentUpdateRequests.get'),
+	'sentUpdateRequests.list': smartsheetSchemaEntry('sentUpdateRequests.list'),
 	'serverInfo.get': smartsheetSchemaEntry('serverInfo.get'),
 	'shares.create': smartsheetSchemaEntry('shares.create'),
 	'shares.delete': smartsheetSchemaEntry('shares.delete'),
@@ -426,13 +437,8 @@ export const smartsheetEndpointSchemas = {
 	'summaryFields.list': smartsheetSchemaEntry('summaryFields.list'),
 	'summaryFields.update': smartsheetSchemaEntry('summaryFields.update'),
 	'updateRequests.delete': smartsheetSchemaEntry('updateRequests.delete'),
-	'updateRequests.deleteSent': smartsheetSchemaEntry(
-		'updateRequests.deleteSent',
-	),
 	'updateRequests.get': smartsheetSchemaEntry('updateRequests.get'),
-	'updateRequests.getSent': smartsheetSchemaEntry('updateRequests.getSent'),
 	'updateRequests.list': smartsheetSchemaEntry('updateRequests.list'),
-	'updateRequests.listSent': smartsheetSchemaEntry('updateRequests.listSent'),
 	'updateRequests.send': smartsheetSchemaEntry('updateRequests.send'),
 	'updateRequests.update': smartsheetSchemaEntry('updateRequests.update'),
 	'users.add': smartsheetSchemaEntry('users.add'),
@@ -493,32 +499,32 @@ export const smartsheetEndpointMeta = {
 		description:
 			'Make alternate email primary. Makes the specified alternate email address to become the primary email address for the specified user. > **Who can use this operation?** > > - **Plans:** Only Enterprise and Advanced Work Management plans with this feature activated by Support can use this method.',
 	},
+	'attachmentVersions.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete all versions. Deletes all versions of the attachment corresponding to the specified attachmentId. For attachments with multiple versions, this effectively deletes the attachment from the object that it’s attached to.',
+	},
 	'attachments.attachToComment': {
 		riskLevel: 'write',
 		description:
-			'Attach file or URL to comment. Attaches a file to the comment. The URL can be any of the following: * Normal URL (attachmentType "LINK") * Box.com URL (attachmentType "BOX_COM") * Dropbox URL (attachmentType "DROPBOX") * Egnyte URL (attachmentType "EGNYTE") * Evernote URL (attachmentType "EVERNOTE") * Google Drive URL (attachmentType "GOOGLE_DRIVE") * OneDrive URL (attachmentType "ONEDRIVE") > **Important:** Smartsheet Gov allows only the following attachment types: > - BOX_COM > - FILE > - GOOGLE_DRIVE > - LINK > - ONEDRIVE > **Important:** The file size limit is 30mb. Sends the file itself;',
+			'Attach file to comment. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.',
 	},
 	'attachments.attachToRow': {
 		riskLevel: 'write',
 		description:
-			'Attach file or URL to row. Attaches a file to the row. The URL can be any of the following: * Normal URL (attachmentType "LINK") * Box.com URL (attachmentType "BOX_COM") * Dropbox URL (attachmentType "DROPBOX") * Egnyte URL (attachmentType "EGNYTE") * Evernote URL (attachmentType "EVERNOTE") * Google Drive URL (attachmentType "GOOGLE_DRIVE") * OneDrive URL (attachmentType "ONEDRIVE") > **Important:** Smartsheet Gov allows only the following attachment types: > - BOX_COM > - FILE > - GOOGLE_DRIVE > - LINK > - ONEDRIVE > **Important:** The file size limit is 30mb. Sends the file itself; the file',
+			'Attach file to row. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.',
 	},
 	'attachments.attachToSheet': {
 		riskLevel: 'write',
 		description:
-			'Attach file or URL to sheet. Attaches a file to the sheet. The URL can be any of the following: * Normal URL (attachmentType "LINK") * Box.com URL (attachmentType "BOX_COM") * Dropbox URL (attachmentType "DROPBOX") * Egnyte URL (attachmentType "EGNYTE") * Evernote URL (attachmentType "EVERNOTE") * Google Drive URL (attachmentType "GOOGLE_DRIVE") * OneDrive URL (attachmentType "ONEDRIVE") > **Important:** Smartsheet Gov allows only the following attachment types: > - BOX_COM > - FILE > - GOOGLE_DRIVE > - LINK > - ONEDRIVE > **Important:** The file size limit is 30mb. Sends the file itself; the',
+			'Attach file to sheet. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.',
 	},
 	'attachments.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete attachment. Deletes the attachment specified in the URL.',
-	},
-	'attachments.deleteVersions': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete all versions. Deletes all versions of the attachment corresponding to the specified attachmentId. For attachments with multiple versions, this effectively deletes the attachment from the object that it’s attached to.',
 	},
 	'attachments.get': {
 		riskLevel: 'read',
@@ -548,7 +554,7 @@ export const smartsheetEndpointMeta = {
 	'attachments.uploadVersion': {
 		riskLevel: 'write',
 		description:
-			'Attach new version. Uploads a new version of a file to a sheet or row. This operation can be performed using a simple upload or a multipart upload. Sends the file itself; the file name goes in Content-Disposition.',
+			'Attach new version. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.',
 	},
 	'automationRules.delete': {
 		riskLevel: 'destructive',
@@ -566,9 +572,9 @@ export const smartsheetEndpointMeta = {
 			'List all automation rules. Returns all automation rules associated with the specified sheet. Multistep workflows are not returned via the API.',
 	},
 	'automationRules.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update an automation rule. Updates an existing automation rule. When sending an AutomationRule, you must always specify **action.type** and it must match the existing rule type.',
+			'Update an automation rule. Setting `enabled` turns the rule on, and it starts sending its alerts, approval or update requests to people. Updates an existing automation rule. When sending an AutomationRule, you must always specify **action.type** and it must match the existing rule type.',
 	},
 	'cells.addImage': {
 		riskLevel: 'write',
@@ -807,9 +813,9 @@ export const smartsheetEndpointMeta = {
 			'Add group members. Adds one or more members to a group. **_This operation supports both single-object and bulk semantics.',
 	},
 	'groups.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add group. Creates a new group. **_This operation is only available to group administrators and system administrators._**',
+			'Add group. Adding members gives them access to everything shared with the group. Creates a new group. **_This operation is only available to group administrators and system administrators._**',
 	},
 	'groups.delete': {
 		riskLevel: 'destructive',
@@ -843,6 +849,12 @@ export const smartsheetEndpointMeta = {
 		description:
 			'List image URLs. Posts an array of Image Url objects that can be used to retrieve the specified cell images.',
 	},
+	'proofRequests.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete proof requests. Deletes all proof requests in a proof.',
+	},
 	'proofs.attachFile': {
 		riskLevel: 'write',
 		description:
@@ -859,19 +871,13 @@ export const smartsheetEndpointMeta = {
 	'proofs.createVersion': {
 		riskLevel: 'write',
 		description:
-			'Create proof version. Creates a proof version. Proof ID must be for the original proof. Sends the file itself; the file name goes in Content-Disposition.',
+			'Create proof version. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.',
 	},
 	'proofs.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete proof. Deletes the proof including all versions. The proofId must be for the original version.',
-	},
-	'proofs.deleteRequests': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete proof requests. Deletes all proof requests in a proof.',
 	},
 	'proofs.deleteVersion': {
 		riskLevel: 'destructive',
@@ -1053,6 +1059,22 @@ export const smartsheetEndpointMeta = {
 		description:
 			"Search everything. Searches all sheets that the user can access, for the specified text. > **Important:** If you have't used the public API in a while, we will need to provision your data.",
 	},
+	'sentUpdateRequests.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete sent update request. Deletes the specified sent update request. **Delete operation is supported only when the specified sent update request is in the pending status.',
+	},
+	'sentUpdateRequests.get': {
+		riskLevel: 'read',
+		description:
+			'Get sent update request. Gets the specified sent update request on the sheet.',
+	},
+	'sentUpdateRequests.list': {
+		riskLevel: 'read',
+		description:
+			'Lists sent update requests. Lists summarized sent update requests on the sheet. For comprehensive details on a sent update request, refer to Get sent update request.',
+	},
 	'serverInfo.get': {
 		riskLevel: 'read',
 		description: 'Gets application constants.',
@@ -1209,31 +1231,15 @@ export const smartsheetEndpointMeta = {
 		description:
 			'Delete an update request. Terminates the future scheduled delivery of the update request specified in the URL.',
 	},
-	'updateRequests.deleteSent': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete sent update request. Deletes the specified sent update request. **Delete operation is supported only when the specified sent update request is in the pending status.',
-	},
 	'updateRequests.get': {
 		riskLevel: 'read',
 		description:
 			'Get an update request. Gets the specified update request for the sheet that has a future schedule. The rowIds and columnIds in the returned UpdateRequest object represent the list at the time the update request was created or last modified.',
 	},
-	'updateRequests.getSent': {
-		riskLevel: 'read',
-		description:
-			'Get sent update request. Gets the specified sent update request on the sheet.',
-	},
 	'updateRequests.list': {
 		riskLevel: 'read',
 		description:
 			'List update requests. Gets a summarized list of all update requests that have future schedules associated with the specified sheet. Only the following fields are returned in the response: * **id** * **ccMe** * **createdAt** * **message** * **modifiedAt** * **schedule** * **sendTo** * **sentBy** * **subject** > **Note:** For pagination guidance, refer to Pagination.',
-	},
-	'updateRequests.listSent': {
-		riskLevel: 'read',
-		description:
-			'Lists sent update requests. Lists summarized sent update requests on the sheet. For comprehensive details on a sent update request, refer to Get sent update request.',
 	},
 	'updateRequests.send': {
 		riskLevel: 'destructive',
@@ -1243,7 +1249,7 @@ export const smartsheetEndpointMeta = {
 	'updateRequests.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update an update request. Changes the specified update request for the sheet. **Making changes to update requests that do not have future scheduled delivery is not allowed.** The UpdateRequest object in the request body must specify one or more of the following attributes: * **ccMe:** Boolean * **columnIds:** number[] * **includeAttachments:** Boolean * **includeDiscussions:** Boolean * **message:** string * **schedule:** Schedule object * **sendTo:** Recipient[] * **subject:** string If an error occurs because the request specified one or more *alternate email addresses*, please retry using t',
+			'Update an update request. Changes an update request that Smartsheet emails to its recipients on its schedule. Changes the specified update request for the sheet. **Making changes to update requests that do not have future scheduled delivery is not allowed.** The UpdateRequest object in the request body must specify one or more of the following attributes: * **ccMe:** Boolean * **columnIds:** number[] * **includeAttachments:** Boolean * **includeDiscussions:** Boolean * **message:** string * **schedule:** Schedule object * **sendTo:** Recipient[] * **subject:** string If an error occurs because',
 	},
 	'users.add': {
 		riskLevel: 'destructive',
@@ -1298,14 +1304,14 @@ export const smartsheetEndpointMeta = {
 			"Remove user from plan. Deactivates the user's membership to the plan. In the plan, the user maintains ownership of items but has read-only access to those items and shared items.",
 	},
 	'users.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update user. Updates attributes of the specified user. > **Who can use this operation?** > > **Permissions:** System Admin.',
+			'Update user. Can make a user a system admin or a licensed sheet creator (a paid seat). Updates attributes of the specified user. > **Who can use this operation?** > > **Permissions:** System Admin.',
 	},
 	'users.updateProfileImage': {
 		riskLevel: 'write',
 		description:
-			'Update user profile image. Uploads an image to the user profile. Uploading a profile image differs from Adding an Image to a Cell in the following ways: * A **Content-Length** header is not required * Allowable file types are limited to: gif, jpg, and png * Maximum file size is determined by the following rules: * If you have not defined a custom size and the image is larger than 1050 x 1050 pixels, Smartsheet scales the image down to 1050 x 1050 * If you have defined a custom size, Smartsheet uses that as the file size max * If the image is not square, Smartsheet uses a solid color to pad the',
+			'Update user profile image. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.',
 	},
 	'users.upgrade': {
 		riskLevel: 'destructive',
@@ -1324,24 +1330,24 @@ export const smartsheetEndpointMeta = {
 			'Delete webhook. Permanently deletes the specified webhook. > **Important:** This operation permanently deletes the webhook.',
 	},
 	'webhooks.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Get webhook. Gets a matching webhook based on the specified ID.',
+			'Get webhook. Returns the webhook with its live `sharedSecret`, which signs its callbacks, so it needs approval. Gets a matching webhook based on the specified ID.',
 	},
 	'webhooks.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'List webhooks. Gets the list of all *webhooks* that the user owns (if a user-generated token was used to make the request) or the list of all webhooks associated with the third-party app (if a third-party app made the request). Items in the response are ordered by API creation date (most recent first).',
+			'List webhooks. Returns every webhook with its live `sharedSecret`, which signs its callbacks, so it needs approval. Gets the list of all *webhooks* that the user owns (if a user-generated token was used to make the request) or the list of all webhooks associated with the third-party app (if a third-party app made the request). Items in the response are ordered by API creation date (most recent first).',
 	},
 	'webhooks.resetSharedSecret': {
 		riskLevel: 'destructive',
 		description:
-			"Reset shared secret. Resets the shared secret for the specified webhook. You can improve security by using this operation to rotate an API client webhooks' shared secrets at periodic intervals.",
+			"Reset shared secret. Callbacks signed with the old secret stop verifying. Resets the shared secret for the specified webhook. You can improve security by using this operation to rotate an API client webhooks' shared secrets at periodic intervals.",
 	},
 	'webhooks.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Update webhook. Updates the matching Webhook. > **Important:** If you set `enabled` to `true`, the behavior and result depend on the webhook's `status` and may trigger a webhook verification or, in some cases, cause an error.",
+			"Update webhook. Enabling a webhook starts callbacks to its callbackUrl. Updates the matching Webhook. > **Important:** If you set `enabled` to `true`, the behavior and result depend on the webhook's `status` and may trigger a webhook verification or, in some cases, cause an error.",
 	},
 	'workspaces.copy': {
 		riskLevel: 'write',

@@ -1,10 +1,13 @@
 import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
+import type { SmartsheetContext } from './index';
 import { smartsheet } from './index';
 import {
+	clearSmartsheetWebhookSecrets,
 	matchSmartsheetTenantWebhook,
 	matchSmartsheetWebhook,
+	smartsheetWebhooksNested,
 	verifySmartsheetSignature,
 } from './webhooks';
 
@@ -226,5 +229,148 @@ describe('matching', () => {
 				body: '{"challenge":"c","webhookId":9223372036854775807}',
 			}),
 		).toEqual({ linkType: 'webhook_id', externalId: '9223372036854775807' });
+	});
+});
+
+describe('several webhooks per tenant', () => {
+	// Two sheets, two webhooks, two secrets. The secrets come from
+	// GET /webhooks/{webhookId} (the Webhook object carries `sharedSecret`).
+	const secrets: Record<string, string> = {
+		'8444254503626628': '216ejjzdnq17mq1q8xs7d4hu8b',
+		'1234567890123456': 'a7c1d2b49f3e8d6c5b4a3f2e1d',
+	};
+	let calls: Array<{ url: string; auth: string | null }> = [];
+
+	beforeEach(() => {
+		clearSmartsheetWebhookSecrets();
+		calls = [];
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+			const url = String(input);
+			calls.push({
+				url,
+				auth: new Headers(init?.headers).get('authorization'),
+			});
+			const id = /\/webhooks\/(\d+)$/.exec(url)?.[1] ?? '';
+			const secret = secrets[id];
+			return secret
+				? new Response(
+						JSON.stringify({
+							id: Number(id),
+							name: 'Webhook #1',
+							scope: 'sheet',
+							scopeObjectId: 4583173393803140,
+							events: ['*.*'],
+							callbackUrl: 'https://hooks.acme-corp.com/smartsheet',
+							sharedSecret: secret,
+							enabled: true,
+							status: 'ENABLED',
+							version: 1,
+						}),
+						{ status: 200, headers: { 'content-type': 'application/json' } },
+					)
+				: new Response(
+						JSON.stringify({ errorCode: 1006, message: 'Not Found' }),
+						{ status: 404, headers: { 'content-type': 'application/json' } },
+					);
+		});
+	});
+
+	afterEach(() => {
+		jest.restoreAllMocks();
+	});
+
+	function callbackFor(webhookId: string) {
+		return sheetCallback.replace(
+			'"webhookId":8444254503626628',
+			`"webhookId":${webhookId}`,
+		);
+	}
+
+	function deliverWithToken(body: string, secret: string) {
+		return processWebhook(
+			createCorsair({ plugins: [smartsheet({ key: 'ss-token-123' })] }),
+			{
+				'content-type': 'application/json',
+				'smartsheet-hmac-sha256': sign(body, secret),
+			},
+			body,
+			undefined,
+			{ plugin: 'smartsheet' },
+		);
+	}
+
+	it('verifies each webhook with its own secret, read once with the account token', async () => {
+		const first = callbackFor('8444254503626628');
+		const second = callbackFor('1234567890123456');
+		expect(
+			(await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b')).response,
+		).toMatchObject({ success: true });
+		expect(
+			(await deliverWithToken(second, 'a7c1d2b49f3e8d6c5b4a3f2e1d')).response,
+		).toMatchObject({ success: true });
+		// A second delivery reuses the secret already read.
+		expect(
+			(await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b')).response,
+		).toMatchObject({ success: true });
+		expect(calls).toEqual([
+			{
+				url: 'https://api.smartsheet.com/2.0/webhooks/8444254503626628',
+				auth: 'Bearer ss-token-123',
+			},
+			{
+				url: 'https://api.smartsheet.com/2.0/webhooks/1234567890123456',
+				auth: 'Bearer ss-token-123',
+			},
+		]);
+	});
+
+	it("refuses a callback signed with another webhook's secret", async () => {
+		const second = callbackFor('1234567890123456');
+		const result = await deliverWithToken(second, '216ejjzdnq17mq1q8xs7d4hu8b');
+		expect(result.response).toEqual({
+			success: false,
+			error: 'Invalid Smartsheet-Hmac-SHA256 signature',
+			statusCode: 401,
+		});
+	});
+
+	it('refuses a webhook the account cannot read, and does not ask again at once', async () => {
+		const unknown = callbackFor('9999999999999999');
+		for (let i = 0; i < 2; i++) {
+			const result = await deliverWithToken(unknown, 'anything');
+			expect(result.response).toMatchObject({
+				success: false,
+				statusCode: 401,
+			});
+		}
+		expect(calls).toHaveLength(1);
+	});
+
+	it("reads a tenant's webhook with that tenant's stored token, not the default key", async () => {
+		const body = callbackFor('1234567890123456');
+		const ctx = {
+			key: '',
+			tenantId: 'acme',
+			options: { key: 'default-tenant-token' },
+			keys: {
+				get_api_key: () => Promise.resolve('acme-token'),
+				get_region: () => Promise.resolve('eu'),
+				get_webhook_signature: () => Promise.resolve(null),
+			},
+		} as unknown as SmartsheetContext;
+		const result = await smartsheetWebhooksNested.sheet.events.handler(ctx, {
+			payload: JSON.parse(body),
+			rawBody: body,
+			headers: {
+				'smartsheet-hmac-sha256': sign(body, 'a7c1d2b49f3e8d6c5b4a3f2e1d'),
+			},
+		});
+		expect(result).toMatchObject({ success: true });
+		expect(calls).toEqual([
+			{
+				url: 'https://api.smartsheet.eu/2.0/webhooks/1234567890123456',
+				auth: 'Bearer acme-token',
+			},
+		]);
 	});
 });

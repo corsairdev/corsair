@@ -5,7 +5,9 @@ import type {
 	WebhookRequest,
 	WebhookTenantMatch,
 } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
+import { makeSmartsheetRequest, tryGetStoredKey } from '../client';
 import type { SmartsheetContext } from '../index';
 
 // Smartsheet webhooks (developers.smartsheet.com/api/smartsheet/guides/webhooks):
@@ -14,7 +16,9 @@ import type { SmartsheetContext } from '../index';
 //   only `{ challenge, webhookId }`. The answer echoes the value in the
 //   `Smartsheet-Hook-Response` header or a `smartsheetHookResponse` field.
 // - every callback is signed: `Smartsheet-Hmac-SHA256` is the hex HMAC-SHA256
-//   of the body with the webhook's `sharedSecret`.
+//   of the body with the webhook's `sharedSecret`. Each webhook (one per sheet)
+//   has its own secret, so a tenant with several webhooks has several secrets:
+//   the secret is looked up by the callback's `webhookId` (see secretFor).
 // - event callbacks carry `scope` (`sheet` or `plan`), `scopeObjectId` and a
 //   "skinny" `events` list; status change callbacks carry `newWebhookStatus`.
 // Every match reads the body: Hub keeps no signature headers for retries.
@@ -122,6 +126,118 @@ export function verifySmartsheetSignature(
 	return timingSafeEqual(digest, Buffer.from(signature, 'hex'));
 }
 
+/** The callback's `webhookId`, read from the raw text so a 64-bit id keeps every digit. */
+function webhookIdOf(raw: unknown): string | undefined {
+	const text =
+		typeof raw === 'string'
+			? raw
+			: raw === undefined
+				? ''
+				: JSON.stringify(raw);
+	return /"webhookId"\s*:\s*"?(\d{1,20})"?/.exec(text)?.[1];
+}
+
+/** A looked-up secret is reused this long. */
+const SECRET_TTL_MS = 5 * 60_000;
+/** A webhook id the account can't read is not asked for again this long. */
+const MISSING_TTL_MS = 60_000;
+/** A cached secret that fails is read again at most this often. */
+const REFRESH_AFTER_MS = 30_000;
+const MAX_CACHED = 1_000;
+
+type CachedSecret = { secret?: string; fetchedAt: number };
+const secretCache = new Map<string, CachedSecret>();
+
+/** Drops every looked-up webhook secret (tests). */
+export function clearSmartsheetWebhookSecrets(): void {
+	secretCache.clear();
+}
+
+/**
+ * The account's API token in a webhook context: the `key` option for the
+ * default tenant, otherwise the `api_key` stored on the tenant's account.
+ */
+async function apiTokenOf(ctx: SmartsheetContext): Promise<string | undefined> {
+	if ((ctx.tenantId ?? 'default') === 'default' && ctx.options.key) {
+		return ctx.options.key;
+	}
+	// Without a database (plugin options only) there is no keys accessor.
+	return tryGetStoredKey(
+		() => ctx.keys?.get_api_key() ?? Promise.resolve(undefined),
+	);
+}
+
+/**
+ * The `sharedSecret` of the webhook a callback names, from
+ * `GET /webhooks/{webhookId}` with the tenant's own token (so a tenant only
+ * ever reads its own webhooks), cached per tenant and webhook. `refresh` reads
+ * it again (after `webhooks.resetSharedSecret`), at most every 30 seconds.
+ */
+async function secretFor(
+	ctx: SmartsheetContext,
+	webhookId: string,
+	refresh: boolean,
+): Promise<string | undefined> {
+	const cacheKey = `${ctx.tenantId ?? 'default'}:${webhookId}`;
+	const cached = secretCache.get(cacheKey);
+	const age = cached ? Date.now() - cached.fetchedAt : Number.POSITIVE_INFINITY;
+	const fresh = cached?.secret ? age < SECRET_TTL_MS : age < MISSING_TTL_MS;
+	if (cached && fresh && !(refresh && age >= REFRESH_AFTER_MS)) {
+		return cached.secret;
+	}
+	const token = await apiTokenOf(ctx);
+	if (!token) return undefined;
+	let secret: string | undefined;
+	try {
+		// `unknown` fields because the body is untrusted provider JSON, narrowed below.
+		const webhook = (await makeSmartsheetRequest(
+			{ ...ctx, key: token },
+			{
+				method: 'GET',
+				path: '/webhooks/{webhookId}',
+				pathParameters: { webhookId },
+			},
+		)) as { sharedSecret?: unknown } | null;
+		secret =
+			typeof webhook?.sharedSecret === 'string' && webhook.sharedSecret
+				? webhook.sharedSecret
+				: undefined;
+	} catch (error) {
+		// Not this account's webhook (or gone): refuse, and remember for a minute.
+		// Anything else (a 429, a 5xx) fails the delivery so Smartsheet retries it.
+		if (!(error instanceof ApiError) || ![403, 404].includes(error.status)) {
+			throw error;
+		}
+	}
+	if (secretCache.size >= MAX_CACHED) secretCache.clear();
+	secretCache.set(cacheKey, { secret, fetchedAt: Date.now() });
+	return secret;
+}
+
+/**
+ * Checks a callback's signature: first with the configured secret
+ * (`webhookSecret` or the stored `webhook_signature`), then with the secret of
+ * the webhook the callback names.
+ */
+async function verifiedFor(
+	ctx: SmartsheetContext,
+	request: WebhookRequest,
+): Promise<boolean> {
+	if (ctx.key && verifySmartsheetSignature(request, ctx.key)) return true;
+	const signature = header(request.headers, SIGNATURE_HEADER)?.trim();
+	if (!signature || !/^[0-9a-f]{64}$/i.test(signature)) return false;
+	const webhookId = webhookIdOf(request.rawBody ?? request.payload);
+	if (!webhookId) return false;
+	const secret = await secretFor(ctx, webhookId, false);
+	if (secret && verifySmartsheetSignature(request, secret)) return true;
+	const again = await secretFor(ctx, webhookId, true);
+	return (
+		again !== undefined &&
+		again !== secret &&
+		verifySmartsheetSignature(request, again)
+	);
+}
+
 function signedCallback<T extends z.ZodType>(
 	schema: T,
 ): CorsairWebhook<SmartsheetContext, unknown, z.output<T>> {
@@ -129,10 +245,7 @@ function signedCallback<T extends z.ZodType>(
 		match: (request) => schema.safeParse(parseBody(request.body)).success,
 		handler: async (ctx, request) => {
 			// Hub checked the signature before delivering (rule: hubVerified).
-			if (
-				request.hubVerified !== true &&
-				!verifySmartsheetSignature(request, ctx.key)
-			) {
+			if (request.hubVerified !== true && !(await verifiedFor(ctx, request))) {
 				return {
 					success: false,
 					statusCode: 401,
@@ -242,16 +355,15 @@ export function matchSmartsheetWebhook(request: RawWebhookRequest): boolean {
 }
 
 /**
- * Each tenant owns its webhooks: deliveries route by `webhookId`. The id is
- * read from the raw text, so a 64-bit id keeps every digit.
+ * Each tenant owns its webhooks: a delivery whose URL names no tenant routes
+ * to the account that stores its `webhookId` as `webhook_id`. A tenant with
+ * several webhooks (one per sheet) puts `?tenantId=<tenant>` in each
+ * callbackUrl instead. The id is read from the raw text, so a 64-bit id keeps
+ * every digit.
  */
 export function matchSmartsheetTenantWebhook(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
-	const raw =
-		typeof request.body === 'string'
-			? request.body
-			: JSON.stringify(request.body ?? null);
-	const found = /"webhookId"\s*:\s*"?(\d+)"?/.exec(raw);
-	return found?.[1] ? { linkType: 'webhook_id', externalId: found[1] } : null;
+	const found = webhookIdOf(request.body ?? null);
+	return found ? { linkType: 'webhook_id', externalId: found } : null;
 }

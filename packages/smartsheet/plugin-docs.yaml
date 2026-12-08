@@ -10,9 +10,11 @@ overviewNote: |
 
   Smartsheet runs separate regions. Accounts on smartsheet.eu or smartsheet.au set `region` to `eu` or `au` (stored on the account as `region`); the default is `us` (api.smartsheet.com).
 
-  Lists take `page` and `pageSize` (or `includeAll: true`); some newer lists page with `paginationType: token` and `lastKey`.
+  Most lists take `page` and `pageSize` (or `includeAll: true`). Dashboards, workspaces, folder and workspace children, shares, report scope and columns, and user plans take `maxItems` and pass the returned `lastKey` back for the next page. `events.list` pages with `streamPosition` and `moreAvailable`.
 
-  Webhooks: create one with `webhooks.create`, store its `sharedSecret` as the account's `webhook_signature` (or pass `webhookSecret`), then enable it with `webhooks.update` (`enabled: true`). Smartsheet sends a verification challenge, which the plugin answers, and signs each callback with HMAC-SHA256 of the body. Callbacks are "skinny": they name the changed objects; read the sheet for the data.
+  Smartsheet allows 300 requests per minute per API token; posting a file attachment or reading cell history counts as 10 (30 per minute). A 429 (errorCode 4003) is returned at once rather than retried, because Smartsheet asks callers to wait at least 60 seconds before retrying.
+
+  Webhooks: create one per sheet with `webhooks.create`, then enable it with `webhooks.update` (`enabled: true`). Each webhook has its own `sharedSecret`: the plugin looks it up by the callback's `webhookId` with the tenant's own token and caches it for five minutes (`webhookSecret` or a stored `webhook_signature` is tried first). A delivery whose URL names no tenant goes to the account whose `webhook_id` matches; a tenant with several webhooks adds `?tenantId=<tenant>` to each callbackUrl. Smartsheet sends a verification challenge, which the plugin answers, and signs each callback with HMAC-SHA256 of the body. Callbacks are "skinny": they name the changed objects; read the sheet for the data.
 examples:
   read:
     path: sheets.list
@@ -24,7 +26,7 @@ examples:
     args: {"sheetId": 4583173393803140, "body": [{"toBottom": true, "cells": [{"columnId": 7960873114331012, "value": "Draft budget"}]}]}
 apiExamples:
   alternateEmails.add:
-    args: {"userId": 94094820842, "body": [{"email": "jane.doe@example.com"}]}
+    args: {"userId": 94094820842, "body": [{"email": "jane.doe@smartsheet.com"}]}
   alternateEmails.delete:
     args: {"userId": 94094820842, "alternateEmailId": 123456789}
   alternateEmails.get:
@@ -33,6 +35,8 @@ apiExamples:
     args: {"userId": 94094820842}
   alternateEmails.makePrimary:
     args: {"userId": 94094820842, "alternateEmailId": 123456789}
+  attachmentVersions.deleteAll:
+    args: {"sheetId": 4583173393803140, "attachmentId": 4583173393803140}
   attachments.attachToComment:
     args: {"sheetId": 4583173393803140, "commentId": 7144101943502724, "file": {"base64": "TmFtZSxTdGF0dXMKQnVkZ2V0LERvbmUK", "filename": "q3-budget.csv", "contentType": "text/csv"}}
   attachments.attachToRow:
@@ -40,8 +44,6 @@ apiExamples:
   attachments.attachToSheet:
     args: {"sheetId": 4583173393803140, "file": {"base64": "TmFtZSxTdGF0dXMKQnVkZ2V0LERvbmUK", "filename": "q3-budget.csv", "contentType": "text/csv"}}
   attachments.delete:
-    args: {"sheetId": 4583173393803140, "attachmentId": 4583173393803140}
-  attachments.deleteVersions:
     args: {"sheetId": 4583173393803140, "attachmentId": 4583173393803140}
   attachments.get:
     args: {"sheetId": 4583173393803140, "attachmentId": 4583173393803140}
@@ -130,7 +132,7 @@ apiExamples:
   events.list:
     args: {}
   events.listFiltered:
-    args: {}
+    args: {"sheetIds": ["4583173393803140"], "since": "2026-11-01T00:00:00Z", "maxCount": 100}
   favorites.add:
     args: {"body": [{"type": "sheet", "objectId": 4583173393803140}]}
   favorites.delete:
@@ -158,9 +160,9 @@ apiExamples:
   folders.update:
     args: {"folderId": 7116448184199044}
   groups.addMembers:
-    args: {"groupId": 2331373580117892, "body": [{"email": "jane.doe@example.com"}]}
+    args: {"groupId": 2331373580117892, "body": [{"email": "jane.doe@smartsheet.com"}]}
   groups.create:
-    args: {}
+    args: {"name": "API-created Group", "description": "Group created via API", "members": [{"email": "john.doe@smartsheet.com"}]}
   groups.delete:
     args: {"groupId": 2331373580117892}
   groups.get:
@@ -173,6 +175,8 @@ apiExamples:
     args: {"groupId": 2331373580117892}
   images.listUrls:
     args: {"body": [{"imageId": "e1znCxhuZo_soEJtUmmX_A", "height": 40, "width": 20}]}
+  proofRequests.deleteAll:
+    args: {"sheetId": 4583173393803140, "proofId": 4583173393803140}
   proofs.attachFile:
     args: {"sheetId": 4583173393803140, "proofId": 4583173393803140, "file": {"base64": "TmFtZSxTdGF0dXMKQnVkZ2V0LERvbmUK", "filename": "q3-budget.csv", "contentType": "text/csv"}}
   proofs.create:
@@ -182,8 +186,6 @@ apiExamples:
   proofs.createVersion:
     args: {"sheetId": 4583173393803140, "proofId": 4583173393803140, "file": {"base64": "TmFtZSxTdGF0dXMKQnVkZ2V0LERvbmUK", "filename": "q3-budget.csv", "contentType": "text/csv"}}
   proofs.delete:
-    args: {"sheetId": 4583173393803140, "proofId": 4583173393803140}
-  proofs.deleteRequests:
     args: {"sheetId": 4583173393803140, "proofId": 4583173393803140}
   proofs.deleteVersion:
     args: {"sheetId": 4583173393803140, "proofId": 4583173393803140}
@@ -257,10 +259,16 @@ apiExamples:
     args: {"sheetId": 4583173393803140, "body": [{"id": 2361756178769796, "cells": [{"columnId": 7960873114331012, "value": "In progress"}]}]}
   search.run:
     args: {"query": "budget"}
+  sentUpdateRequests.delete:
+    args: {"sheetId": 4583173393803140, "sentUpdateRequestId": 965780272637828}
+  sentUpdateRequests.get:
+    args: {"sheetId": 4583173393803140, "sentUpdateRequestId": 965780272637828}
+  sentUpdateRequests.list:
+    args: {"sheetId": 4583173393803140}
   serverInfo.get:
     args: {}
   shares.create:
-    args: {"assetType": "sheet", "assetId": "4583173393803140", "body": [{"email": "jane.doe@example.com", "accessLevel": "EDITOR"}]}
+    args: {"assetType": "sheet", "assetId": "4583173393803140", "body": [{"email": "jane.doe@smartsheet.com", "accessLevel": "EDITOR"}]}
   shares.delete:
     args: {"shareId": "AQAISF82FOeE", "assetType": "sheet", "assetId": "4583173393803140"}
   shares.get:
@@ -319,22 +327,16 @@ apiExamples:
     args: {"sheetId": 4583173393803140, "body": [{"id": 5629723890335620, "type": "TEXT_NUMBER", "objectValue": "On track", "title": "Status"}]}
   updateRequests.delete:
     args: {"sheetId": 4583173393803140, "updateRequestId": 965780272637828}
-  updateRequests.deleteSent:
-    args: {"sheetId": 4583173393803140, "sentUpdateRequestId": 965780272637828}
   updateRequests.get:
     args: {"sheetId": 4583173393803140, "updateRequestId": 965780272637828}
-  updateRequests.getSent:
-    args: {"sheetId": 4583173393803140, "sentUpdateRequestId": 965780272637828}
   updateRequests.list:
-    args: {"sheetId": 4583173393803140}
-  updateRequests.listSent:
     args: {"sheetId": 4583173393803140}
   updateRequests.send:
     args: {"sheetId": 4583173393803140}
   updateRequests.update:
-    args: {"sheetId": 4583173393803140, "updateRequestId": 965780272637828}
+    args: {"sheetId": 4583173393803140, "updateRequestId": 965780272637828, "subject": "Sample Monthly Update Request", "message": "Please update my online sheet.", "ccMe": false}
   users.add:
-    args: {}
+    args: {"email": "john.doe@smartsheet.com", "admin": false, "licensedSheetCreator": true, "firstName": "John", "lastName": "Doe"}
   users.deactivate:
     args: {"userId": 94094820842}
   users.downgrade:
@@ -374,7 +376,7 @@ apiExamples:
   workspaces.copy:
     args: {"workspaceId": 7116448184199044}
   workspaces.create:
-    args: {}
+    args: {"name": "New workspace"}
   workspaces.createFolder:
     args: {"workspaceId": 7116448184199044}
   workspaces.delete:

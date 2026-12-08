@@ -20,11 +20,11 @@ export const SMARTSHEET_OPERATION_IDS = [
 	'alternateEmails.get',
 	'alternateEmails.list',
 	'alternateEmails.makePrimary',
+	'attachmentVersions.deleteAll',
 	'attachments.attachToComment',
 	'attachments.attachToRow',
 	'attachments.attachToSheet',
 	'attachments.delete',
-	'attachments.deleteVersions',
 	'attachments.get',
 	'attachments.listOnDiscussion',
 	'attachments.listOnRow',
@@ -90,12 +90,12 @@ export const SMARTSHEET_OPERATION_IDS = [
 	'groups.removeMember',
 	'groups.update',
 	'images.listUrls',
+	'proofRequests.deleteAll',
 	'proofs.attachFile',
 	'proofs.create',
 	'proofs.createDiscussion',
 	'proofs.createVersion',
 	'proofs.delete',
-	'proofs.deleteRequests',
 	'proofs.deleteVersion',
 	'proofs.get',
 	'proofs.list',
@@ -132,6 +132,9 @@ export const SMARTSHEET_OPERATION_IDS = [
 	'rows.sort',
 	'rows.update',
 	'search.run',
+	'sentUpdateRequests.delete',
+	'sentUpdateRequests.get',
+	'sentUpdateRequests.list',
 	'serverInfo.get',
 	'shares.create',
 	'shares.delete',
@@ -163,11 +166,8 @@ export const SMARTSHEET_OPERATION_IDS = [
 	'summaryFields.list',
 	'summaryFields.update',
 	'updateRequests.delete',
-	'updateRequests.deleteSent',
 	'updateRequests.get',
-	'updateRequests.getSent',
 	'updateRequests.list',
-	'updateRequests.listSent',
 	'updateRequests.send',
 	'updateRequests.update',
 	'users.add',
@@ -7036,6 +7036,12 @@ export type SmartsheetOperationInputs = {
 		/** ID of the alternate email being accessed. */
 		alternateEmailId: number | string;
 	};
+	'attachmentVersions.deleteAll': {
+		/** ID of the sheet being accessed. */
+		sheetId: number | string;
+		/** ID of the attachment being accessed. */
+		attachmentId: number | string;
+	};
 	'attachments.attachToComment': {
 		/** ID of the sheet being accessed. */
 		sheetId: number | string;
@@ -7059,12 +7065,6 @@ export type SmartsheetOperationInputs = {
 		file: FileInput;
 	};
 	'attachments.delete': {
-		/** ID of the sheet being accessed. */
-		sheetId: number | string;
-		/** ID of the attachment being accessed. */
-		attachmentId: number | string;
-	};
-	'attachments.deleteVersions': {
 		/** ID of the sheet being accessed. */
 		sheetId: number | string;
 		/** ID of the attachment being accessed. */
@@ -7740,6 +7740,12 @@ export type SmartsheetOperationInputs = {
 	'images.listUrls': {
 		body: Array<SmartsheetImageUrlInput>;
 	};
+	'proofRequests.deleteAll': {
+		/** ID of the sheet being accessed. */
+		sheetId: number | string;
+		/** ID of the original proof. */
+		proofId: number | string;
+	};
 	'proofs.attachFile': {
 		/** ID of the sheet being accessed. */
 		sheetId: number | string;
@@ -7772,12 +7778,6 @@ export type SmartsheetOperationInputs = {
 		file: FileInput;
 	};
 	'proofs.delete': {
-		/** ID of the sheet being accessed. */
-		sheetId: number | string;
-		/** ID of the original proof. */
-		proofId: number | string;
-	};
-	'proofs.deleteRequests': {
 		/** ID of the sheet being accessed. */
 		sheetId: number | string;
 		/** ID of the original proof. */
@@ -8176,6 +8176,28 @@ export type SmartsheetOperationInputs = {
 			| 'workspaceNames'
 		>;
 	};
+	'sentUpdateRequests.delete': {
+		/** ID of the sheet being accessed. */
+		sheetId: number | string;
+		/** ID of the sent update request */
+		sentUpdateRequestId: number | string;
+	};
+	'sentUpdateRequests.get': {
+		/** ID of the sheet being accessed. */
+		sheetId: number | string;
+		/** ID of the sent update request */
+		sentUpdateRequestId: number | string;
+	};
+	'sentUpdateRequests.list': {
+		/** ID of the sheet being accessed. */
+		sheetId: number | string;
+		/** If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). */
+		includeAll?: boolean;
+		/** Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. */
+		page?: number;
+		/** The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows… */
+		pageSize?: number;
+	};
 	'serverInfo.get': Record<string, never>;
 	'shares.create': {
 		/** The type of the asset. Used in combination with assetId to determine the asset. */
@@ -8566,35 +8588,13 @@ export type SmartsheetOperationInputs = {
 		/** ID of the Update Request */
 		updateRequestId: number | string;
 	};
-	'updateRequests.deleteSent': {
-		/** ID of the sheet being accessed. */
-		sheetId: number | string;
-		/** ID of the sent update request */
-		sentUpdateRequestId: number | string;
-	};
 	'updateRequests.get': {
 		/** ID of the sheet being accessed. */
 		sheetId: number | string;
 		/** ID of the Update Request */
 		updateRequestId: number | string;
 	};
-	'updateRequests.getSent': {
-		/** ID of the sheet being accessed. */
-		sheetId: number | string;
-		/** ID of the sent update request */
-		sentUpdateRequestId: number | string;
-	};
 	'updateRequests.list': {
-		/** ID of the sheet being accessed. */
-		sheetId: number | string;
-		/** If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). */
-		includeAll?: boolean;
-		/** Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. */
-		page?: number;
-		/** The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows… */
-		pageSize?: number;
-	};
-	'updateRequests.listSent': {
 		/** ID of the sheet being accessed. */
 		sheetId: number | string;
 		/** If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). */
@@ -8641,6 +8641,21 @@ export type SmartsheetOperationInputs = {
 		sheetId: number | string;
 		/** ID of the Update Request */
 		updateRequestId: number | string;
+		/** Send a copy of the email to the sender. */
+		ccMe?: boolean;
+		/** The columns to include. */
+		columnIds?: Array<number>;
+		/** Include attachments. */
+		includeAttachments?: boolean;
+		/** Include discussions. */
+		includeDiscussions?: boolean;
+		/** The message of the email. */
+		message?: string;
+		schedule?: SmartsheetScheduleInput;
+		/** The recipients. */
+		sendTo?: Array<SmartsheetRecipientInput>;
+		/** The subject of the email. */
+		subject?: string;
 	};
 	'users.add': {
 		/** Either true or false to indicate whether to notify the user by email. Default is false. If true, limit is 1000 emails. */
@@ -8917,6 +8932,7 @@ export type SmartsheetOperationOutputs = {
 		/** list of alternate email results */
 		data?: Array<SmartsheetAlternateEmail> | null;
 	};
+	'attachmentVersions.deleteAll': SmartsheetGenericResult;
 	'attachments.attachToComment': SmartsheetGenericResult & {
 		result?: SmartsheetAttachment | null;
 	} & {
@@ -8936,7 +8952,6 @@ export type SmartsheetOperationOutputs = {
 		version?: number | null;
 	};
 	'attachments.delete': SmartsheetGenericResult;
-	'attachments.deleteVersions': SmartsheetGenericResult;
 	'attachments.get': SmartsheetAttachment;
 	'attachments.listOnDiscussion': SmartsheetIndexResult & {
 		/** list of attachments */
@@ -9326,6 +9341,7 @@ export type SmartsheetOperationOutputs = {
 		result?: SmartsheetGroup | null;
 	};
 	'images.listUrls': SmartsheetImageUrlMap;
+	'proofRequests.deleteAll': SmartsheetGenericResult;
 	'proofs.attachFile': SmartsheetGenericResult & {
 		result?: SmartsheetAttachment | null;
 	} & {
@@ -9351,7 +9367,6 @@ export type SmartsheetOperationOutputs = {
 		version?: number | null;
 	};
 	'proofs.delete': SmartsheetGenericResult;
-	'proofs.deleteRequests': SmartsheetGenericResult;
 	'proofs.deleteVersion': SmartsheetGenericResult;
 	'proofs.get': SmartsheetProof;
 	'proofs.list': SmartsheetIndexResult & {
@@ -9445,6 +9460,12 @@ export type SmartsheetOperationOutputs = {
 		result?: Array<SmartsheetUpdateRowsObject> | null;
 	};
 	'search.run': SmartsheetSearchResult;
+	'sentUpdateRequests.delete': SmartsheetResult;
+	'sentUpdateRequests.get': SmartsheetSentUpdateRequest;
+	'sentUpdateRequests.list': SmartsheetIndexResult & {
+		/** List of sent update request indexes. */
+		data?: Array<SmartsheetSentUpdateRequestListItem> | null;
+	};
 	'serverInfo.get': SmartsheetServerInfo;
 	'shares.create': SmartsheetSuccessResult & {
 		result?: Array<SmartsheetShareResponse> | null;
@@ -9518,16 +9539,10 @@ export type SmartsheetOperationOutputs = {
 		result?: Array<SmartsheetSummaryField> | null;
 	};
 	'updateRequests.delete': SmartsheetResult;
-	'updateRequests.deleteSent': SmartsheetResult;
 	'updateRequests.get': SmartsheetUpdateRequest;
-	'updateRequests.getSent': SmartsheetSentUpdateRequest;
 	'updateRequests.list': SmartsheetIndexResult & {
 		/** list of UpdateRequest objects */
 		data?: Array<SmartsheetUpdateRequest> | null;
-	};
-	'updateRequests.listSent': SmartsheetIndexResult & {
-		/** List of sent update request indexes. */
-		data?: Array<SmartsheetSentUpdateRequestListItem> | null;
 	};
 	'updateRequests.send': SmartsheetResult & {
 		result?: SmartsheetUpdateRequest | null;

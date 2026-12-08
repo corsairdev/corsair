@@ -134,6 +134,24 @@ describe('schemas', () => {
 	});
 });
 
+describe('update request body', () => {
+	// "The UpdateRequest object in the request body must specify one or more of
+	// the following attributes" (Update an update request).
+	it('needs at least one field to change', () => {
+		const schema = getSmartsheetInputSchema('updateRequests.update');
+		const ids = { sheetId: 4583173393803140, updateRequestId: 965780272637828 };
+		const empty = schema.safeParse(ids);
+		expect(empty.success).toBe(false);
+		expect(empty.error?.issues[0]?.message).toBe(
+			'Smartsheet needs at least one of: ccMe, columnIds, includeAttachments, includeDiscussions, message, schedule, sendTo, subject',
+		);
+		expect(
+			schema.safeParse({ ...ids, subject: 'Sample Monthly Update Request' })
+				.success,
+		).toBe(true);
+	});
+});
+
 describe('risk levels (R8)', () => {
 	it('marks every DELETE destructive', () => {
 		const wrong = smartsheetOperations
@@ -147,9 +165,32 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('marks every non-GET route other than the read POSTs as a change', () => {
+		// Routes that only read although they are not a GET (a search sent as POST).
+		const readPosts = ['events.listFiltered', 'images.listUrls'];
 		const wrong = smartsheetOperations
-			.filter((o) => o.method === 'GET')
+			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
+			.filter(
+				(o) =>
+					smartsheetEndpointMeta[o.id as keyof typeof smartsheetEndpointMeta]
+						.riskLevel === 'read',
+			)
+			.map((o) => o.id);
+		expect(wrong).toEqual([]);
+	});
+
+	it('marks every GET read, except the reads that return a webhook secret', () => {
+		// The Webhook object carries its live `sharedSecret`: whoever reads it can
+		// sign callbacks, so these reads need approval like a change.
+		const secretReads = ['webhooks.get', 'webhooks.list'];
+		for (const id of secretReads) {
+			expect(
+				smartsheetEndpointMeta[id as keyof typeof smartsheetEndpointMeta]
+					.riskLevel,
+			).toBe('destructive');
+		}
+		const wrong = smartsheetOperations
+			.filter((o) => o.method === 'GET' && !secretReads.includes(o.id))
 			.filter(
 				(o) =>
 					smartsheetEndpointMeta[o.id as keyof typeof smartsheetEndpointMeta]

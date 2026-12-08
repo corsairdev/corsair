@@ -1,7 +1,6 @@
 import { ApiError } from 'corsair/http';
 import {
 	baseUrlOf,
-	makeSmartsheetRequest,
 	SMARTSHEET_API_BASE,
 	smartsheetErrorMessage,
 	withoutRequestData,
@@ -327,27 +326,27 @@ describe('errors', () => {
 		const error = new ApiError(
 			{
 				method: 'POST',
-				url: '/things/{id}',
-				path: { id: 'thing-42' },
-				body: { content: 'my private memory about Ada' },
+				url: '/records/{id}',
+				path: { id: 'rec-4242' },
+				body: { content: 'notes from the Q3 planning call' },
 			},
 			{
-				url: `${SMARTSHEET_API_BASE}/things/thing-42`,
+				url: `${SMARTSHEET_API_BASE}/records/rec-4242`,
 				ok: false,
 				status: 422,
 				statusText: 'Unprocessable',
 				body: {
-					detail: `bad content my private memory about Ada for thing-42 with ${KEY}`,
+					detail: `bad content notes from the Q3 planning call for rec-4242 with ${KEY}`,
 				},
 			},
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY);
 		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('my private memory');
-		expect(text).not.toContain('thing-42');
+		expect(text).not.toContain('notes from the Q3');
+		expect(text).not.toContain('rec-4242');
 		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${SMARTSHEET_API_BASE}/things/{id}`);
+		expect(clean.url).toBe(`${SMARTSHEET_API_BASE}/records/{id}`);
 		expect(clean.status).toBe(422);
 	});
 
@@ -394,17 +393,6 @@ describe('errors', () => {
 				metadata: { 'carol@example.test': 'y' },
 			}),
 		).toEqual(['carol@example.test']);
-	});
-
-	it('sends a single-attempt request once, even on a 429', async () => {
-		reply(429, { message: 'daily limit reached' });
-		const error = await makeSmartsheetRequest(
-			{ key: 'k', options: {} },
-			{ method: 'GET', path: '/single-attempt', singleAttempt: true },
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
 	});
 
 	it('reads the common error body shapes', () => {

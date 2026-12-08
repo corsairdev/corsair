@@ -15,7 +15,7 @@ export const SMARTSHEET_API_BASE = 'https://api.smartsheet.com/2.0';
 export const SMARTSHEET_DEFAULT_TIMEOUT_MS = 60_000;
 
 /** Largest file the upload routes send. */
-export const SMARTSHEET_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
+export const SMARTSHEET_UPLOAD_MAX_BYTES = 30 * 1024 * 1024;
 
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
@@ -93,11 +93,6 @@ export type SmartsheetRequest = {
 	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
-	 * One attempt only, even on a 429: a route whose 429 means a daily quota
-	 * is spent (R8), where waiting out Retry-After would hold the call for hours.
-	 */
-	singleAttempt?: boolean;
-	/**
 	 * Caller strings that aren't values the transport can see: map keys
 	 * (metadata keys) and file names. Scrubbed from error bodies like the
 	 * values sent.
@@ -150,16 +145,24 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Smartsheet allows 300 requests per minute per API token (posting a file
+ * attachment or reading cell history counts 10x: 30 per minute). A 429
+ * (errorCode 4003) carries no Retry-After, and Smartsheet asks callers to wait
+ * at least 60 seconds before retrying
+ * (developers.smartsheet.com/api/smartsheet/guides/advanced-topics/scalability-options).
+ * Retrying after 1-4 seconds would only spend more of the same minute, so a
+ * 429 is returned at once with that wait in the message.
  */
 export const SMARTSHEET_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 3,
-	initialRetryDelay: 1000,
-	backoffMultiplier: 2,
+	maxRetries: 0,
+	initialRetryDelay: 60_000,
+	backoffMultiplier: 1,
 	headerNames: { retryAfter: 'retry-after' },
 };
+
+const RATE_LIMIT_ADVICE =
+	'Smartsheet allows 300 requests per minute per API token (30 for attachments and cell history); wait at least 60 seconds before retrying.';
 
 function mediaTypeFor(options: SmartsheetRequest): string | undefined {
 	if (options.mediaType) return options.mediaType;
@@ -178,8 +181,8 @@ function mediaTypeFor(options: SmartsheetRequest): string | undefined {
 }
 
 /**
- * Sends one Smartsheet call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends one Smartsheet call through core's transport, which raises `ApiError`
+ * with the status (a 429 is not retried; see SMARTSHEET_RATE_LIMIT_CONFIG).
  */
 export async function makeSmartsheetRequest(
 	ctx: SmartsheetCallContext,
@@ -207,9 +210,7 @@ export async function makeSmartsheetRequest(
 	};
 	try {
 		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...SMARTSHEET_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: SMARTSHEET_RATE_LIMIT_CONFIG,
+			rateLimitConfig: SMARTSHEET_RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
@@ -339,7 +340,8 @@ export function smartsheetErrorMessage(
 		typeof fields.errorCode === 'number' || typeof fields.errorCode === 'string'
 			? ` (errorCode ${fields.errorCode})`
 			: '';
-	const text = `Smartsheet ${status}: ${reason || statusText || 'request failed'}${code}`;
+	const advice = status === 429 ? ` ${RATE_LIMIT_ADVICE}` : '';
+	const text = `Smartsheet ${status}: ${reason || statusText || 'request failed'}${code}${advice}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -459,7 +461,7 @@ function redactedValues(
 
 /**
  * The route the call took, without the caller's values:
- * `<base>/things/abc?limit=5` → `<base>/things/{id}?[REDACTED]`.
+ * `<base>/users/abc/alternateemails?limit=5` → `<base>/users/{userId}/alternateemails?[REDACTED]`.
  */
 export function routeUrl(
 	url: string,
@@ -472,7 +474,7 @@ export function routeUrl(
 	return `${base}${route}${url.includes('?') ? `?${REDACTED}` : ''}`;
 }
 
-/** `https://…/things?query=…` → `https://…/things?[REDACTED]`. */
+/** `https://…/users/abc/alternateemails?query=…` → `https://…/users/abc/alternateemails?[REDACTED]`. */
 export function withoutQuery(url: string): string {
 	const mark = url.indexOf('?');
 	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
@@ -496,159 +498,4 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 		result[key] = withoutEchoedValues(value, depth + 1);
 	}
 	return result;
-}
-
-/** A page from a route that sends its next-page token in a response header. */
-export type SmartsheetHeaderPage = {
-	// `unknown` because the page body is validated by the operation's output schema.
-	body: unknown;
-	/** The header's value as sent, or null when the response had none. */
-	header: string | null;
-};
-
-/** The longest backoff when a 429 has no Retry-After, as in core. */
-const MAX_RETRY_DELAY_MS = 60_000;
-
-/**
- * The URL core's `request()` builds for the same options: path values through
- * the same encoder, lists as repeated keys, maps as `name[key]=value`.
- */
-export function smartsheetRequestUrl(
-	base: string,
-	options: SmartsheetRequest,
-): string {
-	const path = options.path.replace(/\{([^}]+)\}/g, (match, name: string) => {
-		const value = options.pathParameters?.[name];
-		if (value === undefined) return match;
-		return options.rawPathValues?.has(value)
-			? value
-			: encodeSmartsheetPathValue(value);
-	});
-	const parts: string[] = [];
-	// `unknown` because query values are validated scalars, lists or maps.
-	const add = (key: string, value: unknown) => {
-		if (value === undefined || value === null) return;
-		if (Array.isArray(value)) {
-			for (const item of value) add(key, item);
-		} else if (typeof value === 'object') {
-			for (const [inner, innerValue] of Object.entries(value)) {
-				add(`${key}[${inner}]`, innerValue);
-			}
-		} else {
-			parts.push(
-				`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`,
-			);
-		}
-	};
-	for (const [key, value] of Object.entries(options.query ?? {})) {
-		add(key, value);
-	}
-	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
-}
-
-function retryAfterMs(value: string | null): number | undefined {
-	if (!value) return undefined;
-	if (/^\d+$/.test(value.trim())) return Number(value) * 1000;
-	const date = Date.parse(value);
-	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
-}
-
-/**
- * A GET whose next-page token comes back in a response header (the
- * `headerCursor` routes, such as a `Next-Cursor` header). Core's `request()` returns the body or
- * one header, never both, so this sends the call with `fetch` and keeps the
- * header. Everything else matches `makeSmartsheetRequest`: the same URL, API key
- * header and timeout, a 429 retried three times (Retry-After in seconds, else
- * 1, 2 and 4 s), and failures raised as the same scrubbed `ApiError`.
- */
-export async function makeSmartsheetHeaderPagedRequest(
-	ctx: SmartsheetCallContext,
-	options: SmartsheetRequest,
-	header: string,
-): Promise<SmartsheetHeaderPage> {
-	if (!ctx.key) {
-		throw new AuthMissingError('smartsheet', 'api_key');
-	}
-	if (options.method !== 'GET' || options.body !== undefined) {
-		throw new Error('Smartsheet header paging is for GET routes only');
-	}
-	const base = await baseUrlOf(ctx);
-	const config = configFor(
-		base,
-		ctx.key,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
-	const url = smartsheetRequestUrl(base, options);
-	const requestOptions: ApiRequestOptions = {
-		method: 'GET',
-		url: options.path,
-		path: options.pathParameters,
-		query: options.query,
-		headers: options.headers,
-	};
-	const maxRetries = options.singleAttempt
-		? 0
-		: SMARTSHEET_RATE_LIMIT_CONFIG.maxRetries;
-	for (let attempt = 1; ; attempt++) {
-		const response = await fetch(url, {
-			method: 'GET',
-			headers: { ...config.HEADERS, ...options.headers },
-			signal: AbortSignal.timeout(config.TIMEOUT),
-		});
-		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
-		if (response.status === 429 && attempt <= maxRetries) {
-			await response.body?.cancel().catch(() => undefined);
-			await new Promise((done) =>
-				setTimeout(
-					done,
-					retryAfter ??
-						Math.min(
-							SMARTSHEET_RATE_LIMIT_CONFIG.initialRetryDelay *
-								SMARTSHEET_RATE_LIMIT_CONFIG.backoffMultiplier ** (attempt - 1),
-							MAX_RETRY_DELAY_MS,
-						),
-				),
-			);
-			continue;
-		}
-		const text = await response.text();
-		if (!response.ok) {
-			// `unknown` because an error body is untrusted provider JSON or text.
-			let errorBody: unknown = text.length === 0 ? undefined : text;
-			try {
-				errorBody = JSON.parse(text);
-			} catch {
-				// Not JSON: keep the text.
-			}
-			throw withoutRequestData(
-				new ApiError(
-					requestOptions,
-					{
-						url,
-						ok: false,
-						status: response.status,
-						statusText: response.statusText,
-						body: errorBody,
-					},
-					response.statusText || `HTTP ${response.status}`,
-					retryAfter === undefined ? undefined : { retryAfter },
-				),
-				ctx.key,
-				base,
-				options.sensitive,
-			);
-		}
-		// `unknown` because the page body is validated by the operation's output schema.
-		let body: unknown;
-		if (text.trim().length > 0) {
-			try {
-				body = JSON.parse(text);
-			} catch {
-				// The body itself stays out of the message: it can hold page content.
-				throw new Error('Smartsheet answered with a body that is not JSON');
-			}
-		}
-		return { body, header: response.headers.get(header) };
-	}
 }

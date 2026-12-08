@@ -9,7 +9,7 @@ import type {
 } from './operation-types';
 
 // Inputs and outputs of every operation, keyed by its Corsair name
-// (`projects.tasks.create`, `invoices.list`).
+// (`alternateEmails.add.create`, `invoices.list`).
 
 export type SmartsheetEndpointInputs = SmartsheetOperationInputs;
 export type SmartsheetEndpointOutputs = SmartsheetOperationOutputs;

@@ -21,7 +21,7 @@ Add alternate emails. Adds one or more alternate email addresses for the specifi
 ```ts
 await corsair.smartsheet.api.alternateEmails.add({
 	userId: 94094820842,
-	body: [{ email: 'jane.doe@example.com' }],
+	body: [{ email: 'jane.doe@smartsheet.com' }],
 });
 ```
 
@@ -236,7 +236,7 @@ await corsair.smartsheet.api.alternateEmails.makePrimary({ userId: 94094820842, 
 
 `attachments.attachToComment`
 
-Attach file or URL to comment. Attaches a file to the comment. The URL can be any of the following: * Normal URL (attachmentType "LINK") * Box.com URL (attachmentType "BOX_COM") * Dropbox URL (attachmentType "DROPBOX") * Egnyte URL (attachmentType "EGNYTE") * Evernote URL (attachmentType "EVERNOTE") * Google Drive URL (attachmentType "GOOGLE_DRIVE") * OneDrive URL (attachmentType "ONEDRIVE") &gt; **Important:** Smartsheet Gov allows only the following attachment types: &gt; - BOX_COM &gt; - FILE &gt; - GOOGLE_DRIVE &gt; - LINK &gt; - ONEDRIVE &gt; **Important:** The file size limit is 30mb. Sends the file itself;
+Attach file to comment. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.
 
 **Risk:** `write`
 
@@ -317,7 +317,7 @@ string | {
 
 `attachments.attachToRow`
 
-Attach file or URL to row. Attaches a file to the row. The URL can be any of the following: * Normal URL (attachmentType "LINK") * Box.com URL (attachmentType "BOX_COM") * Dropbox URL (attachmentType "DROPBOX") * Egnyte URL (attachmentType "EGNYTE") * Evernote URL (attachmentType "EVERNOTE") * Google Drive URL (attachmentType "GOOGLE_DRIVE") * OneDrive URL (attachmentType "ONEDRIVE") &gt; **Important:** Smartsheet Gov allows only the following attachment types: &gt; - BOX_COM &gt; - FILE &gt; - GOOGLE_DRIVE &gt; - LINK &gt; - ONEDRIVE &gt; **Important:** The file size limit is 30mb. Sends the file itself; the file
+Attach file to row. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.
 
 **Risk:** `write`
 
@@ -398,7 +398,7 @@ string | {
 
 `attachments.attachToSheet`
 
-Attach file or URL to sheet. Attaches a file to the sheet. The URL can be any of the following: * Normal URL (attachmentType "LINK") * Box.com URL (attachmentType "BOX_COM") * Dropbox URL (attachmentType "DROPBOX") * Egnyte URL (attachmentType "EGNYTE") * Evernote URL (attachmentType "EVERNOTE") * Google Drive URL (attachmentType "GOOGLE_DRIVE") * OneDrive URL (attachmentType "ONEDRIVE") &gt; **Important:** Smartsheet Gov allows only the following attachment types: &gt; - BOX_COM &gt; - FILE &gt; - GOOGLE_DRIVE &gt; - LINK &gt; - ONEDRIVE &gt; **Important:** The file size limit is 30mb. Sends the file itself; the
+Attach file to sheet. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.
 
 **Risk:** `write`
 
@@ -483,38 +483,6 @@ Delete attachment. Deletes the attachment specified in the URL.
 
 ```ts
 await corsair.smartsheet.api.attachments.delete({ sheetId: 4583173393803140, attachmentId: 4583173393803140 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
-| `attachmentId` | `number \| string` | Yes | ID of the attachment being accessed. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
-| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
-
-
-
----
-
-### deleteVersions
-
-`attachments.deleteVersions`
-
-Delete all versions. Deletes all versions of the attachment corresponding to the specified attachmentId. For attachments with multiple versions, this effectively deletes the attachment from the object that it’s attached to.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.smartsheet.api.attachments.deleteVersions({ sheetId: 4583173393803140, attachmentId: 4583173393803140 });
 ```
 
 **Input**
@@ -846,7 +814,7 @@ await corsair.smartsheet.api.attachments.listVersions({ sheetId: 458317339380314
 
 `attachments.uploadVersion`
 
-Attach new version. Uploads a new version of a file to a sheet or row. This operation can be performed using a simple upload or a multipart upload. Sends the file itself; the file name goes in Content-Disposition.
+Attach new version. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.
 
 **Risk:** `write`
 
@@ -918,6 +886,40 @@ string | {
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## Attachment Versions
+
+### deleteAll
+
+`attachmentVersions.deleteAll`
+
+Delete all versions. Deletes all versions of the attachment corresponding to the specified attachmentId. For attachments with multiple versions, this effectively deletes the attachment from the object that it’s attached to.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.attachmentVersions.deleteAll({ sheetId: 4583173393803140, attachmentId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `attachmentId` | `number \| string` | Yes | ID of the attachment being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
 
 
 
@@ -1089,9 +1091,9 @@ await corsair.smartsheet.api.automationRules.list({ sheetId: 4583173393803140 })
 
 `automationRules.update`
 
-Update an automation rule. Updates an existing automation rule. When sending an AutomationRule, you must always specify **action.type** and it must match the existing rule type.
+Update an automation rule. Setting `enabled` turns the rule on, and it starts sending its alerts, approval or update requests to people. Updates an existing automation rule. When sending an AutomationRule, you must always specify **action.type** and it must match the existing rule type.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.smartsheet.api.automationRules.update({ sheetId: 4583173393803140, automationRuleId: 789994550205316 });
@@ -9783,7 +9785,11 @@ List filtered events. Fetches events related to given sheets and workspaces for 
 **Risk:** `read`
 
 ```ts
-await corsair.smartsheet.api.events.listFiltered({});
+await corsair.smartsheet.api.events.listFiltered({
+	sheetIds: ['4583173393803140'],
+	since: '2026-11-01T00:00:00Z',
+	maxCount: 100,
+});
 ```
 
 **Input**
@@ -10462,7 +10468,7 @@ Add group members. Adds one or more members to a group. **_This operation suppor
 ```ts
 await corsair.smartsheet.api.groups.addMembers({
 	groupId: 2331373580117892,
-	body: [{ email: 'jane.doe@example.com' }],
+	body: [{ email: 'jane.doe@smartsheet.com' }],
 });
 ```
 
@@ -10533,12 +10539,16 @@ await corsair.smartsheet.api.groups.addMembers({
 
 `groups.create`
 
-Add group. Creates a new group. **_This operation is only available to group administrators and system administrators._**
+Add group. Adding members gives them access to everything shared with the group. Creates a new group. **_This operation is only available to group administrators and system administrators._**
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.smartsheet.api.groups.create({});
+await corsair.smartsheet.api.groups.create({
+	name: 'API-created Group',
+	description: 'Group created via API',
+	members: [{ email: 'john.doe@smartsheet.com' }],
+});
 ```
 
 **Input**
@@ -10881,6 +10891,40 @@ await corsair.smartsheet.api.images.listUrls({
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## Proof Requests
+
+### deleteAll
+
+`proofRequests.deleteAll`
+
+Delete proof requests. Deletes all proof requests in a proof.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.proofRequests.deleteAll({ sheetId: 4583173393803140, proofId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `proofId` | `number \| string` | Yes | ID of the original proof. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
 
 
 
@@ -11249,7 +11293,7 @@ await corsair.smartsheet.api.proofs.createDiscussion({ sheetId: 4583173393803140
 
 `proofs.createVersion`
 
-Create proof version. Creates a proof version. Proof ID must be for the original proof. Sends the file itself; the file name goes in Content-Disposition.
+Create proof version. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.
 
 **Risk:** `write`
 
@@ -11414,38 +11458,6 @@ Delete proof. Deletes the proof including all versions. The proofId must be for 
 
 ```ts
 await corsair.smartsheet.api.proofs.delete({ sheetId: 4583173393803140, proofId: 4583173393803140 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
-| `proofId` | `number \| string` | Yes | ID of the original proof. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
-| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
-
-
-
----
-
-### deleteRequests
-
-`proofs.deleteRequests`
-
-Delete proof requests. Deletes all proof requests in a proof.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.smartsheet.api.proofs.deleteRequests({ sheetId: 4583173393803140, proofId: 4583173393803140 });
 ```
 
 **Input**
@@ -17927,6 +17939,168 @@ await corsair.smartsheet.api.search.run({ query: 'budget' });
 
 ---
 
+## Sent Update Requests
+
+### delete
+
+`sentUpdateRequests.delete`
+
+Delete sent update request. Deletes the specified sent update request. **Delete operation is supported only when the specified sent update request is in the pending status.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.sentUpdateRequests.delete({ sheetId: 4583173393803140, sentUpdateRequestId: 965780272637828 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `sentUpdateRequestId` | `number \| string` | Yes | ID of the sent update request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `version` | `number \| null \| null` | No | New version of the sheet. Applicable only for operations which update sheet data. |
+
+
+
+---
+
+### get
+
+`sentUpdateRequests.get`
+
+Get sent update request. Gets the specified sent update request on the sheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.sentUpdateRequests.get({ sheetId: 4583173393803140, sentUpdateRequestId: 965780272637828 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `sentUpdateRequestId` | `number \| string` | Yes | ID of the sent update request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the sent update request. |
+| `updateRequestId` | `number \| null` | No | The ID of the originating update request. |
+| `message` | `string \| null` | No | The message of the email. Max 10000 characters. |
+| `sentAt` | `string \| number \| null` | No | The date and time for when the sent update request was sent to the recipient. |
+| `sentBy` | `object \| null` | No | `User` object containing `name` and `email` of the sender. |
+| `sentTo` | `object \| null` | No | Recipient object. |
+| `status` | `string \| null` | No | The status of the sent update request. |
+| `subject` | `string \| null` | No | The subject of the email. |
+| `columnIds` | `number[] \| null` | No | The IDs of columns included in the request. |
+| `rowIds` | `number[] \| null` | No | The IDs of rows where an update is requested. |
+| `includeAttachments` | `boolean \| null` | No | Indicates whether the attachments were included in the email. |
+| `includeDiscussions` | `boolean \| null` | No | Indicates whether the discussions were included in the email. |
+
+<AccordionGroup>
+<Accordion title="sentBy full type">
+
+```ts
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sentTo full type">
+
+```ts
+{
+  email?: string | null
+} | {
+  groupId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`sentUpdateRequests.list`
+
+Lists sent update requests. Lists summarized sent update requests on the sheet. For comprehensive details on a sent update request, refer to Get sent update request.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.sentUpdateRequests.list({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `includeAll` | `boolean` | No | If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). |
+| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
+| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number \| null` | No | The current page in the full result set that the data array represents. NOTE when a page number greater than totalPages is requested, the last page is instead returned. |
+| `pageSize` | `number \| null \| null` | No | The number of items in a page. Omitted if there is no limit to page size (and hence, all results are included). Unless otherwise specified, this defaults to 100 for most endpoints. |
+| `totalPages` | `number \| null` | No | The total number of pages in the full result set. |
+| `totalCount` | `number \| null` | No | The total number of items in the full result set. |
+| `data` | `object[] \| null` | No | List of sent update request indexes. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: number | null,
+  updateRequestId?: number | null,
+  message?: string | null,
+  sentAt?: string | number | null,
+  sentBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  sentTo?: {
+    email?: string | null
+  } | {
+    groupId?: number | null
+  } | null,
+  status?: string | null,
+  subject?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Server Info
 
 ### get
@@ -18003,7 +18177,7 @@ Share asset. Shares an asset with the specified users and/or groups. **One (and 
 await corsair.smartsheet.api.shares.create({
 	assetType: 'sheet',
 	assetId: '4583173393803140',
-	body: [{ email: 'jane.doe@example.com', accessLevel: 'EDITOR' }],
+	body: [{ email: 'jane.doe@smartsheet.com', accessLevel: 'EDITOR' }],
 });
 ```
 
@@ -23106,39 +23280,6 @@ await corsair.smartsheet.api.updateRequests.delete({ sheetId: 4583173393803140, 
 
 ---
 
-### deleteSent
-
-`updateRequests.deleteSent`
-
-Delete sent update request. Deletes the specified sent update request. **Delete operation is supported only when the specified sent update request is in the pending status.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.smartsheet.api.updateRequests.deleteSent({ sheetId: 4583173393803140, sentUpdateRequestId: 965780272637828 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
-| `sentUpdateRequestId` | `number \| string` | Yes | ID of the sent update request |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
-| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
-| `version` | `number \| null \| null` | No | New version of the sheet. Applicable only for operations which update sheet data. |
-
-
-
----
-
 ### get
 
 `updateRequests.get`
@@ -23220,71 +23361,6 @@ await corsair.smartsheet.api.updateRequests.get({ sheetId: 4583173393803140, upd
 
 ---
 
-### getSent
-
-`updateRequests.getSent`
-
-Get sent update request. Gets the specified sent update request on the sheet.
-
-**Risk:** `read`
-
-```ts
-await corsair.smartsheet.api.updateRequests.getSent({ sheetId: 4583173393803140, sentUpdateRequestId: 965780272637828 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
-| `sentUpdateRequestId` | `number \| string` | Yes | ID of the sent update request |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | The ID of the sent update request. |
-| `updateRequestId` | `number \| null` | No | The ID of the originating update request. |
-| `message` | `string \| null` | No | The message of the email. Max 10000 characters. |
-| `sentAt` | `string \| number \| null` | No | The date and time for when the sent update request was sent to the recipient. |
-| `sentBy` | `object \| null` | No | `User` object containing `name` and `email` of the sender. |
-| `sentTo` | `object \| null` | No | Recipient object. |
-| `status` | `string \| null` | No | The status of the sent update request. |
-| `subject` | `string \| null` | No | The subject of the email. |
-| `columnIds` | `number[] \| null` | No | The IDs of columns included in the request. |
-| `rowIds` | `number[] \| null` | No | The IDs of rows where an update is requested. |
-| `includeAttachments` | `boolean \| null` | No | Indicates whether the attachments were included in the email. |
-| `includeDiscussions` | `boolean \| null` | No | Indicates whether the discussions were included in the email. |
-
-<AccordionGroup>
-<Accordion title="sentBy full type">
-
-```ts
-{
-  email?: string | null,
-  name?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="sentTo full type">
-
-```ts
-{
-  email?: string | null
-} | {
-  groupId?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### list
 
 `updateRequests.list`
@@ -23351,68 +23427,6 @@ await corsair.smartsheet.api.updateRequests.list({ sheetId: 4583173393803140 });
     email?: string | null,
     name?: string | null
   } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listSent
-
-`updateRequests.listSent`
-
-Lists sent update requests. Lists summarized sent update requests on the sheet. For comprehensive details on a sent update request, refer to Get sent update request.
-
-**Risk:** `read`
-
-```ts
-await corsair.smartsheet.api.updateRequests.listSent({ sheetId: 4583173393803140 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
-| `includeAll` | `boolean` | No | If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). |
-| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
-| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pageNumber` | `number \| null` | No | The current page in the full result set that the data array represents. NOTE when a page number greater than totalPages is requested, the last page is instead returned. |
-| `pageSize` | `number \| null \| null` | No | The number of items in a page. Omitted if there is no limit to page size (and hence, all results are included). Unless otherwise specified, this defaults to 100 for most endpoints. |
-| `totalPages` | `number \| null` | No | The total number of pages in the full result set. |
-| `totalCount` | `number \| null` | No | The total number of items in the full result set. |
-| `data` | `object[] \| null` | No | List of sent update request indexes. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: number | null,
-  updateRequestId?: number | null,
-  message?: string | null,
-  sentAt?: string | number | null,
-  sentBy?: {
-    email?: string | null,
-    name?: string | null
-  } | null,
-  sentTo?: {
-    email?: string | null
-  } | {
-    groupId?: number | null
-  } | null,
-  status?: string | null,
-  subject?: string | null
 }[] | null
 ```
 </Accordion>
@@ -23551,12 +23565,18 @@ await corsair.smartsheet.api.updateRequests.send({ sheetId: 4583173393803140 });
 
 `updateRequests.update`
 
-Update an update request. Changes the specified update request for the sheet. **Making changes to update requests that do not have future scheduled delivery is not allowed.** The UpdateRequest object in the request body must specify one or more of the following attributes: * **ccMe:** Boolean * **columnIds:** number[] * **includeAttachments:** Boolean * **includeDiscussions:** Boolean * **message:** string * **schedule:** Schedule object * **sendTo:** Recipient[] * **subject:** string If an error occurs because the request specified one or more *alternate email addresses*, please retry using t
+Update an update request. Changes an update request that Smartsheet emails to its recipients on its schedule. Changes the specified update request for the sheet. **Making changes to update requests that do not have future scheduled delivery is not allowed.** The UpdateRequest object in the request body must specify one or more of the following attributes: * **ccMe:** Boolean * **columnIds:** number[] * **includeAttachments:** Boolean * **includeDiscussions:** Boolean * **message:** string * **schedule:** Schedule object * **sendTo:** Recipient[] * **subject:** string If an error occurs because
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.smartsheet.api.updateRequests.update({ sheetId: 4583173393803140, updateRequestId: 965780272637828 });
+await corsair.smartsheet.api.updateRequests.update({
+	sheetId: 4583173393803140,
+	updateRequestId: 965780272637828,
+	subject: 'Sample Monthly Update Request',
+	message: 'Please update my online sheet.',
+	ccMe: false,
+});
 ```
 
 **Input**
@@ -23565,6 +23585,46 @@ await corsair.smartsheet.api.updateRequests.update({ sheetId: 4583173393803140, 
 |------|------|----------|-------------|
 | `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
 | `updateRequestId` | `number \| string` | Yes | ID of the Update Request |
+| `ccMe` | `boolean` | No | Send a copy of the email to the sender. |
+| `columnIds` | `number[]` | No | The columns to include. |
+| `includeAttachments` | `boolean` | No | Include attachments. |
+| `includeDiscussions` | `boolean` | No | Include discussions. |
+| `message` | `string` | No | The message of the email. |
+| `schedule` | `object` | No | — |
+| `sendTo` | `object[]` | No | The recipients. |
+| `subject` | `string` | No | The subject of the email. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```ts
+{
+  type?: ONCE | DAILY | WEEKLY | MONTHLY | YEARLY,
+  dayDescriptors?: (DAY | WEEKDAY | WEEKEND | SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+  dayOfMonth?: number,
+  dayOrdinal?: FIRST | LAST | SECOND | THIRD | FOURTH,
+  repeatEvery?: number,
+  endAt?: any & (string | number),
+  lastSentAt?: any & (string | number),
+  nextSendAt?: any & (string | number),
+  startAt?: any & (string | number)
+}
+```
+</Accordion>
+
+<Accordion title="sendTo full type">
+
+```ts
+(
+  {
+    email?: string
+  } | {
+    groupId?: number
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -23629,7 +23689,13 @@ Add user. Adds a user to the organization account. &gt; **Who can use this opera
 **Risk:** `destructive`
 
 ```ts
-await corsair.smartsheet.api.users.add({});
+await corsair.smartsheet.api.users.add({
+	email: 'john.doe@smartsheet.com',
+	admin: false,
+	licensedSheetCreator: true,
+	firstName: 'John',
+	lastName: 'Doe',
+});
 ```
 
 **Input**
@@ -24188,9 +24254,9 @@ await corsair.smartsheet.api.users.removeFromPlan({ userId: 94094820842, planId:
 
 `users.update`
 
-Update user. Updates attributes of the specified user. &gt; **Who can use this operation?** &gt; &gt; **Permissions:** System Admin.
+Update user. Can make a user a system admin or a licensed sheet creator (a paid seat). Updates attributes of the specified user. &gt; **Who can use this operation?** &gt; &gt; **Permissions:** System Admin.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.smartsheet.api.users.update({ userId: 94094820842 });
@@ -24246,7 +24312,7 @@ await corsair.smartsheet.api.users.update({ userId: 94094820842 });
 
 `users.updateProfileImage`
 
-Update user profile image. Uploads an image to the user profile. Uploading a profile image differs from Adding an Image to a Cell in the following ways: * A **Content-Length** header is not required * Allowable file types are limited to: gif, jpg, and png * Maximum file size is determined by the following rules: * If you have not defined a custom size and the image is larger than 1050 x 1050 pixels, Smartsheet scales the image down to 1050 x 1050 * If you have defined a custom size, Smartsheet uses that as the file size max * If the image is not square, Smartsheet uses a solid color to pad the
+Update user profile image. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.
 
 **Risk:** `write`
 
@@ -24498,9 +24564,9 @@ await corsair.smartsheet.api.webhooks.delete({ webhookId: 8444254503626628 });
 
 `webhooks.get`
 
-Get webhook. Gets a matching webhook based on the specified ID.
+Get webhook. Returns the webhook with its live `sharedSecret`, which signs its callbacks, so it needs approval. Gets a matching webhook based on the specified ID.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.smartsheet.api.webhooks.get({ webhookId: 8444254503626628 });
@@ -24579,9 +24645,9 @@ await corsair.smartsheet.api.webhooks.get({ webhookId: 8444254503626628 });
 
 `webhooks.list`
 
-List webhooks. Gets the list of all *webhooks* that the user owns (if a user-generated token was used to make the request) or the list of all webhooks associated with the third-party app (if a third-party app made the request). Items in the response are ordered by API creation date (most recent first).
+List webhooks. Returns every webhook with its live `sharedSecret`, which signs its callbacks, so it needs approval. Gets the list of all *webhooks* that the user owns (if a user-generated token was used to make the request) or the list of all webhooks associated with the third-party app (if a third-party app made the request). Items in the response are ordered by API creation date (most recent first).
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.smartsheet.api.webhooks.list({});
@@ -24672,7 +24738,7 @@ await corsair.smartsheet.api.webhooks.list({});
 
 `webhooks.resetSharedSecret`
 
-Reset shared secret. Resets the shared secret for the specified webhook. You can improve security by using this operation to rotate an API client webhooks' shared secrets at periodic intervals.
+Reset shared secret. Callbacks signed with the old secret stop verifying. Resets the shared secret for the specified webhook. You can improve security by using this operation to rotate an API client webhooks' shared secrets at periodic intervals.
 
 **Risk:** `destructive`
 
@@ -24715,9 +24781,9 @@ await corsair.smartsheet.api.webhooks.resetSharedSecret({ webhookId: 84442545036
 
 `webhooks.update`
 
-Update webhook. Updates the matching Webhook. &gt; **Important:** If you set `enabled` to `true`, the behavior and result depend on the webhook's `status` and may trigger a webhook verification or, in some cases, cause an error.
+Update webhook. Enabling a webhook starts callbacks to its callbackUrl. Updates the matching Webhook. &gt; **Important:** If you set `enabled` to `true`, the behavior and result depend on the webhook's `status` and may trigger a webhook verification or, in some cases, cause an error.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.smartsheet.api.webhooks.update({ webhookId: 8444254503626628 });
@@ -24877,7 +24943,7 @@ Create workspace. Creates a new workspace.
 **Risk:** `write`
 
 ```ts
-await corsair.smartsheet.api.workspaces.create({});
+await corsair.smartsheet.api.workspaces.create({ name: 'New workspace' });
 ```
 
 **Input**
