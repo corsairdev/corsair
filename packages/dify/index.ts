@@ -26,7 +26,7 @@ import { DifySchema } from './schema';
 
 export type DifyPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** A Dify API key, sent as a Bearer token. App endpoints take that app's API key (the app's API Access page); classic knowledge base endpoints take a knowledge base API key (Knowledge > Service API); an Agent Knowledge Base (Beta) takes its own key. Connect one account per key when you need more than one, with `multiAccount: true`. */
+	/** A Dify API key, sent as a Bearer token. App endpoints take that app's API key (the app's API Access page); classic knowledge base endpoints take a knowledge base API key (Knowledge > Service API); an Agent Knowledge Base (Beta) takes its own key. A tenant holds one key, so give each key its own tenant when you need more than one. */
 	key?: string;
 	/**
 	 * Dify API base URL for the default tenant: a self-hosted Dify server
