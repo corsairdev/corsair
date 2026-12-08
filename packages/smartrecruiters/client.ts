@@ -421,9 +421,13 @@ function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** An email address: a provider's error text can name a person the call never sent. */
+/**
+ * An email address: a provider's error text can name a person the call never
+ * sent. The lookbehind starts a match only at the start of a local part, so a
+ * long run of letters with no `@` is scanned once, not from every position.
+ */
 const EMAIL =
-	/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 
 /**
  * Replaces every sent string inside an error body with [REDACTED], and every
@@ -433,7 +437,8 @@ const EMAIL =
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		// Emails first: a sent value inside an address would otherwise break it.
+		let text = value.replace(EMAIL, '[email]');
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -445,7 +450,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text.replace(EMAIL, '[email]');
+		return text;
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));

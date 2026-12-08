@@ -68,9 +68,11 @@ async function mint(
 /**
  * Keeps one access token per tenant, minted from that tenant's client
  * credential, and mints a new one 30 seconds before it expires or when the
- * credential changes. Concurrent calls share one exchange. `force` mints a new
- * one whatever the cache holds: core asks for it once when SmartRecruiters
- * rejects a token that still looks fresh (revoked or rotated).
+ * credential changes. Concurrent calls share one exchange. `rejected` is a
+ * token SmartRecruiters refused while it still looked fresh (revoked or
+ * rotated): core passes it once after a 401. If the cache still holds that
+ * token, a new one is minted; if another call has already replaced it, every
+ * 401 for the same token shares that replacement.
  */
 export function createSmartRecruitersTokenResolver() {
 	const cache = new Map<
@@ -80,19 +82,27 @@ export function createSmartRecruitersTokenResolver() {
 	return async function resolve(
 		tenant: string,
 		credential: SmartRecruitersClientCredential,
-		force = false,
+		rejected?: string,
 	): Promise<string> {
-		const cached = cache.get(tenant);
-		if (
-			!force &&
-			cached &&
-			cached.credential.clientId === credential.clientId &&
-			cached.credential.clientSecret === credential.clientSecret
-		) {
+		for (;;) {
+			const cached = cache.get(tenant);
+			if (
+				!cached ||
+				cached.credential.clientId !== credential.clientId ||
+				cached.credential.clientSecret !== credential.clientSecret
+			) {
+				break;
+			}
 			const token = await cached.next;
-			if (token.expiresAt > Date.now() + REFRESH_MARGIN_MS) {
+			// Replaced while this call waited: look at the replacement instead.
+			if (cache.get(tenant) !== cached) continue;
+			if (
+				token.accessToken !== rejected &&
+				token.expiresAt > Date.now() + REFRESH_MARGIN_MS
+			) {
 				return token.accessToken;
 			}
+			break;
 		}
 		const next = mint(credential);
 		cache.delete(tenant);

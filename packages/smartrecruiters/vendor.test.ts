@@ -615,6 +615,42 @@ describe('SmartRecruiters OAuth client credential', () => {
 		expect(sent).toHaveLength(2);
 	});
 
+	it('shares one new token between concurrent and late 401s for the same token', async () => {
+		respond(
+			[200, DOCS_TOKEN],
+			[200, { ...DOCS_TOKEN, access_token: 'DCRD10-shared-after-401' }],
+		);
+		const build = keyBuilderOf(
+			smartrecruiters({
+				clientId: DOCS_CLIENT_ID,
+				clientSecret: DOCS_CLIENT_SECRET,
+			}),
+		);
+		// `unknown` because core adds `_refreshAuth` to the context it passes in.
+		const contexts: Array<Record<string, unknown>> = [1, 2, 3].map(() => ({
+			keys: stored({}),
+		}));
+		for (const ctx of contexts) {
+			await expect(build(ctx, 'endpoint')).resolves.toBe(
+				`Bearer ${DOCS_TOKEN.access_token}`,
+			);
+		}
+		const refreshOf = (ctx: Record<string, unknown>) =>
+			(ctx._refreshAuth as () => Promise<string>)();
+		// Two reads rejected at once: one exchange.
+		await expect(
+			Promise.all([refreshOf(contexts[0] ?? {}), refreshOf(contexts[1] ?? {})]),
+		).resolves.toEqual([
+			'Bearer DCRD10-shared-after-401',
+			'Bearer DCRD10-shared-after-401',
+		]);
+		// A late 401 for the same old token reuses the replacement.
+		await expect(refreshOf(contexts[2] ?? {})).resolves.toBe(
+			'Bearer DCRD10-shared-after-401',
+		);
+		expect(sent).toHaveLength(2);
+	});
+
 	it('asks for a new connection when the token endpoint refuses the credential', async () => {
 		respond([401, { error: 'invalid_client' }]);
 		await expect(
