@@ -130,8 +130,9 @@ export function chartmogul<const T extends ChartMogulPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: ChartMogulKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (isDefaultTenant && options.key) return options.key;
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (!storedKey) throw new AuthMissingError('chartmogul', 'api_key');
 			return storedKey;
