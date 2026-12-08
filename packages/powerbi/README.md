@@ -69,7 +69,7 @@ pnpm add @corsair-dev/powerbi
 | `workspaceReports.get` | `powerbi.api.workspaceReports.get` | `read` | Returns the specified report from the specified workspace. |
 | `workspaceReports.list` | `powerbi.api.workspaceReports.list` | `read` | Returns a list of reports from the specified workspace. |
 | `workspaceReports.rebind` | `powerbi.api.workspaceReports.rebind` | `write` | Rebinds the specified report from the specified workspace to the specified dataset. |
-| `workspaces.create` | `powerbi.api.workspaces.create` | `write` | Creates a new workspace. |
+| `workspaces.create` | `powerbi.api.workspaces.create` | `write` | Creates a workspace. The response may contain the workspace object or a value array containing it. |
 | `workspaces.delete` | `powerbi.api.workspaces.delete` | `destructive` | Deletes the specified workspace. |
 | `workspaces.get` | `powerbi.api.workspaces.get` | `read` | Returns a specified workspace. |
 | `workspaces.list` | `powerbi.api.workspaces.list` | `read` | Returns a list of workspaces the user has access to. |
