@@ -90,7 +90,7 @@ function Guide({
 }
 
 /**
- * Webhooks: the app ripples each time it changes, a packet rides the band to
+ * Webhooks: the app ripples when it changes, a packet rides the band to
  * the index, and the index's halftone swells in a ripple where it lands.
  */
 function WebhookArt() {
@@ -107,7 +107,7 @@ function WebhookArt() {
 					r={1.4}
 					className="ink wh-dot"
 					style={v({
-						animationDelay: `${(0.84 + Math.hypot(cx - 100, cy - 48) * 0.014).toFixed(2)}s`,
+						animationDelay: `${(1.1 + Math.hypot(cx - 100, cy - 48) * 0.012).toFixed(2)}s`,
 					})}
 				/>,
 			);
@@ -116,16 +116,7 @@ function WebhookArt() {
 		<>
 			<Guide x1={6} y1={48} x2={154} y2={48} cls="guide still" />
 			<Guide x1={96} y1={6} x2={96} y2={90} cls="guide still" />
-			{[0, 0.8, 1.6].map((d) => (
-				<circle
-					key={d}
-					cx={30}
-					cy={48}
-					r={9}
-					className="ring wh-ripple"
-					style={v({ animationDelay: `${d}s` })}
-				/>
-			))}
+			<circle cx={30} cy={48} r={9} className="ring wh-ripple" />
 			<circle cx={30} cy={48} r={9} className="acc" />
 			<rect x={42} y={46} width={54} height={4} className="ink" />
 			<rect x={42} y={41} width={12} height={5} className="acc2 wh-packet" />
@@ -137,7 +128,7 @@ function WebhookArt() {
 /**
  * Index: four apps in four shapes, each holding the same person (a paper dot).
  * Guides draw in from each to the center circle, which takes one red dot,
- * ripples once, and the guides draw back out.
+ * and the guides draw back out.
  */
 function IndexArt() {
 	const from: [number, number][] = [
@@ -173,7 +164,6 @@ function IndexArt() {
 			].map(([x, y]) => (
 				<circle key={`p${x}${y}`} cx={x} cy={y} r={2.6} className="pap" />
 			))}
-			<circle cx={80} cy={48} r={16} className="ring ix-ripple" />
 			<circle cx={80} cy={48} r={16} className="ink" />
 			<circle cx={80} cy={48} r={6} className="acc ix-one" />
 		</>
@@ -181,7 +171,7 @@ function IndexArt() {
 }
 
 /**
- * Wrapped tools: a sun steps across the bars over four capsules, one call at a time. Then a
+ * Wrapped tools: a sun steps across four capsules, one call at a time. Then a
  * single red capsule stretches from its anchored end over all four, and the
  * sun passes the whole length in one move.
  */
@@ -195,16 +185,6 @@ function WrapArt() {
 	return (
 		<>
 			<Guide x1={6} y1={74} x2={154} y2={74} cls="guide still" />
-			{Array.from({ length: 14 }, (_, i) => (
-				<rect
-					key={i}
-					x={26 + 8 * i}
-					y={6}
-					width={2}
-					height={36}
-					className="ink stripe"
-				/>
-			))}
 			{parts.map((p) => (
 				<rect
 					key={p.x}
@@ -224,7 +204,7 @@ function WrapArt() {
 				rx={7}
 				className="acc wr-long"
 			/>
-			<circle cx={29} cy={24} r={10} className="acc wr-sun" />
+			<circle cx={29} cy={40} r={6} className="ink wr-sun" />
 		</>
 	);
 }

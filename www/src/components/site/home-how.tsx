@@ -60,10 +60,14 @@ export function HomeHow() {
 	return (
 		<div className="ow">
 			<div className="ow-copy">
-				<h2>One URL goes anywhere</h2>
+				<h2>
+					One URL,
+					<br />
+					<u>any agent</u>
+				</h2>
 				<p className="ow-lede">
-					Paste it into any agent that takes MCP. It already knows how to use
-					it.
+					<span>Paste it into any agent that takes MCP.</span>
+					<span>It already knows how to use it.</span>
 				</p>
 			</div>
 
