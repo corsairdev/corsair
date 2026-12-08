@@ -168,6 +168,14 @@ test('verifies RSA-SHA256 for the documented department deletion payload', async
 		workflowEvent.handler(ctx, { rawBody, headers, payload: data }),
 	).resolves.toEqual({ success: true, data });
 	await expect(
+		workflowEvent.handler({} as typeof ctx, {
+			rawBody,
+			payload: data,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: data });
+	await expect(
 		workflowEvent.handler(ctx, {
 			rawBody: rawBody + ' ',
 			headers,

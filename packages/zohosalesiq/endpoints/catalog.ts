@@ -14,12 +14,12 @@ export const zohosalesiqEndpointsNested = {
 		previewAnswerbotMessagehandler: op('aiBots.previewAnswerbotMessagehandler'),
 	},
 	articleCategories: {
-		createArticleCategory: op('articleCategories.createArticleCategory'),
-		getArticleCategory: op('articleCategories.getArticleCategory'),
-		updateArticleCategory: op('articleCategories.updateArticleCategory'),
+		create: op('articleCategories.create'),
+		get: op('articleCategories.get'),
+		update: op('articleCategories.update'),
 	},
 	articleLanguages: {
-		updateArticleLanguage: op('articleLanguages.updateArticleLanguage'),
+		update: op('articleLanguages.update'),
 	},
 	articles: {
 		create: op('articles.create'),
@@ -33,13 +33,13 @@ export const zohosalesiqEndpointsNested = {
 		updateTranslations: op('articles.updateTranslations'),
 	},
 	blockedIps: {
-		addBlockedIpComment: op('blockedIps.addBlockedIpComment'),
+		addComment: op('blockedIps.addComment'),
 		blockIp: op('blockedIps.blockIp'),
-		getBlockedIp: op('blockedIps.getBlockedIp'),
-		getBlockedIpActivities: op('blockedIps.getBlockedIpActivities'),
-		getBlockedIpComment: op('blockedIps.getBlockedIpComment'),
-		updateBlockedIpComment: op('blockedIps.updateBlockedIpComment'),
-		updateBlockedIpStatus: op('blockedIps.updateBlockedIpStatus'),
+		get: op('blockedIps.get'),
+		getActivities: op('blockedIps.getActivities'),
+		getComment: op('blockedIps.getComment'),
+		updateComment: op('blockedIps.updateComment'),
+		updateStatus: op('blockedIps.updateStatus'),
 	},
 	bots: {
 		create: op('bots.create'),
@@ -71,9 +71,9 @@ export const zohosalesiqEndpointsNested = {
 		update: op('chatMonitors.update'),
 	},
 	companies: {
-		createCompany: op('companies.createCompany'),
+		create: op('companies.create'),
 		get: op('companies.get'),
-		updateCompany: op('companies.updateCompany'),
+		update: op('companies.update'),
 	},
 	contacts: {
 		createNew: op('contacts.createNew'),
@@ -87,8 +87,8 @@ export const zohosalesiqEndpointsNested = {
 		conversationTags: {
 			delete: op('conversationTags.conversationTags.delete'),
 		},
-		getConversationTags: op('conversationTags.getConversationTags'),
-		updateConversationTags: op('conversationTags.updateConversationTags'),
+		list: op('conversationTags.list'),
+		update: op('conversationTags.update'),
 	},
 	conversations: {
 		assignMissed: op('conversations.assignMissed'),
@@ -127,9 +127,9 @@ export const zohosalesiqEndpointsNested = {
 		update: op('departments.update'),
 	},
 	emailTemplates: {
-		createEmailTemplate: op('emailTemplates.createEmailTemplate'),
-		getEmailTemplate: op('emailTemplates.getEmailTemplate'),
-		updateEmailTemplate: op('emailTemplates.updateEmailTemplate'),
+		create: op('emailTemplates.create'),
+		get: op('emailTemplates.get'),
+		update: op('emailTemplates.update'),
 	},
 	faq: {
 		addTranslationFollowup: op('faq.addTranslationFollowup'),
@@ -142,19 +142,19 @@ export const zohosalesiqEndpointsNested = {
 		uploadTranslationAttachment: op('faq.uploadTranslationAttachment'),
 	},
 	faqCategories: {
-		createFaqCategory: op('faqCategories.createFaqCategory'),
-		getFaqCategory: op('faqCategories.getFaqCategory'),
-		updateFaqCategory: op('faqCategories.updateFaqCategory'),
+		create: op('faqCategories.create'),
+		get: op('faqCategories.get'),
+		update: op('faqCategories.update'),
 	},
 	faqLanguages: {
-		getFaqLanguages: op('faqLanguages.getFaqLanguages'),
-		updateFaqLanguage: op('faqLanguages.updateFaqLanguage'),
+		list: op('faqLanguages.list'),
+		update: op('faqLanguages.update'),
 	},
 	feedback: {
 		exportsFeedbacks: op('feedback.exportsFeedbacks'),
 		get: op('feedback.get'),
 		getFeedBackChat: op('feedback.getFeedBackChat'),
-		listFeedbacks: op('feedback.listFeedbacks'),
+		list: op('feedback.list'),
 	},
 	integrations: {
 		addTicket: op('integrations.addTicket'),
@@ -274,9 +274,9 @@ export const zohosalesiqEndpointsNested = {
 		updateProfile: op('portals.updateProfile'),
 	},
 	resourceCategories: {
-		createResourceCategory: op('resourceCategories.createResourceCategory'),
-		getResourceCategory: op('resourceCategories.getResourceCategory'),
-		updateResourceCategory: op('resourceCategories.updateResourceCategory'),
+		create: op('resourceCategories.create'),
+		get: op('resourceCategories.get'),
+		update: op('resourceCategories.update'),
 	},
 	resourceImports: {
 		toExportResourcesImportRow: op(
@@ -293,7 +293,7 @@ export const zohosalesiqEndpointsNested = {
 		toValidateRowResources: op('resourceImports.toValidateRowResources'),
 	},
 	resourceLanguages: {
-		updateResourceLanguage: op('resourceLanguages.updateResourceLanguage'),
+		update: op('resourceLanguages.update'),
 	},
 	routingRules: {
 		createVisitorRoutingRule: op('routingRules.createVisitorRoutingRule'),
@@ -363,12 +363,12 @@ export const zohosalesiqEndpointsNested = {
 		updateDoNotTrackStatus: op('tracking.updateDoNotTrackStatus'),
 	},
 	trackingPresets: {
-		createTrackingPreset: op('trackingPresets.createTrackingPreset'),
-		getTrackingPreset: op('trackingPresets.getTrackingPreset'),
+		create: op('trackingPresets.create'),
+		get: op('trackingPresets.get'),
 		trackingPreset: {
 			delete: op('trackingPresets.trackingPreset.delete'),
 		},
-		updateTrackingPreset: op('trackingPresets.updateTrackingPreset'),
+		update: op('trackingPresets.update'),
 	},
 	triggers: {
 		createRules: op('triggers.createRules'),
@@ -425,18 +425,14 @@ export const zohosalesiqEndpointSchemas = {
 	'aiBots.previewAnswerbotMessagehandler': zohosalesiqSchemaEntry(
 		'aiBots.previewAnswerbotMessagehandler',
 	),
-	'articleCategories.createArticleCategory': zohosalesiqSchemaEntry(
-		'articleCategories.createArticleCategory',
+	'articleCategories.create': zohosalesiqSchemaEntry(
+		'articleCategories.create',
 	),
-	'articleCategories.getArticleCategory': zohosalesiqSchemaEntry(
-		'articleCategories.getArticleCategory',
+	'articleCategories.get': zohosalesiqSchemaEntry('articleCategories.get'),
+	'articleCategories.update': zohosalesiqSchemaEntry(
+		'articleCategories.update',
 	),
-	'articleCategories.updateArticleCategory': zohosalesiqSchemaEntry(
-		'articleCategories.updateArticleCategory',
-	),
-	'articleLanguages.updateArticleLanguage': zohosalesiqSchemaEntry(
-		'articleLanguages.updateArticleLanguage',
-	),
+	'articleLanguages.update': zohosalesiqSchemaEntry('articleLanguages.update'),
 	'articles.create': zohosalesiqSchemaEntry('articles.create'),
 	'articles.createTranslation': zohosalesiqSchemaEntry(
 		'articles.createTranslation',
@@ -454,23 +450,17 @@ export const zohosalesiqEndpointSchemas = {
 	'articles.updateTranslations': zohosalesiqSchemaEntry(
 		'articles.updateTranslations',
 	),
-	'blockedIps.addBlockedIpComment': zohosalesiqSchemaEntry(
-		'blockedIps.addBlockedIpComment',
-	),
+	'blockedIps.addComment': zohosalesiqSchemaEntry('blockedIps.addComment'),
 	'blockedIps.blockIp': zohosalesiqSchemaEntry('blockedIps.blockIp'),
-	'blockedIps.getBlockedIp': zohosalesiqSchemaEntry('blockedIps.getBlockedIp'),
-	'blockedIps.getBlockedIpActivities': zohosalesiqSchemaEntry(
-		'blockedIps.getBlockedIpActivities',
+	'blockedIps.get': zohosalesiqSchemaEntry('blockedIps.get'),
+	'blockedIps.getActivities': zohosalesiqSchemaEntry(
+		'blockedIps.getActivities',
 	),
-	'blockedIps.getBlockedIpComment': zohosalesiqSchemaEntry(
-		'blockedIps.getBlockedIpComment',
+	'blockedIps.getComment': zohosalesiqSchemaEntry('blockedIps.getComment'),
+	'blockedIps.updateComment': zohosalesiqSchemaEntry(
+		'blockedIps.updateComment',
 	),
-	'blockedIps.updateBlockedIpComment': zohosalesiqSchemaEntry(
-		'blockedIps.updateBlockedIpComment',
-	),
-	'blockedIps.updateBlockedIpStatus': zohosalesiqSchemaEntry(
-		'blockedIps.updateBlockedIpStatus',
-	),
+	'blockedIps.updateStatus': zohosalesiqSchemaEntry('blockedIps.updateStatus'),
 	'bots.create': zohosalesiqSchemaEntry('bots.create'),
 	'bots.generateWebhookKey': zohosalesiqSchemaEntry('bots.generateWebhookKey'),
 	'bots.get': zohosalesiqSchemaEntry('bots.get'),
@@ -504,9 +494,9 @@ export const zohosalesiqEndpointSchemas = {
 	'chatMonitors.get': zohosalesiqSchemaEntry('chatMonitors.get'),
 	'chatMonitors.list': zohosalesiqSchemaEntry('chatMonitors.list'),
 	'chatMonitors.update': zohosalesiqSchemaEntry('chatMonitors.update'),
-	'companies.createCompany': zohosalesiqSchemaEntry('companies.createCompany'),
+	'companies.create': zohosalesiqSchemaEntry('companies.create'),
 	'companies.get': zohosalesiqSchemaEntry('companies.get'),
-	'companies.updateCompany': zohosalesiqSchemaEntry('companies.updateCompany'),
+	'companies.update': zohosalesiqSchemaEntry('companies.update'),
 	'contacts.createNew': zohosalesiqSchemaEntry('contacts.createNew'),
 	'contacts.createView': zohosalesiqSchemaEntry('contacts.createView'),
 	'contacts.get': zohosalesiqSchemaEntry('contacts.get'),
@@ -518,12 +508,8 @@ export const zohosalesiqEndpointSchemas = {
 	'conversationTags.conversationTags.delete': zohosalesiqSchemaEntry(
 		'conversationTags.conversationTags.delete',
 	),
-	'conversationTags.getConversationTags': zohosalesiqSchemaEntry(
-		'conversationTags.getConversationTags',
-	),
-	'conversationTags.updateConversationTags': zohosalesiqSchemaEntry(
-		'conversationTags.updateConversationTags',
-	),
+	'conversationTags.list': zohosalesiqSchemaEntry('conversationTags.list'),
+	'conversationTags.update': zohosalesiqSchemaEntry('conversationTags.update'),
 	'conversations.assignMissed': zohosalesiqSchemaEntry(
 		'conversations.assignMissed',
 	),
@@ -588,15 +574,9 @@ export const zohosalesiqEndpointSchemas = {
 		'departments.operators.remove',
 	),
 	'departments.update': zohosalesiqSchemaEntry('departments.update'),
-	'emailTemplates.createEmailTemplate': zohosalesiqSchemaEntry(
-		'emailTemplates.createEmailTemplate',
-	),
-	'emailTemplates.getEmailTemplate': zohosalesiqSchemaEntry(
-		'emailTemplates.getEmailTemplate',
-	),
-	'emailTemplates.updateEmailTemplate': zohosalesiqSchemaEntry(
-		'emailTemplates.updateEmailTemplate',
-	),
+	'emailTemplates.create': zohosalesiqSchemaEntry('emailTemplates.create'),
+	'emailTemplates.get': zohosalesiqSchemaEntry('emailTemplates.get'),
+	'emailTemplates.update': zohosalesiqSchemaEntry('emailTemplates.update'),
 	'faq.addTranslationFollowup': zohosalesiqSchemaEntry(
 		'faq.addTranslationFollowup',
 	),
@@ -613,21 +593,11 @@ export const zohosalesiqEndpointSchemas = {
 	'faq.uploadTranslationAttachment': zohosalesiqSchemaEntry(
 		'faq.uploadTranslationAttachment',
 	),
-	'faqCategories.createFaqCategory': zohosalesiqSchemaEntry(
-		'faqCategories.createFaqCategory',
-	),
-	'faqCategories.getFaqCategory': zohosalesiqSchemaEntry(
-		'faqCategories.getFaqCategory',
-	),
-	'faqCategories.updateFaqCategory': zohosalesiqSchemaEntry(
-		'faqCategories.updateFaqCategory',
-	),
-	'faqLanguages.getFaqLanguages': zohosalesiqSchemaEntry(
-		'faqLanguages.getFaqLanguages',
-	),
-	'faqLanguages.updateFaqLanguage': zohosalesiqSchemaEntry(
-		'faqLanguages.updateFaqLanguage',
-	),
+	'faqCategories.create': zohosalesiqSchemaEntry('faqCategories.create'),
+	'faqCategories.get': zohosalesiqSchemaEntry('faqCategories.get'),
+	'faqCategories.update': zohosalesiqSchemaEntry('faqCategories.update'),
+	'faqLanguages.list': zohosalesiqSchemaEntry('faqLanguages.list'),
+	'faqLanguages.update': zohosalesiqSchemaEntry('faqLanguages.update'),
 	'feedback.exportsFeedbacks': zohosalesiqSchemaEntry(
 		'feedback.exportsFeedbacks',
 	),
@@ -635,7 +605,7 @@ export const zohosalesiqEndpointSchemas = {
 	'feedback.getFeedBackChat': zohosalesiqSchemaEntry(
 		'feedback.getFeedBackChat',
 	),
-	'feedback.listFeedbacks': zohosalesiqSchemaEntry('feedback.listFeedbacks'),
+	'feedback.list': zohosalesiqSchemaEntry('feedback.list'),
 	'integrations.addTicket': zohosalesiqSchemaEntry('integrations.addTicket'),
 	'integrations.associateTicket': zohosalesiqSchemaEntry(
 		'integrations.associateTicket',
@@ -803,14 +773,12 @@ export const zohosalesiqEndpointSchemas = {
 	'portals.update': zohosalesiqSchemaEntry('portals.update'),
 	'portals.updateOwner': zohosalesiqSchemaEntry('portals.updateOwner'),
 	'portals.updateProfile': zohosalesiqSchemaEntry('portals.updateProfile'),
-	'resourceCategories.createResourceCategory': zohosalesiqSchemaEntry(
-		'resourceCategories.createResourceCategory',
+	'resourceCategories.create': zohosalesiqSchemaEntry(
+		'resourceCategories.create',
 	),
-	'resourceCategories.getResourceCategory': zohosalesiqSchemaEntry(
-		'resourceCategories.getResourceCategory',
-	),
-	'resourceCategories.updateResourceCategory': zohosalesiqSchemaEntry(
-		'resourceCategories.updateResourceCategory',
+	'resourceCategories.get': zohosalesiqSchemaEntry('resourceCategories.get'),
+	'resourceCategories.update': zohosalesiqSchemaEntry(
+		'resourceCategories.update',
 	),
 	'resourceImports.toExportResourcesImportRow': zohosalesiqSchemaEntry(
 		'resourceImports.toExportResourcesImportRow',
@@ -836,8 +804,8 @@ export const zohosalesiqEndpointSchemas = {
 	'resourceImports.toValidateRowResources': zohosalesiqSchemaEntry(
 		'resourceImports.toValidateRowResources',
 	),
-	'resourceLanguages.updateResourceLanguage': zohosalesiqSchemaEntry(
-		'resourceLanguages.updateResourceLanguage',
+	'resourceLanguages.update': zohosalesiqSchemaEntry(
+		'resourceLanguages.update',
 	),
 	'routingRules.createVisitorRoutingRule': zohosalesiqSchemaEntry(
 		'routingRules.createVisitorRoutingRule',
@@ -940,18 +908,12 @@ export const zohosalesiqEndpointSchemas = {
 	'tracking.updateDoNotTrackStatus': zohosalesiqSchemaEntry(
 		'tracking.updateDoNotTrackStatus',
 	),
-	'trackingPresets.createTrackingPreset': zohosalesiqSchemaEntry(
-		'trackingPresets.createTrackingPreset',
-	),
-	'trackingPresets.getTrackingPreset': zohosalesiqSchemaEntry(
-		'trackingPresets.getTrackingPreset',
-	),
+	'trackingPresets.create': zohosalesiqSchemaEntry('trackingPresets.create'),
+	'trackingPresets.get': zohosalesiqSchemaEntry('trackingPresets.get'),
 	'trackingPresets.trackingPreset.delete': zohosalesiqSchemaEntry(
 		'trackingPresets.trackingPreset.delete',
 	),
-	'trackingPresets.updateTrackingPreset': zohosalesiqSchemaEntry(
-		'trackingPresets.updateTrackingPreset',
-	),
+	'trackingPresets.update': zohosalesiqSchemaEntry('trackingPresets.update'),
 	'triggers.createRules': zohosalesiqSchemaEntry('triggers.createRules'),
 	'triggers.getRule': zohosalesiqSchemaEntry('triggers.getRule'),
 	'triggers.getRules': zohosalesiqSchemaEntry('triggers.getRules'),
@@ -1039,19 +1001,19 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Preview Answerbot message handler.',
 	},
-	'articleCategories.createArticleCategory': {
+	'articleCategories.create': {
 		riskLevel: 'write',
 		description: 'Create an article category.',
 	},
-	'articleCategories.getArticleCategory': {
+	'articleCategories.get': {
 		riskLevel: 'read',
 		description: 'Get an article category.',
 	},
-	'articleCategories.updateArticleCategory': {
+	'articleCategories.update': {
 		riskLevel: 'write',
 		description: 'Update an article category.',
 	},
-	'articleLanguages.updateArticleLanguage': {
+	'articleLanguages.update': {
 		riskLevel: 'write',
 		description: 'Update an article language.',
 	},
@@ -1093,7 +1055,7 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update article translations.',
 	},
-	'blockedIps.addBlockedIpComment': {
+	'blockedIps.addComment': {
 		riskLevel: 'write',
 		description: 'Add comment to a blocked IP.',
 	},
@@ -1101,23 +1063,23 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Block an IP address.',
 	},
-	'blockedIps.getBlockedIp': {
+	'blockedIps.get': {
 		riskLevel: 'read',
 		description: 'Get blocked IP details.',
 	},
-	'blockedIps.getBlockedIpActivities': {
+	'blockedIps.getActivities': {
 		riskLevel: 'read',
 		description: 'Get blocked IP activity log.',
 	},
-	'blockedIps.getBlockedIpComment': {
+	'blockedIps.getComment': {
 		riskLevel: 'read',
 		description: 'Get a specific blocked IP comment.',
 	},
-	'blockedIps.updateBlockedIpComment': {
+	'blockedIps.updateComment': {
 		riskLevel: 'write',
 		description: 'Update a blocked IP comment.',
 	},
-	'blockedIps.updateBlockedIpStatus': {
+	'blockedIps.updateStatus': {
 		riskLevel: 'write',
 		description: 'Update blocked IP status.',
 	},
@@ -1215,7 +1177,7 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update the configuration of an existing chat monitor rule.',
 	},
-	'companies.createCompany': {
+	'companies.create': {
 		riskLevel: 'write',
 		description: 'Create a new company record with firmographic details.',
 	},
@@ -1224,7 +1186,7 @@ export const zohosalesiqEndpointMeta = {
 		description:
 			'Fetch the complete firmographic profile of a company by its ID.',
 	},
-	'companies.updateCompany': {
+	'companies.update': {
 		riskLevel: 'write',
 		description:
 			'Update one or more firmographic fields of an existing company.',
@@ -1260,11 +1222,11 @@ export const zohosalesiqEndpointMeta = {
 		irreversible: true,
 		description: 'Disassociate tags from conversation.',
 	},
-	'conversationTags.getConversationTags': {
+	'conversationTags.list': {
 		riskLevel: 'read',
 		description: 'Get conversation tags.',
 	},
-	'conversationTags.updateConversationTags': {
+	'conversationTags.update': {
 		riskLevel: 'write',
 		description: 'Update conversation tags.',
 	},
@@ -1329,7 +1291,7 @@ export const zohosalesiqEndpointMeta = {
 			'Reassign an active conversation to a different operator or department with an optional note.',
 	},
 	'conversations.reopen': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Reopen a previously closed conversation with an optional message or file attachment.',
 	},
@@ -1339,7 +1301,7 @@ export const zohosalesiqEndpointMeta = {
 			'Schedule an automatic close timer for a conversation after a specified duration.',
 	},
 	'conversations.shareFile': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Share a file in a conversation.',
 	},
 	'conversations.translateMessages': {
@@ -1396,15 +1358,15 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Department.',
 	},
-	'emailTemplates.createEmailTemplate': {
+	'emailTemplates.create': {
 		riskLevel: 'write',
 		description: 'Create Email Template.',
 	},
-	'emailTemplates.getEmailTemplate': {
+	'emailTemplates.get': {
 		riskLevel: 'read',
 		description: 'Get Email Template.',
 	},
-	'emailTemplates.updateEmailTemplate': {
+	'emailTemplates.update': {
 		riskLevel: 'write',
 		description: 'Update Email Template.',
 	},
@@ -1441,23 +1403,23 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Upload FAQ translation attachment.',
 	},
-	'faqCategories.createFaqCategory': {
+	'faqCategories.create': {
 		riskLevel: 'write',
 		description: 'Create an FAQ category.',
 	},
-	'faqCategories.getFaqCategory': {
+	'faqCategories.get': {
 		riskLevel: 'read',
 		description: 'Get an FAQ category.',
 	},
-	'faqCategories.updateFaqCategory': {
+	'faqCategories.update': {
 		riskLevel: 'write',
 		description: 'Update an FAQ category.',
 	},
-	'faqLanguages.getFaqLanguages': {
+	'faqLanguages.list': {
 		riskLevel: 'read',
 		description: 'List FAQ languages.',
 	},
-	'faqLanguages.updateFaqLanguage': {
+	'faqLanguages.update': {
 		riskLevel: 'write',
 		description: 'Update an FAQ language.',
 	},
@@ -1474,7 +1436,7 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve feedback for a specific conversation.',
 	},
-	'feedback.listFeedbacks': {
+	'feedback.list': {
 		riskLevel: 'read',
 		description: 'Retrieve a paginated list of feedback entries.',
 	},
@@ -1829,15 +1791,15 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Update Portal Profile.',
 	},
-	'resourceCategories.createResourceCategory': {
+	'resourceCategories.create': {
 		riskLevel: 'write',
 		description: 'Create a resource category.',
 	},
-	'resourceCategories.getResourceCategory': {
+	'resourceCategories.get': {
 		riskLevel: 'read',
 		description: 'Get a resource category.',
 	},
-	'resourceCategories.updateResourceCategory': {
+	'resourceCategories.update': {
 		riskLevel: 'write',
 		description: 'Update a resource category.',
 	},
@@ -1873,7 +1835,7 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'write',
 		description: 'To validate row of resources.',
 	},
-	'resourceLanguages.updateResourceLanguage': {
+	'resourceLanguages.update': {
 		riskLevel: 'write',
 		description: 'Update a resource language.',
 	},
@@ -2068,11 +2030,11 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Do Not Track status.',
 	},
-	'trackingPresets.createTrackingPreset': {
+	'trackingPresets.create': {
 		riskLevel: 'write',
 		description: 'CreateTrackingPreset.',
 	},
-	'trackingPresets.getTrackingPreset': {
+	'trackingPresets.get': {
 		riskLevel: 'read',
 		description: 'GetTrackingPreset.',
 	},
@@ -2081,7 +2043,7 @@ export const zohosalesiqEndpointMeta = {
 		irreversible: true,
 		description: 'DeleteTrackingPresetById.',
 	},
-	'trackingPresets.updateTrackingPreset': {
+	'trackingPresets.update': {
 		riskLevel: 'write',
 		description: 'UpdateTrackingPresetById.',
 	},

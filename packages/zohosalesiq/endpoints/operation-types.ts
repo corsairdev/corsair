@@ -17,10 +17,10 @@ export type ZohoSalesIQJsonValue =
 export const ZOHOSALESIQ_OPERATION_IDS = [
 	'aiBots.getAnswerbot',
 	'aiBots.previewAnswerbotMessagehandler',
-	'articleCategories.createArticleCategory',
-	'articleCategories.getArticleCategory',
-	'articleCategories.updateArticleCategory',
-	'articleLanguages.updateArticleLanguage',
+	'articleCategories.create',
+	'articleCategories.get',
+	'articleCategories.update',
+	'articleLanguages.update',
 	'articles.create',
 	'articles.createTranslation',
 	'articles.createTranslationTitles',
@@ -30,13 +30,13 @@ export const ZOHOSALESIQ_OPERATION_IDS = [
 	'articles.list',
 	'articles.updateTranslation',
 	'articles.updateTranslations',
-	'blockedIps.addBlockedIpComment',
+	'blockedIps.addComment',
 	'blockedIps.blockIp',
-	'blockedIps.getBlockedIp',
-	'blockedIps.getBlockedIpActivities',
-	'blockedIps.getBlockedIpComment',
-	'blockedIps.updateBlockedIpComment',
-	'blockedIps.updateBlockedIpStatus',
+	'blockedIps.get',
+	'blockedIps.getActivities',
+	'blockedIps.getComment',
+	'blockedIps.updateComment',
+	'blockedIps.updateStatus',
 	'bots.create',
 	'bots.generateWebhookKey',
 	'bots.get',
@@ -60,9 +60,9 @@ export const ZOHOSALESIQ_OPERATION_IDS = [
 	'chatMonitors.get',
 	'chatMonitors.list',
 	'chatMonitors.update',
-	'companies.createCompany',
+	'companies.create',
 	'companies.get',
-	'companies.updateCompany',
+	'companies.update',
 	'contacts.createNew',
 	'contacts.createView',
 	'contacts.get',
@@ -70,8 +70,8 @@ export const ZOHOSALESIQ_OPERATION_IDS = [
 	'contacts.updateView',
 	'conversationTags.associateConversationTags',
 	'conversationTags.conversationTags.delete',
-	'conversationTags.getConversationTags',
-	'conversationTags.updateConversationTags',
+	'conversationTags.list',
+	'conversationTags.update',
 	'conversations.assignMissed',
 	'conversations.blockIpFrom',
 	'conversations.bulkTagAssociate',
@@ -102,9 +102,9 @@ export const ZOHOSALESIQ_OPERATION_IDS = [
 	'departments.list',
 	'departments.operators.remove',
 	'departments.update',
-	'emailTemplates.createEmailTemplate',
-	'emailTemplates.getEmailTemplate',
-	'emailTemplates.updateEmailTemplate',
+	'emailTemplates.create',
+	'emailTemplates.get',
+	'emailTemplates.update',
 	'faq.addTranslationFollowup',
 	'faq.create',
 	'faq.createTranslationQuestion',
@@ -113,15 +113,15 @@ export const ZOHOSALESIQ_OPERATION_IDS = [
 	'faq.getFaqdetails',
 	'faq.updateTranslation',
 	'faq.uploadTranslationAttachment',
-	'faqCategories.createFaqCategory',
-	'faqCategories.getFaqCategory',
-	'faqCategories.updateFaqCategory',
-	'faqLanguages.getFaqLanguages',
-	'faqLanguages.updateFaqLanguage',
+	'faqCategories.create',
+	'faqCategories.get',
+	'faqCategories.update',
+	'faqLanguages.list',
+	'faqLanguages.update',
 	'feedback.exportsFeedbacks',
 	'feedback.get',
 	'feedback.getFeedBackChat',
-	'feedback.listFeedbacks',
+	'feedback.list',
 	'integrations.addTicket',
 	'integrations.associateTicket',
 	'integrations.authenticate',
@@ -205,9 +205,9 @@ export const ZOHOSALESIQ_OPERATION_IDS = [
 	'portals.update',
 	'portals.updateOwner',
 	'portals.updateProfile',
-	'resourceCategories.createResourceCategory',
-	'resourceCategories.getResourceCategory',
-	'resourceCategories.updateResourceCategory',
+	'resourceCategories.create',
+	'resourceCategories.get',
+	'resourceCategories.update',
 	'resourceImports.toExportResourcesImportRow',
 	'resourceImports.toGetImportHistory',
 	'resourceImports.toGetOngoingStatusResou',
@@ -216,7 +216,7 @@ export const ZOHOSALESIQ_OPERATION_IDS = [
 	'resourceImports.toValidateAgainOrImportRe',
 	'resourceImports.toValidateResources',
 	'resourceImports.toValidateRowResources',
-	'resourceLanguages.updateResourceLanguage',
+	'resourceLanguages.update',
 	'routingRules.createVisitorRoutingRule',
 	'routingRules.getVisitorRoutingCommonRule',
 	'routingRules.getVisitorRoutingRule',
@@ -264,10 +264,10 @@ export const ZOHOSALESIQ_OPERATION_IDS = [
 	'tracking.getDoNotTrackIp',
 	'tracking.updateDoNotTrackComment',
 	'tracking.updateDoNotTrackStatus',
-	'trackingPresets.createTrackingPreset',
-	'trackingPresets.getTrackingPreset',
+	'trackingPresets.create',
+	'trackingPresets.get',
 	'trackingPresets.trackingPreset.delete',
-	'trackingPresets.updateTrackingPreset',
+	'trackingPresets.update',
 	'triggers.createRules',
 	'triggers.getRule',
 	'triggers.getRules',
@@ -4708,7 +4708,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Language code used for generating the preview response. */
 		language_code?: string;
 	};
-	'articleCategories.createArticleCategory': {
+	'articleCategories.create': {
 		/** Unique screen name identifier of the SalesIQ portal. */
 		screenname: ZohoSalesIQArticlescategoriesScreennameRegexInput;
 		/** Request field: name. */
@@ -4716,7 +4716,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Request field: department_id. */
 		department_id?: string;
 	};
-	'articleCategories.getArticleCategory': {
+	'articleCategories.get': {
 		/** Unique screen name identifier of the SalesIQ portal. */
 		screenname: ZohoSalesIQArticlescategoriesScreennameRegexInput;
 		/** Unique identifier of the article category. */
@@ -4726,7 +4726,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** To include child category details */
 		include_children?: boolean;
 	};
-	'articleCategories.updateArticleCategory': {
+	'articleCategories.update': {
 		/** Unique screen name identifier of the SalesIQ portal. */
 		screenname: ZohoSalesIQArticlescategoriesScreennameRegexInput;
 		/** Unique identifier of the article category. */
@@ -4742,7 +4742,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** department associated with the article category */
 		department_id?: number;
 	};
-	'articleLanguages.updateArticleLanguage': {
+	'articleLanguages.update': {
 		/** Path parameter: screenname. */
 		screenname: ZohoSalesIQArticleslanguagesScreennameRegexInput;
 		/** Path parameter: articlelanguage_id. */
@@ -4941,7 +4941,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Language identifiers of the translations to update. */
 		language_ids?: Array<string>;
 	};
-	'blockedIps.addBlockedIpComment': {
+	'blockedIps.addComment': {
 		/** The unique screen name of the SalesIQ portal */
 		screen_name: string;
 		/** The unique ID of the blocked IP entry */
@@ -4963,13 +4963,13 @@ export type ZohoSalesIQOperationInputs = {
 		/** Duration to block the IP in days. Use -1 for permanent block. */
 		blocking_duration: '1' | '3' | '7' | '-1';
 	};
-	'blockedIps.getBlockedIp': {
+	'blockedIps.get': {
 		/** The unique screen name of the SalesIQ portal */
 		screen_name: string;
 		/** The unique ID of the blocked IP entry */
 		resource_id: string;
 	};
-	'blockedIps.getBlockedIpActivities': {
+	'blockedIps.getActivities': {
 		/** The unique screen name of the SalesIQ portal */
 		screen_name: string;
 		/** The unique ID of the blocked IP entry */
@@ -4979,7 +4979,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Number of activities to return per page */
 		limit?: number;
 	};
-	'blockedIps.getBlockedIpComment': {
+	'blockedIps.getComment': {
 		/** The unique screen name of the SalesIQ portal */
 		screen_name: string;
 		/** The unique ID of the blocked IP entry */
@@ -4987,7 +4987,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** The unique UUID of the comment */
 		uuid: string;
 	};
-	'blockedIps.updateBlockedIpComment': {
+	'blockedIps.updateComment': {
 		/** The unique screen name of the SalesIQ portal */
 		screen_name: string;
 		/** The unique ID of the blocked IP entry */
@@ -4997,7 +4997,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Comment text */
 		comment: string;
 	};
-	'blockedIps.updateBlockedIpStatus': {
+	'blockedIps.updateStatus': {
 		/** The unique screen name of the SalesIQ portal */
 		screen_name: string;
 		/** The unique ID of the blocked IP entry */
@@ -5355,7 +5355,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** status of the chatmonitor to update */
 		enabled?: boolean;
 	};
-	'companies.createCompany': {
+	'companies.create': {
 		/** [Required] SalesIQ portal (organization) screen name (unique lowercase identifier). Scopes all requests to a specific SalesIQ portal. */
 		screenname: ZohoSalesIQCompaniesScreennameRegexInput;
 		/** Primary contact email address for the company. Must be a valid email format. */
@@ -5409,7 +5409,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** [Required] SalesIQ portal (organization) screen name (unique lowercase identifier). Scopes all requests to a specific SalesIQ portal. */
 		screenname: ZohoSalesIQCompaniesScreennameRegexInput;
 	};
-	'companies.updateCompany': {
+	'companies.update': {
 		/** [Required] Unique identifier of the company record. */
 		company_id: ZohoSalesIQCompaniesCompanyIdRegexInput;
 		/** [Required] SalesIQ portal (organization) screen name (unique lowercase identifier). Scopes all requests to a specific SalesIQ portal. */
@@ -5543,7 +5543,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Tag ids */
 		ids?: ZohoSalesIQConversationtagsTagidlistInput;
 	};
-	'conversationTags.getConversationTags': {
+	'conversationTags.list': {
 		/** CRC-Hash for available Id's */
 		crc?: number;
 		/** Unique identifier of the Zoho SalesIQ portal */
@@ -5553,7 +5553,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Sync_time for getting tag details */
 		sync_time?: number;
 	};
-	'conversationTags.updateConversationTags': {
+	'conversationTags.update': {
 		/** Unique identifier of the Zoho SalesIQ portal */
 		portalid: ZohoSalesIQConversationtagsPortalidRegexInput;
 		/** Conversation ID whose tags are being modified. */
@@ -6028,7 +6028,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Updated display name */
 		display_name?: string;
 	};
-	'emailTemplates.createEmailTemplate': {
+	'emailTemplates.create': {
 		/** Unique screen name identifier for the SalesIQ portal */
 		screenname: ZohoSalesIQEmailtemplatesScreennameInput;
 		/** If true, associates the template with all apps (brands) */
@@ -6050,7 +6050,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Department IDs to associate the template with (required when visibility is 'department', max 100) */
 		department_ids?: Array<string>;
 	};
-	'emailTemplates.getEmailTemplate': {
+	'emailTemplates.get': {
 		/** Unique screen name identifier for the SalesIQ portal */
 		screenname: ZohoSalesIQEmailtemplatesScreennameInput;
 		/** The unique identifier of the email template. */
@@ -6060,7 +6060,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Visitor ID to resolve merge fields when view_mode is 'visitor'. */
 		visitor_id?: string;
 	};
-	'emailTemplates.updateEmailTemplate': {
+	'emailTemplates.update': {
 		/** Unique screen name identifier for the SalesIQ portal */
 		screenname: ZohoSalesIQEmailtemplatesScreennameInput;
 		/** The unique identifier of the email template to update. */
@@ -6205,7 +6205,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Attachment file to upload for the FAQ translation. */
 		file?: FileInput;
 	};
-	'faqCategories.createFaqCategory': {
+	'faqCategories.create': {
 		/** Path parameter: screenname. */
 		screenname: string;
 		/** Request field: name. */
@@ -6215,7 +6215,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Request field: language_id. */
 		language_id?: string;
 	};
-	'faqCategories.getFaqCategory': {
+	'faqCategories.get': {
 		/** Path parameter: screenname. */
 		screenname: string;
 		/** Path parameter: faqcategory_id. */
@@ -6225,7 +6225,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** To include child category details */
 		include_children?: boolean;
 	};
-	'faqCategories.updateFaqCategory': {
+	'faqCategories.update': {
 		/** Path parameter: screenname. */
 		screenname: string;
 		/** Path parameter: faqcategory_id. */
@@ -6242,11 +6242,11 @@ export type ZohoSalesIQOperationInputs = {
 		/** Request field: order. */
 		order?: number;
 	};
-	'faqLanguages.getFaqLanguages': {
+	'faqLanguages.list': {
 		/** Path parameter: screenname. */
 		screenname: ZohoSalesIQFaqlanguagesScreennameRegexInput;
 	};
-	'faqLanguages.updateFaqLanguage': {
+	'faqLanguages.update': {
 		/** Path parameter: screenname. */
 		screenname: ZohoSalesIQFaqlanguagesScreennameRegexInput;
 		/** Path parameter: faqlanguage_id. */
@@ -6302,7 +6302,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Unique identifier of the conversation */
 		id: ZohoSalesIQFeedbackIdRegexInput;
 	};
-	'feedback.listFeedbacks': {
+	'feedback.list': {
 		/** way of listing feedback */
 		list_by?: string;
 		/** Tag ids */
@@ -7705,7 +7705,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Updated fax number */
 		fax?: string;
 	};
-	'resourceCategories.createResourceCategory': {
+	'resourceCategories.create': {
 		/** Unique screen name of the SalesIQ portal. */
 		screenname: ZohoSalesIQResourcecategoriesScreennameRegexInput;
 		/** Language ID for the resource category name. */
@@ -7721,7 +7721,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Display order of the category in listings. */
 		order?: number;
 	};
-	'resourceCategories.getResourceCategory': {
+	'resourceCategories.get': {
 		/** Unique screen name of the SalesIQ portal. */
 		screenname: ZohoSalesIQResourcecategoriesScreennameRegexInput;
 		/** Unique ID of the resource category to retrieve. */
@@ -7731,7 +7731,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** To include child category details */
 		include_children?: boolean;
 	};
-	'resourceCategories.updateResourceCategory': {
+	'resourceCategories.update': {
 		/** Unique screen name of the SalesIQ portal. */
 		screenname: ZohoSalesIQResourcecategoriesScreennameRegexInput;
 		/** Unique ID of the resource category to update. */
@@ -7846,7 +7846,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** salutation of contact */
 		salutation?: ZohoSalesIQResourcesimportCleartextampersandRegexInput;
 	};
-	'resourceLanguages.updateResourceLanguage': {
+	'resourceLanguages.update': {
 		/** Unique screen name of the SalesIQ portal. */
 		screenname: ZohoSalesIQResourcelanguageScreennameRegexInput;
 		/** Unique identifier of the resource language to update. */
@@ -8335,7 +8335,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Status to set for the Do Not Track entry. */
 		status: 'enabled' | 'disabled' | 'blocked' | 'unblocked';
 	};
-	'trackingPresets.createTrackingPreset': {
+	'trackingPresets.create': {
 		/** Path parameter 'screenname' used by the POST /api/v2/{screenname}/trackingpresets operation. This parameter is required. */
 		screenname: ZohoSalesIQTrackingpresetScreennameRegexInput;
 		/** Rule set evaluated in ring four. */
@@ -8355,7 +8355,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Indicates whether this configuration is enabled. */
 		enabled?: boolean;
 	};
-	'trackingPresets.getTrackingPreset': {
+	'trackingPresets.get': {
 		/** Path parameter 'screenname' used by the GET /api/v2/{screenname}/trackingpresets operation. This parameter is required. */
 		screenname: ZohoSalesIQTrackingpresetScreennameRegexInput;
 	};
@@ -8365,7 +8365,7 @@ export type ZohoSalesIQOperationInputs = {
 		/** Path parameter 'screenname' used by the DELETE /api/v2/{screenname}/trackingpresets/{resource_id} operation. This parameter is required. */
 		screenname: ZohoSalesIQTrackingpresetScreennameRegexInput;
 	};
-	'trackingPresets.updateTrackingPreset': {
+	'trackingPresets.update': {
 		/** Path parameter 'resource_id' used by the PUT /api/v2/{screenname}/trackingpresets/{resource_id} operation. This parameter is required. */
 		resource_id: ZohoSalesIQTrackingpresetResourceIdRegexInput;
 		/** Path parameter 'screenname' used by the PUT /api/v2/{screenname}/trackingpresets/{resource_id} operation. This parameter is required. */
@@ -9917,7 +9917,7 @@ export type ZohoSalesIQOperationOutputs = {
 			action?: string | null;
 		} | null;
 	};
-	'articleCategories.createArticleCategory': {
+	'articleCategories.create': {
 		url?: string | null;
 		object?: string | null;
 		data?: {
@@ -10066,7 +10066,7 @@ export type ZohoSalesIQOperationOutputs = {
 			id?: string | null;
 		} | null;
 	};
-	'articleCategories.getArticleCategory': {
+	'articleCategories.get': {
 		url?: string | null;
 		object?: string | null;
 		data?: {
@@ -10215,7 +10215,7 @@ export type ZohoSalesIQOperationOutputs = {
 			id?: string | null;
 		} | null;
 	};
-	'articleCategories.updateArticleCategory': {
+	'articleCategories.update': {
 		url?: string | null;
 		object?: string | null;
 		data?: {
@@ -10364,7 +10364,7 @@ export type ZohoSalesIQOperationOutputs = {
 			id?: string | null;
 		} | null;
 	};
-	'articleLanguages.updateArticleLanguage':
+	'articleLanguages.update':
 		| {
 				object?: string | null;
 				url?: string | null;
@@ -10783,7 +10783,7 @@ export type ZohoSalesIQOperationOutputs = {
 			created_time?: string | null;
 		}> | null;
 	};
-	'blockedIps.addBlockedIpComment': {
+	'blockedIps.addComment': {
 		/** API endpoint URL */
 		url?: string | null;
 		/** Response object type */
@@ -10881,7 +10881,7 @@ export type ZohoSalesIQOperationOutputs = {
 			status?: string | null;
 		} | null;
 	};
-	'blockedIps.getBlockedIp': {
+	'blockedIps.get': {
 		/** API endpoint URL */
 		url?: string | null;
 		/** Response object type */
@@ -10934,7 +10934,7 @@ export type ZohoSalesIQOperationOutputs = {
 			status?: string | null;
 		} | null;
 	};
-	'blockedIps.getBlockedIpActivities': {
+	'blockedIps.getActivities': {
 		/** API endpoint URL */
 		url?: string | null;
 		/** Response object type */
@@ -10966,7 +10966,7 @@ export type ZohoSalesIQOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'blockedIps.getBlockedIpComment': {
+	'blockedIps.getComment': {
 		/** API endpoint URL */
 		url?: string | null;
 		/** Response object type */
@@ -11011,7 +11011,7 @@ export type ZohoSalesIQOperationOutputs = {
 			id?: string | null;
 		} | null;
 	};
-	'blockedIps.updateBlockedIpComment': {
+	'blockedIps.updateComment': {
 		/** API endpoint URL */
 		url?: string | null;
 		/** Response object type */
@@ -11061,7 +11061,7 @@ export type ZohoSalesIQOperationOutputs = {
 			id?: string | null;
 		} | null;
 	};
-	'blockedIps.updateBlockedIpStatus': {
+	'blockedIps.updateStatus': {
 		/** API endpoint URL */
 		url?: string | null;
 		/** Response object type */
@@ -11256,7 +11256,7 @@ export type ZohoSalesIQOperationOutputs = {
 						/** Type of recording (audio or video). */
 						recording_type?: string | null;
 						/** Identifier of the attachment record. */
-						attachment_id?: number | null;
+						attachment_id?: number | string | null;
 						/** Sequence index of the attachment within the call. */
 						index?: string | null;
 						/** Attachment category (recording, message, etc.). */
@@ -11514,9 +11514,9 @@ export type ZohoSalesIQOperationOutputs = {
 			id?: string | null;
 		} | null;
 	};
-	'companies.createCompany': ZohoSalesIQCompaniesCompanyDetailResponse;
+	'companies.create': ZohoSalesIQCompaniesCompanyDetailResponse;
 	'companies.get': ZohoSalesIQCompaniesCompanyDetailResponse;
-	'companies.updateCompany': ZohoSalesIQCompaniesUpdateCompanyByIDResponse200;
+	'companies.update': ZohoSalesIQCompaniesUpdateCompanyByIDResponse200;
 	'contacts.createNew': ZohoSalesIQContactsCreateNewContactsResponse200;
 	'contacts.createView': ZohoSalesIQContactsViewResponse200;
 	'contacts.get': ZohoSalesIQContactsGetContactByIDResponse200;
@@ -11592,7 +11592,7 @@ export type ZohoSalesIQOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'conversationTags.getConversationTags': {
+	'conversationTags.list': {
 		/** API endpoint URL that processed the request */
 		url?: string | null;
 		/** Response object type identifier (e.g., 'tag_ids_list') */
@@ -11629,7 +11629,7 @@ export type ZohoSalesIQOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'conversationTags.updateConversationTags': {
+	'conversationTags.update': {
 		/** API endpoint URL that processed the request */
 		url?: string | null;
 		/** Response object type identifier (e.g., 'tag_ids_list') */
@@ -13049,9 +13049,9 @@ export type ZohoSalesIQOperationOutputs = {
 	'departments.list': ZohoSalesIQDepartmentsDepartmentListResponse;
 	'departments.operators.remove': ZohoSalesIQDepartmentsSuccessResponse;
 	'departments.update': ZohoSalesIQDepartmentsDepartmentDetailResponse;
-	'emailTemplates.createEmailTemplate': ZohoSalesIQEmailtemplatesEmailTemplateDetailResponse;
-	'emailTemplates.getEmailTemplate': ZohoSalesIQEmailtemplatesEmailTemplateDetailResponse;
-	'emailTemplates.updateEmailTemplate': ZohoSalesIQEmailtemplatesEmailTemplateDetailResponse;
+	'emailTemplates.create': ZohoSalesIQEmailtemplatesEmailTemplateDetailResponse;
+	'emailTemplates.get': ZohoSalesIQEmailtemplatesEmailTemplateDetailResponse;
+	'emailTemplates.update': ZohoSalesIQEmailtemplatesEmailTemplateDetailResponse;
 	'faq.addTranslationFollowup':
 		| {
 				url?: string | null;
@@ -13275,7 +13275,7 @@ export type ZohoSalesIQOperationOutputs = {
 		/** ZohoSalesIQ accepted the call; it answered with no body. */
 		success: true;
 	};
-	'faqCategories.createFaqCategory': {
+	'faqCategories.create': {
 		url?: string | null;
 		object?: string | null;
 		data?: {
@@ -13439,7 +13439,7 @@ export type ZohoSalesIQOperationOutputs = {
 			created_time?: string | null;
 		} | null;
 	};
-	'faqCategories.getFaqCategory': {
+	'faqCategories.get': {
 		url?: string | null;
 		object?: string | null;
 		data?: {
@@ -13501,7 +13501,7 @@ export type ZohoSalesIQOperationOutputs = {
 			children_count?: number | null;
 		} | null;
 	};
-	'faqCategories.updateFaqCategory':
+	'faqCategories.update':
 		| {
 				url?: string | null;
 				object?: string | null;
@@ -13669,7 +13669,7 @@ export type ZohoSalesIQOperationOutputs = {
 		| {
 				/** ZohoSalesIQ accepted the call; it answered with no body. */ success: true;
 		  };
-	'faqLanguages.getFaqLanguages': {
+	'faqLanguages.list': {
 		object?: string | null;
 		url?: string | null;
 		total?: number | null;
@@ -13700,7 +13700,7 @@ export type ZohoSalesIQOperationOutputs = {
 			default?: boolean | null;
 		}> | null;
 	};
-	'faqLanguages.updateFaqLanguage':
+	'faqLanguages.update':
 		| {
 				object?: string | null;
 				url?: string | null;
@@ -13891,7 +13891,7 @@ export type ZohoSalesIQOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'feedback.listFeedbacks': {
+	'feedback.list': {
 		/** Canonical API endpoint path that produced this response, relative to the server base URL */
 		url?: string | null;
 		/** Resource type identifier for the returned entity (e.g., 'feedback' for a single entry or 'feedback_list' for a collection) */
@@ -15705,7 +15705,7 @@ export type ZohoSalesIQOperationOutputs = {
 	'portals.update': ZohoSalesIQPortalsPortalDetailResponse;
 	'portals.updateOwner': ZohoSalesIQPortalsPortalDetailResponse;
 	'portals.updateProfile': ZohoSalesIQPortalsPortalDetailResponse;
-	'resourceCategories.createResourceCategory':
+	'resourceCategories.create':
 		| {
 				object?: string | null;
 				url?: string | null;
@@ -15840,7 +15840,7 @@ export type ZohoSalesIQOperationOutputs = {
 		| {
 				/** ZohoSalesIQ accepted the call; it answered with no body. */ success: true;
 		  };
-	'resourceCategories.getResourceCategory': {
+	'resourceCategories.get': {
 		object?: string | null;
 		url?: string | null;
 		data?: {
@@ -15971,7 +15971,7 @@ export type ZohoSalesIQOperationOutputs = {
 			created_time?: string | null;
 		} | null;
 	};
-	'resourceCategories.updateResourceCategory': {
+	'resourceCategories.update': {
 		object?: string | null;
 		url?: string | null;
 		data?: {
@@ -16157,7 +16157,7 @@ export type ZohoSalesIQOperationOutputs = {
 		/** ZohoSalesIQ accepted the call; it answered with no body. */
 		success: true;
 	};
-	'resourceLanguages.updateResourceLanguage': {
+	'resourceLanguages.update': {
 		object?: string | null;
 		url?: string | null;
 		data?: {
@@ -17730,7 +17730,7 @@ export type ZohoSalesIQOperationOutputs = {
 			status?: string | null;
 		} | null;
 	};
-	'trackingPresets.createTrackingPreset': {
+	'trackingPresets.create': {
 		/** Definition of url. Type: string. */
 		url?: string | null;
 		/** Definition of object. Type: string. */
@@ -17802,7 +17802,7 @@ export type ZohoSalesIQOperationOutputs = {
 			id?: string | null;
 		} | null;
 	};
-	'trackingPresets.getTrackingPreset': {
+	'trackingPresets.get': {
 		/** Definition of url. Type: string. */
 		url?: string | null;
 		/** Definition of object. Type: string. */
@@ -17880,7 +17880,7 @@ export type ZohoSalesIQOperationOutputs = {
 		/** ZohoSalesIQ accepted the call; it answered with no body. */
 		success: true;
 	};
-	'trackingPresets.updateTrackingPreset': {
+	'trackingPresets.update': {
 		/** Definition of url. Type: string. */
 		url?: string | null;
 		/** Definition of object. Type: string. */

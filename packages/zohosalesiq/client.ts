@@ -99,17 +99,22 @@ export type ZohoSalesIQApiDomainKeys = {
 
 /**
  * The data center for a call: the one named by the `api_domain` stored with
- * the account (the token's own data center), else the `region` option, else
+ * the account (the token's own data center), else the default tenant's `region` option, else
  * US. A stored value that is blank or not a Zoho API host is ignored; a read
  * that fails throws.
  */
 export async function resolveZohoSalesIQRegion(ctx: {
+	tenantId?: string;
 	options: { region?: ZohoSalesIQRegion; key?: string };
 	keys?: ZohoSalesIQApiDomainKeys;
 }): Promise<ZohoSalesIQRegion | undefined> {
 	// A read that fails throws: falling back would send this call to another
 	// data center than a read that worked elsewhere in the same operation.
-	if (ctx.options.key) return ctx.options.region;
+	if (
+		(ctx.tenantId === undefined || ctx.tenantId === 'default') &&
+		ctx.options.key
+	)
+		return ctx.options.region;
 	const readDomain = ctx.keys?.get_api_domain;
 	const stored = readDomain
 		? await tryGetStoredKey(() => readDomain.call(ctx.keys))
@@ -118,7 +123,12 @@ export async function resolveZohoSalesIQRegion(ctx: {
 		typeof stored === 'string'
 			? zohosalesiqRegionFromApiDomain(stored)
 			: undefined;
-	return fromStored ?? ctx.options.region;
+	return (
+		fromStored ??
+		(ctx.tenantId === undefined || ctx.tenantId === 'default'
+			? ctx.options.region
+			: undefined)
+	);
 }
 
 export function zohosalesiqApiBase(region: ZohoSalesIQRegion = 'us'): string {
@@ -179,6 +189,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type ZohoSalesIQCallContext = {
+	tenantId?: string;
 	key: string;
 	options: { baseUrl?: string; region?: ZohoSalesIQRegion; key?: string };
 	keys?: ZohoSalesIQApiDomainKeys;
@@ -251,7 +262,10 @@ export function baseUrlOf(
 			? 'https://download.zohocloud.ca'
 			: `https://download.zoho.${REGION_DOMAIN[region]}`;
 	}
-	const configured = ctx.options.baseUrl?.trim();
+	const configured =
+		ctx.tenantId === undefined || ctx.tenantId === 'default'
+			? ctx.options.baseUrl?.trim()
+			: undefined;
 	if (!configured) return zohosalesiqApiBase(ctx.options.region);
 	const url = new URL(configured);
 	if (/[?#]/.test(configured) || url.username || url.password) {
@@ -343,7 +357,8 @@ export async function makeZohoSalesIQRequest(
 		options.noAuth,
 	);
 	const readRawIds =
-		Boolean(false) && !options.responseType && options.path.startsWith('');
+		!options.responseType &&
+		options.path.startsWith('/api/v2/{screenname}/calls/');
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -390,7 +405,7 @@ export async function makeZohoSalesIQRequest(
 			const retryable =
 				temporaryRateCodes.length > 0
 					? temporaryRateCodes.includes(String(code))
-					: !/\b(?:daily|monthly)\b.{0,80}\b(?:limit|quota|exhausted)\b/i.test(
+					: !/\b(?:daily|monthly)(?:\s+api)?\s+(?:limit|quota)\s+(?:(?:is|has been)\s+)?(?:exhausted|reached|exceeded)\b/i.test(
 							zohosalesiqErrorMessage(error.status, error.statusText, body),
 						);
 			if (error.status === 429 && attempt < retryBudget && retryable) {

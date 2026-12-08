@@ -14,10 +14,10 @@ pnpm add @corsair-dev/zohosalesiq
 |-----------|--------------|------|-------------|
 | `aiBots.getAnswerbot` | `zohosalesiq.api.aiBots.getAnswerbot` | `read` | Get Answerbot. |
 | `aiBots.previewAnswerbotMessagehandler` | `zohosalesiq.api.aiBots.previewAnswerbotMessagehandler` | `write` | Preview Answerbot message handler. |
-| `articleCategories.createArticleCategory` | `zohosalesiq.api.articleCategories.createArticleCategory` | `write` | Create an article category. |
-| `articleCategories.getArticleCategory` | `zohosalesiq.api.articleCategories.getArticleCategory` | `read` | Get an article category. |
-| `articleCategories.updateArticleCategory` | `zohosalesiq.api.articleCategories.updateArticleCategory` | `write` | Update an article category. |
-| `articleLanguages.updateArticleLanguage` | `zohosalesiq.api.articleLanguages.updateArticleLanguage` | `write` | Update an article language. |
+| `articleCategories.create` | `zohosalesiq.api.articleCategories.create` | `write` | Create an article category. |
+| `articleCategories.get` | `zohosalesiq.api.articleCategories.get` | `read` | Get an article category. |
+| `articleCategories.update` | `zohosalesiq.api.articleCategories.update` | `write` | Update an article category. |
+| `articleLanguages.update` | `zohosalesiq.api.articleLanguages.update` | `write` | Update an article language. |
 | `articles.create` | `zohosalesiq.api.articles.create` | `write` | Create an article. |
 | `articles.createTranslation` | `zohosalesiq.api.articles.createTranslation` | `write` | Create an article translation. |
 | `articles.createTranslationTitles` | `zohosalesiq.api.articles.createTranslationTitles` | `write` | Create article translation titles. |
@@ -27,13 +27,13 @@ pnpm add @corsair-dev/zohosalesiq
 | `articles.list` | `zohosalesiq.api.articles.list` | `read` | List articles. |
 | `articles.updateTranslation` | `zohosalesiq.api.articles.updateTranslation` | `write` | Update an article translation. |
 | `articles.updateTranslations` | `zohosalesiq.api.articles.updateTranslations` | `write` | Update article translations. |
-| `blockedIps.addBlockedIpComment` | `zohosalesiq.api.blockedIps.addBlockedIpComment` | `write` | Add comment to a blocked IP. |
+| `blockedIps.addComment` | `zohosalesiq.api.blockedIps.addComment` | `write` | Add comment to a blocked IP. |
 | `blockedIps.blockIp` | `zohosalesiq.api.blockedIps.blockIp` | `write` | Block an IP address. |
-| `blockedIps.getBlockedIp` | `zohosalesiq.api.blockedIps.getBlockedIp` | `read` | Get blocked IP details. |
-| `blockedIps.getBlockedIpActivities` | `zohosalesiq.api.blockedIps.getBlockedIpActivities` | `read` | Get blocked IP activity log. |
-| `blockedIps.getBlockedIpComment` | `zohosalesiq.api.blockedIps.getBlockedIpComment` | `read` | Get a specific blocked IP comment. |
-| `blockedIps.updateBlockedIpComment` | `zohosalesiq.api.blockedIps.updateBlockedIpComment` | `write` | Update a blocked IP comment. |
-| `blockedIps.updateBlockedIpStatus` | `zohosalesiq.api.blockedIps.updateBlockedIpStatus` | `write` | Update blocked IP status. |
+| `blockedIps.get` | `zohosalesiq.api.blockedIps.get` | `read` | Get blocked IP details. |
+| `blockedIps.getActivities` | `zohosalesiq.api.blockedIps.getActivities` | `read` | Get blocked IP activity log. |
+| `blockedIps.getComment` | `zohosalesiq.api.blockedIps.getComment` | `read` | Get a specific blocked IP comment. |
+| `blockedIps.updateComment` | `zohosalesiq.api.blockedIps.updateComment` | `write` | Update a blocked IP comment. |
+| `blockedIps.updateStatus` | `zohosalesiq.api.blockedIps.updateStatus` | `write` | Update blocked IP status. |
 | `bots.create` | `zohosalesiq.api.bots.create` | `write` | Create Bot (Scripts or Webhook). |
 | `bots.generateWebhookKey` | `zohosalesiq.api.bots.generateWebhookKey` | `write` | Generate Webhook Bot Key. |
 | `bots.get` | `zohosalesiq.api.bots.get` | `read` | Get Bot. |
@@ -57,9 +57,9 @@ pnpm add @corsair-dev/zohosalesiq
 | `chatMonitors.get` | `zohosalesiq.api.chatMonitors.get` | `read` | Retrieve a specific chat monitor rule by its unique identifier. |
 | `chatMonitors.list` | `zohosalesiq.api.chatMonitors.list` | `read` | Retrieve a paginated list of all chat monitor rules. |
 | `chatMonitors.update` | `zohosalesiq.api.chatMonitors.update` | `write` | Update the configuration of an existing chat monitor rule. |
-| `companies.createCompany` | `zohosalesiq.api.companies.createCompany` | `write` | Create a new company record with firmographic details. |
+| `companies.create` | `zohosalesiq.api.companies.create` | `write` | Create a new company record with firmographic details. |
 | `companies.get` | `zohosalesiq.api.companies.get` | `read` | Fetch the complete firmographic profile of a company by its ID. |
-| `companies.updateCompany` | `zohosalesiq.api.companies.updateCompany` | `write` | Update one or more firmographic fields of an existing company. |
+| `companies.update` | `zohosalesiq.api.companies.update` | `write` | Update one or more firmographic fields of an existing company. |
 | `contacts.createNew` | `zohosalesiq.api.contacts.createNew` | `write` | Create a new contact record in the People module. |
 | `contacts.createView` | `zohosalesiq.api.contacts.createView` | `write` | Create a new custom contact view with filter and sort criteria. |
 | `contacts.get` | `zohosalesiq.api.contacts.get` | `read` | Fetch the complete profile of a contact by its ID. |
@@ -76,19 +76,19 @@ pnpm add @corsair-dev/zohosalesiq
 | `conversations.export` | `zohosalesiq.api.conversations.export` | `write` | Export the conversation data. |
 | `conversations.exportList` | `zohosalesiq.api.conversations.exportList` | `read` | Export conversations list. |
 | `conversations.getTranslatedMessages` | `zohosalesiq.api.conversations.getTranslatedMessages` | `read` | To get translated message. |
-| `conversations.initiateProactive` | `zohosalesiq.api.conversations.initiateProactive` | `write` | Initiate a proactive conversation. |
+| `conversations.initiateProactive` | `zohosalesiq.api.conversations.initiateProactive` | `destructive` | Initiate a proactive conversation. |
 | `conversations.inviteOperatorTo` | `zohosalesiq.api.conversations.inviteOperatorTo` | `destructive` | Invite another operator to join and collaborate on an active conversation. |
 | `conversations.reassign` | `zohosalesiq.api.conversations.reassign` | `write` | Reassign an active conversation to a different operator or department with an optional note. |
 | `conversations.reopen` | `zohosalesiq.api.conversations.reopen` | `write` | Reopen a previously closed conversation with an optional message or file attachment. |
 | `conversations.scheduleClose` | `zohosalesiq.api.conversations.scheduleClose` | `write` | Schedule an automatic close timer for a conversation after a specified duration. |
-| `conversations.shareFile` | `zohosalesiq.api.conversations.shareFile` | `write` | Share a file in a conversation. |
+| `conversations.shareFile` | `zohosalesiq.api.conversations.shareFile` | `destructive` | Share a file in a conversation. |
 | `conversations.translateMessages` | `zohosalesiq.api.conversations.translateMessages` | `write` | Translate conversation messages. |
 | `conversations.updateCustomInfo` | `zohosalesiq.api.conversations.updateCustomInfo` | `write` | Update basic detail in conversation. |
 | `conversations.updateVisitorIn` | `zohosalesiq.api.conversations.updateVisitorIn` | `write` | Update visitor details in a conversation. |
 | `conversationTags.associateConversationTags` | `zohosalesiq.api.conversationTags.associateConversationTags` | `write` | Associate tags with conversation. |
 | `conversationTags.conversationTags.delete` | `zohosalesiq.api.conversationTags.conversationTags.delete` | `destructive` | Disassociate tags from conversation. |
-| `conversationTags.getConversationTags` | `zohosalesiq.api.conversationTags.getConversationTags` | `read` | Get conversation tags. |
-| `conversationTags.updateConversationTags` | `zohosalesiq.api.conversationTags.updateConversationTags` | `write` | Update conversation tags. |
+| `conversationTags.list` | `zohosalesiq.api.conversationTags.list` | `read` | Get conversation tags. |
+| `conversationTags.update` | `zohosalesiq.api.conversationTags.update` | `write` | Update conversation tags. |
 | `departments.addOperatorsTo` | `zohosalesiq.api.departments.addOperatorsTo` | `write` | Add Operators to Department. |
 | `departments.create` | `zohosalesiq.api.departments.create` | `write` | Create Department. |
 | `departments.delete` | `zohosalesiq.api.departments.delete` | `destructive` | Delete Department. |
@@ -99,9 +99,9 @@ pnpm add @corsair-dev/zohosalesiq
 | `departments.list` | `zohosalesiq.api.departments.list` | `read` | List Departments. |
 | `departments.operators.remove` | `zohosalesiq.api.departments.operators.remove` | `destructive` | Remove Operators from Department. |
 | `departments.update` | `zohosalesiq.api.departments.update` | `write` | Update Department. |
-| `emailTemplates.createEmailTemplate` | `zohosalesiq.api.emailTemplates.createEmailTemplate` | `write` | Create Email Template. |
-| `emailTemplates.getEmailTemplate` | `zohosalesiq.api.emailTemplates.getEmailTemplate` | `read` | Get Email Template. |
-| `emailTemplates.updateEmailTemplate` | `zohosalesiq.api.emailTemplates.updateEmailTemplate` | `write` | Update Email Template. |
+| `emailTemplates.create` | `zohosalesiq.api.emailTemplates.create` | `write` | Create Email Template. |
+| `emailTemplates.get` | `zohosalesiq.api.emailTemplates.get` | `read` | Get Email Template. |
+| `emailTemplates.update` | `zohosalesiq.api.emailTemplates.update` | `write` | Update Email Template. |
 | `faq.addTranslationFollowup` | `zohosalesiq.api.faq.addTranslationFollowup` | `write` | Add FAQ translation follow-up. |
 | `faq.create` | `zohosalesiq.api.faq.create` | `write` | Create an FAQ. |
 | `faq.createTranslationQuestion` | `zohosalesiq.api.faq.createTranslationQuestion` | `write` | Create FAQ translation question. |
@@ -110,15 +110,15 @@ pnpm add @corsair-dev/zohosalesiq
 | `faq.getFaqdetails` | `zohosalesiq.api.faq.getFaqdetails` | `read` | Get an FAQ translation. |
 | `faq.updateTranslation` | `zohosalesiq.api.faq.updateTranslation` | `write` | Update an FAQ translation. |
 | `faq.uploadTranslationAttachment` | `zohosalesiq.api.faq.uploadTranslationAttachment` | `write` | Upload FAQ translation attachment. |
-| `faqCategories.createFaqCategory` | `zohosalesiq.api.faqCategories.createFaqCategory` | `write` | Create an FAQ category. |
-| `faqCategories.getFaqCategory` | `zohosalesiq.api.faqCategories.getFaqCategory` | `read` | Get an FAQ category. |
-| `faqCategories.updateFaqCategory` | `zohosalesiq.api.faqCategories.updateFaqCategory` | `write` | Update an FAQ category. |
-| `faqLanguages.getFaqLanguages` | `zohosalesiq.api.faqLanguages.getFaqLanguages` | `read` | List FAQ languages. |
-| `faqLanguages.updateFaqLanguage` | `zohosalesiq.api.faqLanguages.updateFaqLanguage` | `write` | Update an FAQ language. |
+| `faqCategories.create` | `zohosalesiq.api.faqCategories.create` | `write` | Create an FAQ category. |
+| `faqCategories.get` | `zohosalesiq.api.faqCategories.get` | `read` | Get an FAQ category. |
+| `faqCategories.update` | `zohosalesiq.api.faqCategories.update` | `write` | Update an FAQ category. |
+| `faqLanguages.list` | `zohosalesiq.api.faqLanguages.list` | `read` | List FAQ languages. |
+| `faqLanguages.update` | `zohosalesiq.api.faqLanguages.update` | `write` | Update an FAQ language. |
 | `feedback.exportsFeedbacks` | `zohosalesiq.api.feedback.exportsFeedbacks` | `read` | Export feedback data as CSV or XLSX. |
 | `feedback.get` | `zohosalesiq.api.feedback.get` | `read` | Retrieve a specific feedback entry by its unique feedback ID. |
 | `feedback.getFeedBackChat` | `zohosalesiq.api.feedback.getFeedBackChat` | `read` | Retrieve feedback for a specific conversation. |
-| `feedback.listFeedbacks` | `zohosalesiq.api.feedback.listFeedbacks` | `read` | Retrieve a paginated list of feedback entries. |
+| `feedback.list` | `zohosalesiq.api.feedback.list` | `read` | Retrieve a paginated list of feedback entries. |
 | `integrations.addTicket` | `zohosalesiq.api.integrations.addTicket` | `write` | Add Integration Ticket. |
 | `integrations.associateTicket` | `zohosalesiq.api.integrations.associateTicket` | `write` | Associate Ticket. |
 | `integrations.authenticate` | `zohosalesiq.api.integrations.authenticate` | `write` | Authenticate Integration. |
@@ -202,9 +202,9 @@ pnpm add @corsair-dev/zohosalesiq
 | `portals.update` | `zohosalesiq.api.portals.update` | `destructive` | Update Portal. |
 | `portals.updateOwner` | `zohosalesiq.api.portals.updateOwner` | `destructive` | Update Portal Owner. |
 | `portals.updateProfile` | `zohosalesiq.api.portals.updateProfile` | `destructive` | Update Portal Profile. |
-| `resourceCategories.createResourceCategory` | `zohosalesiq.api.resourceCategories.createResourceCategory` | `write` | Create a resource category. |
-| `resourceCategories.getResourceCategory` | `zohosalesiq.api.resourceCategories.getResourceCategory` | `read` | Get a resource category. |
-| `resourceCategories.updateResourceCategory` | `zohosalesiq.api.resourceCategories.updateResourceCategory` | `write` | Update a resource category. |
+| `resourceCategories.create` | `zohosalesiq.api.resourceCategories.create` | `write` | Create a resource category. |
+| `resourceCategories.get` | `zohosalesiq.api.resourceCategories.get` | `read` | Get a resource category. |
+| `resourceCategories.update` | `zohosalesiq.api.resourceCategories.update` | `write` | Update a resource category. |
 | `resourceImports.toExportResourcesImportRow` | `zohosalesiq.api.resourceImports.toExportResourcesImportRow` | `read` | To export resources import rows. |
 | `resourceImports.toGetImportHistory` | `zohosalesiq.api.resourceImports.toGetImportHistory` | `read` | To get import history. |
 | `resourceImports.toGetOngoingStatusResou` | `zohosalesiq.api.resourceImports.toGetOngoingStatusResou` | `read` | To get ongoing status of resources import. |
@@ -213,7 +213,7 @@ pnpm add @corsair-dev/zohosalesiq
 | `resourceImports.toValidateAgainOrImportRe` | `zohosalesiq.api.resourceImports.toValidateAgainOrImportRe` | `write` | To validate again or import resources. |
 | `resourceImports.toValidateResources` | `zohosalesiq.api.resourceImports.toValidateResources` | `write` | To validate resources. |
 | `resourceImports.toValidateRowResources` | `zohosalesiq.api.resourceImports.toValidateRowResources` | `write` | To validate row of resources. |
-| `resourceLanguages.updateResourceLanguage` | `zohosalesiq.api.resourceLanguages.updateResourceLanguage` | `write` | Update a resource language. |
+| `resourceLanguages.update` | `zohosalesiq.api.resourceLanguages.update` | `write` | Update a resource language. |
 | `routingRules.createVisitorRoutingRule` | `zohosalesiq.api.routingRules.createVisitorRoutingRule` | `write` | Create Visitor Routing Rule. |
 | `routingRules.getVisitorRoutingCommonRule` | `zohosalesiq.api.routingRules.getVisitorRoutingCommonRule` | `read` | Get Common Visitor Routing Rule. |
 | `routingRules.getVisitorRoutingRule` | `zohosalesiq.api.routingRules.getVisitorRoutingRule` | `read` | Get Visitor Routing Rule. |
@@ -235,23 +235,18 @@ pnpm add @corsair-dev/zohosalesiq
 | `spammers.updateStatus` | `zohosalesiq.api.spammers.updateStatus` | `write` | Update spammer status. |
 | `tags.delete.delete` | `zohosalesiq.api.tags.delete.delete` | `destructive` | To delete the tags. |
 | `tags.deleteSpecific.delete` | `zohosalesiq.api.tags.deleteSpecific.delete` | `destructive` | To delete the specific tag. |
-| `tags.disassociateWithC.delete` | `zohosalesiq.api.tags.disassociateWithC.delete` | `destructive` | To disassociate the tag with conversation. |
 | `tags.toArchiveSpecific` | `zohosalesiq.api.tags.toArchiveSpecific` | `write` | To archive the specific tag. |
 | `tags.toAssociateWithComp` | `zohosalesiq.api.tags.toAssociateWithComp` | `write` | To associate the tag with company. |
 | `tags.toAssociateWithCont` | `zohosalesiq.api.tags.toAssociateWithCont` | `write` | To associate the tag with contact. |
-| `tags.toAssociateWithConv` | `zohosalesiq.api.tags.toAssociateWithConv` | `write` | To associate the tag with conversation. |
 | `tags.toAssociateWithVisi` | `zohosalesiq.api.tags.toAssociateWithVisi` | `write` | To associate the tag with visitor. |
 | `tags.toCreate` | `zohosalesiq.api.tags.toCreate` | `write` | To create the tag. |
 | `tags.toGet` | `zohosalesiq.api.tags.toGet` | `read` | To get all the Tag details. |
-| `tags.toGetForSpecif` | `zohosalesiq.api.tags.toGetForSpecif` | `read` | To get tags details for specific conversation. |
 | `tags.toGetForSpecif1` | `zohosalesiq.api.tags.toGetForSpecif1` | `read` | To get tags details for specific visitor. |
 | `tags.toGetForSpecif2` | `zohosalesiq.api.tags.toGetForSpecif2` | `read` | To get tags details for specific company. |
 | `tags.toGetForSpecif3` | `zohosalesiq.api.tags.toGetForSpecif3` | `read` | To get tags details for specific contact. |
 | `tags.toGetNamesFromOpen` | `zohosalesiq.api.tags.toGetNamesFromOpen` | `read` | To get the tag names from OpenAI. |
-| `tags.toPerformBulkAssociati` | `zohosalesiq.api.tags.toPerformBulkAssociati` | `write` | To perform bulk tags association for multiple conversations. |
 | `tags.toPerformBulkAssociati1` | `zohosalesiq.api.tags.toPerformBulkAssociati1` | `write` | To perform bulk tags association for multiple visitors. |
 | `tags.toUpdate` | `zohosalesiq.api.tags.toUpdate` | `write` | To update the tag. |
-| `tags.toUpdateAssociateDisasso` | `zohosalesiq.api.tags.toUpdateAssociateDisasso` | `write` | To update by associate/disassociate the tag with conversation. |
 | `tags.toUpdateAssociateDisasso1` | `zohosalesiq.api.tags.toUpdateAssociateDisasso1` | `write` | To update by associate/disassociate the tag with visitor. |
 | `tags.toUpdateAssociateDisasso2` | `zohosalesiq.api.tags.toUpdateAssociateDisasso2` | `write` | To update by associate/disassociate the tag with company. |
 | `tags.toUpdateAssociateDisasso3` | `zohosalesiq.api.tags.toUpdateAssociateDisasso3` | `write` | To update by associate/disassociate the tag with contact. |
@@ -266,10 +261,10 @@ pnpm add @corsair-dev/zohosalesiq
 | `tracking.getDoNotTrackIp` | `zohosalesiq.api.tracking.getDoNotTrackIp` | `read` | Get Do Not Track IP details. |
 | `tracking.updateDoNotTrackComment` | `zohosalesiq.api.tracking.updateDoNotTrackComment` | `write` | Update a Do Not Track comment. |
 | `tracking.updateDoNotTrackStatus` | `zohosalesiq.api.tracking.updateDoNotTrackStatus` | `write` | Update Do Not Track status. |
-| `trackingPresets.createTrackingPreset` | `zohosalesiq.api.trackingPresets.createTrackingPreset` | `write` | CreateTrackingPreset. |
-| `trackingPresets.getTrackingPreset` | `zohosalesiq.api.trackingPresets.getTrackingPreset` | `read` | GetTrackingPreset. |
+| `trackingPresets.create` | `zohosalesiq.api.trackingPresets.create` | `write` | CreateTrackingPreset. |
+| `trackingPresets.get` | `zohosalesiq.api.trackingPresets.get` | `read` | GetTrackingPreset. |
 | `trackingPresets.trackingPreset.delete` | `zohosalesiq.api.trackingPresets.trackingPreset.delete` | `destructive` | DeleteTrackingPresetById. |
-| `trackingPresets.updateTrackingPreset` | `zohosalesiq.api.trackingPresets.updateTrackingPreset` | `write` | UpdateTrackingPresetById. |
+| `trackingPresets.update` | `zohosalesiq.api.trackingPresets.update` | `write` | UpdateTrackingPresetById. |
 | `triggers.createRules` | `zohosalesiq.api.triggers.createRules` | `write` | CreateTriggerRules. |
 | `triggers.getRule` | `zohosalesiq.api.triggers.getRule` | `read` | /api/v2/{screenname}/triggerrules/{resource_id}. |
 | `triggers.getRules` | `zohosalesiq.api.triggers.getRules` | `read` | GetTriggerRules. |
@@ -300,7 +295,7 @@ pnpm add @corsair-dev/zohosalesiq
 | `whatsApp.getMessageTemplate` | `zohosalesiq.api.whatsApp.getMessageTemplate` | `read` | Get details of a specific WhatsApp message template. |
 | `whatsApp.getTemplateTranslation` | `zohosalesiq.api.whatsApp.getTemplateTranslation` | `read` | Get a specific language translation of a WhatsApp message template. |
 | `whatsApp.getWalletCredits` | `zohosalesiq.api.whatsApp.getWalletCredits` | `read` | Get available WhatsApp wallet credit balance. |
-| `whatsApp.initiatePhoneOtp` | `zohosalesiq.api.whatsApp.initiatePhoneOtp` | `write` | Initiate OTP verification for a WhatsApp phone number. |
+| `whatsApp.initiatePhoneOtp` | `zohosalesiq.api.whatsApp.initiatePhoneOtp` | `destructive` | Initiate OTP verification for a WhatsApp phone number. |
 | `whatsApp.purchaseWalletCredits` | `zohosalesiq.api.whatsApp.purchaseWalletCredits` | `destructive` | Purchase additional WhatsApp wallet credits. |
 | `whatsApp.updateChannelConfiguration` | `zohosalesiq.api.whatsApp.updateChannelConfiguration` | `write` | Update WhatsApp Business channel configuration for an app. |
 | `whatsApp.updateMessageTemplate` | `zohosalesiq.api.whatsApp.updateMessageTemplate` | `write` | Update a specific WhatsApp message template. |
