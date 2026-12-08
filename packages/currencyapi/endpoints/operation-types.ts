@@ -20,16 +20,16 @@ export const CURRENCYAPI_OPERATION_IDS = [
 	'official.compare',
 	'official.get',
 	'official.listSources',
-	'official.range',
-	'rates.average',
+	'official.listRange',
+	'rates.getAverage',
 	'rates.convert',
-	'rates.fluctuation',
+	'rates.getFluctuation',
 	'rates.getPair',
-	'rates.historical',
-	'rates.latest',
-	'rates.matrix',
-	'rates.ohlc',
-	'rates.range',
+	'rates.getHistorical',
+	'rates.getLatest',
+	'rates.getMatrix',
+	'rates.listOhlc',
+	'rates.listRange',
 	'status.get',
 ] as const;
 
@@ -712,7 +712,7 @@ export type CurrencyapiOperationInputs = {
 			| 'south-america'
 			| 'oceania';
 	};
-	'official.range': {
+	'official.listRange': {
 		/** The central bank whose official rates to return. See `/v3/official/sources` for each bank's currencies and history. */
 		source:
 			| 'ecb'
@@ -765,7 +765,7 @@ export type CurrencyapiOperationInputs = {
 		/** `json` (default), `csv` (`date,source,base_currency,currency,value,reference`, plus `market,difference_pct` with `compare=market`), `xlsx` (the same table as an Excel workbook, `official-range.xlsx`), or a file to import into accounting software: `datev` (rates against EUR only), `erpnext` or… */
 		format?: 'json' | 'csv' | 'xlsx' | 'datev' | 'erpnext' | 'odoo';
 	};
-	'rates.average': {
+	'rates.getAverage': {
 		/** First day (`YYYY-MM-DD`), 1999-01-01 or later. */
 		date_from: string;
 		/** Last day (`YYYY-MM-DD`), yesterday at the latest. */
@@ -848,7 +848,7 @@ export type CurrencyapiOperationInputs = {
 		/** `json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g.… */
 		format?: 'json' | 'csv' | 'xlsx';
 	};
-	'rates.fluctuation': {
+	'rates.getFluctuation': {
 		/** First day (`YYYY-MM-DD`). */
 		date_from: string;
 		/** Last day (`YYYY-MM-DD`), on or after `date_from`. */
@@ -876,7 +876,7 @@ export type CurrencyapiOperationInputs = {
 		/** `json` (default), `csv` (`from,to,rate,inverse,last_updated_at`), `xlsx` (the same table as an Excel workbook, `rate.xlsx`) or `text` (only the rate, as plain text without exponent notation). */
 		format?: 'json' | 'csv' | 'text' | 'xlsx';
 	};
-	'rates.historical': {
+	'rates.getHistorical': {
 		/** Date to retrieve historical rates for (format `YYYY-MM-DD`). Required unless `dates` is sent; not together with `dates`. */
 		date?: string;
 		/** Up to 31 dates (format `YYYY-MM-DD`), comma-separated or as `dates[]=`. Each date is answered once, oldest first, and costs one request. */
@@ -896,7 +896,7 @@ export type CurrencyapiOperationInputs = {
 		/** `json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g.… */
 		format?: 'json' | 'csv' | 'xlsx';
 	};
-	'rates.latest': {
+	'rates.getLatest': {
 		/** The base currency that all returned values are relative to. Defaults to `USD`. */
 		base_currency?: CurrencyapiCurrencyCodeInput;
 		/** Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned. */
@@ -914,7 +914,7 @@ export type CurrencyapiOperationInputs = {
 		/** `json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g.… */
 		format?: 'json' | 'csv' | 'xlsx';
 	};
-	'rates.matrix': {
+	'rates.getMatrix': {
 		/** 2 to 25 currency codes, comma-separated (e.g. `USD,EUR,GBP`) or as `currencies[]=`. Rows and columns keep this order. */
 		currencies: Array<CurrencyapiCurrencyCodeInput>;
 		/** The close of this past day (format `YYYY-MM-DD`). */
@@ -924,7 +924,7 @@ export type CurrencyapiOperationInputs = {
 		/** `json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g.… */
 		format?: 'json' | 'csv' | 'xlsx';
 	};
-	'rates.ohlc': {
+	'rates.listOhlc': {
 		/** 1 to 10 currency codes, comma-separated (e.g. `EUR,GBP`) or as `currencies[]=`. */
 		currencies: Array<CurrencyapiCurrencyCodeInput>;
 		/** The base currency that all returned values are relative to. Defaults to `USD`. */
@@ -942,7 +942,7 @@ export type CurrencyapiOperationInputs = {
 		/** `json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g.… */
 		format?: 'json' | 'csv' | 'xlsx';
 	};
-	'rates.range': {
+	'rates.listRange': {
 		/** Start of the range as an ISO 8601 datetime (e.g. `2021-11-30T23:59:59Z`). Must be before or equal to `datetime_end`. */
 		datetime_start: string;
 		/** End of the range as an ISO 8601 datetime (e.g. `2021-12-31T23:59:59Z`). Must be after or equal to `datetime_start`. */
@@ -973,20 +973,20 @@ type CurrencyapiJsonOutputs = {
 	'official.compare': CurrencyapiOfficialCompareResponse;
 	'official.get': CurrencyapiOfficialRatesResponse;
 	'official.listSources': CurrencyapiOfficialSourcesResponse;
-	'official.range': CurrencyapiOfficialRangeResponse;
-	'rates.average': CurrencyapiAverageResponse;
+	'official.listRange': CurrencyapiOfficialRangeResponse;
+	'rates.getAverage': CurrencyapiAverageResponse;
 	'rates.convert':
 		| CurrencyapiExchangeRatesResponse
 		| CurrencyapiConvertValuesResponse;
-	'rates.fluctuation': CurrencyapiFluctuationResponse;
+	'rates.getFluctuation': CurrencyapiFluctuationResponse;
 	'rates.getPair': CurrencyapiRateResponse;
-	'rates.historical':
+	'rates.getHistorical':
 		| CurrencyapiExchangeRatesResponse
 		| CurrencyapiHistoricalDatesResponse;
-	'rates.latest': CurrencyapiExchangeRatesResponse;
-	'rates.matrix': CurrencyapiMatrixResponse;
-	'rates.ohlc': CurrencyapiOhlcResponse;
-	'rates.range': CurrencyapiRangeResponse;
+	'rates.getLatest': CurrencyapiExchangeRatesResponse;
+	'rates.getMatrix': CurrencyapiMatrixResponse;
+	'rates.listOhlc': CurrencyapiOhlcResponse;
+	'rates.listRange': CurrencyapiRangeResponse;
 	'status.get': CurrencyapiStatusResponse;
 };
 
@@ -998,7 +998,7 @@ export type CurrencyapiOperationOutputs = {
 		| (Id extends
 				| `rates.${string}`
 				| 'official.get'
-				| 'official.range'
+				| 'official.listRange'
 				| 'official.compare'
 				? FileOutput
 				: never)

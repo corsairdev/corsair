@@ -11,7 +11,7 @@ if (!key)
 (key ? describe : describe.skip)('currencyapi live API', () => {
 	it('returns documented data', async () => {
 		const corsair = createCorsair({ plugins: [currencyapi({ key })] });
-		const result = await corsair.currencyapi.api.rates.latest({
+		const result = await corsair.currencyapi.api.rates.getLatest({
 			base_currency: 'USD',
 			currencies: ['EUR', 'GBP'],
 		});

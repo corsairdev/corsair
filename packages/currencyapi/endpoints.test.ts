@@ -335,7 +335,7 @@ describe('errors', () => {
 		expect(clean.retryAfter).toBe(2000);
 		expect(clean.body).toBeUndefined();
 		expect(clean.request).toEqual({ method: 'POST', url: '/contacts/{id}' });
-		expect(clean.message).toBe('currencyapi HTTP 429: request failed');
+		expect(clean.message).toBe('currencyapi HTTP 429: Too Many Requests');
 		expect(clean.url).toBe(`${CURRENCYAPI_API_BASE}/contacts/{id}?[REDACTED]`);
 		expect(JSON.stringify(clean)).not.toMatch(
 			/customer-id|example[.]test|mock-/,

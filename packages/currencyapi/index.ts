@@ -132,7 +132,7 @@ export function currencyapi<const T extends CurrencyapiPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: CurrencyapiKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (ctx.tenantId === 'default' && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

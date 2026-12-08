@@ -238,70 +238,16 @@ await corsair.currencyapi.api.official.get({ source: 'ecb' });
 
 ---
 
-### listSources
+### listRange
 
-`official.listSources`
-
-List central bank sources.
-
-**Risk:** `read`
-
-```ts
-await corsair.currencyapi.api.official.listSources({ currency: 'KZT' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `currency` | `string` | No | Only banks that publish a rate for this currency, or publish against it. |
-| `region` | `europe \| asia \| africa \| north-america \| south-america \| oceania` | No | Only banks in this region. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-Record<string, {
-  code?: string | null,
-  name?: string | null,
-  country?: string | null,
-  region?: string | null,
-  base_currency?: string | null,
-  rate_type?: string | null,
-  schedule?: string | null,
-  website?: string | null,
-  history?: {
-    from?: string | null,
-    to?: string | null
-  } | null | null,
-  currencies?: string[] | null
-}> | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### range
-
-`official.range`
+`official.listRange`
 
 Official central bank exchange rates for a date range.
 
 **Risk:** `read`
 
 ```ts
-await corsair.currencyapi.api.official.range({ source: 'ecb', date_from: '2026-09-01', date_to: '2026-09-30' });
+await corsair.currencyapi.api.official.listRange({ source: 'ecb', date_from: '2026-09-01', date_to: '2026-09-30' });
 ```
 
 **Input**
@@ -360,76 +306,61 @@ await corsair.currencyapi.api.official.range({ source: 'ecb', date_from: '2026-0
 
 ---
 
-## Rates
+### listSources
 
-### average
+`official.listSources`
 
-`rates.average`
-
-Average, low and high rates per month, quarter or year.
+List central bank sources.
 
 **Risk:** `read`
 
 ```ts
-await corsair.currencyapi.api.rates.average({ date_from: '2026-01-01', date_to: '2026-06-30' });
+await corsair.currencyapi.api.official.listSources({ currency: 'KZT' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `date_from` | `string` | Yes | First day (`YYYY-MM-DD`), 1999-01-01 or later. |
-| `date_to` | `string` | Yes | Last day (`YYYY-MM-DD`), yesterday at the latest. |
-| `period` | `month \| quarter \| year \| total` | No | How to group the days. |
-| `source` | `ecb \| boe \| cnb \| nbp \| norges \| riksbank \| nationalbanken \| mnb \| bnr \| nbu \| tcmb \| nbm \| nbrm \| cbbh \| cbr \| nbg \| cba \| cbar \| nbk \| cbu \| nbt \| boi \| pboc \| bnm \| bi \| nrb \| rba \| fed \| boc \| bcb \| bcra \| bcrp \| sfc \| cbn \| sarb` | No | Average a central bank's official publications instead of market rates (see `/v3/official/sources`). Rates are then against the bank's own currency unless `base_currency` is set, `date_from` and `date_to` may be at most 366 days apart, `days` counts publications and currencies are those the bank publishes. Cannot be combined with `type`. |
-| `base_currency` | `AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BYR \| BZD \| CAD \| CDF \| CHF \| CLF \| CLP \| CNH \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LTL \| LVL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRO \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SOS \| SRD \| STD \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XAG \| XAU \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMK \| ZMW \| ZWL \| XPT \| XPD \| BTC \| ETH \| BNB \| XRP \| SOL \| DOT \| AVAX \| MATIC \| LTC \| ADA \| USDT \| USDC \| DAI \| ARB \| OP \| TRX \| VES \| STN \| MRU \| ZWG \| SLE \| XCG` | No | A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto). |
-| `currencies` | `(AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BYR \| BZD \| CAD \| CDF \| CHF \| CLF \| CLP \| CNH \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LTL \| LVL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRO \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SOS \| SRD \| STD \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XAG \| XAU \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMK \| ZMW \| ZWL \| XPT \| XPD \| BTC \| ETH \| BNB \| XRP \| SOL \| DOT \| AVAX \| MATIC \| LTC \| ADA \| USDT \| USDC \| DAI \| ARB \| OP \| TRX \| VES \| STN \| MRU \| ZWG \| SLE \| XCG)[]` | No | Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned. |
-| `type` | `fiat \| metal \| crypto` | No | Filter the returned currencies by type. |
-| `format` | `json \| csv \| xlsx` | No | `json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`. |
+| `currency` | `string` | No | Only banks that publish a rate for this currency, or publish against it. |
+| `region` | `europe \| asia \| africa \| north-america \| south-america \| oceania` | No | Only banks in this region. |
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```ts
-{
-  contentBase64?: string,
-  text?: string,
-  contentType: string,
-  byteLength: number,
-  filename?: string,
-  contentOmitted?: not_requested | over_limit,
-  fileId?: string
-} | {
-  meta?: {
-    source?: string | null,
-    base_currency?: string | null,
-    period?: string | null,
-    date_from?: string | null,
-    date_to?: string | null
-  } | null,
-  data?: {
-    period?: string | null,
-    date_from?: string | null,
-    date_to?: string | null,
-    days?: number | null,
-    currencies?: Record<string, {
-      code?: string | null,
-      value?: number | null,
-      min?: number | null,
-      max?: number | null
-    }> | null
-  }[] | null
-}
+Record<string, {
+  code?: string | null,
+  name?: string | null,
+  country?: string | null,
+  region?: string | null,
+  base_currency?: string | null,
+  rate_type?: string | null,
+  schedule?: string | null,
+  website?: string | null,
+  history?: {
+    from?: string | null,
+    to?: string | null
+  } | null | null,
+  currencies?: string[] | null
+}> | null
 ```
 </Accordion>
 </AccordionGroup>
 
 
+
 ---
+
+## Rates
 
 ### convert
 
@@ -526,16 +457,85 @@ await corsair.currencyapi.api.rates.convert({
 
 ---
 
-### fluctuation
+### getAverage
 
-`rates.fluctuation`
+`rates.getAverage`
+
+Average, low and high rates per month, quarter or year.
+
+**Risk:** `read`
+
+```ts
+await corsair.currencyapi.api.rates.getAverage({ date_from: '2026-01-01', date_to: '2026-06-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `string` | Yes | First day (`YYYY-MM-DD`), 1999-01-01 or later. |
+| `date_to` | `string` | Yes | Last day (`YYYY-MM-DD`), yesterday at the latest. |
+| `period` | `month \| quarter \| year \| total` | No | How to group the days. |
+| `source` | `ecb \| boe \| cnb \| nbp \| norges \| riksbank \| nationalbanken \| mnb \| bnr \| nbu \| tcmb \| nbm \| nbrm \| cbbh \| cbr \| nbg \| cba \| cbar \| nbk \| cbu \| nbt \| boi \| pboc \| bnm \| bi \| nrb \| rba \| fed \| boc \| bcb \| bcra \| bcrp \| sfc \| cbn \| sarb` | No | Average a central bank's official publications instead of market rates (see `/v3/official/sources`). Rates are then against the bank's own currency unless `base_currency` is set, `date_from` and `date_to` may be at most 366 days apart, `days` counts publications and currencies are those the bank publishes. Cannot be combined with `type`. |
+| `base_currency` | `AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BYR \| BZD \| CAD \| CDF \| CHF \| CLF \| CLP \| CNH \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LTL \| LVL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRO \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SOS \| SRD \| STD \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XAG \| XAU \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMK \| ZMW \| ZWL \| XPT \| XPD \| BTC \| ETH \| BNB \| XRP \| SOL \| DOT \| AVAX \| MATIC \| LTC \| ADA \| USDT \| USDC \| DAI \| ARB \| OP \| TRX \| VES \| STN \| MRU \| ZWG \| SLE \| XCG` | No | A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto). |
+| `currencies` | `(AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BYR \| BZD \| CAD \| CDF \| CHF \| CLF \| CLP \| CNH \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LTL \| LVL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRO \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SOS \| SRD \| STD \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XAG \| XAU \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMK \| ZMW \| ZWL \| XPT \| XPD \| BTC \| ETH \| BNB \| XRP \| SOL \| DOT \| AVAX \| MATIC \| LTC \| ADA \| USDT \| USDC \| DAI \| ARB \| OP \| TRX \| VES \| STN \| MRU \| ZWG \| SLE \| XCG)[]` | No | Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned. |
+| `type` | `fiat \| metal \| crypto` | No | Filter the returned currencies by type. |
+| `format` | `json \| csv \| xlsx` | No | `json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  meta?: {
+    source?: string | null,
+    base_currency?: string | null,
+    period?: string | null,
+    date_from?: string | null,
+    date_to?: string | null
+  } | null,
+  data?: {
+    period?: string | null,
+    date_from?: string | null,
+    date_to?: string | null,
+    days?: number | null,
+    currencies?: Record<string, {
+      code?: string | null,
+      value?: number | null,
+      min?: number | null,
+      max?: number | null
+    }> | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getFluctuation
+
+`rates.getFluctuation`
 
 How rates changed between two dates.
 
 **Risk:** `read`
 
 ```ts
-await corsair.currencyapi.api.rates.fluctuation({ date_from: '2026-01-01', date_to: '2026-06-30' });
+await corsair.currencyapi.api.rates.getFluctuation({ date_from: '2026-01-01', date_to: '2026-06-30' });
 ```
 
 **Input**
@@ -589,76 +589,16 @@ await corsair.currencyapi.api.rates.fluctuation({ date_from: '2026-01-01', date_
 
 ---
 
-### getPair
+### getHistorical
 
-`rates.getPair`
-
-Exchange rate of one currency pair.
-
-**Risk:** `read`
-
-```ts
-await corsair.currencyapi.api.rates.getPair({ from: 'EUR', to: 'USD' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `from` | `AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BYR \| BZD \| CAD \| CDF \| CHF \| CLF \| CLP \| CNH \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LTL \| LVL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRO \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SOS \| SRD \| STD \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XAG \| XAU \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMK \| ZMW \| ZWL \| XPT \| XPD \| BTC \| ETH \| BNB \| XRP \| SOL \| DOT \| AVAX \| MATIC \| LTC \| ADA \| USDT \| USDC \| DAI \| ARB \| OP \| TRX \| VES \| STN \| MRU \| ZWG \| SLE \| XCG` | Yes | A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto). |
-| `to` | `AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BYR \| BZD \| CAD \| CDF \| CHF \| CLF \| CLP \| CNH \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LTL \| LVL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRO \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SOS \| SRD \| STD \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XAG \| XAU \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMK \| ZMW \| ZWL \| XPT \| XPD \| BTC \| ETH \| BNB \| XRP \| SOL \| DOT \| AVAX \| MATIC \| LTC \| ADA \| USDT \| USDC \| DAI \| ARB \| OP \| TRX \| VES \| STN \| MRU \| ZWG \| SLE \| XCG` | Yes | A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto). |
-| `date` | `string` | No | The close of this past day (format `YYYY-MM-DD`). Not together with `datetime`. |
-| `datetime` | `string` | No | A moment within your plan's intraday history (ISO 8601). A moment not stored yet gets the newest rate. |
-| `precision` | `number` | No | Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1). |
-| `format` | `json \| csv \| text \| xlsx` | No | `json` (default), `csv` (`from,to,rate,inverse,last_updated_at`), `xlsx` (the same table as an Excel workbook, `rate.xlsx`) or `text` (only the rate, as plain text without exponent notation). |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  contentBase64?: string,
-  text?: string,
-  contentType: string,
-  byteLength: number,
-  filename?: string,
-  contentOmitted?: not_requested | over_limit,
-  fileId?: string
-} | {
-  text: string,
-  contentType: string | null
-} | {
-  meta?: {
-    last_updated_at?: string | null
-  } | null,
-  data?: {
-    from?: string | null,
-    to?: string | null,
-    rate?: number | null,
-    inverse?: number | null | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### historical
-
-`rates.historical`
+`rates.getHistorical`
 
 Historical exchange rates.
 
 **Risk:** `read`
 
 ```ts
-await corsair.currencyapi.api.rates.historical({ date: '2022-01-01' });
+await corsair.currencyapi.api.rates.getHistorical({ date: '2022-01-01' });
 ```
 
 **Input**
@@ -730,16 +670,16 @@ await corsair.currencyapi.api.rates.historical({ date: '2022-01-01' });
 
 ---
 
-### latest
+### getLatest
 
-`rates.latest`
+`rates.getLatest`
 
 Latest exchange rates.
 
 **Risk:** `read`
 
 ```ts
-await corsair.currencyapi.api.rates.latest({
+await corsair.currencyapi.api.rates.getLatest({
 	base_currency: 'USD',
 	currencies: ['EUR', 'GBP'],
 });
@@ -799,16 +739,16 @@ await corsair.currencyapi.api.rates.latest({
 
 ---
 
-### matrix
+### getMatrix
 
-`rates.matrix`
+`rates.getMatrix`
 
 Cross rates between several currencies.
 
 **Risk:** `read`
 
 ```ts
-await corsair.currencyapi.api.rates.matrix({
+await corsair.currencyapi.api.rates.getMatrix({
 	currencies: ['EUR', 'USD', 'GBP'],
 });
 ```
@@ -852,16 +792,76 @@ await corsair.currencyapi.api.rates.matrix({
 
 ---
 
-### ohlc
+### getPair
 
-`rates.ohlc`
+`rates.getPair`
+
+Exchange rate of one currency pair.
+
+**Risk:** `read`
+
+```ts
+await corsair.currencyapi.api.rates.getPair({ from: 'EUR', to: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BYR \| BZD \| CAD \| CDF \| CHF \| CLF \| CLP \| CNH \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LTL \| LVL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRO \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SOS \| SRD \| STD \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XAG \| XAU \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMK \| ZMW \| ZWL \| XPT \| XPD \| BTC \| ETH \| BNB \| XRP \| SOL \| DOT \| AVAX \| MATIC \| LTC \| ADA \| USDT \| USDC \| DAI \| ARB \| OP \| TRX \| VES \| STN \| MRU \| ZWG \| SLE \| XCG` | Yes | A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto). |
+| `to` | `AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BYR \| BZD \| CAD \| CDF \| CHF \| CLF \| CLP \| CNH \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LTL \| LVL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRO \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SOS \| SRD \| STD \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XAG \| XAU \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMK \| ZMW \| ZWL \| XPT \| XPD \| BTC \| ETH \| BNB \| XRP \| SOL \| DOT \| AVAX \| MATIC \| LTC \| ADA \| USDT \| USDC \| DAI \| ARB \| OP \| TRX \| VES \| STN \| MRU \| ZWG \| SLE \| XCG` | Yes | A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto). |
+| `date` | `string` | No | The close of this past day (format `YYYY-MM-DD`). Not together with `datetime`. |
+| `datetime` | `string` | No | A moment within your plan's intraday history (ISO 8601). A moment not stored yet gets the newest rate. |
+| `precision` | `number` | No | Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1). |
+| `format` | `json \| csv \| text \| xlsx` | No | `json` (default), `csv` (`from,to,rate,inverse,last_updated_at`), `xlsx` (the same table as an Excel workbook, `rate.xlsx`) or `text` (only the rate, as plain text without exponent notation). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  text: string,
+  contentType: string | null
+} | {
+  meta?: {
+    last_updated_at?: string | null
+  } | null,
+  data?: {
+    from?: string | null,
+    to?: string | null,
+    rate?: number | null,
+    inverse?: number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listOhlc
+
+`rates.listOhlc`
 
 Hourly or daily OHLC candles.
 
 **Risk:** `read`
 
 ```ts
-await corsair.currencyapi.api.rates.ohlc({
+await corsair.currencyapi.api.rates.listOhlc({
 	datetime_start: '2026-09-29T00:00:00Z',
 	datetime_end: '2026-09-30T23:59:59Z',
 	currencies: ['EUR', 'GBP'],
@@ -921,16 +921,16 @@ await corsair.currencyapi.api.rates.ohlc({
 
 ---
 
-### range
+### listRange
 
-`rates.range`
+`rates.listRange`
 
 Historical exchange rates for a time range.
 
 **Risk:** `read`
 
 ```ts
-await corsair.currencyapi.api.rates.range({ datetime_start: '2022-01-01T00:00:00Z', datetime_end: '2022-01-02T00:00:00Z' });
+await corsair.currencyapi.api.rates.listRange({ datetime_start: '2022-01-01T00:00:00Z', datetime_end: '2022-01-02T00:00:00Z' });
 ```
 
 **Input**

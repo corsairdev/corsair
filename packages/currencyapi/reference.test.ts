@@ -50,7 +50,7 @@ it('returns each billed close in a multi-date request without renaming the data 
 		Response.json(body),
 	);
 	await expect(
-		api.rates.historical({
+		api.rates.getHistorical({
 			dates,
 			base_currency: 'USD',
 			currencies: ['EUR'],
@@ -80,7 +80,7 @@ it('returns a spreadsheet as a file with a filename and byte length', async () =
 			headers: { 'content-type': contentType },
 		}),
 	);
-	await expect(api.rates.latest({ format: 'xlsx' })).resolves.toEqual({
+	await expect(api.rates.getLatest({ format: 'xlsx' })).resolves.toEqual({
 		filename: 'currencyapi-rates-latest.xlsx',
 		byteLength: 4,
 		contentBase64: 'UEsDBA==',
@@ -96,7 +96,7 @@ it('returns a CSV file and rejects an HTML error page mislabeled as CSV', async 
 			headers: { 'content-type': 'text/csv' },
 		}),
 	);
-	await expect(api.rates.latest({ format: 'csv' })).resolves.toMatchObject({
+	await expect(api.rates.getLatest({ format: 'csv' })).resolves.toMatchObject({
 		filename: 'currencyapi-rates-latest.csv',
 		text: 'currency,value\nEUR,0.9\n',
 		contentType: 'text/csv',
@@ -109,7 +109,7 @@ it('returns a CSV file and rejects an HTML error page mislabeled as CSV', async 
 			headers: { 'content-type': 'text/csv' },
 		}),
 	);
-	await expect(api.rates.latest({ format: 'csv' })).rejects.toThrow(
+	await expect(api.rates.getLatest({ format: 'csv' })).rejects.toThrow(
 		'HTML page instead of an export',
 	);
 });
@@ -134,7 +134,7 @@ it('surfaces a monthly quota error without retrying or exposing request data', a
 		{ status: 429, headers: { 'retry-after': '7200' } },
 	);
 	const request = expectGet('/v3/latest', {}, response);
-	const result = api.rates.latest({});
+	const result = api.rates.getLatest({});
 	await expect(result).rejects.toBeInstanceOf(ApiError);
 	await expect(result).rejects.toMatchObject({
 		status: 429,

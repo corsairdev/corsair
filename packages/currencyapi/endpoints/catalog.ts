@@ -19,18 +19,18 @@ export const currencyapiEndpointsNested = {
 		compare: op('official.compare'),
 		get: op('official.get'),
 		listSources: op('official.listSources'),
-		range: op('official.range'),
+		listRange: op('official.listRange'),
 	},
 	rates: {
-		average: op('rates.average'),
+		getAverage: op('rates.getAverage'),
 		convert: op('rates.convert'),
-		fluctuation: op('rates.fluctuation'),
+		getFluctuation: op('rates.getFluctuation'),
 		getPair: op('rates.getPair'),
-		historical: op('rates.historical'),
-		latest: op('rates.latest'),
-		matrix: op('rates.matrix'),
-		ohlc: op('rates.ohlc'),
-		range: op('rates.range'),
+		getHistorical: op('rates.getHistorical'),
+		getLatest: op('rates.getLatest'),
+		getMatrix: op('rates.getMatrix'),
+		listOhlc: op('rates.listOhlc'),
+		listRange: op('rates.listRange'),
 	},
 	status: {
 		get: op('status.get'),
@@ -43,16 +43,16 @@ export const currencyapiEndpointSchemas = {
 	'official.compare': currencyapiSchemaEntry('official.compare'),
 	'official.get': currencyapiSchemaEntry('official.get'),
 	'official.listSources': currencyapiSchemaEntry('official.listSources'),
-	'official.range': currencyapiSchemaEntry('official.range'),
-	'rates.average': currencyapiSchemaEntry('rates.average'),
+	'official.listRange': currencyapiSchemaEntry('official.listRange'),
+	'rates.getAverage': currencyapiSchemaEntry('rates.getAverage'),
 	'rates.convert': currencyapiSchemaEntry('rates.convert'),
-	'rates.fluctuation': currencyapiSchemaEntry('rates.fluctuation'),
+	'rates.getFluctuation': currencyapiSchemaEntry('rates.getFluctuation'),
 	'rates.getPair': currencyapiSchemaEntry('rates.getPair'),
-	'rates.historical': currencyapiSchemaEntry('rates.historical'),
-	'rates.latest': currencyapiSchemaEntry('rates.latest'),
-	'rates.matrix': currencyapiSchemaEntry('rates.matrix'),
-	'rates.ohlc': currencyapiSchemaEntry('rates.ohlc'),
-	'rates.range': currencyapiSchemaEntry('rates.range'),
+	'rates.getHistorical': currencyapiSchemaEntry('rates.getHistorical'),
+	'rates.getLatest': currencyapiSchemaEntry('rates.getLatest'),
+	'rates.getMatrix': currencyapiSchemaEntry('rates.getMatrix'),
+	'rates.listOhlc': currencyapiSchemaEntry('rates.listOhlc'),
+	'rates.listRange': currencyapiSchemaEntry('rates.listRange'),
 	'status.get': currencyapiSchemaEntry('status.get'),
 } satisfies RequiredPluginEndpointSchemas<typeof currencyapiEndpointsNested>;
 
@@ -78,11 +78,11 @@ export const currencyapiEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List central bank sources.',
 	},
-	'official.range': {
+	'official.listRange': {
 		riskLevel: 'read',
 		description: 'Official central bank exchange rates for a date range.',
 	},
-	'rates.average': {
+	'rates.getAverage': {
 		riskLevel: 'read',
 		description: 'Average, low and high rates per month, quarter or year.',
 	},
@@ -90,7 +90,7 @@ export const currencyapiEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Convert a value between currencies.',
 	},
-	'rates.fluctuation': {
+	'rates.getFluctuation': {
 		riskLevel: 'read',
 		description: 'How rates changed between two dates.',
 	},
@@ -98,23 +98,23 @@ export const currencyapiEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Exchange rate of one currency pair.',
 	},
-	'rates.historical': {
+	'rates.getHistorical': {
 		riskLevel: 'read',
 		description: 'Historical exchange rates.',
 	},
-	'rates.latest': {
+	'rates.getLatest': {
 		riskLevel: 'read',
 		description: 'Latest exchange rates.',
 	},
-	'rates.matrix': {
+	'rates.getMatrix': {
 		riskLevel: 'read',
 		description: 'Cross rates between several currencies.',
 	},
-	'rates.ohlc': {
+	'rates.listOhlc': {
 		riskLevel: 'read',
 		description: 'Hourly or daily OHLC candles.',
 	},
-	'rates.range': {
+	'rates.listRange': {
 		riskLevel: 'read',
 		description: 'Historical exchange rates for a time range.',
 	},
