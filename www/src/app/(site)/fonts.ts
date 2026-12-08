@@ -1,5 +1,7 @@
 import { IBM_Plex_Mono, Manrope, Michroma } from 'next/font/google';
 
+import { THEME_KEY } from '@/lib/site/theme';
+
 // Shared by the (site) root layout and app/global-not-found.tsx.
 
 const display = Michroma({
@@ -23,5 +25,7 @@ const mono = IBM_Plex_Mono({
 
 export const siteFontClasses = `${display.variable} ${body.variable} ${mono.variable}`;
 
-// The theme's dark tokens hang off `.dark`; follow the OS setting before first paint.
-export const THEME_INIT = `try{var m=matchMedia("(prefers-color-scheme: dark)");var s=function(){document.documentElement.classList.toggle("dark",m.matches)};s();m.addEventListener("change",s)}catch(e){}`;
+// The theme's dark tokens hang off `.dark`. A choice made with the header's
+// toggle (localStorage "theme") wins; otherwise follow the OS. Runs before
+// first paint so the page never flashes the other theme.
+export const THEME_INIT = `try{var m=matchMedia("(prefers-color-scheme: dark)");var s=function(){var t=localStorage.getItem("${THEME_KEY}");document.documentElement.classList.toggle("dark",t?t==="dark":m.matches)};s();m.addEventListener("change",s)}catch(e){}`;

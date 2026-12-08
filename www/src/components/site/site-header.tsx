@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { Mark, Wordmark } from '@/components/site/brand';
+import { ThemeToggle } from '@/components/site/theme-toggle';
 import { DOCS_URL } from '@/lib/site/site';
 
 export function SiteHeader() {
@@ -20,6 +21,7 @@ export function SiteHeader() {
 					<Link href="/pricing">Pricing</Link>
 					<a href={DOCS_URL}>Docs</a>
 				</nav>
+				<ThemeToggle />
 			</div>
 		</header>
 	);
