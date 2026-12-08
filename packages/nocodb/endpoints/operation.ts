@@ -27,10 +27,13 @@ async function requestNocoDBOperation(
 		/\{([^}]+)\}/g,
 		(_match, name: string) => {
 			const value = Object.getOwnPropertyDescriptor(input.path, name)?.value;
-			if (typeof value !== 'string' || value.length === 0) {
+			if (
+				(typeof value !== 'string' && typeof value !== 'number') ||
+				value === ''
+			) {
 				throw new Error(`Missing NocoDB path parameter: ${name}`);
 			}
-			return encodeURIComponent(value);
+			return encodeURIComponent(String(value));
 		},
 	);
 	const response = await makeNocoDBRequest<NocoDBOperationOutput>(

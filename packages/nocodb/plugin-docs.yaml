@@ -1,15 +1,16 @@
 displayName: NocoDB
 domain: nocodb.com
-description: "NocoDB Cloud and self-hosted plugin for reading and changing records, linked records, workspaces, bases, tables, fields, views, collaboration, dashboards, workflows, scripts, tokens and comments through the v3 REST APIs (106 operations)."
+description: "NocoDB Cloud and self-hosted plugin for reading and changing records, linked records, workspaces, bases, tables, fields, views, collaboration, dashboards, workflows, scripts and comments through the v3 REST APIs (102 operations)."
 recommendedAuth: api_key
 overviewNote: |
+  Token management requires a NocoDB session credential. API tokens can call the operations listed here.
   Store an API token in Corsair. NocoDB accepts it in either the `xc-token` header (the default) or `Authorization: Bearer`; choose `authHeader: 'bearer'` for the latter. The default base URL is https://app.nocodb.com; set `baseUrl` to the origin of a self-hosted deployment.
 
   Record-list responses are paginated; follow the returned `next`/`prev` URLs via page parameters. NocoDB documents a default rate limit of 5 requests/second per user and returns `Retry-After` on HTTP 429; the plugin error handler honors it.
 
   Request and response values are validated against NocoDB’s published OpenAPI schemas. The attachment upload route takes `{ contentType, file, filename }`, with `file` base64-encoded. The default upload size is 20 MB, and the number of files per attachment cell is plan-limited.
 
-  Plan gates: workspace collaboration, comments and workflow APIs require Cloud Business+ or licensed self-hosted Business+. View, Script and Dashboard APIs require Cloud Enterprise or licensed self-hosted Business+. Team routes are plan-gated without an exact tier named by the route reference. Environment and API-token plan limits are documented separately below.
+  Plan gates: workspace collaboration, comments and workflow APIs require Cloud Business+ or licensed self-hosted Business+. View, Script and Dashboard APIs require Cloud Enterprise or licensed self-hosted Business+. Team routes are plan-gated without an exact tier named by the route reference. Environment and plan limits are documented separately below.
 apiNotes:
   workspacesList: "Note: Listing and creating workspaces is available on all cloud-hosted plans and on all self-hosted deployments."
   workspaceCreate: "Note: Listing and creating workspaces is available on all cloud-hosted plans and on all self-hosted deployments."
@@ -63,9 +64,6 @@ apiNotes:
   orgEnvironmentsCreate: "Available on cloud-hosted plans with organizations."
   orgEnvironmentsUpdate: "Available on cloud-hosted plans with organizations."
   orgEnvironmentsDelete: "Available on cloud-hosted plans with organizations."
-  tokensList: "API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above)."
-  tokensCreate: "Note: API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above)."
-  tokensDelete: "Note: API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above)."
   commentsList: "Note: Comment APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
   commentsCreate: "Note: Comment APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
   commentsUpdate: "Note: Comment APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
@@ -115,7 +113,7 @@ apiExamples:
   viewCreate:
     args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId"},"body":{"title":"sample","type":"grid"}}
   fieldCreate:
-    args: {"path":{"tableId":"sample-tableId","baseId":"sample-baseId"},"body":{}}
+    args: {"path":{"tableId":"sample-tableId","baseId":"sample-baseId"},"body":{"title":"Notes","type":"LongText"}}
   fieldRead:
     args: {"path":{"baseId":"sample-baseId","fieldId":"sample-fieldId"}}
   fieldUpdate:
@@ -266,14 +264,6 @@ apiExamples:
     args: {"path":{"orgId":"sample-orgId","environmentId":"sample-environmentId"}}
   feedbackSubmit:
     args: {"path":{},"body":{"source":{"origin":"user_request"},"type":"bug","summary":"sample","intent":"sample"}}
-  tokensList:
-    args: {"path":{},"query":{"limit":1,"offset":0,"baseId":"sample"}}
-  tokensCreate:
-    args: {"path":{},"body":{"title":"sample"}}
-  tokensUpdate:
-    args: {"path":{"tokenId":"sample-tokenId"},"body":{}}
-  tokensDelete:
-    args: {"path":{"tokenId":"sample-tokenId"}}
   commentsList:
     args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId","recordId":"sample-recordId"}}
   commentsCreate:

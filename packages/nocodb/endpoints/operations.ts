@@ -1,6 +1,936 @@
 import { z } from 'zod';
 import { NocoDBJsonSchema } from './types';
 
+const tableResponseSchema = z
+	.object({
+		id: z.string(),
+		source_id: z.string().optional(),
+		base_id: z.string(),
+		title: z.string(),
+		description: z.string().optional(),
+		display_field_id: z.string(),
+		workspace_id: z.string(),
+		fields: z.array(
+			z.intersection(
+				z
+					.object({
+						id: z.string().optional(),
+						title: z.string().optional(),
+						type: z
+							.union([
+								z.literal('SingleLineText'),
+								z.literal('LongText'),
+								z.literal('PhoneNumber'),
+								z.literal('URL'),
+								z.literal('Email'),
+								z.literal('Number'),
+								z.literal('Decimal'),
+								z.literal('Currency'),
+								z.literal('Percent'),
+								z.literal('Duration'),
+								z.literal('Date'),
+								z.literal('DateTime'),
+								z.literal('Time'),
+								z.literal('SingleSelect'),
+								z.literal('MultiSelect'),
+								z.literal('Rating'),
+								z.literal('Checkbox'),
+								z.literal('Attachment'),
+								z.literal('Geometry'),
+								z.literal('Links'),
+								z.literal('Lookup'),
+								z.literal('Rollup'),
+								z.literal('Button'),
+								z.literal('Formula'),
+								z.literal('Barcode'),
+								z.literal('Year'),
+								z.literal('QrCode'),
+								z.literal('CreatedTime'),
+								z.literal('LastModifiedTime'),
+								z.literal('CreatedBy'),
+								z.literal('LastModifiedBy'),
+								z.literal('LinkToAnotherRecord'),
+								z.literal('User'),
+								z.literal('JSON'),
+								z.literal('ID'),
+								z.literal('AutoNumber'),
+							])
+							.optional(),
+						description: z.string().nullable().optional(),
+						default_value: z
+							.union([z.string(), z.boolean(), z.number()])
+							.optional(),
+						unique: z.boolean().optional(),
+					})
+					.passthrough(),
+				z.union([
+					z
+						.object({ type: z.literal('SingleLineText').optional() })
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('LongText').optional(),
+							options: z
+								.object({
+									rich_text: z.boolean().optional(),
+									generate_text_using_ai: z.boolean().optional(),
+									smart_mode: z.boolean().optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z
+								.union([
+									z.literal('PhoneNumber'),
+									z.literal('URL'),
+									z.literal('Email'),
+								])
+								.optional(),
+							options: z
+								.object({ validate: z.boolean().optional() })
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Number').optional(),
+							options: z
+								.object({
+									abbreviate: z
+										.union([
+											z.literal('none'),
+											z.literal('auto'),
+											z.literal('thousand'),
+											z.literal('million'),
+											z.literal('billion'),
+											z.literal('trillion'),
+										])
+										.optional(),
+									separator: z
+										.union([
+											z.literal('locale'),
+											z.literal('none_period'),
+											z.literal('none_comma'),
+											z.literal('comma_period'),
+											z.literal('period_comma'),
+											z.literal('space_period'),
+											z.literal('space_comma'),
+										])
+										.optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Decimal').optional(),
+							options: z
+								.object({
+									precision: z.number().int().min(0).max(8).optional(),
+									abbreviate: z
+										.union([
+											z.literal('none'),
+											z.literal('auto'),
+											z.literal('thousand'),
+											z.literal('million'),
+											z.literal('billion'),
+											z.literal('trillion'),
+										])
+										.optional(),
+									separator: z
+										.union([
+											z.literal('locale'),
+											z.literal('none_period'),
+											z.literal('none_comma'),
+											z.literal('comma_period'),
+											z.literal('period_comma'),
+											z.literal('space_period'),
+											z.literal('space_comma'),
+										])
+										.optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z.object({ type: z.literal('JSON').optional() }).passthrough(),
+					z
+						.object({
+							type: z.literal('Currency').optional(),
+							options: z
+								.object({
+									abbreviate: z
+										.union([
+											z.literal('none'),
+											z.literal('auto'),
+											z.literal('thousand'),
+											z.literal('million'),
+											z.literal('billion'),
+											z.literal('trillion'),
+										])
+										.optional(),
+									currency_locale: z.string().optional(),
+									precision: z.number().min(0).max(8).optional(),
+									currency_code: z
+										.union([
+											z.literal('AED'),
+											z.literal('AFN'),
+											z.literal('ALL'),
+											z.literal('AMD'),
+											z.literal('ANG'),
+											z.literal('AOA'),
+											z.literal('ARS'),
+											z.literal('AUD'),
+											z.literal('AWG'),
+											z.literal('AZN'),
+											z.literal('BAM'),
+											z.literal('BBD'),
+											z.literal('BDT'),
+											z.literal('BGN'),
+											z.literal('BHD'),
+											z.literal('BIF'),
+											z.literal('BMD'),
+											z.literal('BND'),
+											z.literal('BOB'),
+											z.literal('BOV'),
+											z.literal('BRL'),
+											z.literal('BSD'),
+											z.literal('BTN'),
+											z.literal('BWP'),
+											z.literal('BYN'),
+											z.literal('BYR'),
+											z.literal('BZD'),
+											z.literal('CAD'),
+											z.literal('CDF'),
+											z.literal('CHE'),
+											z.literal('CHF'),
+											z.literal('CHW'),
+											z.literal('CLF'),
+											z.literal('CLP'),
+											z.literal('CNY'),
+											z.literal('COP'),
+											z.literal('COU'),
+											z.literal('CRC'),
+											z.literal('CUC'),
+											z.literal('CUP'),
+											z.literal('CVE'),
+											z.literal('CYP'),
+											z.literal('CZK'),
+											z.literal('DJF'),
+											z.literal('DKK'),
+											z.literal('DOP'),
+											z.literal('DZD'),
+											z.literal('EEK'),
+											z.literal('EGP'),
+											z.literal('ERN'),
+											z.literal('ETB'),
+											z.literal('EUR'),
+											z.literal('FJD'),
+											z.literal('FKP'),
+											z.literal('GBP'),
+											z.literal('GEL'),
+											z.literal('GHC'),
+											z.literal('GHS'),
+											z.literal('GIP'),
+											z.literal('GMD'),
+											z.literal('GNF'),
+											z.literal('GTQ'),
+											z.literal('GYD'),
+											z.literal('HKD'),
+											z.literal('HNL'),
+											z.literal('HRK'),
+											z.literal('HTG'),
+											z.literal('HUF'),
+											z.literal('IDR'),
+											z.literal('ILS'),
+											z.literal('INR'),
+											z.literal('IQD'),
+											z.literal('IRR'),
+											z.literal('ISK'),
+											z.literal('JMD'),
+											z.literal('JOD'),
+											z.literal('JPY'),
+											z.literal('KES'),
+											z.literal('KGS'),
+											z.literal('KHR'),
+											z.literal('KMF'),
+											z.literal('KPW'),
+											z.literal('KRW'),
+											z.literal('KWD'),
+											z.literal('KYD'),
+											z.literal('KZT'),
+											z.literal('LAK'),
+											z.literal('LBP'),
+											z.literal('LKR'),
+											z.literal('LRD'),
+											z.literal('LSL'),
+											z.literal('LTL'),
+											z.literal('LVL'),
+											z.literal('LYD'),
+											z.literal('MAD'),
+											z.literal('MDL'),
+											z.literal('MGA'),
+											z.literal('MKD'),
+											z.literal('MMK'),
+											z.literal('MNT'),
+											z.literal('MOP'),
+											z.literal('MRO'),
+											z.literal('MRU'),
+											z.literal('MTL'),
+											z.literal('MUR'),
+											z.literal('MVR'),
+											z.literal('MWK'),
+											z.literal('MXN'),
+											z.literal('MXV'),
+											z.literal('MYR'),
+											z.literal('MZN'),
+											z.literal('NAD'),
+											z.literal('NGN'),
+											z.literal('NIO'),
+											z.literal('NOK'),
+											z.literal('NPR'),
+											z.literal('NZD'),
+											z.literal('OMR'),
+											z.literal('PAB'),
+											z.literal('PEN'),
+											z.literal('PGK'),
+											z.literal('PHP'),
+											z.literal('PKR'),
+											z.literal('PLN'),
+											z.literal('PYG'),
+											z.literal('QAR'),
+											z.literal('ROL'),
+											z.literal('RON'),
+											z.literal('RSD'),
+											z.literal('RUB'),
+											z.literal('RWF'),
+											z.literal('SAR'),
+											z.literal('SBD'),
+											z.literal('SCR'),
+											z.literal('SDD'),
+											z.literal('SDG'),
+											z.literal('SEK'),
+											z.literal('SGD'),
+											z.literal('SHP'),
+											z.literal('SIT'),
+											z.literal('SKK'),
+											z.literal('SLE'),
+											z.literal('SLL'),
+											z.literal('SOS'),
+											z.literal('SRD'),
+											z.literal('SSP'),
+											z.literal('STD'),
+											z.literal('STN'),
+											z.literal('SVC'),
+											z.literal('SYP'),
+											z.literal('SZL'),
+											z.literal('THB'),
+											z.literal('TJS'),
+											z.literal('TMM'),
+											z.literal('TMT'),
+											z.literal('TND'),
+											z.literal('TOP'),
+											z.literal('TRY'),
+											z.literal('TTD'),
+											z.literal('TWD'),
+											z.literal('TZS'),
+											z.literal('UAH'),
+											z.literal('UGX'),
+											z.literal('USD'),
+											z.literal('USN'),
+											z.literal('USS'),
+											z.literal('UYI'),
+											z.literal('UYU'),
+											z.literal('UYW'),
+											z.literal('UZS'),
+											z.literal('VEB'),
+											z.literal('VED'),
+											z.literal('VES'),
+											z.literal('VND'),
+											z.literal('VUV'),
+											z.literal('WST'),
+											z.literal('XAF'),
+											z.literal('XAG'),
+											z.literal('XAU'),
+											z.literal('XBA'),
+											z.literal('XBB'),
+											z.literal('XBC'),
+											z.literal('XBD'),
+											z.literal('XCD'),
+											z.literal('XDR'),
+											z.literal('XFO'),
+											z.literal('XFU'),
+											z.literal('XOF'),
+											z.literal('XPD'),
+											z.literal('XPF'),
+											z.literal('XPT'),
+											z.literal('XSU'),
+											z.literal('XTS'),
+											z.literal('XUA'),
+											z.literal('XXX'),
+											z.literal('YER'),
+											z.literal('ZAR'),
+											z.literal('ZMK'),
+											z.literal('ZMW'),
+											z.literal('ZWD'),
+											z.literal('ZWG'),
+											z.literal('ZWL'),
+										])
+										.optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Percent').optional(),
+							options: z
+								.object({
+									show_as_progress: z.boolean().optional(),
+									shape: z
+										.union([z.literal('bar'), z.literal('circle')])
+										.optional(),
+									precision: z.number().min(0).max(8).optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Duration').optional(),
+							options: z
+								.object({
+									duration_format: z
+										.union([
+											z.literal('h:mm'),
+											z.literal('h:mm:ss'),
+											z.literal('h:mm:ss.s'),
+											z.literal('h:mm:ss.ss'),
+											z.literal('h:mm:ss.sss'),
+											z.literal('d h'),
+											z.literal('d h:mm'),
+											z.literal('d h:mm:ss'),
+											z.literal('d h m'),
+											z.literal('d h m s'),
+											z.literal('h:mm:ss.S'),
+											z.literal('h:mm:ss.SS'),
+											z.literal('h:mm:ss.SSS'),
+										])
+										.optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z
+								.union([
+									z.literal('Date'),
+									z.literal('DateTime'),
+									z.literal('Time'),
+								])
+								.optional(),
+							options: z
+								.object({
+									date_format: z.string().optional(),
+									time_format: z.string().optional(),
+									'12hr_format': z.boolean().optional(),
+									display_timezone: z.boolean().optional(),
+									timezone: z.string().optional(),
+									use_same_timezone_for_all: z.boolean().optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z
+								.union([z.literal('SingleSelect'), z.literal('MultiSelect')])
+								.optional(),
+							options: z
+								.object({
+									choices: z
+										.array(
+											z
+												.object({
+													id: z.string().optional(),
+													title: z.string(),
+													color: z.string().optional(),
+												})
+												.passthrough(),
+										)
+										.optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Rating').optional(),
+							options: z
+								.object({
+									icon: z
+										.union([
+											z.literal('star'),
+											z.literal('heart'),
+											z.literal('circle-filled'),
+											z.literal('thumbs-up'),
+											z.literal('flag'),
+										])
+										.optional(),
+									max_value: z.number().int().min(1).max(10).optional(),
+									color: z.string().optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Checkbox').optional(),
+							options: z
+								.object({
+									icon: z
+										.union([
+											z.literal('square'),
+											z.literal('circle-check'),
+											z.literal('circle-filled'),
+											z.literal('star'),
+											z.literal('heart'),
+											z.literal('thumbs-up'),
+											z.literal('flag'),
+										])
+										.optional(),
+									color: z.string().optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Barcode').optional(),
+							options: z
+								.object({
+									barcode_format: z.string().optional(),
+									barcode_value_field_id: z.string().optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Formula').optional(),
+							options: z
+								.object({
+									formula: z.string().optional(),
+									display_type: z.string().nullable().optional(),
+									display_column_meta:
+										/* NocoDB documents these values as user-defined JSON keys. */ z
+											.record(z.string(), NocoDBJsonSchema)
+											.optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('User').optional(),
+							options: z
+								.object({
+									allow_multiple_users: z.boolean().optional(),
+									notify: z.boolean().optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Lookup').optional(),
+							options: z
+								.object({
+									related_field_id: z.string(),
+									related_table_lookup_field_id: z.string(),
+									error: z.string().optional(),
+									enable_conditions: z.boolean().optional(),
+									lookup_limit: z.number().int().min(0).nullable().optional(),
+									lookup_limit_type: z
+										.union([z.literal('first'), z.literal('last')])
+										.optional(),
+									use_recursive_evaluation: z.boolean().optional(),
+									display_type: z.string().nullable().optional(),
+									display_column_meta:
+										/* NocoDB documents these values as user-defined JSON keys. */ z
+											.record(z.string(), NocoDBJsonSchema)
+											.optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Links').optional(),
+							options: z
+								.object({
+									relation_type: z.union([
+										z.literal('om'),
+										z.literal('mo'),
+										z.literal('mm'),
+										z.literal('oo'),
+										z.literal('hm'),
+										z.literal('bt'),
+									]),
+									related_table_id: z.string(),
+									related_base_id: z.string().optional(),
+									enable_conditions: z.boolean().optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('LinkToAnotherRecord').optional(),
+							options: z
+								.object({
+									relation_type: z.union([
+										z.literal('om'),
+										z.literal('mo'),
+										z.literal('mm'),
+										z.literal('oo'),
+										z.literal('hm'),
+										z.literal('bt'),
+									]),
+									related_table_id: z.string(),
+									related_base_id: z.string().optional(),
+									enable_conditions: z.boolean().optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Rollup').optional(),
+							options: z
+								.object({
+									related_field_id: z.string(),
+									related_table_rollup_field_id: z.string(),
+									rollup_function: z.union([
+										z.literal('count'),
+										z.literal('countAll'),
+										z.literal('min'),
+										z.literal('max'),
+										z.literal('avg'),
+										z.literal('sum'),
+										z.literal('countDistinct'),
+										z.literal('sumDistinct'),
+										z.literal('avgDistinct'),
+										z.literal('formula'),
+									]),
+									formula: z.string().optional(),
+									error: z.string().optional(),
+									precision: z.number().min(0).max(8).optional(),
+									display_type: z.string().nullable().optional(),
+									display_column_meta:
+										/* NocoDB documents these values as user-defined JSON keys. */ z
+											.record(z.string(), NocoDBJsonSchema)
+											.optional(),
+									enable_conditions: z.boolean().optional(),
+									separator: z
+										.union([
+											z.literal('locale'),
+											z.literal('none_period'),
+											z.literal('none_comma'),
+											z.literal('comma_period'),
+											z.literal('period_comma'),
+											z.literal('space_period'),
+											z.literal('space_comma'),
+										])
+										.optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Button').optional(),
+							options: z
+								.union([
+									z
+										.object({
+											type: z.literal('formula'),
+											formula: z.string(),
+											label: z.string().optional(),
+											icon: z.string().optional(),
+											color: z
+												.union([
+													z.literal('brand'),
+													z.literal('red'),
+													z.literal('green'),
+													z.literal('maroon'),
+													z.literal('blue'),
+													z.literal('orange'),
+													z.literal('pink'),
+													z.literal('purple'),
+													z.literal('yellow'),
+													z.literal('gray'),
+												])
+												.optional(),
+											theme: z
+												.union([
+													z.literal('solid'),
+													z.literal('light'),
+													z.literal('text'),
+												])
+												.optional(),
+										})
+										.strict(),
+									z
+										.object({
+											type: z.literal('webhook'),
+											webhook_id: z.string(),
+											button_hook_id: z.string().optional(),
+											label: z.string().optional(),
+											icon: z.string().optional(),
+											color: z
+												.union([
+													z.literal('brand'),
+													z.literal('red'),
+													z.literal('green'),
+													z.literal('maroon'),
+													z.literal('blue'),
+													z.literal('orange'),
+													z.literal('pink'),
+													z.literal('purple'),
+													z.literal('yellow'),
+													z.literal('gray'),
+												])
+												.optional(),
+											theme: z
+												.union([
+													z.literal('solid'),
+													z.literal('light'),
+													z.literal('text'),
+												])
+												.optional(),
+										})
+										.strict(),
+									z
+										.object({
+											type: z.literal('ai'),
+											prompt: z.string(),
+											integration_id: z.string(),
+											theme: z
+												.union([
+													z.literal('solid'),
+													z.literal('light'),
+													z.literal('text'),
+												])
+												.optional(),
+											output_column_ids: z.string().optional(),
+											label: z.string().optional(),
+											icon: z.string().optional(),
+											color: z
+												.union([
+													z.literal('brand'),
+													z.literal('red'),
+													z.literal('green'),
+													z.literal('maroon'),
+													z.literal('blue'),
+													z.literal('orange'),
+													z.literal('pink'),
+													z.literal('purple'),
+													z.literal('yellow'),
+													z.literal('gray'),
+												])
+												.optional(),
+										})
+										.strict(),
+									z
+										.object({
+											type: z.literal('script'),
+											script_id: z.string(),
+											label: z.string().optional(),
+											icon: z.string().optional(),
+											color: z
+												.union([
+													z.literal('brand'),
+													z.literal('red'),
+													z.literal('green'),
+													z.literal('maroon'),
+													z.literal('blue'),
+													z.literal('orange'),
+													z.literal('pink'),
+													z.literal('purple'),
+													z.literal('yellow'),
+													z.literal('gray'),
+												])
+												.optional(),
+											theme: z
+												.union([
+													z.literal('solid'),
+													z.literal('light'),
+													z.literal('text'),
+												])
+												.optional(),
+										})
+										.strict(),
+									z
+										.object({
+											type: z.literal('url'),
+											formula: z.string(),
+											label: z.string().optional(),
+											icon: z.string().optional(),
+											color: z
+												.union([
+													z.literal('brand'),
+													z.literal('red'),
+													z.literal('green'),
+													z.literal('maroon'),
+													z.literal('blue'),
+													z.literal('orange'),
+													z.literal('pink'),
+													z.literal('purple'),
+													z.literal('yellow'),
+													z.literal('gray'),
+												])
+												.optional(),
+											theme: z
+												.union([
+													z.literal('solid'),
+													z.literal('light'),
+													z.literal('text'),
+												])
+												.optional(),
+										})
+										.strict(),
+								])
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('Attachment').optional(),
+							options: z
+								.object({
+									max_number_of_attachments: z.number().int().min(1).optional(),
+									max_attachment_size: z.number().int().min(1).optional(),
+									supported_attachment_mime_types: z
+										.array(z.string())
+										.optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('QrCode').optional(),
+							options: z
+								.object({ qr_value_field_id: z.string().optional() })
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z
+								.union([
+									z.literal('CreatedTime'),
+									z.literal('LastModifiedTime'),
+								])
+								.optional(),
+							options: z
+								.object({
+									date_format: z.string().optional(),
+									time_format: z.string().optional(),
+									'12hr_format': z.boolean().optional(),
+									display_timezone: z.boolean().optional(),
+									timezone: z.string().optional(),
+									use_same_timezone_for_all: z.boolean().optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('CreatedBy').optional(),
+							options: z
+								.object({
+									allow_multiple_users: z.boolean().optional(),
+									notify: z.boolean().optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z.literal('LastModifiedBy').optional(),
+							options: z
+								.object({
+									allow_multiple_users: z.boolean().optional(),
+									notify: z.boolean().optional(),
+								})
+								.strict()
+								.optional(),
+						})
+						.passthrough(),
+					z
+						.object({
+							type: z
+								.union([
+									z.literal('Geometry'),
+									z.literal('Year'),
+									z.literal('ID'),
+									z.literal('AutoNumber'),
+								])
+								.optional(),
+						})
+						.passthrough(),
+				]),
+			),
+		),
+		views: z.array(
+			z
+				.object({
+					id: z.string().optional(),
+					title: z.string().optional(),
+					view_type: z
+						.union([
+							z.literal('grid'),
+							z.literal('gallery'),
+							z.literal('kanban'),
+							z.literal('calendar'),
+							z.literal('form'),
+							z.literal('map'),
+							z.literal('timeline'),
+							z.literal('gantt'),
+						])
+						.optional(),
+				})
+				.passthrough(),
+		),
+	})
+	.passthrough();
+
 // Request and response validators are derived from NocoDB’s published v3 OpenAPI description.
 // Request objects are strict; documented dynamic record fields and provider-defined response values remain JSON.
 export const NocoDBOperationDefinitions = {
@@ -1453,7 +2383,15 @@ export const NocoDBOperationDefinitions = {
 																.optional(),
 															unique: z.boolean().optional(),
 														})
-														.passthrough(),
+														.passthrough()
+														.refine(
+															(field) =>
+																!(
+																	field.unique &&
+																	field.default_value !== undefined
+																),
+															'A unique field cannot have a default value',
+														),
 													z
 														.object({
 															type: z
@@ -1504,6 +2442,7 @@ export const NocoDBOperationDefinitions = {
 													id: NocoDBJsonSchema.optional(),
 													title: NocoDBJsonSchema.optional(),
 													type: NocoDBJsonSchema.optional(),
+													options: NocoDBJsonSchema.optional(),
 													description: NocoDBJsonSchema.optional(),
 													default_value: NocoDBJsonSchema.optional(),
 													unique: NocoDBJsonSchema.optional(),
@@ -1529,915 +2468,7 @@ export const NocoDBOperationDefinitions = {
 					.strict(),
 			})
 			.strict(),
-		outputSchema: z
-			.object({
-				id: z.string(),
-				source_id: z.string().optional(),
-				base_id: z.string(),
-				title: z.string(),
-				description: z.string().optional(),
-				display_field_id: z.string(),
-				workspace_id: z.string(),
-				fields: z.array(
-					z.intersection(
-						z
-							.object({
-								id: z.string().optional(),
-								title: z.string().optional(),
-								type: z
-									.union([
-										z.literal('SingleLineText'),
-										z.literal('LongText'),
-										z.literal('PhoneNumber'),
-										z.literal('URL'),
-										z.literal('Email'),
-										z.literal('Number'),
-										z.literal('Decimal'),
-										z.literal('Currency'),
-										z.literal('Percent'),
-										z.literal('Duration'),
-										z.literal('Date'),
-										z.literal('DateTime'),
-										z.literal('Time'),
-										z.literal('SingleSelect'),
-										z.literal('MultiSelect'),
-										z.literal('Rating'),
-										z.literal('Checkbox'),
-										z.literal('Attachment'),
-										z.literal('Geometry'),
-										z.literal('Links'),
-										z.literal('Lookup'),
-										z.literal('Rollup'),
-										z.literal('Button'),
-										z.literal('Formula'),
-										z.literal('Barcode'),
-										z.literal('Year'),
-										z.literal('QrCode'),
-										z.literal('CreatedTime'),
-										z.literal('LastModifiedTime'),
-										z.literal('CreatedBy'),
-										z.literal('LastModifiedBy'),
-										z.literal('LinkToAnotherRecord'),
-										z.literal('User'),
-										z.literal('JSON'),
-										z.literal('AutoNumber'),
-									])
-									.optional(),
-								description: z.string().nullable().optional(),
-								default_value: z
-									.union([z.string(), z.boolean(), z.number()])
-									.optional(),
-								unique: z.boolean().optional(),
-							})
-							.passthrough(),
-						z.union([
-							z
-								.object({ type: z.literal('SingleLineText').optional() })
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('LongText').optional(),
-									options: z
-										.object({
-											rich_text: z.boolean().optional(),
-											generate_text_using_ai: z.boolean().optional(),
-											smart_mode: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('PhoneNumber'),
-											z.literal('URL'),
-											z.literal('Email'),
-										])
-										.optional(),
-									options: z
-										.object({ validate: z.boolean().optional() })
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([z.literal('Number'), z.literal('Decimal')])
-										.optional(),
-									options: z
-										.object({
-											abbreviate: z
-												.union([
-													z.literal('none'),
-													z.literal('auto'),
-													z.literal('thousand'),
-													z.literal('million'),
-													z.literal('billion'),
-													z.literal('trillion'),
-												])
-												.optional(),
-											separator: z
-												.union([
-													z.literal('locale'),
-													z.literal('none_period'),
-													z.literal('none_comma'),
-													z.literal('comma_period'),
-													z.literal('period_comma'),
-													z.literal('space_period'),
-													z.literal('space_comma'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z.object({ type: z.literal('JSON').optional() }).passthrough(),
-							z
-								.object({
-									type: z.literal('Currency').optional(),
-									options: z
-										.object({
-											abbreviate: z
-												.union([
-													z.literal('none'),
-													z.literal('auto'),
-													z.literal('thousand'),
-													z.literal('million'),
-													z.literal('billion'),
-													z.literal('trillion'),
-												])
-												.optional(),
-											currency_locale: z.string().optional(),
-											precision: z.number().min(0).max(8).optional(),
-											currency_code: z
-												.union([
-													z.literal('AED'),
-													z.literal('AFN'),
-													z.literal('ALL'),
-													z.literal('AMD'),
-													z.literal('ANG'),
-													z.literal('AOA'),
-													z.literal('ARS'),
-													z.literal('AUD'),
-													z.literal('AWG'),
-													z.literal('AZN'),
-													z.literal('BAM'),
-													z.literal('BBD'),
-													z.literal('BDT'),
-													z.literal('BGN'),
-													z.literal('BHD'),
-													z.literal('BIF'),
-													z.literal('BMD'),
-													z.literal('BND'),
-													z.literal('BOB'),
-													z.literal('BOV'),
-													z.literal('BRL'),
-													z.literal('BSD'),
-													z.literal('BTN'),
-													z.literal('BWP'),
-													z.literal('BYN'),
-													z.literal('BYR'),
-													z.literal('BZD'),
-													z.literal('CAD'),
-													z.literal('CDF'),
-													z.literal('CHE'),
-													z.literal('CHF'),
-													z.literal('CHW'),
-													z.literal('CLF'),
-													z.literal('CLP'),
-													z.literal('CNY'),
-													z.literal('COP'),
-													z.literal('COU'),
-													z.literal('CRC'),
-													z.literal('CUC'),
-													z.literal('CUP'),
-													z.literal('CVE'),
-													z.literal('CYP'),
-													z.literal('CZK'),
-													z.literal('DJF'),
-													z.literal('DKK'),
-													z.literal('DOP'),
-													z.literal('DZD'),
-													z.literal('EEK'),
-													z.literal('EGP'),
-													z.literal('ERN'),
-													z.literal('ETB'),
-													z.literal('EUR'),
-													z.literal('FJD'),
-													z.literal('FKP'),
-													z.literal('GBP'),
-													z.literal('GEL'),
-													z.literal('GHC'),
-													z.literal('GHS'),
-													z.literal('GIP'),
-													z.literal('GMD'),
-													z.literal('GNF'),
-													z.literal('GTQ'),
-													z.literal('GYD'),
-													z.literal('HKD'),
-													z.literal('HNL'),
-													z.literal('HRK'),
-													z.literal('HTG'),
-													z.literal('HUF'),
-													z.literal('IDR'),
-													z.literal('ILS'),
-													z.literal('INR'),
-													z.literal('IQD'),
-													z.literal('IRR'),
-													z.literal('ISK'),
-													z.literal('JMD'),
-													z.literal('JOD'),
-													z.literal('JPY'),
-													z.literal('KES'),
-													z.literal('KGS'),
-													z.literal('KHR'),
-													z.literal('KMF'),
-													z.literal('KPW'),
-													z.literal('KRW'),
-													z.literal('KWD'),
-													z.literal('KYD'),
-													z.literal('KZT'),
-													z.literal('LAK'),
-													z.literal('LBP'),
-													z.literal('LKR'),
-													z.literal('LRD'),
-													z.literal('LSL'),
-													z.literal('LTL'),
-													z.literal('LVL'),
-													z.literal('LYD'),
-													z.literal('MAD'),
-													z.literal('MDL'),
-													z.literal('MGA'),
-													z.literal('MKD'),
-													z.literal('MMK'),
-													z.literal('MNT'),
-													z.literal('MOP'),
-													z.literal('MRO'),
-													z.literal('MRU'),
-													z.literal('MTL'),
-													z.literal('MUR'),
-													z.literal('MVR'),
-													z.literal('MWK'),
-													z.literal('MXN'),
-													z.literal('MXV'),
-													z.literal('MYR'),
-													z.literal('MZN'),
-													z.literal('NAD'),
-													z.literal('NGN'),
-													z.literal('NIO'),
-													z.literal('NOK'),
-													z.literal('NPR'),
-													z.literal('NZD'),
-													z.literal('OMR'),
-													z.literal('PAB'),
-													z.literal('PEN'),
-													z.literal('PGK'),
-													z.literal('PHP'),
-													z.literal('PKR'),
-													z.literal('PLN'),
-													z.literal('PYG'),
-													z.literal('QAR'),
-													z.literal('ROL'),
-													z.literal('RON'),
-													z.literal('RSD'),
-													z.literal('RUB'),
-													z.literal('RWF'),
-													z.literal('SAR'),
-													z.literal('SBD'),
-													z.literal('SCR'),
-													z.literal('SDD'),
-													z.literal('SDG'),
-													z.literal('SEK'),
-													z.literal('SGD'),
-													z.literal('SHP'),
-													z.literal('SIT'),
-													z.literal('SKK'),
-													z.literal('SLE'),
-													z.literal('SLL'),
-													z.literal('SOS'),
-													z.literal('SRD'),
-													z.literal('SSP'),
-													z.literal('STD'),
-													z.literal('STN'),
-													z.literal('SVC'),
-													z.literal('SYP'),
-													z.literal('SZL'),
-													z.literal('THB'),
-													z.literal('TJS'),
-													z.literal('TMM'),
-													z.literal('TMT'),
-													z.literal('TND'),
-													z.literal('TOP'),
-													z.literal('TRY'),
-													z.literal('TTD'),
-													z.literal('TWD'),
-													z.literal('TZS'),
-													z.literal('UAH'),
-													z.literal('UGX'),
-													z.literal('USD'),
-													z.literal('USN'),
-													z.literal('USS'),
-													z.literal('UYI'),
-													z.literal('UYU'),
-													z.literal('UYW'),
-													z.literal('UZS'),
-													z.literal('VEB'),
-													z.literal('VED'),
-													z.literal('VES'),
-													z.literal('VND'),
-													z.literal('VUV'),
-													z.literal('WST'),
-													z.literal('XAF'),
-													z.literal('XAG'),
-													z.literal('XAU'),
-													z.literal('XBA'),
-													z.literal('XBB'),
-													z.literal('XBC'),
-													z.literal('XBD'),
-													z.literal('XCD'),
-													z.literal('XDR'),
-													z.literal('XFO'),
-													z.literal('XFU'),
-													z.literal('XOF'),
-													z.literal('XPD'),
-													z.literal('XPF'),
-													z.literal('XPT'),
-													z.literal('XSU'),
-													z.literal('XTS'),
-													z.literal('XUA'),
-													z.literal('XXX'),
-													z.literal('YER'),
-													z.literal('ZAR'),
-													z.literal('ZMK'),
-													z.literal('ZMW'),
-													z.literal('ZWD'),
-													z.literal('ZWG'),
-													z.literal('ZWL'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Percent').optional(),
-									options: z
-										.object({
-											show_as_progress: z.boolean().optional(),
-											shape: z
-												.union([z.literal('bar'), z.literal('circle')])
-												.optional(),
-											precision: z.number().min(0).max(8).optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Duration').optional(),
-									options: z
-										.object({
-											duration_format: z
-												.union([
-													z.literal('h:mm'),
-													z.literal('h:mm:ss'),
-													z.literal('h:mm:ss.s'),
-													z.literal('h:mm:ss.ss'),
-													z.literal('h:mm:ss.sss'),
-													z.literal('d h'),
-													z.literal('d h:mm'),
-													z.literal('d h:mm:ss'),
-													z.literal('d h m'),
-													z.literal('d h m s'),
-													z.literal('h:mm:ss.S'),
-													z.literal('h:mm:ss.SS'),
-													z.literal('h:mm:ss.SSS'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('Date'),
-											z.literal('DateTime'),
-											z.literal('Time'),
-										])
-										.optional(),
-									options: z
-										.object({
-											date_format: z.string().optional(),
-											time_format: z.string().optional(),
-											'12hr_format': z.boolean().optional(),
-											display_timezone: z.boolean().optional(),
-											timezone: z.string().optional(),
-											use_same_timezone_for_all: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('SingleSelect'),
-											z.literal('MultiSelect'),
-										])
-										.optional(),
-									options: z
-										.object({
-											choices: z
-												.array(
-													z
-														.object({
-															id: z.string().optional(),
-															title: z.string(),
-															color: z.string().optional(),
-														})
-														.passthrough(),
-												)
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Rating').optional(),
-									options: z
-										.object({
-											icon: z
-												.union([
-													z.literal('star'),
-													z.literal('heart'),
-													z.literal('circle-filled'),
-													z.literal('thumbs-up'),
-													z.literal('flag'),
-												])
-												.optional(),
-											max_value: z.number().int().min(1).max(10).optional(),
-											color: z.string().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Checkbox').optional(),
-									options: z
-										.object({
-											icon: z
-												.union([
-													z.literal('square'),
-													z.literal('circle-check'),
-													z.literal('circle-filled'),
-													z.literal('star'),
-													z.literal('heart'),
-													z.literal('thumbs-up'),
-													z.literal('flag'),
-												])
-												.optional(),
-											color: z.string().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Barcode').optional(),
-									options: z
-										.object({
-											barcode_format: z.string().optional(),
-											barcode_value_field_id: z.string().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Formula').optional(),
-									options: z
-										.object({
-											formula: z.string().optional(),
-											display_type: z.string().nullable().optional(),
-											display_column_meta:
-												/* NocoDB documents these values as user-defined JSON keys. */ z
-													.record(z.string(), NocoDBJsonSchema)
-													.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('User').optional(),
-									options: z
-										.object({
-											allow_multiple_users: z.boolean().optional(),
-											notify: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Lookup').optional(),
-									options: z
-										.object({
-											related_field_id: z.string(),
-											related_table_lookup_field_id: z.string(),
-											error: z.string().optional(),
-											enable_conditions: z.boolean().optional(),
-											lookup_limit: z
-												.number()
-												.int()
-												.min(0)
-												.nullable()
-												.optional(),
-											lookup_limit_type: z
-												.union([z.literal('first'), z.literal('last')])
-												.optional(),
-											use_recursive_evaluation: z.boolean().optional(),
-											display_type: z.string().nullable().optional(),
-											display_column_meta:
-												/* NocoDB documents these values as user-defined JSON keys. */ z
-													.record(z.string(), NocoDBJsonSchema)
-													.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Links').optional(),
-									options: z
-										.object({
-											relation_type: z.union([
-												z.literal('om'),
-												z.literal('mo'),
-												z.literal('mm'),
-												z.literal('oo'),
-												z.literal('hm'),
-												z.literal('bt'),
-											]),
-											related_table_id: z.string(),
-											related_base_id: z.string().optional(),
-											enable_conditions: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('LinkToAnotherRecord').optional(),
-									options: z
-										.object({
-											relation_type: z.union([
-												z.literal('om'),
-												z.literal('mo'),
-												z.literal('mm'),
-												z.literal('oo'),
-												z.literal('hm'),
-												z.literal('bt'),
-											]),
-											related_table_id: z.string(),
-											related_base_id: z.string().optional(),
-											enable_conditions: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Rollup').optional(),
-									options: z
-										.object({
-											related_field_id: z.string(),
-											related_table_rollup_field_id: z.string(),
-											rollup_function: z.union([
-												z.literal('count'),
-												z.literal('countAll'),
-												z.literal('min'),
-												z.literal('max'),
-												z.literal('avg'),
-												z.literal('sum'),
-												z.literal('countDistinct'),
-												z.literal('sumDistinct'),
-												z.literal('avgDistinct'),
-												z.literal('formula'),
-											]),
-											formula: z.string().optional(),
-											error: z.string().optional(),
-											precision: z.number().min(0).max(8).optional(),
-											display_type: z.string().nullable().optional(),
-											display_column_meta:
-												/* NocoDB documents these values as user-defined JSON keys. */ z
-													.record(z.string(), NocoDBJsonSchema)
-													.optional(),
-											enable_conditions: z.boolean().optional(),
-											separator: z
-												.union([
-													z.literal('locale'),
-													z.literal('none_period'),
-													z.literal('none_comma'),
-													z.literal('comma_period'),
-													z.literal('period_comma'),
-													z.literal('space_period'),
-													z.literal('space_comma'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Button').optional(),
-									options: z
-										.union([
-											z
-												.object({
-													type: z.literal('formula'),
-													formula: z.string(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('webhook'),
-													webhook_id: z.string(),
-													button_hook_id: z.string().optional(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('ai'),
-													prompt: z.string(),
-													integration_id: z.string(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-													output_column_ids: z.string().optional(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('script'),
-													script_id: z.string(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('url'),
-													formula: z.string(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-										])
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Attachment').optional(),
-									options: z
-										.object({
-											max_number_of_attachments: z
-												.number()
-												.int()
-												.min(1)
-												.optional(),
-											max_attachment_size: z.number().int().min(1).optional(),
-											supported_attachment_mime_types: z
-												.array(z.string())
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('QrCode').optional(),
-									options: z
-										.object({ qr_value_field_id: z.string().optional() })
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('CreatedTime'),
-											z.literal('LastModifiedTime'),
-										])
-										.optional(),
-									options: z
-										.object({
-											date_format: z.string().optional(),
-											time_format: z.string().optional(),
-											'12hr_format': z.boolean().optional(),
-											display_timezone: z.boolean().optional(),
-											timezone: z.string().optional(),
-											use_same_timezone_for_all: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('CreatedBy').optional(),
-									options: z
-										.object({
-											allow_multiple_users: z.boolean().optional(),
-											notify: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('LastModifiedBy').optional(),
-									options: z
-										.object({
-											allow_multiple_users: z.boolean().optional(),
-											notify: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('Geometry'),
-											z.literal('Year'),
-											z.literal('AutoNumber'),
-										])
-										.optional(),
-								})
-								.passthrough(),
-						]),
-					),
-				),
-				views: z.array(
-					z
-						.object({
-							id: z.string().optional(),
-							title: z.string().optional(),
-							view_type: z
-								.union([
-									z.literal('grid'),
-									z.literal('gallery'),
-									z.literal('kanban'),
-									z.literal('calendar'),
-									z.literal('form'),
-									z.literal('map'),
-									z.literal('timeline'),
-									z.literal('gantt'),
-								])
-								.optional(),
-						})
-						.passthrough(),
-				),
-			})
-			.passthrough(),
+		outputSchema: tableResponseSchema,
 	},
 	tableRead: {
 		method: 'GET',
@@ -2451,915 +2482,7 @@ export const NocoDBOperationDefinitions = {
 				path: z.object({ tableId: z.string(), baseId: z.string() }).strict(),
 			})
 			.strict(),
-		outputSchema: z
-			.object({
-				id: z.string(),
-				source_id: z.string().optional(),
-				base_id: z.string(),
-				title: z.string(),
-				description: z.string().optional(),
-				display_field_id: z.string(),
-				workspace_id: z.string(),
-				fields: z.array(
-					z.intersection(
-						z
-							.object({
-								id: z.string().optional(),
-								title: z.string().optional(),
-								type: z
-									.union([
-										z.literal('SingleLineText'),
-										z.literal('LongText'),
-										z.literal('PhoneNumber'),
-										z.literal('URL'),
-										z.literal('Email'),
-										z.literal('Number'),
-										z.literal('Decimal'),
-										z.literal('Currency'),
-										z.literal('Percent'),
-										z.literal('Duration'),
-										z.literal('Date'),
-										z.literal('DateTime'),
-										z.literal('Time'),
-										z.literal('SingleSelect'),
-										z.literal('MultiSelect'),
-										z.literal('Rating'),
-										z.literal('Checkbox'),
-										z.literal('Attachment'),
-										z.literal('Geometry'),
-										z.literal('Links'),
-										z.literal('Lookup'),
-										z.literal('Rollup'),
-										z.literal('Button'),
-										z.literal('Formula'),
-										z.literal('Barcode'),
-										z.literal('Year'),
-										z.literal('QrCode'),
-										z.literal('CreatedTime'),
-										z.literal('LastModifiedTime'),
-										z.literal('CreatedBy'),
-										z.literal('LastModifiedBy'),
-										z.literal('LinkToAnotherRecord'),
-										z.literal('User'),
-										z.literal('JSON'),
-										z.literal('AutoNumber'),
-									])
-									.optional(),
-								description: z.string().nullable().optional(),
-								default_value: z
-									.union([z.string(), z.boolean(), z.number()])
-									.optional(),
-								unique: z.boolean().optional(),
-							})
-							.passthrough(),
-						z.union([
-							z
-								.object({ type: z.literal('SingleLineText').optional() })
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('LongText').optional(),
-									options: z
-										.object({
-											rich_text: z.boolean().optional(),
-											generate_text_using_ai: z.boolean().optional(),
-											smart_mode: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('PhoneNumber'),
-											z.literal('URL'),
-											z.literal('Email'),
-										])
-										.optional(),
-									options: z
-										.object({ validate: z.boolean().optional() })
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([z.literal('Number'), z.literal('Decimal')])
-										.optional(),
-									options: z
-										.object({
-											abbreviate: z
-												.union([
-													z.literal('none'),
-													z.literal('auto'),
-													z.literal('thousand'),
-													z.literal('million'),
-													z.literal('billion'),
-													z.literal('trillion'),
-												])
-												.optional(),
-											separator: z
-												.union([
-													z.literal('locale'),
-													z.literal('none_period'),
-													z.literal('none_comma'),
-													z.literal('comma_period'),
-													z.literal('period_comma'),
-													z.literal('space_period'),
-													z.literal('space_comma'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z.object({ type: z.literal('JSON').optional() }).passthrough(),
-							z
-								.object({
-									type: z.literal('Currency').optional(),
-									options: z
-										.object({
-											abbreviate: z
-												.union([
-													z.literal('none'),
-													z.literal('auto'),
-													z.literal('thousand'),
-													z.literal('million'),
-													z.literal('billion'),
-													z.literal('trillion'),
-												])
-												.optional(),
-											currency_locale: z.string().optional(),
-											precision: z.number().min(0).max(8).optional(),
-											currency_code: z
-												.union([
-													z.literal('AED'),
-													z.literal('AFN'),
-													z.literal('ALL'),
-													z.literal('AMD'),
-													z.literal('ANG'),
-													z.literal('AOA'),
-													z.literal('ARS'),
-													z.literal('AUD'),
-													z.literal('AWG'),
-													z.literal('AZN'),
-													z.literal('BAM'),
-													z.literal('BBD'),
-													z.literal('BDT'),
-													z.literal('BGN'),
-													z.literal('BHD'),
-													z.literal('BIF'),
-													z.literal('BMD'),
-													z.literal('BND'),
-													z.literal('BOB'),
-													z.literal('BOV'),
-													z.literal('BRL'),
-													z.literal('BSD'),
-													z.literal('BTN'),
-													z.literal('BWP'),
-													z.literal('BYN'),
-													z.literal('BYR'),
-													z.literal('BZD'),
-													z.literal('CAD'),
-													z.literal('CDF'),
-													z.literal('CHE'),
-													z.literal('CHF'),
-													z.literal('CHW'),
-													z.literal('CLF'),
-													z.literal('CLP'),
-													z.literal('CNY'),
-													z.literal('COP'),
-													z.literal('COU'),
-													z.literal('CRC'),
-													z.literal('CUC'),
-													z.literal('CUP'),
-													z.literal('CVE'),
-													z.literal('CYP'),
-													z.literal('CZK'),
-													z.literal('DJF'),
-													z.literal('DKK'),
-													z.literal('DOP'),
-													z.literal('DZD'),
-													z.literal('EEK'),
-													z.literal('EGP'),
-													z.literal('ERN'),
-													z.literal('ETB'),
-													z.literal('EUR'),
-													z.literal('FJD'),
-													z.literal('FKP'),
-													z.literal('GBP'),
-													z.literal('GEL'),
-													z.literal('GHC'),
-													z.literal('GHS'),
-													z.literal('GIP'),
-													z.literal('GMD'),
-													z.literal('GNF'),
-													z.literal('GTQ'),
-													z.literal('GYD'),
-													z.literal('HKD'),
-													z.literal('HNL'),
-													z.literal('HRK'),
-													z.literal('HTG'),
-													z.literal('HUF'),
-													z.literal('IDR'),
-													z.literal('ILS'),
-													z.literal('INR'),
-													z.literal('IQD'),
-													z.literal('IRR'),
-													z.literal('ISK'),
-													z.literal('JMD'),
-													z.literal('JOD'),
-													z.literal('JPY'),
-													z.literal('KES'),
-													z.literal('KGS'),
-													z.literal('KHR'),
-													z.literal('KMF'),
-													z.literal('KPW'),
-													z.literal('KRW'),
-													z.literal('KWD'),
-													z.literal('KYD'),
-													z.literal('KZT'),
-													z.literal('LAK'),
-													z.literal('LBP'),
-													z.literal('LKR'),
-													z.literal('LRD'),
-													z.literal('LSL'),
-													z.literal('LTL'),
-													z.literal('LVL'),
-													z.literal('LYD'),
-													z.literal('MAD'),
-													z.literal('MDL'),
-													z.literal('MGA'),
-													z.literal('MKD'),
-													z.literal('MMK'),
-													z.literal('MNT'),
-													z.literal('MOP'),
-													z.literal('MRO'),
-													z.literal('MRU'),
-													z.literal('MTL'),
-													z.literal('MUR'),
-													z.literal('MVR'),
-													z.literal('MWK'),
-													z.literal('MXN'),
-													z.literal('MXV'),
-													z.literal('MYR'),
-													z.literal('MZN'),
-													z.literal('NAD'),
-													z.literal('NGN'),
-													z.literal('NIO'),
-													z.literal('NOK'),
-													z.literal('NPR'),
-													z.literal('NZD'),
-													z.literal('OMR'),
-													z.literal('PAB'),
-													z.literal('PEN'),
-													z.literal('PGK'),
-													z.literal('PHP'),
-													z.literal('PKR'),
-													z.literal('PLN'),
-													z.literal('PYG'),
-													z.literal('QAR'),
-													z.literal('ROL'),
-													z.literal('RON'),
-													z.literal('RSD'),
-													z.literal('RUB'),
-													z.literal('RWF'),
-													z.literal('SAR'),
-													z.literal('SBD'),
-													z.literal('SCR'),
-													z.literal('SDD'),
-													z.literal('SDG'),
-													z.literal('SEK'),
-													z.literal('SGD'),
-													z.literal('SHP'),
-													z.literal('SIT'),
-													z.literal('SKK'),
-													z.literal('SLE'),
-													z.literal('SLL'),
-													z.literal('SOS'),
-													z.literal('SRD'),
-													z.literal('SSP'),
-													z.literal('STD'),
-													z.literal('STN'),
-													z.literal('SVC'),
-													z.literal('SYP'),
-													z.literal('SZL'),
-													z.literal('THB'),
-													z.literal('TJS'),
-													z.literal('TMM'),
-													z.literal('TMT'),
-													z.literal('TND'),
-													z.literal('TOP'),
-													z.literal('TRY'),
-													z.literal('TTD'),
-													z.literal('TWD'),
-													z.literal('TZS'),
-													z.literal('UAH'),
-													z.literal('UGX'),
-													z.literal('USD'),
-													z.literal('USN'),
-													z.literal('USS'),
-													z.literal('UYI'),
-													z.literal('UYU'),
-													z.literal('UYW'),
-													z.literal('UZS'),
-													z.literal('VEB'),
-													z.literal('VED'),
-													z.literal('VES'),
-													z.literal('VND'),
-													z.literal('VUV'),
-													z.literal('WST'),
-													z.literal('XAF'),
-													z.literal('XAG'),
-													z.literal('XAU'),
-													z.literal('XBA'),
-													z.literal('XBB'),
-													z.literal('XBC'),
-													z.literal('XBD'),
-													z.literal('XCD'),
-													z.literal('XDR'),
-													z.literal('XFO'),
-													z.literal('XFU'),
-													z.literal('XOF'),
-													z.literal('XPD'),
-													z.literal('XPF'),
-													z.literal('XPT'),
-													z.literal('XSU'),
-													z.literal('XTS'),
-													z.literal('XUA'),
-													z.literal('XXX'),
-													z.literal('YER'),
-													z.literal('ZAR'),
-													z.literal('ZMK'),
-													z.literal('ZMW'),
-													z.literal('ZWD'),
-													z.literal('ZWG'),
-													z.literal('ZWL'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Percent').optional(),
-									options: z
-										.object({
-											show_as_progress: z.boolean().optional(),
-											shape: z
-												.union([z.literal('bar'), z.literal('circle')])
-												.optional(),
-											precision: z.number().min(0).max(8).optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Duration').optional(),
-									options: z
-										.object({
-											duration_format: z
-												.union([
-													z.literal('h:mm'),
-													z.literal('h:mm:ss'),
-													z.literal('h:mm:ss.s'),
-													z.literal('h:mm:ss.ss'),
-													z.literal('h:mm:ss.sss'),
-													z.literal('d h'),
-													z.literal('d h:mm'),
-													z.literal('d h:mm:ss'),
-													z.literal('d h m'),
-													z.literal('d h m s'),
-													z.literal('h:mm:ss.S'),
-													z.literal('h:mm:ss.SS'),
-													z.literal('h:mm:ss.SSS'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('Date'),
-											z.literal('DateTime'),
-											z.literal('Time'),
-										])
-										.optional(),
-									options: z
-										.object({
-											date_format: z.string().optional(),
-											time_format: z.string().optional(),
-											'12hr_format': z.boolean().optional(),
-											display_timezone: z.boolean().optional(),
-											timezone: z.string().optional(),
-											use_same_timezone_for_all: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('SingleSelect'),
-											z.literal('MultiSelect'),
-										])
-										.optional(),
-									options: z
-										.object({
-											choices: z
-												.array(
-													z
-														.object({
-															id: z.string().optional(),
-															title: z.string(),
-															color: z.string().optional(),
-														})
-														.passthrough(),
-												)
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Rating').optional(),
-									options: z
-										.object({
-											icon: z
-												.union([
-													z.literal('star'),
-													z.literal('heart'),
-													z.literal('circle-filled'),
-													z.literal('thumbs-up'),
-													z.literal('flag'),
-												])
-												.optional(),
-											max_value: z.number().int().min(1).max(10).optional(),
-											color: z.string().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Checkbox').optional(),
-									options: z
-										.object({
-											icon: z
-												.union([
-													z.literal('square'),
-													z.literal('circle-check'),
-													z.literal('circle-filled'),
-													z.literal('star'),
-													z.literal('heart'),
-													z.literal('thumbs-up'),
-													z.literal('flag'),
-												])
-												.optional(),
-											color: z.string().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Barcode').optional(),
-									options: z
-										.object({
-											barcode_format: z.string().optional(),
-											barcode_value_field_id: z.string().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Formula').optional(),
-									options: z
-										.object({
-											formula: z.string().optional(),
-											display_type: z.string().nullable().optional(),
-											display_column_meta:
-												/* NocoDB documents these values as user-defined JSON keys. */ z
-													.record(z.string(), NocoDBJsonSchema)
-													.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('User').optional(),
-									options: z
-										.object({
-											allow_multiple_users: z.boolean().optional(),
-											notify: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Lookup').optional(),
-									options: z
-										.object({
-											related_field_id: z.string(),
-											related_table_lookup_field_id: z.string(),
-											error: z.string().optional(),
-											enable_conditions: z.boolean().optional(),
-											lookup_limit: z
-												.number()
-												.int()
-												.min(0)
-												.nullable()
-												.optional(),
-											lookup_limit_type: z
-												.union([z.literal('first'), z.literal('last')])
-												.optional(),
-											use_recursive_evaluation: z.boolean().optional(),
-											display_type: z.string().nullable().optional(),
-											display_column_meta:
-												/* NocoDB documents these values as user-defined JSON keys. */ z
-													.record(z.string(), NocoDBJsonSchema)
-													.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Links').optional(),
-									options: z
-										.object({
-											relation_type: z.union([
-												z.literal('om'),
-												z.literal('mo'),
-												z.literal('mm'),
-												z.literal('oo'),
-												z.literal('hm'),
-												z.literal('bt'),
-											]),
-											related_table_id: z.string(),
-											related_base_id: z.string().optional(),
-											enable_conditions: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('LinkToAnotherRecord').optional(),
-									options: z
-										.object({
-											relation_type: z.union([
-												z.literal('om'),
-												z.literal('mo'),
-												z.literal('mm'),
-												z.literal('oo'),
-												z.literal('hm'),
-												z.literal('bt'),
-											]),
-											related_table_id: z.string(),
-											related_base_id: z.string().optional(),
-											enable_conditions: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Rollup').optional(),
-									options: z
-										.object({
-											related_field_id: z.string(),
-											related_table_rollup_field_id: z.string(),
-											rollup_function: z.union([
-												z.literal('count'),
-												z.literal('countAll'),
-												z.literal('min'),
-												z.literal('max'),
-												z.literal('avg'),
-												z.literal('sum'),
-												z.literal('countDistinct'),
-												z.literal('sumDistinct'),
-												z.literal('avgDistinct'),
-												z.literal('formula'),
-											]),
-											formula: z.string().optional(),
-											error: z.string().optional(),
-											precision: z.number().min(0).max(8).optional(),
-											display_type: z.string().nullable().optional(),
-											display_column_meta:
-												/* NocoDB documents these values as user-defined JSON keys. */ z
-													.record(z.string(), NocoDBJsonSchema)
-													.optional(),
-											enable_conditions: z.boolean().optional(),
-											separator: z
-												.union([
-													z.literal('locale'),
-													z.literal('none_period'),
-													z.literal('none_comma'),
-													z.literal('comma_period'),
-													z.literal('period_comma'),
-													z.literal('space_period'),
-													z.literal('space_comma'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Button').optional(),
-									options: z
-										.union([
-											z
-												.object({
-													type: z.literal('formula'),
-													formula: z.string(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('webhook'),
-													webhook_id: z.string(),
-													button_hook_id: z.string().optional(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('ai'),
-													prompt: z.string(),
-													integration_id: z.string(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-													output_column_ids: z.string().optional(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('script'),
-													script_id: z.string(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('url'),
-													formula: z.string(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-										])
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Attachment').optional(),
-									options: z
-										.object({
-											max_number_of_attachments: z
-												.number()
-												.int()
-												.min(1)
-												.optional(),
-											max_attachment_size: z.number().int().min(1).optional(),
-											supported_attachment_mime_types: z
-												.array(z.string())
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('QrCode').optional(),
-									options: z
-										.object({ qr_value_field_id: z.string().optional() })
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('CreatedTime'),
-											z.literal('LastModifiedTime'),
-										])
-										.optional(),
-									options: z
-										.object({
-											date_format: z.string().optional(),
-											time_format: z.string().optional(),
-											'12hr_format': z.boolean().optional(),
-											display_timezone: z.boolean().optional(),
-											timezone: z.string().optional(),
-											use_same_timezone_for_all: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('CreatedBy').optional(),
-									options: z
-										.object({
-											allow_multiple_users: z.boolean().optional(),
-											notify: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('LastModifiedBy').optional(),
-									options: z
-										.object({
-											allow_multiple_users: z.boolean().optional(),
-											notify: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('Geometry'),
-											z.literal('Year'),
-											z.literal('AutoNumber'),
-										])
-										.optional(),
-								})
-								.passthrough(),
-						]),
-					),
-				),
-				views: z.array(
-					z
-						.object({
-							id: z.string().optional(),
-							title: z.string().optional(),
-							view_type: z
-								.union([
-									z.literal('grid'),
-									z.literal('gallery'),
-									z.literal('kanban'),
-									z.literal('calendar'),
-									z.literal('form'),
-									z.literal('map'),
-									z.literal('timeline'),
-									z.literal('gantt'),
-								])
-								.optional(),
-						})
-						.passthrough(),
-				),
-			})
-			.passthrough(),
+		outputSchema: tableResponseSchema,
 	},
 	tableUpdate: {
 		method: 'PATCH',
@@ -3416,915 +2539,7 @@ export const NocoDBOperationDefinitions = {
 				]),
 			})
 			.strict(),
-		outputSchema: z
-			.object({
-				id: z.string(),
-				source_id: z.string().optional(),
-				base_id: z.string(),
-				title: z.string(),
-				description: z.string().optional(),
-				display_field_id: z.string(),
-				workspace_id: z.string(),
-				fields: z.array(
-					z.intersection(
-						z
-							.object({
-								id: z.string().optional(),
-								title: z.string().optional(),
-								type: z
-									.union([
-										z.literal('SingleLineText'),
-										z.literal('LongText'),
-										z.literal('PhoneNumber'),
-										z.literal('URL'),
-										z.literal('Email'),
-										z.literal('Number'),
-										z.literal('Decimal'),
-										z.literal('Currency'),
-										z.literal('Percent'),
-										z.literal('Duration'),
-										z.literal('Date'),
-										z.literal('DateTime'),
-										z.literal('Time'),
-										z.literal('SingleSelect'),
-										z.literal('MultiSelect'),
-										z.literal('Rating'),
-										z.literal('Checkbox'),
-										z.literal('Attachment'),
-										z.literal('Geometry'),
-										z.literal('Links'),
-										z.literal('Lookup'),
-										z.literal('Rollup'),
-										z.literal('Button'),
-										z.literal('Formula'),
-										z.literal('Barcode'),
-										z.literal('Year'),
-										z.literal('QrCode'),
-										z.literal('CreatedTime'),
-										z.literal('LastModifiedTime'),
-										z.literal('CreatedBy'),
-										z.literal('LastModifiedBy'),
-										z.literal('LinkToAnotherRecord'),
-										z.literal('User'),
-										z.literal('JSON'),
-										z.literal('AutoNumber'),
-									])
-									.optional(),
-								description: z.string().nullable().optional(),
-								default_value: z
-									.union([z.string(), z.boolean(), z.number()])
-									.optional(),
-								unique: z.boolean().optional(),
-							})
-							.passthrough(),
-						z.union([
-							z
-								.object({ type: z.literal('SingleLineText').optional() })
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('LongText').optional(),
-									options: z
-										.object({
-											rich_text: z.boolean().optional(),
-											generate_text_using_ai: z.boolean().optional(),
-											smart_mode: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('PhoneNumber'),
-											z.literal('URL'),
-											z.literal('Email'),
-										])
-										.optional(),
-									options: z
-										.object({ validate: z.boolean().optional() })
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([z.literal('Number'), z.literal('Decimal')])
-										.optional(),
-									options: z
-										.object({
-											abbreviate: z
-												.union([
-													z.literal('none'),
-													z.literal('auto'),
-													z.literal('thousand'),
-													z.literal('million'),
-													z.literal('billion'),
-													z.literal('trillion'),
-												])
-												.optional(),
-											separator: z
-												.union([
-													z.literal('locale'),
-													z.literal('none_period'),
-													z.literal('none_comma'),
-													z.literal('comma_period'),
-													z.literal('period_comma'),
-													z.literal('space_period'),
-													z.literal('space_comma'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z.object({ type: z.literal('JSON').optional() }).passthrough(),
-							z
-								.object({
-									type: z.literal('Currency').optional(),
-									options: z
-										.object({
-											abbreviate: z
-												.union([
-													z.literal('none'),
-													z.literal('auto'),
-													z.literal('thousand'),
-													z.literal('million'),
-													z.literal('billion'),
-													z.literal('trillion'),
-												])
-												.optional(),
-											currency_locale: z.string().optional(),
-											precision: z.number().min(0).max(8).optional(),
-											currency_code: z
-												.union([
-													z.literal('AED'),
-													z.literal('AFN'),
-													z.literal('ALL'),
-													z.literal('AMD'),
-													z.literal('ANG'),
-													z.literal('AOA'),
-													z.literal('ARS'),
-													z.literal('AUD'),
-													z.literal('AWG'),
-													z.literal('AZN'),
-													z.literal('BAM'),
-													z.literal('BBD'),
-													z.literal('BDT'),
-													z.literal('BGN'),
-													z.literal('BHD'),
-													z.literal('BIF'),
-													z.literal('BMD'),
-													z.literal('BND'),
-													z.literal('BOB'),
-													z.literal('BOV'),
-													z.literal('BRL'),
-													z.literal('BSD'),
-													z.literal('BTN'),
-													z.literal('BWP'),
-													z.literal('BYN'),
-													z.literal('BYR'),
-													z.literal('BZD'),
-													z.literal('CAD'),
-													z.literal('CDF'),
-													z.literal('CHE'),
-													z.literal('CHF'),
-													z.literal('CHW'),
-													z.literal('CLF'),
-													z.literal('CLP'),
-													z.literal('CNY'),
-													z.literal('COP'),
-													z.literal('COU'),
-													z.literal('CRC'),
-													z.literal('CUC'),
-													z.literal('CUP'),
-													z.literal('CVE'),
-													z.literal('CYP'),
-													z.literal('CZK'),
-													z.literal('DJF'),
-													z.literal('DKK'),
-													z.literal('DOP'),
-													z.literal('DZD'),
-													z.literal('EEK'),
-													z.literal('EGP'),
-													z.literal('ERN'),
-													z.literal('ETB'),
-													z.literal('EUR'),
-													z.literal('FJD'),
-													z.literal('FKP'),
-													z.literal('GBP'),
-													z.literal('GEL'),
-													z.literal('GHC'),
-													z.literal('GHS'),
-													z.literal('GIP'),
-													z.literal('GMD'),
-													z.literal('GNF'),
-													z.literal('GTQ'),
-													z.literal('GYD'),
-													z.literal('HKD'),
-													z.literal('HNL'),
-													z.literal('HRK'),
-													z.literal('HTG'),
-													z.literal('HUF'),
-													z.literal('IDR'),
-													z.literal('ILS'),
-													z.literal('INR'),
-													z.literal('IQD'),
-													z.literal('IRR'),
-													z.literal('ISK'),
-													z.literal('JMD'),
-													z.literal('JOD'),
-													z.literal('JPY'),
-													z.literal('KES'),
-													z.literal('KGS'),
-													z.literal('KHR'),
-													z.literal('KMF'),
-													z.literal('KPW'),
-													z.literal('KRW'),
-													z.literal('KWD'),
-													z.literal('KYD'),
-													z.literal('KZT'),
-													z.literal('LAK'),
-													z.literal('LBP'),
-													z.literal('LKR'),
-													z.literal('LRD'),
-													z.literal('LSL'),
-													z.literal('LTL'),
-													z.literal('LVL'),
-													z.literal('LYD'),
-													z.literal('MAD'),
-													z.literal('MDL'),
-													z.literal('MGA'),
-													z.literal('MKD'),
-													z.literal('MMK'),
-													z.literal('MNT'),
-													z.literal('MOP'),
-													z.literal('MRO'),
-													z.literal('MRU'),
-													z.literal('MTL'),
-													z.literal('MUR'),
-													z.literal('MVR'),
-													z.literal('MWK'),
-													z.literal('MXN'),
-													z.literal('MXV'),
-													z.literal('MYR'),
-													z.literal('MZN'),
-													z.literal('NAD'),
-													z.literal('NGN'),
-													z.literal('NIO'),
-													z.literal('NOK'),
-													z.literal('NPR'),
-													z.literal('NZD'),
-													z.literal('OMR'),
-													z.literal('PAB'),
-													z.literal('PEN'),
-													z.literal('PGK'),
-													z.literal('PHP'),
-													z.literal('PKR'),
-													z.literal('PLN'),
-													z.literal('PYG'),
-													z.literal('QAR'),
-													z.literal('ROL'),
-													z.literal('RON'),
-													z.literal('RSD'),
-													z.literal('RUB'),
-													z.literal('RWF'),
-													z.literal('SAR'),
-													z.literal('SBD'),
-													z.literal('SCR'),
-													z.literal('SDD'),
-													z.literal('SDG'),
-													z.literal('SEK'),
-													z.literal('SGD'),
-													z.literal('SHP'),
-													z.literal('SIT'),
-													z.literal('SKK'),
-													z.literal('SLE'),
-													z.literal('SLL'),
-													z.literal('SOS'),
-													z.literal('SRD'),
-													z.literal('SSP'),
-													z.literal('STD'),
-													z.literal('STN'),
-													z.literal('SVC'),
-													z.literal('SYP'),
-													z.literal('SZL'),
-													z.literal('THB'),
-													z.literal('TJS'),
-													z.literal('TMM'),
-													z.literal('TMT'),
-													z.literal('TND'),
-													z.literal('TOP'),
-													z.literal('TRY'),
-													z.literal('TTD'),
-													z.literal('TWD'),
-													z.literal('TZS'),
-													z.literal('UAH'),
-													z.literal('UGX'),
-													z.literal('USD'),
-													z.literal('USN'),
-													z.literal('USS'),
-													z.literal('UYI'),
-													z.literal('UYU'),
-													z.literal('UYW'),
-													z.literal('UZS'),
-													z.literal('VEB'),
-													z.literal('VED'),
-													z.literal('VES'),
-													z.literal('VND'),
-													z.literal('VUV'),
-													z.literal('WST'),
-													z.literal('XAF'),
-													z.literal('XAG'),
-													z.literal('XAU'),
-													z.literal('XBA'),
-													z.literal('XBB'),
-													z.literal('XBC'),
-													z.literal('XBD'),
-													z.literal('XCD'),
-													z.literal('XDR'),
-													z.literal('XFO'),
-													z.literal('XFU'),
-													z.literal('XOF'),
-													z.literal('XPD'),
-													z.literal('XPF'),
-													z.literal('XPT'),
-													z.literal('XSU'),
-													z.literal('XTS'),
-													z.literal('XUA'),
-													z.literal('XXX'),
-													z.literal('YER'),
-													z.literal('ZAR'),
-													z.literal('ZMK'),
-													z.literal('ZMW'),
-													z.literal('ZWD'),
-													z.literal('ZWG'),
-													z.literal('ZWL'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Percent').optional(),
-									options: z
-										.object({
-											show_as_progress: z.boolean().optional(),
-											shape: z
-												.union([z.literal('bar'), z.literal('circle')])
-												.optional(),
-											precision: z.number().min(0).max(8).optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Duration').optional(),
-									options: z
-										.object({
-											duration_format: z
-												.union([
-													z.literal('h:mm'),
-													z.literal('h:mm:ss'),
-													z.literal('h:mm:ss.s'),
-													z.literal('h:mm:ss.ss'),
-													z.literal('h:mm:ss.sss'),
-													z.literal('d h'),
-													z.literal('d h:mm'),
-													z.literal('d h:mm:ss'),
-													z.literal('d h m'),
-													z.literal('d h m s'),
-													z.literal('h:mm:ss.S'),
-													z.literal('h:mm:ss.SS'),
-													z.literal('h:mm:ss.SSS'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('Date'),
-											z.literal('DateTime'),
-											z.literal('Time'),
-										])
-										.optional(),
-									options: z
-										.object({
-											date_format: z.string().optional(),
-											time_format: z.string().optional(),
-											'12hr_format': z.boolean().optional(),
-											display_timezone: z.boolean().optional(),
-											timezone: z.string().optional(),
-											use_same_timezone_for_all: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('SingleSelect'),
-											z.literal('MultiSelect'),
-										])
-										.optional(),
-									options: z
-										.object({
-											choices: z
-												.array(
-													z
-														.object({
-															id: z.string().optional(),
-															title: z.string(),
-															color: z.string().optional(),
-														})
-														.passthrough(),
-												)
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Rating').optional(),
-									options: z
-										.object({
-											icon: z
-												.union([
-													z.literal('star'),
-													z.literal('heart'),
-													z.literal('circle-filled'),
-													z.literal('thumbs-up'),
-													z.literal('flag'),
-												])
-												.optional(),
-											max_value: z.number().int().min(1).max(10).optional(),
-											color: z.string().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Checkbox').optional(),
-									options: z
-										.object({
-											icon: z
-												.union([
-													z.literal('square'),
-													z.literal('circle-check'),
-													z.literal('circle-filled'),
-													z.literal('star'),
-													z.literal('heart'),
-													z.literal('thumbs-up'),
-													z.literal('flag'),
-												])
-												.optional(),
-											color: z.string().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Barcode').optional(),
-									options: z
-										.object({
-											barcode_format: z.string().optional(),
-											barcode_value_field_id: z.string().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Formula').optional(),
-									options: z
-										.object({
-											formula: z.string().optional(),
-											display_type: z.string().nullable().optional(),
-											display_column_meta:
-												/* NocoDB documents these values as user-defined JSON keys. */ z
-													.record(z.string(), NocoDBJsonSchema)
-													.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('User').optional(),
-									options: z
-										.object({
-											allow_multiple_users: z.boolean().optional(),
-											notify: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Lookup').optional(),
-									options: z
-										.object({
-											related_field_id: z.string(),
-											related_table_lookup_field_id: z.string(),
-											error: z.string().optional(),
-											enable_conditions: z.boolean().optional(),
-											lookup_limit: z
-												.number()
-												.int()
-												.min(0)
-												.nullable()
-												.optional(),
-											lookup_limit_type: z
-												.union([z.literal('first'), z.literal('last')])
-												.optional(),
-											use_recursive_evaluation: z.boolean().optional(),
-											display_type: z.string().nullable().optional(),
-											display_column_meta:
-												/* NocoDB documents these values as user-defined JSON keys. */ z
-													.record(z.string(), NocoDBJsonSchema)
-													.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Links').optional(),
-									options: z
-										.object({
-											relation_type: z.union([
-												z.literal('om'),
-												z.literal('mo'),
-												z.literal('mm'),
-												z.literal('oo'),
-												z.literal('hm'),
-												z.literal('bt'),
-											]),
-											related_table_id: z.string(),
-											related_base_id: z.string().optional(),
-											enable_conditions: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('LinkToAnotherRecord').optional(),
-									options: z
-										.object({
-											relation_type: z.union([
-												z.literal('om'),
-												z.literal('mo'),
-												z.literal('mm'),
-												z.literal('oo'),
-												z.literal('hm'),
-												z.literal('bt'),
-											]),
-											related_table_id: z.string(),
-											related_base_id: z.string().optional(),
-											enable_conditions: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Rollup').optional(),
-									options: z
-										.object({
-											related_field_id: z.string(),
-											related_table_rollup_field_id: z.string(),
-											rollup_function: z.union([
-												z.literal('count'),
-												z.literal('countAll'),
-												z.literal('min'),
-												z.literal('max'),
-												z.literal('avg'),
-												z.literal('sum'),
-												z.literal('countDistinct'),
-												z.literal('sumDistinct'),
-												z.literal('avgDistinct'),
-												z.literal('formula'),
-											]),
-											formula: z.string().optional(),
-											error: z.string().optional(),
-											precision: z.number().min(0).max(8).optional(),
-											display_type: z.string().nullable().optional(),
-											display_column_meta:
-												/* NocoDB documents these values as user-defined JSON keys. */ z
-													.record(z.string(), NocoDBJsonSchema)
-													.optional(),
-											enable_conditions: z.boolean().optional(),
-											separator: z
-												.union([
-													z.literal('locale'),
-													z.literal('none_period'),
-													z.literal('none_comma'),
-													z.literal('comma_period'),
-													z.literal('period_comma'),
-													z.literal('space_period'),
-													z.literal('space_comma'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Button').optional(),
-									options: z
-										.union([
-											z
-												.object({
-													type: z.literal('formula'),
-													formula: z.string(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('webhook'),
-													webhook_id: z.string(),
-													button_hook_id: z.string().optional(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('ai'),
-													prompt: z.string(),
-													integration_id: z.string(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-													output_column_ids: z.string().optional(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('script'),
-													script_id: z.string(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-											z
-												.object({
-													type: z.literal('url'),
-													formula: z.string(),
-													label: z.string().optional(),
-													icon: z.string().optional(),
-													color: z
-														.union([
-															z.literal('brand'),
-															z.literal('red'),
-															z.literal('green'),
-															z.literal('maroon'),
-															z.literal('blue'),
-															z.literal('orange'),
-															z.literal('pink'),
-															z.literal('purple'),
-															z.literal('yellow'),
-															z.literal('gray'),
-														])
-														.optional(),
-													theme: z
-														.union([
-															z.literal('solid'),
-															z.literal('light'),
-															z.literal('text'),
-														])
-														.optional(),
-												})
-												.strict(),
-										])
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Attachment').optional(),
-									options: z
-										.object({
-											max_number_of_attachments: z
-												.number()
-												.int()
-												.min(1)
-												.optional(),
-											max_attachment_size: z.number().int().min(1).optional(),
-											supported_attachment_mime_types: z
-												.array(z.string())
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('QrCode').optional(),
-									options: z
-										.object({ qr_value_field_id: z.string().optional() })
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('CreatedTime'),
-											z.literal('LastModifiedTime'),
-										])
-										.optional(),
-									options: z
-										.object({
-											date_format: z.string().optional(),
-											time_format: z.string().optional(),
-											'12hr_format': z.boolean().optional(),
-											display_timezone: z.boolean().optional(),
-											timezone: z.string().optional(),
-											use_same_timezone_for_all: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('CreatedBy').optional(),
-									options: z
-										.object({
-											allow_multiple_users: z.boolean().optional(),
-											notify: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('LastModifiedBy').optional(),
-									options: z
-										.object({
-											allow_multiple_users: z.boolean().optional(),
-											notify: z.boolean().optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([
-											z.literal('Geometry'),
-											z.literal('Year'),
-											z.literal('AutoNumber'),
-										])
-										.optional(),
-								})
-								.passthrough(),
-						]),
-					),
-				),
-				views: z.array(
-					z
-						.object({
-							id: z.string().optional(),
-							title: z.string().optional(),
-							view_type: z
-								.union([
-									z.literal('grid'),
-									z.literal('gallery'),
-									z.literal('kanban'),
-									z.literal('calendar'),
-									z.literal('form'),
-									z.literal('map'),
-									z.literal('timeline'),
-									z.literal('gantt'),
-								])
-								.optional(),
-						})
-						.passthrough(),
-				),
-			})
-			.passthrough(),
+		outputSchema: tableResponseSchema,
 	},
 	tableDelete: {
 		method: 'DELETE',
@@ -4377,7 +2592,7 @@ export const NocoDBOperationDefinitions = {
 								z.literal('locked'),
 								z.literal('personal'),
 							]),
-							created_by: z.string(),
+							created_by: z.string().optional(),
 							owned_by: z.string().optional(),
 							created_at: z.string(),
 							updated_at: z.string(),
@@ -8986,7 +7201,7 @@ export const NocoDBOperationDefinitions = {
 								z
 									.object({
 										id: z.string().optional(),
-										title: z.string().optional(),
+										title: z.string(),
 										type: z
 											.union([
 												z.literal('SingleLineText'),
@@ -9032,7 +7247,12 @@ export const NocoDBOperationDefinitions = {
 											.optional(),
 										unique: z.boolean().optional(),
 									})
-									.passthrough(),
+									.passthrough()
+									.refine(
+										(field) =>
+											!(field.unique && field.default_value !== undefined),
+										'A unique field cannot have a default value',
+									),
 								z.object({}).passthrough(),
 							),
 							z
@@ -9040,6 +7260,7 @@ export const NocoDBOperationDefinitions = {
 									id: NocoDBJsonSchema.optional(),
 									title: NocoDBJsonSchema.optional(),
 									type: NocoDBJsonSchema.optional(),
+									options: NocoDBJsonSchema.optional(),
 									description: NocoDBJsonSchema.optional(),
 									default_value: NocoDBJsonSchema.optional(),
 									unique: NocoDBJsonSchema.optional(),
@@ -10913,7 +9134,7 @@ export const NocoDBOperationDefinitions = {
 		operationId: 'field-update',
 		description: 'Update field',
 		source: 'https://nocodb.com/apis/v3/meta',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		inputSchema: z
 			.object({
 				path: z.object({ baseId: z.string(), fieldId: z.string() }).strict(),
@@ -28257,7 +26478,7 @@ export const NocoDBOperationDefinitions = {
 					.object({
 						baseId: z.string(),
 						tableId: z.string(),
-						recordId: z.string(),
+						recordId: z.union([z.string().min(1), z.number().int()]),
 					})
 					.strict(),
 				query: z
@@ -28293,7 +26514,7 @@ export const NocoDBOperationDefinitions = {
 					.object({
 						baseId: z.string(),
 						tableId: z.string(),
-						recordId: z.string(),
+						recordId: z.union([z.string().min(1), z.number().int()]),
 						fieldId: z.string(),
 					})
 					.strict(),
@@ -28356,7 +26577,7 @@ export const NocoDBOperationDefinitions = {
 						baseId: z.string(),
 						tableId: z.string(),
 						linkFieldId: z.string(),
-						recordId: z.string(),
+						recordId: z.union([z.string().min(1), z.number().int()]),
 					})
 					.strict(),
 				query: z
@@ -28443,7 +26664,7 @@ export const NocoDBOperationDefinitions = {
 						baseId: z.string(),
 						tableId: z.string(),
 						linkFieldId: z.string(),
-						recordId: z.string(),
+						recordId: z.union([z.string().min(1), z.number().int()]),
 					})
 					.strict(),
 				query: z.object({ view_id: z.string().optional() }).strict().optional(),
@@ -28479,7 +26700,7 @@ export const NocoDBOperationDefinitions = {
 						baseId: z.string(),
 						tableId: z.string(),
 						linkFieldId: z.string(),
-						recordId: z.string(),
+						recordId: z.union([z.string().min(1), z.number().int()]),
 					})
 					.strict(),
 				query: z.object({ view_id: z.string().optional() }).strict().optional(),
@@ -29113,7 +27334,7 @@ export const NocoDBOperationDefinitions = {
 		operationId: 'feedback-submit',
 		description: 'Submit feedback',
 		source: 'https://nocodb.com/apis/v3/meta',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		inputSchema: z
 			.object({
 				path: z.object({}).strict(),
@@ -29172,855 +27393,6 @@ export const NocoDBOperationDefinitions = {
 			})
 			.passthrough(),
 	},
-	tokensList: {
-		method: 'GET',
-		path: '/api/v3/meta/tokens',
-		operationId: 'tokens-list',
-		description:
-			'List API tokens. API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above).',
-		source: 'https://nocodb.com/apis/v3/meta',
-		riskLevel: 'read',
-		inputSchema: z
-			.object({
-				path: z.object({}).strict(),
-				query: z
-					.object({
-						limit: z.number().int().min(1).optional(),
-						offset: z.number().int().min(0).optional(),
-						baseId: z.string().optional(),
-					})
-					.strict()
-					.optional(),
-			})
-			.strict(),
-		outputSchema: z
-			.object({
-				list: z
-					.array(
-						z
-							.object({
-								id: z.number().int(),
-								title: z.string(),
-								created_at: z.string(),
-								updated_at: z.string(),
-								scopes: z
-									.array(
-										z
-											.object({
-												id: z.string().optional(),
-												resource_type: z.union([
-													z.literal('base'),
-													z.literal('workspace'),
-													z.literal('all'),
-												]),
-												resource_id: z.string(),
-												permissions: z
-													.object({
-														records: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														tables: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														fields: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														views: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														base: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														comments: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														webhooks: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														users: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														workflows: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														agents: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														scripts: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														integrations: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														environments: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														apps: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-														workspaces: z
-															.union([
-																z.literal('none'),
-																z.literal('read'),
-																z.literal('write'),
-																z.literal('delete'),
-															])
-															.optional(),
-													})
-													.strict()
-													.optional(),
-											})
-											.passthrough(),
-									)
-									.optional(),
-								token_prefix: z.string().optional(),
-								expiry: z.string().nullable().optional(),
-								enabled: z.boolean().optional(),
-								ip_allowlist: z.array(z.string()).optional(),
-								self_lockout_warning: z.boolean().optional(),
-								caller_ip: z.string().optional(),
-								caller_ip_internal: z.boolean().optional(),
-								last_used_at: z.string().optional(),
-							})
-							.passthrough(),
-					)
-					.optional(),
-				pageInfo: z
-					.object({
-						totalRows: z.number().int().optional(),
-						page: z.number().int().optional(),
-						pageSize: z.number().int().optional(),
-						isFirstPage: z.boolean().optional(),
-						isLastPage: z.boolean().optional(),
-					})
-					.passthrough()
-					.optional(),
-			})
-			.passthrough(),
-	},
-	tokensCreate: {
-		method: 'POST',
-		path: '/api/v3/meta/tokens',
-		operationId: 'tokens-create',
-		description:
-			'Create API token. Note: API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above).',
-		source: 'https://nocodb.com/apis/v3/meta',
-		riskLevel: 'write',
-		inputSchema: z
-			.object({
-				path: z.object({}).strict(),
-				body: z
-					.object({
-						title: z.string().max(255),
-						scopes: z
-							.array(
-								z
-									.object({
-										id: z.string().optional(),
-										resource_type: z.union([
-											z.literal('base'),
-											z.literal('workspace'),
-											z.literal('all'),
-										]),
-										resource_id: z.string(),
-										permissions: z
-											.object({
-												records: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												tables: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												fields: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												views: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												base: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												comments: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												webhooks: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												users: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												workflows: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												agents: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												scripts: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												integrations: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												environments: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												apps: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												workspaces: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-											})
-											.strict()
-											.optional(),
-									})
-									.strict(),
-							)
-							.min(1)
-							.max(100)
-							.optional(),
-						expiry: z.string().optional(),
-						ip_allowlist: z.array(z.string()).max(50).optional(),
-					})
-					.strict(),
-			})
-			.strict(),
-		outputSchema: z.intersection(
-			z
-				.object({
-					id: z.number().int(),
-					title: z.string(),
-					created_at: z.string(),
-					updated_at: z.string(),
-					scopes: z
-						.array(
-							z
-								.object({
-									id: z.string().optional(),
-									resource_type: z.union([
-										z.literal('base'),
-										z.literal('workspace'),
-										z.literal('all'),
-									]),
-									resource_id: z.string(),
-									permissions: z
-										.object({
-											records: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											tables: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											fields: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											views: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											base: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											comments: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											webhooks: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											users: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											workflows: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											agents: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											scripts: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											integrations: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											environments: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											apps: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-											workspaces: z
-												.union([
-													z.literal('none'),
-													z.literal('read'),
-													z.literal('write'),
-													z.literal('delete'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-						)
-						.optional(),
-					token_prefix: z.string().optional(),
-					expiry: z.string().nullable().optional(),
-					enabled: z.boolean().optional(),
-					ip_allowlist: z.array(z.string()).optional(),
-					self_lockout_warning: z.boolean().optional(),
-					caller_ip: z.string().optional(),
-					caller_ip_internal: z.boolean().optional(),
-					last_used_at: z.string().optional(),
-				})
-				.passthrough(),
-			z.object({ token: z.string() }).passthrough(),
-		),
-	},
-	tokensUpdate: {
-		method: 'PATCH',
-		path: '/api/v3/meta/tokens/{tokenId}',
-		operationId: 'tokens-update',
-		description: 'Update API token',
-		source: 'https://nocodb.com/apis/v3/meta',
-		riskLevel: 'write',
-		inputSchema: z
-			.object({
-				path: z.object({ tokenId: z.string() }).strict(),
-				body: z
-					.object({
-						title: z.string().max(255).optional(),
-						scopes: z
-							.array(
-								z
-									.object({
-										id: z.string().optional(),
-										resource_type: z.union([
-											z.literal('base'),
-											z.literal('workspace'),
-											z.literal('all'),
-										]),
-										resource_id: z.string(),
-										permissions: z
-											.object({
-												records: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												tables: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												fields: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												views: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												base: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												comments: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												webhooks: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												users: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												workflows: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												agents: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												scripts: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												integrations: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												environments: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												apps: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-												workspaces: z
-													.union([
-														z.literal('none'),
-														z.literal('read'),
-														z.literal('write'),
-														z.literal('delete'),
-													])
-													.optional(),
-											})
-											.strict()
-											.optional(),
-									})
-									.strict(),
-							)
-							.max(100)
-							.optional(),
-						expiry: z.string().nullable().optional(),
-						enabled: z.boolean().optional(),
-						ip_allowlist: z.array(z.string()).max(50).nullable().optional(),
-					})
-					.strict(),
-			})
-			.strict(),
-		outputSchema: z
-			.object({
-				id: z.number().int(),
-				title: z.string(),
-				created_at: z.string(),
-				updated_at: z.string(),
-				scopes: z
-					.array(
-						z
-							.object({
-								id: z.string().optional(),
-								resource_type: z.union([
-									z.literal('base'),
-									z.literal('workspace'),
-									z.literal('all'),
-								]),
-								resource_id: z.string(),
-								permissions: z
-									.object({
-										records: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										tables: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										fields: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										views: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										base: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										comments: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										webhooks: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										users: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										workflows: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										agents: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										scripts: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										integrations: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										environments: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										apps: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-										workspaces: z
-											.union([
-												z.literal('none'),
-												z.literal('read'),
-												z.literal('write'),
-												z.literal('delete'),
-											])
-											.optional(),
-									})
-									.strict()
-									.optional(),
-							})
-							.passthrough(),
-					)
-					.optional(),
-				token_prefix: z.string().optional(),
-				expiry: z.string().nullable().optional(),
-				enabled: z.boolean().optional(),
-				ip_allowlist: z.array(z.string()).optional(),
-				self_lockout_warning: z.boolean().optional(),
-				caller_ip: z.string().optional(),
-				caller_ip_internal: z.boolean().optional(),
-				last_used_at: z.string().optional(),
-			})
-			.passthrough(),
-	},
-	tokensDelete: {
-		method: 'DELETE',
-		path: '/api/v3/meta/tokens/{tokenId}',
-		operationId: 'tokens-delete',
-		description:
-			'Delete API token. Note: API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above).',
-		source: 'https://nocodb.com/apis/v3/meta',
-		riskLevel: 'destructive',
-		inputSchema: z
-			.object({ path: z.object({ tokenId: z.string() }).strict() })
-			.strict(),
-		outputSchema: z.object({ deleted: z.boolean() }).passthrough(),
-	},
 	commentsList: {
 		method: 'GET',
 		path: '/api/v3/meta/bases/{baseId}/tables/{tableId}/records/{recordId}/comments',
@@ -30035,7 +27407,7 @@ export const NocoDBOperationDefinitions = {
 					.object({
 						baseId: z.string(),
 						tableId: z.string(),
-						recordId: z.string(),
+						recordId: z.union([z.string().min(1), z.number().int()]),
 					})
 					.strict(),
 			})
@@ -30068,14 +27440,14 @@ export const NocoDBOperationDefinitions = {
 		description:
 			'Create comment. Note: Comment APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above).',
 		source: 'https://nocodb.com/apis/v3/meta',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		inputSchema: z
 			.object({
 				path: z
 					.object({
 						baseId: z.string(),
 						tableId: z.string(),
-						recordId: z.string(),
+						recordId: z.union([z.string().min(1), z.number().int()]),
 					})
 					.strict(),
 				body: z

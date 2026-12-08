@@ -134,9 +134,13 @@ function normalizeQuery(
 					typeof item === 'number' ||
 					typeof item === 'boolean',
 			);
-			normalized[queryKey] = containsScalars
-				? value.map((item) => String(item)).join(',')
-				: JSON.stringify(value);
+			const needsJson =
+				key === 'fields' &&
+				value.some((item) => typeof item === 'string' && item.includes(','));
+			normalized[queryKey] =
+				containsScalars && !needsJson
+					? value.map((item) => String(item)).join(',')
+					: JSON.stringify(value);
 			continue;
 		}
 		normalized[key] = JSON.stringify(value);

@@ -31,6 +31,12 @@ describe('NocoDB OpenAPI schemas', () => {
 		});
 
 		expect(result.success).toBe(true);
+		expect(
+			NocoDBOperationDefinitions.dbDataTableRowCreate.inputSchema.safeParse({
+				path: { baseId: 'pbase', tableId: 'mtable' },
+				body: { fields: { invalid: new Date() } },
+			}).success,
+		).toBe(false);
 	});
 
 	it('validates required upsert match fields while allowing dynamic field values', () => {
@@ -100,6 +106,12 @@ describe('NocoDB OpenAPI schemas', () => {
 				},
 			}).success,
 		).toBe(false);
+		for (const body of [
+			{ filename: 'x.png', file: 'Zg==' },
+			{ filename: 'x.png', contentType: 'image/png' },
+		]) {
+			expect(schema.safeParse({ path, body }).success).toBe(false);
+		}
 		expect(
 			schema.safeParse({
 				path,
@@ -118,4 +130,38 @@ describe('NocoDB OpenAPI schemas', () => {
 			}).success,
 		).toBe(false);
 	});
+});
+
+it('validates field creation options, required names, and unique defaults', () => {
+	const field = {
+		title: 'Notes',
+		type: 'LongText',
+		options: { rich_text: true },
+	};
+	const create = NocoDBOperationDefinitions.fieldCreate.inputSchema;
+	const path = { baseId: 'base', tableId: 'table' };
+	expect(create.safeParse({ path, body: field }).success).toBe(true);
+	expect(create.safeParse({ path, body: { type: 'LongText' } }).success).toBe(
+		false,
+	);
+	const invalid = {
+		title: 'Title',
+		type: 'SingleLineText',
+		unique: true,
+		default_value: 'untitled',
+	};
+	expect(create.safeParse({ path, body: invalid }).success).toBe(false);
+	const table = NocoDBOperationDefinitions.tableCreate.inputSchema;
+	expect(
+		table.safeParse({
+			path: { baseId: 'base' },
+			body: { title: 'Table', fields: [field] },
+		}).success,
+	).toBe(true);
+	expect(
+		table.safeParse({
+			path: { baseId: 'base' },
+			body: { title: 'Table', fields: [invalid] },
+		}).success,
+	).toBe(false);
 });

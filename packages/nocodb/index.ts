@@ -444,22 +444,6 @@ export const nocoDBEndpointSchemas = {
 		input: NocoDBOperationDefinitions.feedbackSubmit.inputSchema,
 		output: NocoDBOperationDefinitions.feedbackSubmit.outputSchema,
 	},
-	tokensList: {
-		input: NocoDBOperationDefinitions.tokensList.inputSchema,
-		output: NocoDBOperationDefinitions.tokensList.outputSchema,
-	},
-	tokensCreate: {
-		input: NocoDBOperationDefinitions.tokensCreate.inputSchema,
-		output: NocoDBOperationDefinitions.tokensCreate.outputSchema,
-	},
-	tokensUpdate: {
-		input: NocoDBOperationDefinitions.tokensUpdate.inputSchema,
-		output: NocoDBOperationDefinitions.tokensUpdate.outputSchema,
-	},
-	tokensDelete: {
-		input: NocoDBOperationDefinitions.tokensDelete.inputSchema,
-		output: NocoDBOperationDefinitions.tokensDelete.outputSchema,
-	},
 	commentsList: {
 		input: NocoDBOperationDefinitions.commentsList.inputSchema,
 		output: NocoDBOperationDefinitions.commentsList.outputSchema,
@@ -878,22 +862,6 @@ export const nocoDBEndpointMeta = {
 	feedbackSubmit: {
 		riskLevel: NocoDBOperationDefinitions.feedbackSubmit.riskLevel,
 		description: NocoDBOperationDefinitions.feedbackSubmit.description,
-	},
-	tokensList: {
-		riskLevel: NocoDBOperationDefinitions.tokensList.riskLevel,
-		description: NocoDBOperationDefinitions.tokensList.description,
-	},
-	tokensCreate: {
-		riskLevel: NocoDBOperationDefinitions.tokensCreate.riskLevel,
-		description: NocoDBOperationDefinitions.tokensCreate.description,
-	},
-	tokensUpdate: {
-		riskLevel: NocoDBOperationDefinitions.tokensUpdate.riskLevel,
-		description: NocoDBOperationDefinitions.tokensUpdate.description,
-	},
-	tokensDelete: {
-		riskLevel: NocoDBOperationDefinitions.tokensDelete.riskLevel,
-		description: NocoDBOperationDefinitions.tokensDelete.description,
 	},
 	commentsList: {
 		riskLevel: NocoDBOperationDefinitions.commentsList.riskLevel,

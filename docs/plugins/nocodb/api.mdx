@@ -281,7 +281,7 @@ List base members. Notes: Base collaboration APIs are available on cloud-hosted 
 ```ts
 await corsair.nocodb.api.baseMembersList({
 	path: { baseId: 'sample-baseId' },
-	query: { include[]: 'members' },
+	query: { 'include[]': 'members' },
 });
 ```
 
@@ -723,7 +723,7 @@ await corsair.nocodb.api.baseUpdate({
 
 Create comment. Note: Comment APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.nocodb.api.commentsCreate({
@@ -748,7 +748,7 @@ Note: Comment APIs are available on cloud-hosted Business plans and above, and o
 {
   baseId: string,
   tableId: string,
-  recordId: string
+  recordId: string | number
 }
 ```
 </Accordion>
@@ -859,7 +859,7 @@ Note: Comment APIs are available on cloud-hosted Business plans and above, and o
 {
   baseId: string,
   tableId: string,
-  recordId: string
+  recordId: string | number
 }
 ```
 </Accordion>
@@ -2035,7 +2035,7 @@ await corsair.nocodb.api.dbDataTableRowAttachmentUpload({
 {
   baseId: string,
   tableId: string,
-  recordId: string,
+  recordId: string | number,
   fieldId: string
 }
 ```
@@ -2455,7 +2455,7 @@ await corsair.nocodb.api.dbDataTableRowNestedLink({
   baseId: string,
   tableId: string,
   linkFieldId: string,
-  recordId: string
+  recordId: string | number
 }
 ```
 </Accordion>
@@ -2541,7 +2541,7 @@ await corsair.nocodb.api.dbDataTableRowNestedList({
   baseId: string,
   tableId: string,
   linkFieldId: string,
-  recordId: string
+  recordId: string | number
 }
 ```
 </Accordion>
@@ -2651,7 +2651,7 @@ await corsair.nocodb.api.dbDataTableRowNestedUnlink({
   baseId: string,
   tableId: string,
   linkFieldId: string,
-  recordId: string
+  recordId: string | number
 }
 ```
 </Accordion>
@@ -2727,7 +2727,7 @@ await corsair.nocodb.api.dbDataTableRowRead({
 {
   baseId: string,
   tableId: string,
-  recordId: string
+  recordId: string | number
 }
 ```
 </Accordion>
@@ -3211,7 +3211,7 @@ Note: Environment APIs are available only with self-hosted Enterprise plans and 
 
 Submit feedback
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.nocodb.api.feedbackSubmit({
@@ -3301,7 +3301,7 @@ Create field
 ```ts
 await corsair.nocodb.api.fieldCreate({
 	path: { tableId: 'sample-tableId', baseId: 'sample-baseId' },
-	body: {},
+	body: { title: 'Notes', type: 'LongText' },
 });
 ```
 
@@ -3602,7 +3602,7 @@ await corsair.nocodb.api.fieldCreate({
 )& ((
   {
     id?: string,
-    title?: string,
+    title: string,
     type?: SingleLineText | LongText | PhoneNumber | URL | Email | Number | Decimal | Currency | Percent | Duration | Date | DateTime | Time | SingleSelect | MultiSelect | Rating | Checkbox | Attachment | Geometry | Links | Lookup | Rollup | Button | Formula | Barcode | Year | QrCode | CreatedTime | LastModifiedTime | CreatedBy | LastModifiedBy | LinkToAnotherRecord | User | JSON | AutoNumber,
     description?: string | null,
     default_value?: string | boolean | number,
@@ -3613,6 +3613,7 @@ await corsair.nocodb.api.fieldCreate({
   id?: JsonValue,
   title?: JsonValue,
   type?: JsonValue,
+  options?: JsonValue,
   description?: JsonValue,
   default_value?: JsonValue,
   unique?: JsonValue
@@ -4817,7 +4818,7 @@ await corsair.nocodb.api.fieldRead({
 
 Update field
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.nocodb.api.fieldUpdate({
@@ -6471,6 +6472,7 @@ await corsair.nocodb.api.tableCreate({
     id?: JsonValue,
     title?: JsonValue,
     type?: JsonValue,
+    options?: JsonValue,
     description?: JsonValue,
     default_value?: JsonValue,
     unique?: JsonValue
@@ -6512,7 +6514,7 @@ await corsair.nocodb.api.tableCreate({
   {
     id?: string,
     title?: string,
-    type?: SingleLineText | LongText | PhoneNumber | URL | Email | Number | Decimal | Currency | Percent | Duration | Date | DateTime | Time | SingleSelect | MultiSelect | Rating | Checkbox | Attachment | Geometry | Links | Lookup | Rollup | Button | Formula | Barcode | Year | QrCode | CreatedTime | LastModifiedTime | CreatedBy | LastModifiedBy | LinkToAnotherRecord | User | JSON | AutoNumber,
+    type?: SingleLineText | LongText | PhoneNumber | URL | Email | Number | Decimal | Currency | Percent | Duration | Date | DateTime | Time | SingleSelect | MultiSelect | Rating | Checkbox | Attachment | Geometry | Links | Lookup | Rollup | Button | Formula | Barcode | Year | QrCode | CreatedTime | LastModifiedTime | CreatedBy | LastModifiedBy | LinkToAnotherRecord | User | JSON | ID | AutoNumber,
     description?: string | null,
     default_value?: string | boolean | number,
     unique?: boolean
@@ -6532,8 +6534,15 @@ await corsair.nocodb.api.tableCreate({
         validate?: boolean
       }
     } | {
-      type?: Number | Decimal,
+      type?: Number,
       options?: {
+        abbreviate?: none | auto | thousand | million | billion | trillion,
+        separator?: locale | none_period | none_comma | comma_period | period_comma | space_period | space_comma
+      }
+    } | {
+      type?: Decimal,
+      options?: {
+        precision?: number,
         abbreviate?: none | auto | thousand | million | billion | trillion,
         separator?: locale | none_period | none_comma | comma_period | period_comma | space_period | space_comma
       }
@@ -6729,7 +6738,7 @@ await corsair.nocodb.api.tableCreate({
         notify?: boolean
       }
     } | {
-      type?: Geometry | Year | AutoNumber
+      type?: Geometry | Year | ID | AutoNumber
     }
   )
 )[]
@@ -6851,7 +6860,7 @@ await corsair.nocodb.api.tableRead({
   {
     id?: string,
     title?: string,
-    type?: SingleLineText | LongText | PhoneNumber | URL | Email | Number | Decimal | Currency | Percent | Duration | Date | DateTime | Time | SingleSelect | MultiSelect | Rating | Checkbox | Attachment | Geometry | Links | Lookup | Rollup | Button | Formula | Barcode | Year | QrCode | CreatedTime | LastModifiedTime | CreatedBy | LastModifiedBy | LinkToAnotherRecord | User | JSON | AutoNumber,
+    type?: SingleLineText | LongText | PhoneNumber | URL | Email | Number | Decimal | Currency | Percent | Duration | Date | DateTime | Time | SingleSelect | MultiSelect | Rating | Checkbox | Attachment | Geometry | Links | Lookup | Rollup | Button | Formula | Barcode | Year | QrCode | CreatedTime | LastModifiedTime | CreatedBy | LastModifiedBy | LinkToAnotherRecord | User | JSON | ID | AutoNumber,
     description?: string | null,
     default_value?: string | boolean | number,
     unique?: boolean
@@ -6871,8 +6880,15 @@ await corsair.nocodb.api.tableRead({
         validate?: boolean
       }
     } | {
-      type?: Number | Decimal,
+      type?: Number,
       options?: {
+        abbreviate?: none | auto | thousand | million | billion | trillion,
+        separator?: locale | none_period | none_comma | comma_period | period_comma | space_period | space_comma
+      }
+    } | {
+      type?: Decimal,
+      options?: {
+        precision?: number,
         abbreviate?: none | auto | thousand | million | billion | trillion,
         separator?: locale | none_period | none_comma | comma_period | period_comma | space_period | space_comma
       }
@@ -7068,7 +7084,7 @@ await corsair.nocodb.api.tableRead({
         notify?: boolean
       }
     } | {
-      type?: Geometry | Year | AutoNumber
+      type?: Geometry | Year | ID | AutoNumber
     }
   )
 )[]
@@ -7250,7 +7266,7 @@ await corsair.nocodb.api.tableUpdate({
   {
     id?: string,
     title?: string,
-    type?: SingleLineText | LongText | PhoneNumber | URL | Email | Number | Decimal | Currency | Percent | Duration | Date | DateTime | Time | SingleSelect | MultiSelect | Rating | Checkbox | Attachment | Geometry | Links | Lookup | Rollup | Button | Formula | Barcode | Year | QrCode | CreatedTime | LastModifiedTime | CreatedBy | LastModifiedBy | LinkToAnotherRecord | User | JSON | AutoNumber,
+    type?: SingleLineText | LongText | PhoneNumber | URL | Email | Number | Decimal | Currency | Percent | Duration | Date | DateTime | Time | SingleSelect | MultiSelect | Rating | Checkbox | Attachment | Geometry | Links | Lookup | Rollup | Button | Formula | Barcode | Year | QrCode | CreatedTime | LastModifiedTime | CreatedBy | LastModifiedBy | LinkToAnotherRecord | User | JSON | ID | AutoNumber,
     description?: string | null,
     default_value?: string | boolean | number,
     unique?: boolean
@@ -7270,8 +7286,15 @@ await corsair.nocodb.api.tableUpdate({
         validate?: boolean
       }
     } | {
-      type?: Number | Decimal,
+      type?: Number,
       options?: {
+        abbreviate?: none | auto | thousand | million | billion | trillion,
+        separator?: locale | none_period | none_comma | comma_period | period_comma | space_period | space_comma
+      }
+    } | {
+      type?: Decimal,
+      options?: {
+        precision?: number,
         abbreviate?: none | auto | thousand | million | billion | trillion,
         separator?: locale | none_period | none_comma | comma_period | period_comma | space_period | space_comma
       }
@@ -7467,7 +7490,7 @@ await corsair.nocodb.api.tableUpdate({
         notify?: boolean
       }
     } | {
-      type?: Geometry | Year | AutoNumber
+      type?: Geometry | Year | ID | AutoNumber
     }
   )
 )[]
@@ -8038,415 +8061,6 @@ await corsair.nocodb.api.teamsUpdate({
 | `is_member` | `boolean` | No | — |
 | `scim_managed` | `boolean` | No | — |
 | `managers` | `string[]` | No | — |
-
-
-
----
-
-## Tokens Create
-
-### tokensCreate
-
-`tokensCreate`
-
-Create API token. Note: API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above).
-
-**Risk:** `write`
-
-```ts
-await corsair.nocodb.api.tokensCreate({
-	path: {},
-	body: { title: 'sample' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `object` | Yes | — |
-| `body` | `object` | Yes | — |
-
-Note: API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above).
-
-<AccordionGroup>
-<Accordion title="path full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="body full type">
-
-```ts
-{
-  title: string,
-  scopes?: {
-    id?: string,
-    resource_type: base | workspace | all,
-    resource_id: string,
-    permissions?: {
-      records?: none | read | write | delete,
-      tables?: none | read | write | delete,
-      fields?: none | read | write | delete,
-      views?: none | read | write | delete,
-      base?: none | read | write | delete,
-      comments?: none | read | write | delete,
-      webhooks?: none | read | write | delete,
-      users?: none | read | write | delete,
-      workflows?: none | read | write | delete,
-      agents?: none | read | write | delete,
-      scripts?: none | read | write | delete,
-      integrations?: none | read | write | delete,
-      environments?: none | read | write | delete,
-      apps?: none | read | write | delete,
-      workspaces?: none | read | write | delete
-    }
-  }[],
-  expiry?: string,
-  ip_allowlist?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id: number,
-  title: string,
-  created_at: string,
-  updated_at: string,
-  scopes?: {
-    id?: string,
-    resource_type: base | workspace | all,
-    resource_id: string,
-    permissions?: {
-      records?: none | read | write | delete,
-      tables?: none | read | write | delete,
-      fields?: none | read | write | delete,
-      views?: none | read | write | delete,
-      base?: none | read | write | delete,
-      comments?: none | read | write | delete,
-      webhooks?: none | read | write | delete,
-      users?: none | read | write | delete,
-      workflows?: none | read | write | delete,
-      agents?: none | read | write | delete,
-      scripts?: none | read | write | delete,
-      integrations?: none | read | write | delete,
-      environments?: none | read | write | delete,
-      apps?: none | read | write | delete,
-      workspaces?: none | read | write | delete
-    }
-  }[],
-  token_prefix?: string,
-  expiry?: string | null,
-  enabled?: boolean,
-  ip_allowlist?: string[],
-  self_lockout_warning?: boolean,
-  caller_ip?: string,
-  caller_ip_internal?: boolean,
-  last_used_at?: string
-}& {
-  token: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## Tokens Delete
-
-### tokensDelete
-
-`tokensDelete`
-
-Delete API token. Note: API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above).
-
-**Risk:** `destructive`
-
-```ts
-await corsair.nocodb.api.tokensDelete({
-	path: { tokenId: 'sample-tokenId' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `object` | Yes | — |
-
-Note: API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above).
-
-<AccordionGroup>
-<Accordion title="path full type">
-
-```ts
-{
-  tokenId: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deleted` | `boolean` | Yes | — |
-
-
-
----
-
-## Tokens List
-
-### tokensList
-
-`tokensList`
-
-List API tokens. API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above).
-
-**Risk:** `read`
-
-```ts
-await corsair.nocodb.api.tokensList({
-	path: {},
-	query: { limit: 1, offset: 0, baseId: 'sample' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `object` | Yes | — |
-| `query` | `object` | No | — |
-
-API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above).
-
-<AccordionGroup>
-<Accordion title="path full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="query full type">
-
-```ts
-{
-  limit?: number,
-  offset?: number,
-  baseId?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `list` | `object[]` | No | — |
-| `pageInfo` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="list full type">
-
-```ts
-{
-  id: number,
-  title: string,
-  created_at: string,
-  updated_at: string,
-  scopes?: {
-    id?: string,
-    resource_type: base | workspace | all,
-    resource_id: string,
-    permissions?: {
-      records?: none | read | write | delete,
-      tables?: none | read | write | delete,
-      fields?: none | read | write | delete,
-      views?: none | read | write | delete,
-      base?: none | read | write | delete,
-      comments?: none | read | write | delete,
-      webhooks?: none | read | write | delete,
-      users?: none | read | write | delete,
-      workflows?: none | read | write | delete,
-      agents?: none | read | write | delete,
-      scripts?: none | read | write | delete,
-      integrations?: none | read | write | delete,
-      environments?: none | read | write | delete,
-      apps?: none | read | write | delete,
-      workspaces?: none | read | write | delete
-    }
-  }[],
-  token_prefix?: string,
-  expiry?: string | null,
-  enabled?: boolean,
-  ip_allowlist?: string[],
-  self_lockout_warning?: boolean,
-  caller_ip?: string,
-  caller_ip_internal?: boolean,
-  last_used_at?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="pageInfo full type">
-
-```ts
-{
-  totalRows?: number,
-  page?: number,
-  pageSize?: number,
-  isFirstPage?: boolean,
-  isLastPage?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## Tokens Update
-
-### tokensUpdate
-
-`tokensUpdate`
-
-Update API token
-
-**Risk:** `write`
-
-```ts
-await corsair.nocodb.api.tokensUpdate({
-	path: { tokenId: 'sample-tokenId' },
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `object` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="path full type">
-
-```ts
-{
-  tokenId: string
-}
-```
-</Accordion>
-
-<Accordion title="body full type">
-
-```ts
-{
-  title?: string,
-  scopes?: {
-    id?: string,
-    resource_type: base | workspace | all,
-    resource_id: string,
-    permissions?: {
-      records?: none | read | write | delete,
-      tables?: none | read | write | delete,
-      fields?: none | read | write | delete,
-      views?: none | read | write | delete,
-      base?: none | read | write | delete,
-      comments?: none | read | write | delete,
-      webhooks?: none | read | write | delete,
-      users?: none | read | write | delete,
-      workflows?: none | read | write | delete,
-      agents?: none | read | write | delete,
-      scripts?: none | read | write | delete,
-      integrations?: none | read | write | delete,
-      environments?: none | read | write | delete,
-      apps?: none | read | write | delete,
-      workspaces?: none | read | write | delete
-    }
-  }[],
-  expiry?: string | null,
-  enabled?: boolean,
-  ip_allowlist?: string[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-| `title` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `scopes` | `object[]` | No | — |
-| `token_prefix` | `string` | No | — |
-| `expiry` | `string \| null` | No | — |
-| `enabled` | `boolean` | No | — |
-| `ip_allowlist` | `string[]` | No | — |
-| `self_lockout_warning` | `boolean` | No | — |
-| `caller_ip` | `string` | No | — |
-| `caller_ip_internal` | `boolean` | No | — |
-| `last_used_at` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="scopes full type">
-
-```ts
-{
-  id?: string,
-  resource_type: base | workspace | all,
-  resource_id: string,
-  permissions?: {
-    records?: none | read | write | delete,
-    tables?: none | read | write | delete,
-    fields?: none | read | write | delete,
-    views?: none | read | write | delete,
-    base?: none | read | write | delete,
-    comments?: none | read | write | delete,
-    webhooks?: none | read | write | delete,
-    users?: none | read | write | delete,
-    workflows?: none | read | write | delete,
-    agents?: none | read | write | delete,
-    scripts?: none | read | write | delete,
-    integrations?: none | read | write | delete,
-    environments?: none | read | write | delete,
-    apps?: none | read | write | delete,
-    workspaces?: none | read | write | delete
-  }
-}[]
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -11267,7 +10881,7 @@ Note: View APIs are available on cloud-hosted Enterprise plans, and on licensed 
   description?: string | null,
   type: grid | gallery | kanban | calendar | form | map | timeline | gantt,
   lock_type: collaborative | locked | personal,
-  created_by: string,
+  created_by?: string,
   owned_by?: string,
   created_at: string,
   updated_at: string
@@ -15454,7 +15068,7 @@ List workspace members. - Workspace collaboration APIs are available on cloud-ho
 ```ts
 await corsair.nocodb.api.workspaceMembersRead({
 	path: { workspaceId: 'sample-workspaceId' },
-	query: { include[]: 'members' },
+	query: { 'include[]': 'members' },
 });
 ```
 

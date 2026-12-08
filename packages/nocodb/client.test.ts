@@ -57,6 +57,7 @@ describe('NocoDB HTTP client', () => {
 			{
 				query: {
 					include: ['members'],
+					fields: ['Last, First', 'Project'],
 					sort: { direction: 'asc', field: 'title' },
 				},
 			},
@@ -67,6 +68,9 @@ describe('NocoDB HTTP client', () => {
 		expect(calls[0]?.headers['xc-token']).toBe('nc_pat_private');
 		expect(calls[0]?.headers.authorization).toBeUndefined();
 		const url = new URL(calls[0]?.url ?? NOCODB_API_BASE);
+		expect(url.searchParams.get('fields')).toBe(
+			JSON.stringify(['Last, First', 'Project']),
+		);
 		expect(url.searchParams.get('include[]')).toBe('members');
 		expect(url.searchParams.get('sort')).toBe(
 			'{"direction":"asc","field":"title"}',

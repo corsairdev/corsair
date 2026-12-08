@@ -1,6 +1,6 @@
 # @corsair-dev/nocodb
 
-NocoDB Cloud and self-hosted plugin for the v3 Data and Meta REST APIs: records, links, workspaces, bases, tables, fields, views, collaboration, dashboards, workflows, scripts, tokens, comments and attachments (106 operations).
+NocoDB Cloud and self-hosted plugin for the v3 Data and Meta REST APIs: records, links, workspaces, bases, tables, fields, views, collaboration, dashboards, workflows, scripts, comments and attachments (102 operations).
 
 ## Install
 
@@ -10,7 +10,7 @@ pnpm add @corsair-dev/nocodb
 
 ## Authentication and base URL
 
-Create a NocoDB API token and store it as the plugin’s `api_key`. NocoDB accepts either the `xc-token` header (default) or `Authorization: Bearer`; set `authHeader: 'bearer'` to use Bearer auth. Cloud uses `https://app.nocodb.com` by default. For self-hosted instances set `baseUrl` to the server origin, such as `http://localhost:8080`.
+Token-management endpoints require a session credential. Create a NocoDB API token and store it as the plugin’s `api_key`. NocoDB accepts either the `xc-token` header (default) or `Authorization: Bearer`; set `authHeader: 'bearer'` to use Bearer auth. Cloud uses `https://app.nocodb.com` by default. For self-hosted instances set `baseUrl` to the server origin, such as `http://localhost:8080`.
 
 All operations require an API token. The token owner’s NocoDB role and token scope must allow the requested operation. The plugin does not log request bodies, response bodies, record values or credentials.
 
@@ -43,7 +43,7 @@ Every listed route is implemented with a route-specific strict Zod request schem
 | `viewCreate` | `POST` | `/api/v3/meta/bases/{baseId}/tables/{tableId}/views` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `fieldCreate` | `POST` | `/api/v3/meta/bases/{baseId}/tables/{tableId}/fields` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `fieldRead` | `GET` | `/api/v3/meta/bases/{baseId}/fields/{fieldId}` | `read` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
-| `fieldUpdate` | `PATCH` | `/api/v3/meta/bases/{baseId}/fields/{fieldId}` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
+| `fieldUpdate` | `PATCH` | `/api/v3/meta/bases/{baseId}/fields/{fieldId}` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `fieldDelete` | `DELETE` | `/api/v3/meta/bases/{baseId}/fields/{fieldId}` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `fieldOptionsCreate` | `POST` | `/api/v3/meta/bases/{baseId}/fields/{fieldId}/options` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `fieldOptionsDelete` | `DELETE` | `/api/v3/meta/bases/{baseId}/fields/{fieldId}/options` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
@@ -116,13 +116,9 @@ Every listed route is implemented with a route-specific strict Zod request schem
 | `orgEnvironmentsCreate` | `POST` | `/api/v3/meta/orgs/{orgId}/environments` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `orgEnvironmentsUpdate` | `PATCH` | `/api/v3/meta/orgs/{orgId}/environments/{environmentId}` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `orgEnvironmentsDelete` | `DELETE` | `/api/v3/meta/orgs/{orgId}/environments/{environmentId}` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
-| `feedbackSubmit` | `POST` | `/api/v3/meta/feedback` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
-| `tokensList` | `GET` | `/api/v3/meta/tokens` | `read` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
-| `tokensCreate` | `POST` | `/api/v3/meta/tokens` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
-| `tokensUpdate` | `PATCH` | `/api/v3/meta/tokens/{tokenId}` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
-| `tokensDelete` | `DELETE` | `/api/v3/meta/tokens/{tokenId}` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
+| `feedbackSubmit` | `POST` | `/api/v3/meta/feedback` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `commentsList` | `GET` | `/api/v3/meta/bases/{baseId}/tables/{tableId}/records/{recordId}/comments` | `read` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
-| `commentsCreate` | `POST` | `/api/v3/meta/bases/{baseId}/tables/{tableId}/records/{recordId}/comments` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
+| `commentsCreate` | `POST` | `/api/v3/meta/bases/{baseId}/tables/{tableId}/records/{recordId}/comments` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `commentsUpdate` | `PATCH` | `/api/v3/meta/bases/{baseId}/comments/{commentId}` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `commentsDelete` | `DELETE` | `/api/v3/meta/bases/{baseId}/comments/{commentId}` | `destructive` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |
 | `commentsResolve` | `POST` | `/api/v3/meta/bases/{baseId}/comments/{commentId}/resolve` | `write` | [NocoDB v3 Meta API](https://nocodb.com/apis/v3/meta) |

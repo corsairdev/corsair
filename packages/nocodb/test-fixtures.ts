@@ -60,7 +60,19 @@ export const NocoDBOperationTestCases: readonly NocoDBOperationTestCase[] = [
 			path: { workspaceId: 'sample-workspaceId' },
 			query: { limit: 1, offset: 0 },
 		},
-		output: {},
+		output: {
+			list: [
+				{
+					id: 'base',
+					title: 'Projects',
+					meta: {},
+					created_at: '2026-01-01',
+					updated_at: '2026-01-01',
+					workspace_id: 'workspace',
+				},
+			],
+			pageInfo: { totalRows: 1, page: 1, isFirstPage: true, isLastPage: true },
+		},
 	},
 	{
 		key: 'baseCreate',
@@ -149,7 +161,15 @@ export const NocoDBOperationTestCases: readonly NocoDBOperationTestCase[] = [
 			base_id: 'sample',
 			workspace_id: 'sample',
 			display_field_id: 'sample',
-			fields: [],
+			fields: [
+				{ id: 'pk', title: 'Id', type: 'ID' },
+				{
+					id: 'cost',
+					title: 'Cost',
+					type: 'Decimal',
+					options: { precision: 2 },
+				},
+			],
 			views: [],
 		},
 	},
@@ -162,7 +182,15 @@ export const NocoDBOperationTestCases: readonly NocoDBOperationTestCase[] = [
 			base_id: 'sample',
 			workspace_id: 'sample',
 			display_field_id: 'sample',
-			fields: [],
+			fields: [
+				{ id: 'pk', title: 'Id', type: 'ID' },
+				{
+					id: 'cost',
+					title: 'Cost',
+					type: 'Decimal',
+					options: { precision: 2 },
+				},
+			],
 			views: [],
 		},
 	},
@@ -178,7 +206,15 @@ export const NocoDBOperationTestCases: readonly NocoDBOperationTestCase[] = [
 			base_id: 'sample',
 			workspace_id: 'sample',
 			display_field_id: 'sample',
-			fields: [],
+			fields: [
+				{ id: 'pk', title: 'Id', type: 'ID' },
+				{
+					id: 'cost',
+					title: 'Cost',
+					type: 'Decimal',
+					options: { precision: 2 },
+				},
+			],
 			views: [],
 		},
 	},
@@ -204,7 +240,7 @@ export const NocoDBOperationTestCases: readonly NocoDBOperationTestCase[] = [
 		key: 'fieldCreate',
 		input: {
 			path: { tableId: 'sample-tableId', baseId: 'sample-baseId' },
-			body: {},
+			body: { title: 'Notes', type: 'LongText', options: { rich_text: true } },
 		},
 		output: {},
 	},
@@ -949,37 +985,6 @@ export const NocoDBOperationTestCases: readonly NocoDBOperationTestCase[] = [
 			},
 		},
 		output: { feedbackId: 'sample', status: 'received' },
-	},
-	{
-		key: 'tokensList',
-		input: { path: {}, query: { limit: 1, offset: 0, baseId: 'sample' } },
-		output: {},
-	},
-	{
-		key: 'tokensCreate',
-		input: { path: {}, body: { title: 'sample' } },
-		output: {
-			id: 1,
-			title: 'sample',
-			created_at: '2026-01-01T00:00:00.000Z',
-			updated_at: '2026-01-01T00:00:00.000Z',
-			token: 'test-redacted-value',
-		},
-	},
-	{
-		key: 'tokensUpdate',
-		input: { path: { tokenId: 'sample-tokenId' }, body: {} },
-		output: {
-			id: 1,
-			title: 'sample',
-			created_at: '2026-01-01T00:00:00.000Z',
-			updated_at: '2026-01-01T00:00:00.000Z',
-		},
-	},
-	{
-		key: 'tokensDelete',
-		input: { path: { tokenId: 'sample-tokenId' } },
-		output: { deleted: false },
 	},
 	{
 		key: 'commentsList',
