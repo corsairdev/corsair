@@ -43,7 +43,6 @@ export async function tryGetStoredKey(
 export type FinancialDatasetsCallContext = {
 	key: string;
 	tenantId?: string;
-	tenantId?: string;
 	options: { baseUrl?: string };
 };
 
