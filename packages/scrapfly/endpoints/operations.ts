@@ -174,6 +174,41 @@ export function queryValue(value: unknown, join?: string): unknown {
 	return value;
 }
 
+/** Scrapes that forward a caller's body to the target page. */
+const FORWARDED_WRITES = new Set(['scrape.post', 'scrape.put', 'scrape.patch']);
+
+/**
+ * A forwarded body or header and each value inside it (form fields, JSON
+ * leaves, words), so an error that quotes one field back loses it too.
+ */
+function forwardedParts(text: string): string[] {
+	const parts = new Set<string>([text]);
+	for (const word of text.split(/\s+/)) parts.add(word);
+	try {
+		// `unknown` because the forwarded body is any JSON the caller wrote.
+		const visit = (value: unknown, depth: number): void => {
+			if (depth > 32) return;
+			if (typeof value === 'string' || typeof value === 'number') {
+				parts.add(String(value));
+			} else if (typeof value === 'object' && value !== null) {
+				for (const inner of Object.values(value)) visit(inner, depth + 1);
+			}
+		};
+		visit(JSON.parse(text), 0);
+	} catch {
+		for (const pair of text.split('&')) {
+			const raw = pair.slice(pair.indexOf('=') + 1);
+			parts.add(raw);
+			try {
+				parts.add(decodeURIComponent(raw.replace(/\+/g, ' ')));
+			} catch {
+				// Not percent-encoded: the raw value is already listed.
+			}
+		}
+	}
+	return [...parts].filter((part) => part.length >= 2);
+}
+
 /** A numeric response header (`X-Scrapfly-Api-Cost`), or null when it is missing or not a number. */
 function headerNumber(value: string | null): number | null {
 	if (value === null || value.trim() === '') return null;
@@ -232,7 +267,8 @@ export function createScrapflyOperation<Id extends ScrapflyOperationId>(
 		const headers: Record<string, string> = {};
 		let forwardedBody: string | undefined;
 		let forwardedType: string | undefined;
-		// The forwarded body text, scrubbed from errors like the key.
+		// The forwarded body and header values, and each value inside them,
+		// scrubbed from errors like the key.
 		const forwardedValues: string[] = [];
 		for (const field of fields) {
 			if (field.in === 'body') continue;
@@ -246,6 +282,12 @@ export function createScrapflyOperation<Id extends ScrapflyOperationId>(
 					break;
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);
+					// headers[name] values go to the target: caller data, like the body.
+					if (field.wire === 'headers' && typeof value === 'object') {
+						for (const header of Object.values(value)) {
+							forwardedValues.push(...forwardedParts(String(header)));
+						}
+					}
 					break;
 				case 'base64Query': {
 					// Scrapfly takes js and js_scenario base64url-encoded (no padding).
@@ -263,7 +305,7 @@ export function createScrapflyOperation<Id extends ScrapflyOperationId>(
 				}
 				case 'bodyText':
 					forwardedBody = String(value);
-					forwardedValues.push(forwardedBody);
+					forwardedValues.push(...forwardedParts(forwardedBody));
 					break;
 				case 'queryBodyType':
 					query[field.wire] = String(value);
@@ -273,6 +315,13 @@ export function createScrapflyOperation<Id extends ScrapflyOperationId>(
 					forwardedType = String(value);
 					break;
 			}
+		}
+
+		// Scrapfly retries a failed scrape by default (retry=true), which could
+		// send a forwarded body to the target twice; it goes once unless the
+		// caller asks.
+		if (FORWARDED_WRITES.has(id) && query.retry === undefined) {
+			query.retry = false;
 		}
 
 		const request: ScrapflyRequest = {
@@ -379,6 +428,17 @@ export function createScrapflyOperation<Id extends ScrapflyOperationId>(
 				}
 			}
 			if (operation.response === 'page') {
+				// A screenshot is a non-empty image; JSON only when it was queued to a
+				// webhook. Anything else (a proxy's HTML page) is not a screenshot.
+				const queued = isJson && query.webhook_name !== undefined;
+				if (
+					!queued &&
+					(!type.startsWith('image/') || answer.bytes.byteLength === 0)
+				) {
+					throw new Error(
+						`Scrapfly ${id} answered with ${type || 'no content type'}${answer.bytes.byteLength === 0 ? ' and no bytes' : ''}, not a screenshot image`,
+					);
+				}
 				response = isJson
 					? { contentType, json, ...cost }
 					: {

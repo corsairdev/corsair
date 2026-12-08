@@ -219,8 +219,9 @@ it('forwards a POST body to the target with its content type', async () => {
 	});
 	const call = only(seen);
 	expect(call.method).toBe('POST');
+	// retry=false: a forwarded write goes to the target once unless the caller asks.
 	expect(call.url.href).toBe(
-		'https://api.scrapfly.io/scrape?url=https%3A%2F%2Fhttpbin.dev%2Fanything',
+		'https://api.scrapfly.io/scrape?url=https%3A%2F%2Fhttpbin.dev%2Fanything&retry=false',
 	);
 	expect(call.headers.get('content-type')).toBe('application/json');
 	await expect(bodyText(call)).resolves.toBe('{"query":"chocolate"}');
@@ -554,6 +555,128 @@ it('pages a crawl search with the cursor', async () => {
 		cursor: 'eyJ2IjoxLCJvIjoyMH0',
 	});
 	expect(only(seen).url.href).toBe('https://api.scrapfly.io/crawl/search');
+});
+
+it('scrubs one forwarded field or header value quoted alone in an error', async () => {
+	respond(
+		Response.json(
+			{
+				http_code: 422,
+				code: 'ERR::SCRAPE::BAD_UPSTREAM_RESPONSE',
+				message: 'Invalid PIN: 9931 for Taylor (token target-token-4821)',
+				error_id: 'e5',
+			},
+			{ status: 422 },
+		),
+	);
+	const error = await rejection(
+		api.scrape.post({
+			url: 'https://httpbin.dev/anything',
+			body: 'name=Taylor&pin=9931',
+			headers: { Authorization: 'Bearer target-token-4821' },
+		}),
+	);
+	const shown = `${error.message} ${JSON.stringify(error.body ?? null)}`;
+	expect(shown).toContain('Invalid PIN');
+	expect(shown).not.toContain('9931');
+	expect(shown).not.toContain('Taylor');
+	expect(shown).not.toContain('target-token-4821');
+});
+
+// https://scrapfly.io/docs/scrape-api/getting-started : `retry` defaults to true; a forwarded
+// write goes to the target once unless the caller sets retry.
+it('sends a forwarded write with retry=false unless the caller sets retry', async () => {
+	const seen = respond(
+		Response.json(scrapeAnswer(), { headers: cost(1, 976) }),
+		Response.json(scrapeAnswer(), { headers: cost(1, 975) }),
+	);
+	await api.scrape.post({ url: 'https://httpbin.dev/anything', body: 'a=1' });
+	await api.scrape.put({
+		url: 'https://httpbin.dev/anything',
+		body: 'a=1',
+		retry: true,
+	});
+	expect(seen).toHaveLength(2);
+	expect(seen[0]?.url.searchParams.get('retry')).toBe('false');
+	expect(seen[1]?.url.searchParams.get('retry')).toBe('true');
+});
+
+it('refuses a screenshot answer that is not an image', async () => {
+	respond(
+		new Response('<html>proxy sign-in</html>', {
+			headers: { 'Content-Type': 'text/html', ...cost(0, 920) },
+		}),
+		Response.json({ queued: true }, { headers: cost(0, 920) }),
+	);
+	await expect(
+		api.screenshots.capture({ url: 'https://web-scraping.dev/product/1' }),
+	).rejects.toThrow(
+		'Scrapfly screenshots.capture answered with text/html, not a screenshot image',
+	);
+	// JSON only counts when the call queued the screenshot to a webhook.
+	await expect(
+		api.screenshots.capture({ url: 'https://web-scraping.dev/product/1' }),
+	).rejects.toThrow(
+		'Scrapfly screenshots.capture answered with application/json, not a screenshot image',
+	);
+});
+
+it('refuses a crawl without url, url_list or remote_url_list before any request', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
+	await expect(api.crawls.create({ page_limit: 3 })).rejects.toThrow(
+		'Invalid input',
+	);
+	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+// The extracted data follows the caller's JSON Schema, here an integer.
+it('asks crawls.extract for the non-streaming answer and keeps data as the schema shapes it', async () => {
+	const seen = respond(
+		Response.json(
+			{ data: { products: 3 }, api_credit: 2 },
+			{ headers: cost(2, 968) },
+		),
+	);
+	await expect(
+		api.crawls.extract({
+			prompt: 'Count the products.',
+			schema: { type: 'object', properties: { products: { type: 'integer' } } },
+			crawl_ids: ['550e8400-e29b-41d4-a716-446655440000'],
+		}),
+	).resolves.toMatchObject({ data: { products: 3 }, apiCost: 2 });
+	expect(JSON.parse(await bodyText(only(seen)))).toMatchObject({
+		generation: { stream: false },
+	});
+});
+
+// https://scrapfly.io/docs/crawler-api/search#paging : "Sent alone, it returns the next page."
+it("pages one crawl's search with the cursor alone, and needs q or a cursor", async () => {
+	const seen = respond(
+		Response.json(
+			{ query: 'tls', results: [], cursor: null, completeness: 'exact' },
+			{ headers: cost(1, 967) },
+		),
+	);
+	await expect(
+		api.crawls.searchOne({
+			crawler_uuid: '550e8400-e29b-41d4-a716-446655440000',
+			cursor: 'eyJ2IjoxLCJvIjoyMH0',
+		}),
+	).resolves.toMatchObject({ cursor: null, apiCost: 1 });
+	expect(only(seen).url.href).toBe(
+		'https://api.scrapfly.io/crawl/550e8400-e29b-41d4-a716-446655440000/search?cursor=eyJ2IjoxLCJvIjoyMH0',
+	);
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
+	await expect(
+		api.crawls.searchOne({
+			crawler_uuid: '550e8400-e29b-41d4-a716-446655440000',
+		}),
+	).rejects.toThrow('Invalid input');
+	expect(fetchSpy).toHaveBeenCalledTimes(1);
 });
 
 // https://scrapfly.io/docs/crawler-api/results : text/plain, `url,reason` for skipped.

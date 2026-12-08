@@ -63,18 +63,15 @@ export type ScrapflyRequest = {
 	// `unknown` because query values are validated scalars or lists.
 	query?: Record<string, unknown>;
 	headers?: Record<string, string>;
-	/** A JSON value, a multipart or URL-encoded form, or raw bytes. */
+	/** A JSON value. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	/** The content type of a raw body. */
-	mediaType?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
 	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys). Scrubbed from error bodies like the
-	 * values sent.
+	 * (metadata keys), scrubbed from error bodies like the values sent.
 	 */
 	sensitive?: string[];
 };
@@ -107,7 +104,6 @@ export const SCRAPFLY_RATE_LIMIT_CONFIG: RateLimitConfig = {
 };
 
 function mediaTypeFor(options: ScrapflyRequest): string | undefined {
-	if (options.mediaType) return options.mediaType;
 	const body = options.body;
 	if (body === undefined) return undefined;
 	// A Blob carries its own type; core sends it as is.

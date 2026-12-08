@@ -387,13 +387,13 @@ export type ScrapflyOperationInputs = {
 	'crawls.searchOne': {
 		/** The crawl id (`crawler_uuid` from crawls.create). */
 		crawler_uuid: string;
-		/** The search text. */
-		q: string;
+		/** The search text. Required on the first page; leave it out when you send `cursor`. */
+		q?: string;
 		/** Results per page, 50 at most. Default: 10. */
 		limit?: number;
 		/** `hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers). */
 		mode?: 'hybrid' | 'vector' | 'fts';
-		/** The `cursor` of the previous page; sent alone it returns the next page. */
+		/** The `cursor` of the previous page; sent alone (without `q`) it returns the next page ("Sent alone, it returns the next page"). */
 		cursor?: string;
 	};
 	'crawls.updateRefresh': {
@@ -1244,9 +1244,8 @@ export type ScrapflyOperationOutputs = {
 	};
 	'crawls.extract': {
 		prompt?: ScrapflyJsonValue | null;
-		data?: {
-			products?: Array<ScrapflyJsonValue> | null;
-		} | null;
+		/** The extracted data, shaped by the JSON Schema you sent. */
+		data?: ScrapflyJsonValue | null;
 		sources?: Array<{
 			id?: ScrapflyJsonValue | null;
 			crawler_uuid?: ScrapflyJsonValue | null;

@@ -148,8 +148,8 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read, except the listed ones whose answer holds a secret', () => {
-		// Review X6: a GET that returns a secret (a signing key) is destructive, named so a new one is a decision.
+	it('marks every GET read, except the listed ones', () => {
+		// A GET whose answer holds a secret (X6) or that starts spending (X24) is not a read; each is named so a new one is a decision.
 		const secretReads = new Set<string>(['alerts.get']);
 		const wrong = scrapflyOperations
 			.filter((o) => o.method === 'GET' && !secretReads.has(o.id))

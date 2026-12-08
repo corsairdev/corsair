@@ -112,6 +112,8 @@ describe('every operation', () => {
 			const output = resolveSchema(operation.output);
 			if (operation.response === 'file') {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
+			} else if (operation.response === 'page') {
+				reply(200, new Uint8Array([0x89, 0x50, 0x4e, 0x47]), 'image/png');
 			} else if (operation.response === 'text') {
 				reply(200, '# profile', 'text/markdown');
 			} else if (operation.response === 'empty') {

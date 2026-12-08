@@ -525,6 +525,43 @@ describe('signatures', () => {
 		).toBe(false);
 	});
 
+	it('refuses a delivery naming a webhook or alert the secret map lacks', () => {
+		const rawBody = JSON.stringify(scrapeDelivery);
+		// Signed with a configured secret, but for a webhook the map does not name.
+		const headers = {
+			'x-scrapfly-webhook-signature': sign(SECRETS.crawls, rawBody),
+		};
+		expect(
+			verifyScrapflySignature({ rawBody, headers }, ctx.key, 'unknown-webhook'),
+		).toBe(false);
+		// One secret (no map) still applies to any webhook.
+		expect(
+			verifyScrapflySignature(
+				{ rawBody, headers },
+				SECRETS.crawls,
+				'unknown-webhook',
+			),
+		).toBe(true);
+		const alertBody = JSON.stringify(FIXTURES.alert);
+		const now = 1_796_660_000_000;
+		const timestamp = String(now / 1000);
+		const alertHeaders = {
+			'x-scrapfly-webhook-timestamp': timestamp,
+			'x-scrapfly-webhook-signature': sign(
+				SECRETS.example,
+				`${timestamp}.${alertBody}`,
+			),
+		};
+		expect(
+			verifyScrapflyAlertSignature(
+				{ rawBody: alertBody, headers: alertHeaders },
+				ctx.key,
+				FIXTURES.alert.alert_uuid,
+				now,
+			),
+		).toBe(false);
+	});
+
 	it('accepts the lowercase signature header', () => {
 		const rawBody = JSON.stringify(FIXTURES.crawler_started);
 		const headers = {

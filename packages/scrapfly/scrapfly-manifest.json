@@ -963,7 +963,18 @@
             "description": "An HTTPS URL of a text file with one URL per line to crawl instead of a seed URL. Discovery is forced off in this mode."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": ["url"]
+          },
+          {
+            "required": ["url_list"]
+          },
+          {
+            "required": ["remote_url_list"]
+          }
+        ]
       },
       "output": {
         "type": "object",
@@ -1063,13 +1074,7 @@
         "properties": {
           "prompt": {},
           "data": {
-            "type": "object",
-            "properties": {
-              "products": {
-                "type": "array",
-                "items": {}
-              }
-            }
+            "description": "The extracted data, shaped by the JSON Schema you sent."
           },
           "sources": {
             "type": "array",
@@ -1109,7 +1114,12 @@
           }
         }
       },
-      "timeoutMs": 120000
+      "timeoutMs": 120000,
+      "forceBody": {
+        "generation": {
+          "stream": false
+        }
+      }
     },
     {
       "id": "crawls.getArtifact",
@@ -1776,7 +1786,7 @@
           "q": {
             "type": "string",
             "minLength": 1,
-            "description": "The search text.",
+            "description": "The search text. Required on the first page; leave it out when you send `cursor`.",
             "x-corsair-in": "query"
           },
           "limit": {
@@ -1795,11 +1805,19 @@
           "cursor": {
             "type": "string",
             "minLength": 1,
-            "description": "The `cursor` of the previous page; sent alone it returns the next page.",
+            "description": "The `cursor` of the previous page; sent alone (without `q`) it returns the next page (\"Sent alone, it returns the next page\").",
             "x-corsair-in": "query"
           }
         },
-        "required": ["crawler_uuid", "q"]
+        "required": ["crawler_uuid"],
+        "anyOf": [
+          {
+            "required": ["q"]
+          },
+          {
+            "required": ["cursor"]
+          }
+        ]
       },
       "output": {
         "type": "object",
@@ -2676,7 +2694,7 @@
           },
           "retry": {
             "type": "boolean",
-            "description": "Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`.",
+            "description": "Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`.",
             "x-corsair-in": "query"
           },
           "format": {
@@ -3150,7 +3168,7 @@
           },
           "retry": {
             "type": "boolean",
-            "description": "Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`.",
+            "description": "Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`.",
             "x-corsair-in": "query"
           },
           "format": {
@@ -3624,7 +3642,7 @@
           },
           "retry": {
             "type": "boolean",
-            "description": "Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`.",
+            "description": "Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`.",
             "x-corsair-in": "query"
           },
           "format": {

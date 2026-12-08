@@ -410,7 +410,7 @@ await corsair.scrapfly.api.crawls.extract({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `prompt` | `any \| null` | No | — |
-| `data` | `object \| null` | No | — |
+| `data` | `any \| null` | No | The extracted data, shaped by the JSON Schema you sent. |
 | `sources` | `object[] \| null` | No | — |
 | `sources_used` | `any \| null` | No | — |
 | `sources_dropped` | `any \| null` | No | — |
@@ -420,15 +420,6 @@ await corsair.scrapfly.api.crawls.extract({
 | `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
 
 <AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  products?: any[] | null
-} | null
-```
-</Accordion>
-
 <Accordion title="sources full type">
 
 ```ts
@@ -1072,10 +1063,10 @@ await corsair.scrapfly.api.crawls.searchOne({ crawler_uuid: '550e8400-e29b-41d4-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
-| `q` | `string` | Yes | The search text. |
+| `q` | `string` | No | The search text. Required on the first page; leave it out when you send `cursor`. |
 | `limit` | `number` | No | Results per page, 50 at most. Default: 10. |
 | `mode` | `hybrid \| vector \| fts` | No | `hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers). |
-| `cursor` | `string` | No | The `cursor` of the previous page; sent alone it returns the next page. |
+| `cursor` | `string` | No | The `cursor` of the previous page; sent alone (without `q`) it returns the next page ("Sent alone, it returns the next page"). |
 
 
 
@@ -2242,7 +2233,7 @@ await corsair.scrapfly.api.scrape.patch({ url: 'https://httpbin.dev/anything', b
 | `browser_brand` | `chrome \| edge \| brave \| opera` | No | Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`. |
 | `headers` | `Record<string, string>` | No | Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers. |
 | `timeout` | `number` | No | Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`. |
-| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`. |
+| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`. |
 | `format` | `string` | No | Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`. |
 | `debug` | `boolean` | No | Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`. |
 | `correlation_id` | `string` | No | Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`. |
@@ -2518,7 +2509,7 @@ await corsair.scrapfly.api.scrape.post({ url: 'https://httpbin.dev/anything', bo
 | `browser_brand` | `chrome \| edge \| brave \| opera` | No | Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`. |
 | `headers` | `Record<string, string>` | No | Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers. |
 | `timeout` | `number` | No | Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`. |
-| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`. |
+| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`. |
 | `format` | `string` | No | Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`. |
 | `debug` | `boolean` | No | Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`. |
 | `correlation_id` | `string` | No | Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`. |
@@ -2794,7 +2785,7 @@ await corsair.scrapfly.api.scrape.put({ url: 'https://httpbin.dev/anything', bod
 | `browser_brand` | `chrome \| edge \| brave \| opera` | No | Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`. |
 | `headers` | `Record<string, string>` | No | Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers. |
 | `timeout` | `number` | No | Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`. |
-| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`. |
+| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`. |
 | `format` | `string` | No | Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`. |
 | `debug` | `boolean` | No | Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`. |
 | `correlation_id` | `string` | No | Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`. |

@@ -195,8 +195,14 @@ function signedBy(
 
 function candidates(secrets: string, name: string | null | undefined) {
 	const parsed = scrapflySecrets(secrets);
-	const named = name ? parsed.byName.get(name) : undefined;
-	return named ? [named] : parsed.all;
+	// With a map of secrets, a delivery that names a webhook (or alert) the map
+	// lacks has no secret: another webhook's secret cannot vouch for it.
+	// Deliveries that name none (crawler events) are checked against them all.
+	if (name && parsed.byName.size > 0) {
+		const named = parsed.byName.get(name);
+		return named ? [named] : [];
+	}
+	return parsed.all;
 }
 
 /**
