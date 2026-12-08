@@ -1,0 +1,184 @@
+import type {
+	BindEndpoints,
+	CorsairEndpoint,
+	CorsairErrorHandler,
+	CorsairPlugin,
+	CorsairPluginContext,
+	KeyBuilderContext,
+	PickAuth,
+	PluginAuthConfig,
+	PluginPermissionsConfig,
+	RequiredPluginEndpointMeta,
+} from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { tryGetStoredKey } from './client';
+import {
+	tiktokadsEndpointMeta as generatedEndpointMeta,
+	tiktokadsEndpointSchemas,
+	tiktokadsEndpointsNested,
+} from './endpoints/catalog';
+import type {
+	TikTokAdsEndpointInputs,
+	TikTokAdsEndpointOutputs,
+} from './endpoints/types';
+import { errorHandlers } from './error-handlers';
+import { TikTokAdsSchema } from './schema';
+
+export type TikTokAdsPluginOptions = {
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	/** Override the requested TikTok Ads OAuth scopes. */
+	scopes?: string[];
+	/** A TikTok for Business long-term access token (Marketing API) for manual authentication. */
+	key?: string;
+	/**
+	 * Optional API base override. Defaults to https://business-api.tiktok.com/open_api/v1.3.
+	 */
+	baseUrl?: string;
+	hooks?: InternalTikTokAdsPlugin['hooks'];
+	errorHandlers?: CorsairErrorHandler;
+	permissions?: PluginPermissionsConfig<typeof tiktokadsEndpointsNested>;
+};
+
+/** OAuth authorization code with your own TikTok Ads app (`oauth_2`), or a manually issued access token (`api_key`). */
+export const tiktokadsAuthConfig = {
+	api_key: {},
+	oauth_2: {},
+} as const satisfies PluginAuthConfig;
+
+export type TikTokAdsContext = CorsairPluginContext<
+	typeof TikTokAdsSchema,
+	TikTokAdsPluginOptions,
+	undefined,
+	typeof tiktokadsAuthConfig
+>;
+
+export type TikTokAdsKeyBuilderContext = KeyBuilderContext<
+	TikTokAdsPluginOptions,
+	typeof tiktokadsAuthConfig
+>;
+
+export type TikTokAdsBoundEndpoints = BindEndpoints<
+	typeof tiktokadsEndpointsNested
+>;
+
+export type TikTokAdsEndpoints = {
+	[Id in keyof TikTokAdsEndpointOutputs]: CorsairEndpoint<
+		TikTokAdsContext,
+		TikTokAdsEndpointInputs[Id],
+		TikTokAdsEndpointOutputs[Id]
+	>;
+};
+
+export { tiktokadsEndpointSchemas };
+
+// One entry per operation, generated with the catalog (endpoints/catalog.ts).
+const tiktokadsEndpointMeta =
+	generatedEndpointMeta satisfies RequiredPluginEndpointMeta<
+		typeof tiktokadsEndpointsNested
+	>;
+
+const defaultAuthType = 'oauth_2' as const;
+const tokenUrl = 'https://business-api.tiktok.com/open_api/v1.3/oauth/token/';
+/** TikTok for Business sets scopes on the developer app (Scope of permission), not in the sign-in link; the token carries the app's approved scopes. */
+export const TIKTOKADS_DEFAULT_SCOPES: readonly string[] = [];
+const defaultScopes = TIKTOKADS_DEFAULT_SCOPES;
+
+export type BaseTikTokAdsPlugin<T extends TikTokAdsPluginOptions> =
+	CorsairPlugin<
+		'tiktokads',
+		typeof TikTokAdsSchema,
+		typeof tiktokadsEndpointsNested,
+		{},
+		T,
+		typeof defaultAuthType,
+		typeof tiktokadsAuthConfig
+	>;
+
+export type InternalTikTokAdsPlugin =
+	BaseTikTokAdsPlugin<TikTokAdsPluginOptions>;
+
+export type ExternalTikTokAdsPlugin<T extends TikTokAdsPluginOptions> =
+	BaseTikTokAdsPlugin<T>;
+
+export function tiktokads<const T extends TikTokAdsPluginOptions>(
+	// Safe: every TikTokAdsPluginOptions field is optional, so an empty object satisfies it.
+	incomingOptions: TikTokAdsPluginOptions & T = {} as TikTokAdsPluginOptions &
+		T,
+): ExternalTikTokAdsPlugin<T> {
+	const options = {
+		...incomingOptions,
+		authType:
+			incomingOptions.authType ??
+			(incomingOptions.key ? 'api_key' : defaultAuthType),
+	};
+	return {
+		id: 'tiktokads',
+		schema: TikTokAdsSchema,
+		options: options,
+		hooks: options.hooks,
+		endpoints: tiktokadsEndpointsNested,
+		webhooks: {},
+		authConfig: tiktokadsAuthConfig,
+		oauthConfig: {
+			providerName: 'TikTok for Business',
+			authUrl: 'https://business-api.tiktok.com/portal/auth',
+			tokenUrl,
+			tokenAuthMethod: 'body',
+			scopes: [...(options.scopes ?? defaultScopes)],
+		},
+		endpointMeta: tiktokadsEndpointMeta,
+		endpointSchemas: tiktokadsEndpointSchemas,
+		pluginWebhookMatcher: () => false,
+		errorHandlers: (() => {
+			// Core uses the first handler whose matcher accepts the error, and
+			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
+			// it would shadow a handler a caller adds through options.
+			const { DEFAULT: builtInDefault, ...specificDefaults } = errorHandlers;
+			const { DEFAULT: callerDefault, ...callerHandlers } =
+				options.errorHandlers || {};
+			return {
+				...callerHandlers,
+				...Object.fromEntries(
+					Object.entries(specificDefaults).filter(
+						([name]) => !Object.hasOwn(callerHandlers, name),
+					),
+				),
+				DEFAULT: callerDefault || builtInDefault,
+			};
+		})(),
+		keyBuilder: async (ctx: TikTokAdsKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
+			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'tiktokads',
+					tokenUrl,
+					tokenAuthMethod: 'body',
+				});
+			}
+			if (isDefaultTenant && options.key) return options.key;
+
+			// No key configured: AuthMissingError makes core ask the tenant to connect.
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			if (!storedKey) throw new AuthMissingError('tiktokads', 'api_key');
+			return storedKey;
+		},
+	} satisfies InternalTikTokAdsPlugin;
+}
+
+export {
+	createTikTokAdsOperation,
+	getTikTokAdsInputSchema,
+	getTikTokAdsOutputSchema,
+	TIKTOKADS_OPERATION_IDS,
+} from './endpoints';
+export type {
+	TikTokAdsEndpointInputs,
+	TikTokAdsEndpointOutputs,
+	TikTokAdsJsonValue,
+	TikTokAdsOperationId,
+} from './endpoints/types';
+export {
+	TikTokAdsEndpointInputSchemas,
+	TikTokAdsEndpointOutputSchemas,
+} from './endpoints/types';
