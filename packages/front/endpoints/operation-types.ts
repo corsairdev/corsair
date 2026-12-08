@@ -143,13 +143,13 @@ export const FRONT_OPERATION_IDS = [
 	'links.update',
 	'mentions.list',
 	'messageTemplateFolders.create',
-	'messageTemplateFolders.createByMessageTemplateFolders',
+	'messageTemplateFolders.createSubfolder',
 	'messageTemplateFolders.createByTeammates',
 	'messageTemplateFolders.createByTeams',
 	'messageTemplateFolders.delete',
 	'messageTemplateFolders.get',
 	'messageTemplateFolders.list',
-	'messageTemplateFolders.listByMessageTemplateFolders',
+	'messageTemplateFolders.listSubfolders',
 	'messageTemplateFolders.listByTeammates',
 	'messageTemplateFolders.listByTeams',
 	'messageTemplateFolders.update',
@@ -183,7 +183,7 @@ export const FRONT_OPERATION_IDS = [
 	'rules.listByCompany',
 	'rules.listByTeammates',
 	'rules.listByTeams',
-	'search.search',
+	'conversations.search',
 	'shifts.create',
 	'shifts.createByTeams',
 	'shifts.get',
@@ -2772,7 +2772,7 @@ export type FrontOperationInputs = {
 		/** ID of the parent folder to be placed into. Goes into the root folder if unspecified or if null. */
 		parent_folder_id?: string;
 	};
-	'messageTemplateFolders.createByMessageTemplateFolders': {
+	'messageTemplateFolders.createSubfolder': {
 		/** The parent message template folder ID */
 		message_template_folder_id: string;
 		/** Name of the message template folder */
@@ -2808,7 +2808,7 @@ export type FrontOperationInputs = {
 		/** Order by which results should be sorted */
 		sort_order?: 'asc' | 'desc';
 	};
-	'messageTemplateFolders.listByMessageTemplateFolders': {
+	'messageTemplateFolders.listSubfolders': {
 		/** The message template folder ID */
 		message_template_folder_id: string;
 	};
@@ -3157,7 +3157,7 @@ export type FrontOperationInputs = {
 		/** The team ID */
 		team_id: string;
 	};
-	'search.search': {
+	'conversations.search': {
 		/** Search query string. See [Search](https://dev.frontapp.com/docs/search-1) topic for usage details. */
 		query: string;
 		/** Max number of results per [page](https://dev.frontapp.com/docs/pagination) */
@@ -4302,7 +4302,7 @@ export type FrontOperationOutputs = {
 		_results?: Array<FrontTeammateResponse> | null;
 	};
 	'messageTemplateFolders.create': FrontMessageTemplateFolderResponse;
-	'messageTemplateFolders.createByMessageTemplateFolders': FrontMessageTemplateFolderResponse;
+	'messageTemplateFolders.createSubfolder': FrontMessageTemplateFolderResponse;
 	'messageTemplateFolders.createByTeammates': FrontMessageTemplateFolderResponse;
 	'messageTemplateFolders.createByTeams': FrontMessageTemplateFolderResponse;
 	'messageTemplateFolders.delete': {
@@ -4322,7 +4322,7 @@ export type FrontOperationOutputs = {
 		} | null;
 		_results?: Array<FrontMessageTemplateFolderResponse> | null;
 	};
-	'messageTemplateFolders.listByMessageTemplateFolders': {
+	'messageTemplateFolders.listSubfolders': {
 		_pagination?: {
 			/** Link to next [page of results](https://dev.frontapp.com/docs/pagination) */
 			next?: string | null;
@@ -4511,7 +4511,7 @@ export type FrontOperationOutputs = {
 		} | null;
 		_results?: Array<FrontRuleResponse> | null;
 	};
-	'search.search': {
+	'conversations.search': {
 		_pagination?: {
 			/** Link to next [page of results](https://dev.frontapp.com/docs/pagination) */
 			next?: string | null;

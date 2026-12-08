@@ -137,13 +137,17 @@ async function buildForm(
 			for (const item of list) {
 				if (isFileValue(item) || typeof item === 'string') {
 					const resolved = await bytesOf(item, operation.maxUploadBytes);
-					form.append(key, resolved.file, resolved.filename);
+					form.append(
+						Array.isArray(value) ? `${key}[]` : key,
+						resolved.file,
+						resolved.filename,
+					);
 				}
 			}
 		} else if (Array.isArray(value)) {
 			for (const item of value) {
 				form.append(
-					key,
+					`${key}[]`,
 					typeof item === 'object' ? JSON.stringify(item) : String(item),
 				);
 			}
@@ -214,15 +218,19 @@ export function isUsableFile(
 	contentType: string | null | undefined,
 ): boolean {
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
-	if (type.includes('html')) return false;
-	// An empty file is a file when it comes back with a type the route
-	// documents; an empty body without one is a proxy or a dropped answer.
-	if (bytes.byteLength === 0) {
-		return (operation.fileTypes ?? []).some(
-			(t) => t.toLowerCase() === type && type !== '',
-		);
-	}
+	const matches = (mediaType: string) =>
+		(operation.fileTypes ?? []).some((range) => {
+			const lower = range.toLowerCase();
+			return (
+				lower === mediaType ||
+				lower === '*/*' ||
+				(lower.endsWith('/*') && mediaType.startsWith(lower.slice(0, -1)))
+			);
+		});
+	// A response with a documented media type can carry an empty file.
+	if (bytes.byteLength === 0) return type !== '' && matches(type);
+	if (type === 'text/html' || type === 'application/xhtml+xml')
+		return matches(type);
 	const head = new TextDecoder()
 		.decode(bytes.subarray(0, 1024))
 		.replace(/^[\s﻿]+/, '');
@@ -380,11 +388,17 @@ export function createFrontOperation<Id extends FrontOperationId>(
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
-		if (operation.request === 'json') {
+		const hasFiles =
+			operation.request === 'json' &&
+			Array.from(fileFields(operation)).some((field) => {
+				const value = valid[field];
+				return Array.isArray(value) ? value.length > 0 : value != null;
+			});
+		if (operation.request === 'multipart' || hasFiles) {
+			request.body = await buildForm(operation, valid, wire);
+		} else if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 			if (operation.bodyMediaType) request.mediaType = operation.bodyMediaType;
-		} else if (operation.request === 'multipart') {
-			request.body = await buildForm(operation, valid, wire);
 		} else if (operation.request === 'form') {
 			const form = new URLSearchParams();
 			for (const [name, value] of Object.entries(body)) {

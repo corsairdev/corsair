@@ -116,6 +116,7 @@ export const frontEndpointsNested = {
 		listByTeammates: op('conversations.listByTeammates'),
 		listCustomFields: op('conversations.listCustomFields'),
 		listEvents: op('conversations.listEvents'),
+		search: op('conversations.search'),
 		update: op('conversations.update'),
 	},
 	download: {
@@ -194,19 +195,15 @@ export const frontEndpointsNested = {
 	},
 	messageTemplateFolders: {
 		create: op('messageTemplateFolders.create'),
-		createByMessageTemplateFolders: op(
-			'messageTemplateFolders.createByMessageTemplateFolders',
-		),
 		createByTeammates: op('messageTemplateFolders.createByTeammates'),
 		createByTeams: op('messageTemplateFolders.createByTeams'),
+		createSubfolder: op('messageTemplateFolders.createSubfolder'),
 		delete: op('messageTemplateFolders.delete'),
 		get: op('messageTemplateFolders.get'),
 		list: op('messageTemplateFolders.list'),
-		listByMessageTemplateFolders: op(
-			'messageTemplateFolders.listByMessageTemplateFolders',
-		),
 		listByTeammates: op('messageTemplateFolders.listByTeammates'),
 		listByTeams: op('messageTemplateFolders.listByTeams'),
+		listSubfolders: op('messageTemplateFolders.listSubfolders'),
 		update: op('messageTemplateFolders.update'),
 	},
 	messageTemplates: {
@@ -256,9 +253,6 @@ export const frontEndpointsNested = {
 		listByCompany: op('rules.listByCompany'),
 		listByTeammates: op('rules.listByTeammates'),
 		listByTeams: op('rules.listByTeams'),
-	},
-	search: {
-		search: op('search.search'),
 	},
 	shifts: {
 		create: op('shifts.create'),
@@ -542,8 +536,8 @@ export const frontEndpointSchemas = {
 	'messageTemplateFolders.create': frontSchemaEntry(
 		'messageTemplateFolders.create',
 	),
-	'messageTemplateFolders.createByMessageTemplateFolders': frontSchemaEntry(
-		'messageTemplateFolders.createByMessageTemplateFolders',
+	'messageTemplateFolders.createSubfolder': frontSchemaEntry(
+		'messageTemplateFolders.createSubfolder',
 	),
 	'messageTemplateFolders.createByTeammates': frontSchemaEntry(
 		'messageTemplateFolders.createByTeammates',
@@ -558,8 +552,8 @@ export const frontEndpointSchemas = {
 	'messageTemplateFolders.list': frontSchemaEntry(
 		'messageTemplateFolders.list',
 	),
-	'messageTemplateFolders.listByMessageTemplateFolders': frontSchemaEntry(
-		'messageTemplateFolders.listByMessageTemplateFolders',
+	'messageTemplateFolders.listSubfolders': frontSchemaEntry(
+		'messageTemplateFolders.listSubfolders',
 	),
 	'messageTemplateFolders.listByTeammates': frontSchemaEntry(
 		'messageTemplateFolders.listByTeammates',
@@ -612,7 +606,7 @@ export const frontEndpointSchemas = {
 	'rules.listByCompany': frontSchemaEntry('rules.listByCompany'),
 	'rules.listByTeammates': frontSchemaEntry('rules.listByTeammates'),
 	'rules.listByTeams': frontSchemaEntry('rules.listByTeams'),
-	'search.search': frontSchemaEntry('search.search'),
+	'conversations.search': frontSchemaEntry('conversations.search'),
 	'shifts.create': frontSchemaEntry('shifts.create'),
 	'shifts.createByTeams': frontSchemaEntry('shifts.createByTeams'),
 	'shifts.get': frontSchemaEntry('shifts.get'),
@@ -1334,7 +1328,7 @@ export const frontEndpointMeta = {
 		description:
 			'Create a new message template folder in the oldest active workspace that the token has access to. If you need to specify the workspace, we recommend using the [Create team folder](https://dev.frontapp.com/reference/create-team-folder) endpoint instead. Required scope: `message_templates:write`',
 	},
-	'messageTemplateFolders.createByMessageTemplateFolders': {
+	'messageTemplateFolders.createSubfolder': {
 		riskLevel: 'write',
 		description:
 			'Create a new message template folder as a child of the given folder Required scope: `message_templates:write`',
@@ -1365,7 +1359,7 @@ export const frontEndpointMeta = {
 		description:
 			'List the message template folders. Required scope: `message_templates:read`',
 	},
-	'messageTemplateFolders.listByMessageTemplateFolders': {
+	'messageTemplateFolders.listSubfolders': {
 		riskLevel: 'read',
 		description:
 			'Fetch the child message templates folders of a message template folder. Required scope: `message_templates:read`',
@@ -1448,8 +1442,7 @@ export const frontEndpointMeta = {
 	},
 	'messages.get': {
 		riskLevel: 'read',
-		description:
-			'Fetch a message. > ℹ️ The HTTP Header `Accept` can be used to request the message in a different format. > By default, Front will return the documented JSON response. By requesting `message/rfc822`, the response will contain the message in the EML format (for email messages only). Required scope: `messages:read`',
+		description: 'Fetch a message by ID in JSON.',
 	},
 	'messages.import': {
 		riskLevel: 'destructive',
@@ -1532,7 +1525,7 @@ export const frontEndpointMeta = {
 		description:
 			'List the rules of a team (workspace). Required scope: `rules:read`',
 	},
-	'search.search': {
+	'conversations.search': {
 		riskLevel: 'read',
 		description:
 			"Search for conversations. Response will include a count of total matches and an array of conversations in descending order by last activity. See the [search syntax documentation](https://dev.frontapp.com/docs/search-1) for usage examples. **Note:** This endpoint is subject to [proportional rate limiting](https://dev.frontapp.com/docs/rate-limiting#additional-proportional-limiting) at 40% of your company's rate limit. Required scope: `conversations:read`",

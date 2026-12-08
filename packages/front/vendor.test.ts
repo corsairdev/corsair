@@ -146,17 +146,17 @@ function delivery(type: string, challenge?: string) {
 		...(challenge === undefined
 			? {
 					payload: {
-						id: 'evt_example',
+						id: 'evt_3qhl',
 						conversation: {
 							_meta: { type: 'conversation' },
-							data: { id: 'cnv_example' },
+							data: { id: 'cnv_3qhl' },
 						},
 					},
 				}
 			: {}),
 	};
 	const rawBody = JSON.stringify(payload);
-	const timestamp = '1780000000000';
+	const timestamp = String(Date.now());
 	const headers = {
 		'X-Front-Request-Timestamp': timestamp,
 		'X-Front-Signature': createHmac('sha256', secret)

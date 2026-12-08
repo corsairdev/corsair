@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { frontEndpointMeta } from './endpoints/catalog';
 import {
 	FrontManifestSchema,
@@ -39,7 +40,7 @@ describe('front-manifest.json', () => {
 				if (
 					key === '$ref' &&
 					typeof inner === 'string' &&
-					!(inner in frontDefinitions)
+					!Object.hasOwn(frontDefinitions, inner)
 				) {
 					missing.add(inner);
 				}
@@ -113,7 +114,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert.ok(operation);
 		const schema = getFrontInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
@@ -143,7 +144,12 @@ describe('schemas', () => {
 			const parsed = getFrontOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});
-			if (!parsed.success) failed.push(operation.id);
+			if (
+				!parsed.success ||
+				Reflect.get(Object(parsed.data), '__added_later__')?.nested !== true
+			) {
+				failed.push(operation.id);
+			}
 		}
 		expect(failed).toEqual([]);
 	});

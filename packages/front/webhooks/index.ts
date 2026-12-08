@@ -101,6 +101,12 @@ function verify(request: WebhookRequest, secret: string) {
 		!/^[A-Za-z0-9+/]{43}=$/.test(signature)
 	)
 		return false;
+	const timestampMs = Number(timestamp);
+	if (
+		!Number.isSafeInteger(timestampMs) ||
+		Math.abs(Date.now() - timestampMs) > 300_000
+	)
+		return false;
 	const digest = createHmac('sha256', secret)
 		.update(timestamp)
 		.update(':')
