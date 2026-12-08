@@ -1,0 +1,1530 @@
+---
+title: "Zoho Campaigns API reference"
+sidebarTitle: "API"
+description: "API reference for Zoho Campaigns: every `zohocampaigns.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Campaigns
+
+### clone
+
+`campaigns.clone`
+
+Create a new draft from an existing campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocampaigns.api.campaigns.clone({
+	campaigninfo: { oldcampaignkey: 'example-campaign-key', campaignname: 'Zylker Orders' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaigninfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="campaigninfo full type">
+
+```ts
+{
+  campaignname: string,
+  subject?: string,
+  from_name?: string,
+  from_add?: string,
+  reply_to?: string,
+  oldcampaignkey: string,
+  encode_type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `campaign-details` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+### create
+
+`campaigns.create`
+
+Create a campaign draft with a sender and target audience. Supply at least one mailing list in list_details or one segment in segments.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocampaigns.api.campaigns.create({
+	campaignname: 'Monthly update',
+	from_email: 'sender@example.com',
+	subject: 'December update',
+	topicId: '1001',
+	list_details: {
+		'example-list-key': [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignname` | `string` | Yes | — |
+| `from_email` | `string` | Yes | — |
+| `from_name` | `string` | No | — |
+| `subject` | `string` | Yes | — |
+| `content_url` | `string` | No | — |
+| `topicId` | `string` | No | — |
+| `list_details` | `Record<string, (string \| number)[]>` | No | — |
+| `segments` | `(string \| number)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `campaignKey` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`campaigns.delete`
+
+Delete an existing campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocampaigns.api.campaigns.delete({ campaignkey: 'example-campaign-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignkey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`campaigns.get`
+
+Get the details and status of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.campaigns.get({ campaignkey: 'example-campaign-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignkey` | `string` | Yes | — |
+| `campaigntype` | `normal \| abtesting` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `associated_mailing_lists` | `object[] \| null` | No | — |
+| `segments_info` | `object \| null` | No | — |
+| `total_contacts_count` | `number \| null` | No | — |
+| `campaign-by-loaction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `campaign-reports` | `object[] \| null` | No | — |
+| `campaign_status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `campaign-details` | `object[] \| null` | No | — |
+| `campaign-reach` | `object[] \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="associated_mailing_lists full type">
+
+```ts
+{
+  listkey?: string | null,
+  liststatus?: string | null,
+  contactscount?: string | null,
+  listname?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="segments_info full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign-reports full type">
+
+```ts
+{
+  forward_percent?: string | null,
+  hardbounce_count?: string | null,
+  unsent_count?: string | null,
+  bounce_percent?: string | null,
+  unique_clicked_percent?: string | null,
+  unopened?: string | null,
+  unsubscribe_percent?: string | null,
+  spams_count?: string | null,
+  spam_percent?: string | null,
+  delivered_percent?: string | null,
+  delivered_count?: string | null,
+  complaints_count?: string | null,
+  unopened_percent?: string | null,
+  autoreply_count?: string | null,
+  softbounce_count?: string | null,
+  opens_count?: string | null,
+  unique_clicks_count?: string | null,
+  unsub_count?: string | null,
+  complaints_percent?: string | null,
+  bounces_count?: string | null,
+  unsent_percent?: string | null,
+  open_percent?: string | null,
+  clicksperopenrate?: string | null,
+  forwards_count?: string | null,
+  emails_sent_count?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign-details full type">
+
+```ts
+{
+  email_type?: string | null,
+  reply_to?: string | null,
+  campaign_name?: string | null,
+  sent_time?: string | null,
+  email_subject?: string | null,
+  email_options?: string | null,
+  email_from?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign-reach full type">
+
+```ts
+{
+  total?: string | null,
+  twitter?: string | null,
+  other?: string | null,
+  linkedin?: string | null,
+  facebook?: string | null,
+  emails?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`campaigns.list`
+
+List recent campaigns, optionally filtered by status.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.campaigns.list({ fromindex: 1, range: 25, status: 'drafts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `asc \| desc` | No | — |
+| `status` | `all \| all campaigns \| drafts \| scheduled \| inprogress \| sent \| stopped \| canceled \| tobereviewed \| reviewed \| paused \| intesting` | No | — |
+| `fromindex` | `number` | No | — |
+| `range` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestdetails` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `recent_campaigns` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recent_campaigns full type">
+
+```ts
+{
+  campaign_key?: string | null,
+  campaign_name?: string | null,
+  created_date_string?: string | null,
+  campaign_status?: string | null,
+  created_time?: string | null,
+  campaign_preview?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listSent
+
+`campaigns.listSent`
+
+List the most recently sent campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.campaigns.listSent({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | — |
+| `version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recent_sent_campaigns` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+### send
+
+`campaigns.send`
+
+Send a campaign now, or schedule it with all four scheduledate, schedulehour, scheduleminute, and am_pm fields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocampaigns.api.campaigns.send({
+	campaignkey: 'example-campaign-key',
+	scheduledate: '12/31/2026',
+	schedulehour: 9,
+	scheduleminute: 5,
+	am_pm: 'am',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignkey` | `string` | Yes | — |
+| `scheduledate` | `string` | No | — |
+| `schedulehour` | `number` | No | — |
+| `scheduleminute` | `number` | No | — |
+| `am_pm` | `am \| pm` | No | — |
+| `istimewarp` | `boolean` | No | — |
+| `sendingTZ` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `campaign_status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  uri?: string | null,
+  code?: string | null,
+  version?: string | null,
+  message?: string | null,
+  campaign_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Contacts
+
+### markDoNotMail
+
+`contacts.markDoNotMail`
+
+Put a contact on the do-not-mail registry.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocampaigns.api.contacts.markDoNotMail({ contactinfo: 'contact@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactinfo` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### subscribe
+
+`contacts.subscribe`
+
+Subscribe or update a contact on a mailing list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocampaigns.api.contacts.subscribe({
+	listkey: 'example-list-key',
+	contactinfo: { 'Contact Email': 'contact@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listkey` | `string` | Yes | — |
+| `contactinfo` | `object` | Yes | — |
+| `source` | `string` | No | — |
+| `topic_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="contactinfo full type">
+
+```ts
+{
+  Contact Email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+### unsubscribe
+
+`contacts.unsubscribe`
+
+Unsubscribe a contact from a mailing list.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocampaigns.api.contacts.unsubscribe({
+	listkey: 'example-list-key',
+	contactinfo: { 'Contact Email': 'contact@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listkey` | `string` | Yes | — |
+| `contactinfo` | `object` | Yes | — |
+| `topic_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="contactinfo full type">
+
+```ts
+{
+  Contact Email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+## Coupons
+
+### get
+
+`coupons.get`
+
+Get the details for a campaign coupon.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.coupons.get({ couponCode: 'ZYLKER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `couponCode` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  message?: string | null,
+  code?: string | null,
+  CouponDetails?: {
+    usedon?: string | null,
+    campaignname?: string | null,
+    status?: string | null,
+    expireon?: string | null,
+    senton?: string | null,
+    couponprefix?: string | null,
+    coupon?: string | null,
+    couponid?: string | null,
+    recipient?: string | null
+  } | null,
+  uri?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### markUsed
+
+`coupons.markUsed`
+
+Mark an existing campaign coupon as used.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocampaigns.api.coupons.markUsed({ couponCode: 'ZYLKER', changeStatus: 'used' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `couponCode` | `string` | Yes | — |
+| `changeStatus` | `used` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  message?: string | null,
+  code?: string | null,
+  uri?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Fields
+
+### create
+
+`fields.create`
+
+Create a custom contact field.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocampaigns.api.fields.create({ fieldname: 'Status', fieldtype: 'Text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldname` | `string` | Yes | — |
+| `fieldtype` | `Text \| Integer \| Phone \| Date \| Picklist \| Email \| Checkbox \| LongInteger \| URL \| textarea \| RadioOption \| Multiselect \| DateTime \| Decimal \| Percent` | Yes | — |
+| `fieldlength` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  message?: string | null,
+  fieldtype?: string | null,
+  mandatory_check?: string | null,
+  scope?: string | null,
+  code?: string | null,
+  type?: string | null,
+  uri?: string | null,
+  fieldname?: string | null,
+  fieldlength?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`fields.list`
+
+List fields available on contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.fields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  message?: string | null,
+  code?: string | null,
+  fieldname?: {
+    DISPLAY_NAME?: string | null,
+    FIELD_NAME?: string | null,
+    no?: string | null,
+    FIELD_ID?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Lists
+
+### addContacts
+
+`lists.addContacts`
+
+Add contacts to an existing mailing list in bulk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocampaigns.api.lists.addContacts({ listkey: 'example-list-key', emailids: 'contact@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listkey` | `string` | Yes | — |
+| `emailids` | `string` | Yes | Up to ten comma-separated email addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `listkey` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `listname` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+### countSubscribers
+
+`lists.countSubscribers`
+
+Count mailing list subscribers by status.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.lists.countSubscribers({ listkey: 'example-list-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listkey` | `string` | Yes | — |
+| `status` | `active \| unsub \| bounce \| spam` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `no_of_contacts` | `number \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+### createWithContacts
+
+`lists.createWithContacts`
+
+Create a mailing list and add its first contacts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocampaigns.api.lists.createWithContacts({
+	listname: 'Zylker Orders',
+	signupform: 'public',
+	mode: 'newlist',
+	emailids: 'contact@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listname` | `string` | Yes | — |
+| `signupform` | `public \| private` | Yes | — |
+| `mode` | `newlist` | Yes | — |
+| `listdescription` | `string` | No | — |
+| `emailids` | `string` | Yes | Up to ten comma-separated email addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `listkey` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `listname` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Delete a mailing list and optionally delete its contacts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocampaigns.api.lists.delete({ listkey: 'example-list-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listkey` | `string` | Yes | — |
+| `deletecontacts` | `on \| off` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+### getDetails
+
+`lists.getDetails`
+
+Get contact and campaign details for a mailing list.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.lists.getDetails({ listkey: 'example-list-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listkey` | `string` | Yes | — |
+| `filtertype` | `sentcampaigns \| scheduledcampaigns \| recentcampaigns` | No | — |
+| `fromindex` | `number` | No | — |
+| `range` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_stats` | `string \| null` | No | — |
+| `localsubscribers` | `string \| null` | No | — |
+| `email_client` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `tablet_devices` | `string \| null` | No | — |
+| `campaign_details` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `requestdetails` | `string \| null` | No | — |
+| `web_client` | `string \| null` | No | — |
+| `brower_type` | `string \| null` | No | — |
+| `mobile_devices` | `string \| null` | No | — |
+| `operating_system` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`lists.list`
+
+List mailing lists with pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.lists.list({ fromindex: 1, range: 25, sort: 'asc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `asc \| desc` | No | — |
+| `fromindex` | `number` | No | — |
+| `range` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestdetails` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `list_of_details` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestdetails full type">
+
+```ts
+{
+  sort?: string | null,
+  range?: number | null,
+  fromindex?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="list_of_details full type">
+
+```ts
+{
+  created_date?: string | null,
+  segments?: string | null,
+  lockstatus?: string | null,
+  listunino?: string | null,
+  date?: string | null,
+  noofcontacts?: string | null,
+  listname?: string | null,
+  zuid?: string | null,
+  noofunsubcnt?: string | null,
+  is_public?: string | null,
+  noofbouncecnt?: string | null,
+  owner?: string | null,
+  listkey?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listSubscribers
+
+`lists.listSubscribers`
+
+List the subscribers on a mailing list.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.lists.listSubscribers({
+	listkey: 'example-list-key',
+	fromindex: 1,
+	range: 25,
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listkey` | `string` | Yes | — |
+| `sort` | `asc \| desc` | No | — |
+| `status` | `active \| recent \| most recent \| unsub \| bounce` | No | — |
+| `fromindex` | `number` | No | — |
+| `range` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestdetails` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `list_of_details` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestdetails full type">
+
+```ts
+{
+  sort?: string | null,
+  range?: number | null,
+  status?: string | null,
+  fromindex?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="list_of_details full type">
+
+```ts
+{
+  phone?: string | null,
+  zuid?: string | null,
+  contact_email?: string | null,
+  lastname?: string | null,
+  firstname?: string | null,
+  companyname?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`lists.update`
+
+Rename a mailing list and set its signup form availability.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocampaigns.api.lists.update({ listkey: 'example-list-key', newlistname: 'Zylker Orders', signupform: 'public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listkey` | `string` | Yes | — |
+| `newlistname` | `string` | Yes | — |
+| `signupform` | `public \| private` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+## Merge Tags
+
+### create
+
+`mergeTags.create`
+
+Create a custom merge tag for campaign content.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocampaigns.api.mergeTags.create({ fieldname: 'Status', tagtype: 'Custom', fieldtype: 'Text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldname` | `string` | Yes | — |
+| `tagtype` | `Custom` | Yes | — |
+| `fieldtype` | `Text \| Integer \| Phone \| Date \| Picklist \| Email \| Checkbox \| LongInteger \| URL \| textarea \| RadioOption \| Multiselect \| DateTime \| Decimal \| Percent` | Yes | — |
+| `mailvalue` | `string` | No | — |
+| `socialvalue` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  fieldtype?: string | null,
+  mandatory_check?: string | null,
+  scope?: string | null,
+  ta gtype?: string | null,
+  code?: string | null,
+  mailval?: string | null,
+  type?: string | null,
+  uri?: string | null,
+  fieldname?: string | null,
+  message?: string | null,
+  authtoken?: string | null,
+  mergename?: string | null,
+  socialval?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reports
+
+### get
+
+`reports.get`
+
+Get the report for a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.reports.get({ campaignkey: 'example-campaign-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignkey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `campaign-by-loaction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `campaign-reports` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `campaign-details` | `object[] \| null` | No | — |
+| `campaign-reach` | `object[] \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign-reports full type">
+
+```ts
+{
+  forward_percent?: string | null,
+  hardbounce_count?: string | null,
+  unsent_count?: string | null,
+  bounce_percent?: string | null,
+  unique_clicked_percent?: string | null,
+  unopened?: string | null,
+  unsubscribe_percent?: string | null,
+  spams_count?: string | null,
+  spam_percent?: string | null,
+  delivered_percent?: string | null,
+  delivered_count?: string | null,
+  complaints_count?: string | null,
+  unopened_percent?: string | null,
+  autoreply_count?: string | null,
+  softbounce_count?: string | null,
+  opens_count?: string | null,
+  campaign_name?: string | null,
+  unique_clicks_count?: string | null,
+  unsub_count?: string | null,
+  complaints_percent?: string | null,
+  unsent_percent?: string | null,
+  bounces_count?: string | null,
+  open_percent?: string | null,
+  clicksperopenrate?: string | null,
+  forwards_count?: string | null,
+  emails_sent_count?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign-details full type">
+
+```ts
+{
+  email_type?: string | null,
+  campaign_key?: string | null,
+  reply_to?: string | null,
+  campaign_name?: string | null,
+  sent_time?: string | null,
+  email_subject?: string | null,
+  email_options?: string | null,
+  created_time?: string | null,
+  email_from?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign-reach full type">
+
+```ts
+{
+  total?: string | null,
+  twitter?: string | null,
+  other?: string | null,
+  linkedin?: string | null,
+  facebook?: string | null,
+  emails?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getLast
+
+`reports.getLast`
+
+Get the most recent campaign report.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.reports.getLast({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `campaign-by-loaction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `campaign-reports` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `campaign-details` | `object[] \| null` | No | — |
+| `campaign-reach` | `object[] \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign-reports full type">
+
+```ts
+{
+  forward_percent?: string | null,
+  hardbounce_count?: string | null,
+  unsent_count?: string | null,
+  bounce_percent?: string | null,
+  unique_clicked_percent?: string | null,
+  unopened?: string | null,
+  unsubscribe_percent?: string | null,
+  spams_count?: string | null,
+  spam_percent?: string | null,
+  delivered_percent?: string | null,
+  delivered_count?: string | null,
+  complaints_count?: string | null,
+  unopened_percent?: string | null,
+  autoreply_count?: string | null,
+  softbounce_count?: string | null,
+  opens_count?: string | null,
+  campaign_name?: string | null,
+  unique_clicks_count?: string | null,
+  unsub_count?: string | null,
+  complaints_percent?: string | null,
+  unsent_percent?: string | null,
+  bounces_count?: string | null,
+  open_percent?: string | null,
+  clicksperopenrate?: string | null,
+  forwards_count?: string | null,
+  emails_sent_count?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign-details full type">
+
+```ts
+{
+  email_type?: string | null,
+  campaign_key?: string | null,
+  reply_to?: string | null,
+  campaign_name?: string | null,
+  sent_time?: string | null,
+  email_subject?: string | null,
+  email_options?: string | null,
+  created_time?: string | null,
+  email_from?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign-reach full type">
+
+```ts
+{
+  total?: string | null,
+  twitter?: string | null,
+  other?: string | null,
+  linkedin?: string | null,
+  facebook?: string | null,
+  emails?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRecipients
+
+`reports.listRecipients`
+
+List campaign recipients for a selected delivery or engagement action.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.reports.listRecipients({ campaignkey: 'example-campaign-key', action: 'sentcontacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignkey` | `string` | Yes | — |
+| `action` | `sentcontacts \| openedcontacts \| optoutcontacts \| spamcontacts \| unopenedcontacts \| clickedcontacts \| senthardbounce \| sentsoftbounce \| unsentcontacts` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestdetails` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `list_of_details` | `object[] \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestdetails full type">
+
+```ts
+{
+  range?: number | null,
+  action?: string | null,
+  fromindex?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="list_of_details full type">
+
+```ts
+{
+  phone?: string | null,
+  timezone?: string | null,
+  contactstatus?: string | null,
+  contactemailaddress?: string | null,
+  sent_time?: string | null,
+  lastname?: string | null,
+  sentdate?: string | null,
+  firstname?: string | null,
+  contactid?: string | null,
+  companyname?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Segments
+
+### get
+
+`segments.get`
+
+Get details for a mailing list segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.segments.get({ listkey: 'example-list-key', cvid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listkey` | `string` | Yes | — |
+| `cvid` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `segments_details` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+### listContacts
+
+`segments.listContacts`
+
+List contacts in a mailing list segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocampaigns.api.segments.listContacts({ cvid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cvid` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
