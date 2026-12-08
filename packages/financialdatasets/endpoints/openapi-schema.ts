@@ -479,7 +479,7 @@ function buildInputSchema(
 	operation: FinancialDatasetsOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	if (operation.id === 'financials.searchFinancials') {
+	if (operation.id === 'financials.search') {
 		return schema.refine(
 			(input) =>
 				!isRecord(input) ||

@@ -27,22 +27,22 @@ export const FINANCIALDATASETS_OPERATION_IDS = [
 	'filings.listItemTypes',
 	'filings.listTickers',
 	'filings.listTypes',
-	'financials.getAllAsReportedFinancials',
-	'financials.getAllFinancialStatements',
-	'financials.getAllSegmentedFinancials',
+	'financials.listAsReported',
+	'financials.listStatements',
+	'financials.listSegments',
 	'financials.getBalanceSheetAsReported',
 	'financials.getBalanceSheetSegments',
-	'financials.getBalanceSheets',
+	'financials.listBalanceSheets',
 	'financials.getCashFlowStatementAsReported',
 	'financials.getCashFlowStatementSegments',
-	'financials.getCashFlowStatements',
+	'financials.listCashFlowStatements',
 	'financials.getCustomerConcentrations',
 	'financials.getDebtSchedule',
 	'financials.getDeferredRevenue',
 	'financials.getEquityInvestments',
 	'financials.getIncomeStatementAsReported',
 	'financials.getIncomeStatementSegments',
-	'financials.getIncomeStatements',
+	'financials.listIncomeStatements',
 	'financials.getIncomeTaxes',
 	'financials.getInventory',
 	'financials.getInvestmentSecurities',
@@ -52,7 +52,7 @@ export const FINANCIALDATASETS_OPERATION_IDS = [
 	'financials.getSegmentCosts',
 	'financials.getShareRepurchases',
 	'financials.getStockBasedCompensation',
-	'financials.searchFinancials',
+	'financials.search',
 	'financials.searchLineItems',
 	'indexFunds.list',
 	'indexFunds.listTickers',
@@ -2424,7 +2424,7 @@ export type FinancialDatasetsOperationInputs = {
 	};
 	'filings.listTickers': Record<string, never>;
 	'filings.listTypes': Record<string, never>;
-	'financials.getAllAsReportedFinancials':
+	'financials.listAsReported':
 		| {
 				/** The ticker symbol. Required if cik or isin is not provided. */
 				ticker?: string;
@@ -2454,7 +2454,7 @@ export type FinancialDatasetsOperationInputs = {
 				cursor?: string;
 		  }
 		| { cursor: string };
-	'financials.getAllFinancialStatements':
+	'financials.listStatements':
 		| {
 				/** The ticker symbol. Required if cik or isin is not provided. */
 				ticker?: string;
@@ -2494,7 +2494,7 @@ export type FinancialDatasetsOperationInputs = {
 				cursor?: string;
 		  }
 		| { cursor: string };
-	'financials.getAllSegmentedFinancials':
+	'financials.listSegments':
 		| {
 				/** The ticker symbol. Required if cik is not provided. */
 				ticker?: string;
@@ -2572,7 +2572,7 @@ export type FinancialDatasetsOperationInputs = {
 				cursor?: string;
 		  }
 		| { cursor: string };
-	'financials.getBalanceSheets':
+	'financials.listBalanceSheets':
 		| {
 				/** The ticker symbol. Required if cik or isin is not provided. */
 				ticker?: string;
@@ -2666,7 +2666,7 @@ export type FinancialDatasetsOperationInputs = {
 				cursor?: string;
 		  }
 		| { cursor: string };
-	'financials.getCashFlowStatements':
+	'financials.listCashFlowStatements':
 		| {
 				/** The ticker symbol. Required if cik or isin is not provided. */
 				ticker?: string;
@@ -2856,7 +2856,7 @@ export type FinancialDatasetsOperationInputs = {
 				cursor?: string;
 		  }
 		| { cursor: string };
-	'financials.getIncomeStatements':
+	'financials.listIncomeStatements':
 		| {
 				/** The ticker symbol. Required if cik or isin is not provided. */
 				ticker?: string;
@@ -3091,7 +3091,7 @@ export type FinancialDatasetsOperationInputs = {
 				cursor?: string;
 		  }
 		| { cursor: string };
-	'financials.searchFinancials': {
+	'financials.search': {
 		/** The maximum number of results to return. */
 		limit?: number;
 		/** An array of filter objects to apply to the search. */
@@ -3577,22 +3577,22 @@ export type FinancialDatasetsOperationOutputs = {
 	'filings.listTypes': {
 		filing_types?: Array<string> | null;
 	};
-	'financials.getAllAsReportedFinancials': FinancialDatasetsAsReportedFinancialsResponse;
-	'financials.getAllFinancialStatements': FinancialDatasetsFinancialsResponse;
-	'financials.getAllSegmentedFinancials': FinancialDatasetsSegmentedFinancialsResponse;
+	'financials.listAsReported': FinancialDatasetsAsReportedFinancialsResponse;
+	'financials.listStatements': FinancialDatasetsFinancialsResponse;
+	'financials.listSegments': FinancialDatasetsSegmentedFinancialsResponse;
 	'financials.getBalanceSheetAsReported': FinancialDatasetsAsReportedBalanceSheetsResponse;
 	'financials.getBalanceSheetSegments': FinancialDatasetsBalanceSheetSegmentsResponse;
-	'financials.getBalanceSheets': FinancialDatasetsBalanceSheetResponse;
+	'financials.listBalanceSheets': FinancialDatasetsBalanceSheetResponse;
 	'financials.getCashFlowStatementAsReported': FinancialDatasetsAsReportedCashFlowStatementsResponse;
 	'financials.getCashFlowStatementSegments': FinancialDatasetsCashFlowStatementSegmentsResponse;
-	'financials.getCashFlowStatements': FinancialDatasetsCashFlowStatementResponse;
+	'financials.listCashFlowStatements': FinancialDatasetsCashFlowStatementResponse;
 	'financials.getCustomerConcentrations': FinancialDatasetsCustomerConcentrationsResponse;
 	'financials.getDebtSchedule': FinancialDatasetsDebtSchedulesResponse;
 	'financials.getDeferredRevenue': FinancialDatasetsDeferredRevenueResponse;
 	'financials.getEquityInvestments': FinancialDatasetsEquityInvestmentsResponse;
 	'financials.getIncomeStatementAsReported': FinancialDatasetsAsReportedIncomeStatementsResponse;
 	'financials.getIncomeStatementSegments': FinancialDatasetsIncomeStatementSegmentsResponse;
-	'financials.getIncomeStatements': FinancialDatasetsIncomeStatementResponse;
+	'financials.listIncomeStatements': FinancialDatasetsIncomeStatementResponse;
 	'financials.getIncomeTaxes': FinancialDatasetsIncomeTaxesResponse;
 	'financials.getInventory': FinancialDatasetsInventoryResponse;
 	'financials.getInvestmentSecurities': FinancialDatasetsInvestmentSecuritiesResponse;
@@ -3605,7 +3605,7 @@ export type FinancialDatasetsOperationOutputs = {
 	'financials.getSegmentCosts': FinancialDatasetsSegmentCostsResponse;
 	'financials.getShareRepurchases': FinancialDatasetsShareRepurchasesResponse;
 	'financials.getStockBasedCompensation': FinancialDatasetsStockBasedCompensationResponse;
-	'financials.searchFinancials': FinancialDatasetsFinancialsScreenerResponse;
+	'financials.search': FinancialDatasetsFinancialsScreenerResponse;
 	'financials.searchLineItems': FinancialDatasetsFinancialsSearchResponse;
 	'indexFunds.list':
 		| FinancialDatasetsIndexFundHoldingsResponse

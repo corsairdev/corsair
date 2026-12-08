@@ -79,7 +79,7 @@ it('follows the opaque cursor from an income statement list', async () => {
 		'GET',
 		next,
 	);
-	const page = await api.financials.getIncomeStatements({
+	const page = await api.financials.listIncomeStatements({
 		ticker: 'AAPL',
 		period: 'annual',
 		limit: 25,
@@ -88,7 +88,7 @@ it('follows the opaque cursor from an income statement list', async () => {
 	const cursor =
 		new URL(page?.next_page_url ?? '').searchParams.get('cursor') ?? '';
 	await expect(
-		api.financials.getIncomeStatements({ cursor, limit: 25 }),
+		api.financials.listIncomeStatements({ cursor, limit: 25 }),
 	).resolves.toEqual(next);
 	expect(fetchMock).toHaveBeenCalledTimes(2);
 });
@@ -148,9 +148,7 @@ it('posts the documented screener filters as a JSON lookup', async () => {
 		response,
 		query,
 	);
-	await expect(api.financials.searchFinancials(query)).resolves.toEqual(
-		response,
-	);
+	await expect(api.financials.search(query)).resolves.toEqual(response);
 });
 
 it('looks up annual financial metrics', async () => {
@@ -228,7 +226,7 @@ it('scrubs the normalized key and an unsolicited email address from provider err
 it('rejects the screener in operator with a scalar value', async () => {
 	const fetch = jest.spyOn(globalThis, 'fetch');
 	await expect(
-		api.financials.searchFinancials({
+		api.financials.search({
 			filters: [{ field: 'ticker', operator: 'in', value: 'AAPL' }],
 		}),
 	).rejects.toThrow(/filters/);

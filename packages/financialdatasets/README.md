@@ -26,21 +26,15 @@ pnpm add @corsair-dev/financialdatasets
 | `filings.listItemTypes` | `financialdatasets.api.filings.listItemTypes` | `read` | Available filing item types. |
 | `filings.listTickers` | `financialdatasets.api.filings.listTickers` | `read` | Available tickers for SEC filings. |
 | `filings.listTypes` | `financialdatasets.api.filings.listTypes` | `read` | Available SEC filing types. |
-| `financials.getAllAsReportedFinancials` | `financialdatasets.api.financials.getAllAsReportedFinancials` | `read` | Get all as-reported financials. |
-| `financials.getAllFinancialStatements` | `financialdatasets.api.financials.getAllFinancialStatements` | `read` | Get all financial statements. |
-| `financials.getAllSegmentedFinancials` | `financialdatasets.api.financials.getAllSegmentedFinancials` | `read` | Get all segmented financials. |
 | `financials.getBalanceSheetAsReported` | `financialdatasets.api.financials.getBalanceSheetAsReported` | `read` | Get balance sheet (as-reported). |
-| `financials.getBalanceSheets` | `financialdatasets.api.financials.getBalanceSheets` | `read` | Get balance sheets from Financial Datasets. |
 | `financials.getBalanceSheetSegments` | `financialdatasets.api.financials.getBalanceSheetSegments` | `read` | Get balance sheet segments. |
 | `financials.getCashFlowStatementAsReported` | `financialdatasets.api.financials.getCashFlowStatementAsReported` | `read` | Get cash flow statement (as-reported). |
-| `financials.getCashFlowStatements` | `financialdatasets.api.financials.getCashFlowStatements` | `read` | Get cash flow statements. |
 | `financials.getCashFlowStatementSegments` | `financialdatasets.api.financials.getCashFlowStatementSegments` | `read` | Get cash flow statement segments. |
 | `financials.getCustomerConcentrations` | `financialdatasets.api.financials.getCustomerConcentrations` | `read` | Get customer concentrations. |
 | `financials.getDebtSchedule` | `financialdatasets.api.financials.getDebtSchedule` | `read` | Get debt schedules from Financial Datasets. |
 | `financials.getDeferredRevenue` | `financialdatasets.api.financials.getDeferredRevenue` | `read` | Get deferred revenue. |
 | `financials.getEquityInvestments` | `financialdatasets.api.financials.getEquityInvestments` | `read` | Get equity investments. |
 | `financials.getIncomeStatementAsReported` | `financialdatasets.api.financials.getIncomeStatementAsReported` | `read` | Get income statement (as-reported). |
-| `financials.getIncomeStatements` | `financialdatasets.api.financials.getIncomeStatements` | `read` | Get income statements. |
 | `financials.getIncomeStatementSegments` | `financialdatasets.api.financials.getIncomeStatementSegments` | `read` | Get income statement segments. |
 | `financials.getIncomeTaxes` | `financialdatasets.api.financials.getIncomeTaxes` | `read` | Get income taxes from Financial Datasets. |
 | `financials.getInventory` | `financialdatasets.api.financials.getInventory` | `read` | Get inventory from Financial Datasets. |
@@ -51,7 +45,13 @@ pnpm add @corsair-dev/financialdatasets
 | `financials.getSegmentCosts` | `financialdatasets.api.financials.getSegmentCosts` | `read` | Get segment costs from Financial Datasets. |
 | `financials.getShareRepurchases` | `financialdatasets.api.financials.getShareRepurchases` | `read` | Get share repurchases. |
 | `financials.getStockBasedCompensation` | `financialdatasets.api.financials.getStockBasedCompensation` | `read` | Get stock-based compensation. |
-| `financials.searchFinancials` | `financialdatasets.api.financials.searchFinancials` | `read` | Search financial statements. |
+| `financials.listAsReported` | `financialdatasets.api.financials.listAsReported` | `read` | Get all as-reported financials. |
+| `financials.listBalanceSheets` | `financialdatasets.api.financials.listBalanceSheets` | `read` | Get balance sheets from Financial Datasets. |
+| `financials.listCashFlowStatements` | `financialdatasets.api.financials.listCashFlowStatements` | `read` | Get cash flow statements. |
+| `financials.listIncomeStatements` | `financialdatasets.api.financials.listIncomeStatements` | `read` | Get income statements. |
+| `financials.listSegments` | `financialdatasets.api.financials.listSegments` | `read` | Get all segmented financials. |
+| `financials.listStatements` | `financialdatasets.api.financials.listStatements` | `read` | Get all financial statements. |
+| `financials.search` | `financialdatasets.api.financials.search` | `read` | Search financial statements. |
 | `financials.searchLineItems` | `financialdatasets.api.financials.searchLineItems` | `read` | Search specific financial metrics. |
 | `indexFunds.list` | `financialdatasets.api.indexFunds.list` | `read` | Get ETF / index-fund holdings. |
 | `indexFunds.listTickers` | `financialdatasets.api.indexFunds.listTickers` | `read` | List available fund tickers (discovery). |

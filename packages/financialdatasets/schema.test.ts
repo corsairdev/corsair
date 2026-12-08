@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { financialdatasetsEndpointMeta } from './endpoints/catalog';
 import {
 	FinancialDatasetsManifestSchema,
@@ -118,7 +119,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert.ok(operation);
 		const schema = getFinancialDatasetsInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [

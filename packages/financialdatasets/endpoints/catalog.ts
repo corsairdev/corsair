@@ -34,24 +34,18 @@ export const financialdatasetsEndpointsNested = {
 		listTypes: op('filings.listTypes'),
 	},
 	financials: {
-		getAllAsReportedFinancials: op('financials.getAllAsReportedFinancials'),
-		getAllFinancialStatements: op('financials.getAllFinancialStatements'),
-		getAllSegmentedFinancials: op('financials.getAllSegmentedFinancials'),
 		getBalanceSheetAsReported: op('financials.getBalanceSheetAsReported'),
 		getBalanceSheetSegments: op('financials.getBalanceSheetSegments'),
-		getBalanceSheets: op('financials.getBalanceSheets'),
 		getCashFlowStatementAsReported: op(
 			'financials.getCashFlowStatementAsReported',
 		),
 		getCashFlowStatementSegments: op('financials.getCashFlowStatementSegments'),
-		getCashFlowStatements: op('financials.getCashFlowStatements'),
 		getCustomerConcentrations: op('financials.getCustomerConcentrations'),
 		getDebtSchedule: op('financials.getDebtSchedule'),
 		getDeferredRevenue: op('financials.getDeferredRevenue'),
 		getEquityInvestments: op('financials.getEquityInvestments'),
 		getIncomeStatementAsReported: op('financials.getIncomeStatementAsReported'),
 		getIncomeStatementSegments: op('financials.getIncomeStatementSegments'),
-		getIncomeStatements: op('financials.getIncomeStatements'),
 		getIncomeTaxes: op('financials.getIncomeTaxes'),
 		getInventory: op('financials.getInventory'),
 		getInvestmentSecurities: op('financials.getInvestmentSecurities'),
@@ -61,7 +55,13 @@ export const financialdatasetsEndpointsNested = {
 		getSegmentCosts: op('financials.getSegmentCosts'),
 		getShareRepurchases: op('financials.getShareRepurchases'),
 		getStockBasedCompensation: op('financials.getStockBasedCompensation'),
-		searchFinancials: op('financials.searchFinancials'),
+		listAsReported: op('financials.listAsReported'),
+		listBalanceSheets: op('financials.listBalanceSheets'),
+		listCashFlowStatements: op('financials.listCashFlowStatements'),
+		listIncomeStatements: op('financials.listIncomeStatements'),
+		listSegments: op('financials.listSegments'),
+		listStatements: op('financials.listStatements'),
+		search: op('financials.search'),
 		searchLineItems: op('financials.searchLineItems'),
 	},
 	indexFunds: {
@@ -163,14 +163,14 @@ export const financialdatasetsEndpointSchemas = {
 	),
 	'filings.listTickers': financialdatasetsSchemaEntry('filings.listTickers'),
 	'filings.listTypes': financialdatasetsSchemaEntry('filings.listTypes'),
-	'financials.getAllAsReportedFinancials': financialdatasetsSchemaEntry(
-		'financials.getAllAsReportedFinancials',
+	'financials.listAsReported': financialdatasetsSchemaEntry(
+		'financials.listAsReported',
 	),
-	'financials.getAllFinancialStatements': financialdatasetsSchemaEntry(
-		'financials.getAllFinancialStatements',
+	'financials.listStatements': financialdatasetsSchemaEntry(
+		'financials.listStatements',
 	),
-	'financials.getAllSegmentedFinancials': financialdatasetsSchemaEntry(
-		'financials.getAllSegmentedFinancials',
+	'financials.listSegments': financialdatasetsSchemaEntry(
+		'financials.listSegments',
 	),
 	'financials.getBalanceSheetAsReported': financialdatasetsSchemaEntry(
 		'financials.getBalanceSheetAsReported',
@@ -178,8 +178,8 @@ export const financialdatasetsEndpointSchemas = {
 	'financials.getBalanceSheetSegments': financialdatasetsSchemaEntry(
 		'financials.getBalanceSheetSegments',
 	),
-	'financials.getBalanceSheets': financialdatasetsSchemaEntry(
-		'financials.getBalanceSheets',
+	'financials.listBalanceSheets': financialdatasetsSchemaEntry(
+		'financials.listBalanceSheets',
 	),
 	'financials.getCashFlowStatementAsReported': financialdatasetsSchemaEntry(
 		'financials.getCashFlowStatementAsReported',
@@ -187,8 +187,8 @@ export const financialdatasetsEndpointSchemas = {
 	'financials.getCashFlowStatementSegments': financialdatasetsSchemaEntry(
 		'financials.getCashFlowStatementSegments',
 	),
-	'financials.getCashFlowStatements': financialdatasetsSchemaEntry(
-		'financials.getCashFlowStatements',
+	'financials.listCashFlowStatements': financialdatasetsSchemaEntry(
+		'financials.listCashFlowStatements',
 	),
 	'financials.getCustomerConcentrations': financialdatasetsSchemaEntry(
 		'financials.getCustomerConcentrations',
@@ -208,8 +208,8 @@ export const financialdatasetsEndpointSchemas = {
 	'financials.getIncomeStatementSegments': financialdatasetsSchemaEntry(
 		'financials.getIncomeStatementSegments',
 	),
-	'financials.getIncomeStatements': financialdatasetsSchemaEntry(
-		'financials.getIncomeStatements',
+	'financials.listIncomeStatements': financialdatasetsSchemaEntry(
+		'financials.listIncomeStatements',
 	),
 	'financials.getIncomeTaxes': financialdatasetsSchemaEntry(
 		'financials.getIncomeTaxes',
@@ -236,9 +236,7 @@ export const financialdatasetsEndpointSchemas = {
 	'financials.getStockBasedCompensation': financialdatasetsSchemaEntry(
 		'financials.getStockBasedCompensation',
 	),
-	'financials.searchFinancials': financialdatasetsSchemaEntry(
-		'financials.searchFinancials',
-	),
+	'financials.search': financialdatasetsSchemaEntry('financials.search'),
 	'financials.searchLineItems': financialdatasetsSchemaEntry(
 		'financials.searchLineItems',
 	),
@@ -389,15 +387,15 @@ export const financialdatasetsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Available SEC filing types.',
 	},
-	'financials.getAllAsReportedFinancials': {
+	'financials.listAsReported': {
 		riskLevel: 'read',
 		description: 'Get all as-reported financials.',
 	},
-	'financials.getAllFinancialStatements': {
+	'financials.listStatements': {
 		riskLevel: 'read',
 		description: 'Get all financial statements.',
 	},
-	'financials.getAllSegmentedFinancials': {
+	'financials.listSegments': {
 		riskLevel: 'read',
 		description: 'Get all segmented financials.',
 	},
@@ -409,7 +407,7 @@ export const financialdatasetsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get balance sheet segments.',
 	},
-	'financials.getBalanceSheets': {
+	'financials.listBalanceSheets': {
 		riskLevel: 'read',
 		description: 'Get balance sheets from Financial Datasets.',
 	},
@@ -421,7 +419,7 @@ export const financialdatasetsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get cash flow statement segments.',
 	},
-	'financials.getCashFlowStatements': {
+	'financials.listCashFlowStatements': {
 		riskLevel: 'read',
 		description: 'Get cash flow statements.',
 	},
@@ -449,7 +447,7 @@ export const financialdatasetsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get income statement segments.',
 	},
-	'financials.getIncomeStatements': {
+	'financials.listIncomeStatements': {
 		riskLevel: 'read',
 		description: 'Get income statements.',
 	},
@@ -489,7 +487,7 @@ export const financialdatasetsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get stock-based compensation.',
 	},
-	'financials.searchFinancials': {
+	'financials.search': {
 		riskLevel: 'read',
 		description: 'Search financial statements.',
 	},
