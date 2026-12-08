@@ -6,7 +6,7 @@ domain: etsy.com
 description: "Manage an Etsy shop through the Open API v3: listings, inventory, images, videos and digital files, orders (receipts, transactions, shipments), payments and ledger entries, shipping and return policies, sections, reviews and taxonomy."
 recommendedAuth: oauth_2
 overviewNote: |
-  Covers Etsy's Open API v3 for one connected seller: listings (drafts, updates, inventory and products, images, videos, digital files, personalization, properties, translations, variation images), orders (receipts, transactions, shipments with tracking), payments and payment account ledger entries, shipping profiles with destinations and upgrades, return policies, processing profiles (readiness states), shop sections, holiday preferences, EU economic operators, reviews, the user's addresses, and the public catalogue (active listing search, shops, buyer and seller taxonomy, shipping carriers). Every request carries Etsy's app key, `x-api-key: <keystring>:<shared_secret>`. Connect with your own Etsy app (`oauth_2`, the default): authorization code with PKCE, one-hour access tokens and 90-day refresh tokens; the app's keystring and shared secret are the client id and client secret, and they also make the `x-api-key` header. With `api_key`, pass `keystring:shared_secret` as the key: only Etsy's public routes (marked "no OAuth scope" below) answer without a user token. New Etsy apps are Seller Apps: approved within minutes for a seller with an active shop, and they can only connect that seller's own shop; an app other sellers connect needs Etsy's manual Commercial Access review. Webhooks (Etsy's order, listing and inventory events) route by `shop_id`, which the plugin stores from `users.getMe` on the first call; each Webhook Portal endpoint has its own `whsec_` signing secret, and several can be stored separated by spaces. The webhooks work with processWebhook (self-hosted); Hub delivery needs Hub support. The `x-api-key` header needs the shared secret where the plugin runs: a sign-in brokered by Corsair Hub that keeps the client secret leaves the plugin no way to build it, so each call is refused until Hub passes the secret or sets the header.
+  Covers Etsy's Open API v3 for one connected seller: listings (drafts, updates, inventory and products, images, videos, digital files, personalization, properties, translations, variation images), orders (receipts, transactions, shipments with tracking), payments and payment account ledger entries, shipping profiles with destinations and upgrades, return policies, processing profiles (readiness states), shop sections, holiday preferences, EU economic operators, reviews, the user's addresses, and the public catalogue (active listing search, shops, buyer and seller taxonomy, shipping carriers). Every request carries Etsy's app key, `x-api-key: <keystring>:<shared_secret>`. Connect with your own Etsy app (`oauth_2`, the default): authorization code with PKCE, one-hour access tokens and 90-day refresh tokens; the app's keystring and shared secret are the client id and client secret, and they also make the `x-api-key` header. With `api_key`, pass `keystring:shared_secret` as the key: only Etsy's public routes (marked "no OAuth scope" below) answer without a user token. New Etsy apps are Seller Apps: approved within minutes for a seller with an active shop, and they can only connect that seller's own shop; an app other sellers connect needs Etsy's manual Commercial Access review. Webhooks (Etsy's order, listing and inventory events) route by `shop_id`, which the plugin stores from `users.getMe` on the account's first call, so an account receives webhooks once it has made one call (or once you set `shop_id`). Each Webhook Portal endpoint has its own `whsec_` signing secret; they belong to the app, so `oauth_2` stores them on the integration as `webhook_secret` (several separated by spaces), and an `api_key` account stores them as its `webhook_signature`. The webhooks work with processWebhook (self-hosted); Hub delivery needs Hub support. The `x-api-key` header needs the shared secret where the plugin runs: a sign-in brokered by Corsair Hub that keeps the client secret leaves the plugin no way to build it, so each call is refused until Hub passes the secret or sets the header.
 examples:
   read:
     path: receipts.list
@@ -18,7 +18,7 @@ examples:
     args: {"shop_id": 12345678, "quantity": 5, "title": "Vintage Duncan Toys Butterfly Yo-Yo, Red", "description": "Vintage Duncan Yo-Yo from 1976 with string, steel axle, and plastic body.", "price": 10.0, "who_made": "someone_else", "when_made": "1970s", "taxonomy_id": 1, "shipping_profile_id": 6722757781, "readiness_state_id": 18201076875}
 apiExamples:
   app.getTokenScopes:
-    args: {"token": "northwind-token"}
+    args: {"token": "12345678.O1zLuwveeKjpIqCQFfmR-PaMMpBmagH6DljRAkK9qt05OtRKiANJOyZlMx3WQ_o2FdComQGuoiAWy3dxyGI4Ke_76PR"}
   app.ping:
     args: {}
   buyerTaxonomy.listNodes:
@@ -26,7 +26,7 @@ apiExamples:
   buyerTaxonomy.listProperties:
     args: {"taxonomy_id": 1}
   economicOperators.create:
-    args: {"shop_id": 12345678, "operator_name": "northwind-operatorname", "email": "ada@northwind-outfitters.com", "first_line": "northwind-firstline", "city": "northwind-city", "zip": "northwind-zip", "country_iso": "northwind-countryiso", "phone": "northwind-phone"}
+    args: {"shop_id": 12345678, "operator_name": "Northwind Outfitters GmbH", "email": "ada@northwind-outfitters.com", "first_line": "Friedrichstraße 68", "city": "Berlin", "zip": "10117", "country_iso": "DE", "phone": "+49 30 1234567", "phone_country_iso": "DE"}
   economicOperators.get:
     args: {"shop_id": 12345678, "economic_operator_id": 1}
   economicOperators.list:
@@ -48,7 +48,7 @@ apiExamples:
   listingFiles.list:
     args: {"listing_id": 192837465, "shop_id": 12345678}
   listingFiles.upload:
-    args: {"shop_id": 12345678, "listing_id": 192837465}
+    args: {"shop_id": 12345678, "listing_id": 192837465, "file": {"base64": "V2FsbGV0IHNld2luZyBwYXR0ZXJuOiBjdXQgdHdvIDkgeCAxMSBjbSBwaWVjZXMgb2YgbGVhdGhlci4K", "filename": "wallet-sewing-pattern.txt", "contentType": "text/plain"}, "name": "wallet-sewing-pattern.txt", "rank": 1}
   listingImages.delete:
     args: {"shop_id": 12345678, "listing_id": 192837465, "listing_image_id": 1}
   listingImages.get:
@@ -56,7 +56,7 @@ apiExamples:
   listingImages.list:
     args: {"listing_id": 192837465}
   listingImages.upload:
-    args: {"shop_id": 12345678, "listing_id": 192837465}
+    args: {"shop_id": 12345678, "listing_id": 192837465, "image": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "filename": "leather-wallet-front.png", "contentType": "image/png"}, "rank": 1, "alt_text": "Brown leather bifold wallet, front"}
   listingInventory.get:
     args: {"listing_id": 192837465}
   listingInventory.getProduct:
@@ -68,13 +68,13 @@ apiExamples:
   listingPersonalization.get:
     args: {"listing_id": 192837465}
   listingPersonalization.update:
-    args: {"shop_id": 12345678, "listing_id": 192837465, "personalization_questions": [{"question_text": "northwind-questiontext", "question_type": "text_input", "required": true}]}
+    args: {"shop_id": 12345678, "listing_id": 192837465, "personalization_questions": [{"question_text": "Which initials should we engrave?", "question_type": "text_input", "required": true}]}
   listingProperties.delete:
     args: {"shop_id": 12345678, "listing_id": 192837465, "property_id": 1}
   listingProperties.list:
     args: {"shop_id": 12345678, "listing_id": 192837465}
   listingProperties.update:
-    args: {"shop_id": 12345678, "listing_id": 192837465, "property_id": 1, "value_ids": [1], "values": ["northwind-values"]}
+    args: {"shop_id": 12345678, "listing_id": 192837465, "property_id": 54142601979, "scale_id": 17, "value_ids": [1363], "values": ["4 (Youth)"]}
   listingTranslations.create:
     args: {"shop_id": 12345678, "listing_id": 192837465, "language": "de", "title": "Spring collection", "description": "Spring collection inventory"}
   listingTranslations.get:
@@ -92,7 +92,7 @@ apiExamples:
   listingVideos.list:
     args: {"listing_id": 192837465}
   listingVideos.upload:
-    args: {"shop_id": 12345678, "listing_id": 192837465}
+    args: {"shop_id": 12345678, "listing_id": 192837465, "video": {"base64": "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDE=", "filename": "leather-wallet.mp4", "contentType": "video/mp4"}, "name": "leather-wallet.mp4"}
   listings.createDraft:
     args: {"shop_id": 12345678, "quantity": 1, "title": "Spring collection", "description": "Spring collection inventory", "price": 1, "who_made": "i_did", "when_made": "made_to_order", "taxonomy_id": 1}
   listings.delete:
@@ -174,7 +174,7 @@ apiExamples:
   shippingProfiles.createDestination:
     args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "primary_cost": 1, "secondary_cost": 1}
   shippingProfiles.createUpgrade:
-    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "type": 0, "upgrade_name": "northwind-upgradename", "price": 1, "secondary_price": 1}
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "type": 0, "upgrade_name": "Priority shipping", "price": 5, "secondary_price": 2}
   shippingProfiles.delete:
     args: {"shop_id": 12345678, "shipping_profile_id": 6722757781}
   shippingProfiles.deleteDestination:

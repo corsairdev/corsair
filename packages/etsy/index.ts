@@ -46,8 +46,11 @@ export type EtsyPluginOptions = {
 	webhookHooks?: InternalEtsyPlugin['webhookHooks'];
 	/**
 	 * The default tenant's webhook signing secret(s): the `whsec_` secret of
-	 * each Webhook Portal endpoint, separated by spaces. A named tenant uses
-	 * the account's stored `webhook_signature`.
+	 * each Webhook Portal endpoint, separated by spaces. They belong to the
+	 * Etsy app, so `oauth_2` stores them on the integration as `webhook_secret`
+	 * (next to the client id and secret) for every account; an `api_key`
+	 * account, which core gives no integration fields, stores them as its
+	 * `webhook_signature`.
 	 */
 	webhookSecret?: string;
 	errorHandlers?: CorsairErrorHandler;
@@ -64,7 +67,8 @@ export const ETSY_ACCOUNT_FIELDS = ['shop_id'] as const;
 /** OAuth authorization code with PKCE and your own Etsy app (`oauth_2`), or the app key alone for Etsy's public routes (`api_key`). */
 export const etsyAuthConfig = {
 	api_key: { account: ETSY_ACCOUNT_FIELDS },
-	oauth_2: { account: ETSY_ACCOUNT_FIELDS },
+	// The Webhook Portal secrets belong to the app, like the client secret.
+	oauth_2: { integration: ['webhook_secret'], account: ETSY_ACCOUNT_FIELDS },
 } as const satisfies PluginAuthConfig;
 
 export type EtsyContext = CorsairPluginContext<
@@ -209,9 +213,23 @@ export function etsy<const T extends EtsyPluginOptions>(
 		keyBuilder: async (ctx: EtsyKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
-				// The option is the default tenant's; a named tenant uses its own secrets.
+				// The Webhook Portal secrets belong to the Etsy app: the option for the
+				// default tenant, else the integration's `webhook_secret` for any
+				// oauth_2 account, else (api_key accounts) the account's own.
 				if (isDefaultTenant && options.webhookSecret) {
 					return options.webhookSecret;
+				}
+				const keys = ctx.keys;
+				if (
+					ctx.authType === 'oauth_2' &&
+					keys &&
+					'get_integration_credentials' in keys
+				) {
+					const appSecret = await tryGetStoredKey(
+						async () =>
+							(await keys.get_integration_credentials()).webhook_secret ?? null,
+					);
+					if (appSecret) return appSecret;
 				}
 				return (
 					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ?? ''

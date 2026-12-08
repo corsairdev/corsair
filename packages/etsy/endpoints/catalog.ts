@@ -387,7 +387,8 @@ export const etsyEndpointMeta = {
 			'Retrieves all the files associated with the given digital listing. Requesting files from a physical listing returns an empty result.',
 	},
 	'listingFiles.upload': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Uploads a new file for a digital listing, or associates an existing file with a specific listing. You must either provide the `listing_file_id` of an existing file, or the name and binary file data for a file to upload. Associating an existing file to a physical listing converts the physical listing into a digital listing, which removes all shipping costs and any product and inventory variations.',
 	},
@@ -422,9 +423,10 @@ export const etsyEndpointMeta = {
 		description: 'Open API V3 endpoint to retrieve a ListingProduct by ID.',
 	},
 	'listingInventory.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Updates the inventory for a listing identified by a listing ID. The update fails if the supplied values for product sku, offering quantity, price, and/or processing profile are incompatible with values in `*_on_property` fields. When setting a price, assign a float equal to amount divided by divisor as specified in the Money resource.',
+			"Replaces the inventory of a listing: every product with its SKU, property values and offerings (price, quantity, enabled), and which properties set price, quantity, SKU or processing profile (`*_on_property`). Products left out are removed, and new prices show on a live listing at once. The update fails if the SKUs, quantities, prices or processing profiles don't fit the `*_on_property` fields. Prices are floats: the amount divided by the divisor of Etsy's Money resource.",
 	},
 	'listingPersonalization.delete': {
 		riskLevel: 'destructive',

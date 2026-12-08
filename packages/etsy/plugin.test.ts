@@ -40,7 +40,7 @@ describe('etsy plugin', () => {
 		expect(plugin.options?.authType).toBe('oauth_2');
 		expect(plugin.authConfig).toEqual({
 			api_key: { account: ['shop_id'] },
-			oauth_2: { account: ['shop_id'] },
+			oauth_2: { integration: ['webhook_secret'], account: ['shop_id'] },
 		});
 	});
 

@@ -19,7 +19,7 @@ Checks which OAuth scopes an Etsy access token holds: send the full token (`<use
 **Risk:** `read`
 
 ```ts
-await corsair.etsy.api.app.getTokenScopes({ token: 'northwind-token' });
+await corsair.etsy.api.app.getTokenScopes({ token: '12345678.O1zLuwveeKjpIqCQFfmR-PaMMpBmagH6DljRAkK9qt05OtRKiANJOyZlMx3WQ_o2FdComQGuoiAWy3dxyGI4Ke_76PR' });
 ```
 
 **Input**
@@ -190,13 +190,14 @@ Creates a new economic operator (a manufacturer or EU responsible person record)
 ```ts
 await corsair.etsy.api.economicOperators.create({
 	shop_id: 12345678,
-	operator_name: 'northwind-operatorname',
+	operator_name: 'Northwind Outfitters GmbH',
 	email: 'ada@northwind-outfitters.com',
-	first_line: 'northwind-firstline',
-	city: 'northwind-city',
-	zip: 'northwind-zip',
-	country_iso: 'northwind-countryiso',
-	phone: 'northwind-phone',
+	first_line: 'Friedrichstraße 68',
+	city: 'Berlin',
+	zip: '10117',
+	country_iso: 'DE',
+	phone: '+49 30 1234567',
+	phone_country_iso: 'DE',
 });
 ```
 
@@ -775,10 +776,16 @@ await corsair.etsy.api.listingFiles.list({ listing_id: 192837465, shop_id: 12345
 
 Uploads a new file for a digital listing, or associates an existing file with a specific listing. You must either provide the `listing_file_id` of an existing file, or the name and binary file data for a file to upload. Associating an existing file to a physical listing converts the physical listing into a digital listing, which removes all shipping costs and any product and inventory variations.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.etsy.api.listingFiles.upload({ shop_id: 12345678, listing_id: 192837465 });
+await corsair.etsy.api.listingFiles.upload({
+	shop_id: 12345678,
+	listing_id: 192837465,
+	file: { base64: 'V2FsbGV0IHNld2luZyBwYXR0ZXJuOiBjdXQgdHdvIDkgeCAxMSBjbSBwaWVjZXMgb2YgbGVhdGhlci4K', filename: 'wallet-sewing-pattern.txt', contentType: 'text/plain' },
+	name: 'wallet-sewing-pattern.txt',
+	rank: 1,
+});
 ```
 
 **Input**
@@ -983,7 +990,13 @@ Uploads or assigns an image to a listing identified by a shop ID with a listing 
 **Risk:** `write`
 
 ```ts
-await corsair.etsy.api.listingImages.upload({ shop_id: 12345678, listing_id: 192837465 });
+await corsair.etsy.api.listingImages.upload({
+	shop_id: 12345678,
+	listing_id: 192837465,
+	image: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', filename: 'leather-wallet-front.png', contentType: 'image/png' },
+	rank: 1,
+	alt_text: 'Brown leather bifold wallet, front',
+});
 ```
 
 **Input**
@@ -1272,9 +1285,9 @@ await corsair.etsy.api.listingInventory.getProduct({ listing_id: 192837465, prod
 
 `listingInventory.update`
 
-Updates the inventory for a listing identified by a listing ID. The update fails if the supplied values for product sku, offering quantity, price, and/or processing profile are incompatible with values in `*_on_property` fields. When setting a price, assign a float equal to amount divided by divisor as specified in the Money resource.
+Replaces the inventory of a listing: every product with its SKU, property values and offerings (price, quantity, enabled), and which properties set price, quantity, SKU or processing profile (`*_on_property`). Products left out are removed, and new prices show on a live listing at once. The update fails if the SKUs, quantities, prices or processing profiles don't fit the `*_on_property` fields. Prices are floats: the amount divided by the divisor of Etsy's Money resource.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.etsy.api.listingInventory.update({
@@ -1477,7 +1490,7 @@ Creates or updates personalization settings for a listing, allowing the seller t
 await corsair.etsy.api.listingPersonalization.update({
 	shop_id: 12345678,
 	listing_id: 192837465,
-	personalization_questions: [{ question_text: 'northwind-questiontext', question_type: 'text_input', required: true }],
+	personalization_questions: [{ question_text: 'Which initials should we engrave?', question_type: 'text_input', required: true }],
 });
 ```
 
@@ -1644,9 +1657,10 @@ Updates or populates the properties list defining product offerings for a listin
 await corsair.etsy.api.listingProperties.update({
 	shop_id: 12345678,
 	listing_id: 192837465,
-	property_id: 1,
-	value_ids: [1],
-	values: ['northwind-values'],
+	property_id: 54142601979,
+	scale_id: 17,
+	value_ids: [1363],
+	values: ['4 (Youth)'],
 });
 ```
 
@@ -5380,7 +5394,12 @@ Uploads a new video for a listing, or associates an existing video with a specif
 **Risk:** `write`
 
 ```ts
-await corsair.etsy.api.listingVideos.upload({ shop_id: 12345678, listing_id: 192837465 });
+await corsair.etsy.api.listingVideos.upload({
+	shop_id: 12345678,
+	listing_id: 192837465,
+	video: { base64: 'AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDE=', filename: 'leather-wallet.mp4', contentType: 'video/mp4' },
+	name: 'leather-wallet.mp4',
+});
 ```
 
 **Input**
@@ -7781,9 +7800,9 @@ await corsair.etsy.api.shippingProfiles.createUpgrade({
 	shop_id: 12345678,
 	shipping_profile_id: 6722757781,
 	type: 0,
-	upgrade_name: 'northwind-upgradename',
-	price: 1,
-	secondary_price: 1,
+	upgrade_name: 'Priority shipping',
+	price: 5,
+	secondary_price: 2,
 });
 ```
 

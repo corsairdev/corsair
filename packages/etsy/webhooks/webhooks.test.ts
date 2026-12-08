@@ -380,4 +380,36 @@ describe('Etsy webhook secret', () => {
 			),
 		).resolves.toBe('');
 	});
+
+	it("reads the app's secrets from the integration for any oauth_2 account", async () => {
+		const plugin = etsy({ webhookSecret: 'whsec_ZmFjdG9yeQ==' });
+		const appKeys = {
+			get_integration_credentials: () =>
+				Promise.resolve({
+					client_id: '1aa2bb33c44d55eeeeee6fff',
+					client_secret: 'a1b2c3d4e5',
+					redirect_url: null,
+					webhook_secret: `${firstSecret} ${secondSecret}`,
+				}),
+			get_webhook_signature: () => Promise.resolve('whsec_YWNjb3VudA=='),
+		};
+		await expect(
+			keyBuilderOf(plugin)(
+				{ authType: 'oauth_2', tenantId: 'northwind', keys: appKeys },
+				'webhook',
+			),
+		).resolves.toBe(`${firstSecret} ${secondSecret}`);
+		await expect(
+			keyBuilderOf(etsy())({ authType: 'oauth_2', keys: appKeys }, 'webhook'),
+		).resolves.toBe(`${firstSecret} ${secondSecret}`);
+	});
+
+	it("uses an api_key account's own stored secrets (core gives it no integration fields)", async () => {
+		await expect(
+			keyBuilderOf(etsy())(
+				{ authType: 'api_key', tenantId: 'northwind', keys },
+				'webhook',
+			),
+		).resolves.toBe(`${firstSecret} ${secondSecret}`);
+	});
 });

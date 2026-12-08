@@ -361,3 +361,21 @@ describe('Etsy sign-in', () => {
 		expect(stored.get('access_token')).toBe(fresh);
 	});
 });
+
+describe('Etsy risk levels', () => {
+	it.each([
+		// Associating a file converts a physical listing to digital: "removes all
+		// shipping costs and any product and inventory variations".
+		'listingFiles.upload',
+		// Replaces every product and offering; prices change on a live listing.
+		'listingInventory.update',
+		'listings.update',
+		'receipts.createShipment',
+	])('%s is destructive', (path) => {
+		const meta = etsy().endpointMeta as unknown as Record<
+			string,
+			{ riskLevel: string }
+		>;
+		expect(meta[path]?.riskLevel).toBe('destructive');
+	});
+});
