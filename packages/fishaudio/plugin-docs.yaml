@@ -6,9 +6,9 @@ domain: fish.audio
 description: "Generate and transcribe speech and manage Fish Audio voice models and phone agents with 105 operations."
 recommendedAuth: api_key
 overviewNote: |
-  Create a Fish Audio API key and grant the scopes required by your operations. Audio responses return a file. Timestamped HTTP text-to-speech returns the stream as text. The WebSocket APIs use a separate transport.
+  Create a Fish Audio API key and grant the scopes required by your operations. Audio responses return a file. Timestamped HTTP text-to-speech returns the stream as text. The WebSocket APIs use a separate transport. To mint an ephemeral token with `tts:write`, grant that scope to the parent API key first.
 
-  Create an Agent webhook with a signing secret, then store the agent ID and signing secret on the connection. The receiver accepts call-ended, call-analyzed, outbound dial-finished, and inbound call events. Acknowledging an inbound event lets Fish Audio apply the agent's configured dynamic-variable defaults.
+  For direct webhook delivery, create an Agent webhook with a signing secret. On `corsair.withTenant(id).fishaudio`, call `keys.set_fish_agent_id(agentId)` with the Fish Audio agent ID and `keys.set_webhook_signature(signingSecret)` with the Fish Audio signing secret. The receiver accepts call-ended, call-analyzed, outbound dial-finished, and inbound call events. Acknowledging an inbound event lets Fish Audio apply the agent's configured dynamic-variable defaults.
 examples:
   read:
     path: voices.list
@@ -74,7 +74,7 @@ apiExamples:
   availablePhoneNumbers.list:
     args: {}
   backgroundSounds.create:
-    args: {"file": {"base64": "UklGRgQAAABXQVZF", "filename": "intro.wav", "contentType": "audio/wav"}}
+    args: {"file": {"url": "https://raw.githubusercontent.com/Uberi/speech_recognition/master/examples/english.wav", "filename": "english.wav", "contentType": "audio/wav"}}
   backgroundSounds.delete:
     args: {"asset_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90"}
   backgroundSounds.list:
@@ -88,7 +88,7 @@ apiExamples:
   knowledgeFolders.update:
     args: {"folder_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90", "name": "Support agent"}
   knowledgeSources.create:
-    args: {"source": {"base64": "UklGRgQAAABXQVZF", "filename": "intro.wav", "contentType": "audio/wav"}}
+    args: {"source": {"base64": "IyBTdXBwb3J0IGhvdXJzCgpTdXBwb3J0IGlzIGF2YWlsYWJsZSA5IGFtIHRvIDUgcG0gb24gd2Vla2RheXMuCg==", "filename": "support-hours.md", "contentType": "text/markdown"}}
   knowledgeSources.delete:
     args: {"source_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90"}
   knowledgeSources.get:
@@ -156,7 +156,7 @@ apiExamples:
   speech.synthesizeWithTimestamps:
     args: {"text": "Welcome to the Fish Audio demo."}
   speech.transcribe:
-    args: {"audio": {"base64": "UklGRgQAAABXQVZF", "filename": "intro.wav", "contentType": "audio/wav"}}
+    args: {"audio": {"url": "https://raw.githubusercontent.com/Uberi/speech_recognition/master/examples/english.wav", "filename": "english.wav", "contentType": "audio/wav"}}
   testFolders.create:
     args: {"name": "Support agent"}
   testFolders.delete:
@@ -184,7 +184,7 @@ apiExamples:
   tests.update:
     args: {"test_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90"}
   tokens.mint:
-    args: {"scopes": ["tts"]}
+    args: {"scopes": ["tts:write"]}
   tools.create:
     args: {"name": "Support agent"}
   tools.delete:
@@ -206,7 +206,7 @@ apiExamples:
   tools.update:
     args: {"tool_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90"}
   voices.create:
-    args: {"type": "tts", "title": "Support voice", "train_mode": "fast", "voices": {"base64": "UklGRgQAAABXQVZF", "filename": "intro.wav", "contentType": "audio/wav"}}
+    args: {"type": "tts", "title": "Support voice", "train_mode": "fast", "voices": {"url": "https://raw.githubusercontent.com/Uberi/speech_recognition/master/examples/english.wav", "filename": "english.wav", "contentType": "audio/wav"}}
   voices.delete:
     args: {"id": "a1b2c3d4e5f60718293a4b5c6d7e8f90"}
   voices.design:

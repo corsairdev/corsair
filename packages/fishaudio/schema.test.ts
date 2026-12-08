@@ -169,3 +169,13 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+it('rejects unknown fields on the closed agent publish config', () => {
+	const schema = getFishaudioInputSchema('agents.publish');
+	const agent_id = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+	expect(schema.safeParse({ agent_id, config: {} }).success).toBe(true);
+	expect(
+		schema.safeParse({ agent_id, config: { not_a_config_field: true } })
+			.success,
+	).toBe(false);
+});

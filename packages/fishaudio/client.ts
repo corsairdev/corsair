@@ -320,7 +320,7 @@ const SECRET_KEY =
 type SentString = { text: string; wholeWord: boolean };
 
 /**
- * Every string this call sent (JSON body, query values, path values), longest
+ * Every string this call sent (body, query, path and caller headers), longest
  * first, so a message that quotes one back loses it while keeping its reason.
  * Any of them can be user data (a memory, a name), so length doesn't exempt
  * one; short ones are matched as whole words, so they can't take out letters
@@ -367,6 +367,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);

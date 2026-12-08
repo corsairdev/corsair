@@ -52,21 +52,20 @@ export function matchFishaudioTenant(
 function validSignature(raw: string, header: string, secret: string) {
 	const parts = header.split(',').map((value) => value.trim());
 	const writtenTimes = parts.filter((value) => value.startsWith('t='));
-	const writtenSignatures = parts.filter((value) => value.startsWith('v1='));
-	if (writtenTimes.length !== 1 || writtenSignatures.length !== 1) return false;
+	const signatures = parts
+		.filter((value) => /^v1=[a-f0-9]{64}$/.test(value))
+		.map((value) => value.slice(3));
+	if (writtenTimes.length !== 1 || signatures.length === 0) return false;
 	const time = writtenTimes[0]?.slice(2) ?? '';
-	const signature = writtenSignatures[0]?.slice(3) ?? '';
-	if (
-		!/^\d+$/.test(time) ||
-		!/^[a-f0-9]{64}$/.test(signature) ||
-		Math.abs(Date.now() / 1000 - Number(time)) > 300
-	)
+	if (!/^\d+$/.test(time) || Math.abs(Date.now() / 1000 - Number(time)) > 300)
 		return false;
 	const expected = createHmac('sha256', secret)
 		.update(`${time}.`)
 		.update(raw)
 		.digest();
-	return timingSafeEqual(expected, Buffer.from(signature, 'hex'));
+	return signatures.some((signature) =>
+		timingSafeEqual(expected, Buffer.from(signature, 'hex')),
+	);
 }
 
 function webhook(

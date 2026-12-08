@@ -83,6 +83,19 @@ it('checks Fish Audio webhook HMAC and the Hub path without a key', async () => 
 		'X-Fish-Webhook-Signature': `t=${timestamp},v1=${signature}`,
 	};
 	const handler = fishaudioWebhooksNested.calls.ended.handler;
+	const oldSignature = createHmac('sha256', 'rotated-mock-secret')
+		.update(`${timestamp}.${rawBody}`)
+		.digest('hex');
+	const rotatingHeaders = {
+		'X-Fish-Webhook-Signature': `t=${timestamp},v1=${oldSignature},v1=${signature}`,
+	};
+	await expect(
+		handler({ key: secret } as FishaudioContext, {
+			payload: event,
+			rawBody,
+			headers: rotatingHeaders,
+		}),
+	).resolves.toMatchObject({ statusCode: 200, data: event });
 	await expect(
 		handler({ key: secret } as FishaudioContext, {
 			payload: event,
@@ -134,4 +147,46 @@ it('requests the next voice page when has_more is true', async () => {
 		'https://api.fish.audio/model?page_size=1&page_number=1',
 		'https://api.fish.audio/model?page_size=1&page_number=2',
 	]);
+});
+
+it('sends a nullable knowledge source upload as a multipart file', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(Response.json({}));
+	await api.knowledgeSources.update({
+		source_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
+		source: {
+			base64: Buffer.from('Support hours are 9 to 5.').toString('base64'),
+			filename: 'support-hours.txt',
+			contentType: 'text/plain',
+		},
+	});
+	const [url, request] = fetchMock.mock.calls[0] ?? [];
+	expect(url).toBe(
+		'https://api.fish.audio/v1/agent/knowledge-sources/a1b2c3d4e5f60718293a4b5c6d7e8f90',
+	);
+	expect(request?.method).toBe('PATCH');
+	const file = (request?.body as FormData).get('source');
+	expect(file).toBeInstanceOf(File);
+	expect((file as File).name).toBe('support-hours.txt');
+	await expect((file as File).text()).resolves.toBe(
+		'Support hours are 9 to 5.',
+	);
+});
+
+it('redacts a workspace origin echoed in a session rejection', async () => {
+	const { api, fetchMock } = connect();
+	const origin = 'https://private-voice-workspace.example';
+	fetchMock.mockResolvedValueOnce(
+		Response.json({ detail: `Origin ${origin} is denied` }, { status: 403 }),
+	);
+	await expect(
+		api.sessions.create({
+			agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
+			origin,
+		}),
+	).rejects.toMatchObject({
+		status: 403,
+		message: 'Fishaudio 403: Origin [REDACTED] is denied',
+		body: { detail: 'Origin [REDACTED] is denied' },
+	});
 });

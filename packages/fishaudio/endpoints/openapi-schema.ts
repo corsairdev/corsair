@@ -156,6 +156,7 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			part = mergeAllOf(part.allOf);
 		}
 		if (!isRecord(part)) return undefined;
+		if (members.length === 1) return part;
 		if (Array.isArray(part.oneOf) || Array.isArray(part.anyOf)) {
 			return undefined;
 		}
