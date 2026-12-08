@@ -43,13 +43,10 @@ describe('heyreach plugin', () => {
 		});
 	});
 
-	it('prefers the key from options', async () => {
+	it('uses the default tenant key when storage is unavailable', async () => {
 		const plugin = heyreach({ ...{}, key: 'from-options' });
 		await expect(
-			keyBuilderOf(plugin)(
-				{ tenantId: 'default', keys: { get_api_key: async () => null } },
-				'endpoint',
-			),
+			keyBuilderOf(plugin)({ tenantId: 'default' }, 'endpoint'),
 		).resolves.toBe('from-options');
 	});
 
