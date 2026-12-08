@@ -49,7 +49,7 @@ pnpm add @corsair-dev/cleverreach
 | `flows.listHistory` | `cleverreach.api.flows.listHistory` | `read` | Lists a flow's saved earlier versions, with the IDs flows.restoreVersion takes. |
 | `flows.resetCaptchaDifficulty` | `cleverreach.api.flows.resetCaptchaDifficulty` | `destructive` | Removes a flow's custom captcha difficulty, so the form goes back to the default. |
 | `flows.restoreVersion` | `cleverreach.api.flows.restoreVersion` | `destructive` | Restores a flow to one of its earlier versions from flows.listHistory, replacing its current settings. |
-| `flows.setCaptchaDifficulty` | `cleverreach.api.flows.setCaptchaDifficulty` | `write` | Sets a custom captcha difficulty for a flow's form. |
+| `flows.setCaptchaDifficulty` | `cleverreach.api.flows.setCaptchaDifficulty` | `destructive` | Sets a custom captcha difficulty for a flow's public signup form. A lower difficulty lets more automated signups through, and each one gets a double opt-in email from the account. |
 | `groups.addToBlacklist` | `cleverreach.api.groups.addToBlacklist` | `write` | Adds an email address to one group's blocklist, so that group's mailings skip it. |
 | `groups.clear` | `cleverreach.api.groups.clear` | `destructive` | Deletes every receiver in a group but keeps the group and its settings. It can't be undone. |
 | `groups.create` | `cleverreach.api.groups.create` | `write` | Creates a group (receiver list). `name` is required; `receiver_info` describes who is on it, `locked` blocks changes and `backup` keeps a backup. |

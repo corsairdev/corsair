@@ -561,8 +561,10 @@ export const cleverreachEndpointMeta = {
 			'Restores a flow to one of its earlier versions from flows.listHistory, replacing its current settings.',
 	},
 	'flows.setCaptchaDifficulty': {
-		riskLevel: 'write',
-		description: "Sets a custom captcha difficulty for a flow's form.",
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Sets a custom captcha difficulty for a flow's public signup form. A lower difficulty lets more automated signups through, and each one gets a double opt-in email from the account.",
 	},
 	'groups.addToBlacklist': {
 		riskLevel: 'write',

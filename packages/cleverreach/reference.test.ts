@@ -264,6 +264,8 @@ describe('CleverReach risk levels', () => {
 		// The signup page is public at once.
 		['flows.create', 'destructive'],
 		['flows.restoreVersion', 'destructive'],
+		['flows.setCaptchaDifficulty', 'destructive'],
+		['flows.resetCaptchaDifficulty', 'destructive'],
 		['webhooks.register', 'destructive'],
 		// May list each registration's call token (unchecked live).
 		['webhooks.list', 'destructive'],
