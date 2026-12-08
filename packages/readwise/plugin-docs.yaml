@@ -1,0 +1,83 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Readwise's API documentation;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Readwise
+domain: readwise.io
+description: "Read and write Readwise highlights, books, tags and the daily review, and save, list, update and highlight Reader documents (29 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Connect with a Readwise **access token** from [readwise.io/access_token](https://readwise.io/access_token). One token reaches both the Readwise highlights API (v2) and the Reader API (v3). Readwise offers no OAuth app registration for other apps.
+
+  Readwise (`highlights.*`, `books.*`, the tag groups, `dailyReview.*`) keeps highlights grouped by their source, a "book": a book, article, tweet thread or podcast. `highlights.createMany` saves highlights and creates their books; `highlights.export` pulls everything with a cursor, and `updatedAfter` for what changed since.
+
+  Reader (`documents.*`, `documentTags.list`) keeps saved documents. Highlights and notes made in Reader are documents too, with `parent_id` set: `documents.createHighlight` highlights a passage of a saved document.
+
+  Limits: 240 requests a minute per token on most routes; 20 a minute on `highlights.list`, `books.list`, `documents.list`, `documents.updateMany`, `documents.delete` and `documentTags.list`; 50 a minute on `documents.create`, `documents.createHighlight` and `documents.update`. Over a limit Readwise answers 429 with `Retry-After` (seconds); the plugin waits that long, up to three times.
+examples:
+  read:
+    path: highlights.list
+    title: Highlights from one book
+    args: {"book_id": 1337, "highlighted_at__gt": "2020-02-01T21:35:53Z", "page_size": 10}
+  write:
+    path: documents.create
+    title: Save an article to Reader
+    args: {"url": "https://example.com/article/", "language": "de", "tags": ["tag3", "tag4"]}
+apiExamples:
+  auth.check:
+    args: {}
+  bookTags.create:
+    args: {"id": 1776, "name": "philosophy"}
+  bookTags.delete:
+    args: {"id": 1776, "tagId": 11311390}
+  bookTags.get:
+    args: {"id": 1776, "tagId": 11311390}
+  bookTags.list:
+    args: {"id": 1776}
+  bookTags.update:
+    args: {"id": 1776, "tagId": 11311390, "name": "continental philosophy"}
+  books.get:
+    args: {"id": 1776}
+  books.list:
+    args: {"page_size": 500, "category": "articles"}
+  books.update:
+    args: {"id": 1776, "title_override": "Early Retirement Extreme: A Philosophical and Practical Guide"}
+  dailyReview.complete:
+    args: {}
+  dailyReview.get:
+    args: {}
+  documentTags.list:
+    args: {}
+  documents.create:
+    args: {"url": "https://example.com/article/", "html": "<div><h1>This article is awesome</h1><p>content here!</p></div>", "language": "de", "tags": ["tag1", "tag2"]}
+  documents.createHighlight:
+    args: {"parent_id": "0000ffff2222eeee3333dddd4444", "content": "the passage, exactly as it appears in the document", "notes": "my note on this highlight", "tags": ["tag5"]}
+  documents.delete:
+    args: {"id": "0000ffff2222eeee3333dddd4444"}
+  documents.list:
+    args: {"location": "later"}
+  documents.update:
+    args: {"id": "0000ffff2222eeee3333dddd4444", "title": "Updated title", "location": "new"}
+  documents.updateMany:
+    args: {"updates": [{"id": "abc123", "location": "archive", "seen": true}, {"id": "def456", "category": "pdf"}, {"id": "ghi789", "tags": ["reading-list"]}]}
+  highlightTags.create:
+    args: {"id": 59767830, "name": "philosophy"}
+  highlightTags.delete:
+    args: {"id": 59767830, "tagId": 11311390}
+  highlightTags.get:
+    args: {"id": 59767830, "tagId": 11311390}
+  highlightTags.list:
+    args: {"id": 59767830}
+  highlightTags.update:
+    args: {"id": 59767830, "tagId": 11311390, "name": "continental philosophy"}
+  highlights.createMany:
+    args: {"highlights": [{"text": "Call me Ishmael", "title": "Moby Dick", "author": "Herman Melville", "source_type": "my_reading_app", "category": "books", "location_type": "page", "location": 3, "highlighted_at": "2020-07-14T20:11:24+00:00"}]}
+  highlights.delete:
+    args: {"id": 13}
+  highlights.export:
+    args: {"updatedAfter": "2022-09-13T16:41:53.186Z"}
+  highlights.get:
+    args: {"id": 13}
+  highlights.list:
+    args: {"book_id": 1337, "highlighted_at__gt": "2020-02-01T21:35:53Z", "page_size": 10}
+  highlights.update:
+    args: {"id": 13, "color": "green", "note": "This makes me think of what Marcus Aurelius wrote"}

@@ -1,0 +1,2062 @@
+{
+  "source": "https://readwise.io/api_deets and https://readwise.io/reader_api",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "auth.check",
+      "method": "GET",
+      "path": "/v2/auth/",
+      "tag": "Auth",
+      "summary": "Check the access token",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "id": "bookTags.create",
+      "method": "POST",
+      "path": "/v2/books/{id}/tags/",
+      "tag": "Book tags",
+      "summary": "Tag a book",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The book id.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 127,
+            "description": "The tag's name (127 characters at most)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "name"]
+      },
+      "output": {
+        "$ref": "Tag"
+      }
+    },
+    {
+      "id": "bookTags.delete",
+      "method": "DELETE",
+      "path": "/v2/books/{id}/tags/{tagId}/",
+      "tag": "Book tags",
+      "summary": "Remove a book tag",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The book id.",
+            "x-corsair-in": "path"
+          },
+          "tagId": {
+            "type": "integer",
+            "description": "The tag id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "tagId"]
+      }
+    },
+    {
+      "id": "bookTags.get",
+      "method": "GET",
+      "path": "/v2/books/{id}/tags/{tagId}/",
+      "tag": "Book tags",
+      "summary": "Get a book tag",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The book id.",
+            "x-corsair-in": "path"
+          },
+          "tagId": {
+            "type": "integer",
+            "description": "The tag id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "tagId"]
+      },
+      "output": {
+        "$ref": "Tag"
+      }
+    },
+    {
+      "id": "bookTags.list",
+      "method": "GET",
+      "path": "/v2/books/{id}/tags/",
+      "tag": "Book tags",
+      "summary": "List a book's tags",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The book id.",
+            "x-corsair-in": "path"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Results per page (default is 100, max is 1000).",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The page number (the pagination counter), from 1.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Results in all pages."
+          },
+          "next": {
+            "type": "string",
+            "description": "The next page URL; null on the last page.",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "Tag"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bookTags.update",
+      "method": "PATCH",
+      "path": "/v2/books/{id}/tags/{tagId}/",
+      "tag": "Book tags",
+      "summary": "Rename a book tag",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The book id.",
+            "x-corsair-in": "path"
+          },
+          "tagId": {
+            "type": "integer",
+            "description": "The tag id.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 127,
+            "description": "The tag's new name."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "tagId", "name"]
+      },
+      "output": {
+        "$ref": "Tag"
+      }
+    },
+    {
+      "id": "books.get",
+      "method": "GET",
+      "path": "/v2/books/{id}/",
+      "tag": "Books",
+      "summary": "Get a book",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The book id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Book"
+      }
+    },
+    {
+      "id": "books.list",
+      "method": "GET",
+      "path": "/v2/books/",
+      "tag": "Books",
+      "summary": "List books",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Results per page (default is 100, max is 1000).",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The page number (the pagination counter), from 1.",
+            "x-corsair-in": "query"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "books",
+              "articles",
+              "tweets",
+              "supplementals",
+              "podcasts"
+            ],
+            "description": "Only this category: `books`, `articles`, `tweets`, `supplementals` or `podcasts`.",
+            "x-corsair-in": "query"
+          },
+          "source": {
+            "type": "string",
+            "description": "Only books from this source, such as `kindle` or `api_article`.",
+            "x-corsair-in": "query"
+          },
+          "updated__lt": {
+            "type": "string",
+            "description": "Last updated before (ISO 8601, such as `2020-02-01T21:35:53Z`).",
+            "x-corsair-in": "query"
+          },
+          "updated__gt": {
+            "type": "string",
+            "description": "Last updated after (ISO 8601, such as `2020-02-01T21:35:53Z`).",
+            "x-corsair-in": "query"
+          },
+          "last_highlight_at__lt": {
+            "type": "string",
+            "description": "Last highlight made before (some books have none) (ISO 8601, such as `2020-02-01T21:35:53Z`).",
+            "x-corsair-in": "query"
+          },
+          "last_highlight_at__gt": {
+            "type": "string",
+            "description": "Last highlight made after (some books have none) (ISO 8601, such as `2020-02-01T21:35:53Z`).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Results in all pages."
+          },
+          "next": {
+            "type": "string",
+            "description": "The next page URL; null on the last page.",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "Book"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "books.update",
+      "method": "PATCH",
+      "path": "/v2/books/{id}/",
+      "tag": "Books",
+      "summary": "Update a book",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The book id.",
+            "x-corsair-in": "path"
+          },
+          "title_override": {
+            "type": "string",
+            "description": "A new title, shown in place of the original."
+          },
+          "author_override": {
+            "type": "string",
+            "description": "A new author, shown in place of the original."
+          },
+          "category": {
+            "type": "string",
+            "enum": ["books", "articles", "tweets", "podcasts"],
+            "description": "`books`, `articles`, `tweets` or `podcasts`."
+          },
+          "cover_image": {
+            "type": "string",
+            "description": "A new cover as base64 or a data URI (`data:image/png;base64,...`); JPEG, PNG, GIF or WebP. `null` removes it.",
+            "nullable": true
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["title_override"]
+          },
+          {
+            "required": ["author_override"]
+          },
+          {
+            "required": ["category"]
+          },
+          {
+            "required": ["cover_image"]
+          }
+        ],
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Book"
+      }
+    },
+    {
+      "id": "dailyReview.complete",
+      "method": "POST",
+      "path": "/v2/review/complete/",
+      "tag": "Daily review",
+      "summary": "Complete the daily review",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "review_id": {
+            "type": "integer"
+          },
+          "review_completed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "dailyReview.get",
+      "method": "GET",
+      "path": "/v2/review/",
+      "tag": "Daily review",
+      "summary": "Get the daily review",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "review_id": {
+            "type": "integer"
+          },
+          "review_url": {
+            "type": "string"
+          },
+          "review_completed": {
+            "type": "boolean"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "$ref": "ReviewHighlight"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "documentTags.list",
+      "method": "GET",
+      "path": "/v3/tags/",
+      "tag": "Document tags",
+      "summary": "List Reader tags",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pageCursor": {
+            "type": "string",
+            "description": "The `nextPageCursor` of the previous page.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Tags in all pages."
+          },
+          "nextPageCursor": {
+            "type": "string",
+            "description": "Pass as `pageCursor` for the next page; null on the last page.",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "DocumentTag"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "documents.create",
+      "method": "POST",
+      "path": "/v3/save/",
+      "tag": "Documents",
+      "summary": "Save a document to Reader",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The document's unique URL. Without one, a made-up value such as `https://yourapp.com#document1`."
+          },
+          "html": {
+            "type": "string",
+            "description": "The document's content as valid HTML. Without it, Reader scrapes the URL."
+          },
+          "should_clean_html": {
+            "type": "boolean",
+            "description": "Only with `html`: `true` cleans the HTML and parses the title and author from it (default `false`)."
+          },
+          "title": {
+            "type": "string",
+            "description": "Overwrites the document's title."
+          },
+          "author": {
+            "type": "string",
+            "description": "Overwrites the document's author."
+          },
+          "summary": {
+            "type": "string",
+            "description": "A summary of the document."
+          },
+          "language": {
+            "type": "string",
+            "description": "The document's language code, such as `en`, `de` or `en-US`. Without it, Reader detects the language."
+          },
+          "published_date": {
+            "type": "string",
+            "description": "When the document was published (ISO 8601; UTC by default), such as `2020-07-14T20:11:24+00:00`."
+          },
+          "image_url": {
+            "type": "string",
+            "description": "A cover image URL."
+          },
+          "location": {
+            "type": "string",
+            "enum": ["new", "later", "archive", "feed"],
+            "description": "Where it starts: `new` (default), `later`, `archive` or `feed`. A location the user turned off becomes their default one."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "article",
+              "email",
+              "rss",
+              "pdf",
+              "epub",
+              "tweet",
+              "video"
+            ],
+            "description": "`article`, `email`, `rss`, `pdf`, `epub`, `tweet` or `video`; guessed from the URL by default (usually `article`)."
+          },
+          "saved_using": {
+            "type": "string",
+            "description": "The source of the document (your app)."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags, such as `[\"tag1\", \"tag2\"]`."
+          },
+          "notes": {
+            "type": "string",
+            "description": "A top-level note on the document."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "SavedDocument"
+      }
+    },
+    {
+      "id": "documents.createHighlight",
+      "method": "POST",
+      "path": "/v3/save/",
+      "tag": "Documents",
+      "summary": "Highlight a passage in a Reader document",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parent_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id of the document to highlight."
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The passage to highlight, as it reads in the parent document's content."
+          },
+          "notes": {
+            "type": "string",
+            "description": "The note on the highlight."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags, such as `[\"tag1\", \"tag2\"]`."
+          },
+          "saved_using": {
+            "type": "string",
+            "description": "The source of the highlight (your app)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["parent_id", "content"]
+      },
+      "output": {
+        "$ref": "SavedDocument"
+      }
+    },
+    {
+      "id": "documents.delete",
+      "method": "DELETE",
+      "path": "/v3/delete/{id}/",
+      "tag": "Documents",
+      "summary": "Delete a Reader document",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The document id (from `documents.list` or `documents.create`).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "documents.list",
+      "method": "GET",
+      "path": "/v3/list/",
+      "tag": "Documents",
+      "summary": "List Reader documents",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "One document by id.",
+            "x-corsair-in": "query"
+          },
+          "updatedAfter": {
+            "type": "string",
+            "description": "Only documents updated after this date (ISO 8601).",
+            "x-corsair-in": "query"
+          },
+          "location": {
+            "type": "string",
+            "enum": ["new", "later", "shortlist", "archive", "feed"],
+            "description": "`new`, `later`, `shortlist`, `archive` or `feed`.",
+            "x-corsair-in": "query"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "article",
+              "email",
+              "rss",
+              "highlight",
+              "note",
+              "pdf",
+              "epub",
+              "tweet",
+              "video"
+            ],
+            "description": "`article`, `email`, `rss`, `highlight`, `note`, `pdf`, `epub`, `tweet` or `video`.",
+            "x-corsair-in": "query"
+          },
+          "tag": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string"
+            },
+            "description": "Tag keys (up to 5): documents having all of them. `[\"\"]` finds untagged documents. `documentTags.list` lists the keys.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Documents per page, 1 to 100 (default 100).",
+            "x-corsair-in": "query"
+          },
+          "pageCursor": {
+            "type": "string",
+            "description": "The `nextPageCursor` of the previous page.",
+            "x-corsair-in": "query"
+          },
+          "withHtmlContent": {
+            "type": "boolean",
+            "description": "`true` adds each document's `html_content` (slightly slower).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Documents in all pages."
+          },
+          "nextPageCursor": {
+            "type": "string",
+            "description": "Pass as `pageCursor` for the next page; null on the last page.",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "Document"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "documents.update",
+      "method": "PATCH",
+      "path": "/v3/update/{id}/",
+      "tag": "Documents",
+      "summary": "Update a Reader document",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The document id (from `documents.list` or `documents.create`).",
+            "x-corsair-in": "path"
+          },
+          "title": {
+            "type": "string",
+            "description": "Overwrites the document's title."
+          },
+          "author": {
+            "type": "string",
+            "description": "Overwrites the document's author."
+          },
+          "summary": {
+            "type": "string",
+            "description": "A summary of the document."
+          },
+          "language": {
+            "type": "string",
+            "description": "The document's language code, such as `en`, `de` or `en-US`."
+          },
+          "published_date": {
+            "type": "string",
+            "description": "When the document was published (ISO 8601; UTC by default), such as `2020-07-14T20:11:24+00:00`."
+          },
+          "image_url": {
+            "type": "string",
+            "description": "A cover image URL."
+          },
+          "seen": {
+            "type": "boolean",
+            "description": "`true` marks it seen (sets `first_opened_at` and `last_opened_at`); `false` clears them."
+          },
+          "reading_progress": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Reading progress from 0 to 1, as in `documents.list`; not yet for PDFs."
+          },
+          "location": {
+            "type": "string",
+            "enum": ["new", "later", "archive", "feed"],
+            "description": "`new`, `later`, `archive` or `feed`. A location the user turned off becomes their default one."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "article",
+              "email",
+              "rss",
+              "highlight",
+              "note",
+              "pdf",
+              "epub",
+              "tweet",
+              "video"
+            ],
+            "description": "`article`, `email`, `rss`, `highlight`, `note`, `pdf`, `epub`, `tweet` or `video`."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The tags (replaces the current ones), such as `[\"tag1\", \"tag2\"]`."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Replaces the document note, or the note on a highlight; `\"\"` clears it."
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["title"]
+          },
+          {
+            "required": ["author"]
+          },
+          {
+            "required": ["summary"]
+          },
+          {
+            "required": ["language"]
+          },
+          {
+            "required": ["published_date"]
+          },
+          {
+            "required": ["image_url"]
+          },
+          {
+            "required": ["seen"]
+          },
+          {
+            "required": ["reading_progress"]
+          },
+          {
+            "required": ["location"]
+          },
+          {
+            "required": ["category"]
+          },
+          {
+            "required": ["tags"]
+          },
+          {
+            "required": ["notes"]
+          }
+        ],
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "SavedDocument"
+      }
+    },
+    {
+      "id": "documents.updateMany",
+      "method": "PATCH",
+      "path": "/v3/bulk_update/",
+      "tag": "Documents",
+      "summary": "Update several Reader documents",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "updates": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "The changes, one item per document (50 at most).",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id"],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The document to update."
+                },
+                "title": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "language": {
+                  "type": "string",
+                  "description": "The document's language code, such as `en`, `de` or `en-US`."
+                },
+                "published_date": {
+                  "type": "string",
+                  "description": "When the document was published (ISO 8601; UTC by default), such as `2020-07-14T20:11:24+00:00`."
+                },
+                "image_url": {
+                  "type": "string",
+                  "description": "A cover image URL."
+                },
+                "seen": {
+                  "type": "boolean",
+                  "description": "Mark the document seen or unseen."
+                },
+                "reading_progress": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "From 0 to 1 (not for PDFs)."
+                },
+                "location": {
+                  "type": "string",
+                  "enum": ["new", "later", "archive", "feed"]
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "article",
+                    "email",
+                    "rss",
+                    "pdf",
+                    "epub",
+                    "tweet",
+                    "video"
+                  ]
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The tags (replaces all current ones)."
+                },
+                "notes": {
+                  "type": "string",
+                  "description": "Replaces the document note."
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["updates"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "success": {
+                  "type": "boolean"
+                },
+                "error": {
+                  "type": "string",
+                  "description": "Why this item failed."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "highlightTags.create",
+      "method": "POST",
+      "path": "/v2/highlights/{id}/tags/",
+      "tag": "Highlight tags",
+      "summary": "Tag a highlight",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The highlight id.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 127,
+            "description": "The tag's name (127 characters at most)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "name"]
+      },
+      "output": {
+        "$ref": "Tag"
+      }
+    },
+    {
+      "id": "highlightTags.delete",
+      "method": "DELETE",
+      "path": "/v2/highlights/{id}/tags/{tagId}/",
+      "tag": "Highlight tags",
+      "summary": "Remove a highlight tag",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The highlight id.",
+            "x-corsair-in": "path"
+          },
+          "tagId": {
+            "type": "integer",
+            "description": "The tag id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "tagId"]
+      }
+    },
+    {
+      "id": "highlightTags.get",
+      "method": "GET",
+      "path": "/v2/highlights/{id}/tags/{tagId}/",
+      "tag": "Highlight tags",
+      "summary": "Get a highlight tag",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The highlight id.",
+            "x-corsair-in": "path"
+          },
+          "tagId": {
+            "type": "integer",
+            "description": "The tag id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "tagId"]
+      },
+      "output": {
+        "$ref": "Tag"
+      }
+    },
+    {
+      "id": "highlightTags.list",
+      "method": "GET",
+      "path": "/v2/highlights/{id}/tags/",
+      "tag": "Highlight tags",
+      "summary": "List a highlight's tags",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The highlight id.",
+            "x-corsair-in": "path"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Results per page (default is 100, max is 1000).",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The page number (the pagination counter), from 1.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Results in all pages."
+          },
+          "next": {
+            "type": "string",
+            "description": "The next page URL; null on the last page.",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "Tag"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "highlightTags.update",
+      "method": "PATCH",
+      "path": "/v2/highlights/{id}/tags/{tagId}/",
+      "tag": "Highlight tags",
+      "summary": "Rename a highlight tag",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The highlight id.",
+            "x-corsair-in": "path"
+          },
+          "tagId": {
+            "type": "integer",
+            "description": "The tag id.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 127,
+            "description": "The tag's new name."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "tagId", "name"]
+      },
+      "output": {
+        "$ref": "Tag"
+      }
+    },
+    {
+      "id": "highlights.createMany",
+      "method": "POST",
+      "path": "/v2/highlights/",
+      "tag": "Highlights",
+      "summary": "Create highlights",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "highlights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8191,
+                  "description": "The highlight text (8,191 characters at most); the only required field."
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 511,
+                  "description": "Title of the book, article or podcast (the \"source\"), 511 characters at most. Without one, the highlight goes into a generic \"Quotes\" book."
+                },
+                "author": {
+                  "type": "string",
+                  "maxLength": 1024,
+                  "description": "Author of the source (1,024 characters at most)."
+                },
+                "image_url": {
+                  "type": "string",
+                  "maxLength": 2047,
+                  "description": "A cover image URL for the source (2,047 characters at most)."
+                },
+                "source_url": {
+                  "type": "string",
+                  "maxLength": 2047,
+                  "description": "The URL of the article or podcast (2,047 characters at most)."
+                },
+                "source_type": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 64,
+                  "pattern": "^\\S+$",
+                  "description": "A unique identifier for your app, 3 to 64 characters without spaces, such as `my_app`."
+                },
+                "category": {
+                  "type": "string",
+                  "enum": ["books", "articles", "tweets", "podcasts"],
+                  "description": "Where the highlight shows in the dashboard. Without it: `articles` when `source_url` is set, else `books`."
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 8191,
+                  "description": "A note on the highlight (8,191 characters at most); inline `.tags` in it create tags."
+                },
+                "location": {
+                  "type": "integer",
+                  "description": "The highlight's location in the source, used to order highlights. With `location_type: time_offset`, seconds from the start of the recording."
+                },
+                "location_type": {
+                  "type": "string",
+                  "enum": [
+                    "page",
+                    "location",
+                    "none",
+                    "order",
+                    "offset",
+                    "time_offset"
+                  ],
+                  "description": "How `location` counts (default `order`); set `location` with any other type."
+                },
+                "highlighted_at": {
+                  "type": "string",
+                  "description": "When the highlight was made (ISO 8601; UTC by default), such as `2020-07-14T20:11:24+00:00`."
+                },
+                "highlight_url": {
+                  "type": "string",
+                  "maxLength": 4095,
+                  "description": "A unique URL for this highlight (a tweet or a podcast snippet), 4,095 characters at most. Sending it again with new `text` updates that highlight."
+                }
+              },
+              "required": ["text"]
+            },
+            "description": "The highlights to save (one or more)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["highlights"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "CreatedBook"
+        }
+      }
+    },
+    {
+      "id": "highlights.delete",
+      "method": "DELETE",
+      "path": "/v2/highlights/{id}/",
+      "tag": "Highlights",
+      "summary": "Delete a highlight",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The highlight id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "highlights.export",
+      "method": "GET",
+      "path": "/v2/export/",
+      "tag": "Highlights",
+      "summary": "Export highlights",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "updatedAfter": {
+            "type": "string",
+            "description": "Only highlights updated after this date (ISO 8601).",
+            "x-corsair-in": "query"
+          },
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer"
+            },
+            "description": "Book ids (`user_book_id`s): only the highlights of these books. Sent comma-separated, as the docs ask.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "includeDeleted": {
+            "type": "boolean",
+            "description": "`true` also returns deleted highlights (with `is_deleted: true`), to sync deletions.",
+            "x-corsair-in": "query"
+          },
+          "pageCursor": {
+            "type": "string",
+            "description": "The `nextPageCursor` of the previous page.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "nextPageCursor": {
+            "type": "string",
+            "description": "Pass as `pageCursor` for the next page; null on the last page.",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "ExportBook"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "highlights.get",
+      "method": "GET",
+      "path": "/v2/highlights/{id}/",
+      "tag": "Highlights",
+      "summary": "Get a highlight",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The highlight id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Highlight"
+      }
+    },
+    {
+      "id": "highlights.list",
+      "method": "GET",
+      "path": "/v2/highlights/",
+      "tag": "Highlights",
+      "summary": "List highlights",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Results per page (default is 100, max is 1000).",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The page number (the pagination counter), from 1.",
+            "x-corsair-in": "query"
+          },
+          "book_id": {
+            "type": "integer",
+            "description": "Only the highlights of this book (see `books.list`).",
+            "x-corsair-in": "query"
+          },
+          "updated__lt": {
+            "type": "string",
+            "description": "Last updated before (ISO 8601, such as `2020-02-01T21:35:53Z`).",
+            "x-corsair-in": "query"
+          },
+          "updated__gt": {
+            "type": "string",
+            "description": "Last updated after (ISO 8601, such as `2020-02-01T21:35:53Z`).",
+            "x-corsair-in": "query"
+          },
+          "highlighted_at__lt": {
+            "type": "string",
+            "description": "Made before (some highlights have no `highlighted_at`) (ISO 8601, such as `2020-02-01T21:35:53Z`).",
+            "x-corsair-in": "query"
+          },
+          "highlighted_at__gt": {
+            "type": "string",
+            "description": "Made after (some highlights have no `highlighted_at`) (ISO 8601, such as `2020-02-01T21:35:53Z`).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Results in all pages."
+          },
+          "next": {
+            "type": "string",
+            "description": "The next page URL; null on the last page.",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "Highlight"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "highlights.update",
+      "method": "PATCH",
+      "path": "/v2/highlights/{id}/",
+      "tag": "Highlights",
+      "summary": "Update a highlight",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The highlight id.",
+            "x-corsair-in": "path"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8191,
+            "description": "The highlight text."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 8191,
+            "description": "The note on the highlight (`\"\"` clears it)."
+          },
+          "location": {
+            "type": "integer",
+            "description": "The highlight's location in the source, used to order highlights."
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 4095,
+            "description": "The unique URL of the highlight (a tweet or a podcast snippet)."
+          },
+          "color": {
+            "type": "string",
+            "enum": ["yellow", "blue", "pink", "orange", "green", "purple"],
+            "description": "The color tag: yellow, blue, pink, orange, green or purple."
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["text"]
+          },
+          {
+            "required": ["note"]
+          },
+          {
+            "required": ["location"]
+          },
+          {
+            "required": ["url"]
+          },
+          {
+            "required": ["color"]
+          }
+        ],
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Highlight"
+      }
+    }
+  ],
+  "definitions": {
+    "Book": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "A book, article, tweet thread or podcast: the source of highlights.",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "The book id."
+        },
+        "title": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string",
+          "nullable": true
+        },
+        "category": {
+          "type": "string",
+          "description": "`books`, `articles`, `tweets`, `supplementals` or `podcasts`."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where the highlights came from (`kindle`, `api_article`, `reader`, ...)."
+        },
+        "num_highlights": {
+          "type": "integer"
+        },
+        "last_highlight_at": {
+          "type": "string",
+          "nullable": true
+        },
+        "updated": {
+          "type": "string"
+        },
+        "cover_image_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "highlights_url": {
+          "type": "string",
+          "description": "The book in the Readwise web app."
+        },
+        "source_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "asin": {
+          "type": "string",
+          "nullable": true
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "Tag"
+          }
+        },
+        "document_note": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "CreatedBook": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "A book that `highlights.createMany` created or updated.",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "The book id."
+        },
+        "title": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string",
+          "nullable": true
+        },
+        "category": {
+          "type": "string",
+          "description": "`books`, `articles`, `tweets`, `supplementals` or `podcasts`."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where the highlights came from (`kindle`, `api_article`, `reader`, ...)."
+        },
+        "num_highlights": {
+          "type": "integer"
+        },
+        "last_highlight_at": {
+          "type": "string",
+          "nullable": true
+        },
+        "updated": {
+          "type": "string"
+        },
+        "cover_image_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "highlights_url": {
+          "type": "string",
+          "description": "The book in the Readwise web app."
+        },
+        "source_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "asin": {
+          "type": "string",
+          "nullable": true
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "Tag"
+          }
+        },
+        "document_note": {
+          "type": "string",
+          "nullable": true
+        },
+        "modified_highlights": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "The highlights this request created or updated."
+        }
+      }
+    },
+    "Document": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "A Reader document. Highlights and notes are documents too, with `parent_id` set.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The document id."
+        },
+        "url": {
+          "type": "string",
+          "description": "The document in the Reader web app."
+        },
+        "source_url": {
+          "type": "string",
+          "description": "The original URL.",
+          "nullable": true
+        },
+        "title": {
+          "type": "string",
+          "nullable": true
+        },
+        "author": {
+          "type": "string",
+          "nullable": true
+        },
+        "source": {
+          "type": "string",
+          "nullable": true
+        },
+        "category": {
+          "type": "string",
+          "description": "`article`, `email`, `rss`, `highlight`, `note`, `pdf`, `epub`, `tweet` or `video`."
+        },
+        "location": {
+          "type": "string",
+          "description": "`new`, `later`, `shortlist`, `archive` or `feed`.",
+          "nullable": true
+        },
+        "tags": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Tags, keyed by tag key (`{}` when none)."
+        },
+        "site_name": {
+          "type": "string",
+          "nullable": true
+        },
+        "word_count": {
+          "type": "integer",
+          "nullable": true
+        },
+        "reading_time": {
+          "type": "string",
+          "nullable": true
+        },
+        "listening_time": {
+          "type": "string",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "description": "The document note, or the note on a highlight.",
+          "nullable": true
+        },
+        "published_date": {
+          "type": "string",
+          "nullable": true
+        },
+        "summary": {
+          "type": "string",
+          "nullable": true
+        },
+        "image_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent_id": {
+          "type": "string",
+          "description": "For a highlight, its document; for a note, its highlight.",
+          "nullable": true
+        },
+        "highlight_offset": {
+          "type": "integer",
+          "description": "A highlight's character offset in the parent's plain text.",
+          "nullable": true
+        },
+        "highlight_location": {
+          "type": "string",
+          "description": "A highlight's `<start>,<end>` position in the parent's `html_content`.",
+          "nullable": true
+        },
+        "reading_progress": {
+          "type": "number",
+          "nullable": true
+        },
+        "first_opened_at": {
+          "type": "string",
+          "nullable": true
+        },
+        "last_opened_at": {
+          "type": "string",
+          "nullable": true
+        },
+        "saved_at": {
+          "type": "string",
+          "nullable": true
+        },
+        "last_moved_at": {
+          "type": "string",
+          "nullable": true
+        },
+        "html_content": {
+          "type": "string",
+          "description": "The content as HTML, with `withHtmlContent`.",
+          "nullable": true
+        }
+      }
+    },
+    "DocumentTag": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "The tag key, as `tag` on `documents.list` takes it."
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "ExportBook": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "user_book_id": {
+          "type": "integer",
+          "description": "The book id (as `id` elsewhere)."
+        },
+        "is_deleted": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string",
+          "nullable": true
+        },
+        "readable_title": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "nullable": true
+        },
+        "cover_image_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "unique_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "book_tags": {
+          "type": "array",
+          "items": {
+            "$ref": "Tag"
+          }
+        },
+        "category": {
+          "type": "string"
+        },
+        "document_note": {
+          "type": "string",
+          "nullable": true
+        },
+        "summary": {
+          "type": "string",
+          "nullable": true
+        },
+        "readwise_url": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "external_id": {
+          "type": "string",
+          "description": "The Reader document id, when `source` is `reader`.",
+          "nullable": true
+        },
+        "asin": {
+          "type": "string",
+          "nullable": true
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "$ref": "ExportHighlight"
+          }
+        }
+      }
+    },
+    "ExportHighlight": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "is_deleted": {
+          "type": "boolean",
+          "description": "Set on deleted highlights (with `includeDeleted`)."
+        },
+        "text": {
+          "type": "string"
+        },
+        "location": {
+          "type": "integer",
+          "nullable": true
+        },
+        "location_type": {
+          "type": "string",
+          "nullable": true
+        },
+        "note": {
+          "type": "string",
+          "nullable": true
+        },
+        "color": {
+          "type": "string",
+          "nullable": true
+        },
+        "highlighted_at": {
+          "type": "string",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "external_id": {
+          "type": "string",
+          "nullable": true
+        },
+        "end_location": {
+          "type": "integer",
+          "nullable": true
+        },
+        "url": {
+          "type": "string",
+          "nullable": true
+        },
+        "book_id": {
+          "type": "integer"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "Tag"
+          }
+        },
+        "is_favorite": {
+          "type": "boolean"
+        },
+        "is_discard": {
+          "type": "boolean"
+        },
+        "readwise_url": {
+          "type": "string"
+        }
+      }
+    },
+    "Highlight": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "The highlight id."
+        },
+        "text": {
+          "type": "string",
+          "description": "The highlighted text."
+        },
+        "note": {
+          "type": "string",
+          "description": "The note on the highlight.",
+          "nullable": true
+        },
+        "location": {
+          "type": "integer",
+          "description": "The highlight's location in the source.",
+          "nullable": true
+        },
+        "location_type": {
+          "type": "string",
+          "description": "How `location` counts: page, location, order, offset or time_offset.",
+          "nullable": true
+        },
+        "highlighted_at": {
+          "type": "string",
+          "description": "When the highlight was made (ISO 8601); not set on some highlights.",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "string",
+          "description": "When Readwise stored it."
+        },
+        "updated": {
+          "type": "string",
+          "description": "Last update."
+        },
+        "url": {
+          "type": "string",
+          "description": "The unique URL of the highlight (a tweet or a podcast snippet).",
+          "nullable": true
+        },
+        "color": {
+          "type": "string",
+          "description": "The color tag (`\"\"` when none)."
+        },
+        "book_id": {
+          "type": "integer",
+          "description": "The book (source) the highlight belongs to."
+        },
+        "external_id": {
+          "type": "string",
+          "description": "The id in the app the highlight came from.",
+          "nullable": true
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "Tag"
+          }
+        },
+        "end_location": {
+          "type": "integer",
+          "description": "Where the highlight ends.",
+          "nullable": true
+        },
+        "readwise_url": {
+          "type": "string",
+          "description": "The highlight in the Readwise web app."
+        }
+      }
+    },
+    "ReviewHighlight": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "nullable": true
+        },
+        "author": {
+          "type": "string",
+          "nullable": true
+        },
+        "url": {
+          "type": "string",
+          "nullable": true
+        },
+        "source_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "source_type": {
+          "type": "string",
+          "nullable": true
+        },
+        "category": {
+          "type": "string",
+          "nullable": true
+        },
+        "location_type": {
+          "type": "string",
+          "nullable": true
+        },
+        "location": {
+          "type": "integer",
+          "nullable": true
+        },
+        "note": {
+          "type": "string",
+          "nullable": true
+        },
+        "highlighted_at": {
+          "type": "string",
+          "nullable": true
+        },
+        "highlight_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "image_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "api_source": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "SavedDocument": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The document id."
+        },
+        "url": {
+          "type": "string",
+          "description": "The document in the Reader web app."
+        }
+      }
+    },
+    "Tag": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "A tag on a highlight or a book.",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "The tag id."
+        },
+        "name": {
+          "type": "string",
+          "description": "The tag name."
+        }
+      }
+    }
+  }
+}
