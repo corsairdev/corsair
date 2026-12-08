@@ -158,7 +158,7 @@ export const zohocalendarEndpointMeta = {
 	},
 	'events.patch': {
 		riskLevel: 'destructive',
-		description: 'Update only the supplied event fields.',
+		description: 'Update event fields or submit an attendee-only change.',
 	},
 	'events.search': {
 		riskLevel: 'read',

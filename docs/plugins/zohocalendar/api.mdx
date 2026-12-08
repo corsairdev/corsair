@@ -777,7 +777,7 @@ await corsair.zohocalendar.api.events.move({ calendar_uid: '849d6badb4e04acc9186
 
 `events.patch`
 
-Update only the supplied event fields.
+Update event fields or submit an attendee-only change.
 
 **Risk:** `destructive`
 
@@ -796,7 +796,8 @@ await corsair.zohocalendar.api.events.patch({
 |------|------|----------|-------------|
 | `calendar_uid` | `string` | Yes | — |
 | `event_uid` | `string` | Yes | — |
-| `eventdata` | `object` | Yes | — |
+| `eventdata` | `object` | No | — |
+| `attendeedata` | `object` | No | Attendee-only updates. Supply this field or eventdata. |
 | `etag` | `string` | No | — |
 
 <AccordionGroup>
@@ -814,6 +815,7 @@ await corsair.zohocalendar.api.events.patch({
   location?: string,
   etag?: string | number,
   uid?: string,
+  recurrence_edittype?: only | following | all,
   recurrenceid?: string,
   isallday?: boolean | true | false,
   isprivate?: boolean | true | false,
@@ -838,6 +840,22 @@ await corsair.zohocalendar.api.events.patch({
   conference_type?: string,
   notifytype?: string,
   rrule?: string,
+  notify_attendee?: 0 | 1 | 2
+}
+```
+</Accordion>
+
+<Accordion title="attendeedata full type">
+
+```ts
+{
+  attendees: {
+    email: string,
+    zid?: string | number,
+    permission?: string | number,
+    attendance?: 0 | 1 | 2,
+    status?: NEEDS-ACTION | ACCEPTED | DECLINED | TENTATIVE
+  }[],
   notify_attendee?: 0 | 1 | 2
 }
 ```
@@ -968,6 +986,7 @@ await corsair.zohocalendar.api.events.update({
   location?: string,
   etag?: string | number,
   uid?: string,
+  recurrence_edittype?: only | following | all,
   recurrenceid?: string,
   isallday?: boolean | true | false,
   isprivate?: boolean | true | false,

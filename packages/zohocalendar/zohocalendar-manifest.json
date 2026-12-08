@@ -1293,6 +1293,11 @@
                 "type": "string",
                 "minLength": 1
               },
+              "recurrence_edittype": {
+                "type": "string",
+                "enum": ["only", "following", "all"],
+                "description": "Which occurrences to update when editing a recurring event."
+              },
               "recurrenceid": {
                 "type": "string",
                 "minLength": 1
@@ -1429,6 +1434,44 @@
             "additionalProperties": false,
             "x-corsair-in": "query"
           },
+          "attendeedata": {
+            "type": "object",
+            "description": "Attendee-only updates. Supply this field or eventdata.",
+            "x-corsair-in": "query",
+            "additionalProperties": false,
+            "required": ["attendees"],
+            "properties": {
+              "attendees": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["email"],
+                  "properties": {
+                    "email": { "type": "string", "format": "email" },
+                    "zid": {
+                      "anyOf": [{ "type": "string" }, { "type": "integer" }]
+                    },
+                    "permission": {
+                      "anyOf": [{ "type": "string" }, { "type": "integer" }]
+                    },
+                    "attendance": { "type": "integer", "enum": [0, 1, 2] },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "NEEDS-ACTION",
+                        "ACCEPTED",
+                        "DECLINED",
+                        "TENTATIVE"
+                      ]
+                    }
+                  }
+                }
+              },
+              "notify_attendee": { "type": "integer", "enum": [0, 1, 2] }
+            }
+          },
           "etag": {
             "type": "string",
             "minLength": 1,
@@ -1436,7 +1479,7 @@
             "x-corsair-header": "etag"
           }
         },
-        "required": ["calendar_uid", "event_uid", "eventdata"]
+        "required": ["calendar_uid", "event_uid"]
       },
       "output": {
         "type": "object",
@@ -1599,6 +1642,11 @@
               "uid": {
                 "type": "string",
                 "minLength": 1
+              },
+              "recurrence_edittype": {
+                "type": "string",
+                "enum": ["only", "following", "all"],
+                "description": "Which occurrences to update when editing a recurring event."
               },
               "recurrenceid": {
                 "type": "string",

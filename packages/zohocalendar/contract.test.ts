@@ -239,3 +239,85 @@ test('accepts the documented event-based free/busy response', () => {
 		getZohoCalendarOutputSchema('availability.get').parse(documented),
 	).toEqual(documented);
 });
+
+// https://www.zoho.com/calendar/help/api/patch-partial-update-event.html
+it('patches only attendee data through the documented query parameter', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ events: [] }));
+	const event = {
+		calendar_uid: '1683be4ab6c74d2ab02e6440a0b34d4a',
+		event_uid: '00ddd721fa414033bf127e9e74aac381@zoho.com',
+	};
+	const attendeedata = {
+		attendees: [{ email: 'attendee@example.test', permission: '1' }],
+		notify_attendee: 1 as const,
+	};
+	await api.events.patch(ctx, { ...event, attendeedata });
+	const url = new URL(String(fetch.mock.calls[0]?.[0]));
+	expect(url.origin).toBe('https://calendar.zoho.com');
+	expect(url.pathname).toBe(
+		'/api/v1/calendars/1683be4ab6c74d2ab02e6440a0b34d4a/events/00ddd721fa414033bf127e9e74aac381%40zoho.com',
+	);
+	expect(JSON.parse(String(url.searchParams.get('attendeedata')))).toEqual(
+		attendeedata,
+	);
+	expect(url.searchParams.has('eventdata')).toBe(false);
+	expect(fetch.mock.calls[0]?.[1]?.method).toBe('PATCH');
+});
+
+it('forwards a recurring edit scope on PATCH and PUT', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ events: [] }));
+	const event = {
+		calendar_uid: '1683be4ab6c74d2ab02e6440a0b34d4a',
+		event_uid: 'event@zoho.com',
+		etag: '1683716863334',
+	};
+	const recurrence = {
+		recurrenceid: '20270128T103000Z',
+		recurrence_edittype: 'only' as const,
+	};
+	await api.events.patch(ctx, {
+		...event,
+		eventdata: { ...recurrence, title: 'Quarterly plan' },
+	});
+	await api.events.update(ctx, {
+		...event,
+		eventdata: {
+			...recurrence,
+			dateandtime: { start: '20270128T103000Z', end: '20270128T110000Z' },
+		},
+	});
+	expect(
+		fetch.mock.calls.map(([url, init]) => [
+			init?.method,
+			JSON.parse(String(new URL(String(url)).searchParams.get('eventdata')))
+				.recurrence_edittype,
+		]),
+	).toEqual([
+		['PATCH', 'only'],
+		['PUT', 'only'],
+	]);
+});
+
+it('returns a valid 1 MiB PDF inline to direct SDK callers', async () => {
+	const pdf = new Uint8Array(1024 * 1024);
+	pdf.set(new TextEncoder().encode('%PDF-1.7'));
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(pdf, {
+			headers: { 'content-type': 'application/pdf' },
+		}),
+	);
+	const result = await api.attachments.download(ctx, {
+		calendar_uid: '1683be4ab6c74d2ab02e6440a0b34d4a',
+		event_uid: 'event@zoho.com',
+		file_id: '310935000000203007',
+		apimode: 'download',
+	});
+	expect(result.byteLength).toBe(pdf.length);
+	expect(Buffer.from(result.contentBase64 ?? '', 'base64')).toEqual(
+		Buffer.from(pdf),
+	);
+});

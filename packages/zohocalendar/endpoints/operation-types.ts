@@ -234,48 +234,67 @@ export type ZohoCalendarOperationInputs = {
 			notifytype?: string;
 		};
 	};
-	'events.patch': {
-		calendar_uid: string;
-		event_uid: string;
-		eventdata: {
-			title?: string;
-			dateandtime?: {
-				start: string;
-				end: string;
-				timezone?: string;
-			};
-			description?: string;
-			location?: string;
-			etag?: string | number;
-			uid?: string;
-			recurrenceid?: string;
-			rrule?: string;
-			notify_attendee?: 0 | 1 | 2;
-			isallday?: boolean | 'true' | 'false';
-			isprivate?: boolean | 'true' | 'false';
-			issendnotification?: boolean | 'true' | 'false';
-			transparency?: string;
-			color?: string;
-			attendees?: Array<{
-				email: string;
-				name?: string;
-				status?: string;
-				permission?: string;
-			}>;
-			reminders?: Array<{
-				action: string;
-				minutes: number | string;
-			}>;
-			attach?: {
-				fileId?: string;
-				rmAttachId?: string;
-			};
-			conference?: string;
-			conference_type?: string;
-			notifytype?: string;
-		};
-		etag?: string;
-	};
+	'events.patch':
+		| {
+				calendar_uid: string;
+				event_uid: string;
+				eventdata: {
+					title?: string;
+					dateandtime?: {
+						start: string;
+						end: string;
+						timezone?: string;
+					};
+					description?: string;
+					location?: string;
+					etag?: string | number;
+					uid?: string;
+					recurrenceid?: string;
+					recurrence_edittype?: 'only' | 'following' | 'all';
+					rrule?: string;
+					notify_attendee?: 0 | 1 | 2;
+					isallday?: boolean | 'true' | 'false';
+					isprivate?: boolean | 'true' | 'false';
+					issendnotification?: boolean | 'true' | 'false';
+					transparency?: string;
+					color?: string;
+					attendees?: Array<{
+						email: string;
+						name?: string;
+						status?: string;
+						permission?: string;
+					}>;
+					reminders?: Array<{
+						action: string;
+						minutes: number | string;
+					}>;
+					attach?: {
+						fileId?: string;
+						rmAttachId?: string;
+					};
+					conference?: string;
+					conference_type?: string;
+					notifytype?: string;
+				};
+				etag?: string;
+				attendeedata?: never;
+		  }
+		| {
+				calendar_uid: string;
+				event_uid: string;
+				etag?: string;
+				eventdata?: never;
+				attendeedata: {
+					attendees: Array<{
+						email: string;
+						zid?: string | number;
+						permission?: string | number;
+						attendance?: 0 | 1 | 2;
+						status?: 'NEEDS-ACTION' | 'ACCEPTED' | 'DECLINED' | 'TENTATIVE';
+					}>;
+					notify_attendee?: 0 | 1 | 2;
+				};
+		  };
 	'events.search': {
 		calendar_uid: string;
 		searchtext: string;
@@ -300,6 +319,7 @@ export type ZohoCalendarOperationInputs = {
 			etag?: string | number;
 			uid?: string;
 			recurrenceid?: string;
+			recurrence_edittype?: 'only' | 'following' | 'all';
 			rrule?: string;
 			notify_attendee?: 0 | 1 | 2;
 			isallday?: boolean | 'true' | 'false';

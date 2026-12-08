@@ -316,9 +316,17 @@ export function createZohoCalendarOperation<Id extends ZohoCalendarOperationId>(
 				`Invalid input for zohocalendar ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
 			);
 		}
+		const attendeeOnly =
+			id === 'events.patch' && parsedInput.data.attendeedata !== undefined;
+		if (
+			id === 'events.patch' &&
+			attendeeOnly === (parsedInput.data.eventdata !== undefined)
+		) {
+			throw new Error('Supply exactly one of eventdata or attendeedata.');
+		}
 		if (
 			id === 'events.update' ||
-			id === 'events.patch' ||
+			(id === 'events.patch' && !attendeeOnly) ||
 			id === 'events.delete'
 		) {
 			const data = parsedInput.data.eventdata;
@@ -440,6 +448,7 @@ export function createZohoCalendarOperation<Id extends ZohoCalendarOperationId>(
 			}
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
+				maxBytes: ZOHOCALENDAR_UPLOAD_MAX_BYTES,
 			});
 		} else if (operation.response === 'text') {
 			request.responseType = 'binary';
