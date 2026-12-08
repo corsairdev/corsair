@@ -1,0 +1,2341 @@
+{
+  "source": "https://currencyapi.com/docs/openapi.yaml",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "countries.list",
+      "method": "GET",
+      "path": "/v3/countries",
+      "tag": "Metadata",
+      "summary": "List countries",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "CountriesResponse"
+      }
+    },
+    {
+      "id": "currencies.list",
+      "method": "GET",
+      "path": "/v3/currencies",
+      "tag": "Metadata",
+      "summary": "List supported currencies",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "CurrencyCode"
+            },
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "type": {
+            "type": "string",
+            "enum": ["fiat", "metal", "crypto"],
+            "description": "Filter the returned currencies by type.",
+            "x-corsair-in": "query"
+          },
+          "as_html": {
+            "type": "boolean",
+            "default": false,
+            "description": "When `true`, returns an HTML table of currency codes and names instead of a JSON payload.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "CurrenciesResponse"
+      }
+    },
+    {
+      "id": "official.compare",
+      "method": "GET",
+      "path": "/v3/official/compare",
+      "tag": "Official rates",
+      "summary": "Compare one currency pair across central banks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "base_currency": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{3}$",
+            "description": "The currency to convert from.",
+            "x-corsair-in": "query"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{3}$",
+            "description": "The currency to convert to. Must differ from `base_currency`.",
+            "x-corsair-in": "query"
+          },
+          "date": {
+            "type": "string",
+            "description": "Compare the publications for this date (format `YYYY-MM-DD`): each bank's newest publication on or before it, from up to 14 days before. Omit for each bank's newest publication.",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Comma-separated list of the central banks to compare (codes of `/v3/official/sources`, e.g. `ecb,fed`). By default every bank.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "xlsx"],
+            "default": "json",
+            "description": "`json` (default), `csv` (`source,source_name,country,date,base_currency,currency,value,cross_rates,reference`) or `xlsx` (the same table as an Excel workbook, `official-compare.xlsx`).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["base_currency", "currency"]
+      },
+      "output": {
+        "$ref": "OfficialCompareResponse"
+      }
+    },
+    {
+      "id": "official.get",
+      "method": "GET",
+      "path": "/v3/official",
+      "tag": "Official rates",
+      "summary": "Official central bank exchange rates",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "ecb",
+              "boe",
+              "cnb",
+              "nbp",
+              "norges",
+              "riksbank",
+              "nationalbanken",
+              "mnb",
+              "bnr",
+              "nbu",
+              "tcmb",
+              "nbm",
+              "nbrm",
+              "cbbh",
+              "cbr",
+              "nbg",
+              "cba",
+              "cbar",
+              "nbk",
+              "cbu",
+              "nbt",
+              "boi",
+              "pboc",
+              "bnm",
+              "bi",
+              "nrb",
+              "rba",
+              "fed",
+              "boc",
+              "bcb",
+              "bcra",
+              "bcrp",
+              "sfc",
+              "cbn",
+              "sarb"
+            ],
+            "description": "The central bank whose official rates to return. See `/v3/official/sources` for each bank's currencies and history.",
+            "x-corsair-in": "query"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date to get the official rates for (format `YYYY-MM-DD`). Omit for the newest publication. May be tomorrow, since some banks (e.g. the NBU) set their rate a day ahead.",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "base_currency": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{3}$",
+            "description": "The currency all values are relative to. Defaults to the bank's own currency, which gives the official values as published; any other currency the bank publishes gives cross rates calculated from them.",
+            "x-corsair-in": "query"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{3}$"
+            },
+            "description": "Comma-separated list of currency codes to include (e.g. `USD,GBP`). Codes the bank does not publish are left out. By default every currency of the publication is returned.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "compare": {
+            "type": "string",
+            "enum": ["market"],
+            "description": "`market` adds the market rate of the publication day to each rate: `market`, that day's close from `/v3/historical` (for a publication dated today, the latest market rate at your plan's update interval), and `difference_pct`, (official / market − 1) × 100 with 4 decimals. Both are null where the market has no rate for the currency or the base currency. Adds `market_last_updated_at`, when that market rate is from.",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "xlsx"],
+            "default": "json",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has one row per currency and publication: `date,source,base_currency,currency,value,reference` (plus `market,difference_pct` with `compare=market`), values without exponent notation, ready for spreadsheets. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as the download `official.xlsx`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["source"]
+      },
+      "output": {
+        "$ref": "OfficialRatesResponse"
+      }
+    },
+    {
+      "id": "official.listSources",
+      "method": "GET",
+      "path": "/v3/official/sources",
+      "tag": "Official rates",
+      "summary": "List central bank sources",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{3}$",
+            "description": "Only banks that publish a rate for this currency, or publish against it.",
+            "x-corsair-in": "query"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "europe",
+              "asia",
+              "africa",
+              "north-america",
+              "south-america",
+              "oceania"
+            ],
+            "description": "Only banks in this region.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "OfficialSourcesResponse"
+      }
+    },
+    {
+      "id": "official.listRange",
+      "method": "GET",
+      "path": "/v3/official/range",
+      "tag": "Official rates",
+      "summary": "Official central bank exchange rates for a date range",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "ecb",
+              "boe",
+              "cnb",
+              "nbp",
+              "norges",
+              "riksbank",
+              "nationalbanken",
+              "mnb",
+              "bnr",
+              "nbu",
+              "tcmb",
+              "nbm",
+              "nbrm",
+              "cbbh",
+              "cbr",
+              "nbg",
+              "cba",
+              "cbar",
+              "nbk",
+              "cbu",
+              "nbt",
+              "boi",
+              "pboc",
+              "bnm",
+              "bi",
+              "nrb",
+              "rba",
+              "fed",
+              "boc",
+              "bcb",
+              "bcra",
+              "bcrp",
+              "sfc",
+              "cbn",
+              "sarb"
+            ],
+            "description": "The central bank whose official rates to return. See `/v3/official/sources` for each bank's currencies and history.",
+            "x-corsair-in": "query"
+          },
+          "date_from": {
+            "type": "string",
+            "description": "First date of the range (format `YYYY-MM-DD`).",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "date_to": {
+            "type": "string",
+            "description": "Last date of the range (format `YYYY-MM-DD`), at most 366 days after `date_from`.",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "base_currency": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{3}$",
+            "description": "The currency all values are relative to. Defaults to the bank's own currency, which gives the official values as published; any other currency the bank publishes gives cross rates calculated from them.",
+            "x-corsair-in": "query"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{3}$"
+            },
+            "description": "Comma-separated list of currency codes to include (e.g. `USD,GBP`). Codes the bank does not publish are left out. By default every currency of the publication is returned.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "compare": {
+            "type": "string",
+            "enum": ["market"],
+            "description": "`market` adds the market rate of the publication day to each rate: `market`, that day's close from `/v3/historical` (for a publication dated today, the latest market rate at your plan's update interval), and `difference_pct`, (official / market − 1) × 100 with 4 decimals. Both are null where the market has no rate for the currency or the base currency. Adds `market_last_updated_at`, when that market rate is from.",
+            "x-corsair-in": "query"
+          },
+          "accuracy": {
+            "type": "string",
+            "enum": ["day", "week", "month"],
+            "default": "day",
+            "description": "`day` (default): every publication. `week`: only the last publication of each week (Monday to Sunday). `month`: only the last publication of each month (the month-end rates).",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "xlsx", "datev", "erpnext", "odoo"],
+            "default": "json",
+            "description": "`json` (default), `csv` (`date,source,base_currency,currency,value,reference`, plus `market,difference_pct` with `compare=market`), `xlsx` (the same table as an Excel workbook, `official-range.xlsx`), or a file to import into accounting software: `datev` (rates against EUR only), `erpnext` or `odoo` (exactly one currency).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["source", "date_from", "date_to"]
+      },
+      "output": {
+        "$ref": "OfficialRangeResponse"
+      }
+    },
+    {
+      "id": "rates.getAverage",
+      "method": "GET",
+      "path": "/v3/average",
+      "tag": "Rates",
+      "summary": "Average, low and high rates per month, quarter or year",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "date_from": {
+            "type": "string",
+            "description": "First day (`YYYY-MM-DD`), 1999-01-01 or later.",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "date_to": {
+            "type": "string",
+            "description": "Last day (`YYYY-MM-DD`), yesterday at the latest.",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "period": {
+            "type": "string",
+            "enum": ["month", "quarter", "year", "total"],
+            "default": "month",
+            "description": "How to group the days.",
+            "x-corsair-in": "query"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ecb",
+              "boe",
+              "cnb",
+              "nbp",
+              "norges",
+              "riksbank",
+              "nationalbanken",
+              "mnb",
+              "bnr",
+              "nbu",
+              "tcmb",
+              "nbm",
+              "nbrm",
+              "cbbh",
+              "cbr",
+              "nbg",
+              "cba",
+              "cbar",
+              "nbk",
+              "cbu",
+              "nbt",
+              "boi",
+              "pboc",
+              "bnm",
+              "bi",
+              "nrb",
+              "rba",
+              "fed",
+              "boc",
+              "bcb",
+              "bcra",
+              "bcrp",
+              "sfc",
+              "cbn",
+              "sarb"
+            ],
+            "description": "Average a central bank's official publications instead of market rates (see `/v3/official/sources`). Rates are then against the bank's own currency unless `base_currency` is set, `date_from` and `date_to` may be at most 366 days apart, `days` counts publications and currencies are those the bank publishes. Cannot be combined with `type`.",
+            "x-corsair-in": "query"
+          },
+          "base_currency": {
+            "$ref": "CurrencyCode",
+            "description": "The base currency that all returned values are relative to. Defaults to `USD`.",
+            "x-corsair-in": "query"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "CurrencyCode"
+            },
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "type": {
+            "type": "string",
+            "enum": ["fiat", "metal", "crypto"],
+            "description": "Filter the returned currencies by type.",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "xlsx"],
+            "default": "json",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["date_from", "date_to"]
+      },
+      "output": {
+        "$ref": "AverageResponse"
+      }
+    },
+    {
+      "id": "rates.convert",
+      "method": "GET",
+      "path": "/v3/convert",
+      "tag": "Rates",
+      "summary": "Convert a value between currencies",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000000000,
+            "description": "The value to convert. Must be greater than 0 and at most 10^18. Required unless `values` is sent; not together with `values`.",
+            "x-corsair-in": "query"
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000000000000
+            },
+            "description": "Up to 100 values to convert (each greater than 0 and at most 10^18), comma-separated or as `values[]=`. `data` becomes a list with one entry per value, in the order sent. The request costs one request.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "date": {
+            "type": "string",
+            "description": "Optional date to convert against historical rates (format `YYYY-MM-DD`). Must be at least one day in the past. Omit for the latest rates. Not together with `datetime`.",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "datetime": {
+            "type": "string",
+            "description": "Convert at this moment within your plan's intraday history (ISO 8601): the rate of the minute, quarter hour or hour it falls in, as `/v3/rate` finds it. `meta.last_updated_at` is that point. Needs a plan with intraday updates (`403` on daily plans); moments beyond the plan's history return a `422`.",
+            "x-corsair-in": "query"
+          },
+          "base_currency": {
+            "$ref": "CurrencyCode",
+            "description": "The base currency that all returned values are relative to. Defaults to `USD`.",
+            "x-corsair-in": "query"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "CurrencyCode"
+            },
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "type": {
+            "type": "string",
+            "enum": ["fiat", "metal", "crypto"],
+            "description": "Filter the returned currencies by type.",
+            "x-corsair-in": "query"
+          },
+          "round_step": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000000000,
+            "description": "Adds `rounded`: every converted value rounded to a multiple of this step (greater than 0, at most 10^18), e.g. `0.05`, `1` or `10`. Not together with `price_ending`; not with `shape=compact`.",
+            "x-corsair-in": "query"
+          },
+          "price_ending": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMaximum": 1,
+            "description": "Adds `rounded`: every converted value rounded to a price with this ending (at least 0, below 1), e.g. `0.99` turns 10.97 into 10.99. Not together with `round_step`; not with `shape=compact`.",
+            "x-corsair-in": "query"
+          },
+          "round_mode": {
+            "type": "string",
+            "enum": ["nearest", "up", "down"],
+            "default": "nearest",
+            "description": "How `round_step` and `price_ending` round: to the `nearest` candidate (default), always `up` or always `down`.",
+            "x-corsair-in": "query"
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Adds `formatted`: every converted value as text in this ICU locale (e.g. `de_AT`, `en-US`), with the currency's symbol and decimal places (at most 8; none with a whole-number `round_step`). With rounding, the rounded price is formatted. An unknown locale returns a `422`. Not with `shape=compact`.",
+            "x-corsair-in": "query"
+          },
+          "shape": {
+            "type": "string",
+            "enum": ["default", "compact"],
+            "default": "default",
+            "description": "`default`: every rate as `{\"code\": \"EUR\", \"value\": 0.918456}`. `compact`: plain values, `\"EUR\": 0.918456`.",
+            "x-corsair-in": "query"
+          },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1).",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "xlsx"],
+            "default": "json",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "oneOf": [
+          {
+            "$ref": "ExchangeRatesResponse"
+          },
+          {
+            "$ref": "ConvertValuesResponse"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rates.getFluctuation",
+      "method": "GET",
+      "path": "/v3/fluctuation",
+      "tag": "Rates",
+      "summary": "How rates changed between two dates",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "date_from": {
+            "type": "string",
+            "description": "First day (`YYYY-MM-DD`).",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "date_to": {
+            "type": "string",
+            "description": "Last day (`YYYY-MM-DD`), on or after `date_from`.",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "base_currency": {
+            "$ref": "CurrencyCode",
+            "description": "The base currency that all returned values are relative to. Defaults to `USD`.",
+            "x-corsair-in": "query"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "CurrencyCode"
+            },
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "type": {
+            "type": "string",
+            "enum": ["fiat", "metal", "crypto"],
+            "description": "Filter the returned currencies by type.",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "xlsx"],
+            "default": "json",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["date_from", "date_to"]
+      },
+      "output": {
+        "$ref": "FluctuationResponse"
+      }
+    },
+    {
+      "id": "rates.getPair",
+      "method": "GET",
+      "path": "/v3/rate",
+      "tag": "Rates",
+      "summary": "Exchange rate of one currency pair",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "CurrencyCode",
+            "description": "The currency to convert from.",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "$ref": "CurrencyCode",
+            "description": "The currency to convert to.",
+            "x-corsair-in": "query"
+          },
+          "date": {
+            "type": "string",
+            "description": "The close of this past day (format `YYYY-MM-DD`). Not together with `datetime`.",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "datetime": {
+            "type": "string",
+            "description": "A moment within your plan's intraday history (ISO 8601). A moment not stored yet gets the newest rate.",
+            "x-corsair-in": "query"
+          },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1).",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "text", "xlsx"],
+            "default": "json",
+            "description": "`json` (default), `csv` (`from,to,rate,inverse,last_updated_at`), `xlsx` (the same table as an Excel workbook, `rate.xlsx`) or `text` (only the rate, as plain text without exponent notation).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["from", "to"]
+      },
+      "output": {
+        "$ref": "RateResponse"
+      }
+    },
+    {
+      "id": "rates.getHistorical",
+      "method": "GET",
+      "path": "/v3/historical",
+      "tag": "Rates",
+      "summary": "Historical exchange rates",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Date to retrieve historical rates for (format `YYYY-MM-DD`). Required unless `dates` is sent; not together with `dates`.",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "dates": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 31,
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Up to 31 dates (format `YYYY-MM-DD`), comma-separated or as `dates[]=`. Each date is answered once, oldest first, and costs one request.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "base_currency": {
+            "$ref": "CurrencyCode",
+            "description": "The base currency that all returned values are relative to. Defaults to `USD`.",
+            "x-corsair-in": "query"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "CurrencyCode"
+            },
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "type": {
+            "type": "string",
+            "enum": ["fiat", "metal", "crypto"],
+            "description": "Filter the returned currencies by type.",
+            "x-corsair-in": "query"
+          },
+          "shape": {
+            "type": "string",
+            "enum": ["default", "compact"],
+            "default": "default",
+            "description": "`default`: every rate as `{\"code\": \"EUR\", \"value\": 0.918456}`. `compact`: plain values, `\"EUR\": 0.918456`.",
+            "x-corsair-in": "query"
+          },
+          "inverse": {
+            "type": "boolean",
+            "default": false,
+            "description": "`true` adds `inverse` to every rate: the value of one unit of the currency in the base currency (1 / value). Not with `shape=compact`.",
+            "x-corsair-in": "query"
+          },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1).",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "xlsx"],
+            "default": "json",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "oneOf": [
+          {
+            "$ref": "ExchangeRatesResponse"
+          },
+          {
+            "$ref": "HistoricalDatesResponse"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rates.getLatest",
+      "method": "GET",
+      "path": "/v3/latest",
+      "tag": "Rates",
+      "summary": "Latest exchange rates",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "base_currency": {
+            "$ref": "CurrencyCode",
+            "description": "The base currency that all returned values are relative to. Defaults to `USD`.",
+            "x-corsair-in": "query"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "CurrencyCode"
+            },
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "type": {
+            "type": "string",
+            "enum": ["fiat", "metal", "crypto"],
+            "description": "Filter the returned currencies by type.",
+            "x-corsair-in": "query"
+          },
+          "include": {
+            "type": "string",
+            "enum": ["change"],
+            "description": "`change` adds `change` and `change_pct` to every rate: the difference to the close of the day before `last_updated_at` (`meta.change_since`), computed like `/v3/fluctuation`. Null when that close has no rate for the currency. Not with `shape=compact`.",
+            "x-corsair-in": "query"
+          },
+          "shape": {
+            "type": "string",
+            "enum": ["default", "compact"],
+            "default": "default",
+            "description": "`default`: every rate as `{\"code\": \"EUR\", \"value\": 0.918456}`. `compact`: plain values, `\"EUR\": 0.918456`.",
+            "x-corsair-in": "query"
+          },
+          "inverse": {
+            "type": "boolean",
+            "default": false,
+            "description": "`true` adds `inverse` to every rate: the value of one unit of the currency in the base currency (1 / value). Not with `shape=compact`.",
+            "x-corsair-in": "query"
+          },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1).",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "xlsx"],
+            "default": "json",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ExchangeRatesResponse"
+      }
+    },
+    {
+      "id": "rates.getMatrix",
+      "method": "GET",
+      "path": "/v3/matrix",
+      "tag": "Rates",
+      "summary": "Cross rates between several currencies",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "currencies": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 25,
+            "items": {
+              "$ref": "CurrencyCode"
+            },
+            "description": "2 to 25 currency codes, comma-separated (e.g. `USD,EUR,GBP`) or as `currencies[]=`. Rows and columns keep this order.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "date": {
+            "type": "string",
+            "description": "The close of this past day (format `YYYY-MM-DD`).",
+            "x-corsair-in": "query",
+            "format": "date"
+          },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1).",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "xlsx"],
+            "default": "json",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["currencies"]
+      },
+      "output": {
+        "$ref": "MatrixResponse"
+      }
+    },
+    {
+      "id": "rates.listOhlc",
+      "method": "GET",
+      "path": "/v3/ohlc",
+      "tag": "Rates",
+      "summary": "Hourly or daily OHLC candles",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "currencies": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "$ref": "CurrencyCode"
+            },
+            "description": "1 to 10 currency codes, comma-separated (e.g. `EUR,GBP`) or as `currencies[]=`.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "base_currency": {
+            "$ref": "CurrencyCode",
+            "description": "The base currency that all returned values are relative to. Defaults to `USD`.",
+            "x-corsair-in": "query"
+          },
+          "interval": {
+            "type": "string",
+            "enum": ["hour", "day"],
+            "default": "day",
+            "description": "The length of each candle.",
+            "x-corsair-in": "query"
+          },
+          "datetime_start": {
+            "type": "string",
+            "description": "Start of the range as an ISO 8601 datetime or date (e.g. `2026-09-29T00:00:00Z`). The first candle is the one this moment falls in.",
+            "x-corsair-in": "query"
+          },
+          "datetime_end": {
+            "type": "string",
+            "description": "End of the range as an ISO 8601 datetime or date, on or after `datetime_start`. The last candle is the one this moment falls in.",
+            "x-corsair-in": "query"
+          },
+          "shape": {
+            "type": "string",
+            "enum": ["default", "compact"],
+            "default": "default",
+            "description": "`default`: every rate as `{\"code\": \"EUR\", \"value\": 0.918456}`. `compact`: plain values, `\"EUR\": 0.918456`.",
+            "x-corsair-in": "query"
+          },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1).",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "xlsx"],
+            "default": "json",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["currencies", "datetime_start", "datetime_end"]
+      },
+      "output": {
+        "$ref": "OhlcResponse"
+      }
+    },
+    {
+      "id": "rates.listRange",
+      "method": "GET",
+      "path": "/v3/range",
+      "tag": "Rates",
+      "summary": "Historical exchange rates for a time range",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "datetime_start": {
+            "type": "string",
+            "description": "Start of the range as an ISO 8601 datetime (e.g. `2021-11-30T23:59:59Z`). Must be before or equal to `datetime_end`.",
+            "x-corsair-in": "query"
+          },
+          "datetime_end": {
+            "type": "string",
+            "description": "End of the range as an ISO 8601 datetime (e.g. `2021-12-31T23:59:59Z`). Must be after or equal to `datetime_start`.",
+            "x-corsair-in": "query"
+          },
+          "accuracy": {
+            "type": "string",
+            "enum": ["day", "hour", "quarter_hour", "minute", "week", "month"],
+            "default": "day",
+            "description": "The interval accuracy of the returned data.",
+            "x-corsair-in": "query"
+          },
+          "base_currency": {
+            "$ref": "CurrencyCode",
+            "description": "The base currency that all returned values are relative to. Defaults to `USD`.",
+            "x-corsair-in": "query"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "CurrencyCode"
+            },
+            "description": "Comma-separated list of currency codes to include (e.g. `EUR,USD,CAD`). The array form `currencies[]=EUR&currencies[]=USD` is also accepted. By default all supported currencies are returned.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "type": {
+            "type": "string",
+            "enum": ["fiat", "metal", "crypto"],
+            "description": "Filter the returned currencies by type.",
+            "x-corsair-in": "query"
+          },
+          "orient": {
+            "type": "string",
+            "enum": ["datetime", "currency"],
+            "default": "datetime",
+            "description": "`datetime` (default): one point per datetime. `currency`: one series per currency, keyed by code.",
+            "x-corsair-in": "query"
+          },
+          "shape": {
+            "type": "string",
+            "enum": ["default", "compact"],
+            "default": "default",
+            "description": "`default`: every rate as `{\"code\": \"EUR\", \"value\": 0.918456}`. `compact`: plain values, `\"EUR\": 0.918456`.",
+            "x-corsair-in": "query"
+          },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Round every value to this many decimals (0 to 10). By default values carry up to 10 decimals (10 significant digits below 0.1).",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "csv", "xlsx"],
+            "default": "json",
+            "description": "`json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g. `latest.xlsx`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["datetime_start", "datetime_end"]
+      },
+      "output": {
+        "$ref": "RangeResponse"
+      }
+    },
+    {
+      "id": "status.get",
+      "method": "GET",
+      "path": "/v3/status",
+      "tag": "Metadata",
+      "summary": "Account quota status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "StatusResponse"
+      }
+    }
+  ],
+  "definitions": {
+    "AverageResponse": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "description": "`market`, or the central bank code given in `source`."
+            },
+            "base_currency": {
+              "$ref": "CurrencyCode"
+            },
+            "period": {
+              "type": "string",
+              "enum": ["month", "quarter", "year", "total"]
+            },
+            "date_from": {
+              "type": "string"
+            },
+            "date_to": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source",
+            "base_currency",
+            "period",
+            "date_from",
+            "date_to"
+          ]
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "string",
+                "description": "`2026-01`, `2026-Q1`, `2026`, or `date_from/date_to` for `total`."
+              },
+              "date_from": {
+                "type": "string",
+                "description": "First day with data in this period."
+              },
+              "date_to": {
+                "type": "string",
+                "description": "Last day with data in this period."
+              },
+              "days": {
+                "type": "integer",
+                "description": "Number of days (or publications) averaged."
+              },
+              "currencies": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "$ref": "CurrencyCode"
+                    },
+                    "value": {
+                      "type": "number",
+                      "description": "Average rate over the period."
+                    },
+                    "min": {
+                      "type": "number",
+                      "description": "Lowest daily rate in the period."
+                    },
+                    "max": {
+                      "type": "number",
+                      "description": "Highest daily rate in the period."
+                    }
+                  },
+                  "required": ["code", "value", "min", "max"]
+                }
+              }
+            },
+            "required": ["period", "date_from", "date_to", "days", "currencies"]
+          }
+        }
+      },
+      "required": ["meta", "data"]
+    },
+    "Candle": {
+      "type": "object",
+      "properties": {
+        "datetime": {
+          "type": "string",
+          "description": "Start of the hour or day."
+        },
+        "open": {
+          "type": "number",
+          "description": "The close of the candle before."
+        },
+        "high": {
+          "type": "number",
+          "description": "The highest rate in the candle."
+        },
+        "low": {
+          "type": "number",
+          "description": "The lowest rate in the candle."
+        },
+        "close": {
+          "type": "number",
+          "description": "The stored rate at the end of the hour or day."
+        }
+      },
+      "required": ["datetime", "open", "high", "low", "close"]
+    },
+    "ConvertValuesResponse": {
+      "type": "object",
+      "description": "`/v3/convert` with `values`: one entry per value, in the order sent.",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "last_updated_at": {
+              "type": "string",
+              "description": "When the rates used were last updated (ISO 8601, UTC)."
+            },
+            "base_currency": {
+              "$ref": "CurrencyCode"
+            },
+            "values": {
+              "type": "array",
+              "description": "The values converted, in the order sent.",
+              "items": {
+                "type": "number"
+              }
+            },
+            "date": {
+              "type": "string",
+              "description": "The requested date, when one was sent."
+            }
+          },
+          "required": ["last_updated_at", "base_currency", "values"]
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number",
+                "description": "The value converted."
+              },
+              "currencies": {
+                "$ref": "RatesMap"
+              }
+            },
+            "required": ["value", "currencies"]
+          }
+        }
+      },
+      "required": ["meta", "data"]
+    },
+    "CountriesResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object"
+          }
+        }
+      },
+      "required": ["data"]
+    },
+    "CurrenciesResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "CurrencyInfo"
+          }
+        }
+      },
+      "required": ["data"]
+    },
+    "CurrencyCode": {
+      "type": "string",
+      "description": "A supported currency code (ISO 4217 for fiat and metals, common tickers for crypto).",
+      "enum": [
+        "AED",
+        "AFN",
+        "ALL",
+        "AMD",
+        "ANG",
+        "AOA",
+        "ARS",
+        "AUD",
+        "AWG",
+        "AZN",
+        "BAM",
+        "BBD",
+        "BDT",
+        "BGN",
+        "BHD",
+        "BIF",
+        "BMD",
+        "BND",
+        "BOB",
+        "BRL",
+        "BSD",
+        "BTN",
+        "BWP",
+        "BYN",
+        "BYR",
+        "BZD",
+        "CAD",
+        "CDF",
+        "CHF",
+        "CLF",
+        "CLP",
+        "CNH",
+        "CNY",
+        "COP",
+        "CRC",
+        "CUC",
+        "CUP",
+        "CVE",
+        "CZK",
+        "DJF",
+        "DKK",
+        "DOP",
+        "DZD",
+        "EGP",
+        "ERN",
+        "ETB",
+        "EUR",
+        "FJD",
+        "FKP",
+        "GBP",
+        "GEL",
+        "GGP",
+        "GHS",
+        "GIP",
+        "GMD",
+        "GNF",
+        "GTQ",
+        "GYD",
+        "HKD",
+        "HNL",
+        "HRK",
+        "HTG",
+        "HUF",
+        "IDR",
+        "ILS",
+        "IMP",
+        "INR",
+        "IQD",
+        "IRR",
+        "ISK",
+        "JEP",
+        "JMD",
+        "JOD",
+        "JPY",
+        "KES",
+        "KGS",
+        "KHR",
+        "KMF",
+        "KPW",
+        "KRW",
+        "KWD",
+        "KYD",
+        "KZT",
+        "LAK",
+        "LBP",
+        "LKR",
+        "LRD",
+        "LSL",
+        "LTL",
+        "LVL",
+        "LYD",
+        "MAD",
+        "MDL",
+        "MGA",
+        "MKD",
+        "MMK",
+        "MNT",
+        "MOP",
+        "MRO",
+        "MUR",
+        "MVR",
+        "MWK",
+        "MXN",
+        "MYR",
+        "MZN",
+        "NAD",
+        "NGN",
+        "NIO",
+        "NOK",
+        "NPR",
+        "NZD",
+        "OMR",
+        "PAB",
+        "PEN",
+        "PGK",
+        "PHP",
+        "PKR",
+        "PLN",
+        "PYG",
+        "QAR",
+        "RON",
+        "RSD",
+        "RUB",
+        "RWF",
+        "SAR",
+        "SBD",
+        "SCR",
+        "SDG",
+        "SEK",
+        "SGD",
+        "SHP",
+        "SLL",
+        "SOS",
+        "SRD",
+        "STD",
+        "SVC",
+        "SYP",
+        "SZL",
+        "THB",
+        "TJS",
+        "TMT",
+        "TND",
+        "TOP",
+        "TRY",
+        "TTD",
+        "TWD",
+        "TZS",
+        "UAH",
+        "UGX",
+        "USD",
+        "UYU",
+        "UZS",
+        "VEF",
+        "VND",
+        "VUV",
+        "WST",
+        "XAF",
+        "XAG",
+        "XAU",
+        "XCD",
+        "XDR",
+        "XOF",
+        "XPF",
+        "YER",
+        "ZAR",
+        "ZMK",
+        "ZMW",
+        "ZWL",
+        "XPT",
+        "XPD",
+        "BTC",
+        "ETH",
+        "BNB",
+        "XRP",
+        "SOL",
+        "DOT",
+        "AVAX",
+        "MATIC",
+        "LTC",
+        "ADA",
+        "USDT",
+        "USDC",
+        "DAI",
+        "ARB",
+        "OP",
+        "TRX",
+        "VES",
+        "STN",
+        "MRU",
+        "ZWG",
+        "SLE",
+        "XCG"
+      ]
+    },
+    "CurrencyInfo": {
+      "type": "object",
+      "properties": {
+        "symbol": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "symbol_native": {
+          "type": "string"
+        },
+        "decimal_digits": {
+          "type": "integer"
+        },
+        "rounding": {
+          "type": "number"
+        },
+        "code": {
+          "$ref": "CurrencyCode"
+        },
+        "name_plural": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["fiat", "metal", "crypto"]
+        },
+        "countries": {
+          "type": "array",
+          "description": "ISO 3166-1 alpha-2 country codes that use this currency.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "CurrencyRate": {
+      "type": "object",
+      "description": "A single currency rate entry.",
+      "properties": {
+        "code": {
+          "$ref": "CurrencyCode"
+        },
+        "value": {
+          "type": "number",
+          "description": "The conversion rate relative to the base currency."
+        },
+        "inverse": {
+          "type": "number",
+          "description": "With `inverse=true`, the value of one unit of the currency in the base currency.",
+          "nullable": true
+        },
+        "change": {
+          "type": "number",
+          "description": "With `include=change`, the change since the previous day's close.",
+          "nullable": true
+        },
+        "change_pct": {
+          "type": "number",
+          "description": "With `include=change`, that change in percent.",
+          "nullable": true
+        },
+        "rounded": {
+          "type": "number",
+          "description": "Convert with `round_step` or `price_ending`: the converted value rounded as a shop price (`value` stays exact)."
+        },
+        "formatted": {
+          "type": "string",
+          "description": "Convert with `locale`: the amount as text in that locale, with the currency's symbol and decimal places; the rounded price when rounding is on."
+        }
+      },
+      "required": ["code", "value"]
+    },
+    "ExchangeRatesResponse": {
+      "type": "object",
+      "description": "Standard rates response used by latest, historical and convert.",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "last_updated_at": {
+              "type": "string",
+              "description": "When this dataset was last updated (ISO 8601, UTC)."
+            },
+            "base_currency": {
+              "$ref": "CurrencyCode"
+            },
+            "date": {
+              "type": "string",
+              "description": "The requested date (historical, and convert with `date`)."
+            },
+            "value": {
+              "type": "number",
+              "description": "The converted value (convert with `value`)."
+            },
+            "change_since": {
+              "type": "string",
+              "description": "With `include=change`, the close the change is measured from."
+            }
+          },
+          "required": ["last_updated_at"]
+        },
+        "data": {
+          "$ref": "RatesMap"
+        }
+      },
+      "required": ["meta", "data"]
+    },
+    "FluctuationResponse": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "base_currency": {
+              "$ref": "CurrencyCode"
+            },
+            "date_from": {
+              "type": "string"
+            },
+            "date_to": {
+              "type": "string"
+            }
+          },
+          "required": ["base_currency", "date_from", "date_to"]
+        },
+        "data": {
+          "type": "object",
+          "description": "Map of currency code to its change.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "$ref": "CurrencyCode"
+              },
+              "start_rate": {
+                "type": "number",
+                "description": "Rate at the end of `date_from`."
+              },
+              "end_rate": {
+                "type": "number",
+                "description": "Rate at the end of `date_to`."
+              },
+              "change": {
+                "type": "number",
+                "description": "`end_rate - start_rate`."
+              },
+              "change_pct": {
+                "type": "number",
+                "description": "Change in percent of `start_rate`, 4 decimals."
+              },
+              "high": {
+                "type": "number",
+                "description": "Highest daily close from `date_from` to `date_to`. Null when the span is longer than 1830 days or has no data. Not in CSV.",
+                "nullable": true
+              },
+              "low": {
+                "type": "number",
+                "description": "Lowest daily close from `date_from` to `date_to`. Null like `high`. Not in CSV.",
+                "nullable": true
+              },
+              "average": {
+                "type": "number",
+                "description": "Average of the daily closes from `date_from` to `date_to`, as `/v3/average` with `period=total` computes it. Null like `high`. Not in CSV.",
+                "nullable": true
+              }
+            },
+            "required": [
+              "code",
+              "start_rate",
+              "end_rate",
+              "change",
+              "change_pct",
+              "high",
+              "low",
+              "average"
+            ]
+          }
+        }
+      },
+      "required": ["meta", "data"]
+    },
+    "HistoricalDatesResponse": {
+      "type": "object",
+      "description": "`/v3/historical` with `dates`: the rates keyed by date.",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "base_currency": {
+              "$ref": "CurrencyCode"
+            },
+            "dates": {
+              "type": "array",
+              "description": "The dates answered, each once, oldest first.",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": ["base_currency", "dates"]
+        },
+        "data": {
+          "type": "object",
+          "description": "Map of date (`YYYY-MM-DD`) to the rates of that day's close.",
+          "additionalProperties": {
+            "$ref": "RatesMap"
+          }
+        }
+      },
+      "required": ["meta", "data"]
+    },
+    "MatrixResponse": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "last_updated_at": {
+              "type": "string"
+            },
+            "currencies": {
+              "type": "array",
+              "description": "The currencies of the rows and columns, in order.",
+              "items": {
+                "$ref": "CurrencyCode"
+              }
+            }
+          },
+          "required": ["last_updated_at", "currencies"]
+        },
+        "data": {
+          "type": "object",
+          "description": "One row per base currency: `data.EUR.USD` is the price of 1 EUR in USD. Null where a currency has no rate.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "nullable": true
+            }
+          }
+        }
+      },
+      "required": ["meta", "data"]
+    },
+    "OfficialCompareResponse": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "base_currency": {
+              "type": "string"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "requested_date": {
+              "type": "string",
+              "description": "The `date` you asked for, or null for the newest publications.",
+              "nullable": true
+            },
+            "sources": {
+              "type": "integer",
+              "description": "The number of central banks in `data`."
+            },
+            "high": {
+              "type": "number",
+              "description": "The highest `value` in `data`."
+            },
+            "low": {
+              "type": "number",
+              "description": "The lowest `value` in `data`."
+            },
+            "spread_pct": {
+              "type": "number",
+              "description": "(high / low − 1) × 100, 4 decimals.",
+              "nullable": true
+            }
+          },
+          "required": [
+            "base_currency",
+            "currency",
+            "requested_date",
+            "sources",
+            "high",
+            "low",
+            "spread_pct"
+          ]
+        },
+        "data": {
+          "type": "array",
+          "description": "One entry per central bank that published both currencies.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "source_name": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string",
+                "description": "ISO 3166-1 alpha-2 code of the bank's country (`EU` for the ECB)."
+              },
+              "date": {
+                "type": "string",
+                "description": "The date of the bank's publication the value comes from."
+              },
+              "value": {
+                "type": "number",
+                "description": "Units of `currency` per 1 unit of `base_currency`, as the bank published it."
+              },
+              "cross_rates": {
+                "type": "boolean",
+                "description": "True when neither currency is the bank's own, i.e. the value is computed from two of its official rates."
+              },
+              "reference": {
+                "type": "string",
+                "description": "The bank's own identifier for the publication, or null.",
+                "nullable": true
+              }
+            },
+            "required": [
+              "source",
+              "source_name",
+              "country",
+              "date",
+              "value",
+              "cross_rates",
+              "reference"
+            ]
+          }
+        }
+      },
+      "required": ["meta", "data"]
+    },
+    "OfficialRangeResponse": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "source_name": {
+              "type": "string"
+            },
+            "base_currency": {
+              "type": "string"
+            },
+            "source_base_currency": {
+              "type": "string"
+            },
+            "cross_rates": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "source",
+            "source_name",
+            "base_currency",
+            "source_base_currency",
+            "cross_rates"
+          ]
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "reference": {
+                "type": "string",
+                "nullable": true
+              },
+              "currencies": {
+                "$ref": "OfficialRatesMap"
+              },
+              "market_last_updated_at": {
+                "type": "string",
+                "description": "Only with `compare=market`: when this entry's market rates are from. Null when the market has no rates for the day.",
+                "nullable": true
+              }
+            },
+            "required": ["date", "reference", "currencies"]
+          }
+        }
+      },
+      "required": ["meta", "data"]
+    },
+    "OfficialRate": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "ISO 4217 currency code."
+        },
+        "value": {
+          "type": "number",
+          "description": "Units of this currency per 1 unit of `base_currency`."
+        },
+        "market": {
+          "type": "number",
+          "description": "Only with `compare=market`: the market rate for the publication day, in the same units as `value`. Null where the market has no rate for the currency or `base_currency`.",
+          "nullable": true
+        },
+        "difference_pct": {
+          "type": "number",
+          "description": "Only with `compare=market`: (value / market − 1) × 100, 4 decimals. Positive when the official rate is above the market.",
+          "nullable": true
+        }
+      },
+      "required": ["code", "value"]
+    },
+    "OfficialRatesMap": {
+      "type": "object",
+      "description": "Map of currency code to its official rate.",
+      "additionalProperties": {
+        "$ref": "OfficialRate"
+      }
+    },
+    "OfficialRatesMeta": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "The central bank the rates come from."
+        },
+        "source_name": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "description": "The date the bank published the returned rates for."
+        },
+        "requested_date": {
+          "type": "string",
+          "description": "The `date` you asked for, or null for the newest publication.",
+          "nullable": true
+        },
+        "base_currency": {
+          "type": "string",
+          "description": "The currency all values are relative to."
+        },
+        "source_base_currency": {
+          "type": "string",
+          "description": "The currency the bank publishes its rates against."
+        },
+        "cross_rates": {
+          "type": "boolean",
+          "description": "True when `base_currency` differs from `source_base_currency`, i.e. the values are calculated from the official rates rather than published by the bank."
+        },
+        "reference": {
+          "type": "string",
+          "description": "The bank's own identifier for the publication, e.g. the NBP table number or the TCMB bulletin number. Null for banks without one.",
+          "nullable": true
+        },
+        "last_updated_at": {
+          "type": "string",
+          "description": "When currencyapi last imported or updated this publication (ISO 8601, UTC)."
+        },
+        "market_last_updated_at": {
+          "type": "string",
+          "description": "Only with `compare=market`: when the market rates in `market` are from (the day's close, e.g. `2026-09-25T23:59:59Z`). Null when the market has no rates for the day.",
+          "nullable": true
+        }
+      },
+      "required": [
+        "source",
+        "source_name",
+        "date",
+        "requested_date",
+        "base_currency",
+        "source_base_currency",
+        "cross_rates",
+        "reference",
+        "last_updated_at"
+      ]
+    },
+    "OfficialRatesResponse": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "$ref": "OfficialRatesMeta"
+        },
+        "data": {
+          "$ref": "OfficialRatesMap"
+        }
+      },
+      "required": ["meta", "data"]
+    },
+    "OfficialSourceInfo": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 code of the bank's country (`EU` for the ECB)."
+        },
+        "region": {
+          "type": "string",
+          "enum": [
+            "europe",
+            "asia",
+            "africa",
+            "north-america",
+            "south-america",
+            "oceania"
+          ]
+        },
+        "base_currency": {
+          "type": "string",
+          "description": "The currency the bank publishes its rates against."
+        },
+        "rate_type": {
+          "type": "string",
+          "description": "What kind of rate the bank publishes."
+        },
+        "schedule": {
+          "type": "string",
+          "description": "When the bank publishes."
+        },
+        "website": {
+          "type": "string",
+          "description": "The bank's own page for these rates."
+        },
+        "history": {
+          "type": "object",
+          "description": "The first and last date of the stored history.",
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            }
+          },
+          "nullable": true
+        },
+        "currencies": {
+          "type": "array",
+          "description": "The currencies of the bank's newest publication.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "country",
+        "region",
+        "base_currency",
+        "rate_type",
+        "schedule",
+        "website",
+        "history",
+        "currencies"
+      ]
+    },
+    "OfficialSourcesResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "OfficialSourceInfo"
+          }
+        }
+      },
+      "required": ["data"]
+    },
+    "OhlcResponse": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "description": "The range as answered. Not in CSV.",
+          "properties": {
+            "base_currency": {
+              "$ref": "CurrencyCode"
+            },
+            "interval": {
+              "type": "string",
+              "enum": ["hour", "day"]
+            },
+            "datetime_start": {
+              "type": "string",
+              "description": "Start of the first candle."
+            },
+            "datetime_end": {
+              "type": "string",
+              "description": "Start of the last candle (the end, or now when the end is in the future)."
+            }
+          },
+          "required": [
+            "base_currency",
+            "interval",
+            "datetime_start",
+            "datetime_end"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "description": "Map of currency code to its candles, oldest first; each candle is an object, or `[datetime, open, high, low, close]` with `shape=compact`.",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "Candle"
+                },
+                {
+                  "type": "array",
+                  "items": false,
+                  "prefixItems": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "required": ["meta", "data"]
+    },
+    "QuotaBucket": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "used": {
+          "type": "integer"
+        },
+        "remaining": {
+          "type": "integer"
+        }
+      }
+    },
+    "RangePoints": {
+      "type": "array",
+      "description": "One point per datetime (the default).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "datetime": {
+            "type": "string",
+            "description": "The datetime this interval's rates apply to."
+          },
+          "currencies": {
+            "$ref": "RatesMap"
+          }
+        },
+        "required": ["datetime", "currencies"]
+      }
+    },
+    "RangeResponse": {
+      "type": "object",
+      "description": "One point per datetime, or with `orient=currency` one series per currency.",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "description": "The range as requested. Not in CSV.",
+          "properties": {
+            "base_currency": {
+              "$ref": "CurrencyCode"
+            },
+            "accuracy": {
+              "type": "string"
+            },
+            "datetime_start": {
+              "type": "string"
+            },
+            "datetime_end": {
+              "type": "string"
+            }
+          }
+        },
+        "data": {
+          "oneOf": [
+            {
+              "$ref": "RangePoints"
+            },
+            {
+              "$ref": "RangeSeries"
+            }
+          ]
+        }
+      },
+      "required": ["data"]
+    },
+    "RangeSeries": {
+      "type": "object",
+      "description": "`orient=currency`: map of currency code to its points, oldest first; each point is `{datetime, value}`, or `[datetime, value]` with `shape=compact`.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "datetime": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": ["datetime", "value"]
+            },
+            {
+              "type": "array",
+              "items": false,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "RateResponse": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "last_updated_at": {
+              "type": "string",
+              "description": "The moment the rate applies to (ISO 8601, UTC)."
+            }
+          },
+          "required": ["last_updated_at"]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "$ref": "CurrencyCode"
+            },
+            "to": {
+              "$ref": "CurrencyCode"
+            },
+            "rate": {
+              "type": "number",
+              "description": "Units of `to` for one unit of `from`."
+            },
+            "inverse": {
+              "type": "number",
+              "description": "Units of `from` for one unit of `to`.",
+              "nullable": true
+            }
+          },
+          "required": ["from", "to", "rate", "inverse"]
+        }
+      },
+      "required": ["meta", "data"]
+    },
+    "RatesMap": {
+      "type": "object",
+      "description": "Map of currency code to its rate entry, or to the plain value with `shape=compact`.",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "CurrencyRate"
+          },
+          {
+            "type": "number"
+          }
+        ]
+      }
+    },
+    "StatusResponse": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "type": "number",
+          "description": "Your account ID when representable as a safe JavaScript integer. Use account_id_str for the exact ID."
+        },
+        "account_id_str": {
+          "type": "string",
+          "description": "The same id as `account_id`, as a string for JavaScript clients, whose numbers lose precision above 2^53."
+        },
+        "quotas": {
+          "type": "object",
+          "properties": {
+            "month": {
+              "$ref": "QuotaBucket"
+            },
+            "grace": {
+              "$ref": "QuotaBucket"
+            }
+          },
+          "required": ["month"]
+        },
+        "plan": {
+          "type": "object",
+          "description": "The plan of the API key's account, so you can check that an upgrade took effect.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "nullable": true
+            },
+            "interval": {
+              "type": "string",
+              "nullable": true
+            },
+            "price_id": {
+              "type": "string",
+              "nullable": true
+            },
+            "free": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "custom": {
+              "type": "boolean",
+              "description": "A plan made for this account only; it has no `upgrade_url`."
+            },
+            "status": {
+              "type": "string",
+              "description": "The status of the subscription, e.g. `active` or `past_due`.",
+              "nullable": true
+            },
+            "renews_at": {
+              "type": "string",
+              "nullable": true
+            },
+            "scheduled": {
+              "type": "object",
+              "description": "A plan change that starts later, e.g. a downgrade at the end of the period.",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "interval": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "starts_at": {
+                  "type": "string"
+                }
+              },
+              "nullable": true
+            },
+            "upgrade_url": {
+              "type": "string",
+              "description": "Opens the plans of this account. `null` for a custom plan.",
+              "nullable": true
+            },
+            "plans_url": {
+              "type": "string",
+              "description": "Every plan as JSON."
+            }
+          }
+        }
+      },
+      "required": ["quotas"]
+    }
+  }
+}
