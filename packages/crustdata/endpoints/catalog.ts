@@ -368,8 +368,9 @@ export const crustdataEndpointMeta = {
 		description: 'List your entity watches.',
 	},
 	'entityWatches.preview': {
-		riskLevel: 'read',
-		description: 'Preview a notification before creating an entity watch.',
+		riskLevel: 'destructive',
+		description:
+			'Preview or deliver a sample notification before creating an entity watch.',
 	},
 	'entityWatches.runs.get': {
 		riskLevel: 'read',

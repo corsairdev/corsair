@@ -15,7 +15,7 @@ const watch = z.looseObject({
 		kind: z.enum(['entity', 'discovery']),
 		dataset: z.string().min(1),
 	}),
-	results: z.looseObject({}).nullish(),
+	results: z.union([z.looseObject({}), z.array(z.looseObject({}))]).nullish(),
 });
 type Notification = z.infer<typeof watch>;
 

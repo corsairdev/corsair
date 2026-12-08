@@ -124,3 +124,69 @@ it('uses the next_cursor returned by the batch job collection', async () => {
 		'https://api.crustdata.com/batch/?limit=2&cursor=afb80886-2f90-45f9-a2c7-db407e227ca8',
 	]);
 });
+
+it('accepts and routes inline entity watch changes', async () => {
+	const event = {
+		metadata: {
+			watch_id: 50981,
+			run_id: 64210,
+			kind: 'entity' as const,
+			dataset: 'company',
+		},
+		results: [
+			{
+				changes: [
+					{ field: 'headcount.total', type: 'changed', from: 8200, to: 8460 },
+				],
+				record: { crustdata_company_id: 631480 },
+			},
+		],
+	};
+	const receiver = crustdataWebhooksNested.watches.entityUpdated;
+	expect(receiver.match?.({ body: event, headers: {} })).toBe(true);
+	expect(matchCrustdataTenant({ body: event, headers: {} })).toEqual({
+		linkType: 'crustdata_watch_id',
+		externalId: '50981',
+	});
+	await expect(
+		receiver.handler({} as CrustdataContext, {
+			payload: event,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({ statusCode: 200, data: event });
+});
+
+it('redacts an echoed idempotency key from a conflict', async () => {
+	const { api, fetchMock } = connect();
+	const idempotencyKey = 'private-launch-request';
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				detail: `Conflicting request ${idempotencyKey}`,
+			},
+			{ status: 409 },
+		),
+	);
+	await expect(
+		api.agentSearches.run({ query: 'data infrastructure', idempotencyKey }),
+	).rejects.toMatchObject({
+		status: 409,
+		message: 'Crustdata 409: Conflicting request [REDACTED]',
+		body: { detail: 'Conflicting request [REDACTED]' },
+	});
+});
+
+it('lets Crustdata clamp integer pagination parameters', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(
+		Response.json({ jobs: [], next_cursor: null }),
+	);
+	fetchMock.mockResolvedValueOnce(Response.json([]));
+	await api.batches.list({ limit: 101 });
+	await api.watches.list({ limit: 501, offset: -1 });
+	expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+		'https://api.crustdata.com/batch/?limit=101',
+		'https://api.crustdata.com/watch/?limit=501&offset=-1',
+	]);
+});

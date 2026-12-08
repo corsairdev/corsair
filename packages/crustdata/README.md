@@ -51,7 +51,7 @@ pnpm add @corsair-dev/crustdata
 | `entityWatches.delete` | `crustdata.api.entityWatches.delete` | `destructive` | Delete an entity watch. |
 | `entityWatches.get` | `crustdata.api.entityWatches.get` | `read` | Get one entity watch. |
 | `entityWatches.list` | `crustdata.api.entityWatches.list` | `read` | List your entity watches. |
-| `entityWatches.preview` | `crustdata.api.entityWatches.preview` | `read` | Preview a notification before creating an entity watch. |
+| `entityWatches.preview` | `crustdata.api.entityWatches.preview` | `destructive` | Preview or deliver a sample notification before creating an entity watch. |
 | `entityWatches.runs.get` | `crustdata.api.entityWatches.runs.get` | `read` | Get one run with the records it delivered. |
 | `entityWatches.runs.list` | `crustdata.api.entityWatches.runs.list` | `read` | List a watch's runs through the Crustdata API. |
 | `entityWatches.sendTest` | `crustdata.api.entityWatches.sendTest` | `destructive` | Send a test notification from an entity watch. |

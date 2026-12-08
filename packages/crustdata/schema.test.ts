@@ -134,6 +134,12 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
+	it('requires approval for entity previews that may deliver a notification', () => {
+		expect(crustdataEndpointMeta['entityWatches.preview'].riskLevel).toBe(
+			'destructive',
+		);
+	});
+
 	it('marks every DELETE destructive', () => {
 		const wrong = crustdataOperations
 			.filter((o) => o.method === 'DELETE')
