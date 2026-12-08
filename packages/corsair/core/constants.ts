@@ -32,6 +32,7 @@ export const BaseProviders = [
 	'agentphone',
 	'agentql',
 	'agenty',
+	'agilecrm',
 	'agiled',
 	'agilitycms',
 	'aha',
@@ -1050,6 +1051,7 @@ export const ProviderDisplayNames = {
 	agentphone: 'AgentPhone',
 	agentql: 'AgentQL',
 	agenty: 'Agenty',
+	agilecrm: 'Agile CRM',
 	agiled: 'Agiled',
 	agilitycms: 'Agility CMS',
 	aha: 'Aha!',
@@ -2075,6 +2077,7 @@ export type AllProviders =
 	| 'agentphone'
 	| 'agentql'
 	| 'agenty'
+	| 'agilecrm'
 	| 'agiled'
 	| 'agilitycms'
 	| 'aha'
