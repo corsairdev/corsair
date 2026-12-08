@@ -41,7 +41,7 @@ pnpm add @corsair-dev/hive
 | `projects.projectCustomField.create` | `hive.api.projects.projectCustomField.create` | `write` | Adds or reuses a project custom field and attaches it to the project. |
 | `projects.projectCustomField.delete` | `hive.api.projects.projectCustomField.delete` | `destructive` | Disables a custom field on a project. |
 | `projects.projectCustomField.update` | `hive.api.projects.projectCustomField.update` | `write` | Updates a project custom field value or label. |
-| `projects.update` | `hive.api.projects.update` | `write` | Updates mutable project fields such as name, dates, color, sharing, budget, archive state, and owners. |
+| `projects.update` | `hive.api.projects.update` | `write` | Updates a project name by project ID. |
 | `projects.users.list` | `hive.api.projects.users.list` | `read` | Returns users visible on a project. |
 | `projectStatuses.create` | `hive.api.projectStatuses.create` | `write` | Creates a project status. |
 | `projectStatuses.get` | `hive.api.projectStatuses.get` | `read` | Retrieves one project status by ID. |

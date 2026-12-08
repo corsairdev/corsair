@@ -508,8 +508,7 @@ export const hiveEndpointMeta = {
 	},
 	'projects.update': {
 		riskLevel: 'write',
-		description:
-			'Updates mutable project fields such as name, dates, color, sharing, budget, archive state, and owners.',
+		description: 'Updates a project name by project ID.',
 	},
 	'projects.users.list': {
 		riskLevel: 'read',

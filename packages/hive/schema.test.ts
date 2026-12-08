@@ -203,3 +203,18 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+it('requires an app workflow ID and accepts its documented alias', () => {
+	const schema = getHiveInputSchema('appWorkflows.trigger');
+	const workspace = '6675ce0624f0c978e83c4dfa';
+	expect(schema.safeParse({ workspace }).success).toBe(false);
+	expect(schema.safeParse({ workspace, appWorkflow: '' }).success).toBe(false);
+	expect(
+		schema.safeParse({ workspace, appWorkflow: '6675ce0624f0c978e83c4dfc' })
+			.success,
+	).toBe(true);
+	expect(
+		schema.safeParse({ workspace, appWorkflowId: '6675ce0624f0c978e83c4dfc' })
+			.success,
+	).toBe(true);
+});
