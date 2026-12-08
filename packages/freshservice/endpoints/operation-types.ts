@@ -130,11 +130,11 @@ export type FreshserviceOperationId =
 
 export type FreshserviceOperationInputs = {
 	'agents.create': {
-		first_name?: string;
+		first_name: string;
 		last_name?: string;
 		occasional?: boolean;
 		job_title?: string;
-		email?: string;
+		email: string;
 		work_phone_number?: string;
 		mobile_phone_number?: string;
 		department_ids?: Array<number>;
@@ -148,15 +148,12 @@ export type FreshserviceOperationInputs = {
 		scoreboard_level_id?: number;
 		member_of?: Array<number>;
 		observer_of?: Array<number>;
-		roles?: Array<{
-			role_id?: number;
-			assignment_scope?: string;
+		roles: Array<{
+			role_id: number;
+			assignment_scope: string;
 			groups?: Array<number>;
 		}>;
-		custom_fields?: {
-			quidditch_role?: FreshserviceJsonValue | null;
-			hogsmeade_permission?: boolean;
-		};
+		custom_fields?: Record<string, FreshserviceJsonValue>;
 	};
 	'agents.delete': {
 		id: number;
@@ -269,20 +266,7 @@ export type FreshserviceOperationInputs = {
 		group_id?: number;
 		workspace_id?: number;
 		assigned_on?: string;
-		type_fields?: {
-			product_25?: number;
-			vendor_25?: number;
-			cost_25?: number;
-			salvage?: number;
-			depreciation_id?: number;
-			warranty_25?: number;
-			acquisition_date_25?: string;
-			warranty_expiry_date_25?: string;
-			domain_25?: number;
-			asset_state_25?: string;
-			serial_number_25?: string;
-			last_audit_date_25?: string;
-		};
+		type_fields?: Record<string, FreshserviceJsonValue>;
 	};
 	'assets.delete': {
 		display_id: number;
@@ -291,7 +275,10 @@ export type FreshserviceOperationInputs = {
 		display_id: number;
 		include?: string;
 	};
-	'assets.list': Record<string, never>;
+	'assets.list': {
+		page?: number;
+		per_page?: number;
+	};
 	'assets.update': {
 		display_id: number;
 		name?: string;
@@ -305,20 +292,7 @@ export type FreshserviceOperationInputs = {
 		department_id?: FreshserviceJsonValue | null;
 		group_id?: number;
 		assigned_on?: string;
-		type_fields?: {
-			product_25?: number;
-			vendor_25?: number;
-			cost_25?: number;
-			salvage?: number;
-			depreciation_id?: number;
-			warranty_25?: number;
-			acquisition_date_25?: string;
-			warranty_expiry_date_25?: string;
-			domain_25?: number;
-			asset_state_25?: string;
-			serial_number_25?: string;
-			last_audit_date_25?: string;
-		};
+		type_fields?: Record<string, FreshserviceJsonValue>;
 	};
 	'changes.create': {
 		description?: string;
@@ -338,9 +312,7 @@ export type FreshserviceOperationInputs = {
 			id?: number;
 		};
 		workspace_id?: number;
-		custom_fields?: {
-			custom_text?: string;
-		};
+		custom_fields?: Record<string, FreshserviceJsonValue>;
 		assets?: Array<{
 			display_id?: number;
 		}>;
@@ -445,9 +417,7 @@ export type FreshserviceOperationInputs = {
 		head_user_id?: number;
 		prime_user_id?: number;
 		domains?: Array<string>;
-		custom_fields?: {
-			location?: string;
-		};
+		custom_fields?: Record<string, FreshserviceJsonValue>;
 		workspace_id?: number;
 	};
 	'departments.delete': {
@@ -467,12 +437,10 @@ export type FreshserviceOperationInputs = {
 		head_user_id?: number;
 		prime_user_id?: number;
 		domains?: Array<string>;
-		custom_fields?: {
-			location?: string;
-		};
+		custom_fields?: Record<string, FreshserviceJsonValue>;
 	};
 	'groups.create': {
-		name?: string;
+		name: string;
 		description?: string;
 		unassigned_for?: string;
 		escalate_to?: number;
@@ -608,9 +576,7 @@ export type FreshserviceOperationInputs = {
 		agent_id?: number;
 		group_id?: number;
 		department_id?: number;
-		custom_fields?: {
-			sample_text_field?: string;
-		};
+		custom_fields?: Record<string, FreshserviceJsonValue>;
 		analysis_fields?: {
 			problem_cause?: {
 				description?: string;
@@ -659,9 +625,7 @@ export type FreshserviceOperationInputs = {
 		agent_id?: number;
 		group_id?: number;
 		department_id?: number;
-		custom_fields?: {
-			sample_text_field?: string;
-		};
+		custom_fields?: Record<string, FreshserviceJsonValue>;
 		analysis_fields?: {
 			problem_cause?: {
 				description?: string;
@@ -707,11 +671,7 @@ export type FreshserviceOperationInputs = {
 		category?: string;
 		sub_category?: string;
 		item_category?: string;
-		custom_fields?: {
-			additionalProp1?: string;
-			additionalProp2?: string;
-			additionalProp3?: string;
-		};
+		custom_fields?: Record<string, FreshserviceJsonValue>;
 		planning_fields?: {
 			build_plan?: {
 				description?: string;
@@ -849,9 +809,7 @@ export type FreshserviceOperationInputs = {
 		priority: number;
 		status: number;
 		cc_emails?: Array<string>;
-		custom_fields?: {
-			custom_text?: string;
-		};
+		custom_fields?: Record<string, FreshserviceJsonValue>;
 		workspace_id?: number;
 		problem?: {
 			display_id?: number;
@@ -939,9 +897,7 @@ export type FreshserviceOperationInputs = {
 		requested_item_id: number;
 		quantity?: number;
 		stage?: number;
-		custom_fields?: {
-			additional_property_1?: string;
-		};
+		custom_fields?: Record<string, FreshserviceJsonValue>;
 	};
 };
 
@@ -1458,7 +1414,33 @@ export type FreshserviceOperationOutputs = {
 			latest_remark?: string | null;
 		}> | null;
 	};
-	'assets.create': FreshserviceJsonValue;
+	'assets.create': {
+		asset?: {
+			id?: number | null;
+			display_id?: number | null;
+			name?: string | null;
+			description?: string | null;
+			asset_type_id?: number | null;
+			impact?: string | null;
+			author_type?: string | null;
+			usage_type?: string | null;
+			asset_tag?: string | null;
+			user_id?: FreshserviceJsonValue | null;
+			department_id?: FreshserviceJsonValue | null;
+			location_id?: FreshserviceJsonValue | null;
+			agent_id?: FreshserviceJsonValue | null;
+			group_id?: number | null;
+			assigned_on?: string | null;
+			created_at?: string | null;
+			updated_at?: string | null;
+			workspace_id?: number | null;
+			created_by_source?: string | null;
+			last_updated_by_source?: string | null;
+			created_by_user?: number | null;
+			last_updated_by_user?: FreshserviceJsonValue | null;
+			sources?: Array<string> | null;
+		} | null;
+	};
 	'assets.delete': {
 		/** Freshservice accepted the call; it answered with no body. */
 		success: true;
@@ -1490,8 +1472,60 @@ export type FreshserviceOperationOutputs = {
 			sources?: Array<string> | null;
 		} | null;
 	};
-	'assets.list': FreshserviceJsonValue;
-	'assets.update': FreshserviceJsonValue;
+	'assets.list': {
+		assets?: Array<{
+			id?: number | null;
+			display_id?: number | null;
+			name?: string | null;
+			description?: string | null;
+			asset_type_id?: number | null;
+			impact?: string | null;
+			author_type?: string | null;
+			usage_type?: string | null;
+			asset_tag?: string | null;
+			user_id?: FreshserviceJsonValue | null;
+			department_id?: FreshserviceJsonValue | null;
+			location_id?: FreshserviceJsonValue | null;
+			agent_id?: FreshserviceJsonValue | null;
+			group_id?: number | null;
+			assigned_on?: string | null;
+			created_at?: string | null;
+			updated_at?: string | null;
+			workspace_id?: number | null;
+			created_by_source?: string | null;
+			last_updated_by_source?: string | null;
+			created_by_user?: number | null;
+			last_updated_by_user?: FreshserviceJsonValue | null;
+			sources?: Array<string> | null;
+		}> | null;
+	};
+	'assets.update': {
+		asset?: {
+			id?: number | null;
+			display_id?: number | null;
+			name?: string | null;
+			description?: string | null;
+			asset_type_id?: number | null;
+			impact?: string | null;
+			author_type?: string | null;
+			usage_type?: string | null;
+			asset_tag?: string | null;
+			user_id?: FreshserviceJsonValue | null;
+			department_id?: FreshserviceJsonValue | null;
+			location_id?: FreshserviceJsonValue | null;
+			agent_id?: FreshserviceJsonValue | null;
+			group_id?: number | null;
+			assigned_on?: string | null;
+			created_at?: string | null;
+			updated_at?: string | null;
+			workspace_id?: number | null;
+			created_by_source?: string | null;
+			last_updated_by_source?: string | null;
+			created_by_user?: number | null;
+			last_updated_by_user?: FreshserviceJsonValue | null;
+			sources?: Array<string> | null;
+		} | null;
+	};
 	'changes.create': {
 		change?: {
 			id?: number | null;
@@ -1546,7 +1580,57 @@ export type FreshserviceOperationOutputs = {
 		/** Freshservice accepted the call; it answered with no body. */
 		success: true;
 	};
-	'changes.get': FreshserviceJsonValue;
+	'changes.get': {
+		change?: {
+			id?: number | null;
+			agent_id?: FreshserviceJsonValue | null;
+			description?: string | null;
+			description_text?: FreshserviceJsonValue | null;
+			workspace_id?: number | null;
+			requester_id?: number | null;
+			group_id?: FreshserviceJsonValue | null;
+			priority?: number | null;
+			impact?: number | null;
+			status?: number | null;
+			risk?: number | null;
+			change_type?: number | null;
+			approval_status?: number | null;
+			planned_start_date?: string | null;
+			planned_end_date?: string | null;
+			subject?: string | null;
+			department_id?: FreshserviceJsonValue | null;
+			category?: FreshserviceJsonValue | null;
+			sub_category?: FreshserviceJsonValue | null;
+			item_category?: FreshserviceJsonValue | null;
+			created_at?: string | null;
+			updated_at?: string | null;
+			custom_fields?: {
+				custom_text?: FreshserviceJsonValue | null;
+				custom_paragraph?: FreshserviceJsonValue | null;
+				custom_checkbox?: boolean | null;
+				custom_number?: FreshserviceJsonValue | null;
+				custom_dropdown?: FreshserviceJsonValue | null;
+				custom_date?: FreshserviceJsonValue | null;
+				custom_decimal?: FreshserviceJsonValue | null;
+			} | null;
+			assets?: Array<FreshserviceJsonValue> | null;
+			impacted_services?: Array<FreshserviceJsonValue> | null;
+			maintenance_window?: {
+				id?: number | null;
+				name?: string | null;
+				description?: string | null;
+				window_start_date?: string | null;
+				window_end_date?: string | null;
+			} | null;
+			blackout_window?: {
+				id?: number | null;
+				name?: string | null;
+				description?: string | null;
+				window_start_date?: string | null;
+				window_end_date?: string | null;
+			} | null;
+		} | null;
+	};
 	'changes.list': {
 		changes?: Array<{
 			id?: number | null;
@@ -1598,7 +1682,57 @@ export type FreshserviceOperationOutputs = {
 			} | null;
 		}> | null;
 	};
-	'changes.moveWorkspace': FreshserviceJsonValue;
+	'changes.moveWorkspace': {
+		change?: {
+			id?: number | null;
+			agent_id?: FreshserviceJsonValue | null;
+			description?: string | null;
+			description_text?: FreshserviceJsonValue | null;
+			workspace_id?: number | null;
+			requester_id?: number | null;
+			group_id?: FreshserviceJsonValue | null;
+			priority?: number | null;
+			impact?: number | null;
+			status?: number | null;
+			risk?: number | null;
+			change_type?: number | null;
+			approval_status?: number | null;
+			planned_start_date?: string | null;
+			planned_end_date?: string | null;
+			subject?: string | null;
+			department_id?: FreshserviceJsonValue | null;
+			category?: FreshserviceJsonValue | null;
+			sub_category?: FreshserviceJsonValue | null;
+			item_category?: FreshserviceJsonValue | null;
+			created_at?: string | null;
+			updated_at?: string | null;
+			custom_fields?: {
+				custom_text?: FreshserviceJsonValue | null;
+				custom_paragraph?: FreshserviceJsonValue | null;
+				custom_checkbox?: boolean | null;
+				custom_number?: FreshserviceJsonValue | null;
+				custom_dropdown?: FreshserviceJsonValue | null;
+				custom_date?: FreshserviceJsonValue | null;
+				custom_decimal?: FreshserviceJsonValue | null;
+			} | null;
+			assets?: Array<FreshserviceJsonValue> | null;
+			impacted_services?: Array<FreshserviceJsonValue> | null;
+			maintenance_window?: {
+				id?: number | null;
+				name?: string | null;
+				description?: string | null;
+				window_start_date?: string | null;
+				window_end_date?: string | null;
+			} | null;
+			blackout_window?: {
+				id?: number | null;
+				name?: string | null;
+				description?: string | null;
+				window_start_date?: string | null;
+				window_end_date?: string | null;
+			} | null;
+		} | null;
+	};
 	'changes.update': {
 		change?: {
 			id?: number | null;
@@ -1806,7 +1940,12 @@ export type FreshserviceOperationOutputs = {
 			attachments?: Array<FreshserviceJsonValue> | null;
 		}> | null;
 	};
-	'csatResponse.list': FreshserviceJsonValue;
+	'csatResponse.list': {
+		csat_response?: {
+			id?: number | null;
+			overall_rating?: number | null;
+		} | null;
+	};
 	'departments.create': {
 		department?: {
 			id?: number | null;
@@ -1982,8 +2121,18 @@ export type FreshserviceOperationOutputs = {
 		/** Freshservice accepted the call; it answered with no body. */
 		success: true;
 	};
-	'locations.get': FreshserviceJsonValue;
-	'locations.list': FreshserviceJsonValue;
+	'locations.get': {
+		locations?: Array<{
+			id?: number | null;
+			name?: string | null;
+		}> | null;
+	};
+	'locations.list': {
+		locations?: Array<{
+			id?: number | null;
+			name?: string | null;
+		}> | null;
+	};
 	'locations.update': {
 		location?: {
 			id?: number | null;
@@ -2160,7 +2309,30 @@ export type FreshserviceOperationOutputs = {
 		/** Freshservice accepted the call; it answered with no body. */
 		success: true;
 	};
-	'problems.get': FreshserviceJsonValue;
+	'problems.get': {
+		problem?: {
+			id?: number | null;
+			agent_id?: FreshserviceJsonValue | null;
+			requester_id?: number | null;
+			description?: string | null;
+			description_text?: string | null;
+			due_by?: string | null;
+			subject?: string | null;
+			group_id?: FreshserviceJsonValue | null;
+			priority?: number | null;
+			impact?: number | null;
+			status?: number | null;
+			known_error?: boolean | null;
+			department_id?: FreshserviceJsonValue | null;
+			category?: string | null;
+			sub_category?: string | null;
+			item_category?: string | null;
+			assets?: Array<FreshserviceJsonValue> | null;
+			created_at?: string | null;
+			updated_at?: string | null;
+			workspace_id?: number | null;
+		} | null;
+	};
 	'problems.list': {
 		problems?: Array<{
 			id?: number | null;
@@ -2322,43 +2494,83 @@ export type FreshserviceOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'releases.list': Array<{
-		category?: string | null;
-		approval_status?: FreshserviceJsonValue | null;
-		created_at?: string | null;
-		deleted?: boolean | null;
-		department_id?: FreshserviceJsonValue | null;
-		display_id?: number | null;
-		email_config_id?: FreshserviceJsonValue | null;
-		group_id?: FreshserviceJsonValue | null;
-		id?: number | null;
-		item_category?: string | null;
-		notes?: Array<FreshserviceJsonValue> | null;
-		owner_id?: FreshserviceJsonValue | null;
-		planned_end_date?: string | null;
-		planned_start_date?: string | null;
-		assets?: Array<FreshserviceJsonValue> | null;
-		priority?: number | null;
-		release_type?: number | null;
-		requester_id?: number | null;
-		status?: number | null;
-		sub_category?: string | null;
-		subject?: string | null;
-		updated_at?: string | null;
-		work_end_date?: string | null;
-		work_start_date?: string | null;
-		status_name?: string | null;
-		priority_name?: string | null;
-		requester_name?: string | null;
-		owner_name?: FreshserviceJsonValue | null;
-		group_name?: FreshserviceJsonValue | null;
-		rel_type_name?: string | null;
-		associated_assets?: Array<FreshserviceJsonValue> | null;
-		custom_field_values?: {
-			release_range_1?: string | null;
-		} | null;
-		attachments?: Array<FreshserviceJsonValue> | null;
-	}>;
+	'releases.list':
+		| {
+				releases?: Array<{
+					category?: string | null;
+					approval_status?: FreshserviceJsonValue | null;
+					created_at?: string | null;
+					deleted?: boolean | null;
+					department_id?: FreshserviceJsonValue | null;
+					display_id?: number | null;
+					email_config_id?: FreshserviceJsonValue | null;
+					group_id?: FreshserviceJsonValue | null;
+					id?: number | null;
+					item_category?: string | null;
+					notes?: Array<FreshserviceJsonValue> | null;
+					owner_id?: FreshserviceJsonValue | null;
+					planned_end_date?: string | null;
+					planned_start_date?: string | null;
+					assets?: Array<FreshserviceJsonValue> | null;
+					priority?: number | null;
+					release_type?: number | null;
+					requester_id?: number | null;
+					status?: number | null;
+					sub_category?: string | null;
+					subject?: string | null;
+					updated_at?: string | null;
+					work_end_date?: string | null;
+					work_start_date?: string | null;
+					status_name?: string | null;
+					priority_name?: string | null;
+					requester_name?: string | null;
+					owner_name?: FreshserviceJsonValue | null;
+					group_name?: FreshserviceJsonValue | null;
+					rel_type_name?: string | null;
+					associated_assets?: Array<FreshserviceJsonValue> | null;
+					custom_field_values?: {
+						release_range_1?: string | null;
+					} | null;
+					attachments?: Array<FreshserviceJsonValue> | null;
+				}> | null;
+		  }
+		| Array<{
+				category?: string | null;
+				approval_status?: FreshserviceJsonValue | null;
+				created_at?: string | null;
+				deleted?: boolean | null;
+				department_id?: FreshserviceJsonValue | null;
+				display_id?: number | null;
+				email_config_id?: FreshserviceJsonValue | null;
+				group_id?: FreshserviceJsonValue | null;
+				id?: number | null;
+				item_category?: string | null;
+				notes?: Array<FreshserviceJsonValue> | null;
+				owner_id?: FreshserviceJsonValue | null;
+				planned_end_date?: string | null;
+				planned_start_date?: string | null;
+				assets?: Array<FreshserviceJsonValue> | null;
+				priority?: number | null;
+				release_type?: number | null;
+				requester_id?: number | null;
+				status?: number | null;
+				sub_category?: string | null;
+				subject?: string | null;
+				updated_at?: string | null;
+				work_end_date?: string | null;
+				work_start_date?: string | null;
+				status_name?: string | null;
+				priority_name?: string | null;
+				requester_name?: string | null;
+				owner_name?: FreshserviceJsonValue | null;
+				group_name?: FreshserviceJsonValue | null;
+				rel_type_name?: string | null;
+				associated_assets?: Array<FreshserviceJsonValue> | null;
+				custom_field_values?: {
+					release_range_1?: string | null;
+				} | null;
+				attachments?: Array<FreshserviceJsonValue> | null;
+		  }>;
 	'releases.moveWorkspace': {
 		release?: {
 			id?: number | null;
@@ -3126,7 +3338,9 @@ export type FreshserviceOperationOutputs = {
 		}> | null;
 		next_page_url?: string | null;
 	};
-	'tickets.listRequestedItems': FreshserviceJsonValue;
+	'tickets.listRequestedItems': {
+		requested_items?: Array<Record<string, FreshserviceJsonValue>> | null;
+	};
 	'tickets.moveWorkspace': {
 		ticket?: {
 			cc_emails?: Array<string> | null;

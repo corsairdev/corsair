@@ -93,21 +93,17 @@
                     "type": "integer"
                   }
                 }
-              }
-            }
+              },
+              "required": ["role_id", "assignment_scope"]
+            },
+            "minItems": 1
           },
           "custom_fields": {
             "type": "object",
-            "properties": {
-              "quidditch_role": {
-                "nullable": true
-              },
-              "hogsmeade_permission": {
-                "type": "boolean"
-              }
-            }
+            "additionalProperties": true
           }
-        }
+        },
+        "required": ["first_name", "email", "roles"]
       },
       "output": {
         "type": "object",
@@ -2218,48 +2214,92 @@
           },
           "type_fields": {
             "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "object",
             "properties": {
-              "product_25": {
+              "id": {
                 "type": "integer"
               },
-              "vendor_25": {
+              "display_id": {
                 "type": "integer"
               },
-              "cost_25": {
-                "type": "integer"
-              },
-              "salvage": {
-                "type": "integer"
-              },
-              "depreciation_id": {
-                "type": "integer"
-              },
-              "warranty_25": {
-                "type": "integer"
-              },
-              "acquisition_date_25": {
+              "name": {
                 "type": "string"
               },
-              "warranty_expiry_date_25": {
+              "description": {
                 "type": "string"
               },
-              "domain_25": {
+              "asset_type_id": {
                 "type": "integer"
               },
-              "asset_state_25": {
+              "impact": {
                 "type": "string"
               },
-              "serial_number_25": {
+              "author_type": {
                 "type": "string"
               },
-              "last_audit_date_25": {
+              "usage_type": {
                 "type": "string"
+              },
+              "asset_tag": {
+                "type": "string"
+              },
+              "user_id": {
+                "nullable": true
+              },
+              "department_id": {
+                "nullable": true
+              },
+              "location_id": {
+                "nullable": true
+              },
+              "agent_id": {
+                "nullable": true
+              },
+              "group_id": {
+                "type": "integer"
+              },
+              "assigned_on": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "workspace_id": {
+                "type": "integer"
+              },
+              "created_by_source": {
+                "type": "string"
+              },
+              "last_updated_by_source": {
+                "type": "string"
+              },
+              "created_by_user": {
+                "type": "integer"
+              },
+              "last_updated_by_user": {
+                "nullable": true
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             }
           }
         }
-      },
-      "output": {}
+      }
     },
     {
       "id": "assets.delete",
@@ -2390,14 +2430,110 @@
       "method": "GET",
       "path": "/api/v2/assets",
       "tag": "Other",
-      "summary": "Asset Assignment History",
+      "summary": "List assets",
       "request": "none",
       "response": "json",
       "input": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "x-corsair-in": "query"
+          }
+        }
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "display_id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "asset_type_id": {
+                  "type": "integer"
+                },
+                "impact": {
+                  "type": "string"
+                },
+                "author_type": {
+                  "type": "string"
+                },
+                "usage_type": {
+                  "type": "string"
+                },
+                "asset_tag": {
+                  "type": "string"
+                },
+                "user_id": {
+                  "nullable": true
+                },
+                "department_id": {
+                  "nullable": true
+                },
+                "location_id": {
+                  "nullable": true
+                },
+                "agent_id": {
+                  "nullable": true
+                },
+                "group_id": {
+                  "type": "integer"
+                },
+                "assigned_on": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                },
+                "workspace_id": {
+                  "type": "integer"
+                },
+                "created_by_source": {
+                  "type": "string"
+                },
+                "last_updated_by_source": {
+                  "type": "string"
+                },
+                "created_by_user": {
+                  "type": "integer"
+                },
+                "last_updated_by_user": {
+                  "nullable": true
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     {
       "id": "assets.update",
@@ -2449,49 +2585,93 @@
           },
           "type_fields": {
             "type": "object",
-            "properties": {
-              "product_25": {
-                "type": "integer"
-              },
-              "vendor_25": {
-                "type": "integer"
-              },
-              "cost_25": {
-                "type": "integer"
-              },
-              "salvage": {
-                "type": "integer"
-              },
-              "depreciation_id": {
-                "type": "integer"
-              },
-              "warranty_25": {
-                "type": "integer"
-              },
-              "acquisition_date_25": {
-                "type": "string"
-              },
-              "warranty_expiry_date_25": {
-                "type": "string"
-              },
-              "domain_25": {
-                "type": "integer"
-              },
-              "asset_state_25": {
-                "type": "string"
-              },
-              "serial_number_25": {
-                "type": "string"
-              },
-              "last_audit_date_25": {
-                "type": "string"
-              }
-            }
+            "additionalProperties": true
           }
         },
         "required": ["display_id"]
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "display_id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "asset_type_id": {
+                "type": "integer"
+              },
+              "impact": {
+                "type": "string"
+              },
+              "author_type": {
+                "type": "string"
+              },
+              "usage_type": {
+                "type": "string"
+              },
+              "asset_tag": {
+                "type": "string"
+              },
+              "user_id": {
+                "nullable": true
+              },
+              "department_id": {
+                "nullable": true
+              },
+              "location_id": {
+                "nullable": true
+              },
+              "agent_id": {
+                "nullable": true
+              },
+              "group_id": {
+                "type": "integer"
+              },
+              "assigned_on": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "workspace_id": {
+                "type": "integer"
+              },
+              "created_by_source": {
+                "type": "string"
+              },
+              "last_updated_by_source": {
+                "type": "string"
+              },
+              "created_by_user": {
+                "type": "integer"
+              },
+              "last_updated_by_user": {
+                "nullable": true
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     {
       "id": "changes.create",
@@ -2556,11 +2736,7 @@
           },
           "custom_fields": {
             "type": "object",
-            "properties": {
-              "custom_text": {
-                "type": "string"
-              }
-            }
+            "additionalProperties": true
           },
           "assets": {
             "type": "array",
@@ -2767,7 +2943,156 @@
         },
         "required": ["id"]
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "change": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "agent_id": {
+                "nullable": true
+              },
+              "description": {
+                "type": "string"
+              },
+              "description_text": {
+                "nullable": true
+              },
+              "workspace_id": {
+                "type": "integer"
+              },
+              "requester_id": {
+                "type": "integer"
+              },
+              "group_id": {
+                "nullable": true
+              },
+              "priority": {
+                "type": "integer"
+              },
+              "impact": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "integer"
+              },
+              "risk": {
+                "type": "integer"
+              },
+              "change_type": {
+                "type": "integer"
+              },
+              "approval_status": {
+                "type": "integer"
+              },
+              "planned_start_date": {
+                "type": "string"
+              },
+              "planned_end_date": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "department_id": {
+                "nullable": true
+              },
+              "category": {
+                "nullable": true
+              },
+              "sub_category": {
+                "nullable": true
+              },
+              "item_category": {
+                "nullable": true
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "custom_fields": {
+                "type": "object",
+                "properties": {
+                  "custom_text": {
+                    "nullable": true
+                  },
+                  "custom_paragraph": {
+                    "nullable": true
+                  },
+                  "custom_checkbox": {
+                    "type": "boolean"
+                  },
+                  "custom_number": {
+                    "nullable": true
+                  },
+                  "custom_dropdown": {
+                    "nullable": true
+                  },
+                  "custom_date": {
+                    "nullable": true
+                  },
+                  "custom_decimal": {
+                    "nullable": true
+                  }
+                }
+              },
+              "assets": {
+                "type": "array",
+                "items": {}
+              },
+              "impacted_services": {
+                "type": "array",
+                "items": {}
+              },
+              "maintenance_window": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "window_start_date": {
+                    "type": "string"
+                  },
+                  "window_end_date": {
+                    "type": "string"
+                  }
+                }
+              },
+              "blackout_window": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "window_start_date": {
+                    "type": "string"
+                  },
+                  "window_end_date": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     {
       "id": "changes.list",
@@ -2995,7 +3320,156 @@
         },
         "required": ["id"]
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "change": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "agent_id": {
+                "nullable": true
+              },
+              "description": {
+                "type": "string"
+              },
+              "description_text": {
+                "nullable": true
+              },
+              "workspace_id": {
+                "type": "integer"
+              },
+              "requester_id": {
+                "type": "integer"
+              },
+              "group_id": {
+                "nullable": true
+              },
+              "priority": {
+                "type": "integer"
+              },
+              "impact": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "integer"
+              },
+              "risk": {
+                "type": "integer"
+              },
+              "change_type": {
+                "type": "integer"
+              },
+              "approval_status": {
+                "type": "integer"
+              },
+              "planned_start_date": {
+                "type": "string"
+              },
+              "planned_end_date": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "department_id": {
+                "nullable": true
+              },
+              "category": {
+                "nullable": true
+              },
+              "sub_category": {
+                "nullable": true
+              },
+              "item_category": {
+                "nullable": true
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "custom_fields": {
+                "type": "object",
+                "properties": {
+                  "custom_text": {
+                    "nullable": true
+                  },
+                  "custom_paragraph": {
+                    "nullable": true
+                  },
+                  "custom_checkbox": {
+                    "type": "boolean"
+                  },
+                  "custom_number": {
+                    "nullable": true
+                  },
+                  "custom_dropdown": {
+                    "nullable": true
+                  },
+                  "custom_date": {
+                    "nullable": true
+                  },
+                  "custom_decimal": {
+                    "nullable": true
+                  }
+                }
+              },
+              "assets": {
+                "type": "array",
+                "items": {}
+              },
+              "impacted_services": {
+                "type": "array",
+                "items": {}
+              },
+              "maintenance_window": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "window_start_date": {
+                    "type": "string"
+                  },
+                  "window_end_date": {
+                    "type": "string"
+                  }
+                }
+              },
+              "blackout_window": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "window_start_date": {
+                    "type": "string"
+                  },
+                  "window_end_date": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     {
       "id": "changes.update",
@@ -3962,7 +4436,22 @@
         },
         "required": ["id"]
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "csat_response": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "overall_rating": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
     },
     {
       "id": "departments.create",
@@ -3995,11 +4484,7 @@
           },
           "custom_fields": {
             "type": "object",
-            "properties": {
-              "location": {
-                "type": "string"
-              }
-            }
+            "additionalProperties": true
           },
           "workspace_id": {
             "type": "integer"
@@ -4240,11 +4725,7 @@
           },
           "custom_fields": {
             "type": "object",
-            "properties": {
-              "location": {
-                "type": "string"
-              }
-            }
+            "additionalProperties": true
           }
         },
         "required": ["id"]
@@ -4342,7 +4823,8 @@
           "workspace_id": {
             "type": "integer"
           }
-        }
+        },
+        "required": ["name"]
       },
       "output": {
         "type": "object",
@@ -4903,7 +5385,25 @@
         },
         "required": ["id"]
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     {
       "id": "locations.list",
@@ -4926,7 +5426,25 @@
           }
         }
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     {
       "id": "locations.update",
@@ -5604,11 +6122,7 @@
           },
           "custom_fields": {
             "type": "object",
-            "properties": {
-              "sample_text_field": {
-                "type": "string"
-              }
-            }
+            "additionalProperties": true
           },
           "analysis_fields": {
             "type": "object",
@@ -5862,7 +6376,77 @@
         },
         "required": ["id"]
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "problem": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "agent_id": {
+                "nullable": true
+              },
+              "requester_id": {
+                "type": "integer"
+              },
+              "description": {
+                "type": "string"
+              },
+              "description_text": {
+                "type": "string"
+              },
+              "due_by": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "group_id": {
+                "nullable": true
+              },
+              "priority": {
+                "type": "integer"
+              },
+              "impact": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "integer"
+              },
+              "known_error": {
+                "type": "boolean"
+              },
+              "department_id": {
+                "nullable": true
+              },
+              "category": {
+                "type": "string"
+              },
+              "sub_category": {
+                "type": "string"
+              },
+              "item_category": {
+                "type": "string"
+              },
+              "assets": {
+                "type": "array",
+                "items": {}
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "workspace_id": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
     },
     {
       "id": "problems.list",
@@ -6171,11 +6755,7 @@
           },
           "custom_fields": {
             "type": "object",
-            "properties": {
-              "sample_text_field": {
-                "type": "string"
-              }
-            }
+            "additionalProperties": true
           },
           "analysis_fields": {
             "type": "object",
@@ -6549,120 +7129,245 @@
         }
       },
       "output": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "category": {
-              "type": "string"
-            },
-            "approval_status": {
-              "nullable": true
-            },
-            "created_at": {
-              "type": "string"
-            },
-            "deleted": {
-              "type": "boolean"
-            },
-            "department_id": {
-              "nullable": true
-            },
-            "display_id": {
-              "type": "integer"
-            },
-            "email_config_id": {
-              "nullable": true
-            },
-            "group_id": {
-              "nullable": true
-            },
-            "id": {
-              "type": "integer"
-            },
-            "item_category": {
-              "type": "string"
-            },
-            "notes": {
-              "type": "array",
-              "items": {}
-            },
-            "owner_id": {
-              "nullable": true
-            },
-            "planned_end_date": {
-              "type": "string"
-            },
-            "planned_start_date": {
-              "type": "string"
-            },
-            "assets": {
-              "type": "array",
-              "items": {}
-            },
-            "priority": {
-              "type": "integer"
-            },
-            "release_type": {
-              "type": "integer"
-            },
-            "requester_id": {
-              "type": "integer"
-            },
-            "status": {
-              "type": "integer"
-            },
-            "sub_category": {
-              "type": "string"
-            },
-            "subject": {
-              "type": "string"
-            },
-            "updated_at": {
-              "type": "string"
-            },
-            "work_end_date": {
-              "type": "string"
-            },
-            "work_start_date": {
-              "type": "string"
-            },
-            "status_name": {
-              "type": "string"
-            },
-            "priority_name": {
-              "type": "string"
-            },
-            "requester_name": {
-              "type": "string"
-            },
-            "owner_name": {
-              "nullable": true
-            },
-            "group_name": {
-              "nullable": true
-            },
-            "rel_type_name": {
-              "type": "string"
-            },
-            "associated_assets": {
-              "type": "array",
-              "items": {}
-            },
-            "custom_field_values": {
-              "type": "object",
-              "properties": {
-                "release_range_1": {
-                  "type": "string"
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "releases": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "category": {
+                      "type": "string"
+                    },
+                    "approval_status": {
+                      "nullable": true
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "department_id": {
+                      "nullable": true
+                    },
+                    "display_id": {
+                      "type": "integer"
+                    },
+                    "email_config_id": {
+                      "nullable": true
+                    },
+                    "group_id": {
+                      "nullable": true
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "item_category": {
+                      "type": "string"
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "owner_id": {
+                      "nullable": true
+                    },
+                    "planned_end_date": {
+                      "type": "string"
+                    },
+                    "planned_start_date": {
+                      "type": "string"
+                    },
+                    "assets": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "priority": {
+                      "type": "integer"
+                    },
+                    "release_type": {
+                      "type": "integer"
+                    },
+                    "requester_id": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "sub_category": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    },
+                    "updated_at": {
+                      "type": "string"
+                    },
+                    "work_end_date": {
+                      "type": "string"
+                    },
+                    "work_start_date": {
+                      "type": "string"
+                    },
+                    "status_name": {
+                      "type": "string"
+                    },
+                    "priority_name": {
+                      "type": "string"
+                    },
+                    "requester_name": {
+                      "type": "string"
+                    },
+                    "owner_name": {
+                      "nullable": true
+                    },
+                    "group_name": {
+                      "nullable": true
+                    },
+                    "rel_type_name": {
+                      "type": "string"
+                    },
+                    "associated_assets": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "custom_field_values": {
+                      "type": "object",
+                      "properties": {
+                        "release_range_1": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "attachments": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
                 }
               }
-            },
-            "attachments": {
-              "type": "array",
-              "items": {}
+            }
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "approval_status": {
+                  "nullable": true
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "deleted": {
+                  "type": "boolean"
+                },
+                "department_id": {
+                  "nullable": true
+                },
+                "display_id": {
+                  "type": "integer"
+                },
+                "email_config_id": {
+                  "nullable": true
+                },
+                "group_id": {
+                  "nullable": true
+                },
+                "id": {
+                  "type": "integer"
+                },
+                "item_category": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "array",
+                  "items": {}
+                },
+                "owner_id": {
+                  "nullable": true
+                },
+                "planned_end_date": {
+                  "type": "string"
+                },
+                "planned_start_date": {
+                  "type": "string"
+                },
+                "assets": {
+                  "type": "array",
+                  "items": {}
+                },
+                "priority": {
+                  "type": "integer"
+                },
+                "release_type": {
+                  "type": "integer"
+                },
+                "requester_id": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "integer"
+                },
+                "sub_category": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                },
+                "work_end_date": {
+                  "type": "string"
+                },
+                "work_start_date": {
+                  "type": "string"
+                },
+                "status_name": {
+                  "type": "string"
+                },
+                "priority_name": {
+                  "type": "string"
+                },
+                "requester_name": {
+                  "type": "string"
+                },
+                "owner_name": {
+                  "nullable": true
+                },
+                "group_name": {
+                  "nullable": true
+                },
+                "rel_type_name": {
+                  "type": "string"
+                },
+                "associated_assets": {
+                  "type": "array",
+                  "items": {}
+                },
+                "custom_field_values": {
+                  "type": "object",
+                  "properties": {
+                    "release_range_1": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "attachments": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
             }
           }
-        }
+        ]
       }
     },
     {
@@ -6863,17 +7568,7 @@
           },
           "custom_fields": {
             "type": "object",
-            "properties": {
-              "additionalProp1": {
-                "type": "string"
-              },
-              "additionalProp2": {
-                "type": "string"
-              },
-              "additionalProp3": {
-                "type": "string"
-              }
-            }
+            "additionalProperties": true
           },
           "planning_fields": {
             "type": "object",
@@ -8517,11 +9212,7 @@
           },
           "custom_fields": {
             "type": "object",
-            "properties": {
-              "custom_text": {
-                "type": "string"
-              }
-            }
+            "additionalProperties": true
           },
           "workspace_id": {
             "type": "integer"
@@ -9930,7 +10621,18 @@
         },
         "required": ["id"]
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "requested_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      }
     },
     {
       "id": "tickets.moveWorkspace",
@@ -10740,11 +11442,7 @@
           },
           "custom_fields": {
             "type": "object",
-            "properties": {
-              "additional_property_1": {
-                "type": "string"
-              }
-            }
+            "additionalProperties": true
           }
         },
         "required": ["id", "requested_item_id"]

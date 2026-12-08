@@ -261,17 +261,11 @@ describe('requests', () => {
 
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = freshserviceOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
-		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
+			freshserviceEndpointsNested.tickets.list(ctx(), {}),
 		).rejects.toThrow(/not JSON/);
+		expect(calls).toHaveLength(1);
 	});
 
 	it('refuses an object route that answers a list', async () => {
@@ -334,7 +328,7 @@ describe('errors', () => {
 		expect(text).not.toContain('my private memory');
 		expect(text).not.toContain('thing-42');
 		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${FRESHSERVICE_API_BASE}/things/{id}`);
+		expect(clean.url).toBe('/things/{id}');
 		expect(clean.status).toBe(422);
 	});
 
@@ -415,4 +409,36 @@ describe('errors', () => {
 			),
 		).rejects.toThrow(/not text/);
 	});
+});
+
+it('requests the second asset page', async () => {
+	reply(200, { assets: [] });
+	await expect(
+		freshserviceEndpointsNested.assets.list(ctx(), { page: 2, per_page: 100 }),
+	).resolves.toEqual({ assets: [] });
+	const url = new URL(calls[0]?.url ?? '');
+	expect(calls[0]?.method).toBe('GET');
+	expect(url.pathname).toBe('/api/v2/assets');
+	expect(url.searchParams.get('page')).toBe('2');
+	expect(url.searchParams.get('per_page')).toBe('100');
+});
+
+it.each([[{ releases: [] }], [[]]])(
+	'accepts a documented release page: %j',
+	async (releases) => {
+		reply(200, releases);
+		await expect(
+			freshserviceEndpointsNested.releases.list(ctx(), {}),
+		).resolves.toEqual(releases);
+	},
+);
+
+it('identifies an absent company domain without mislabeling the key', async () => {
+	await expect(
+		makeFreshserviceRequest(ctx({}), {
+			method: 'GET',
+			path: '/api/v2/tickets',
+		}),
+	).rejects.toThrow('Missing Freshservice company subdomain');
+	expect(calls).toHaveLength(0);
 });

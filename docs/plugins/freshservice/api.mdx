@@ -19,18 +19,22 @@ Create an Agent in Freshservice.
 **Risk:** `write`
 
 ```ts
-await corsair.freshservice.api.agents.create({});
+await corsair.freshservice.api.agents.create({
+	first_name: 'Taylor',
+	email: 'agent@example.test',
+	roles: [{ role_id: 1, assignment_scope: 'entire_helpdesk' }],
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `first_name` | `string` | No | — |
+| `first_name` | `string` | Yes | — |
 | `last_name` | `string` | No | — |
 | `occasional` | `boolean` | No | — |
 | `job_title` | `string` | No | — |
-| `email` | `string` | No | — |
+| `email` | `string` | Yes | — |
 | `work_phone_number` | `string` | No | — |
 | `mobile_phone_number` | `string` | No | — |
 | `department_ids` | `number[]` | No | — |
@@ -44,7 +48,7 @@ await corsair.freshservice.api.agents.create({});
 | `scoreboard_level_id` | `number` | No | — |
 | `member_of` | `number[]` | No | — |
 | `observer_of` | `number[]` | No | — |
-| `roles` | `object[]` | No | — |
+| `roles` | `object[]` | Yes | — |
 | `custom_fields` | `object` | No | — |
 
 <AccordionGroup>
@@ -52,8 +56,8 @@ await corsair.freshservice.api.agents.create({});
 
 ```ts
 {
-  role_id?: number,
-  assignment_scope?: string,
+  role_id: number,
+  assignment_scope: string,
   groups?: number[]
 }[]
 ```
@@ -63,8 +67,6 @@ await corsair.freshservice.api.agents.create({});
 
 ```ts
 {
-  quidditch_role?: any | null,
-  hogsmeade_permission?: boolean
 }
 ```
 </Accordion>
@@ -1352,18 +1354,6 @@ await corsair.freshservice.api.assets.create({});
 
 ```ts
 {
-  product_25?: number,
-  vendor_25?: number,
-  cost_25?: number,
-  salvage?: number,
-  depreciation_id?: number,
-  warranty_25?: number,
-  acquisition_date_25?: string,
-  warranty_expiry_date_25?: string,
-  domain_25?: number,
-  asset_state_25?: string,
-  serial_number_25?: string,
-  last_audit_date_25?: string
 }
 ```
 </Accordion>
@@ -1371,7 +1361,45 @@ await corsair.freshservice.api.assets.create({});
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```ts
+{
+  id?: number | null,
+  display_id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  asset_type_id?: number | null,
+  impact?: string | null,
+  author_type?: string | null,
+  usage_type?: string | null,
+  asset_tag?: string | null,
+  user_id?: any | null | null,
+  department_id?: any | null | null,
+  location_id?: any | null | null,
+  agent_id?: any | null | null,
+  group_id?: number | null,
+  assigned_on?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_id?: number | null,
+  created_by_source?: string | null,
+  last_updated_by_source?: string | null,
+  created_by_user?: number | null,
+  last_updated_by_user?: any | null | null,
+  sources?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1474,7 +1502,7 @@ await corsair.freshservice.api.assets.get({ display_id: 1 });
 
 `assets.list`
 
-Asset Assignment History
+List assets in Freshservice.
 
 **Risk:** `read`
 
@@ -1482,10 +1510,54 @@ Asset Assignment History
 await corsair.freshservice.api.assets.list({});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
 
 
-**Output:** `any`
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```ts
+{
+  id?: number | null,
+  display_id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  asset_type_id?: number | null,
+  impact?: string | null,
+  author_type?: string | null,
+  usage_type?: string | null,
+  asset_tag?: string | null,
+  user_id?: any | null | null,
+  department_id?: any | null | null,
+  location_id?: any | null | null,
+  agent_id?: any | null | null,
+  group_id?: number | null,
+  assigned_on?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_id?: number | null,
+  created_by_source?: string | null,
+  last_updated_by_source?: string | null,
+  created_by_user?: number | null,
+  last_updated_by_user?: any | null | null,
+  sources?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1525,18 +1597,6 @@ await corsair.freshservice.api.assets.update({ display_id: 1 });
 
 ```ts
 {
-  product_25?: number,
-  vendor_25?: number,
-  cost_25?: number,
-  salvage?: number,
-  depreciation_id?: number,
-  warranty_25?: number,
-  acquisition_date_25?: string,
-  warranty_expiry_date_25?: string,
-  domain_25?: number,
-  asset_state_25?: string,
-  serial_number_25?: string,
-  last_audit_date_25?: string
 }
 ```
 </Accordion>
@@ -1544,7 +1604,45 @@ await corsair.freshservice.api.assets.update({ display_id: 1 });
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```ts
+{
+  id?: number | null,
+  display_id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  asset_type_id?: number | null,
+  impact?: string | null,
+  author_type?: string | null,
+  usage_type?: string | null,
+  asset_tag?: string | null,
+  user_id?: any | null | null,
+  department_id?: any | null | null,
+  location_id?: any | null | null,
+  agent_id?: any | null | null,
+  group_id?: number | null,
+  assigned_on?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_id?: number | null,
+  created_by_source?: string | null,
+  last_updated_by_source?: string | null,
+  created_by_user?: number | null,
+  last_updated_by_user?: any | null | null,
+  sources?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1599,7 +1697,6 @@ await corsair.freshservice.api.changes.create({});
 
 ```ts
 {
-  custom_text?: string
 }
 ```
 </Accordion>
@@ -1736,7 +1833,69 @@ await corsair.freshservice.api.changes.get({ id: 1 });
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `change` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="change full type">
+
+```ts
+{
+  id?: number | null,
+  agent_id?: any | null | null,
+  description?: string | null,
+  description_text?: any | null | null,
+  workspace_id?: number | null,
+  requester_id?: number | null,
+  group_id?: any | null | null,
+  priority?: number | null,
+  impact?: number | null,
+  status?: number | null,
+  risk?: number | null,
+  change_type?: number | null,
+  approval_status?: number | null,
+  planned_start_date?: string | null,
+  planned_end_date?: string | null,
+  subject?: string | null,
+  department_id?: any | null | null,
+  category?: any | null | null,
+  sub_category?: any | null | null,
+  item_category?: any | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: {
+    custom_text?: any | null | null,
+    custom_paragraph?: any | null | null,
+    custom_checkbox?: boolean | null,
+    custom_number?: any | null | null,
+    custom_dropdown?: any | null | null,
+    custom_date?: any | null | null,
+    custom_decimal?: any | null | null
+  } | null,
+  assets?: any[] | null,
+  impacted_services?: any[] | null,
+  maintenance_window?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    window_start_date?: string | null,
+    window_end_date?: string | null
+  } | null,
+  blackout_window?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    window_start_date?: string | null,
+    window_end_date?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1858,7 +2017,69 @@ await corsair.freshservice.api.changes.moveWorkspace({ id: 1 });
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `change` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="change full type">
+
+```ts
+{
+  id?: number | null,
+  agent_id?: any | null | null,
+  description?: string | null,
+  description_text?: any | null | null,
+  workspace_id?: number | null,
+  requester_id?: number | null,
+  group_id?: any | null | null,
+  priority?: number | null,
+  impact?: number | null,
+  status?: number | null,
+  risk?: number | null,
+  change_type?: number | null,
+  approval_status?: number | null,
+  planned_start_date?: string | null,
+  planned_end_date?: string | null,
+  subject?: string | null,
+  department_id?: any | null | null,
+  category?: any | null | null,
+  sub_category?: any | null | null,
+  item_category?: any | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: {
+    custom_text?: any | null | null,
+    custom_paragraph?: any | null | null,
+    custom_checkbox?: boolean | null,
+    custom_number?: any | null | null,
+    custom_dropdown?: any | null | null,
+    custom_date?: any | null | null,
+    custom_decimal?: any | null | null
+  } | null,
+  assets?: any[] | null,
+  impacted_services?: any[] | null,
+  maintenance_window?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    window_start_date?: string | null,
+    window_end_date?: string | null
+  } | null,
+  blackout_window?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    window_start_date?: string | null,
+    window_end_date?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1961,7 +2182,7 @@ await corsair.freshservice.api.changes.update({ id: 1 });
 
 Trigger email for a major incident
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.freshservice.api.communications.create({ ticket_id: 1 });
@@ -2502,7 +2723,24 @@ await corsair.freshservice.api.csatResponse.list({ id: 1 });
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `csat_response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="csat_response full type">
+
+```ts
+{
+  id?: number | null,
+  overall_rating?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -2538,7 +2776,6 @@ await corsair.freshservice.api.departments.create({});
 
 ```ts
 {
-  location?: string
 }
 ```
 </Accordion>
@@ -2738,7 +2975,6 @@ await corsair.freshservice.api.departments.update({ id: 1 });
 
 ```ts
 {
-  location?: string
 }
 ```
 </Accordion>
@@ -2787,14 +3023,14 @@ Create a Group in Freshservice.
 **Risk:** `write`
 
 ```ts
-await corsair.freshservice.api.groups.create({});
+await corsair.freshservice.api.groups.create({ name: 'Service Desk' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | No | — |
+| `name` | `string` | Yes | — |
 | `description` | `string` | No | — |
 | `unassigned_for` | `string` | No | — |
 | `escalate_to` | `number` | No | — |
@@ -3187,7 +3423,24 @@ await corsair.freshservice.api.locations.get({ id: 1 });
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -3213,7 +3466,24 @@ await corsair.freshservice.api.locations.list({});
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -3779,7 +4049,6 @@ await corsair.freshservice.api.problems.create({});
 
 ```ts
 {
-  sample_text_field?: string
 }
 ```
 </Accordion>
@@ -3937,7 +4206,42 @@ await corsair.freshservice.api.problems.get({ id: 1 });
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `problem` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="problem full type">
+
+```ts
+{
+  id?: number | null,
+  agent_id?: any | null | null,
+  requester_id?: number | null,
+  description?: string | null,
+  description_text?: string | null,
+  due_by?: string | null,
+  subject?: string | null,
+  group_id?: any | null | null,
+  priority?: number | null,
+  impact?: number | null,
+  status?: number | null,
+  known_error?: boolean | null,
+  department_id?: any | null | null,
+  category?: string | null,
+  sub_category?: string | null,
+  item_category?: string | null,
+  assets?: any[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -4123,7 +4427,6 @@ await corsair.freshservice.api.problems.update({ id: 1 });
 
 ```ts
 {
-  sample_text_field?: string
 }
 ```
 </Accordion>
@@ -4345,13 +4648,51 @@ await corsair.freshservice.api.releases.list({});
 
 
 
-**Output:** `object[]`
+**Output:** `object \| object[]`
 
 <AccordionGroup>
 <Accordion title="Output full type">
 
 ```ts
 {
+  releases?: {
+    category?: string | null,
+    approval_status?: any | null | null,
+    created_at?: string | null,
+    deleted?: boolean | null,
+    department_id?: any | null | null,
+    display_id?: number | null,
+    email_config_id?: any | null | null,
+    group_id?: any | null | null,
+    id?: number | null,
+    item_category?: string | null,
+    notes?: any[] | null,
+    owner_id?: any | null | null,
+    planned_end_date?: string | null,
+    planned_start_date?: string | null,
+    assets?: any[] | null,
+    priority?: number | null,
+    release_type?: number | null,
+    requester_id?: number | null,
+    status?: number | null,
+    sub_category?: string | null,
+    subject?: string | null,
+    updated_at?: string | null,
+    work_end_date?: string | null,
+    work_start_date?: string | null,
+    status_name?: string | null,
+    priority_name?: string | null,
+    requester_name?: string | null,
+    owner_name?: any | null | null,
+    group_name?: any | null | null,
+    rel_type_name?: string | null,
+    associated_assets?: any[] | null,
+    custom_field_values?: {
+      release_range_1?: string | null
+    } | null,
+    attachments?: any[] | null
+  }[] | null
+} | {
   category?: string | null,
   approval_status?: any | null | null,
   created_at?: string | null,
@@ -4510,9 +4851,6 @@ await corsair.freshservice.api.releases.update({ id: 1 });
 
 ```ts
 {
-  additionalProp1?: string,
-  additionalProp2?: string,
-  additionalProp3?: string
 }
 ```
 </Accordion>
@@ -5669,10 +6007,11 @@ Create a Ticket in Freshservice.
 
 ```ts
 await corsair.freshservice.api.tickets.create({
-	subject: 'example',
-	description: 'example',
-	status: 1,
+	subject: 'Access request',
+	description: 'Please review this access request.',
+	email: 'requester@example.test',
 	priority: 1,
+	status: 2,
 });
 ```
 
@@ -5697,7 +6036,6 @@ await corsair.freshservice.api.tickets.create({
 
 ```ts
 {
-  custom_text?: string
 }
 ```
 </Accordion>
@@ -6416,7 +6754,22 @@ await corsair.freshservice.api.tickets.listRequestedItems({ id: 1 });
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requested_items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requested_items full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -6826,7 +7179,6 @@ await corsair.freshservice.api.tickets.updateRequestedItems({ id: 1, requested_i
 
 ```ts
 {
-  additional_property_1?: string
 }
 ```
 </Accordion>

@@ -121,3 +121,21 @@ describe('error handlers', () => {
 		}
 	});
 });
+
+it('prefers specific caller handlers and keeps the default last', () => {
+	const maintenance = {
+		match: (error: Error) => error.message === 'Freshservice 503',
+		handler: async () => ({ maxRetries: 0 }),
+	};
+	const plugin = freshservice({
+		errorHandlers: { MAINTENANCE_ERROR: maintenance },
+	});
+	const handlers = Object.keys(plugin.errorHandlers ?? {});
+	expect(handlers.indexOf('MAINTENANCE_ERROR')).toBeLessThan(
+		handlers.indexOf('SERVER_ERROR'),
+	);
+	expect(handlers.at(-1)).toBe('DEFAULT');
+	expect(plugin.endpointMeta?.['communications.create']?.riskLevel).toBe(
+		'destructive',
+	);
+});

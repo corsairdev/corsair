@@ -1,5 +1,5 @@
-import { createFreshserviceOperation } from './endpoints';
-import type { FreshserviceContext } from './index';
+import { createCorsair } from 'corsair/core';
+import { freshservice } from './index';
 
 const key = process.env.FRESHSERVICE_API_KEY;
 const companyDomain = process.env.FRESHSERVICE_COMPANY_DOMAIN;
@@ -11,9 +11,10 @@ if (!key || !companyDomain)
 (key && companyDomain ? it : it.skip)(
 	'reads one Freshservice ticket page',
 	async () => {
-		const ctx = { key, options: { companyDomain } } as FreshserviceContext;
-		expect(
-			await createFreshserviceOperation('tickets.list')(ctx, { per_page: 1 }),
-		).toBeDefined();
+		const corsair = createCorsair({
+			plugins: [freshservice({ key, companyDomain })],
+		});
+		const page = await corsair.freshservice.api.tickets.list({ per_page: 1 });
+		expect(Array.isArray(page.tickets)).toBe(true);
 	},
 );

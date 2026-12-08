@@ -119,7 +119,13 @@ async function baseUrlOf(ctx: FreshserviceCallContext): Promise<string> {
 		throw new Error('Freshservice credential belongs to a different company');
 	}
 	const company = stored ?? configured;
-	if (!company) throw new AuthMissingError('freshservice', 'api_key');
+	if (!company) {
+		throw new AuthMissingError(
+			'freshservice',
+			'api_key',
+			'Missing Freshservice company subdomain',
+		);
+	}
 	return `https://${companySlug(company)}.freshservice.com`;
 }
 
@@ -279,7 +285,7 @@ export function withoutRequestData(error: ApiError): ApiError {
 	return new ApiError(
 		{ method: error.request.method, url: error.request.url },
 		{
-			url: `${FRESHSERVICE_API_BASE}${error.request.url}`,
+			url: error.request.url,
 			ok: false,
 			status: error.status,
 			statusText: '',

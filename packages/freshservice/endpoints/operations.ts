@@ -472,6 +472,11 @@ export function createFreshserviceOperation<Id extends FreshserviceOperationId>(
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}
+			if (result === undefined) {
+				throw new Error(
+					`Freshservice ${id} answered without a valid JSON body`,
+				);
+			}
 			response = result === EMPTY ? { success: true } : result;
 		}
 

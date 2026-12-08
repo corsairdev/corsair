@@ -388,7 +388,7 @@ export const freshserviceEndpointMeta = {
 	},
 	'assets.list': {
 		riskLevel: 'read',
-		description: 'Asset Assignment History',
+		description: 'List assets in Freshservice.',
 	},
 	'assets.update': {
 		riskLevel: 'write',
@@ -420,7 +420,7 @@ export const freshserviceEndpointMeta = {
 		description: 'Update a Change in Freshservice.',
 	},
 	'communications.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Trigger email for a major incident',
 	},
 	'communications.get': {

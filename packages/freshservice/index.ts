@@ -121,8 +121,12 @@ export function freshservice<const T extends FreshservicePluginOptions>(
 			const { DEFAULT: callerDefault, ...callerHandlers } =
 				options.errorHandlers || {};
 			return {
-				...specificDefaults,
 				...callerHandlers,
+				...Object.fromEntries(
+					Object.entries(specificDefaults).filter(
+						([name]) => !Object.hasOwn(callerHandlers, name),
+					),
+				),
 				DEFAULT: callerDefault || builtInDefault,
 			};
 		})(),

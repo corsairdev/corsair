@@ -34,7 +34,7 @@ pnpm add @corsair-dev/freshservice
 | `assets.create` | `freshservice.api.assets.create` | `write` | Create an Asset in Freshservice. |
 | `assets.delete` | `freshservice.api.assets.delete` | `destructive` | Delete an Asset in Freshservice. |
 | `assets.get` | `freshservice.api.assets.get` | `read` | View an Asset in Freshservice. |
-| `assets.list` | `freshservice.api.assets.list` | `read` | Asset Assignment History |
+| `assets.list` | `freshservice.api.assets.list` | `read` | List assets in Freshservice. |
 | `assets.update` | `freshservice.api.assets.update` | `write` | Update an Asset in Freshservice. |
 | `changes.create` | `freshservice.api.changes.create` | `write` | Create a Change in Freshservice. |
 | `changes.delete` | `freshservice.api.changes.delete` | `destructive` | Delete a Change in Freshservice. |
@@ -42,7 +42,7 @@ pnpm add @corsair-dev/freshservice
 | `changes.list` | `freshservice.api.changes.list` | `read` | View List of Changes |
 | `changes.moveWorkspace` | `freshservice.api.changes.moveWorkspace` | `write` | Move a Change in Freshservice. |
 | `changes.update` | `freshservice.api.changes.update` | `write` | Update a Change in Freshservice. |
-| `communications.create` | `freshservice.api.communications.create` | `write` | Trigger email for a major incident |
+| `communications.create` | `freshservice.api.communications.create` | `destructive` | Trigger email for a major incident |
 | `communications.get` | `freshservice.api.communications.get` | `read` | Retrieve specific emails using ID |
 | `communications.list` | `freshservice.api.communications.list` | `read` | Retrieve emails related to a ticket |
 | `components.create` | `freshservice.api.components.create` | `write` | Create a Component in Freshservice. |
