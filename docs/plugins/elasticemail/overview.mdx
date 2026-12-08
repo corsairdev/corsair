@@ -1,0 +1,141 @@
+---
+title: "Elastic Email plugin"
+sidebarTitle: "Overview"
+description: "Send emails and manage Elastic Email contacts, campaigns, domains, and delivery events (122 operations)."
+---
+
+Use **Elastic Email** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a key under Settings &gt; Manage API Keys and give it the access levels your calls require. The plugin uses API v5 for sending, domains, webhooks, suppressions, events, statistics, and credentials. Contacts, lists, campaigns, templates, files, verification, inbound routes, and accounts use v4. Version 5 calls return the vendor's response envelope, including pagination, advisory fields, and polling details.
+
+Use signed `PostJson` webhooks. Store the signing secret as `webhook_signature` and the exact URL path plus any configured query string as `webhook_request_target` for the receiving account. Link the Elastic Email webhook ID to that account as `webhook_id` and pass the raw JSON body to the Corsair webhook processor.
+
+**What you get:**
+
+- 122 typed API operations
+- 7 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/elasticemail better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/elasticemail better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/elasticemail better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/elasticemail better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { elasticemail } from '@corsair-dev/elasticemail';
+
+export const corsair = createCorsair({
+	plugins: [
+		elasticemail(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Elastic Email API key before the first call: `pnpm corsair setup --plugin=elasticemail --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+elasticemail()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'elasticemail',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List configured domains**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.elasticemail.api.domains.list({});
+```
+
+
+**Create a contact list**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.elasticemail.api.lists.create({ ListName: 'Conference follow-up' });
+```
+
+
+See the full list on the [API](/plugins/elasticemail/api) page.
+
+## Webhooks
+
+This plugin registers **7** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/elasticemail/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/elasticemail/api">
+    Every `elasticemail.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/elasticemail/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
