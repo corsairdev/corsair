@@ -19,7 +19,7 @@ pnpm add @corsair-dev/pinata
 | `files.list` | `pinata.api.files.list` | `read` | List Files from Pinata. |
 | `files.update` | `pinata.api.files.update` | `write` | Update File from Pinata. |
 | `files.upload` | `pinata.api.files.upload` | `write` | Upload a File from Pinata. |
-| `files.uploadLimits` | `pinata.api.files.uploadLimits` | `read` | `org:files:read`. |
+| `files.uploadLimits` | `pinata.api.files.uploadLimits` | `read` | Get file upload limits for the connected workspace. |
 | `gatewayAnalytics.timeSeries` | `pinata.api.gatewayAnalytics.timeSeries` | `read` | Time Interval Gateway Analytics. |
 | `gatewayAnalytics.top` | `pinata.api.gatewayAnalytics.top` | `read` | Top Gateway Analytics. |
 | `gatewayDomains.checkAvailability` | `pinata.api.gatewayDomains.checkAvailability` | `read` | Gateway Domain Available. |

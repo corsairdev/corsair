@@ -191,7 +191,7 @@ export const pinataEndpointMeta = {
 	},
 	'files.uploadLimits': {
 		riskLevel: 'read',
-		description: '`org:files:read`.',
+		description: 'Get file upload limits for the connected workspace.',
 	},
 	'gatewayAnalytics.timeSeries': {
 		riskLevel: 'read',
