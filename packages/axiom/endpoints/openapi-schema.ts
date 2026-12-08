@@ -598,33 +598,44 @@ export function axiomInputFields(id: string): readonly AxiomInputField[] {
  * collected.
  */
 // `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
+export function customerMapKeys(schema: unknown, value: unknown): string[] {
+	const keys = new Set<string>();
+	collectMapKeys(schema, value, 0, keys);
+	return [...keys];
+}
+
+/**
+ * Adds to one set rather than returning arrays to spread: an ingest batch can
+ * hold tens of thousands of events, more than `push(...)` takes as arguments.
+ */
+// `unknown` because the walk pairs a validated value with its raw JSON Schema.
+function collectMapKeys(
 	schema: unknown,
 	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
+	depth: number,
+	keys: Set<string>,
+): void {
+	if (depth > 10 || value === null || typeof value !== 'object') return;
 	const options = alternatives(schema);
 	if (Array.isArray(value)) {
 		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
+		for (const item of value) collectMapKeys(items, item, depth + 1, keys);
+		return;
 	}
-	const keys: string[] = [];
 	for (const [key, inner] of Object.entries(value)) {
 		const declared = options.find(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+			collectMapKeys(declared.properties[key], inner, depth + 1, keys);
 			continue;
 		}
-		keys.push(key);
+		keys.add(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		collectMapKeys(map, inner, depth + 1, keys);
 	}
-	return keys;
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */

@@ -11,7 +11,7 @@ examples:
   read:
     path: query.runApl
     title: Read the newest events of a dataset
-    args: {"apl": "['http-logs'] | sort by _time desc | limit 10", "startTime": "2026-12-01T00:00:00Z", "endTime": "2026-12-08T00:00:00Z"}
+    args: {"apl": "['http-logs'] | sort by _time desc | limit 10", "startTime": "now-1h", "endTime": "now"}
   write:
     path: annotations.create
     title: Mark a deployment on a dataset's charts
@@ -28,9 +28,9 @@ apiExamples:
   annotations.update:
     args: {"id": "ann_01JDQ8Y6E3V9KX2M", "datasets": ["http-logs"], "type": "deploy", "title": "Production deployment", "description": "Deploy of release 2.4.1"}
   dashboards.charts.update:
-    args: {"uid": "n7Kp2Qx9Lm4Rt8Vw", "chartId": "chart-latency-p95", "chart": {"name": "p95 latency (ms)"}, "overwrite": true}
+    args: {"uid": "n7Kp2Qx9Lm4Rt8Vw", "chartId": "3f6b2d1e-8c4a-4e57-9b0f-2a7d5c1e9f40", "chart": {"name": "Requests per 5 minutes"}, "version": "1796744224031645674"}
   dashboards.create:
-    args: {"dashboard": {"name": "http-logs", "owner": "usr_123456789", "charts": [{"id": "QgOLFXIvK0ZbYf3tZE", "type": "TimeSeries", "query": {"apl": "['http-logs'] | summarize count() by bin_auto(_time)"}}], "layout": [{"i": "chart-latency-p95", "x": 1, "y": 1, "w": 1, "h": 1}], "refreshTime": 0, "schemaVersion": 2, "timeWindowStart": "qr-now-30m", "timeWindowEnd": "qr-now"}}
+    args: {"dashboard": {"name": "http-logs", "owner": "usr_123456789", "charts": [{"id": "3f6b2d1e-8c4a-4e57-9b0f-2a7d5c1e9f40", "name": "Requests over time", "type": "TimeSeries", "query": {"apl": "['http-logs'] | summarize count() by bin_auto(_time)"}}], "layout": [{"i": "3f6b2d1e-8c4a-4e57-9b0f-2a7d5c1e9f40", "x": 0, "y": 0, "w": 6, "h": 4}], "refreshTime": 0, "schemaVersion": 2, "timeWindowStart": "qr-now-30m", "timeWindowEnd": "qr-now"}}
   dashboards.delete:
     args: {"uid": "n7Kp2Qx9Lm4Rt8Vw"}
   dashboards.get:
@@ -38,7 +38,7 @@ apiExamples:
   dashboards.list:
     args: {}
   dashboards.update:
-    args: {"uid": "n7Kp2Qx9Lm4Rt8Vw", "dashboard": {"name": "http-logs", "owner": "usr_123456789", "charts": [{"id": "QgOLFXIvK0ZbYf3tZE", "type": "TimeSeries", "query": {"apl": "['http-logs'] | summarize count() by bin_auto(_time)"}}], "layout": [{"i": "chart-latency-p95", "x": 1, "y": 1, "w": 1, "h": 1}], "refreshTime": 0, "schemaVersion": 2, "timeWindowStart": "qr-now-30m", "timeWindowEnd": "qr-now"}}
+    args: {"uid": "n7Kp2Qx9Lm4Rt8Vw", "version": "1796744224031645674", "dashboard": {"name": "http-logs", "owner": "usr_123456789", "charts": [{"id": "3f6b2d1e-8c4a-4e57-9b0f-2a7d5c1e9f40", "name": "Requests over time", "type": "TimeSeries", "query": {"apl": "['http-logs'] | summarize count() by bin_auto(_time)"}}], "layout": [{"i": "3f6b2d1e-8c4a-4e57-9b0f-2a7d5c1e9f40", "x": 0, "y": 0, "w": 6, "h": 4}], "refreshTime": 0, "schemaVersion": 2, "timeWindowStart": "qr-now-30m", "timeWindowEnd": "qr-now"}}
   datasets.create:
     args: {"name": "http-logs", "kind": "axiom:events:v1", "description": "HTTP access logs from the edge proxies", "retentionDays": 30}
   datasets.delete:
@@ -160,7 +160,7 @@ apiExamples:
   starredQueries.get:
     args: {"id": "Sq3Kp8Wn1Vf9Lm2Qx7"}
   starredQueries.list:
-    args: {}
+    args: {"who": "all"}
   starredQueries.update:
     args: {"id": "Sq3Kp8Wn1Vf9Lm2Qx7", "kind": "apl", "metadata": {}, "name": "Checkout errors by route", "who": "all", "query": {"apl": "['http-logs'] | where status >= 500 | summarize count() by route, method"}}
   tokens.create:
@@ -172,7 +172,7 @@ apiExamples:
   tokens.list:
     args: {}
   tokens.regenerate:
-    args: {"id": "tok_7Hn3Qe5Wm1Zp", "existingTokenExpiresAt": "2026-04-09T10:00:00Z"}
+    args: {"id": "tok_7Hn3Qe5Wm1Zp", "existingTokenExpiresAt": "2027-01-15T00:00:00Z"}
   users.create:
     args: {"email": "jordan.lee@acme-corp.test", "name": "Jordan Lee", "role": "axiom-user"}
   users.delete:
@@ -190,20 +190,20 @@ apiExamples:
   views.create:
     args: {"name": "checkout_errors", "aplQuery": "['http-logs'] | where route startswith '/checkout' and status >= 500", "description": "Server errors on checkout routes"}
   views.delete:
-    args: {"id": "Lm4Rt8Vw2Qx9Kp7Nd3"}
+    args: {"id": "checkout_errors"}
   views.get:
-    args: {"id": "Lm4Rt8Vw2Qx9Kp7Nd3"}
+    args: {"id": "checkout_errors"}
   views.list:
     args: {}
   views.update:
-    args: {"id": "Lm4Rt8Vw2Qx9Kp7Nd3", "name": "checkout_errors", "aplQuery": "['http-logs'] | where route startswith '/checkout' and status >= 400", "description": "Client and server errors on checkout routes"}
+    args: {"id": "checkout_errors", "name": "checkout_errors", "aplQuery": "['http-logs'] | where route startswith '/checkout' and status >= 400", "description": "Client and server errors on checkout routes"}
   virtualFields.create:
     args: {"dataset": "http-logs", "name": "status_class", "expression": "iff(status >= 500, 'error', 'ok')", "description": "Error or ok by HTTP status"}
   virtualFields.delete:
-    args: {"id": "Vf9Lm2Qx7Rt4Kp8Wn1"}
+    args: {"id": "http-logs.status_class"}
   virtualFields.get:
-    args: {"id": "Vf9Lm2Qx7Rt4Kp8Wn1"}
+    args: {"id": "http-logs.status_class"}
   virtualFields.list:
     args: {"dataset": "otel-metrics"}
   virtualFields.update:
-    args: {"id": "Vf9Lm2Qx7Rt4Kp8Wn1", "dataset": "http-logs", "name": "status_class", "expression": "iff(status >= 400, 'error', 'ok')"}
+    args: {"id": "http-logs.status_class", "dataset": "http-logs", "name": "status_class", "expression": "iff(status >= 400, 'error', 'ok')"}

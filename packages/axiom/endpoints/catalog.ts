@@ -299,7 +299,7 @@ export const axiomEndpointMeta = {
 	'dashboards.update': {
 		riskLevel: 'write',
 		description:
-			'Replaces a dashboard with the given document. A document read with dashboards.get also carries createdAt, updatedAt, version and overrides; leave those out, and send overwrite: true unless you have the exact version.',
+			'Replaces a dashboard with the given document. A document read with dashboards.get also carries createdAt, updatedAt, version and overrides; leave those out of the document. Pass the `version` that read returned so a newer save is not lost (a stale one is refused with 412), or overwrite: true to replace it without the check.',
 	},
 	'datasets.create': {
 		riskLevel: 'write',

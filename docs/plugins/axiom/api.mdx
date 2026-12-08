@@ -234,9 +234,9 @@ Applies a JSON merge patch to one chart of a dashboard.
 ```ts
 await corsair.axiom.api.dashboards.charts.update({
 	uid: 'n7Kp2Qx9Lm4Rt8Vw',
-	chartId: 'chart-latency-p95',
-	chart: { name: 'p95 latency (ms)' },
-	overwrite: true,
+	chartId: '3f6b2d1e-8c4a-4e57-9b0f-2a7d5c1e9f40',
+	chart: { name: 'Requests per 5 minutes' },
+	version: '1796744224031645674',
 });
 ```
 
@@ -249,7 +249,7 @@ await corsair.axiom.api.dashboards.charts.update({
 | `chart` | `object` | Yes | — |
 | `message` | `string` | No | — |
 | `overwrite` | `boolean` | No | — |
-| `version` | `number` | No | Exact save version, required when overwrite is false. Versions above 2^53 lose precision in JavaScript; use overwrite: true for those dashboards. |
+| `version` | `number \| string` | No | Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number. |
 
 <AccordionGroup>
 <Accordion title="chart full type">
@@ -778,7 +778,7 @@ await corsair.axiom.api.dashboards.charts.update({
   updatedAt?: string | null | null,
   updatedBy?: string | null | null,
   updatedByAgent?: boolean | null,
-  version?: number | null | null
+  version?: number | string | null | null
 } | null
 ```
 </Accordion>
@@ -802,16 +802,17 @@ await corsair.axiom.api.dashboards.create({
 		name: 'http-logs',
 		owner: 'usr_123456789',
 		charts: [{
-			id: 'QgOLFXIvK0ZbYf3tZE',
+			id: '3f6b2d1e-8c4a-4e57-9b0f-2a7d5c1e9f40',
+			name: 'Requests over time',
 			type: 'TimeSeries',
 			query: { apl: '[\'http-logs\'] | summarize count() by bin_auto(_time)' },
 		}],
 		layout: [{
-			i: 'chart-latency-p95',
-			x: 1,
-			y: 1,
-			w: 1,
-			h: 1,
+			i: '3f6b2d1e-8c4a-4e57-9b0f-2a7d5c1e9f40',
+			x: 0,
+			y: 0,
+			w: 6,
+			h: 4,
 		}],
 		refreshTime: 0,
 		schemaVersion: 2,
@@ -830,7 +831,7 @@ await corsair.axiom.api.dashboards.create({
 | `message` | `string` | No | — |
 | `overwrite` | `boolean` | No | — |
 | `uid` | `string` | No | Stable external dashboard identifier (org-scoped unique). |
-| `version` | `number` | No | Exact save version, required when overwrite is false. Versions above 2^53 lose precision in JavaScript; use overwrite: true for those dashboards. |
+| `version` | `number \| string` | No | Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number. |
 
 <AccordionGroup>
 <Accordion title="dashboard full type">
@@ -1313,7 +1314,7 @@ await corsair.axiom.api.dashboards.create({
   }[],
   refreshTime: 0 | 15 | 60 | 300,
   schemaVersion: 2,
-  against?: -1h | -3h | -6h | -12h | -1d | -3d | -7d | -1w | -2w | -3w | -30d | -60d | -90d,
+  against?: "" | -1h | -3h | -6h | -12h | -1d | -3d | -7d | -1w | -2w | -3w | -30d | -60d | -90d,
   againstTimestamp?: string,
   timeWindowStart: string,
   timeWindowEnd: string,
@@ -1840,7 +1841,7 @@ await corsair.axiom.api.dashboards.create({
   updatedAt?: string | null | null,
   updatedBy?: string | null | null,
   updatedByAgent?: boolean | null,
-  version?: number | null | null
+  version?: number | string | null | null
 } | null
 ```
 </Accordion>
@@ -1917,7 +1918,7 @@ await corsair.axiom.api.dashboards.get({ uid: 'n7Kp2Qx9Lm4Rt8Vw' });
 | `updatedAt` | `string \| null \| null` | No | Last save time, present only for managed dashboards. |
 | `updatedBy` | `string \| null \| null` | No | Last editor, present only for managed dashboards. |
 | `updatedByAgent` | `boolean \| null` | No | true when the last save came from the MCP server |
-| `version` | `number \| null \| null` | No | Save version (a 64-bit integer; JavaScript reads it rounded, so send overwrite: true to update). |
+| `version` | `number \| string \| null \| null` | No | Save version, a 64-bit integer: a number when it fits a JavaScript number exactly, otherwise its digits as a string. Pass it back as `version` to update. |
 
 <AccordionGroup>
 <Accordion title="dashboard full type">
@@ -2961,7 +2962,7 @@ await corsair.axiom.api.dashboards.list({});
   updatedAt?: string | null | null,
   updatedBy?: string | null | null,
   updatedByAgent?: boolean | null,
-  version?: number | null | null
+  version?: number | string | null | null
 }[]
 ```
 </Accordion>
@@ -2974,27 +2975,29 @@ await corsair.axiom.api.dashboards.list({});
 
 `dashboards.update`
 
-Replaces a dashboard with the given document. A document read with dashboards.get also carries createdAt, updatedAt, version and overrides; leave those out, and send overwrite: true unless you have the exact version.
+Replaces a dashboard with the given document. A document read with dashboards.get also carries createdAt, updatedAt, version and overrides; leave those out of the document. Pass the `version` that read returned so a newer save is not lost (a stale one is refused with 412), or overwrite: true to replace it without the check.
 
 **Risk:** `write`
 
 ```ts
 await corsair.axiom.api.dashboards.update({
 	uid: 'n7Kp2Qx9Lm4Rt8Vw',
+	version: '1796744224031645674',
 	dashboard: {
 		name: 'http-logs',
 		owner: 'usr_123456789',
 		charts: [{
-			id: 'QgOLFXIvK0ZbYf3tZE',
+			id: '3f6b2d1e-8c4a-4e57-9b0f-2a7d5c1e9f40',
+			name: 'Requests over time',
 			type: 'TimeSeries',
 			query: { apl: '[\'http-logs\'] | summarize count() by bin_auto(_time)' },
 		}],
 		layout: [{
-			i: 'chart-latency-p95',
-			x: 1,
-			y: 1,
-			w: 1,
-			h: 1,
+			i: '3f6b2d1e-8c4a-4e57-9b0f-2a7d5c1e9f40',
+			x: 0,
+			y: 0,
+			w: 6,
+			h: 4,
 		}],
 		refreshTime: 0,
 		schemaVersion: 2,
@@ -3013,7 +3016,7 @@ await corsair.axiom.api.dashboards.update({
 | `labelIds` | `string[]` | No | Existing label IDs; replaces assignments when supplied, clears with [], and preserves them when omitted or null. |
 | `message` | `string` | No | — |
 | `overwrite` | `boolean` | No | — |
-| `version` | `number` | No | Exact save version, required when overwrite is false. Versions above 2^53 lose precision in JavaScript; use overwrite: true for those dashboards. |
+| `version` | `number \| string` | No | Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number. |
 
 <AccordionGroup>
 <Accordion title="dashboard full type">
@@ -3496,7 +3499,7 @@ await corsair.axiom.api.dashboards.update({
   }[],
   refreshTime: 0 | 15 | 60 | 300,
   schemaVersion: 2,
-  against?: -1h | -3h | -6h | -12h | -1d | -3d | -7d | -1w | -2w | -3w | -30d | -60d | -90d,
+  against?: "" | -1h | -3h | -6h | -12h | -1d | -3d | -7d | -1w | -2w | -3w | -30d | -60d | -90d,
   againstTimestamp?: string,
   timeWindowStart: string,
   timeWindowEnd: string,
@@ -4023,7 +4026,7 @@ await corsair.axiom.api.dashboards.update({
   updatedAt?: string | null | null,
   updatedBy?: string | null | null,
   updatedByAgent?: boolean | null,
-  version?: number | null | null
+  version?: number | string | null | null
 } | null
 ```
 </Accordion>
@@ -5460,7 +5463,7 @@ await corsair.axiom.api.metrics.search({
 | `start` | `string` | Yes | Start time for timeframe to search (RFC3339 format) |
 | `end` | `string` | Yes | End time for timeframe to search (RFC3339 format) |
 | `searchIngest` | `boolean` | No | Also search metrics that have been ingested but not yet flushed to durable storage |
-| `value` | `any` | Yes | The tag value to search for matching metrics. Accepts any non-null JSON scalar: string, number, or boolean. |
+| `value` | `string \| number \| boolean` | Yes | The tag value to search for matching metrics. Accepts any non-null JSON scalar: string, number, or boolean. |
 
 
 
@@ -7991,7 +7994,7 @@ Lists saved APL queries on datasets you can read, sorted by name.
 **Risk:** `read`
 
 ```ts
-await corsair.axiom.api.starredQueries.list({});
+await corsair.axiom.api.starredQueries.list({ who: 'all' });
 ```
 
 **Input**
@@ -8536,7 +8539,7 @@ Creates a new API token with the existing token's capabilities, or with those in
 **Risk:** `destructive`
 
 ```ts
-await corsair.axiom.api.tokens.regenerate({ id: 'tok_7Hn3Qe5Wm1Zp', existingTokenExpiresAt: '2026-04-09T10:00:00Z' });
+await corsair.axiom.api.tokens.regenerate({ id: 'tok_7Hn3Qe5Wm1Zp', existingTokenExpiresAt: '2027-01-15T00:00:00Z' });
 ```
 
 **Input**
@@ -9011,7 +9014,7 @@ Deletes a view by its name.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.axiom.api.views.delete({ id: 'Lm4Rt8Vw2Qx9Kp7Nd3' });
+await corsair.axiom.api.views.delete({ id: 'checkout_errors' });
 ```
 
 **Input**
@@ -9041,7 +9044,7 @@ Retrieves a view by its name.
 **Risk:** `read`
 
 ```ts
-await corsair.axiom.api.views.get({ id: 'Lm4Rt8Vw2Qx9Kp7Nd3' });
+await corsair.axiom.api.views.get({ id: 'checkout_errors' });
 ```
 
 **Input**
@@ -9117,7 +9120,7 @@ Replaces the `aplQuery` and `description` of a view, identified by its name.
 
 ```ts
 await corsair.axiom.api.views.update({
-	id: 'Lm4Rt8Vw2Qx9Kp7Nd3',
+	id: 'checkout_errors',
 	name: 'checkout_errors',
 	aplQuery: '[\'http-logs\'] | where route startswith \'/checkout\' and status >= 400',
 	description: 'Client and server errors on checkout routes',
@@ -9214,7 +9217,7 @@ Deletes a virtual field by its ID.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.axiom.api.virtualFields.delete({ id: 'Vf9Lm2Qx7Rt4Kp8Wn1' });
+await corsair.axiom.api.virtualFields.delete({ id: 'http-logs.status_class' });
 ```
 
 **Input**
@@ -9244,7 +9247,7 @@ Retrieves a virtual field by its ID.
 **Risk:** `read`
 
 ```ts
-await corsair.axiom.api.virtualFields.get({ id: 'Vf9Lm2Qx7Rt4Kp8Wn1' });
+await corsair.axiom.api.virtualFields.get({ id: 'http-logs.status_class' });
 ```
 
 **Input**
@@ -9323,7 +9326,7 @@ Replaces all fields of a virtual field.
 
 ```ts
 await corsair.axiom.api.virtualFields.update({
-	id: 'Vf9Lm2Qx7Rt4Kp8Wn1',
+	id: 'http-logs.status_class',
 	dataset: 'http-logs',
 	name: 'status_class',
 	expression: 'iff(status >= 400, \'error\', \'ok\')',

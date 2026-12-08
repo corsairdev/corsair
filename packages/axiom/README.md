@@ -22,7 +22,7 @@ pnpm add @corsair-dev/axiom
 | `dashboards.delete` | `axiom.api.dashboards.delete` | `destructive` | Permanently deletes a dashboard by its uid. |
 | `dashboards.get` | `axiom.api.dashboards.get` | `read` | Retrieves a dashboard by its uid: the dashboard document with its charts and layout, plus its save version and timestamps. |
 | `dashboards.list` | `axiom.api.dashboards.list` | `read` | Lists the dashboards in the organization. With an API token, private dashboards are left out: only dashboards shared with the organization or a group come back. |
-| `dashboards.update` | `axiom.api.dashboards.update` | `write` | Replaces a dashboard with the given document. A document read with dashboards.get also carries createdAt, updatedAt, version and overrides; leave those out, and send overwrite: true unless you have the exact version. |
+| `dashboards.update` | `axiom.api.dashboards.update` | `write` | Replaces a dashboard with the given document. A document read with dashboards.get also carries createdAt, updatedAt, version and overrides; leave those out of the document. Pass the `version` that read returned so a newer save is not lost (a stale one is refused with 412), or overwrite: true to replace it without the check. |
 | `datasets.create` | `axiom.api.datasets.create` | `write` | Creates a dataset. `kind` sets what it holds (Axiom events, or OpenTelemetry logs, traces or metrics), `retentionDays` how long its data is kept, and `edgeDeployment` the region it lives in. |
 | `datasets.delete` | `axiom.api.datasets.delete` | `destructive` | Permanently deletes a dataset and all of its data. |
 | `datasets.fields.delete` | `axiom.api.datasets.fields.delete` | `destructive` | Delete a field from a dataset. |

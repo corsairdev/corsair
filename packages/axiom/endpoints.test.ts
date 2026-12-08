@@ -172,8 +172,15 @@ describe('every operation', () => {
 			expect(calls[0]?.method).toBe(operation.method);
 			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
 			if (operation.request === 'json' && !operation.bodyField) {
-				const sent = JSON.parse(String(calls[0]?.body ?? '{}'));
-				const body = sent;
+				// An integer past 2^53 (a dashboard version) is read back as its
+				// digits, so the check sees what went over the wire.
+				const body = JSON.parse(
+					String(calls[0]?.body ?? '{}'),
+					(_key, value: unknown, context?: { source?: string }) =>
+						typeof value === 'number' && !Number.isSafeInteger(value)
+							? context?.source
+							: value,
+				);
 				for (const [name, value] of Object.entries(args)) {
 					const where = properties[name]?.['x-corsair-in'] ?? 'body';
 					const wire =
@@ -375,8 +382,19 @@ describe('errors', () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = subject(axiomOperations.find((o) => o.singleAttempt));
+	const SINGLE_ATTEMPT = ['datasets.ingest', 'query.runApl', 'query.runMpl'];
+
+	it('marks exactly the ingest and query routes single-attempt', () => {
+		expect(
+			axiomOperations
+				.filter((o) => o.singleAttempt)
+				.map((o) => o.id)
+				.sort(),
+		).toEqual(SINGLE_ATTEMPT);
+	});
+
+	it.each(SINGLE_ATTEMPT)('sends %s once on a 429', async (id) => {
+		const operation = subject(axiomOperations.find((o) => o.id === id));
 		reply(429, { message: 'daily limit reached' });
 		const error = await endpointFor(operation.id)(
 			ctx(),
@@ -384,6 +402,25 @@ describe('errors', () => {
 		).catch((e: unknown) => e);
 		expect((error as ApiError).status).toBe(429);
 		expect(calls).toHaveLength(1);
+	});
+
+	it('collects map keys from a batch larger than push(...) takes as arguments', () => {
+		const schema = {
+			type: 'object',
+			properties: {
+				events: {
+					type: 'array',
+					items: { type: 'object', additionalProperties: true },
+				},
+			},
+		};
+		const events = Array.from({ length: 200_000 }, (_, i) => ({
+			[`field_${i}`]: i,
+			service: 'checkout',
+		}));
+		const keys = customerMapKeys(schema, { events });
+		expect(keys).toHaveLength(200_001);
+		expect(keys).toContain('field_199999');
 	});
 
 	it('reads the common error body shapes', () => {

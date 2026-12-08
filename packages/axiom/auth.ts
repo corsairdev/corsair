@@ -59,16 +59,22 @@ export async function resolveAxiomTarget(
 ) {
 	const options: typeof ctx.options =
 		ctx.tenantId === undefined || ctx.tenantId === 'default' ? ctx.options : {};
-	const region =
-		options.edgeRegion ??
-		(await stored(ctx.keys?.get_edge_region)) ??
-		'us-east-1';
-	if (!isEdgeRegion(region)) {
-		throw new AuthMissingError(
-			'axiom',
-			'api_key',
-			'Set edgeRegion to us-east-1 or eu-central-1.',
-		);
+	// The edge region only picks the host for edge routes; a core route
+	// (api.axiom.co) never reads it, so a bad stored value doesn't block it.
+	let base = 'https://api.axiom.co';
+	if (host) {
+		const region =
+			options.edgeRegion ??
+			(await stored(ctx.keys?.get_edge_region)) ??
+			'us-east-1';
+		if (!isEdgeRegion(region)) {
+			throw new AuthMissingError(
+				'axiom',
+				'api_key',
+				'Set edgeRegion to us-east-1 or eu-central-1.',
+			);
+		}
+		base = AXIOM_EDGE_DOMAINS[region];
 	}
 	const orgId = options.orgId ?? (await stored(ctx.keys?.get_org_id));
 	if (ctx.key.startsWith(PAT_PREFIX) && !orgId) {
@@ -83,7 +89,7 @@ export async function resolveAxiomTarget(
 	};
 	if (orgId) headers['X-Axiom-Org-Id'] = orgId;
 	return {
-		base: host ? AXIOM_EDGE_DOMAINS[region] : 'https://api.axiom.co',
+		base,
 		headers,
 		query: {},
 		secrets: [ctx.key],

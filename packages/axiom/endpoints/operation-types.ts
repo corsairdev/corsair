@@ -240,6 +240,7 @@ export type AxiomDashboardInput = {
 	schemaVersion: AxiomSchemaVersionInput;
 	/** Relative time comparison offset. Compares the current time window against a previous period offset by this duration. Mutually exclusive with `againstTimestamp` — setting one clears the other. Use an empty string or omit to disable comparison. */
 	against?:
+		| ''
 		| '-1h'
 		| '-3h'
 		| '-6h'
@@ -1314,8 +1315,8 @@ export type AxiomDashboardResource = {
 	updatedBy?: string | null;
 	/** true when the last save came from the MCP server */
 	updatedByAgent?: boolean | null;
-	/** Save version (a 64-bit integer; JavaScript reads it rounded, so send overwrite: true to update). */
-	version?: number | null;
+	/** Save version, a 64-bit integer: a number when it fits a JavaScript number exactly, otherwise its digits as a string. Pass it back as `version` to update. */
+	version?: number | string | null;
 };
 
 /** Optional dashboard UID. Must contain only letters, numbers, underscores, or hyphens, with length 1-128 when provided. */
@@ -2557,8 +2558,8 @@ export type AxiomOperationInputs = {
 		chart: AxiomDashboardChartPatchDocumentInput;
 		message?: string;
 		overwrite?: boolean;
-		/** Exact save version, required when overwrite is false. Versions above 2^53 lose precision in JavaScript; use overwrite: true for those dashboards. */
-		version?: number;
+		/** Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number. */
+		version?: number | string;
 	};
 	'dashboards.create': {
 		dashboard: AxiomDashboardDocumentInput;
@@ -2568,8 +2569,8 @@ export type AxiomOperationInputs = {
 		overwrite?: boolean;
 		/** Stable external dashboard identifier (org-scoped unique). */
 		uid?: string;
-		/** Exact save version, required when overwrite is false. Versions above 2^53 lose precision in JavaScript; use overwrite: true for those dashboards. */
-		version?: number;
+		/** Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number. */
+		version?: number | string;
 	};
 	'dashboards.delete': {
 		uid: string;
@@ -2594,8 +2595,8 @@ export type AxiomOperationInputs = {
 		labelIds?: Array<AxiomLabelIDInput>;
 		message?: string;
 		overwrite?: boolean;
-		/** Exact save version, required when overwrite is false. Versions above 2^53 lose precision in JavaScript; use overwrite: true for those dashboards. */
-		version?: number;
+		/** Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number. */
+		version?: number | string;
 	};
 	'datasets.create': {
 		/** Referrer slug */
@@ -2788,7 +2789,7 @@ export type AxiomOperationInputs = {
 		/** Also search metrics that have been ingested but not yet flushed to durable storage */
 		searchIngest?: boolean;
 		/** The tag value to search for matching metrics. Accepts any non-null JSON scalar: string, number, or boolean. */
-		value: AxiomJsonValue;
+		value: string | number | boolean;
 	};
 	'metrics.tags.list': {
 		/** The dataset to retrieve tags from */

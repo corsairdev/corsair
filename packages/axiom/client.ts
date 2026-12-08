@@ -81,6 +81,11 @@ export type AxiomRequest = {
 	 */
 	singleAttempt?: boolean;
 	/**
+	 * An APL or MPL query: its 429 means the query budget is spent, and Axiom
+	 * says when it resets in the X-QueryLimit-* headers, not the X-RateLimit-* ones.
+	 */
+	queryBudget?: boolean;
+	/**
 	 * Caller strings that aren't values the transport can see: map keys
 	 * (metadata keys). Scrubbed from error bodies like the values sent.
 	 */
@@ -123,6 +128,30 @@ export const AXIOM_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	},
 };
 
+/**
+ * Query routes (https://axiom.co/docs/restapi/api-limits#query-limits): a
+ * 429 there carries X-QueryLimit-Retry-After (seconds) and X-QueryLimit-Reset
+ * (UTC epoch seconds), so the error's retryAfter comes from those. A query is
+ * sent once (see `singleAttempt`), so nothing waits on them here.
+ */
+export const AXIOM_QUERY_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	...AXIOM_RATE_LIMIT_CONFIG,
+	maxRetries: 0,
+	headerNames: {
+		retryAfter: 'x-querylimit-retry-after',
+		remaining: 'x-querylimit-remaining',
+		limit: 'x-querylimit-limit',
+		resetTime: 'x-querylimit-reset',
+	},
+};
+
+function rateLimitConfigFor(options: AxiomRequest): RateLimitConfig {
+	if (options.queryBudget) return AXIOM_QUERY_RATE_LIMIT_CONFIG;
+	if (options.singleAttempt)
+		return { ...AXIOM_RATE_LIMIT_CONFIG, maxRetries: 0 };
+	return AXIOM_RATE_LIMIT_CONFIG;
+}
+
 function mediaTypeFor(options: AxiomRequest): string | undefined {
 	const body = options.body;
 	if (body === undefined) return undefined;
@@ -155,9 +184,7 @@ export async function makeAxiomRequest(
 	};
 	try {
 		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...AXIOM_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: AXIOM_RATE_LIMIT_CONFIG,
+			rateLimitConfig: rateLimitConfigFor(options),
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {

@@ -263,6 +263,23 @@ it('rejects an edge region Axiom does not document', async () => {
 	expect(fetch).not.toHaveBeenCalled();
 });
 
+it('sends a core route to api.axiom.co even when the stored edge region is wrong', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json([]));
+	await createAxiomOperation('datasets.list')(
+		{
+			...ctx(),
+			keys: { get_edge_region: async () => 'ap-south-1' },
+		} as AxiomContext,
+		{},
+	);
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.axiom.co/v2/datasets',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});
+
 it('does not retry an exhausted query budget (documented 429 body)', async () => {
 	const body = {
 		code: 429,
@@ -273,15 +290,29 @@ it('does not retry an exhausted query budget (documented 429 body)', async () =>
 		used: 120,
 		reset: '2026-11-01T12:00:00Z',
 	};
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValue(Response.json(body, { status: 429 }));
+	// Query limits answer in X-QueryLimit-* headers (https://axiom.co/docs/restapi/api-limits#query-limits).
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(body, {
+			status: 429,
+			headers: {
+				'X-QueryLimit-Scope': 'token-hourly',
+				'X-QueryLimit-Limit': '100',
+				'X-QueryLimit-Remaining': '0',
+				'X-QueryLimit-Retry-After': '1800',
+			},
+		}),
+	);
 	const outcome = await createAxiomOperation('query.runApl')(ctx(), {
 		apl: "['http-logs'] | count",
 	}).catch((error: unknown) => error);
 	expect(fetch).toHaveBeenCalledTimes(1);
 	expect(outcome).toBeInstanceOf(ApiError);
-	expect(outcome).toMatchObject({ status: 429 });
+	expect(outcome).toMatchObject({
+		status: 429,
+		retryAfter: 1_800_000,
+		rateLimitRemaining: 0,
+		rateLimitLimit: 100,
+	});
 	expect((outcome as Error).message).toContain(
 		'query limit exceeded: token-hourly',
 	);
@@ -295,15 +326,43 @@ it('reads managed dashboards whose save version is a 19-digit integer (live 2026
 		.mockResolvedValue(
 			new Response(body, { headers: { 'content-type': 'application/json' } }),
 		);
-	const result = (await createAxiomOperation('dashboards.list')(
-		ctx(),
-		{},
-	)) as Array<{
-		uid: string;
-		version?: number | null;
-	}>;
+	const result = await createAxiomOperation('dashboards.list')(ctx(), {});
 	expect(result[0]?.uid).toBe('ef821f68-ad8b-4116-88fb-038a0b26e18a');
-	expect(result[0]?.version).toBeGreaterThan(Number.MAX_SAFE_INTEGER);
+	// Exact: JSON.parse alone would read 1796744224031645700.
+	expect(result[0]?.version).toBe('1796744224031645674');
+	expect(result[0]?.dashboard).toMatchObject({
+		version: '1796744224031645674',
+		refreshTime: 60,
+	});
+});
+
+it('sends a 19-digit dashboard version back with every digit', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			new Response(
+				'{"status":"updated","dashboard":{"uid":"ef821f68-ad8b-4116-88fb-038a0b26e18a","id":"P61MHa6zHFPJ0ACSy7","type":"managed","labelIds":[],"dashboard":{"name":"corsair-plugin-test"},"version":1796744224031645675}}',
+				{ headers: { 'content-type': 'application/json' } },
+			),
+		);
+	const result = await createAxiomOperation('dashboards.update')(ctx(), {
+		uid: 'ef821f68-ad8b-4116-88fb-038a0b26e18a',
+		version: '1796744224031645674',
+		dashboard: {
+			name: 'corsair-plugin-test',
+			owner: 'X-AXIOM-EVERYONE',
+			charts: [],
+			layout: [],
+			refreshTime: 60,
+			schemaVersion: 2,
+			timeWindowStart: 'qr-now-1h',
+			timeWindowEnd: 'qr-now',
+		},
+	});
+	const sent = String(fetch.mock.calls[0]?.[1]?.body);
+	expect(sent).toContain('"version":1796744224031645674');
+	expect(sent).not.toContain('"version":"1796744224031645674"');
+	expect(result.dashboard?.version).toBe('1796744224031645675');
 });
 
 it('parses the MPL answer Axiom sends as application/vnd.metrics.v2+json (live 2026-12-08)', async () => {

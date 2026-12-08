@@ -246,8 +246,16 @@
             "default": false
           },
           "version": {
-            "description": "Exact save version, required when overwrite is false. Versions above 2^53 lose precision in JavaScript; use overwrite: true for those dashboards.",
-            "type": "integer"
+            "description": "Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,20}$"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -291,8 +299,16 @@
             "type": "string"
           },
           "version": {
-            "description": "Exact save version, required when overwrite is false. Versions above 2^53 lose precision in JavaScript; use overwrite: true for those dashboards.",
-            "type": "integer"
+            "description": "Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,20}$"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -436,8 +452,16 @@
             "default": false
           },
           "version": {
-            "description": "Exact save version, required when overwrite is false. Versions above 2^53 lose precision in JavaScript; use overwrite: true for those dashboards.",
-            "type": "integer"
+            "description": "Exact save version, required when overwrite is false: pass the `version` a dashboard read returned. Axiom's versions are 64-bit integers; one above 2^53 comes back as a string of digits and goes out as the same JSON number.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,20}$"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -1454,7 +1478,18 @@
             "x-corsair-name": "search-ingest"
           },
           "value": {
-            "description": "The tag value to search for matching metrics. Accepts any non-null JSON scalar: string, number, or boolean."
+            "description": "The tag value to search for matching metrics. Accepts any non-null JSON scalar: string, number, or boolean.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3995,6 +4030,7 @@
         "against": {
           "type": "string",
           "enum": [
+            "",
             "-1h",
             "-3h",
             "-6h",
@@ -4109,9 +4145,16 @@
           "type": "boolean"
         },
         "version": {
-          "type": "number",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
           "nullable": true,
-          "description": "Save version (a 64-bit integer; JavaScript reads it rounded, so send overwrite: true to update)."
+          "description": "Save version, a 64-bit integer: a number when it fits a JavaScript number exactly, otherwise its digits as a string. Pass it back as `version` to update."
         }
       }
     },

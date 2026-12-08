@@ -74,6 +74,9 @@ export function describeIssues(
  */
 const VENDOR_JSON_ROUTES = new Set<string>(['query.runMpl']);
 
+/** Routes that spend the query budget, whose 429 names its reset in X-QueryLimit-* headers. */
+const QUERY_BUDGET_ROUTES = new Set<string>(['query.runApl', 'query.runMpl']);
+
 // `unknown` because the parsed value is checked by the output schema next.
 function parseVendorJson(id: string, text: string): unknown {
 	try {
@@ -84,8 +87,86 @@ function parseVendorJson(id: string, text: string): unknown {
 	}
 }
 
-/** Marks a 2xx that came back without a body. */
-const EMPTY = Symbol('empty');
+/**
+ * Dashboard routes. Axiom's save version is a 64-bit integer (live:
+ * 1796744224031645674), past what a JavaScript number holds, and an update
+ * with a rounded version is refused as a conflict. These answers are read as
+ * bytes and parsed with `keepExactVersions`; a version going out as digits is
+ * sent as a JSON number with the same digits.
+ */
+const DASHBOARD_ROUTES = new Set<string>([
+	'dashboards.list',
+	'dashboards.get',
+	'dashboards.create',
+	'dashboards.update',
+	'dashboards.charts.update',
+]);
+
+/**
+ * JSON.parse reviver: a `version` integer past 2^53 comes back as its exact
+ * digits (a string) instead of a rounded number. Uses the reviver's source
+ * text (Node 22+); an older runtime keeps the rounded number.
+ */
+function keepExactVersions(
+	key: string,
+	// `unknown` because a reviver sees every JSON value.
+	value: unknown,
+	context?: { source?: string },
+): unknown {
+	if (
+		key === 'version' &&
+		typeof value === 'number' &&
+		!Number.isSafeInteger(value) &&
+		typeof context?.source === 'string' &&
+		/^\d+$/.test(context.source)
+	) {
+		return context.source;
+	}
+	return value;
+}
+
+/** A dashboard answer read as bytes, parsed with exact versions. */
+// `unknown` because the value came from core's binary transport and is parsed by the output schema next.
+export function decodeDashboard(id: string, value: unknown): unknown {
+	if (!isBinaryResponse(value)) return value;
+	try {
+		return JSON.parse(new TextDecoder().decode(value.bytes), keepExactVersions);
+	} catch {
+		// The body itself stays out of the message: it can hold user data.
+		throw new Error(`Axiom ${id} answered with a body that is not JSON`);
+	}
+}
+
+/**
+ * A version as it goes out: a safe integer as a number, longer digits as a
+ * raw JSON number (JSON.rawJSON, Node 22+) so no digit is lost.
+ */
+// `unknown` because the value is a validated integer, a digit string or absent.
+export function exactVersion(value: unknown): unknown {
+	if (typeof value !== 'string' || !/^\d+$/.test(value)) return value;
+	const number = Number(value);
+	if (Number.isSafeInteger(number)) return number;
+	const rawJSON: unknown = Reflect.get(JSON, 'rawJSON');
+	if (typeof rawJSON !== 'function') {
+		throw new Error(
+			'Sending a dashboard version above 2^53 needs JSON.rawJSON (Node 22 or later); pass overwrite: true instead',
+		);
+	}
+	return rawJSON(value);
+}
+
+/**
+ * A dashboard write with its version sent exactly. Only the top-level field:
+ * the dashboard document itself refuses `version` (a read-only field).
+ */
+// `unknown` because each body field keeps its validated type.
+function withExactVersion(
+	body: Record<string, unknown>,
+): Record<string, unknown> {
+	return 'version' in body
+		? { ...body, version: exactVersion(body.version) }
+		: body;
+}
 
 /**
  * The body of a route the spec documents as JSON or no body at all, read as
@@ -96,7 +177,7 @@ const EMPTY = Symbol('empty');
 export function decodeMaybeEmpty(id: string, value: unknown): unknown {
 	if (!isBinaryResponse(value)) return value;
 	const text = new TextDecoder().decode(value.bytes);
-	if (text.trim().length === 0) return EMPTY;
+	if (text.trim().length === 0) return undefined;
 	try {
 		return JSON.parse(text);
 	} catch {
@@ -195,11 +276,12 @@ export function createAxiomOperation<Id extends AxiomOperationId>(
 			// A route that may answer with no body is read as bytes: core turns
 			// both an empty body and JSON it can't decode into `undefined`, and
 			// only the second is an error.
-			...(operation.response === 'empty'
+			...(operation.response === 'empty' || DASHBOARD_ROUTES.has(id)
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
+			...(QUERY_BUDGET_ROUTES.has(id) ? { queryBudget: true } : {}),
 			...(operation.host ? { host: operation.host } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
@@ -211,7 +293,11 @@ export function createAxiomOperation<Id extends AxiomOperationId>(
 			if (value !== undefined) body[wire(name)] = value;
 		}
 		if (operation.request === 'json') {
-			request.body = operation.bodyField ? rawBody : body;
+			request.body = operation.bodyField
+				? rawBody
+				: DASHBOARD_ROUTES.has(id)
+					? withExactVersion(body)
+					: body;
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.
@@ -223,6 +309,8 @@ export function createAxiomOperation<Id extends AxiomOperationId>(
 			// counting as a success.
 			decodeMaybeEmpty(id, await makeAxiomRequest(ctx, request));
 			response = { success: true };
+		} else if (DASHBOARD_ROUTES.has(id)) {
+			response = decodeDashboard(id, await makeAxiomRequest(ctx, request));
 		} else {
 			let result = await makeAxiomRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
