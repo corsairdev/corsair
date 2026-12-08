@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { errorHandlers } from './error-handlers';
 import type { JobberContext } from './index';
 import { createJobberOperation, jobber } from './index';
+import { jobberTopics } from './webhook-topics';
 import { jobberWebhooks, matchJobberTenant } from './webhooks';
 
 const ctx = {
@@ -165,3 +166,31 @@ it('routes the published Jobber webhook payload and bypasses verification for Hu
 		}),
 	).resolves.toEqual({ success: true, data: payload });
 });
+
+it.each(Object.entries(jobberTopics))(
+	'delivers the signed %s webhook',
+	async (name, topic) => {
+		const payload = {
+			data: {
+				webHookEvent: {
+					topic,
+					appId: '3ef22a50-072d-430c-a78f-b7646657560b',
+					accountId: 'MQ==',
+					itemId: 'MQ==',
+					occurredAt: '2026-07-16T16:31:31-06:00',
+				},
+			},
+		};
+		const rawBody = JSON.stringify(payload);
+		const headers = {
+			'x-jobber-hmac-sha256': createHmac('sha256', ctx.key)
+				.update(rawBody)
+				.digest('base64'),
+		};
+		const hook = jobberWebhooks[name as keyof typeof jobberWebhooks];
+		expect(hook.match({ headers, body: payload })).toBe(true);
+		await expect(
+			hook.handler(ctx, { headers, payload, rawBody }),
+		).resolves.toEqual({ success: true, data: payload });
+	},
+);
