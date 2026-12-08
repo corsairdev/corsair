@@ -36,7 +36,7 @@ export type IcypeasPluginOptions = {
 	/** API key from the Icypeas API page, without a prefix. */
 	key?: string;
 	/**
-	 * Override the Icypeas API base URL, for example to use a proxy.
+	 * For the default tenant, override the Icypeas API base URL, for example to use a proxy.
 	 */
 	baseUrl?: string;
 	/**
