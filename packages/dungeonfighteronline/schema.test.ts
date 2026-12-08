@@ -93,7 +93,7 @@ describe('Dungeon Fighter Online schemas', () => {
 		expect(
 			fame.safeParse({ serverId: 'all', minFame: 39_999, maxFame: 50_000 })
 				.success,
-		).toBe(false);
+		).toBe(true);
 		expect(
 			fame.safeParse({ serverId: 'all', minFame: 50_001, maxFame: 50_000 })
 				.success,
@@ -148,6 +148,13 @@ describe('Dungeon Fighter Online schemas', () => {
 		const timeline =
 			DungeonFighterOnlineEndpointInputSchemas.charactersTimeline;
 		const base = { serverId: 'cain', characterId: 'character-id' };
+		expect(
+			timeline.safeParse({
+				...base,
+				startDate: '2025-01-01 12:00:50',
+				endDate: '2025-01-01 12:00:10',
+			}).success,
+		).toBe(true);
 		expect(
 			timeline.safeParse({
 				...base,

@@ -16,6 +16,8 @@ const RATE_LIMIT_CONFIG: RateLimitConfig = {
 	initialRetryDelay: 0,
 	backoffMultiplier: 1,
 	headerNames: { retryAfter: 'retry-after' },
+	isRateLimitError: (status, body) =>
+		status === 429 || (status === 400 && body?.error?.code === 'API002'),
 };
 
 export type DungeonFighterOnlineQuery = Record<

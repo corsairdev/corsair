@@ -5,6 +5,15 @@ import {
 } from './helpers';
 import { DungeonFighterOnlineEndpointInputSchemas } from './types';
 
+function serializePairs(
+	values: Record<string, string | number | boolean | undefined> = {},
+): string | undefined {
+	const pairs = Object.entries(values)
+		.filter(([, value]) => value !== undefined)
+		.map(([key, value]) => key + ':' + value);
+	return pairs.length ? pairs.join(',') : undefined;
+}
+
 export const searchAuction: DungeonFighterOnlineEndpoints['auctionSearch'] =
 	async (ctx, input) => {
 		requireKoreanApiRegion(ctx);
@@ -43,9 +52,7 @@ export const searchAuction: DungeonFighterOnlineEndpoints['auctionSearch'] =
 				wordType: parsedInput.wordType,
 				wordShort: parsedInput.wordShort,
 				limit: parsedInput.limit,
-				'sort[unitPrice]': parsedInput.sort?.unitPrice,
-				'sort[reinforce]': parsedInput.sort?.reinforce,
-				'sort[auctionNo]': parsedInput.sort?.auctionNo,
+				sort: serializePairs(parsedInput.sort),
 				q: filters.length > 0 ? filters.join(',') : undefined,
 			},
 		);
@@ -97,19 +104,20 @@ export const searchAvatarMarket: DungeonFighterOnlineEndpoints['avatarMarketSear
 			'/df/avatar-market/sale',
 			{
 				limit: parsedInput.limit,
-				'sort[price]': parsedInput.sort?.price,
-				'sort[goodsNo]': parsedInput.sort?.goodsNo,
+				sort: serializePairs(parsedInput.sort),
 				hashtag: parsedInput.hashtag,
 				title: parsedInput.title,
 				wordType: parsedInput.wordType,
-				jobId: parsedInput.jobId,
-				emblemCode: parsedInput.emblemCode,
-				avatarSet: parsedInput.avatarSet,
-				avatarRarity: parsedInput.avatarRarity,
-				minPrice: parsedInput.minPrice,
-				maxPrice: parsedInput.maxPrice,
-				minAvatarCount: parsedInput.minAvatarCount,
-				maxAvatarCount: parsedInput.maxAvatarCount,
+				q: serializePairs({
+					jobId: parsedInput.jobId,
+					emblemCode: parsedInput.emblemCode,
+					avatarSet: parsedInput.avatarSet,
+					avatarRarity: parsedInput.avatarRarity,
+					minPrice: parsedInput.minPrice,
+					maxPrice: parsedInput.maxPrice,
+					minAvatarCount: parsedInput.minAvatarCount,
+					maxAvatarCount: parsedInput.maxAvatarCount,
+				}),
 			},
 		);
 	};
@@ -141,19 +149,20 @@ export const searchAvatarMarketSold: DungeonFighterOnlineEndpoints['avatarMarket
 			'/df/avatar-market/sold',
 			{
 				limit: parsedInput.limit,
-				'sort[price]': parsedInput.sort?.price,
-				'sort[goodsNo]': parsedInput.sort?.goodsNo,
+				sort: serializePairs(parsedInput.sort),
 				hashtag: parsedInput.hashtag,
 				title: parsedInput.title,
 				wordType: parsedInput.wordType,
-				jobId: parsedInput.jobId,
-				emblemCode: parsedInput.emblemCode,
-				avatarSet: parsedInput.avatarSet,
-				avatarRarity: parsedInput.avatarRarity,
-				minPrice: parsedInput.minPrice,
-				maxPrice: parsedInput.maxPrice,
-				minAvatarCount: parsedInput.minAvatarCount,
-				maxAvatarCount: parsedInput.maxAvatarCount,
+				q: serializePairs({
+					jobId: parsedInput.jobId,
+					emblemCode: parsedInput.emblemCode,
+					avatarSet: parsedInput.avatarSet,
+					avatarRarity: parsedInput.avatarRarity,
+					minPrice: parsedInput.minPrice,
+					maxPrice: parsedInput.maxPrice,
+					minAvatarCount: parsedInput.minAvatarCount,
+					maxAvatarCount: parsedInput.maxAvatarCount,
+				}),
 			},
 		);
 	};

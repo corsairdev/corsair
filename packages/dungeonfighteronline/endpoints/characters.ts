@@ -188,14 +188,6 @@ export const searchCharactersByFame: DungeonFighterOnlineEndpoints['charactersFa
 	async (ctx, input) => {
 		const parsedInput =
 			DungeonFighterOnlineEndpointInputSchemas.charactersFame.parse(input);
-		if (
-			ctx.options.region === 'korea' &&
-			parsedInput.minFame !== undefined &&
-			parsedInput.maxFame !== undefined &&
-			parsedInput.maxFame - parsedInput.minFame > 2_000
-		) {
-			throw new Error('The Korean fame-search range cannot exceed 2,000');
-		}
 		return executeDungeonFighterOnlineGet(
 			ctx,
 			'charactersFame',

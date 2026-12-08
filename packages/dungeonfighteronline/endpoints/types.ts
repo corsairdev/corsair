@@ -75,17 +75,6 @@ const CharacterFameInputSchema = z
 				message: 'minFame cannot exceed maxFame',
 			});
 		}
-		if (
-			input.minFame !== undefined &&
-			input.maxFame !== undefined &&
-			input.maxFame - input.minFame > 10_000
-		) {
-			ctx.addIssue({
-				code: 'custom',
-				path: ['maxFame'],
-				message: 'The documented fame search range cannot exceed 10,000',
-			});
-		}
 	});
 
 const ItemSearchInputSchema = z
@@ -165,8 +154,8 @@ const CharacterTimelineInputSchema = z
 			});
 		}
 		if (input.startDate !== undefined && input.endDate !== undefined) {
-			const start = parseTimelineDate(input.startDate);
-			const end = parseTimelineDate(input.endDate);
+			const start = parseTimelineDate(input.startDate, 0);
+			const end = parseTimelineDate(input.endDate, 59);
 			if (start === undefined || end === undefined || start > end) {
 				ctx.addIssue({
 					code: 'custom',
@@ -184,7 +173,7 @@ const CharacterTimelineInputSchema = z
 		}
 	});
 
-function parseTimelineDate(value: string): number | undefined {
+function parseTimelineDate(value: string, seconds: number): number | undefined {
 	const compact = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})$/.exec(value);
 	if (compact) {
 		const year = Number(compact[1]);
@@ -193,7 +182,7 @@ function parseTimelineDate(value: string): number | undefined {
 		const hour = Number(compact[4]);
 		const minute = Number(compact[5]);
 		return isValidTimelineParts(year, month, day, hour, minute, 0)
-			? Date.UTC(year, month - 1, day, hour, minute)
+			? Date.UTC(year, month - 1, day, hour, minute, seconds)
 			: undefined;
 	}
 	const dateParts =
@@ -214,7 +203,9 @@ function parseTimelineDate(value: string): number | undefined {
 		? normalized
 		: `${normalized}Z`;
 	const parsed = Date.parse(withUtc);
-	return Number.isNaN(parsed) ? undefined : parsed;
+	return Number.isNaN(parsed)
+		? undefined
+		: Math.floor(parsed / 60_000) * 60_000 + seconds * 1000;
 }
 
 function isValidTimelineParts(

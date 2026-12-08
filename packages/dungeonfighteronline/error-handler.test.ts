@@ -5,6 +5,7 @@ function apiError(
 	status: number,
 	message: string,
 	retryAfter?: number,
+	code = 'API999',
 ): ApiError {
 	return new ApiError(
 		{ method: 'GET', url: '/df/servers' },
@@ -13,7 +14,7 @@ function apiError(
 			ok: false,
 			status,
 			statusText: message,
-			body: { error: { code: 'API999', message } },
+			body: { error: { code, message } },
 		},
 		message,
 		retryAfter === undefined ? undefined : { retryAfter },
@@ -39,6 +40,9 @@ describe('Dungeon Fighter Online error handlers', () => {
 	});
 
 	it('does not retry authentication, invalid request, missing resource, or maintenance errors', async () => {
+		expect(
+			matchedHandler(apiError(400, 'Usage limit exceeded', 1000, 'API002')),
+		).toBe('RATE_LIMIT_ERROR');
 		expect(matchedHandler(apiError(401, 'Invalid API Key'))).toBe('AUTH_ERROR');
 		expect(matchedHandler(apiError(403, 'Blocked API Key'))).toBe('AUTH_ERROR');
 		expect(matchedHandler(apiError(400, 'Invalid request parameter'))).toBe(

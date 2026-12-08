@@ -4,7 +4,12 @@ import { ApiError } from 'corsair/http';
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) => {
-			if (error instanceof ApiError && error.status === 429) return true;
+			if (
+				error instanceof ApiError &&
+				(error.status === 429 ||
+					(error.status === 400 && error.body?.error?.code === 'API002'))
+			)
+				return true;
 			const msg = error.message.toLowerCase();
 			return msg.includes('429') || msg.includes('too many requests');
 		},

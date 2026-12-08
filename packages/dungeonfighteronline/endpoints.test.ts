@@ -283,7 +283,7 @@ const scenarios: EndpointScenario[] = [
 		query: {
 			itemName: 'Blue Beryl Armor',
 			limit: 400,
-			'sort[unitPrice]': 'asc',
+			sort: 'unitPrice:asc',
 			q: 'minLevel:100,maxLevel:110',
 		},
 		baseUrl: 'https://api.neople.co.kr',
@@ -317,9 +317,8 @@ const scenarios: EndpointScenario[] = [
 		path: '/df/avatar-market/sale',
 		query: {
 			title: 'Premium avatar listing',
-			'sort[price]': 'desc',
-			avatarSet: true,
-			minPrice: 1000,
+			sort: 'price:desc',
+			q: 'avatarSet:true,minPrice:1000',
 		},
 		baseUrl: 'https://api.neople.co.kr',
 	},
@@ -427,7 +426,7 @@ describe('Dungeon Fighter Online GET endpoints', () => {
 				minFame: 47_999,
 				maxFame: 50_000,
 			}),
-		).rejects.toThrow(/range cannot exceed 2,000/);
+		).resolves.toBeDefined();
 	});
 
 	it('keeps character names and identifiers out of completion logs', async () => {
