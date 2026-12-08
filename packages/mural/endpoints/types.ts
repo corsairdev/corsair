@@ -160,6 +160,7 @@ const MuralInputSchema_Timer = z
 		now: z.number().describe('The current timestamp of the timer in ms.'),
 		pausedTimestamp: z
 			.number()
+			.nullable()
 			.describe(
 				'The paused timestamp of the timer in ms. Null if no pause action was performed.',
 			),
@@ -1797,6 +1798,7 @@ const MuralInputSchema_BaseTemplate = z
 		thumbUrl: z
 			.string()
 			.url()
+			.or(z.literal(''))
 			.describe(
 				'A link pointing to the thumbnail for a template. This thumbnail may be blank while it is being created.\n',
 			)
@@ -1922,18 +1924,14 @@ const MuralInputSchema_MuralVisitorSettings = z.intersection(
 		})
 		.strict(),
 );
-const MuralInputSchema_UpdateMuralVisitorSettings = z.intersection(
-	MuralInputSchema_BaseMuralVisitorSettings,
-	z
-		.object({
-			expiresOn: MuralInputSchema_ExpiresOn.optional(),
-			password: z
-				.string()
-				.describe('Password to access murals shared via visitor link.\n')
-				.optional(),
-		})
-		.strict(),
-);
+const MuralInputSchema_UpdateMuralVisitorSettings =
+	MuralInputSchema_BaseMuralVisitorSettings.extend({
+		expiresOn: MuralInputSchema_ExpiresOn.optional(),
+		password: z
+			.string()
+			.describe('Password to access murals shared via visitor link.\n')
+			.optional(),
+	});
 const MuralInputSchema_BaseWidget = z
 	.object({
 		id: MuralInputSchema_WidgetId,
@@ -3039,6 +3037,7 @@ const MuralOutputSchema_Timer = z.object({
 	now: z.number().describe('The current timestamp of the timer in ms.'),
 	pausedTimestamp: z
 		.number()
+		.nullable()
 		.describe(
 			'The paused timestamp of the timer in ms. Null if no pause action was performed.',
 		),
@@ -3765,6 +3764,7 @@ const MuralOutputSchema_RequestBodyUpdateTag = z.object({
 		.optional(),
 });
 const MuralOutputSchema_WidgetMemberInfo = z.object({
+	alias: z.string().optional(),
 	id: MuralOutputSchema_UserId.optional(),
 	firstName: z.string().describe('First name of the collaborator.').optional(),
 	lastName: z.string().describe('Last name of the collaborator.').optional(),
@@ -4489,6 +4489,7 @@ const MuralOutputSchema_BaseTemplate = z.object({
 	thumbUrl: z
 		.string()
 		.url()
+		.or(z.literal(''))
 		.describe(
 			'A link pointing to the thumbnail for a template. This thumbnail may be blank while it is being created.\n',
 		)
@@ -5494,7 +5495,7 @@ export const MuralEndpointInputSchemas = {
 		.object({
 			path: z.object({}).strict().optional(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyBaseMural.optional(),
+			body: MuralInputSchema_RequestBodyBaseMural,
 		})
 		.strict(),
 	getMuralById: z
@@ -5538,7 +5539,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyMuralAccessInfo.optional(),
+			body: MuralInputSchema_RequestBodyMuralAccessInfo,
 		})
 		.strict(),
 	duplicateMural: z
@@ -5549,7 +5550,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_DuplicateMural.optional(),
+			body: MuralInputSchema_DuplicateMural,
 		})
 		.strict(),
 	exportMural: z
@@ -5560,7 +5561,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_MuralExport.optional(),
+			body: MuralInputSchema_MuralExport,
 		})
 		.strict(),
 	exportURLMural: z
@@ -5647,7 +5648,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_UpdateMuralVisitorSettings.optional(),
+			body: MuralInputSchema_UpdateMuralVisitorSettings,
 		})
 		.strict(),
 	resetVisitorLink: z
@@ -5669,7 +5670,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_MuralAsset.optional(),
+			body: MuralInputSchema_MuralAsset,
 		})
 		.strict(),
 	getMuralTags: z
@@ -5691,7 +5692,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyPrivateMode.optional(),
+			body: MuralInputSchema_RequestBodyPrivateMode,
 		})
 		.strict(),
 	createMuralTag: z
@@ -5702,7 +5703,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyCreateTag.optional(),
+			body: MuralInputSchema_RequestBodyCreateTag,
 		})
 		.strict(),
 	getPrivateMode: z
@@ -5810,7 +5811,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyStartTimer.optional(),
+			body: MuralInputSchema_RequestBodyStartTimer,
 		})
 		.strict(),
 	getMuralVotingSessionResults: z
@@ -5941,7 +5942,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyCreateArrowWidget.optional(),
+			body: MuralInputSchema_RequestBodyCreateArrowWidget,
 		})
 		.strict(),
 	deleteMuralVotingSessionById: z
@@ -5988,7 +5989,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyCreateFileWidget.optional(),
+			body: MuralInputSchema_RequestBodyCreateFileWidget,
 		})
 		.strict(),
 	updateFile: z
@@ -6011,7 +6012,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyStartVotingSession.optional(),
+			body: MuralInputSchema_RequestBodyStartVotingSession,
 		})
 		.strict(),
 	createImage: z
@@ -6022,7 +6023,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyCreateImageWidget.optional(),
+			body: MuralInputSchema_RequestBodyCreateImageWidget,
 		})
 		.strict(),
 	endMuralVotingSession: z
@@ -6102,7 +6103,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyCreateTableWidget.optional(),
+			body: MuralInputSchema_RequestBodyCreateTableWidget,
 		})
 		.strict(),
 	createTitle: z
@@ -6159,7 +6160,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyCreateCommentWidget.optional(),
+			body: MuralInputSchema_RequestBodyCreateCommentWidget,
 		})
 		.strict(),
 	updateComment: z
@@ -6210,7 +6211,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_InviteUsersToMural.optional(),
+			body: MuralInputSchema_InviteUsersToMural,
 		})
 		.strict(),
 	removeMuralUsers: z
@@ -6259,7 +6260,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_InviteUsersToRoom.optional(),
+			body: MuralInputSchema_InviteUsersToRoom,
 		})
 		.strict(),
 	removeRoomUsers: z
@@ -6288,14 +6289,14 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_InviteUsersToWorkspace.optional(),
+			body: MuralInputSchema_InviteUsersToWorkspace,
 		})
 		.strict(),
 	createRoom: z
 		.object({
 			path: z.object({}).strict().optional(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_CreateRoom.optional(),
+			body: MuralInputSchema_CreateRoom,
 		})
 		.strict(),
 	getRoomInfoById: z
@@ -6339,7 +6340,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_RequestBodyCreateFolder.optional(),
+			body: MuralInputSchema_RequestBodyCreateFolder,
 		})
 		.strict(),
 	getRoomFolders: z
@@ -6418,7 +6419,7 @@ export const MuralEndpointInputSchemas = {
 		.object({
 			path: z.object({}).strict().optional(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_CreateTemplateFromMural.optional(),
+			body: MuralInputSchema_CreateTemplateFromMural,
 		})
 		.strict(),
 	deleteTemplateById: z
@@ -6440,7 +6441,7 @@ export const MuralEndpointInputSchemas = {
 				})
 				.strict(),
 			query: z.object({}).strict().optional(),
-			body: MuralInputSchema_CreateMuralFromTemplate.optional(),
+			body: MuralInputSchema_CreateMuralFromTemplate,
 		})
 		.strict(),
 	getTemplatesByWorkspace: z

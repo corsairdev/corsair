@@ -1407,7 +1407,7 @@ describe('Mural Public API operations', () => {
 				duration: 1,
 				initialTimestamp: 1,
 				now: 1,
-				pausedTimestamp: 1,
+				pausedTimestamp: null,
 				remainingSeconds: 1,
 				serverTimestamp: 1,
 				soundEnabled: false,
@@ -1520,7 +1520,7 @@ describe('Mural Public API operations', () => {
 	it('GET /murals/{muralId}/widgets (getMuralWidgets)', async () => {
 		const input: MuralEndpointInputs['getMuralWidgets'] = {
 			path: { muralId: 'x' },
-			query: { type: ['areas'], parentId: 'x', limit: 1, next: 'x' },
+			query: { type: ['areas', 'arrows'], parentId: 'x', limit: 1, next: 'x' },
 		};
 		const invalidTopLevel = Object.assign({}, input, {
 			callbackUrl: 'https://mural.test/callback',
@@ -1541,7 +1541,7 @@ describe('Mural Public API operations', () => {
 		const requestUrl = new URL(calls[0]?.url ?? 'https://app.mural.co');
 		expect(requestUrl.pathname).toBe('/api/public/v1/murals/x/widgets');
 		expect(requestUrl.searchParams.size).toBe(4);
-		expect(requestUrl.searchParams.getAll('type')).toEqual(['areas']);
+		expect(requestUrl.searchParams.getAll('type')).toEqual(['areas,arrows']);
 		expect(requestUrl.searchParams.getAll('parentId')).toEqual(['x']);
 		expect(requestUrl.searchParams.getAll('limit')).toEqual(['1']);
 		expect(requestUrl.searchParams.getAll('next')).toEqual(['x']);
@@ -2760,9 +2760,10 @@ describe('Mural Public API operations', () => {
 		).rejects.toThrow();
 		expect(calls).toHaveLength(0);
 		if (input.body) {
-			const invalidBody = Object.assign({}, input.body, {
+			const invalidBody = input.body.map((item) => ({
+				...item,
 				webhookUrl: 'https://mural.test/webhook',
-			});
+			}));
 			const invalidBodyInput = Object.assign({}, input, { body: invalidBody });
 			await expect(
 				muralEndpointFunctions.createShapeWidget(ctx, invalidBodyInput),
@@ -2910,9 +2911,10 @@ describe('Mural Public API operations', () => {
 		).rejects.toThrow();
 		expect(calls).toHaveLength(0);
 		if (input.body) {
-			const invalidBody = Object.assign({}, input.body, {
+			const invalidBody = input.body.map((item) => ({
+				...item,
 				webhookUrl: 'https://mural.test/webhook',
-			});
+			}));
 			const invalidBodyInput = Object.assign({}, input, { body: invalidBody });
 			await expect(
 				muralEndpointFunctions.createStickyNote(ctx, invalidBodyInput),
@@ -3117,9 +3119,10 @@ describe('Mural Public API operations', () => {
 		).rejects.toThrow();
 		expect(calls).toHaveLength(0);
 		if (input.body) {
-			const invalidBody = Object.assign({}, input.body, {
+			const invalidBody = input.body.map((item) => ({
+				...item,
 				webhookUrl: 'https://mural.test/webhook',
-			});
+			}));
 			const invalidBodyInput = Object.assign({}, input, { body: invalidBody });
 			await expect(
 				muralEndpointFunctions.createTitle(ctx, invalidBodyInput),
@@ -3260,9 +3263,10 @@ describe('Mural Public API operations', () => {
 		).rejects.toThrow();
 		expect(calls).toHaveLength(0);
 		if (input.body) {
-			const invalidBody = Object.assign({}, input.body, {
+			const invalidBody = input.body.map((item) => ({
+				...item,
 				webhookUrl: 'https://mural.test/webhook',
-			});
+			}));
 			const invalidBodyInput = Object.assign({}, input, { body: invalidBody });
 			await expect(
 				muralEndpointFunctions.createTextbox(ctx, invalidBodyInput),
@@ -3685,7 +3689,7 @@ describe('Mural Public API operations', () => {
 	it('POST /murals/{muralId}/users/invite (inviteUsersToMural)', async () => {
 		const input: MuralEndpointInputs['inviteUsersToMural'] = {
 			path: { muralId: 'x' },
-			body: { invitations: [{}] },
+			body: { invitations: [{ email: 'reader@example.com' }] },
 		};
 		const invalidTopLevel = Object.assign({}, input, {
 			callbackUrl: 'https://mural.test/callback',
@@ -4833,6 +4837,12 @@ describe('Mural Public API operations', () => {
 			{ operation: 'workspaces.getWorkspaces' },
 			'completed',
 		);
+		jest.mocked(logEventFromContext).mockClear();
+		responseFixture = { value: 'invalid' };
+		await expect(
+			muralEndpointFunctions.getWorkspaces(ctx, input),
+		).rejects.toThrow();
+		expect(logEventFromContext).not.toHaveBeenCalled();
 	});
 
 	it('GET /workspaces/{workspaceId} (getWorkspace)', async () => {

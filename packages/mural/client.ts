@@ -89,6 +89,8 @@ export async function makeMuralRequest<T>(
 			if (error.name === 'AbortError' || error.name === 'TimeoutError') {
 				throw new Error('Mural API request timed out');
 			}
+			if (/fetch failed|network|econnreset|enotfound/i.test(error.message))
+				throw new Error('Mural network request failed');
 			throw new Error(
 				'Mural API request failed before an HTTP response was received',
 			);

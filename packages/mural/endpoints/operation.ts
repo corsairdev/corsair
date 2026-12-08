@@ -1015,9 +1015,17 @@ export function createMuralEndpoint<
 			objectValue(parsedFields.get('path')),
 		);
 		// unknown because the HTTP transport returns untrusted provider JSON; the operation output schema narrows it.
+		const query = objectValue(parsedFields.get('query'));
+		const params =
+			operationId === 'getMuralWidgets' &&
+			query &&
+			'type' in query &&
+			Array.isArray(query.type)
+				? { ...query, type: query.type.join(',') }
+				: query;
 		const response: unknown = await makeMuralRequest<unknown>(path, ctx.key, {
 			method: definition.method,
-			query: objectValue(parsedFields.get('query')),
+			query: params,
 			body: objectValue(parsedFields.get('body')),
 			anonymous: definition.public,
 		});

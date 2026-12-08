@@ -12,7 +12,7 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import {
 	Contents,
 	Murals,
@@ -847,9 +847,11 @@ export function mural<const T extends MuralPluginOptions>(
 			)
 				return '';
 			if (!ctx.keys) throw new AuthMissingError('mural', 'oauth_2');
-			const accessToken = await ctx.keys.get_access_token();
-			if (!accessToken) throw new AuthMissingError('mural', 'oauth_2');
-			return accessToken;
+			return getOAuthAccessToken(ctx, {
+				plugin: 'mural',
+				tokenUrl:
+					'https://app.mural.co/api/public/v1/authorization/oauth2/token',
+			});
 		},
 	} satisfies InternalMuralPlugin;
 }

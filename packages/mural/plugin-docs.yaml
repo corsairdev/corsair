@@ -8,9 +8,12 @@ overviewNote: |
   Mural documents 25 requests per user per second and 10,000 requests per app per minute. Paginated operations accept the opaque next token from the previous response.
 
   The Authentication guide and OpenAPI document token refresh at `/api/public/v1/authorization/oauth2/token` with form-body client credentials. Postman and sample-app guides instead show `/api/public/v1/authorization/oauth2/refresh`; Postman also uses HTTP Basic with JSON. Confirm with Mural if the alternate endpoint or auth method is required for your registered app.
+examples:
+  read: {"path":"contents.getMuralFileWidgets","args":{"path":{"muralId":"example-mural"},"query":{}}}
+  write: {"path":"contents.createArea","args":{"path":{"muralId":"example-mural"},"body":{"title":"Planning"}}}
 apiNotes:
   murals.exportMural: Export starts an asynchronous export; poll the export URL operation for its download URL and expiration.
-  workspaces.getWorkspaces: Pagination uses the opaque next response token; do not construct or modify it.
+  workspaces.getWorkspaces: Omit next on the first request. Pass the returned next token as query.next on the following request.
   contents.getMuralWidgets: This endpoint does not include drawings, per Mural's reference.
   murals.muralAccessInfo: Mural documents this endpoint without an OAuth scope; the plugin calls it without an Authorization header.
 apiExamples:
@@ -22,10 +25,10 @@ apiExamples:
   murals.duplicateMural: {"args":{"path":{"muralId":"x"},"body":{"roomId":1,"title":"x"}}}
   murals.exportMural: {"args":{"path":{"muralId":"x"},"body":{"downloadFormat":"x"}}}
   murals.exportURLMural: {"args":{"path":{"muralId":"x","exportId":"x"}}}
-  murals.getWorkspaceMurals: {"args":{"path":{"workspaceId":"x"},"query":{"status":"active","sortBy":"lastCreated","limit":1,"next":"x"}}}
+  murals.getWorkspaceMurals: {"args":{"path":{"workspaceId":"x"},"query":{"status":"active","sortBy":"lastCreated","limit":1}}}
   murals.sendRequestAccessToMural: {"args":{"path":{"muralId":"x"}}}
-  murals.getWorkspaceRecentMurals: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"next":"x"}}}
-  murals.getRoomMurals: {"args":{"path":{"roomId":1},"query":{"folderId":"x","status":"active","sortBy":"lastCreated","limit":1,"next":"x"}}}
+  murals.getWorkspaceRecentMurals: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1}}}
+  murals.getRoomMurals: {"args":{"path":{"roomId":1},"query":{"folderId":"x","status":"active","sortBy":"lastCreated","limit":1}}}
   murals.updateMuralVisitorSettings: {"args":{"path":{"muralId":"x"},"body":{"visitors":"read","workspaceMembers":"read"}}}
   murals.resetVisitorLink: {"args":{"path":{"muralId":"x"}}}
   contents.createAsset: {"args":{"path":{"muralId":"x"},"body":{"fileExtension":"x"}}}
@@ -37,15 +40,15 @@ apiExamples:
   contents.stopPrivateMode: {"args":{"path":{"muralId":"x"}}}
   contents.updateTagById: {"args":{"path":{"muralId":"x","tagId":"x"},"body":{}}}
   contents.deleteTagById: {"args":{"path":{"muralId":"x","tagId":"x"}}}
-  contents.getMuralVotingSessions: {"args":{"path":{"muralId":"x"},"query":{"limit":1,"next":"x"}}}
+  contents.getMuralVotingSessions: {"args":{"path":{"muralId":"x"},"query":{"limit":1}}}
   contents.getMuralTimer: {"args":{"path":{"muralId":"x"}}}
   contents.getMuralVotingSessionById: {"args":{"path":{"muralId":"x","votingSessionId":"x"}}}
   contents.startMuralTimer: {"args":{"path":{"muralId":"x"},"body":{"duration":1,"soundEnabled":false}}}
-  contents.getMuralVotingSessionResults: {"args":{"path":{"muralId":"x","votingSessionId":"x"},"query":{"limit":1,"next":"x"}}}
+  contents.getMuralVotingSessionResults: {"args":{"path":{"muralId":"x","votingSessionId":"x"},"query":{"limit":1}}}
   contents.stopMuralTimer: {"args":{"path":{"muralId":"x"}}}
-  contents.getMuralWidgets: {"args":{"path":{"muralId":"x"},"query":{"type":["areas"],"parentId":"x","limit":1,"next":"x"}}}
+  contents.getMuralWidgets: {"args":{"path":{"muralId":"x"},"query":{"type":["areas"],"parentId":"x","limit":1}}}
   contents.updateMuralTimer: {"args":{"path":{"muralId":"x"},"body":{}}}
-  contents.getMuralFileWidgets: {"args":{"path":{"muralId":"x"},"query":{"limit":1,"next":"x"}}}
+  contents.getMuralFileWidgets: {"args":{"path":{"muralId":"x"},"query":{"limit":1}}}
   contents.getMuralWidget: {"args":{"path":{"muralId":"x","widgetId":"x"}}}
   contents.deleteWidgetById: {"args":{"path":{"muralId":"x","widgetId":"x"}}}
   contents.createArea: {"args":{"path":{"muralId":"x"},"body":{}}}
@@ -71,14 +74,14 @@ apiExamples:
   contents.updateTextbox: {"args":{"path":{"muralId":"x","widgetId":"x"},"body":{}}}
   contents.createComment: {"args":{"path":{"muralId":"x"},"body":{"message":"x","x":1,"y":1}}}
   contents.updateComment: {"args":{"path":{"muralId":"x","widgetId":"x"},"body":{}}}
-  users.getMuralUsers: {"args":{"path":{"muralId":"x"},"query":{"limit":1,"next":"x"}}}
-  users.updateMuralMemberPermissions: {"args":{"path":{"muralId":"x","userId":"x"},"body":{}}}
-  users.inviteUsersToMural: {"args":{"path":{"muralId":"x"},"body":{"invitations":[{}]}}}
-  users.removeMuralUsers: {"args":{"path":{"muralId":"x"},"body":{}}}
-  users.getRoomMembers: {"args":{"path":{"roomId":1},"query":{"limit":1,"next":"x"}}}
-  users.updateRoomMemberPermissions: {"args":{"path":{"roomId":1},"body":{}}}
-  users.inviteUsersToRoom: {"args":{"path":{"roomId":1},"body":{"invitations":[{}]}}}
-  users.removeRoomUsers: {"args":{"path":{"roomId":1},"body":{}}}
+  users.getMuralUsers: {"args":{"path":{"muralId":"x"},"query":{"limit":1}}}
+  users.updateMuralMemberPermissions: {"args":{"path":{"muralId":"x","userId":"x"},"body":{"roleId": "mural#viewer"}}}
+  users.inviteUsersToMural: {"args":{"path":{"muralId":"x"},"body":{"invitations":[{"email":"reader@example.com"}]}}}
+  users.removeMuralUsers: {"args":{"path":{"muralId":"x"},"body":{"emails": ["reader@example.com"]}}}
+  users.getRoomMembers: {"args":{"path":{"roomId":1},"query":{"limit":1}}}
+  users.updateRoomMemberPermissions: {"args":{"path":{"roomId":1},"body":{"members": [{"username": "00000000000000000000000001", "roleId": "room#viewer"}]}}}
+  users.inviteUsersToRoom: {"args":{"path":{"roomId":1},"body":{"invitations":[{"email":"reader@example.com"}]}}}
+  users.removeRoomUsers: {"args":{"path":{"roomId":1},"body":{"emails": ["reader@example.com"]}}}
   users.getCurrentMember: {"args":{}}
   users.inviteUsersToWorkspace: {"args":{"path":{"workspaceId":"x"},"body":{"invitations":[{"email":"x"}]}}}
   rooms.createRoom: {"args":{"body":{"name":"x","type":"open","workspaceId":"xxxxx"}}}
@@ -86,18 +89,18 @@ apiExamples:
   rooms.deleteRoomById: {"args":{"path":{"roomId":1}}}
   rooms.updateRoomById: {"args":{"path":{"roomId":1},"body":{}}}
   rooms.createRoomFolder: {"args":{"path":{"roomId":1},"body":{"name":"x"}}}
-  rooms.getRoomFolders: {"args":{"path":{"roomId":1},"query":{"limit":1,"next":"x"}}}
+  rooms.getRoomFolders: {"args":{"path":{"roomId":1},"query":{"limit":1}}}
   rooms.deleteFolderById: {"args":{"path":{"roomId":1,"folderId":"x"}}}
-  rooms.getWorkspaceRooms: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"next":"x"}}}
-  rooms.getWorkspaceOpenRooms: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"next":"x"}}}
-  templates.getDefaultTemplates: {"args":{"query":{"limit":1,"next":"x"}}}
+  rooms.getWorkspaceRooms: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1}}}
+  rooms.getWorkspaceOpenRooms: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1}}}
+  templates.getDefaultTemplates: {"args":{"query":{"limit":1}}}
   templates.createCustomTemplate: {"args":{"body":{"title":"x","muralId":"xxxxxxx"}}}
   templates.deleteTemplateById: {"args":{"path":{"templateId":"x"}}}
   templates.createMuralFromTemplate: {"args":{"path":{"templateId":"x"},"body":{"title":"x","roomId":1}}}
-  templates.getTemplatesByWorkspace: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"next":"x","withoutDefault":false}}}
-  templates.getRecentTemplates: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"next":"x","withoutDefault":false}}}
-  workspaces.getWorkspaces: {"args":{"query":{"limit":1,"next":"x"}}}
+  templates.getTemplatesByWorkspace: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"withoutDefault":false}}}
+  templates.getRecentTemplates: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"withoutDefault":false}}}
+  workspaces.getWorkspaces: {"args":{"query":{"limit":1}}}
   workspaces.getWorkspace: {"args":{"path":{"workspaceId":"x"}}}
-  search.searchMurals: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"next":"x","q":"x","roomId":1}}}
-  search.searchRooms: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"next":"x","q":"x"}}}
-  search.searchTemplates: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"next":"x","q":"x"}}}
+  search.searchMurals: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"q":"x","roomId":1}}}
+  search.searchRooms: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"q":"x"}}}
+  search.searchTemplates: {"args":{"path":{"workspaceId":"x"},"query":{"limit":1,"q":"x"}}}
