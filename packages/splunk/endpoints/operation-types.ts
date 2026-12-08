@@ -187,9 +187,11 @@ export type SplunkOperationInputs = {
 			| 'setpriority'
 			| 'setttl'
 			| 'enablepreview'
-			| 'disablepreview';
+			| 'disablepreview'
+			| 'setworkloadpool';
 		priority?: number;
 		ttl?: number;
+		workload_pool?: string;
 	};
 	'jobs.create': {
 		search: string;
@@ -226,19 +228,16 @@ export type SplunkOperationInputs = {
 		search_id: string;
 		count?: number;
 		offset?: number;
-		search?: string;
 	};
 	'jobs.listResults': {
 		search_id: string;
 		count?: number;
 		offset?: number;
-		search?: string;
 	};
 	'jobs.previewResults': {
 		search_id: string;
 		count?: number;
 		offset?: number;
-		search?: string;
 	};
 	'savedSearches.create': {
 		owner: string;
@@ -267,6 +266,8 @@ export type SplunkOperationInputs = {
 		'dispatch.latest_time'?: string;
 		trigger_actions?: boolean;
 		force_dispatch?: boolean;
+		/** Arguments for the saved search template. */
+		args?: { [key: string]: string };
 	};
 	'savedSearches.get': {
 		owner: string;

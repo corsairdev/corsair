@@ -327,7 +327,7 @@ export function splunkErrorMessage(
 		textOf(fields.code) ??
 		textOf(fields.errorType) ??
 		(typeof fields.code === 'number' ? String(fields.code) : undefined);
-	const text = `Splunk ${status}: ${[code, reason || statusText].filter(Boolean).join(' ')}`;
+	const text = `Splunk ${status}: ${[code, reason || statusText].filter(Boolean).join(' ') || 'No error detail returned'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 

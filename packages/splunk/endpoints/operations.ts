@@ -304,10 +304,16 @@ export function nextCursorFrom(
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
  */
-function bodyActionRequires(action: unknown, priority: unknown, ttl: unknown) {
+function bodyActionRequires(
+	action: unknown,
+	priority: unknown,
+	ttl: unknown,
+	workloadPool: unknown,
+) {
 	return (
 		(action === 'setpriority' && priority === undefined) ||
-		(action === 'setttl' && ttl === undefined)
+		(action === 'setttl' && ttl === undefined) ||
+		(action === 'setworkloadpool' && !workloadPool)
 	);
 }
 
@@ -378,9 +384,16 @@ export function createSplunkOperation<Id extends SplunkOperationId>(
 		}
 
 		if (id === 'jobs.control') {
-			if (bodyActionRequires(valid.action, valid.priority, valid.ttl)) {
+			if (
+				bodyActionRequires(
+					valid.action,
+					valid.priority,
+					valid.ttl,
+					valid.workload_pool,
+				)
+			) {
 				throw new Error(
-					`Invalid input for ${id}: provide ${valid.action === 'setttl' ? 'ttl' : 'priority'} for the requested action`,
+					`Invalid input for ${id}: provide ${valid.action === 'setttl' ? 'ttl' : valid.action === 'setworkloadpool' ? 'workload_pool' : 'priority'} for the requested action`,
 				);
 			}
 		}
@@ -425,6 +438,22 @@ export function createSplunkOperation<Id extends SplunkOperationId>(
 			const form = new URLSearchParams();
 			for (const [name, value] of Object.entries(body)) {
 				if (value === null) continue;
+				if (
+					id === 'savedSearches.dispatch' &&
+					name === 'args' &&
+					typeof value === 'object'
+				) {
+					for (const [argument, text] of Object.entries(value)) {
+						if (
+							!/^[A-Za-z_][A-Za-z0-9_]*$/.test(argument) ||
+							typeof text !== 'string'
+						) {
+							throw new Error('Invalid Splunk saved search template argument');
+						}
+						form.append(`args.${argument}`, text);
+					}
+					continue;
+				}
 				form.append(
 					name,
 					typeof value === 'object' ? JSON.stringify(value) : String(value),
@@ -522,6 +551,16 @@ export function createSplunkOperation<Id extends SplunkOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
+		if (
+			id === 'jobs.create' &&
+			(!response ||
+				typeof response !== 'object' ||
+				!('sid' in response) ||
+				typeof response.sid !== 'string' ||
+				!response.sid.trim())
+		) {
+			throw new Error('Splunk returned no search ID (sid)');
+		}
 		const parsedOutput = getSplunkOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(

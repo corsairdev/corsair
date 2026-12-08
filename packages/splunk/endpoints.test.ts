@@ -118,7 +118,9 @@ describe('every operation', () => {
 			const output = Array.isArray(documented.anyOf)
 				? resolveSchema(documented.anyOf[0])
 				: documented;
-			if (operation.response === 'file') {
+			if (id === 'jobs.create') {
+				reply(200, { sid: 'mysearch_02151949' });
+			} else if (operation.response === 'file') {
 				reply(
 					200,
 					new Uint8Array([80, 75, 3, 4]),
