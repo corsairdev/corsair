@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { tiingoEndpointMeta } from './endpoints/catalog';
 import {
 	TiingoManifestSchema,
@@ -115,7 +116,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert.ok(operation);
 		const schema = getTiingoInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
