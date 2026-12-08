@@ -3,6 +3,7 @@ import { ApiError } from 'corsair/http';
 import { microsoftadvertisingEndpointMeta } from './endpoints/catalog';
 import { microsoftadvertisingOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
+import type { MicrosoftAdvertisingPluginOptions } from './index';
 import { microsoftadvertising } from './index';
 
 // `unknown` because each case gives the key builder only the context fields it reads.
@@ -178,5 +179,19 @@ describe('microsoftadvertising auth type', () => {
 		// Reading a field fails type-checking if the options collapsed to `never`.
 		const key: string | undefined = plugin.options?.key;
 		expect(key).toBe('k3y-for-tests');
+	});
+
+	it('keeps every auth type for options typed as MicrosoftAdvertisingPluginOptions', () => {
+		const broad: MicrosoftAdvertisingPluginOptions = {
+			authType: 'api_key',
+			key: 'k3y-for-tests',
+		};
+		const picked = microsoftadvertising(broad).options?.authType;
+		// Fails type-checking if the picked type drops api_key or oauth_2.
+		const both: ['api_key', 'oauth_2'] extends [typeof picked, typeof picked]
+			? true
+			: false = true;
+		expect(both).toBe(true);
+		expect(picked).toBe('api_key');
 	});
 });

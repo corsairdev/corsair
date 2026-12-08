@@ -264,10 +264,13 @@ function maskEmails(value: unknown, depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is masked by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			const name = maskText(key);
-			result[name === key ? key : `${name}#${Object.keys(result).length}`] =
-				maskEmails(inner, depth + 1);
+			result[name === key ? key : `${name}#${renamed++}`] = maskEmails(
+				inner,
+				depth + 1,
+			);
 		}
 		return result;
 	}
@@ -296,15 +299,18 @@ export function withoutRequestData(
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
+		...accountHeaderValues(error.request.headers),
 		...sentStrings({
 			...error.request,
 			query: originalQuery ?? error.request.query,
 		}),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = maskEmails(scrubSent(withoutEchoedValues(error.body), sent));
+	// A proxy's reason phrase can quote the request too: scrubbed like the body.
+	const statusText = maskEmails(scrubSent(error.statusText, sent)) as string;
 	const message = microsoftadvertisingErrorMessage(
 		error.status,
-		error.statusText,
+		statusText,
 		body,
 	);
 	return new ApiError(
@@ -320,7 +326,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -331,6 +337,19 @@ export function withoutRequestData(
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
+}
+
+/**
+ * A validation entry's location (`loc` or `path` segments), or undefined when a
+ * segment isn't a string or number.
+ */
+// `unknown` because the segments come from untrusted provider JSON.
+function locationText(parts: unknown[]): string | undefined {
+	return parts.every(
+		(part) => typeof part === 'string' || typeof part === 'number',
+	)
+		? parts.join('.')
+		: undefined;
 }
 
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
@@ -350,11 +369,11 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? locationText(entry.loc.filter((part) => part !== 'body'))
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? locationText(entry.path)
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -436,6 +455,23 @@ const SECRET_KEY =
 type SentString = { text: string; wholeWord: boolean };
 
 /**
+ * The `CustomerId` and `CustomerAccountId` this call sent (account.ts), as
+ * whole words: a fault that quotes one back loses it.
+ */
+function accountHeaderValues(
+	headers: ApiError['request']['headers'],
+): SentString[] {
+	return Object.entries(headers ?? {}).flatMap(([name, value]) => {
+		if (!/^customer(account)?id$/i.test(name)) return [];
+		const text =
+			typeof value === 'string' || typeof value === 'number'
+				? String(value)
+				: '';
+		return text.length >= 2 ? [{ text, wholeWord: true }] : [];
+	});
+}
+
+/**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
  * Any of them can be user data (a name, a note), so length doesn't exempt
@@ -469,7 +505,19 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 		}
 	};
-	visit(request.body, 0, false);
+	if (
+		typeof request.body === 'string' &&
+		request.mediaType === 'application/x-www-form-urlencoded'
+	) {
+		for (const [key, value] of new URLSearchParams(request.body)) {
+			const secret = SECRET_KEY.test(key);
+			visit(value, 1, secret);
+			// A list is sent as one comma-separated value.
+			if (value.includes(',')) visit(value.split(','), 1, secret);
+		}
+	} else {
+		visit(request.body, 0, false);
+	}
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -507,11 +555,15 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
 		}
 		return result;
 	}

@@ -9006,15 +9006,17 @@
 					},
 					"AccountId": {
 						"type": "string",
-						"nullable": true,
 						"description": "The identifier of the account to delete."
 					},
 					"TimeStamp": {
 						"type": "string",
-						"nullable": true,
 						"description": "The time-stamp value that the operation uses to reconcile the update. You must call GetAccount to get the time-stamp value. The delete operation fails if the account object has a time-stamp value that differs from the one that you pass."
 					}
-				}
+				},
+				"required": [
+					"AccountId",
+					"TimeStamp"
+				]
 			},
 			"output": {
 				"type": "object"
@@ -18577,10 +18579,17 @@
 				"PartialErrors": {
 					"type": "array",
 					"items": {
-						"type": "array",
-						"items": {
-							"$ref": "CustomerManagementOperationError"
-						},
+						"oneOf": [
+							{
+								"type": "array",
+								"items": {
+									"$ref": "CustomerManagementOperationError"
+								}
+							},
+							{
+								"$ref": "CustomerManagementOperationError"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -22508,9 +22517,11 @@
 					"description": "The entity scope of the report. Use this element to limit the report data to specific accounts, ad groups, or campaigns."
 				},
 				"Filter": {
-					"type": "string",
+					"type": "object",
+					"properties": {},
+					"additionalProperties": false,
 					"nullable": true,
-					"description": "The filter information to use to filter the report data."
+					"description": "The filter information to use to filter the report data. This report's filter has no fields: pass {} or leave it out."
 				},
 				"Time": {
 					"allOf": [
@@ -26045,10 +26056,17 @@
 				"PartialErrors": {
 					"type": "array",
 					"items": {
-						"type": "array",
-						"items": {
-							"$ref": "CustomerBillingOperationError"
-						},
+						"oneOf": [
+							{
+								"type": "array",
+								"items": {
+									"$ref": "CustomerBillingOperationError"
+								}
+							},
+							{
+								"$ref": "CustomerBillingOperationError"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -26378,9 +26396,11 @@
 					"description": "The entity scope of the report. Use this element to limit the report data to specific accounts or campaigns."
 				},
 				"Filter": {
-					"type": "string",
+					"type": "object",
+					"properties": {},
+					"additionalProperties": false,
 					"nullable": true,
-					"description": "The filter information to use to filter the report data."
+					"description": "The filter information to use to filter the report data. This report's filter has no fields: pass {} or leave it out."
 				},
 				"Time": {
 					"allOf": [
@@ -29656,6 +29676,42 @@
 			},
 			"description": "Defines a criterion that can be used to show ads for a specific deal."
 		},
+		"DecimalRoundedByType": {
+			"type": "object",
+			"properties": {
+				"AdType": {
+					"type": "integer",
+					"nullable": true
+				},
+				"Result": {
+					"allOf": [
+						{
+							"$ref": "DecimalRoundedResult"
+						}
+					],
+					"nullable": true
+				}
+			},
+			"description": "An estimate for one ad type: the ad type and the estimated value."
+		},
+		"DecimalRoundedRangeResultByType": {
+			"type": "object",
+			"properties": {
+				"AdType": {
+					"type": "integer",
+					"nullable": true
+				},
+				"RangeResult": {
+					"allOf": [
+						{
+							"$ref": "RangeResultOfDecimalRoundedResult"
+						}
+					],
+					"nullable": true
+				}
+			},
+			"description": "An estimate for one ad type: the ad type and the estimated range."
+		},
 		"DecimalRoundedResult": {
 			"type": "object",
 			"properties": {
@@ -30792,10 +30848,17 @@
 				"PartialErrors": {
 					"type": "array",
 					"items": {
-						"type": "array",
-						"items": {
-							"$ref": "CustomerBillingOperationError"
-						},
+						"oneOf": [
+							{
+								"type": "array",
+								"items": {
+									"$ref": "CustomerBillingOperationError"
+								}
+							},
+							{
+								"$ref": "CustomerBillingOperationError"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -32463,9 +32526,11 @@
 					"description": "The entity scope of the report. Use this element to limit the report data to specific accounts."
 				},
 				"Filter": {
-					"type": "string",
+					"type": "object",
+					"properties": {},
+					"additionalProperties": false,
 					"nullable": true,
-					"description": "The filter information to use to filter the report data."
+					"description": "The filter information to use to filter the report data. This report's filter has no fields: pass {} or leave it out."
 				},
 				"Time": {
 					"allOf": [
@@ -33952,7 +34017,11 @@
 				"EstImpressionByType": {
 					"type": "array",
 					"items": {
-						"type": "string",
+						"allOf": [
+							{
+								"$ref": "DecimalRoundedRangeResultByType"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -33960,7 +34029,11 @@
 				"EstClickByType": {
 					"type": "array",
 					"items": {
-						"type": "string",
+						"allOf": [
+							{
+								"$ref": "DecimalRoundedRangeResultByType"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -33968,7 +34041,11 @@
 				"EstSpendByType": {
 					"type": "array",
 					"items": {
-						"type": "string",
+						"allOf": [
+							{
+								"$ref": "DecimalRoundedRangeResultByType"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -33976,7 +34053,11 @@
 				"EstCostPerEventByType": {
 					"type": "array",
 					"items": {
-						"type": "string",
+						"allOf": [
+							{
+								"$ref": "DecimalRoundedRangeResultByType"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -33984,7 +34065,11 @@
 				"EstCPCByType": {
 					"type": "array",
 					"items": {
-						"type": "string",
+						"allOf": [
+							{
+								"$ref": "DecimalRoundedRangeResultByType"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -33992,7 +34077,11 @@
 				"EstViewByType": {
 					"type": "array",
 					"items": {
-						"type": "string",
+						"allOf": [
+							{
+								"$ref": "DecimalRoundedRangeResultByType"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -34000,7 +34089,11 @@
 				"EstCTRByType": {
 					"type": "array",
 					"items": {
-						"type": "string",
+						"allOf": [
+							{
+								"$ref": "RangeResultByTypeOfdouble"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -34008,7 +34101,11 @@
 				"EstReachImpressionByType": {
 					"type": "array",
 					"items": {
-						"type": "string",
+						"allOf": [
+							{
+								"$ref": "DecimalRoundedByType"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -35660,10 +35757,17 @@
 				"MediaAssociations": {
 					"type": "array",
 					"items": {
-						"type": "array",
-						"items": {
-							"$ref": "MediaAssociation"
-						},
+						"oneOf": [
+							{
+								"type": "array",
+								"items": {
+									"$ref": "MediaAssociation"
+								}
+							},
+							{
+								"$ref": "MediaAssociation"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -38940,7 +39044,8 @@
 				"CampaignIds": {
 					"type": "array",
 					"items": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"nullable": true,
 					"description": "A list of unique system identifiers corresponding to the campaigns associated with the impression-based remarketing list. The list of identifiers corresponds directly to the list of campaigns in the request. Items of the list may be returned as null."
@@ -38948,7 +39053,8 @@
 				"AdGroupIds": {
 					"type": "array",
 					"items": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"nullable": true,
 					"description": "A list of unique system identifiers corresponding to the ad groups associated with the impression-based remarketing list. The list of identifiers corresponds directly to the list of ad groups in the request. Items of the list may be returned as null."
@@ -41655,9 +41761,11 @@
 					"description": "The entity scope of the report. Use this element to limit the report data to specific accounts."
 				},
 				"Filter": {
-					"type": "string",
+					"type": "object",
+					"properties": {},
+					"additionalProperties": false,
 					"nullable": true,
-					"description": "The filter information to use to filter the report data."
+					"description": "The filter information to use to filter the report data. This report's filter has no fields: pass {} or leave it out."
 				},
 				"Time": {
 					"allOf": [
@@ -46406,6 +46514,24 @@
 				"Kilometers"
 			],
 			"description": "Defines a value set for the RadiusUnit."
+		},
+		"RangeResultByTypeOfdouble": {
+			"type": "object",
+			"properties": {
+				"AdType": {
+					"type": "integer",
+					"nullable": true
+				},
+				"RangeResult": {
+					"allOf": [
+						{
+							"$ref": "RangeResultOfdouble"
+						}
+					],
+					"nullable": true
+				}
+			},
+			"description": "An estimated rate for one ad type: the ad type and the estimated range."
 		},
 		"RangeResultOfDecimalRoundedResult": {
 			"type": "object",
@@ -51309,9 +51435,11 @@
 					"description": "The entity scope of the report. Use this element to limit the report data to specific accounts, ad groups, or campaigns."
 				},
 				"Filter": {
-					"type": "string",
+					"type": "object",
+					"properties": {},
+					"additionalProperties": false,
 					"nullable": true,
-					"description": "The filter information to use to filter the report data."
+					"description": "The filter information to use to filter the report data. This report's filter has no fields: pass {} or leave it out."
 				},
 				"Time": {
 					"allOf": [
@@ -51676,10 +51804,17 @@
 				"PartialErrors": {
 					"type": "array",
 					"items": {
-						"type": "array",
-						"items": {
-							"$ref": "CustomerBillingOperationError"
-						},
+						"oneOf": [
+							{
+								"type": "array",
+								"items": {
+									"$ref": "CustomerBillingOperationError"
+								}
+							},
+							{
+								"$ref": "CustomerBillingOperationError"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true
@@ -51772,10 +51907,17 @@
 				"PartialErrors": {
 					"type": "array",
 					"items": {
-						"type": "array",
-						"items": {
-							"$ref": "CustomerManagementOperationError"
-						},
+						"oneOf": [
+							{
+								"type": "array",
+								"items": {
+									"$ref": "CustomerManagementOperationError"
+								}
+							},
+							{
+								"$ref": "CustomerManagementOperationError"
+							}
+						],
 						"nullable": true
 					},
 					"nullable": true

@@ -160,7 +160,8 @@ export type ExternalMicrosoftAdvertisingPlugin<
 
 /**
  * The auth type a `key` option picks: `api_key` for a non-empty key, the
- * default for an empty one, and either for a key typed only as `string`.
+ * default for an empty one, and either for a key typed only as `string` or
+ * one that may be left out.
  */
 type MicrosoftAdvertisingKeyAuthType<T> = T extends { key: infer Key }
 	? Key extends ''
@@ -170,13 +171,15 @@ type MicrosoftAdvertisingKeyAuthType<T> = T extends { key: infer Key }
 			: Key extends string
 				? 'api_key'
 				: typeof defaultAuthType
-	: typeof defaultAuthType;
+	: 'key' extends keyof T
+		? 'api_key' | typeof defaultAuthType
+		: typeof defaultAuthType;
 
 /**
  * The auth type the factory picks: the one passed, `api_key` when a non-empty
  * `key` is passed, otherwise {@link defaultAuthType}. An `authType` that may be
- * left out keeps both of its outcomes; one no narrower than the options type
- * (nothing passed, or an explicit `undefined`) counts as unset.
+ * left out keeps every outcome (options typed as the plugin's options type
+ * keep them all); an explicit `undefined` counts as unset.
  */
 export type MicrosoftAdvertisingAuthTypeFor<
 	T extends MicrosoftAdvertisingPluginOptions,
@@ -186,16 +189,16 @@ export type MicrosoftAdvertisingAuthTypeFor<
 	>;
 }
 	? Chosen
-	: MicrosoftAdvertisingPluginOptions['authType'] extends T['authType']
-		? MicrosoftAdvertisingKeyAuthType<T>
-		: NonNullable<T['authType']> | MicrosoftAdvertisingKeyAuthType<T>;
+	: 'authType' extends keyof T
+		? NonNullable<T['authType']> | MicrosoftAdvertisingKeyAuthType<T>
+		: MicrosoftAdvertisingKeyAuthType<T>;
 
 export function microsoftadvertising<
-	const T extends MicrosoftAdvertisingPluginOptions,
+	// No options passed: nothing to infer, so nothing is picked but the default.
+	const T extends MicrosoftAdvertisingPluginOptions = Record<never, never>,
 >(
 	// Safe: every MicrosoftAdvertisingPluginOptions field is optional, so an empty object satisfies it.
-	incomingOptions: MicrosoftAdvertisingPluginOptions &
-		T = {} as MicrosoftAdvertisingPluginOptions & T,
+	incomingOptions: T = {} as T,
 ): ExternalMicrosoftAdvertisingPlugin<
 	Omit<T, 'authType'> & { authType: MicrosoftAdvertisingAuthTypeFor<T> }
 > {

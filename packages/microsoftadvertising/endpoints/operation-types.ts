@@ -1849,8 +1849,8 @@ export type MicrosoftAdvertisingBidStrategyReportRequestInput = {
 	FormatVersion?: string | null;
 	/** The entity scope of the report. Use this element to limit the report data to specific accounts, ad groups, or campaigns. */
 	Scope?: MicrosoftAdvertisingAccountThroughCampaignReportScopeInput | null;
-	/** The filter information to use to filter the report data. */
-	Filter?: string | null;
+	/** The filter information to use to filter the report data. This report's filter has no fields: pass {} or leave it out. */
+	Filter?: Record<string, MicrosoftAdvertisingJsonValue> | null;
 	/** The time period to use for the report. You can specify a custom date range or select a predefined date range, for example, Today or ThisWeek. For a list of the time periods that you can specify for each aggregation type, see Aggregation and Time. */
 	Time?: MicrosoftAdvertisingReportTimeInput | null;
 	/** The type of aggregation to use to aggregate the report data. For example, you can aggregate the report data by day or week, or request a summary report. The default aggregation is Summary. */
@@ -2632,8 +2632,8 @@ export type MicrosoftAdvertisingCombinationPerformanceReportRequestInput = {
 	FormatVersion?: string | null;
 	/** The entity scope of the report. Use this element to limit the report data to specific accounts or campaigns. */
 	Scope?: MicrosoftAdvertisingAccountThroughCampaignReportScopeInput | null;
-	/** The filter information to use to filter the report data. */
-	Filter?: string | null;
+	/** The filter information to use to filter the report data. This report's filter has no fields: pass {} or leave it out. */
+	Filter?: Record<string, MicrosoftAdvertisingJsonValue> | null;
 	/** The time period to use for the report. You can specify a custom date range or select a predefined date range, for example, *Today* or *ThisWeek*. For a list of the time periods that you can specify for each aggregation type, see Aggregation and Time. */
 	Time?: MicrosoftAdvertisingReportTimeInput | null;
 	/** The type of aggregation to use to aggregate the report data. For example, you can aggregate the report data by day or week, or request a summary report. The default aggregation is *Summary*. */
@@ -3761,8 +3761,8 @@ export type MicrosoftAdvertisingFeedItemPerformanceReportRequestInput = {
 	FormatVersion?: string | null;
 	/** The entity scope of the report. Use this element to limit the report data to specific accounts. */
 	Scope?: MicrosoftAdvertisingAccountThroughAdGroupReportScopeInput | null;
-	/** The filter information to use to filter the report data. */
-	Filter?: string | null;
+	/** The filter information to use to filter the report data. This report's filter has no fields: pass {} or leave it out. */
+	Filter?: Record<string, MicrosoftAdvertisingJsonValue> | null;
 	/** The time period to use for the report. You can specify a custom date range or select a predefined date range, for example, Today or ThisWeek. For a list of the time periods that you can specify for each aggregation type, see Aggregation and Time. */
 	Time?: MicrosoftAdvertisingReportTimeInput | null;
 	/** The type of aggregation to use to aggregate the report data. For example, you can aggregate the report data by day or week, or request a summary report. The default aggregation is Summary. */
@@ -4636,9 +4636,9 @@ export type MicrosoftAdvertisingImpressionBasedRemarketingListInput = {
 	/** The ad group identifier to associate with the impression-based remarketing list. *Note*: The *AdGroupId* is null for an impression-based remarketing list with users who have viewed an ad under campaign. */
 	AdGroupId?: string | null;
 	/** A list of unique system identifiers corresponding to the campaigns associated with the impression-based remarketing list. The list of identifiers corresponds directly to the list of campaigns in the request. Items of the list may be returned as null. */
-	CampaignIds?: Array<string> | null;
+	CampaignIds?: Array<string | null> | null;
 	/** A list of unique system identifiers corresponding to the ad groups associated with the impression-based remarketing list. The list of identifiers corresponds directly to the list of ad groups in the request. Items of the list may be returned as null. */
-	AdGroupIds?: Array<string> | null;
+	AdGroupIds?: Array<string | null> | null;
 };
 
 /** The impression share search parameter filter that you can include when requesting keyword ideas. */
@@ -5167,8 +5167,8 @@ export type MicrosoftAdvertisingMSClickIdPerformanceReportRequestInput = {
 	FormatVersion?: string | null;
 	/** The entity scope of the report. Use this element to limit the report data to specific accounts. */
 	Scope?: MicrosoftAdvertisingAccountThroughCampaignReportScopeInput | null;
-	/** The filter information to use to filter the report data. */
-	Filter?: string | null;
+	/** The filter information to use to filter the report data. This report's filter has no fields: pass {} or leave it out. */
+	Filter?: Record<string, MicrosoftAdvertisingJsonValue> | null;
 	/** The time period to use for the report. You can specify a custom date range or select a predefined date range, for example, Today or ThisWeek. *Note*: Historical data isn't available. For a list of the time periods that you can specify for each aggregation type, see Aggregation and Time. */
 	Time?: MicrosoftAdvertisingReportTimeInput | null;
 	/** The type of aggregation to use to aggregate the report data. For example, you can aggregate the report data by day or week, or request a summary report. The default aggregation is *ClickID*. */
@@ -7031,8 +7031,8 @@ export type MicrosoftAdvertisingTravelQueryInsightReportRequestInput = {
 	FormatVersion?: string | null;
 	/** The entity scope of the report. Use this element to limit the report data to specific accounts, ad groups, or campaigns. */
 	Scope?: MicrosoftAdvertisingAccountReportScopeInput | null;
-	/** The filter information to use to filter the report data. */
-	Filter?: string | null;
+	/** The filter information to use to filter the report data. This report's filter has no fields: pass {} or leave it out. */
+	Filter?: Record<string, MicrosoftAdvertisingJsonValue> | null;
 	/** The time period to use for the report. You can specify a custom date range or select a predefined date range, for example, Today or ThisWeek. For a list of the time periods that you can specify for each aggregation type, see Aggregation and Time. */
 	Time?: MicrosoftAdvertisingReportTimeInput | null;
 	/** The list of attributes and performance statistics to include in the report. The report will include the columns in the order that you specify them. */
@@ -7942,7 +7942,7 @@ export type MicrosoftAdvertisingAddCampaignsResponse = {
 
 export type MicrosoftAdvertisingAddClientLinksResponse = {
 	OperationErrors?: Array<MicrosoftAdvertisingCustomerManagementOperationError | null> | null;
-	PartialErrors?: Array<Array<MicrosoftAdvertisingCustomerManagementOperationError> | null> | null;
+	PartialErrors?: Array<(Array<MicrosoftAdvertisingCustomerManagementOperationError> | MicrosoftAdvertisingCustomerManagementOperationError) | null> | null;
 };
 
 export type MicrosoftAdvertisingAddConversionGoalsResponse = {
@@ -9449,7 +9449,7 @@ export type MicrosoftAdvertisingCheckFeatureAdoptionCouponEligibilityResponse = 
 export type MicrosoftAdvertisingClaimFeatureAdoptionCouponsResponse = {
 	ClaimedDateByAccountId?: Array<MicrosoftAdvertisingKeyValueEntityOflongAndDateTime | null> | null;
 	OperationErrors?: Array<MicrosoftAdvertisingCustomerBillingOperationError | null> | null;
-	PartialErrors?: Array<Array<MicrosoftAdvertisingCustomerBillingOperationError> | null> | null;
+	PartialErrors?: Array<(Array<MicrosoftAdvertisingCustomerBillingOperationError> | MicrosoftAdvertisingCustomerBillingOperationError) | null> | null;
 };
 
 /** Defines a client link object. Acceptance of a client link invitation enables an agency to manage the corresponding client advertiser accounts. To send an invitation to manage a client advertiser account, call the AddClientLinks operation and specify one client link per account to manage. */
@@ -10215,6 +10215,18 @@ export type MicrosoftAdvertisingDealCriterion = {
 	DealId?: string | null;
 };
 
+/** An estimate for one ad type: the ad type and the estimated value. */
+export type MicrosoftAdvertisingDecimalRoundedByType = {
+	AdType?: number | null;
+	Result?: MicrosoftAdvertisingDecimalRoundedResult | null;
+};
+
+/** An estimate for one ad type: the ad type and the estimated range. */
+export type MicrosoftAdvertisingDecimalRoundedRangeResultByType = {
+	AdType?: number | null;
+	RangeResult?: MicrosoftAdvertisingRangeResultOfDecimalRoundedResult | null;
+};
+
 /** Defines a DecimalRoundedResult data object. */
 export type MicrosoftAdvertisingDecimalRoundedResult = {
 	/** The rounded value to the nearest scale unit. Output only. */
@@ -10415,7 +10427,7 @@ export type MicrosoftAdvertisingDistanceUnit = string;
 
 export type MicrosoftAdvertisingDistributeCouponsResponse = {
 	OperationErrors?: Array<MicrosoftAdvertisingCustomerBillingOperationError | null> | null;
-	PartialErrors?: Array<Array<MicrosoftAdvertisingCustomerBillingOperationError> | null> | null;
+	PartialErrors?: Array<(Array<MicrosoftAdvertisingCustomerBillingOperationError> | MicrosoftAdvertisingCustomerBillingOperationError) | null> | null;
 };
 
 /** Defines an object that contains a domain category with website coverage. */
@@ -11087,14 +11099,14 @@ export type MicrosoftAdvertisingGetAudienceFullEstimationResponse = {
 	EstReachAudienceSize?: MicrosoftAdvertisingDecimalRoundedResult | null;
 	EstReachImpression?: MicrosoftAdvertisingDecimalRoundedResult | null;
 	Currency?: MicrosoftAdvertisingCurrency | null;
-	EstImpressionByType?: Array<string | null> | null;
-	EstClickByType?: Array<string | null> | null;
-	EstSpendByType?: Array<string | null> | null;
-	EstCostPerEventByType?: Array<string | null> | null;
-	EstCPCByType?: Array<string | null> | null;
-	EstViewByType?: Array<string | null> | null;
-	EstCTRByType?: Array<string | null> | null;
-	EstReachImpressionByType?: Array<string | null> | null;
+	EstImpressionByType?: Array<MicrosoftAdvertisingDecimalRoundedRangeResultByType | null> | null;
+	EstClickByType?: Array<MicrosoftAdvertisingDecimalRoundedRangeResultByType | null> | null;
+	EstSpendByType?: Array<MicrosoftAdvertisingDecimalRoundedRangeResultByType | null> | null;
+	EstCostPerEventByType?: Array<MicrosoftAdvertisingDecimalRoundedRangeResultByType | null> | null;
+	EstCPCByType?: Array<MicrosoftAdvertisingDecimalRoundedRangeResultByType | null> | null;
+	EstViewByType?: Array<MicrosoftAdvertisingDecimalRoundedRangeResultByType | null> | null;
+	EstCTRByType?: Array<MicrosoftAdvertisingRangeResultByTypeOfdouble | null> | null;
+	EstReachImpressionByType?: Array<MicrosoftAdvertisingDecimalRoundedByType | null> | null;
 };
 
 export type MicrosoftAdvertisingGetAudienceGroupAssetGroupAssociationsByAssetGroupIdsResponse = {
@@ -11433,7 +11445,7 @@ export type MicrosoftAdvertisingGetListItemsBySharedListResponse = {
 
 export type MicrosoftAdvertisingGetMediaAssociationsResponse = {
 	PartialErrors?: Array<MicrosoftAdvertisingCampaignManagementBatchError | null> | null;
-	MediaAssociations?: Array<Array<MicrosoftAdvertisingMediaAssociation> | null> | null;
+	MediaAssociations?: Array<(Array<MicrosoftAdvertisingMediaAssociation> | MicrosoftAdvertisingMediaAssociation) | null> | null;
 };
 
 export type MicrosoftAdvertisingGetMediaMetaDataByAccountIdResponse = {
@@ -12238,9 +12250,9 @@ export type MicrosoftAdvertisingImpressionBasedRemarketingList = {
 	/** The ad group identifier to associate with the impression-based remarketing list. *Note*: The *AdGroupId* is null for an impression-based remarketing list with users who have viewed an ad under campaign. */
 	AdGroupId?: string | null;
 	/** A list of unique system identifiers corresponding to the campaigns associated with the impression-based remarketing list. The list of identifiers corresponds directly to the list of campaigns in the request. Items of the list may be returned as null. */
-	CampaignIds?: Array<string> | null;
+	CampaignIds?: Array<string | null> | null;
 	/** A list of unique system identifiers corresponding to the ad groups associated with the impression-based remarketing list. The list of identifiers corresponds directly to the list of ad groups in the request. Items of the list may be returned as null. */
-	AdGroupIds?: Array<string> | null;
+	AdGroupIds?: Array<string | null> | null;
 };
 
 /** Defines the impression tracking setting data object. */
@@ -13497,6 +13509,12 @@ export type MicrosoftAdvertisingRadiusCriterion = {
 	LongitudeDegrees?: number | null;
 };
 
+/** An estimated rate for one ad type: the ad type and the estimated range. */
+export type MicrosoftAdvertisingRangeResultByTypeOfdouble = {
+	AdType?: number | null;
+	RangeResult?: MicrosoftAdvertisingRangeResultOfdouble | null;
+};
+
 /** Defines a RangeResultOfDecimalRoundedResult data object. */
 export type MicrosoftAdvertisingRangeResultOfDecimalRoundedResult = {
 	/** Indicates the upper bound of range result. */
@@ -14424,7 +14442,7 @@ export type MicrosoftAdvertisingUpdateBidStrategiesResponse = {
 };
 
 export type MicrosoftAdvertisingUpdateBillingGroupAccountsResponse = {
-	PartialErrors?: Array<Array<MicrosoftAdvertisingCustomerBillingOperationError> | null> | null;
+	PartialErrors?: Array<(Array<MicrosoftAdvertisingCustomerBillingOperationError> | MicrosoftAdvertisingCustomerBillingOperationError) | null> | null;
 };
 
 export type MicrosoftAdvertisingUpdateBrandKitsResponse = {
@@ -14445,7 +14463,7 @@ export type MicrosoftAdvertisingUpdateCampaignsResponse = {
 
 export type MicrosoftAdvertisingUpdateClientLinksResponse = {
 	OperationErrors?: Array<MicrosoftAdvertisingCustomerManagementOperationError | null> | null;
-	PartialErrors?: Array<Array<MicrosoftAdvertisingCustomerManagementOperationError> | null> | null;
+	PartialErrors?: Array<(Array<MicrosoftAdvertisingCustomerManagementOperationError> | MicrosoftAdvertisingCustomerManagementOperationError) | null> | null;
 };
 
 export type MicrosoftAdvertisingUpdateConversionGoalsResponse = {
@@ -16718,9 +16736,9 @@ export type MicrosoftAdvertisingOperationInputs = {
 		/** The manager account (customer) the user operates from. Defaults to the plugin's customerId. */
 		customerId?: string;
 		/** The identifier of the account to delete. */
-		AccountId?: string | null;
+		AccountId: string;
 		/** The time-stamp value that the operation uses to reconcile the update. You must call GetAccount to get the time-stamp value. The delete operation fails if the account object has a time-stamp value that differs from the one that you pass. */
-		TimeStamp?: string | null;
+		TimeStamp: string;
 	};
 	'customerManagement.deleteCustomer': {
 		/** The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. */

@@ -228,6 +228,19 @@ describe('requests', () => {
 			baseUrlOf({ key: KEY, options: { baseUrl: 'http://localhost:8283/' } }),
 		).toBe('http://localhost:8283');
 	});
+
+	it('rejects bad input before sending anything', async () => {
+		const operation = microsoftadvertisingOperations.find(
+			(o) => (o.input.required as string[] | undefined)?.length,
+		);
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Expected a matching operation');
+		reply(200, {});
+		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
+			/Invalid input/,
+		);
+		expect(calls).toHaveLength(0);
+	});
 });
 
 describe('responses', () => {

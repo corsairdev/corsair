@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import {
@@ -5,7 +6,8 @@ import {
 	microsoftAdvertisingAccountHeaders,
 	microsoftAdvertisingSandbox,
 } from './account';
-import { microsoftadvertisingErrorMessage } from './client';
+import { microsoftadvertisingErrorMessage, withoutRequestData } from './client';
+import type { MicrosoftAdvertisingImpressionBasedRemarketingList } from './endpoints/operation-types';
 import { errorHandlers } from './error-handlers';
 import {
 	MICROSOFTADVERTISING_DEFAULT_SCOPES,
@@ -363,6 +365,172 @@ describe('Microsoft Advertising sandbox per tenant', () => {
 	});
 });
 
+describe('Microsoft Advertising documented shapes', () => {
+	const association = {
+		EntityId: '7001',
+		MediaEnabledEntity: 'ImageAdExtension',
+		MediaId: '5001',
+	};
+
+	// The REST JSON template lists MediaAssociation objects flat; the SOAP
+	// contract and the SDKs nest one list per media id. Both are read, and the
+	// null of a media with no association keeps its position.
+	it.each([
+		['flat (the REST template)', [association, null]],
+		['nested (the SOAP contract)', [[association], null]],
+	])('reads %s media associations', async (_name, MediaAssociations) => {
+		record(() => Response.json({ MediaAssociations, PartialErrors: [] }));
+		await expect(
+			api().media.listAssociations({
+				MediaEnabledEntities: 'ImageAdExtension',
+				MediaIds: ['5001', '5002'],
+			}),
+		).resolves.toMatchObject({ MediaAssociations });
+	});
+
+	it('reads a flat PartialErrors list after a partly applied billing group change', async () => {
+		const partial = {
+			PartialErrors: [
+				{
+					Code: 3120,
+					Details: '',
+					ErrorCode: 'InvalidAccountId',
+					Message: 'The account ID is invalid.',
+				},
+			],
+		};
+		record(() => Response.json(partial));
+		await expect(
+			api().billing.updateGroupAccounts({
+				CustomerId: customerId,
+				BillingGroupId: '9901',
+				AccountsToAdd: [accountId, '180500000'],
+			}),
+		).resolves.toMatchObject(partial);
+	});
+
+	it('keeps the null of a campaign that was not added to an impression-based list', async () => {
+		const list = {
+			Type: 'ImpressionBasedRemarketingList',
+			Id: '6060',
+			Name: 'Saw the spring video',
+			CampaignIds: ['101', null],
+			AdGroupIds: null,
+		};
+		record(() => Response.json({ Audiences: [list], PartialErrors: [] }));
+		await expect(
+			api().audiences.listByIds({
+				Type: 'ImpressionBasedRemarketingList',
+				AudienceIds: ['6060'],
+			}),
+		).resolves.toMatchObject({ Audiences: [list] });
+		// Fails type-checking unless the documented positional nulls are typed.
+		const position: NonNullable<
+			MicrosoftAdvertisingImpressionBasedRemarketingList['CampaignIds']
+		>[number] = null;
+		expect(position).toBeNull();
+	});
+
+	it('reads audience estimates by ad type as objects', async () => {
+		const range = {
+			High: { Value: 12, Unit: 'Thousand' },
+			Low: { Value: 9, Unit: 'Thousand' },
+		};
+		const estimate = {
+			EstImpressionByType: [{ AdType: 1, RangeResult: range }],
+			EstCTRByType: [{ AdType: 1, RangeResult: { High: 0.021, Low: 0.012 } }],
+			EstReachImpressionByType: [
+				{ AdType: 1, Result: { Value: 4, Unit: 'Thousand' } },
+			],
+			EstClickByType: [],
+		};
+		record(() => Response.json(estimate));
+		await expect(
+			api().adInsight.getAudienceFullEstimation({ DailyBudget: 50, Bid: 1.5 }),
+		).resolves.toMatchObject(estimate);
+	});
+
+	it('submits a bid strategy report with the documented empty Filter and refuses an unknown field', async () => {
+		type ReportRequest = NonNullable<
+			NonNullable<
+				Parameters<ReturnType<typeof api>['reports']['submit']>[0]
+			>['ReportRequest']
+		>;
+		const request: ReportRequest = {
+			Type: 'BidStrategyReportRequest',
+			Format: 'Csv',
+			Aggregation: 'Daily',
+			Columns: ['TimePeriod', 'CampaignName', 'Clicks'],
+			Scope: { AccountIds: [accountId] },
+			Time: { PredefinedTime: 'LastSevenDays' },
+			Filter: {},
+		};
+		const calls = record(() => Response.json({ ReportRequestId: '30000001' }));
+		await api().reports.submit({ ReportRequest: request });
+		expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual({
+			ReportRequest: request,
+		});
+		await expect(
+			api().reports.submit({
+				ReportRequest: {
+					...request,
+					Filter: { AccountStatus: 'Active' },
+				} as unknown as typeof request,
+			}),
+		).rejects.toThrow();
+		expect(calls).toHaveLength(1);
+	});
+
+	it('refuses to delete an account without its TimeStamp before sending', async () => {
+		const calls = record(() => Response.json({}));
+		await expect(
+			api().customerManagement.deleteAccount({
+				AccountId: accountId,
+			} as unknown as Parameters<
+				ReturnType<typeof api>['customerManagement']['deleteAccount']
+			>[0]),
+		).rejects.toThrow();
+		expect(calls).toHaveLength(0);
+		await api().customerManagement.deleteAccount({
+			AccountId: accountId,
+			TimeStamp: 'AAAAAE+ZCHo=',
+		});
+		expect(calls[0]?.method).toBe('DELETE');
+		expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual({
+			AccountId: accountId,
+			TimeStamp: 'AAAAAE+ZCHo=',
+		});
+	});
+
+	it('sends Customer Match emails only as SHA-256 hashes', async () => {
+		const address = 'corsair-tests@inkboxmail.com';
+		const calls = record(() => Response.json({ PartialErrors: [] }));
+		const apply = (CustomerListItemSubType: 'Email' | 'CRM', item: string) =>
+			api().audiences.applyCustomerListUserData({
+				CustomerListUserData: {
+					ActionType: 'Add',
+					AudienceId: '6070',
+					CustomerListItemSubType,
+					CustomerListItems: [item],
+				},
+			});
+		const error = await apply('Email', address).then(
+			() => undefined,
+			(reason: Error) => reason,
+		);
+		expect(error?.message).toMatch(/SHA-256/);
+		expect(error?.message).not.toContain(address);
+		expect(calls).toHaveLength(0);
+		const hashed = createHash('sha256').update(address).digest('hex');
+		await apply('Email', hashed);
+		await apply('CRM', 'crm-1001');
+		expect(calls).toHaveLength(2);
+		expect(
+			JSON.parse(calls[0]?.body ?? '{}').CustomerListUserData.CustomerListItems,
+		).toEqual([hashed]);
+	});
+});
+
 describe('Microsoft Advertising risk levels', () => {
 	it.each([
 		// Account-wide settings on every live ad: AutoApplyRecommendations, the
@@ -378,6 +546,9 @@ describe('Microsoft Advertising risk levels', () => {
 		'conversionValueRules.update',
 		'conversionValueRules.updateStatus',
 		'conversionGoals.addToCampaigns',
+		// An AdvertiserAILabel set on an image or a video can't be cleared.
+		'media.update',
+		'media.updateVideos',
 	])('%s is destructive', (path) => {
 		const meta = microsoftadvertising().endpointMeta as unknown as Record<
 			string,
@@ -476,6 +647,92 @@ describe('Microsoft Advertising faults', () => {
 			'MicrosoftAdvertising 400: CampaignServiceInvalidAccountId: The account ID is invalid.',
 		);
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(false);
+	});
+
+	it('scrubs the sent CustomerId, CustomerAccountId and the reason phrase from an error', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/CampaignManagement/v13/Campaigns/QueryByAccountId',
+					headers: {
+						Authorization: `Bearer ${token}`,
+						CustomerId: customerId,
+						CustomerAccountId: accountId,
+					},
+				},
+				{
+					url: 'https://campaign.api.bingads.microsoft.com/CampaignManagement/v13/Campaigns/QueryByAccountId',
+					ok: false,
+					status: 502,
+					statusText: `Bad Gateway for customer ${customerId} (corsair-tests@inkboxmail.com)`,
+					body: {
+						Message: `Account ${accountId} under customer ${customerId} is unreachable`,
+					},
+				},
+				'MicrosoftAdvertising 502',
+			),
+			token,
+		);
+		const kept = JSON.stringify({
+			message: error.message,
+			statusText: error.statusText,
+			body: error.body,
+		});
+		expect(kept).not.toContain(customerId);
+		expect(kept).not.toContain(accountId);
+		expect(kept).not.toContain('inkboxmail');
+		expect(error.status).toBe(502);
+		expect(error.message).toContain('is unreachable');
+	});
+
+	it('falls back to the scrubbed reason phrase when the error has no body', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/CustomerManagement/v13/User/Query',
+					headers: { CustomerId: customerId },
+				},
+				{
+					url: 'https://clientcenter.api.bingads.microsoft.com/CustomerManagement/v13/User/Query',
+					ok: false,
+					status: 503,
+					statusText: `Upstream refused customer ${customerId}`,
+					body: undefined,
+				},
+				'MicrosoftAdvertising 503',
+			),
+			token,
+		);
+		expect(error.message).toBe(
+			'MicrosoftAdvertising 503: Upstream refused customer [REDACTED]',
+		);
+		expect(error.statusText).toBe('Upstream refused customer [REDACTED]');
+	});
+
+	it.each([
+		['/Reporting/v13/GenerateReport/Submit', 0],
+		['/Bulk/v13/Campaigns/DownloadByAccountIds', 0],
+		['/Bulk/v13/Campaigns/DownloadByCampaignIds', 0],
+		['/Reporting/v13/GenerateReport/Poll', 2],
+		['/CustomerManagement/v13/User/Query', 2],
+	])('after a 5xx, POST %s is retried %i times', async (url, retries) => {
+		const error = new ApiError(
+			{ method: 'POST', url },
+			{
+				url: `https://reporting.api.bingads.microsoft.com${url}`,
+				ok: false,
+				status: 503,
+				statusText: 'Service Unavailable',
+				body: {},
+			},
+			'MicrosoftAdvertising 503: Service Unavailable',
+		);
+		expect(errorHandlers.SERVER_ERROR.match(error)).toBe(true);
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(error),
+		).resolves.toMatchObject({ maxRetries: retries });
 	});
 });
 

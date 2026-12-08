@@ -2146,7 +2146,7 @@ export const microsoftadvertisingEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Updates the details of the specified account. Because the update operation requires the time stamp of the most recent account write operation, you must first call the GetAccount operation. The GetAccount operation returns the account's data, which includes the time stamp. The update call will fail if you use an old time stamp e.g., the account data is updated by your application or another application after you obtained the time stamp.",
+			"Updates an ad account (`Account`, with its `Id`). This is a full update, not a patch: the account is overwritten with the object you send, so read it first with customerManagement.getAccount, change what you need, and send back every field you can set (anything left out is cleared or reset), with the `TimeStamp` that read returned; Microsoft refuses the call if the account changed since. Read-only fields such as `CurrencyCode`, `Number` and `ParentCustomerId` can't change.",
 	},
 	'customerManagement.updateClientLinks': {
 		riskLevel: 'destructive',
@@ -2158,13 +2158,13 @@ export const microsoftadvertisingEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Updates the details of the specified customer. Because the update operation requires the time stamp of the most recent customer write operation, you must first call the GetCustomer operation. The GetCustomer operation returns the customer's data, which includes the time stamp. The update call will fail if you use an old time stamp e.g., the customer data is updated by your application or another application after you obtained the time stamp.",
+			'Updates a customer (manager account, `Customer` with its `Id`): `Name`, `Industry` and `CustomerAddress`. This is a full update, not a patch: the customer is overwritten with the object you send, so read it first with customerManagement.getCustomer, change what you need, and send back every field you can set (anything left out is cleared or reset), with the `TimeStamp` that read returned; Microsoft refuses the call if the customer changed since.',
 	},
 	'customerManagement.updateUser': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Updates the personal and business contact information about a Microsoft Advertising user. Because the update operation requires the time stamp of the most recent user write operation, you must first call the GetUser operation. The GetUser operation returns the user's data, which includes the time stamp. The update call will fail if you use an old time stamp e.g., the user data is updated by your application or another application after you obtained the time stamp.",
+			"Updates a user (`User`, with its `Id`): name, job title, language and `ContactInfo`. This is a full update, not a patch: the user is overwritten with the object you send, so read it first with customerManagement.getUser, change what you need, and send back every field you can set (anything left out is cleared or reset), with the `TimeStamp` that read returned; Microsoft refuses the call if the user changed since. `UserName` and `CustomerId` can't change.",
 	},
 	'customerManagement.updateUserRoles': {
 		riskLevel: 'destructive',
@@ -2409,12 +2409,14 @@ export const microsoftadvertisingEndpointMeta = {
 		description: 'Gets videos by video identifiers.',
 	},
 	'media.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			"Updates advertiser-settable properties of existing image media in an account's asset library. Use this operation to update AdvertiserAILabel for an existing image. After the label has been set, it cannot be cleared. SystemAIDetectionSignal is read-only and cannot be set or modified. The operation supports partial success when multiple media items are submitted. Check *PartialErrors* for items that failed. To update video assets, use UpdateVideos.",
 	},
 	'media.updateVideos': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Updates the videos within the account. Use AdvertiserAILabel to update the AI-content declaration for an existing video. After the label has been set, it cannot be cleared. Do not set SystemAIDetectionSignal; it is read-only. For more information, see AI transparency.',
 	},

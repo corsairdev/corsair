@@ -442,6 +442,34 @@ function schemaFromOpenApi(
 					}
 				});
 			}
+			// Customer Match: an Email list takes SHA-256 hashes (64 lowercase hex
+			// characters), never the address itself.
+			if (
+				strict &&
+				isRecord(value.properties) &&
+				'CustomerListItemSubType' in value.properties &&
+				'CustomerListItems' in value.properties
+			) {
+				objectSchema = objectSchema.superRefine((input, ctx) => {
+					const given = input as Record<string, unknown>;
+					if (
+						given.CustomerListItemSubType !== 'Email' ||
+						!Array.isArray(given.CustomerListItems)
+					) {
+						return;
+					}
+					given.CustomerListItems.forEach((item, index) => {
+						if (typeof item !== 'string' || !/^[0-9a-f]{64}$/.test(item)) {
+							ctx.addIssue({
+								code: 'custom',
+								path: ['CustomerListItems', index],
+								message:
+									'Microsoft Advertising needs each Email item as a lowercase SHA-256 hex hash, not the address',
+							});
+						}
+					});
+				});
+			}
 			// An open object would keep a server-set field a caller passes back
 			// (an object it read): it is dropped, unknown keys are kept.
 			if (readOnlyNames.length > 0 && value.additionalProperties !== false) {

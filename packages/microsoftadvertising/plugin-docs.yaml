@@ -6,7 +6,7 @@ domain: ads.microsoft.com
 description: "Manage Microsoft Advertising (Bing Ads) accounts, campaigns, ad groups, ads, keywords, audiences, conversion goals, bulk files, reports, billing and users through the Bing Ads API v13."
 recommendedAuth: oauth_2
 overviewNote: |
-  Covers the Bing Ads API v13 REST services for Microsoft Advertising accounts you can sign in to: Campaign Management (campaigns, ad groups, ads, keywords, assets, extensions, audiences, conversion goals, UET tags, labels, experiments, recommendations, imports), Ad Insight (keyword ideas, bid and traffic estimates, auction insights), Bulk (download and upload of bulk files), Reporting (submit and poll reports), Customer Management (accounts, customers, users, client links) and Customer Billing (insertion orders, billing documents, coupons). Each route goes to its own service host (`campaign`, `adinsight`, `bulk`, `clientcenter` or `reporting.api.bingads.microsoft.com`); the `sandbox` option sends every call to `*.api.sandbox.bingads.microsoft.com`. The default auth is `oauth_2` with your own Microsoft Entra app (scopes `https://ads.microsoft.com/msads.manage` and `offline_access`; refreshes send `scope`, which Microsoft requires). Every call also sends a `DeveloperToken` header: the `developerToken` option or a stored `developer_token` (an integration field for `oauth_2`, an account field for `api_key`), and with `sandbox` Microsoft's universal sandbox token when neither is set. `CustomerId` and `CustomerAccountId` come from the `customerId` and `accountId` options or the account's stored `customer_id` and `account_id`, and a call's own `customerId` or `customerAccountId` wins. Microsoft's fault bodies become errors that keep each `ErrorCode`, message and `TrackingId`; batch operations report per-item failures in `PartialErrors` on a successful response. Throttled calls (`CallRateExceeded`, bulk error 4204) are not retried: Microsoft asks for a 60-second wait, and up to 15 minutes for bulk.
+  Covers the Bing Ads API v13 REST services for Microsoft Advertising accounts you can sign in to: Campaign Management (campaigns, ad groups, ads, keywords, assets, extensions, audiences, conversion goals, UET tags, labels, experiments, recommendations, imports), Ad Insight (keyword ideas, bid and traffic estimates, auction insights), Bulk (download and upload of bulk files), Reporting (submit and poll reports), Customer Management (accounts, customers, users, client links) and Customer Billing (insertion orders, billing documents, coupons). Each route goes to its own service host (`campaign`, `adinsight`, `bulk`, `clientcenter` or `reporting.api.bingads.microsoft.com`); the `sandbox` option sends the default tenant's calls to `*.api.sandbox.bingads.microsoft.com`; a named tenant (and the default tenant when `sandbox` is unset) uses its account's stored `environment`: `sandbox` or `production`, the default. The default auth is `oauth_2` with your own Microsoft Entra app (scopes `https://ads.microsoft.com/msads.manage` and `offline_access`; refreshes send `scope`, which Microsoft requires). Every call also sends a `DeveloperToken` header: the `developerToken` option or a stored `developer_token` (an integration field for `oauth_2`, an account field for `api_key`), and with `sandbox` Microsoft's universal sandbox token when neither is set. `CustomerId` and `CustomerAccountId` come from the `customerId` and `accountId` options or the account's stored `customer_id` and `account_id`, and a call's own `customerId` or `customerAccountId` wins. Microsoft's fault bodies become errors that keep each `ErrorCode`, message and `TrackingId`; batch operations report per-item failures in `PartialErrors` on a successful response. Throttled calls (`CallRateExceeded`, bulk error 4204) are not retried: Microsoft asks for a 60-second wait, and up to 15 minutes for bulk.
 examples:
   read:
     path: campaigns.listByAccountId
@@ -24,7 +24,7 @@ apiExamples:
   account.getHealthCheck:
     args: {"HealthCheckEntities": [{"HealthCheckEntityId": "180512345", "HealthCheckEntityLevel": "Account"}], "HealthCheckTypes": ["All"]}
   account.getProfileDataFileUrl:
-    args: {"ProfileType": "CompanyName", "LanguageLocale": "en-US"}
+    args: {"ProfileType": "Industry", "LanguageLocale": "en"}
   account.listBmcStores:
     args: {"ReturnAdditionalFields": "GlobalStore"}
   account.listBscCountries:
@@ -118,7 +118,7 @@ apiExamples:
   adInsight.listEstimatedPositionByKeywords:
     args: {"Keywords": ["waterproof trail running shoes"], "MaxBid": 1.5, "Language": "English", "LocationIds": ["995001115"], "CurrencyCode": "USD", "MatchTypes": ["Exact"], "CampaignId": "804003141", "AdGroupId": "1351079986"}
   adInsight.listKeywordCategories:
-    args: {"Keywords": ["waterproof trail running shoes"], "Language": "English", "PublisherCountry": "US", "MaxCategories": 10}
+    args: {"Keywords": ["waterproof trail running shoes"], "Language": "English", "PublisherCountry": "US", "MaxCategories": 5}
   adInsight.listKeywordDemographics:
     args: {"Keywords": ["waterproof trail running shoes"], "Language": "English", "PublisherCountry": "US", "Device": ["Smartphones"]}
   adInsight.listKeywordIdeaCategories:
@@ -126,7 +126,7 @@ apiExamples:
   adInsight.listKeywordIdeas:
     args: {"ExpandIdeas": true, "IdeaAttributes": ["Keyword", "Competition", "MonthlySearchCounts", "SuggestedBid"], "SearchParameters": [{"Type": "QuerySearchParameter", "Queries": ["trail running shoes"]}, {"Type": "LanguageSearchParameter", "Languages": [{"Type": "LanguageCriterion", "Language": "English"}]}]}
   adInsight.listKeywordLocations:
-    args: {"Keywords": ["waterproof trail running shoes"], "Language": "English", "PublisherCountry": "US", "Device": ["Smartphones"], "Level": 10, "ParentCountry": "US", "MaxLocations": 10}
+    args: {"Keywords": ["waterproof trail running shoes"], "Language": "English", "PublisherCountry": "US", "Device": ["Smartphones"], "Level": 1, "ParentCountry": "US", "MaxLocations": 10}
   adInsight.listKeywordOpportunities:
     args: {"AdGroupId": "1351079986", "CampaignId": "804003141", "OpportunityType": "BroadMatch"}
   adInsight.listKeywordTrafficEstimates:
@@ -186,7 +186,7 @@ apiExamples:
   assetGroups.refineRecommendation:
     args: {"AssetGroup": {"Name": "Trail shoes - spring creatives", "BusinessName": "Contoso Outdoor", "CallToAction": "ActNow", "FinalUrls": ["https://www.contoso.com/trail-running-shoes"]}, "TextRefineOperations": [{"TextField": "Headline", "TextFieldIndex": 10, "TextTone": "Friendly"}], "ImageSuggestions": [{"Image": {"Type": "Image", "MediaType": "Image"}, "ImageUrl": "https://www.contoso.com/trail-running-shoes", "AssetLink": {"Asset": {"Type": "TextAsset", "Text": "Free shipping on orders over $50"}}, "ImageMetadata": {"TemplateId": "409358034", "TemplateVersion": "1.0", "TextAssetProperties": [{"TextField": "Headline", "Text": "Free shipping on orders over $50"}], "ImageAssetProperties": [{"ImageField": "Image", "ImageUrl": "https://www.contoso.com/trail-running-shoes", "CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10}], "CustomizedProperties": [{"AssetTypeName": "Headline", "PropertyName": "TrackingTemplate", "PropertyValue": "Waterproof trail running shoes"}]}}], "ImageRefineOperations": [{"ImageRefineType": "BackgroundChange", "ImageIndex": 10, "Prompt": "Swap the studio backdrop for a misty mountain trail at sunrise"}], "ReturnAdditionalFields": "ImageSuggestionMetadata"}
   assetGroups.update:
-    args: {"CampaignId": "804003141", "AssetGroups": [{"BusinessName": "Contoso Outdoor", "CallToAction": "ActNow"}]}
+    args: {"CampaignId": "804003141", "AssetGroups": [{"Id": "123450987", "BusinessName": "Contoso Outdoor", "CallToAction": "ActNow"}]}
   audienceGroups.add:
     args: {"AudienceGroups": [{"Name": "In-market trail runners", "Dimensions": [{"Type": "Age", "AgeRanges": ["EighteenToTwentyFour"]}]}]}
   audienceGroups.deleteMany:
@@ -236,7 +236,7 @@ apiExamples:
   bidStrategies.update:
     args: {"BidStrategies": [{"Id": "456712300"}]}
   billing.addInsertionOrder:
-    args: {"InsertionOrder": {"AccountId": "180512345", "EndDate": "2027-03-01T00:00:00Z", "SpendCapAmount": 1.5, "StartDate": "2027-03-01T00:00:00Z"}}
+    args: {"InsertionOrder": {"AccountId": "180512345", "Name": "Contoso Outdoor Q2 2027 IO", "StartDate": "2027-04-01T00:00:00Z", "EndDate": "2027-06-30T00:00:00Z", "SpendCapAmount": 15000}}
   billing.checkFeatureAdoptionCouponEligibility:
     args: {"FeatureId": 986114022, "AccountIds": ["180512345"]}
   billing.claimFeatureAdoptionCoupons:
@@ -266,7 +266,7 @@ apiExamples:
   billing.updateGroupAccounts:
     args: {"CustomerId": "251873421", "BillingGroupId": "202611011", "AccountsToAdd": ["180512345"]}
   billing.updateInsertionOrder:
-    args: {"InsertionOrder": {"Status": "PendingUserReview"}}
+    args: {"InsertionOrder": {"Id": "339911220", "Status": "Active"}}
   brandKits.add:
     args: {"AccountId": "180512345", "BrandKits": [{"Name": "Contoso Outdoor brand kit", "BusinessName": "Contoso Outdoor", "Images": [{"CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10, "Url": "https://www.contoso.com/trail-running-shoes", "ThumbnailUrl": "https://www.contoso.com/trail-running-shoes"}], "SquareLogos": [{"CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10, "Url": "https://www.contoso.com/trail-running-shoes", "ThumbnailUrl": "https://www.contoso.com/trail-running-shoes"}], "LandscapeLogos": [{"CropX": 10, "CropY": 10, "CropWidth": 10, "CropHeight": 10, "Url": "https://www.contoso.com/trail-running-shoes", "ThumbnailUrl": "https://www.contoso.com/trail-running-shoes"}], "Palettes": [{"Colors": [{"Name": "Contoso blue", "HexCode": "#0078D4"}], "ColorType": "Primary", "Name": "Primary blue"}], "Fonts": [{"Typeface": "Segoe UI", "Weight": "Bold", "TextAssetType": "Headlines"}], "BrandVoice": {"Personality": "Adventurous", "Tones": ["Friendly"]}, "TermExclusions": ["cheap"], "MessagingRestrictions": ["Never promise next-day delivery"]}]}
   brandKits.createRecommendation:
@@ -408,13 +408,13 @@ apiExamples:
   customerManagement.signupCustomer:
     args: {"Customer": {"Industry": "Retail", "MarketCountry": "US", "MarketLanguage": "English", "Name": "Contoso Outdoor"}, "Account": {"CurrencyCode": "USD", "Name": "Contoso Outdoor - US Search", "ParentCustomerId": "251873421", "BusinessAddress": {"City": "Redmond", "CountryCode": "US", "Line1": "1 Microsoft Way", "PostalCode": "98052", "StateOrProvince": "WA", "BusinessName": "Contoso Outdoor"}, "SoldToPaymentInstrumentId": "951607088"}, "ParentCustomerId": "251873421", "UserId": "712345670", "User": {"TimeStamp": "AAAAAE0YVgk="}}
   customerManagement.updateAccount:
-    args: {"Account": {"Id": "362503115", "Name": "Contoso Outdoor - US Search", "TimeStamp": "AAAAAE0YVgk="}}
+    args: {"Account": {"Id": "180512345", "Name": "Contoso Outdoor - US Search (spring)", "TimeStamp": "AAAAAE0YVgk=", "Language": "English", "TimeZone": "PacificTimeUSCanadaTijuana", "AutoTagType": "Inactive", "PaymentMethodId": "951607088", "PrimaryUserId": "712345670", "BusinessAddress": {"Id": "149018543", "BusinessName": "Contoso Outdoor", "Line1": "1 Microsoft Way", "City": "Redmond", "StateOrProvince": "WA", "PostalCode": "98052", "CountryCode": "US"}}}
   customerManagement.updateClientLinks:
     args: {"ClientLinks": [{"Status": "LinkPending"}]}
   customerManagement.updateCustomer:
-    args: {"Customer": {"Id": "251873421", "Industry": "Retail", "Name": "Contoso Outdoor", "TimeStamp": "AAAAAE0YVgk="}}
+    args: {"Customer": {"Id": "251873421", "Name": "Contoso Outdoor", "Industry": "Retail", "TimeStamp": "AAAAAE0YVgk=", "CustomerAddress": {"Id": "149018543", "BusinessName": "Contoso Outdoor", "Line1": "1 Microsoft Way", "City": "Redmond", "StateOrProvince": "WA", "PostalCode": "98052", "CountryCode": "US"}}}
   customerManagement.updateUser:
-    args: {"User": {"Id": "712345670", "TimeStamp": "AAAAAE0YVgk="}}
+    args: {"User": {"Id": "712345670", "TimeStamp": "AAAAAE0YVgk=", "Name": {"FirstName": "Jordan", "LastName": "Rivera"}, "JobTitle": "Marketing manager", "Lcid": "EnglishUS", "ContactInfo": {"Email": "corsair-tests@inkboxmail.com", "Phone1": "4255550100", "EmailFormat": "Html", "ContactByPhone": false, "ContactByPostalMail": false, "Address": {"Id": "149018543", "BusinessName": "Contoso Outdoor", "Line1": "1 Microsoft Way", "City": "Redmond", "StateOrProvince": "WA", "PostalCode": "98052", "CountryCode": "US"}}}}
   customerManagement.updateUserRoles:
     args: {"CustomerId": "251873421", "UserId": "712345670", "NewRoleId": 591999923, "NewAccountIds": ["457071822"], "NewCustomerIds": ["760373589"], "DeleteRoleId": 466420374, "DeleteAccountIds": ["896856791"], "DeleteCustomerIds": ["198175807"]}
   customerManagement.validateAddress:
@@ -454,7 +454,7 @@ apiExamples:
   imports.listResults:
     args: {"ImportType": "GoogleImportJob", "ImportJobIds": ["558812340"]}
   imports.updateJobs:
-    args: {"ImportJobs": [{"Type": "GoogleImportJob", "CampaignTypes": ["Search"]}]}
+    args: {"ImportJobs": [{"Type": "GoogleImportJob", "Id": "558812340", "CampaignTypes": ["Search"]}]}
   keywords.add:
     args: {"AdGroupId": "1351079986", "Keywords": [{"Text": "waterproof trail running shoes", "MatchType": "Phrase", "Bid": {"Amount": 1.25}}]}
   keywords.deleteMany:

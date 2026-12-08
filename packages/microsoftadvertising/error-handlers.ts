@@ -14,7 +14,17 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
+/**
+ * Reads that start a job (a report, a bulk download) and answer with its id:
+ * a retry after a 5xx could start a second job, so they are not retried.
+ */
+const JOB_SUBMISSIONS = new Set([
+	'POST /Reporting/v13/GenerateReport/Submit',
+	'POST /Bulk/v13/Campaigns/DownloadByAccountIds',
+	'POST /Bulk/v13/Campaigns/DownloadByCampaignIds',
+]);
+
+/** Routes that only read, whatever their method (a search sent as POST), and may be retried. */
 const READ_ROUTES = new Set(
 	microsoftadvertisingOperations
 		.filter(
@@ -23,7 +33,8 @@ const READ_ROUTES = new Set(
 					operation.id as keyof typeof microsoftadvertisingEndpointMeta
 				]?.riskLevel === 'read',
 		)
-		.map((operation) => `${operation.method} ${operation.path}`),
+		.map((operation) => `${operation.method} ${operation.path}`)
+		.filter((route) => !JOB_SUBMISSIONS.has(route)),
 );
 
 function isRead(error: Error): boolean {
