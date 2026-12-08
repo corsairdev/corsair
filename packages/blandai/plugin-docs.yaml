@@ -1,0 +1,929 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Bland's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Bland AI
+domain: bland.ai
+description: "Run Bland AI phone agents: send AI phone calls and batches, read call details, transcripts, recordings and analyses, text by SMS, build agents with versions, branches, checks, experiments and dispositions, edit conversational pathways and personas, manage phone numbers, SIP trunks, voices, knowledge bases, memory, contacts, tests and evals, and administer organizations and API keys, through the Bland API."
+recommendedAuth: api_key
+overviewNote: |
+  Every call uses one Bland API key, sent as the `Authorization` header with no prefix. A key passed to the plugin (`blandai({ key })`) serves the default tenant only; every other tenant uses its stored key. Calls go to the US API (`https://api.bland.ai`); Bland's EU, Canada and Asia regions are separate deployments with their own keys, so an account there stores `region` (`eu`, `ca` or `asia`) with its key, and the default tenant may set the `region` option instead.
+
+  calls.send places a real phone call, billed per connected minute ($0.14 on the free Start plan, which allows 100 calls a day and 10 at once). Choose what runs the call: `agent_id` (a dashboard agent), `persona_id`, `pathway_id` or a `task` prompt. Poll calls.get with the returned `call_id` until `completed` is true, then read the transcript, `summary`, `variables` and `price`. batches.create dispatches many calls at once; sms.send and smsConversations.sendMessage text people. Every operation that calls or texts someone, spends money or credits (number purchases, billed AI analysis, speech synthesis, eval runs), mints or returns a live key, token or password, publishes to production traffic, or deletes data is marked destructive.
+
+  Bland Agents (`agents.*`, the v2 API) are the current way to build phone agents: versions, branches, environments (dev, staging, production), checks, experiments and dispositions. Conversational pathways, personas, outcomes and custom tools (v1) still work and are included.
+
+  Webhooks: Bland POSTs a call's data to the `webhook` URL given to calls.send (or set on an inbound number) when the call ends, signed with the organization's webhook signing secret (HMAC-SHA256 of the body, hex, in `X-Webhook-Signature`). Store that secret as `webhook_signature` with the account (the default tenant can set the `webhookSecret` option instead). Deliveries name no organization, so put the tenant on the URL you give Bland (`?tenantId=<tenant>`). Without the secret a delivery gets 401. Deliveries work with `processWebhook` (self-hosted); Hub delivery needs Hub support.
+examples:
+  read:
+    path: numbers.list
+    title: List your phone numbers
+    args: {}
+  write:
+    path: calls.send
+    title: Place an AI phone call
+    args: {"phone_number": "+14155550100", "task": "Confirm tomorrow's 3 pm dental appointment for Jordan Lee.", "voice": "maya", "max_duration": 5}
+apiExamples:
+  account.get:
+    args: {}
+  agentBranches.create:
+    args: {"agent_id": "example", "name": "example"}
+  agentBranches.delete:
+    args: {"agent_id": "example", "branch_id": "example"}
+  agentBranches.list:
+    args: {"agent_id": "example"}
+  agentBranches.merge:
+    args: {"agent_id": "example", "branch_id": "example"}
+  agentBranches.previewRebase:
+    args: {"agent_id": "example", "branch_id": "example"}
+  agentBranches.rebase:
+    args: {"agent_id": "example", "branch_id": "example", "dev_head_version_id": "example"}
+  agentChecks.cancelRun:
+    args: {"agent_id": "example", "run_id": "example"}
+  agentChecks.delete:
+    args: {"agent_id": "example", "env": "example"}
+  agentChecks.get:
+    args: {"agent_id": "example", "env": "example"}
+  agentChecks.getRun:
+    args: {"agent_id": "example", "run_id": "example"}
+  agentChecks.listRuns:
+    args: {"agent_id": "example"}
+  agentChecks.removeEval:
+    args: {"agent_id": "example", "env": "example", "eval_agent_id": "example"}
+  agentChecks.set:
+    args: {"agent_id": "example", "env": "example", "scenario_ids": ["example"], "evals": [{"eval_agent_id": "example", "eval_agent_version_id": "example"}]}
+  agentChecks.startRun:
+    args: {"agent_id": "example", "env": "example"}
+  agentExperiments.create:
+    args: {"agent_id": "example", "variant_version_id": "example", "traffic_percentage": 1}
+  agentExperiments.get:
+    args: {"agent_id": "example", "experiment_id": "example"}
+  agentExperiments.list:
+    args: {"agent_id": "example"}
+  agentExperiments.stop:
+    args: {"agent_id": "example", "experiment_id": "example"}
+  agentExperiments.update:
+    args: {"agent_id": "example", "experiment_id": "example"}
+  agentIdentity.downloadContactCard:
+    args: {"agent_id": "example"}
+  agentIdentity.get:
+    args: {"agent_id": "example"}
+  agentIdentity.sendTestContactCard:
+    args: {"agent_id": "example", "to": "example", "channel": "example"}
+  agentIdentity.update:
+    args: {"agent_id": "example"}
+  agentIdentity.uploadLogo:
+    args: {"agent_id": "example", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  agentLibrary.archiveNode:
+    args: {"agent_id": "example", "node": {}}
+  agentLibrary.deleteArchivedNode:
+    args: {"archived_node_id": "example"}
+  agentLibrary.fileScenario:
+    args: {"agent_id": "example", "node_id": "example", "folder_id": "example"}
+  agentLibrary.listArchivedNodes:
+    args: {}
+  agentLibrary.listScenarioFolders:
+    args: {}
+  agentLibrary.listScenarios:
+    args: {}
+  agentMigrations.cancelTranslation:
+    args: {"run_id": "example"}
+  agentMigrations.getTranslation:
+    args: {"run_id": "example"}
+  agentMigrations.migratePathway:
+    args: {"pathway": {"nodes": ["example"], "edges": ["example"]}}
+  agentMigrations.migratePathways:
+    args: {"pathways": [{}]}
+  agentMigrations.migratePersona:
+    args: {"persona_id": "example"}
+  agentMigrations.startTranslation:
+    args: {"pathways": [{"pathway_id": "example"}], "persona_id": "example"}
+  agentOnboarding.approve:
+    args: {"user_code": "example"}
+  agentVariables.delete:
+    args: {"agent_id": "example", "env": "example", "key": "example"}
+  agentVariables.list:
+    args: {"agent_id": "example", "env": "example"}
+  agentVariables.set:
+    args: {"agent_id": "example", "env": "example", "key": "example", "value": "example"}
+  agentVersions.create:
+    args: {"agent_id": "example", "snapshot": {}}
+  agentVersions.get:
+    args: {"agent_id": "example", "semver": "example"}
+  agentVersions.getLatest:
+    args: {"agent_id": "example"}
+  agentVersions.list:
+    args: {"agent_id": "example"}
+  agents.attachNumbers:
+    args: {"agent_id": "example", "inbound_numbers": ["example"]}
+  agents.create:
+    args: {"name": "example"}
+  agents.delete:
+    args: {"agent_id": "example"}
+  agents.detachNumbers:
+    args: {"agent_id": "example", "inbound_numbers": ["example"]}
+  agents.get:
+    args: {"agent_id": "example"}
+  agents.getMemorySchema:
+    args: {"agent_id": "example"}
+  agents.getNumberBinding:
+    args: {"agent_id": "example"}
+  agents.getScenarioHistory:
+    args: {"agent_id": "example", "node_id": "example"}
+  agents.inferMemorySchema:
+    args: {"agent_id": "example"}
+  agents.list:
+    args: {}
+  agents.listDeployments:
+    args: {"agent_id": "example"}
+  agents.listEnvironments:
+    args: {"agent_id": "example"}
+  agents.promote:
+    args: {"agent_id": "example"}
+  agents.publish:
+    args: {"agent_id": "example"}
+  agents.rollback:
+    args: {"agent_id": "example", "version_id": "example"}
+  agents.update:
+    args: {"agent_id": "example", "name": "example"}
+  alarms.create:
+    args: {"metric_type": "example", "threshold": 1}
+  alarms.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  alarms.get:
+    args: {"id": "doc_8f2k1x9q"}
+  alarms.list:
+    args: {}
+  alarms.listEvents:
+    args: {}
+  alarms.testNotifications:
+    args: {"id": "doc_8f2k1x9q", "type": "example"}
+  alarms.toggle:
+    args: {"id": "doc_8f2k1x9q", "enabled": true}
+  alarms.trigger:
+    args: {"id": "doc_8f2k1x9q"}
+  alarms.update:
+    args: {"id": "doc_8f2k1x9q"}
+  apiKeys.create:
+    args: {"type": "example"}
+  apiKeys.delete:
+    args: {"key": "example"}
+  apiKeys.list:
+    args: {"type": "example"}
+  apiKeys.rename:
+    args: {"key": "example", "name": "example"}
+  auditLogs.list:
+    args: {}
+  batches.create:
+    args: {"global": {}}
+  batches.get:
+    args: {"batch_id": "example"}
+  batches.getLogs:
+    args: {"batch_id": "example"}
+  batches.list:
+    args: {}
+  batches.stop:
+    args: {"batch_id": "example"}
+  billing.cancelAgentPhonePlan:
+    args: {}
+  billing.submitCancellationFeedback:
+    args: {"feedback": {}}
+  blockedNumbers.create:
+    args: {"numbers": ["example"], "is_global": true}
+  blockedNumbers.delete:
+    args: {"block_id": "example"}
+  blockedNumbers.get:
+    args: {"block_id": "example"}
+  blockedNumbers.list:
+    args: {}
+  blockedNumbers.update:
+    args: {"block_id": "example", "is_active": true}
+  calls.analyze:
+    args: {"call_id": "example", "goal": "example", "questions": [["example"]]}
+  calls.get:
+    args: {"call_id": "example"}
+  calls.getCorrectedTranscript:
+    args: {"call_id": "example"}
+  calls.getRecording:
+    args: {"call_id": "example"}
+  calls.getTranscriptStreamUrl:
+    args: {"call_id": "example"}
+  calls.list:
+    args: {"limit": 20}
+  calls.listActive:
+    args: {}
+  calls.listEvents:
+    args: {"call_id": "example"}
+  calls.listPathwayEvents:
+    args: {"call_id": "example", "v": "example"}
+  calls.listen:
+    args: {"call_id": "example"}
+  calls.send:
+    args: {"phone_number": "+14155550100", "task": "Confirm tomorrow's 3 pm dental appointment for Jordan Lee.", "voice": "maya", "max_duration": 5}
+  calls.stop:
+    args: {"call_id": "example"}
+  calls.stopAll:
+    args: {}
+  calls.transfer:
+    args: {"call_id": "example", "transfer_number": "example"}
+  citationSchemas.backfill:
+    args: {}
+  citationSchemas.create:
+    args: {"name": "example"}
+  citationSchemas.get:
+    args: {"id": "doc_8f2k1x9q"}
+  citationSchemas.list:
+    args: {}
+  citationSchemas.update:
+    args: {"id": "doc_8f2k1x9q"}
+  contactMemory.create:
+    args: {"contact_id": "example"}
+  contactMemory.get:
+    args: {"memory_id": "example"}
+  contactMemory.listMessages:
+    args: {"memory_id": "example"}
+  contactMemory.reset:
+    args: {"contact_id": "example"}
+  contactMemory.updateFacts:
+    args: {"memory_id": "example", "facts": {}}
+  contactMemory.updateSummary:
+    args: {"memory_id": "example", "summary": "example"}
+  contacts.find:
+    args: {}
+  contacts.get:
+    args: {"contact_id": "example"}
+  contacts.list:
+    args: {}
+  contacts.merge:
+    args: {"primary_contact_id": "example", "duplicate_contact_id": "example"}
+  contacts.resolve:
+    args: {}
+  contacts.update:
+    args: {"contact_id": "example"}
+  customTools.create:
+    args: {"name": "example", "description": "example", "url": "https://example.com/article"}
+  customTools.delete:
+    args: {"tool_id": "example"}
+  customTools.get:
+    args: {"tool_id": "example"}
+  customTools.list:
+    args: {}
+  customTools.update:
+    args: {"tool_id": "example", "name": "example", "description": "example", "url": "https://example.com/article"}
+  dialingPools.create:
+    args: {"phone_numbers": ["example"]}
+  dialingPools.get:
+    args: {"pool_id": "example"}
+  dialingPools.list:
+    args: {}
+  dialingPools.update:
+    args: {"pool_id": "example", "phone_numbers": ["example"]}
+  dispositionBackfills.cancel:
+    args: {"agent_id": "example", "disposition_id": "example", "job_id": "example"}
+  dispositionBackfills.create:
+    args: {"agent_id": "example", "disposition_id": "example"}
+  dispositionBackfills.get:
+    args: {"agent_id": "example", "disposition_id": "example", "job_id": "example"}
+  dispositionBackfills.getActive:
+    args: {"agent_id": "example", "disposition_id": "example"}
+  dispositionExtractors.create:
+    args: {"agent_id": "example", "key": "example", "name": "example", "promptMd": "example", "outputSchema": {"kind": "example"}, "inferenceConfig": {"contextSources": ["example"]}}
+  dispositionExtractors.get:
+    args: {"agent_id": "example", "extractor_id": "example"}
+  dispositionExtractors.getVersion:
+    args: {"agent_id": "example", "extractor_id": "example", "version_id": "example"}
+  dispositionExtractors.list:
+    args: {"agent_id": "example"}
+  dispositionExtractors.publish:
+    args: {"agent_id": "example", "extractor_id": "example", "expectedVersionId": "example", "expectedDraftRevision": 1}
+  dispositionExtractors.updateDraft:
+    args: {"agent_id": "example", "extractor_id": "example", "expectedVersionId": "example", "expectedDraftRevision": 1}
+  dispositionRuns.align:
+    args: {"agent_id": "example", "disposition_id": "example", "run_id": "example"}
+  dispositionRuns.correctValue:
+    args: {"agent_id": "example", "disposition_id": "example", "run_id": "example", "call_id": "example", "value_id": "example", "state": "example", "explanation": "example"}
+  dispositionRuns.create:
+    args: {"agent_id": "example", "disposition_id": "example"}
+  dispositionRuns.exportCsv:
+    args: {"agent_id": "example", "disposition_id": "example", "run_id": "example"}
+  dispositionRuns.get:
+    args: {"agent_id": "example", "disposition_id": "example", "run_id": "example"}
+  dispositionRuns.list:
+    args: {"agent_id": "example", "disposition_id": "example"}
+  dispositionRuns.listCorrections:
+    args: {"agent_id": "example", "disposition_id": "example", "run_id": "example", "call_id": "example", "value_id": "example"}
+  dispositionRuns.listRows:
+    args: {"agent_id": "example", "disposition_id": "example", "run_id": "example"}
+  dispositions.create:
+    args: {"agent_id": "example", "key": "example", "definition": {"name": "example", "description": "example", "timing": "example", "values": [{"id": "doc_8f2k1x9q", "key": "example", "label": "example", "schema": {}, "source": {"kind": "example"}}], "transformation": {}, "postCallWebhook": {}}}
+  dispositions.delete:
+    args: {"agent_id": "example", "disposition_id": "example"}
+  dispositions.disable:
+    args: {"agent_id": "example", "disposition_id": "example"}
+  dispositions.estimate:
+    args: {"agent_id": "example", "disposition_id": "example"}
+  dispositions.get:
+    args: {"agent_id": "example", "disposition_id": "example"}
+  dispositions.getDraft:
+    args: {"agent_id": "example", "disposition_id": "example"}
+  dispositions.getExtractorCatalog:
+    args: {"agent_id": "example"}
+  dispositions.getJudgeCatalog:
+    args: {"agent_id": "example"}
+  dispositions.getJudgeVersion:
+    args: {"agent_id": "example", "judge_id": "example", "version_id": "example"}
+  dispositions.getModelProfileCatalog:
+    args: {"agent_id": "example"}
+  dispositions.getVariableCatalog:
+    args: {"agent_id": "example"}
+  dispositions.getVersion:
+    args: {"agent_id": "example", "disposition_id": "example", "version_id": "example"}
+  dispositions.list:
+    args: {"agent_id": "example"}
+  dispositions.listCallRuns:
+    args: {"agent_id": "example", "callIds": "example"}
+  dispositions.listVersions:
+    args: {"agent_id": "example", "disposition_id": "example"}
+  dispositions.publish:
+    args: {"agent_id": "example", "disposition_id": "example", "expectedDraftRevision": 1, "estimateId": "example"}
+  dispositions.updateDraft:
+    args: {"agent_id": "example", "disposition_id": "example", "expectedDraftRevision": 1, "definition": {"name": "example", "description": "example", "timing": "example", "values": [{"id": "doc_8f2k1x9q", "key": "example", "label": "example", "schema": {}, "source": {"kind": "example"}}], "transformation": {}, "postCallWebhook": {}}}
+  evalAgentTemplates.get:
+    args: {"template_key": "example"}
+  evalAgentTemplates.list:
+    args: {}
+  evalAgents.create:
+    args: {}
+  evalAgents.createVersion:
+    args: {"eval_agent_id": "example"}
+  evalAgents.delete:
+    args: {"eval_agent_id": "example"}
+  evalAgents.get:
+    args: {"eval_agent_id": "example"}
+  evalAgents.getVersion:
+    args: {"eval_agent_id": "example", "version_id": "example"}
+  evalAgents.list:
+    args: {}
+  evalAgents.listVersions:
+    args: {"eval_agent_id": "example"}
+  evalAgents.publish:
+    args: {"eval_agent_id": "example"}
+  evalAgents.update:
+    args: {"eval_agent_id": "example"}
+  evalAgents.updateVersion:
+    args: {"eval_agent_id": "example", "version_id": "example"}
+  evalRuns.cancel:
+    args: {"run_id": "example"}
+  evalRuns.create:
+    args: {"call_ids": ["example"]}
+  evalRuns.estimate:
+    args: {"call_ids": ["example"]}
+  evalRuns.get:
+    args: {"run_id": "example"}
+  evalRuns.getStatus:
+    args: {}
+  evalRuns.list:
+    args: {}
+  evalRuns.listAgentResults:
+    args: {"run_id": "example"}
+  evalRuns.listAgentSnapshots:
+    args: {"run_id": "example"}
+  evalRuns.listCallResults:
+    args: {"run_id": "example"}
+  evalTemplates.create:
+    args: {}
+  evalTemplates.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  evalTemplates.get:
+    args: {"id": "doc_8f2k1x9q"}
+  evalTemplates.list:
+    args: {}
+  evalTemplates.update:
+    args: {"id": "doc_8f2k1x9q"}
+  guardRails.create:
+    args: {"type": "example", "name": "example", "description": "example", "prompt": "example"}
+  guardRails.delete:
+    args: {"guard_rail_id": "example"}
+  guardRails.get:
+    args: {"guard_rail_id": "example"}
+  guardRails.list:
+    args: {}
+  guardRails.update:
+    args: {"guard_rail_id": "example"}
+  knowledge.chat:
+    args: {"knowledge_base_id": "example"}
+  knowledge.createSuggestion:
+    args: {"knowledge_base_id": "example", "question": "example", "answer": "example"}
+  knowledge.delete:
+    args: {"knowledge_base_id": "example"}
+  knowledge.discoverUrls:
+    args: {"url": "https://example.com/article"}
+  knowledge.get:
+    args: {"knowledge_base_id": "example"}
+  knowledge.learn:
+    args: {"type": "example", "name": "example", "urls": ["https://example.com/article"]}
+  knowledge.list:
+    args: {}
+  knowledge.update:
+    args: {"knowledge_base_id": "example"}
+  memory.addCall:
+    args: {"memory_id": "example", "call_id": "example"}
+  memory.addUser:
+    args: {"memory_id": "example", "phone_number": "example"}
+  memory.create:
+    args: {"name": "example"}
+  memory.delete:
+    args: {"memory_id": "example"}
+  memory.get:
+    args: {"memory_id": "example"}
+  memory.getContext:
+    args: {"contact_id": "example"}
+  memory.getUser:
+    args: {"memory_id": "example", "phone_number": "example"}
+  memory.list:
+    args: {}
+  memory.listChanges:
+    args: {}
+  memory.removeCall:
+    args: {"memory_id": "example", "call_id": "example", "phone_number": "example"}
+  memory.removeUser:
+    args: {"memory_id": "example", "phone_number": "example"}
+  memory.searchUserCalls:
+    args: {"memory_id": "example", "phone_number": "example"}
+  memory.setEnabled:
+    args: {"memory_enabled": true}
+  memory.update:
+    args: {"memory_id": "example", "name": "example"}
+  memory.updateUser:
+    args: {"memory_id": "example", "phone_number": "example"}
+  migrationSplits.delete:
+    args: {"pathway_id": "example"}
+  migrationSplits.get:
+    args: {"pathway_id": "example"}
+  migrationSplits.set:
+    args: {"pathway_id": "example", "agent_id": "example", "v2_percentage": 1}
+  migrationSplits.updatePolicy:
+    args: {"pathway_id": "example", "request_policy": "example"}
+  models.list:
+    args: {}
+  models.listTts:
+    args: {}
+  models.listVoiceModels:
+    args: {}
+  nodeTests.get:
+    args: {"id": "doc_8f2k1x9q"}
+  nodeTests.run:
+    args: {"conversations": [{"id": "doc_8f2k1x9q", "type": "example"}], "node_id": "example", "pathway_id": "example"}
+  numberPorts.cancel:
+    args: {"id": "doc_8f2k1x9q"}
+  numberPorts.checkPortability:
+    args: {"phone_numbers": ["example"]}
+  numberPorts.initiate:
+    args: {"phone_numbers": ["example"], "losing_carrier_information": {}, "target_port_in_date": "example", "documents": ["example"]}
+  numberPorts.list:
+    args: {}
+  numberPorts.uploadDocument:
+    args: {"file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  numbers.createInboundSession:
+    args: {"phone_number": "example"}
+  numbers.delete:
+    args: {"phone_number": "example"}
+  numbers.get:
+    args: {"phone_number": "example"}
+  numbers.getVoicePool:
+    args: {"phone_number": "example"}
+  numbers.import:
+    args: {"numbers": ["example"]}
+  numbers.list:
+    args: {}
+  numbers.purchase:
+    args: {}
+  numbers.setVoicePool:
+    args: {"phone_number": "example", "voice_ids": ["example"]}
+  numbers.update:
+    args: {"phone_number": "example", "prompt": "example"}
+  numbers.updateLabel:
+    args: {"phoneNumber": "example", "newLabel": "example"}
+  orgs.create:
+    args: {"name": "example"}
+  orgs.delete:
+    args: {"org_id": "example", "delete_confirm": "example"}
+  orgs.get:
+    args: {"org_id": "example"}
+  orgs.getBilling:
+    args: {"org_id": "example"}
+  orgs.getRefill:
+    args: {"org_id": "example"}
+  orgs.getServiceVersion:
+    args: {"org_id": "example", "service": "example"}
+  orgs.leave:
+    args: {"org_id": "example"}
+  orgs.listMembers:
+    args: {"org_id": "example"}
+  orgs.listMemberships:
+    args: {}
+  orgs.listServiceVersions:
+    args: {"org_id": "example", "service": "example"}
+  orgs.setServiceVersion:
+    args: {"org_id": "example", "service": "example", "version": "example"}
+  orgs.updateMemberPermissions:
+    args: {"org_id": "example", "action": "example", "target": "example", "permissions": ["example"]}
+  orgs.updateMembers:
+    args: {"org_id": "example", "action": "example", "target": "example"}
+  orgs.updateProperties:
+    args: {"org_id": "example", "updates": {}}
+  outcomes.create:
+    args: {"name": "example", "script": "example"}
+  outcomes.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  outcomes.get:
+    args: {"id": "doc_8f2k1x9q"}
+  outcomes.getRun:
+    args: {"id": "doc_8f2k1x9q", "run_id": "example"}
+  outcomes.list:
+    args: {}
+  outcomes.listRuns:
+    args: {"id": "doc_8f2k1x9q"}
+  outcomes.run:
+    args: {"id": "doc_8f2k1x9q", "conversation_id": "example", "reference_type": "example"}
+  outcomes.update:
+    args: {"id": "doc_8f2k1x9q"}
+  pathwayChats.create:
+    args: {"pathway_id": "example"}
+  pathwayChats.get:
+    args: {"id": "doc_8f2k1x9q"}
+  pathwayChats.send:
+    args: {"id": "doc_8f2k1x9q"}
+  pathwayFolders.create:
+    args: {"name": "example"}
+  pathwayFolders.delete:
+    args: {"folder_id": "example"}
+  pathwayFolders.list:
+    args: {}
+  pathwayFolders.listPathways:
+    args: {"folder_id": "example"}
+  pathwayFolders.movePathway:
+    args: {"pathway_id": "example"}
+  pathwayFolders.update:
+    args: {"folder_id": "example", "name": "example"}
+  pathwayVersions.create:
+    args: {"pathway_id": "example", "name": "example", "nodes": [{}], "edges": [{}]}
+  pathwayVersions.delete:
+    args: {"pathway_id": "example", "version_id": "example"}
+  pathwayVersions.get:
+    args: {"pathway_id": "example", "version_id": "example"}
+  pathwayVersions.list:
+    args: {"pathway_id": "example"}
+  pathwayVersions.update:
+    args: {"pathway_id": "example", "version_number": 1, "name": "example", "nodes": [{}], "edges": [{}]}
+  pathways.create:
+    args: {"name": "example"}
+  pathways.delete:
+    args: {"pathway_id": "example"}
+  pathways.generate:
+    args: {"input_prompt": "example"}
+  pathways.get:
+    args: {"pathway_id": "example"}
+  pathways.getGenerationStatus:
+    args: {"job_id": "example"}
+  pathways.getSessionToken:
+    args: {}
+  pathways.list:
+    args: {}
+  pathways.promote:
+    args: {"pathway_id": "example", "version_id": 1}
+  pathways.update:
+    args: {"pathway_id": "example"}
+  personas.attachNumbers:
+    args: {"persona_id": "example", "inbound_numbers": ["example"]}
+  personas.create:
+    args: {"name": "example"}
+  personas.delete:
+    args: {"persona_id": "example"}
+  personas.detachNumbers:
+    args: {"persona_id": "example", "inbound_numbers": ["example"]}
+  personas.get:
+    args: {"persona_id": "example"}
+  personas.getVersion:
+    args: {"persona_id": "example", "version_id": "example"}
+  personas.list:
+    args: {}
+  personas.listVersions:
+    args: {"persona_id": "example"}
+  personas.promoteVersion:
+    args: {"persona_id": "example"}
+  personas.update:
+    args: {"persona_id": "example", "name": "example"}
+  personas.updateNumberSettings:
+    args: {"persona_id": "example", "phone_number": "example", "persona_settings": {}}
+  postCallWebhooks.create:
+    args: {"call_ids": ["example"], "webhook_url": "https://example.com/callback"}
+  postCallWebhooks.get:
+    args: {"call_id": "example"}
+  postCallWebhooks.resend:
+    args: {"call_ids": ["example"]}
+  prompts.create:
+    args: {"prompt": "example"}
+  prompts.get:
+    args: {"prompt_id": "example"}
+  prompts.list:
+    args: {}
+  simulationSets.create:
+    args: {"scenario_ids": ["example"], "simulations_per_scenario": 1}
+  simulationSets.get:
+    args: {"id": "doc_8f2k1x9q"}
+  sip.attach:
+    args: {"directions": [{"type": "example"}], "service": "example"}
+  sip.detach:
+    args: {"phone_number": "example", "directions": ["example"], "service": "example"}
+  sip.discover:
+    args: {"host": "example"}
+  sip.generatePassword:
+    args: {}
+  sip.getConfig:
+    args: {"phone_number": "example"}
+  sip.getDiscoveryStatus:
+    args: {"discovery_id": "example"}
+  sip.getOutboundSetup:
+    args: {}
+  sip.getTestCallStatus:
+    args: {"call_id": "example"}
+  sip.getTrunkHealth:
+    args: {"phone_number": "example"}
+  sip.listCalls:
+    args: {"phone_number": "example"}
+  sip.listFirewallIps:
+    args: {}
+  sip.listNumbers:
+    args: {}
+  sip.parseDestination:
+    args: {"input": "example"}
+  sip.sendTestCall:
+    args: {"phone_number": "example"}
+  sip.updateConfig:
+    args: {"phone_number": "example", "direction": "example"}
+  sip.updateDirection:
+    args: {"phone_number": "example", "updates": {}}
+  sms.analyze:
+    args: {"schema_id": "example", "conversation_id": "example"}
+  sms.clearConversation:
+    args: {"to": "example", "from": "example"}
+  sms.getA2pStatus:
+    args: {}
+  sms.listMessages:
+    args: {}
+  sms.listNumbers:
+    args: {}
+  sms.registerA2p:
+    args: {}
+  sms.send:
+    args: {"user_number": "+14155550100", "agent_number": "+14155550123", "agent_message": "Hi Jordan, this is Northwind Dental confirming your visit tomorrow at 3 pm."}
+  sms.sendBatch:
+    args: {"file_id": "example", "global": {"agent_number": "example"}}
+  sms.updateConfig:
+    args: {"phone_number": "example"}
+  sms.updateNumber:
+    args: {}
+  sms.updateWebhook:
+    args: {}
+  smsConversations.create:
+    args: {"user_number": "example", "agent_number": "example", "message": "example", "message_sid": "example"}
+  smsConversations.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  smsConversations.deleteMessages:
+    args: {"id": "doc_8f2k1x9q", "conversation_id": "example", "message_ids": ["example"]}
+  smsConversations.end:
+    args: {"conversation_id": "example"}
+  smsConversations.get:
+    args: {"id": "doc_8f2k1x9q"}
+  smsConversations.getWebhook:
+    args: {"conversationId": "example"}
+  smsConversations.handOff:
+    args: {"conversation_id": "example"}
+  smsConversations.list:
+    args: {}
+  smsConversations.resume:
+    args: {"conversation_id": "example"}
+  smsConversations.sendMessage:
+    args: {"conversation_id": "example", "message": "example"}
+  smsConversations.update:
+    args: {"conversation_id": "example", "id": "doc_8f2k1x9q"}
+  testAnalytics.get:
+    args: {"pathwayId": "example"}
+  testAnalytics.getEnhanced:
+    args: {"pathwayId": "example"}
+  testRuns.analyze:
+    args: {"id": "doc_8f2k1x9q"}
+  testRuns.get:
+    args: {"id": "doc_8f2k1x9q"}
+  testRuns.list:
+    args: {}
+  testScenarios.create:
+    args: {"name": "example"}
+  testScenarios.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  testScenarios.generateFromCall:
+    args: {"call_id": "example"}
+  testScenarios.get:
+    args: {"id": "doc_8f2k1x9q"}
+  testScenarios.getBatch:
+    args: {"id": "doc_8f2k1x9q"}
+  testScenarios.list:
+    args: {}
+  testScenarios.run:
+    args: {"id": "doc_8f2k1x9q"}
+  testScenarios.runBatch:
+    args: {"scenario_ids": ["example"]}
+  testScenarios.update:
+    args: {"id": "doc_8f2k1x9q"}
+  testTemplates.clone:
+    args: {"id": "doc_8f2k1x9q"}
+  testTemplates.list:
+    args: {}
+  tools.create:
+    args: {"name": "example", "description": "example", "integration": "example", "action": "example"}
+  tools.getLogStats:
+    args: {}
+  tools.list:
+    args: {}
+  tools.listLogs:
+    args: {}
+  tools.update:
+    args: {"tool_id": "example"}
+  tornado.cancel:
+    args: {"id": "doc_8f2k1x9q"}
+  tornado.getActive:
+    args: {}
+  tornado.getStatus:
+    args: {"id": "doc_8f2k1x9q"}
+  tornado.start:
+    args: {"pathway_id": "example"}
+  translationSessions.create:
+    args: {"source_language": "example", "target_language": "example"}
+  translationSessions.end:
+    args: {"session_id": "example"}
+  translationSessions.get:
+    args: {"session_id": "example"}
+  triage.createCategory:
+    args: {"name": "example"}
+  triage.listAgents:
+    args: {}
+  triage.listCategories:
+    args: {}
+  triage.listFlagTypes:
+    args: {}
+  triageIssues.addComment:
+    args: {"id": "doc_8f2k1x9q", "detail": "example"}
+  triageIssues.addFlag:
+    args: {"id": "doc_8f2k1x9q", "call_id": "example", "type": "example"}
+  triageIssues.addRelation:
+    args: {"id": "doc_8f2k1x9q", "related_issue_id": "example", "relation_type": "example"}
+  triageIssues.attachCall:
+    args: {"id": "doc_8f2k1x9q", "call_id": "example"}
+  triageIssues.attachResource:
+    args: {"id": "doc_8f2k1x9q", "resource_type": "example", "resource_id": "example"}
+  triageIssues.create:
+    args: {"title": "example", "severity": "example", "category": "example"}
+  triageIssues.createAgentSession:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.detachCall:
+    args: {"id": "doc_8f2k1x9q", "call_id": "example"}
+  triageIssues.get:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.getAffected:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.list:
+    args: {}
+  triageIssues.listActivity:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.listFlags:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.listRelations:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.listResources:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.markViewed:
+    args: {"id": "doc_8f2k1x9q"}
+  triageIssues.promptAgentSession:
+    args: {"id": "doc_8f2k1x9q", "session_id": "example", "detail": "example"}
+  triageIssues.removeFlag:
+    args: {"id": "doc_8f2k1x9q", "flag_id": "example"}
+  triageIssues.removeRelation:
+    args: {"id": "doc_8f2k1x9q", "relation_id": "example"}
+  triageIssues.removeResource:
+    args: {"id": "doc_8f2k1x9q", "resource_link_id": "example"}
+  triageIssues.update:
+    args: {"id": "doc_8f2k1x9q"}
+  tts.createSpeech:
+    args: {"model": "example", "input": "example", "voice": "example"}
+  tts.createStreamInputToken:
+    args: {}
+  tts.getGeneration:
+    args: {"id": "doc_8f2k1x9q"}
+  tts.listGenerations:
+    args: {}
+  tts.synthesize:
+    args: {"text": "example", "voice": "example"}
+  twilioAccounts.create:
+    args: {"account_sid": "example", "auth_token": "example"}
+  twilioAccounts.delete:
+    args: {}
+  vectorStores.create:
+    args: {"name": "example", "description": "example", "text": "example"}
+  vectorStores.delete:
+    args: {"vector_id": "example"}
+  vectorStores.get:
+    args: {"vector_id": "example"}
+  vectorStores.list:
+    args: {}
+  vectorStores.update:
+    args: {"vector_id": "example", "name": "example", "description": "example", "text": "example"}
+  vectorStores.uploadMedia:
+    args: {"file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  vectorStores.uploadText:
+    args: {"file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  voices.addFromLibrary:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.addSample:
+    args: {"voice_id": "example", "audio_samples": [{"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}]}
+  voices.checkNameAvailability:
+    args: {"name": "example"}
+  voices.clone:
+    args: {"name": "example", "audio_samples": [{"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}]}
+  voices.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.deleteSamples:
+    args: {"id": "doc_8f2k1x9q", "sample_ids": ["example"]}
+  voices.get:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.getSample:
+    args: {"id": "doc_8f2k1x9q", "sample_id": "example"}
+  voices.getSettings:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.list:
+    args: {}
+  voices.listSamples:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.listShared:
+    args: {}
+  voices.rate:
+    args: {"id": "doc_8f2k1x9q", "rating": 1}
+  voices.rename:
+    args: {"id": "doc_8f2k1x9q", "name": "example"}
+  voices.updateConfig:
+    args: {"id": "doc_8f2k1x9q"}
+  voices.updateSamples:
+    args: {"id": "doc_8f2k1x9q", "samples": ["example"]}
+  voices.updateSettings:
+    args: {"id": "doc_8f2k1x9q"}
+  webAgents.authorize:
+    args: {"agent_id": "example"}
+  webAgents.create:
+    args: {"prompt": "example"}
+  webAgents.delete:
+    args: {"agent_id": "example"}
+  webAgents.list:
+    args: {}
+  webAgents.update:
+    args: {"agent_id": "example", "prompt": "example"}
+  widgetComponents.create:
+    args: {"widget_id": "example", "pathway_id": "example", "pathway_node": "example", "width": "example", "height": "example", "variables": ["example"], "iframe_url": "https://example.com/callback"}
+  widgetComponents.delete:
+    args: {"id": "doc_8f2k1x9q"}
+  widgetComponents.list:
+    args: {}
+  widgetComponents.update:
+    args: {"id": "doc_8f2k1x9q"}
+  widgets.create:
+    args: {"allowed_domains": ["example"], "messages_per_minute": 1, "config": "example"}
+  widgets.get:
+    args: {"id": "doc_8f2k1x9q"}
+  widgets.list:
+    args: {}
+  widgets.listThreads:
+    args: {"id": "doc_8f2k1x9q"}
+  widgets.sendLiveAgentMessage:
+    args: {"id": "doc_8f2k1x9q", "thread_id": "example", "type": "example", "content": "example", "sender_id": "example"}
+  widgets.update:
+    args: {"id": "doc_8f2k1x9q"}
+  workbenchSetups.create:
+    args: {}
+  workbenchSetups.createVersion:
+    args: {"setup_id": "example"}
+  workbenchSetups.delete:
+    args: {"setup_id": "example"}
+  workbenchSetups.get:
+    args: {"setup_id": "example"}
+  workbenchSetups.getVersion:
+    args: {"setup_id": "example", "version_id": "example"}
+  workbenchSetups.list:
+    args: {}
+  workbenchSetups.listVersions:
+    args: {"setup_id": "example"}
+  workbenchSetups.publish:
+    args: {"setup_id": "example"}
+  workbenchSetups.update:
+    args: {"setup_id": "example"}
+  workbenchSetups.updateVersion:
+    args: {"setup_id": "example", "version_id": "example"}
