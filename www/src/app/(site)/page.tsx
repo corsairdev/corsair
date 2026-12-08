@@ -76,14 +76,6 @@ export default async function Home() {
 
 				<section className="block" id="how-it-works">
 					<div className="wrap">
-						<div className="center-head">
-							<span className="eyebrow eyebrow-mark">How it works</span>
-							<h2>One MCP URL for any agent</h2>
-							<p>
-								Personal agents, coding agents and chat apps: if it takes MCP,
-								it takes Corsair, and it knows how to use it.
-							</p>
-						</div>
 						<HomeHow />
 					</div>
 				</section>
