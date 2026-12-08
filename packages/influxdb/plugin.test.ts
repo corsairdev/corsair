@@ -48,9 +48,9 @@ describe('influxdb plugin', () => {
 			...{ instanceUrl: 'https://influx.example.test' },
 			key: 'from-options',
 		});
-		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
-			'from-options',
-		);
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+		).resolves.toBe('from-options');
 	});
 
 	it('reads the stored key', async () => {

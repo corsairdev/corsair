@@ -47,16 +47,16 @@ function notification(body: unknown): InfluxdbNotification | undefined {
 }
 
 export function matchInfluxdbWebhook(request: RawWebhookRequest): boolean {
-	return Boolean(bearer(request.headers) && notification(request.body));
+	return Boolean(notification(request.body));
 }
 
 export function matchInfluxdbTenantWebhook(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
 	const parsed = notification(request.body);
-	return parsed && bearer(request.headers)
+	return parsed
 		? {
-				linkType: 'notification_endpoint_id',
+				linkType: 'webhook_endpoint_id',
 				externalId: parsed._notification_endpoint_id,
 			}
 		: null;
@@ -75,9 +75,8 @@ const received: CorsairWebhook<
 	handler: async (ctx, request) => {
 		const token = bearer(request.headers);
 		if (
-			!token ||
-			!ctx.key ||
-			!timingSafeEqual(digest(token), digest(ctx.key))
+			request.hubVerified !== true &&
+			(!token || !ctx.key || !timingSafeEqual(digest(token), digest(ctx.key)))
 		) {
 			return {
 				success: false,
@@ -92,8 +91,14 @@ const received: CorsairWebhook<
 				statusCode: 400,
 				error: 'Invalid InfluxDB notification',
 			};
+		if (request.hubVerified === true)
+			return { success: true, statusCode: 200, data: payload };
+		const configured =
+			ctx.tenantId === undefined || ctx.tenantId === 'default'
+				? ctx.options.webhookEndpointId
+				: undefined;
 		const endpoint =
-			ctx.options.webhookEndpointId ??
+			configured ??
 			(await tryGetStoredKey(() => ctx.keys?.get_webhook_endpoint_id()));
 		if (!endpoint || endpoint !== payload._notification_endpoint_id) {
 			return {

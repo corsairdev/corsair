@@ -9,6 +9,7 @@ import {
 	makeInfluxdbRequest,
 	withoutRequestData,
 } from '../client';
+import { fluxCsvFailure } from '../flux-csv';
 import type { InfluxdbContext } from '../index';
 import type { InfluxdbOperationDefinition } from './manifest';
 import {
@@ -384,12 +385,13 @@ export function createInfluxdbOperation<Id extends InfluxdbOperationId>(
 				request.body = { [operation.bodyEnvelope]: [request.body] };
 			}
 			if (operation.bodyMediaType) request.mediaType = operation.bodyMediaType;
-			if (
-				id === 'points.write' &&
-				typeof request.body === 'string' &&
-				headers['Content-Encoding'] === 'gzip'
-			) {
-				request.body = new Blob([new Uint8Array(gzipSync(request.body))]);
+			if (id === 'points.write' && typeof request.body === 'string') {
+				for (const line of request.body.split(/\r?\n/)) {
+					request.sensitive?.push(line, JSON.stringify(line).slice(1, -1));
+				}
+				if (headers['Content-Encoding'] === 'gzip') {
+					request.body = new Blob([new Uint8Array(gzipSync(request.body))]);
+				}
 			}
 			if (id === 'points.write')
 				request.mediaType = 'text/plain; charset=utf-8';
@@ -462,16 +464,13 @@ export function createInfluxdbOperation<Id extends InfluxdbOperationId>(
 			}
 			const text = new TextDecoder().decode(binary.bytes);
 			if (id === 'query.run') {
-				// The standard annotated CSV dialect can append an error table after a 200.
-				const error =
-					/(?:^|\r?\n)#datatype,string,long\r?\n,error,reference\r?\n,("(?:[^"]|"")*"|[^,\r\n]+),(\d+)\r?\n?$/.exec(
-						text,
-					);
-				if (error) {
-					const message =
-						error[1]?.replace(/^"|"$/g, '').replaceAll('""', '"') ??
-						'Flux query failed';
-					const details = { message, reference: error[2] };
+				const details = fluxCsvFailure(
+					text,
+					typeof body.dialect === 'object' && body.dialect !== null
+						? Reflect.get(body.dialect, 'delimiter')
+						: undefined,
+				);
+				if (details) {
 					throw withoutRequestData(
 						new ApiError(
 							{

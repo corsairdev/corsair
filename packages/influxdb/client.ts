@@ -44,6 +44,7 @@ export async function tryGetStoredKey(
 export type InfluxdbCallContext = {
 	key: string;
 	options: InfluxdbAuthOptions;
+	tenantId?: string;
 	keys?: InfluxdbStoredKeys;
 };
 
@@ -313,7 +314,8 @@ export function influxdbErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `InfluxDB ${status}: ${reason || statusText || 'request failed'}`;
+	const code = typeof fields.code === 'string' ? fields.code : undefined;
+	const text = `InfluxDB ${status}${code ? ` (${code})` : ''}: ${reason || statusText || 'request failed'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 

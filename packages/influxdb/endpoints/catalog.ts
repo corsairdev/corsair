@@ -574,7 +574,7 @@ export const influxdbEndpointSchemas = {
 
 export const influxdbEndpointMeta = {
 	'authorizations.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create an authorization.',
 	},
 	'authorizations.delete': {
@@ -582,11 +582,11 @@ export const influxdbEndpointMeta = {
 		description: 'Delete an authorization.',
 	},
 	'authorizations.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Retrieve an authorization.',
 	},
 	'authorizations.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List authorizations in the connected InfluxDB instance.',
 	},
 	'authorizations.update': {
@@ -732,7 +732,7 @@ export const influxdbEndpointMeta = {
 		description: 'Retrieve the view for a cell.',
 	},
 	'dashboards.cells.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Replace cells in a dashboard.',
 	},
 	'dashboards.cells.update': {

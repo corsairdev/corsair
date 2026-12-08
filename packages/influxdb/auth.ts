@@ -96,11 +96,19 @@ async function storedInstance(keys?: InfluxdbStoredKeys): Promise<string> {
  * else the account's stored `instance_url`, with the key in `Authorization`.
  */
 export async function resolveInfluxdbTarget(
-	ctx: { key: string; options: InfluxdbAuthOptions; keys?: InfluxdbStoredKeys },
+	ctx: {
+		key: string;
+		options: InfluxdbAuthOptions;
+		keys?: InfluxdbStoredKeys;
+		tenantId?: string;
+	},
 	_host?: string,
 ): Promise<InfluxdbTarget> {
-	const instance =
-		ctx.options?.instanceUrl?.trim() || (await storedInstance(ctx.keys));
+	const configured =
+		ctx.tenantId === undefined || ctx.tenantId === 'default'
+			? ctx.options.instanceUrl
+			: undefined;
+	const instance = configured?.trim() || (await storedInstance(ctx.keys));
 	if (!instance) {
 		throw new AuthMissingError(
 			'influxdb',

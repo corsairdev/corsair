@@ -120,7 +120,8 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Missing operation for this test');
 		const schema = getInfluxdbInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
@@ -180,7 +181,7 @@ describe('risk levels (R8)', () => {
 
 	it('marks every GET read', () => {
 		const wrong = influxdbOperations
-			.filter((o) => o.method === 'GET')
+			.filter((o) => o.method === 'GET' && !o.id.startsWith('authorizations.'))
 			.filter(
 				(o) =>
 					influxdbEndpointMeta[o.id as keyof typeof influxdbEndpointMeta]

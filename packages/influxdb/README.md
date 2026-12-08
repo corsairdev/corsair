@@ -12,10 +12,10 @@ pnpm add @corsair-dev/influxdb
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `authorizations.create` | `influxdb.api.authorizations.create` | `write` | Create an authorization. |
+| `authorizations.create` | `influxdb.api.authorizations.create` | `destructive` | Create an authorization. |
 | `authorizations.delete` | `influxdb.api.authorizations.delete` | `destructive` | Delete an authorization. |
-| `authorizations.get` | `influxdb.api.authorizations.get` | `read` | Retrieve an authorization. |
-| `authorizations.list` | `influxdb.api.authorizations.list` | `read` | List authorizations in the connected InfluxDB instance. |
+| `authorizations.get` | `influxdb.api.authorizations.get` | `destructive` | Retrieve an authorization. |
+| `authorizations.list` | `influxdb.api.authorizations.list` | `destructive` | List authorizations in the connected InfluxDB instance. |
 | `authorizations.update` | `influxdb.api.authorizations.update` | `destructive` | Update an API token to be active or inactive. |
 | `backups.downloadMetadata` | `influxdb.api.backups.downloadMetadata` | `read` | Download snapshot of all metadata in the server. Available on InfluxDB OSS v2. |
 | `backups.downloadShard` | `influxdb.api.backups.downloadShard` | `read` | Download snapshot of all TSM data in a shard. Available on InfluxDB OSS v2. |
@@ -50,7 +50,7 @@ pnpm add @corsair-dev/influxdb
 | `dashboards.cells.create` | `influxdb.api.dashboards.cells.create` | `write` | Create a dashboard cell. |
 | `dashboards.cells.delete` | `influxdb.api.dashboards.cells.delete` | `destructive` | Delete a dashboard cell. |
 | `dashboards.cells.getView` | `influxdb.api.dashboards.cells.getView` | `read` | Retrieve the view for a cell. |
-| `dashboards.cells.replace` | `influxdb.api.dashboards.cells.replace` | `write` | Replace cells in a dashboard. |
+| `dashboards.cells.replace` | `influxdb.api.dashboards.cells.replace` | `destructive` | Replace cells in a dashboard. |
 | `dashboards.cells.update` | `influxdb.api.dashboards.cells.update` | `write` | Update the non-positional information related to a cell. |
 | `dashboards.cells.updateView` | `influxdb.api.dashboards.cells.updateView` | `write` | Update the view for a cell. |
 | `dashboards.create` | `influxdb.api.dashboards.create` | `write` | Create a dashboard in the connected InfluxDB instance. |

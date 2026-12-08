@@ -118,7 +118,7 @@ it('retains the provider reason on a documented unauthorized response', async ()
 	expect(errorHandlers.AUTH_ERROR.match(result as ApiError)).toBe(true);
 	expect(result).toMatchObject({
 		status: 401,
-		message: 'InfluxDB 401: unauthorized access',
+		message: 'InfluxDB 401 (unauthorized): unauthorized access',
 	});
 	expect(fetchMock.mock.calls[0]?.[0]).toBe(
 		'http://localhost:8086/api/v2/buckets?limit=1',
@@ -162,4 +162,68 @@ it('surfaces the documented annotated CSV error even after HTTP 200', async () =
 		message: 'InfluxDB 200: Failed to parse query',
 		body: { reference: '897' },
 	});
+});
+
+it('reports a late OSS Flux error with an empty reference and custom delimiter', async () => {
+	const { fetchMock, api } = connect();
+	fetchMock.mockResolvedValueOnce(
+		new Response(
+			';result;table;_value\r\n;_result;0;21\r\n\r\n#datatype;string;string\r\n;error;reference\r\n;"runtime error; temperature limit exceeded";\r\n',
+			{ headers: { 'content-type': 'text/csv' } },
+		),
+	);
+	await expect(
+		api.query.run({
+			org: 'demo-org',
+			query: 'from(bucket: "get-started")',
+			dialect: { delimiter: ';' },
+		}),
+	).rejects.toMatchObject({
+		status: 200,
+		message: 'InfluxDB 200: runtime error; temperature limit exceeded',
+		body: { reference: '' },
+	});
+});
+
+it.each(['gzip', 'identity'] as const)(
+	'redacts a single echoed line from a %s batch',
+	async (contentEncoding) => {
+		const { fetchMock, api } = connect();
+		const point = 'home,room=Kitchen temp=bad-value 1641024000';
+		const lineProtocol = 'home,room=Kitchen temp=21.0 1641023999\n' + point;
+		fetchMock.mockResolvedValueOnce(
+			Response.json(
+				{
+					code: 'invalid',
+					message: `unable to parse '${point}': invalid number`,
+					line: 2,
+				},
+				{ status: 400 },
+			),
+		);
+		const error = await api.points
+			.write({
+				org: 'demo-org',
+				bucket: 'get-started',
+				lineProtocol,
+				contentEncoding,
+			})
+			.catch((failure: unknown) => failure);
+		expect(error).toMatchObject({
+			status: 400,
+			message:
+				"InfluxDB 400 (invalid): unable to parse '[REDACTED]': invalid number",
+			body: { code: 'invalid', line: 2 },
+		});
+		expect(JSON.stringify(error)).not.toContain('bad-value');
+	},
+);
+
+it('requires the token and instance to be explicitly paired in default-tenant options', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	const client = createCorsair({ plugins: [influxdb({ key })] });
+	await expect(client.influxdb.api.buckets.list({ limit: 1 })).rejects.toThrow(
+		/instanceUrl/,
+	);
+	expect(fetchMock).not.toHaveBeenCalled();
 });

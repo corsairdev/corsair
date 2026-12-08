@@ -148,8 +148,10 @@ export function influxdb<const T extends InfluxdbPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: InfluxdbKeyBuilderContext, source) => {
+			const tenantOptions: InfluxdbPluginOptions =
+				ctx.tenantId === 'default' ? options : {};
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (tenantOptions.webhookSecret) return tenantOptions.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -158,14 +160,19 @@ export function influxdb<const T extends InfluxdbPluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) {
+			if (tenantOptions.key) {
+				if (!tenantOptions.instanceUrl?.trim())
+					throw new AuthMissingError(
+						'influxdb',
+						'api_key',
+						'Set instanceUrl with the configured InfluxDB token',
+					);
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveInfluxdbTarget({
-					key: options.key,
-					options,
-					keys: ctx.keys,
+					key: tenantOptions.key,
+					options: tenantOptions,
 				});
-				return options.key;
+				return tenantOptions.key;
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
@@ -173,8 +180,12 @@ export function influxdb<const T extends InfluxdbPluginOptions>(
 			if (!storedKey) throw new AuthMissingError('influxdb', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkInfluxdbStoredPairing(options, ctx.keys);
-			await resolveInfluxdbTarget({ key: storedKey, options, keys: ctx.keys });
+			await checkInfluxdbStoredPairing(tenantOptions, ctx.keys);
+			await resolveInfluxdbTarget({
+				key: storedKey,
+				options: tenantOptions,
+				keys: ctx.keys,
+			});
 			return storedKey;
 		},
 	} satisfies InternalInfluxdbPlugin;
