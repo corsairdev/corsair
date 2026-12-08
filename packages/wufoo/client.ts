@@ -349,10 +349,29 @@ function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** Replaces every sent string inside an error body with [REDACTED]. */
+// A run of characters an email address can hold, and the address itself.
+// Checking whole runs keeps the scan linear on long error text.
+const ADDRESS_RUN = /[^\s"'<>()[\]{},;:]+/g;
+const EMAIL_ADDRESS =
+	/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(\.?)$/;
+
+/**
+ * Replaces email addresses with `[email]`, as core does in the errors it
+ * builds: an error reason can name a participant the call never sent.
+ */
+function withoutEmails(text: string): string {
+	if (!text.includes('@')) return text;
+	return text.replace(ADDRESS_RUN, (run) =>
+		run.replace(EMAIL_ADDRESS, '[email]$1'),
+	);
+}
+
+/**
+ * Replaces every sent string inside an error body with [REDACTED], and every
+ * email address with [email].
+ */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
 		let text = value;
@@ -367,7 +386,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text;
+		return withoutEmails(text);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
@@ -375,11 +394,15 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let masked = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			result[name === key ? key : `${REDACTED}#${masked++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
 		}
 		return result;
 	}

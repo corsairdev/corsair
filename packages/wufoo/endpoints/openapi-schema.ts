@@ -1,4 +1,3 @@
-import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type { WufooOpenApiSchema, WufooOperationDefinition } from './manifest';
 import { wufooDefinitions, wufooOperations } from './manifest';
@@ -24,11 +23,6 @@ function isRecord(value: unknown): value is OpenApiDocument {
  * array, object) are still checked.
  */
 type SchemaMode = 'request' | 'response';
-
-/** A file field: a public URL, `{ url }`, `{ base64 }`, or (in TypeScript) a Blob. */
-export const WufooFileInputSchema = z
-	.union([FileInputSchema, z.instanceof(Blob)])
-	.describe(FileInputSchema.description ?? 'A file');
 
 function unionOf(options: z.ZodType[]): z.ZodType {
 	const [first, second, ...rest] = options;
@@ -269,9 +263,7 @@ function schemaFromOpenApi(
 	}
 
 	let schema: z.ZodType;
-	if (value.format === 'binary') {
-		schema = strict ? WufooFileInputSchema : z.string();
-	} else if ('const' in value) {
+	if ('const' in value) {
 		schema = strict
 			? z.literal(value.const as string | number | boolean)
 			: openScalarSchema(type, [value.const]);
@@ -286,7 +278,7 @@ function schemaFromOpenApi(
 		const maxLength = value.maxLength;
 		if (strict && typeof minLength === 'number') {
 			stringSchema = stringSchema.refine(
-				(text) => [...text].length >= minLength,
+				(text) => codePointsUpTo(text, minLength) >= minLength,
 				{
 					message: `Too short: expected at least ${minLength} characters`,
 				},
@@ -294,7 +286,7 @@ function schemaFromOpenApi(
 		}
 		if (strict && typeof maxLength === 'number') {
 			stringSchema = stringSchema.refine(
-				(text) => [...text].length <= maxLength,
+				(text) => codePointsUpTo(text, maxLength) <= maxLength,
 				{
 					message: `Too long: expected at most ${maxLength} characters`,
 				},
@@ -422,26 +414,6 @@ function schemaFromOpenApi(
 	return withDescription(nullable ? schema.nullable() : schema, value);
 }
 
-/** What a route that answers with text (Markdown, plain text) returns. */
-export const WufooTextResponseSchema = z
-	.object({
-		text: z.string().describe('The response body as text.'),
-		contentType: z
-			.string()
-			.nullable()
-			.describe('The content type Wufoo answered with.'),
-	})
-	.strict();
-
-/** What a call that answers 2xx with no body returns. */
-export const WufooEmptyResponseSchema = z
-	.object({
-		success: z
-			.literal(true)
-			.describe('Wufoo accepted the call; it answered with no body.'),
-	})
-	.strict();
-
 // Built on first use, one operation at a time: converting every operation at
 // import would build every response model for an instance that may call two.
 const definitionCache = new Map<string, z.ZodType>();
@@ -483,31 +455,8 @@ export function getWufooInputSchema(
 }
 
 function buildOutputSchema(operation: WufooOperationDefinition): z.ZodType {
-	if (operation.response === 'empty') return WufooEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	if (operation.response === 'text') return WufooTextResponseSchema;
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
-	const paging = operation.headerCursor;
-	if (paging) {
-		return z.object({
-			[paging.items]: schema.describe('This page of results.'),
-			nextCursor: z
-				.string()
-				.nullable()
-				.describe(
-					`Pass as ${paging.input} to read the next page; null on the last page.`,
-				),
-		});
-	}
-	return operation.emptyOk
-		? z.union([schema, WufooEmptyResponseSchema])
-		: schema;
+	// The top-level response stays non-null: a null or empty body is malformed.
+	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 
 export function getWufooOutputSchema(id: string): z.ZodType {
@@ -572,8 +521,6 @@ export type WufooInputField = {
 	header?: string;
 	/** A query list sent as one joined value (`include=chunks,memories`). */
 	join?: string;
-	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
-	slashes?: boolean;
 };
 
 const fieldCache = new Map<string, readonly WufooInputField[]>();
@@ -605,7 +552,6 @@ export function wufooInputFields(id: string): readonly WufooInputField[] {
 			...(typeof record['x-corsair-join'] === 'string'
 				? { join: record['x-corsair-join'] }
 				: {}),
-			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
 		};
 	});
 	fieldCache.set(id, fields);
@@ -680,15 +626,7 @@ export function maskedIssuePath(
 	// `unknown` is necessary because the walk covers raw JSON Schema documents.
 	let current: unknown = mode === 'input' ? operation.input : operation.output;
 	const parts: string[] = [];
-	let rest = path;
-	// A header-paged output wraps the documented list in `{ <items>, nextCursor }`.
-	const paging = mode === 'output' ? operation.headerCursor : undefined;
-	if (paging && (path[0] === paging.items || path[0] === 'nextCursor')) {
-		parts.push(String(path[0]));
-		if (path[0] === 'nextCursor') return parts.join('.');
-		rest = path.slice(1);
-	}
-	for (const segment of rest) {
+	for (const segment of path) {
 		const options = alternatives(current);
 		if (typeof segment === 'number') {
 			parts.push(String(segment));
@@ -739,4 +677,17 @@ function withinBounds(number: number, value: OpenApiDocument): boolean {
 	if (typeof exclusiveMaximum === 'number' && number >= exclusiveMaximum)
 		return false;
 	return true;
+}
+
+/**
+ * Counts a string's code points, stopping once past `limit`, so an oversized
+ * value is refused without spreading it into an array first.
+ */
+function codePointsUpTo(text: string, limit: number): number {
+	let count = 0;
+	for (const _ of text) {
+		count += 1;
+		if (count > limit) break;
+	}
+	return count;
 }

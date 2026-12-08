@@ -184,3 +184,29 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+describe('string lengths', () => {
+	it('refuses an oversized value and counts code points, not UTF-16 units', () => {
+		const schema = getWufooInputSchema('webhooks.add');
+		const base = {
+			identifier: 's1afea8b1vk0jf7',
+			url: 'https://hooks.test/wufoo',
+		};
+		const huge = schema.safeParse({
+			...base,
+			handshakeKey: 'k'.repeat(4_000_000),
+		});
+		expect(huge.success).toBe(false);
+		expect(JSON.stringify(huge.error?.issues)).toContain('Too long');
+		// 255 emoji are 510 UTF-16 units but 255 characters: within the limit.
+		expect(
+			schema.safeParse({ ...base, handshakeKey: '\u{1F600}'.repeat(255) })
+				.success,
+		).toBe(true);
+		expect(
+			schema.safeParse({ ...base, handshakeKey: '\u{1F600}'.repeat(256) })
+				.success,
+		).toBe(false);
+		expect(schema.safeParse({ ...base, handshakeKey: '' }).success).toBe(false);
+	});
+});
