@@ -1,0 +1,784 @@
+{
+  "id": "zohoforms",
+  "displayName": "Zoho Forms",
+  "description": "Access Zoho Forms metadata, submissions, saved reports, and attachments (11 operations).",
+  "npmPackageName": "@corsair-dev/zohoforms",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 11,
+    "webhooks": 1,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "api_domain",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "zohoforms.api.files.download",
+      "shortPath": "files.download",
+      "description": "Downloads a file attached to a form record. The response is the file content. This API uses the download server of your data center, not the API domain. To get a file's path, use the value of the record's File Upload, Image Upload or Media Upload field in Get a record or List records .",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the form you own whose files you want to download."
+          },
+          {
+            "key": "fileReference",
+            "optional": false,
+            "type": "{ path: string, x-field_id: string, x-record_id: string, x-report_id?: string }",
+            "description": "File path, field ID and record ID. Include the report ID for a report record."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohoforms.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Uploads a file attachment to a specific form field. The uploaded file path returned in the response can be referenced when creating a record through the Create Record API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadId",
+            "optional": false,
+            "type": "string",
+            "description": "Reference identifier used to uniquely identify the request. Provide a 5-10 character alphanumeric value."
+          },
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the form to which you want to upload the file."
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the form field to which you want to upload the file."
+          },
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the file you want to upload."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The file content."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ path?: string | null } | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server time of the response, in UTC."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohoforms.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Retrieves the metadata and field details of a specific form using its form ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of a form you own. Get it from List forms."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status."
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Code."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ form?: { id?: string | null, api_name?: string | null, display_name?: string | null, description?: string | null, creation_time?: string | null, modified_time?: string | null, form_type?: string | null, field_label_position?: string | null, field_instruction_position?: string | null, navigation_bar?: string | null, show_page_number?: boolean | null, show_page_title?: boolean | null, skip_validation?: boolean | null, show_save_per_page?: boolean | null, system_fields?: { id?: string | null, api_name?: string | null, display_name?: string | null }[] | null, pages?: { id?: string | null, page_title?: string | null, api_name?: string | null, page_number?: number | null, type?: string | null, back_label?: string | null, next_label?: string | null, fields?: { id?: string | null, api_name?: string | null, sequence_number?: number | null, creation_time?: string | null, modified_time?: string | null, parent?: { type?: string | null, id?: string | null, column?: number | null } & any | null, type?: string | null, display_name?: string | null, grid_info?: { column_count?: number | null, expand_collapse_enabled?: boolean | null, show_header?: boolean | null } | null, columns?: { width_percent?: number | null, fields?: {}[] | null }[] | null, fields?: {}[] | null, subform_info?: {} | null, choice_type?: string | null, rows?: { api_name?: string | null, value?: string | null, mandatory?: boolean | null }[] | null, inputs?: { api_name?: string | null, sequence_number?: number | null, display_name?: string | null, is_hidden?: boolean | null, mandatory?: boolean | null }[] | null }[] | null }[] | null } | null } | null",
+            "description": "Data."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server time of the response, in UTC."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohoforms.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "Retrieves the list of forms you own.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "To get the list of forms from the respective pages. The default value is 1."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The number of forms to return per page. The maximum value is 100. The default value is 50."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "To search forms by name. Partial matches are supported."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | disable | deactive | deleted_user_form",
+            "description": "Returns only the forms with this status: active (accepting responses) or disable (not accepting responses)."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "created_time | modified_time | display_name",
+            "description": "The value to sort the forms by. display_name sorts by the form name. The default value is created_time."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "The order in which forms are sorted, based on the value of sort_by. The default value is desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status."
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Code."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ forms?: { id?: string | null, api_name?: string | null, display_name?: string | null, description?: string | null, creation_time?: string | null, modified_time?: string | null, status?: string | null, form_type?: string | null }[] | null, info?: { page?: number | null, limit?: number | null, has_more?: boolean | null, sort_by?: string | null, sort_order?: string | null } | null } | null",
+            "description": "Data."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server time of the response, in UTC."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohoforms.api.records.create",
+      "shortPath": "records.create",
+      "description": "Submit fields by API name. For file and image fields, upload the file first and pass its returned path as [{path}].",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of a form you own. Get it from List forms."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, string | string | string | string | string | number | string | number | number | string | string | string | string | string | { country_code: string, country_iso_code: string } | string | { group_name: string } | string[] | boolean | Record<string, string> | Record<string, { columnname: string, value: string }[]> | string | { path: string }[] | {}[]>",
+            "description": "A JSON object with the field values to submit. Each key is the API name of a field from Get form details, and each value must use the format of that field type; see Values by field type below."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status."
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Code."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server time of the response, in UTC."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohoforms.api.records.get",
+      "shortPath": "records.get",
+      "description": "Returns a specific record of a form by its record ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of a form you own. Get it from List forms."
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the record you want to retrieve. Get it from Add a record, List records, List report records or Search report records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status."
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Code."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ record?: { id?: string | null, ADDED_TIME?: string | null, MODIFIED_TIME?: string | null, IP_ADDRESS?: string | null, ADDED_EMAILID?: string | null, REFERRER_NAME?: string | null, ADDED_LANGUAGE?: string | null, PaymentCurrency?: string | null } | null } | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server time of the response, in UTC."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohoforms.api.records.list",
+      "shortPath": "records.list",
+      "description": "Retrieves the records available in a specific form Note: You can retrieve up to 100,000 records in total across paginated requests. For File Upload and Image Upload fields, the response has the path of the uploaded file. To download the file, use the path in Download a file .",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of a form you own. Get it from List forms."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "To get the records from the respective pages. The default value is 1."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "To limit the number of records returned per page. The maximum value is 100."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string",
+            "description": "To sort the records by a specific field. Pass the API name of the field to sort by."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "To specify the order in which records are sorted, based on the field provided in sort_by. Allowed values: asc, desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status."
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Code."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ records?: { id?: string | null, ADDED_TIME?: string | null, MODIFIED_TIME?: string | null, IP_ADDRESS?: string | null, ADDED_EMAILID?: string | null, REFERRER_NAME?: string | null, ADDED_LANGUAGE?: string | null, PaymentCurrency?: string | null }[] | null, info?: { page?: number | null, limit?: number | null, sort_by?: string | null, sort_order?: string | null, has_more?: boolean | null } | null } | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server time of the response, in UTC."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohoforms.api.records.search",
+      "shortPath": "records.search",
+      "description": "Retrieves the records that match your conditions. Operators by field type Field type Operators Value Single Line, Multi Line, Email, Website, Regular Expression, Terms and Conditions, Dropdown, Radio, Unique ID (text) equals, not_equals, contains, not_contains, starts_with, ends_with, is_empty, is_not_empty Text Number, Decimal, Currency, Rating, Formula, Unique ID (numeric), Date, Month-Year, Date-Time, ADDED_TIME, MODIFIED_TIME equals, not_equals, less_than, greater_than, less_equal, greater_equal, is_empty, is_not_empty Number: 10.5 Date: yyyy-MM-dd Month-Year: yyyy-MM Date-Time: yyyy-MM-ddTHH:mm:ssZ Slider equals, not_equals, less_than, greater_than, less_equal, greater_equal Number Time, Phone, Name, Address equals, not_equals, is_empty, is_not_empty Text Time: HH:mm , 24-hour Name, Address: also send input_api_name Checkbox, Multiple Choice, Image Choice, File Upload, Image Upload, Media Upload contains, not_contains, is_empty, is_not_empty Text Random ID equals, is_empty, is_not_empty Text Yes or No is_empty, is_not_empty None Signature is_empty, is_not_empty None",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of a form you own. Get it from List forms."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "{ conditions?: { api_name: string, input_api_name?: string, operator: equals | not_equals | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty | less_than | greater_than | less_equal | greater_equal, value?: string }[], pattern?: string }",
+            "description": "Conditions that records must match."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields to return."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "{ api_name: string, sort_order: asc | desc }[]",
+            "description": "Fields to sort by."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status."
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Code."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ records?: { id?: string | null }[] | null, info?: { page?: number | null, limit?: number | null, sort_by?: { api_name?: string | null, sort_order?: string | null }[] | null, has_more?: boolean | null } | null } | null",
+            "description": "Data."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server time of the response, in UTC."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohoforms.api.reports.list",
+      "shortPath": "reports.list",
+      "description": "List reports for the form, newest first by default.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of a form you own. Get it from List forms."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page of reports to return, starting at 1. The default value is 1."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The number of reports to return per page. The maximum value is 100. The default value is 50."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Text to search for in report names. The search is not case-sensitive, and a report matches if its display_name contains the text."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "created_time | modified_time | display_name",
+            "description": "The field to sort the reports by. The default value is created_time."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "The order in which reports are sorted, based on the field in sort_by. The default value is desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status."
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Code."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ reports?: { id?: string | null, api_name?: string | null, display_name?: string | null, description?: string | null, creation_time?: string | null, modified_time?: string | null, self_url?: string | null }[] | null, info?: { page?: number | null, limit?: number | null, has_more?: boolean | null, sort_by?: string | null, sort_order?: string | null } | null } | null",
+            "description": "Data."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server time of the response, in UTC."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohoforms.api.reports.listRecords",
+      "shortPath": "reports.listRecords",
+      "description": "Returns the records in a report. The report's filter is applied and only its columns are returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of a form you own. Get it from List forms."
+          },
+          {
+            "key": "reportId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the report whose records you want to retrieve. Get it from List reports."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page of records to return, starting at 1. page multiplied by limit cannot exceed 100,000. The default value is 1."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "To limit the number of records returned per page. The maximum value is 100. The default value is 50."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string",
+            "description": "API name of the field to sort the records by, from Get form details. Fields inside a grid and system fields such as ADDED_TIME are allowed; subform fields are not. The default value is ADDED_TIME."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "The order in which records are sorted, based on the field in sort_by. The default value is desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status."
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Code."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ records?: { id?: string | null }[] | null, info?: { page?: number | null, limit?: number | null, sort_by?: string | null, sort_order?: string | null, has_more?: boolean | null } | null } | null",
+            "description": "Data."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server time of the response, in UTC."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohoforms.api.reports.searchRecords",
+      "shortPath": "reports.searchRecords",
+      "description": "Searches the records from a report and returns the ones that match your conditions. You can combine up to 5 conditions in a single search. The report’s filter is always applied, in addition to your conditions. This API uses POST, but it doesn’t change any data. If you send an empty body, it returns the first 50 records of the report. Operators by field type Field type Operators Value Single Line, Multi Line, Email, Website, Regular Expression, Terms and Conditions, Dropdown, Radio, Unique ID (text) equals, not_equals, contains, not_contains, starts_with, ends_with, is_empty, is_not_empty Text Number, Decimal, Currency, Rating, Formula, Unique ID (numeric), Date, Month-Year, Date-Time, ADDED_TIME, MODIFIED_TIME equals, not_equals, less_than, greater_than, less_equal, greater_equal, is_empty, is_not_empty Number: 10.5 Date: yyyy-MM-dd Month-Year: yyyy-MM Date-Time: yyyy-MM-ddTHH:mm:ssZ Slider equals, not_equals, less_than, greater_than, less_equal, greater_equal Number Time, Phone, Name, Address equals, not_equals, is_empty, is_not_empty Text Time: HH:mm , 24-hour Name, Address: also send input_api_name Checkbox, Multiple Choice, Image Choice, File Upload, Image Upload, Media Upload contains, not_contains, is_empty, is_not_empty Text Random ID equals, is_empty, is_not_empty Text Yes or No is_empty, is_not_empty None Signature is_empty, is_not_empty None",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of a form you own. Get it from List forms."
+          },
+          {
+            "key": "reportId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique ID of the report whose records you want to retrieve. Get it from List reports."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "{ conditions?: { api_name: string, input_api_name?: string, operator: equals | not_equals | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty | less_than | greater_than | less_equal | greater_equal, value?: string }[], pattern?: string }",
+            "description": "Conditions that records must match."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields to return."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "{ api_name: string, sort_order: asc | desc }[]",
+            "description": "Fields to sort by."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status."
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Code."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ records?: { id?: string | null }[] | null, info?: { page?: number | null, limit?: number | null, sort_by?: { api_name?: string | null, sort_order?: string | null }[] | null, has_more?: boolean | null } | null } | null",
+            "description": "Data."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server time of the response, in UTC."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "zohoforms.webhooks.records.submitted",
+      "shortPath": "records.submitted",
+      "description": "Zoho Forms webhook delivery for a submitted form record.",
+      "payload": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      },
+      "responseType": "Record<string, JsonValue>",
+      "usageExample": "zohoforms({\n    webhookHooks: {\n        records: {\n            submitted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
