@@ -37,14 +37,12 @@ import { resolveNotionOAuthWebhookTenantLink } from './webhooks/oauth-tenant-lin
 import { matchNotionTenantWebhook } from './webhooks/tenant-matcher';
 import type {
 	NotionWebhookOutputs,
-	PageCreatedEvent,
-	PageUpdatedEvent,
+	PageEvent,
 	VerificationEvent,
 } from './webhooks/types';
 import {
 	NotionVerificationPayloadSchema,
-	PageCreatedEventSchema,
-	PageUpdatedEventSchema,
+	PageEventSchema,
 	VerificationEventSchema,
 } from './webhooks/types';
 
@@ -94,8 +92,18 @@ type NotionWebhook<
 
 export type NotionWebhooks = {
 	verification: NotionWebhook<'verification', VerificationEvent>;
-	pageCreated: NotionWebhook<'pageCreated', PageCreatedEvent>;
-	pageUpdated: NotionWebhook<'pageUpdated', PageUpdatedEvent>;
+	pageCreated: NotionWebhook<'pageCreated', PageEvent<'page.created'>>;
+	pageContentUpdated: NotionWebhook<
+		'pageContentUpdated',
+		PageEvent<'page.content_updated'>
+	>;
+	pagePropertiesUpdated: NotionWebhook<
+		'pagePropertiesUpdated',
+		PageEvent<'page.properties_updated'>
+	>;
+	pageDeleted: NotionWebhook<'pageDeleted', PageEvent<'page.deleted'>>;
+	pageMoved: NotionWebhook<'pageMoved', PageEvent<'page.moved'>>;
+	pageUndeleted: NotionWebhook<'pageUndeleted', PageEvent<'page.undeleted'>>;
 };
 
 export type NotionBoundWebhooks = BindWebhooks<NotionWebhooks>;
@@ -162,7 +170,11 @@ const notionEndpointsNested = {
 const notionWebhooksNested = {
 	databasePages: {
 		pageCreated: NotionWebhooks.pageCreated,
-		pageUpdated: NotionWebhooks.pageUpdated,
+		pageContentUpdated: NotionWebhooks.pageContentUpdated,
+		pagePropertiesUpdated: NotionWebhooks.pagePropertiesUpdated,
+		pageDeleted: NotionWebhooks.pageDeleted,
+		pageMoved: NotionWebhooks.pageMoved,
+		pageUndeleted: NotionWebhooks.pageUndeleted,
 	},
 	verification: NotionWebhooks.verification,
 } as const;
@@ -414,14 +426,35 @@ const notionWebhookSchemas = {
 		response: VerificationEventSchema,
 	},
 	'databasePages.pageCreated': {
-		description: 'A page was created in a database',
-		payload: PageCreatedEventSchema,
-		response: PageCreatedEventSchema,
+		description: 'A page was created',
+		payload: PageEventSchema,
+		response: PageEventSchema,
 	},
-	'databasePages.pageUpdated': {
-		description: 'A page was updated in a database',
-		payload: PageUpdatedEventSchema,
-		response: PageUpdatedEventSchema,
+	'databasePages.pageContentUpdated': {
+		description:
+			"A page's content was edited (aggregated, up to a minute late)",
+		payload: PageEventSchema,
+		response: PageEventSchema,
+	},
+	'databasePages.pagePropertiesUpdated': {
+		description: "A page's properties were edited",
+		payload: PageEventSchema,
+		response: PageEventSchema,
+	},
+	'databasePages.pageDeleted': {
+		description: 'A page was moved to trash',
+		payload: PageEventSchema,
+		response: PageEventSchema,
+	},
+	'databasePages.pageMoved': {
+		description: 'A page was moved to another parent',
+		payload: PageEventSchema,
+		response: PageEventSchema,
+	},
+	'databasePages.pageUndeleted': {
+		description: 'A page was restored from trash',
+		payload: PageEventSchema,
+		response: PageEventSchema,
 	},
 } as const;
 
@@ -573,8 +606,7 @@ export function notion<const T extends NotionPluginOptions>(
 
 export type {
 	NotionWebhookOutputs,
-	PageCreatedEvent,
-	PageUpdatedEvent,
+	PageEvent,
 } from './webhooks/types';
 
 // ─────────────────────────────────────────────────────────────────────────────
