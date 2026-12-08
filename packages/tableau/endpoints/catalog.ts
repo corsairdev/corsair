@@ -645,7 +645,7 @@ export const tableauEndpointMeta = {
 	},
 	'collections.list': {
 		riskLevel: 'read',
-		description: 'Lists collections on the signed-in Tableau site.',
+		description: 'Lists collections in Tableau.',
 	},
 	'collections.updateMany': {
 		riskLevel: 'write',
@@ -742,19 +742,21 @@ export const tableauEndpointMeta = {
 	},
 	'extensions.blockList.create': {
 		riskLevel: 'write',
-		description: '--- on the signed-in Tableau site.',
+		description: 'Block dashboard extension on server - Retired in API 3.21.',
 	},
 	'extensions.blockList.delete': {
 		riskLevel: 'destructive',
-		description: '--- on the signed-in Tableau site.',
+		description: 'Unblock dashboard extension on server - Retired in API 3.21.',
 	},
 	'extensions.blockList.get': {
 		riskLevel: 'read',
-		description: '--- on the signed-in Tableau site.',
+		description:
+			'Get blocked dashboard extension on server - Retired in API 3.21.',
 	},
 	'extensions.blockList.list': {
 		riskLevel: 'read',
-		description: '--- on the signed-in Tableau site.',
+		description:
+			'List blocked dashboard extensions on server - Retired in API 3.21.',
 	},
 	'extensions.connections.create': {
 		riskLevel: 'write',
@@ -783,23 +785,26 @@ export const tableauEndpointMeta = {
 	},
 	'extensions.safeList.create': {
 		riskLevel: 'write',
-		description: '--- on the signed-in Tableau site.',
+		description: 'Allow dashboard extension on site - Retired in API 3.21.',
 	},
 	'extensions.safeList.delete': {
 		riskLevel: 'destructive',
-		description: '--- on the signed-in Tableau site.',
+		description: 'Disallow dashboard extension on site - Retired in API 3.21.',
 	},
 	'extensions.safeList.get': {
 		riskLevel: 'read',
-		description: '--- on the signed-in Tableau site.',
+		description:
+			'Get allowed dashboard extension on site - Retired in API 3.21.',
 	},
 	'extensions.safeList.list': {
 		riskLevel: 'read',
-		description: '--- on the signed-in Tableau site.',
+		description:
+			'List allowed dashboard extensions on site - Retired in API 3.21.',
 	},
 	'extensions.safeList.update': {
 		riskLevel: 'write',
-		description: '--- on the signed-in Tableau site.',
+		description:
+			'Update settings for allowed dashboard extension on site - Retired in API 3.21.',
 	},
 	'extensions.serverAnalytics.get': {
 		riskLevel: 'read',
@@ -812,11 +817,13 @@ export const tableauEndpointMeta = {
 	},
 	'extensions.serverDashboard.get': {
 		riskLevel: 'read',
-		description: '--- on the signed-in Tableau site.',
+		description:
+			'List settings for dashboard extensions on server - Retired in API 3.21.',
 	},
 	'extensions.serverDashboard.update': {
 		riskLevel: 'write',
-		description: '--- on the signed-in Tableau site.',
+		description:
+			'Update dashboard extensions settings of server - Retired in API 3.21.',
 	},
 	'extensions.siteAnalytics.get': {
 		riskLevel: 'read',
@@ -829,11 +836,13 @@ export const tableauEndpointMeta = {
 	},
 	'extensions.siteDashboard.get': {
 		riskLevel: 'read',
-		description: '--- on the signed-in Tableau site.',
+		description:
+			'List dashboard extension settings of site - Retired in API 3.21.',
 	},
 	'extensions.siteDashboard.update': {
 		riskLevel: 'write',
-		description: '--- on the signed-in Tableau site.',
+		description:
+			'Update dashboard extension settings of site - Retired in API 3.21.',
 	},
 	'extensions.workbookConnections.get': {
 		riskLevel: 'read',
@@ -921,7 +930,7 @@ export const tableauEndpointMeta = {
 	},
 	'groups.delete': {
 		riskLevel: 'destructive',
-		description: 'Delete a site group on the signed-in Tableau site.',
+		description: 'Delete a site group in Tableau.',
 	},
 	'groups.list': {
 		riskLevel: 'read',
@@ -1175,7 +1184,7 @@ export const tableauEndpointMeta = {
 	},
 	'pulse.metrics.create': {
 		riskLevel: 'write',
-		description: 'Creates a metric on the signed-in Tableau site.',
+		description: 'Creates a metric in Tableau.',
 	},
 	'pulse.metrics.createTag': {
 		riskLevel: 'write',
@@ -1184,7 +1193,7 @@ export const tableauEndpointMeta = {
 	},
 	'pulse.metrics.delete': {
 		riskLevel: 'destructive',
-		description: 'Deletes a metric on the signed-in Tableau site.',
+		description: 'Deletes a metric in Tableau.',
 	},
 	'pulse.metrics.deleteTag': {
 		riskLevel: 'destructive',

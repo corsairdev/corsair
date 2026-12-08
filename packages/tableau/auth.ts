@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
 import type { CorsairDatabase } from 'corsair/db';
 import { sql } from 'corsair/db';
@@ -138,13 +139,11 @@ export async function withTableauPat<T>(
 	const previous = operationsByPat.get(id) ?? Promise.resolve();
 	const pending = previous.then(() => {
 		if (!database || database.isPg === false) return operation();
-		// A transaction lock covers signing in and sending, since a second worker's sign-in revokes our session.
-		return database.db.transaction().execute(async (trx) => {
-			await sql`select pg_advisory_xact_lock(${digest.readBigInt64BE().toString()}::bigint)`.execute(
-				trx,
-			);
-			return operation();
-		});
+		return withPostgresPatLock(
+			database,
+			digest.readBigInt64BE().toString(),
+			operation,
+		);
 	});
 	const settled = pending.then(
 		() => {},
@@ -156,6 +155,39 @@ export async function withTableauPat<T>(
 	} finally {
 		if (operationsByPat.get(id) === settled) operationsByPat.delete(id);
 	}
+}
+
+async function withPostgresPatLock<T>(
+	database: CorsairDatabase,
+	patId: string,
+	operation: () => Promise<T>,
+): Promise<T> {
+	const deadline = Date.now() + 30_000;
+	while (Date.now() < deadline) {
+		const call: { outcome?: PromiseSettledResult<T> } = {};
+		try {
+			await database.db.transaction().execute(async (trx) => {
+				const lock = await sql<{
+					acquired: boolean;
+				}>`select pg_try_advisory_xact_lock(${patId}::bigint) as acquired`.execute(
+					trx,
+				);
+				if (!lock.rows[0]?.acquired) return;
+				try {
+					call.outcome = { status: 'fulfilled', value: await operation() };
+				} catch (reason) {
+					call.outcome = { status: 'rejected', reason };
+				}
+			});
+		} catch (error) {
+			// PostgreSQL only protects the lock. A COMMIT failure cannot reverse the Tableau result.
+			if (!call.outcome) throw error;
+		}
+		if (call.outcome?.status === 'fulfilled') return call.outcome.value;
+		if (call.outcome?.status === 'rejected') throw call.outcome.reason;
+		await delay(100);
+	}
+	throw new Error('Timed out waiting for the Tableau PAT session');
 }
 
 const SignInSchema = z.object({

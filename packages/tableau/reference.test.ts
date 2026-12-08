@@ -335,7 +335,7 @@ it('redacts Tableau webhook destination echoes in both URL and XML form', async 
 	const { api, fetchMock } = connect();
 	const destinationUrl =
 		'https://my-server/notifications?region=west&token=warehouse-mock';
-	const escaped = destinationUrl.replace('&', '&amp;');
+	const escaped = destinationUrl.replaceAll('&', '&amp;');
 	fetchMock.mockResolvedValueOnce(
 		Response.json(
 			{
@@ -388,4 +388,60 @@ it('keeps default-tenant Tableau connection settings out of a named tenant', asy
 		siteContentUrl: 'West',
 		version: '3.29',
 	});
+});
+
+it('renews an expired session while preserving crosstab filter arguments', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					code: '401002',
+					summary: 'Invalid authentication credentials',
+				},
+			},
+			{ status: 401 },
+		),
+	);
+	fetchMock.mockResolvedValueOnce(
+		Response.json({
+			credentials: { token: 'test-renewed-session', site: { id: siteId } },
+		}),
+	);
+	fetchMock.mockResolvedValueOnce(
+		new Response(new Uint8Array([80, 75, 3, 4]), {
+			headers: {
+				'content-type':
+					'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+			},
+		}),
+	);
+	await api.views.downloadCrosstab({
+		viewId: projectId,
+		viewFilters: { RegionCode: '401002' },
+	});
+	expect(fetchMock.mock.calls[1]?.[0]).toBe(
+		'https://tableau.example.test/api/3.30/sites/9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d/views/1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e/crosstab/excel?vf_RegionCode=401002',
+	);
+	expect(fetchMock.mock.calls[3]?.[0]).toBe(fetchMock.mock.calls[1]?.[0]);
+	expect(
+		new Headers(fetchMock.mock.calls[3]?.[1]?.headers).get('X-Tableau-Auth'),
+	).toBe('test-renewed-session');
+});
+
+it('keeps an upstream 503 retryable even when its error stream is unreadable', async () => {
+	const { api, fetchMock } = connect();
+	const broken = new ReadableStream({
+		start(controller) {
+			controller.error(new Error('connection closed'));
+		},
+	});
+	fetchMock.mockResolvedValueOnce(
+		new Response(broken, { status: 503, statusText: 'Service Unavailable' }),
+	);
+	fetchMock.mockResolvedValueOnce(Response.json({ projects: { project: [] } }));
+	await expect(api.projects.list({})).resolves.toEqual({
+		projects: { project: [] },
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(3);
 });

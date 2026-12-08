@@ -174,6 +174,8 @@ export async function makeTableauRequest(
 	);
 }
 
+const expiredSessions = new WeakSet<ApiError>();
+
 async function sendOperation(
 	key: string,
 	connection: TableauConnection,
@@ -211,10 +213,17 @@ async function sendOperation(
 			return jsonBody(result);
 		} catch (error) {
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, key, connection.base, [
+				const sanitized = withoutRequestData(error, key, connection.base, [
 					active.token,
 					...(options.sensitive ?? []),
 				]);
+				if (
+					error.status === 401 &&
+					tableauErrorCode(jsonBody(error.body)) === '401002'
+				) {
+					expiredSessions.add(sanitized);
+				}
+				throw sanitized;
 			}
 			throw error;
 		}
@@ -222,11 +231,7 @@ async function sendOperation(
 	try {
 		return await send(session);
 	} catch (error) {
-		if (
-			!(error instanceof ApiError) ||
-			error.status !== 401 ||
-			tableauErrorCode(error.body) !== '401002'
-		)
+		if (!(error instanceof ApiError) || !expiredSessions.has(error))
 			throw error;
 		const renewed = await tableauSession(
 			connection,
@@ -568,7 +573,11 @@ function redactedValues(
 	values: Record<string, unknown> | undefined,
 ): Record<string, string> | undefined {
 	if (values === undefined) return undefined;
-	return Object.fromEntries(Object.keys(values).map((key) => [key, REDACTED]));
+	return Object.fromEntries(
+		Object.keys(values)
+			.filter((key) => !key.startsWith('vf_'))
+			.map((key) => [key, REDACTED]),
+	);
 }
 
 /**

@@ -20,7 +20,7 @@ pnpm add @corsair-dev/tableau
 | `collections.items.list` | `tableau.api.collections.items.list` | `read` | Lists items in a collection. |
 | `collections.items.removeMany` | `tableau.api.collections.items.removeMany` | `destructive` | Removes items from a collection. |
 | `collections.items.reorder` | `tableau.api.collections.items.reorder` | `write` | Reorders items in a collection. |
-| `collections.list` | `tableau.api.collections.list` | `read` | Lists collections on the signed-in Tableau site. |
+| `collections.list` | `tableau.api.collections.list` | `read` | Lists collections in Tableau. |
 | `collections.updateMany` | `tableau.api.collections.updateMany` | `write` | Batch updates collections. |
 | `content.search` | `tableau.api.content.search` | `read` | Searches across all supported content types for objects relevant to the search expression specified in the querystring of the request URI. |
 | `content.suggest` | `tableau.api.content.suggest` | `read` | Returns a specified number of suggestions for auto-completion of user input as they type. You can specify content types of suggestions and prioritize recently viewed content. |
@@ -43,28 +43,28 @@ pnpm add @corsair-dev/tableau
 | `dataSources.revisions.delete` | `tableau.api.dataSources.revisions.delete` | `destructive` | Delete a saved data source revision. |
 | `dataSources.revisions.list` | `tableau.api.dataSources.revisions.list` | `read` | List revisions for a published data source. |
 | `dataSources.update` | `tableau.api.dataSources.update` | `write` | Update a data source's metadata, owner or project. |
-| `extensions.blockList.create` | `tableau.api.extensions.blockList.create` | `write` | --- on the signed-in Tableau site. |
-| `extensions.blockList.delete` | `tableau.api.extensions.blockList.delete` | `destructive` | --- on the signed-in Tableau site. |
-| `extensions.blockList.get` | `tableau.api.extensions.blockList.get` | `read` | --- on the signed-in Tableau site. |
-| `extensions.blockList.list` | `tableau.api.extensions.blockList.list` | `read` | --- on the signed-in Tableau site. |
+| `extensions.blockList.create` | `tableau.api.extensions.blockList.create` | `write` | Block dashboard extension on server - Retired in API 3.21. |
+| `extensions.blockList.delete` | `tableau.api.extensions.blockList.delete` | `destructive` | Unblock dashboard extension on server - Retired in API 3.21. |
+| `extensions.blockList.get` | `tableau.api.extensions.blockList.get` | `read` | Get blocked dashboard extension on server - Retired in API 3.21. |
+| `extensions.blockList.list` | `tableau.api.extensions.blockList.list` | `read` | List blocked dashboard extensions on server - Retired in API 3.21. |
 | `extensions.connections.create` | `tableau.api.extensions.connections.create` | `write` | Adds a new analytics extension connection for an external service to a site. |
 | `extensions.connections.delete` | `tableau.api.extensions.connections.delete` | `destructive` | Deletes a specific analytics extension connection for an external service from a site. |
 | `extensions.connections.get` | `tableau.api.extensions.connections.get` | `read` | Get the details of a specified analytics extension connection to an external service. |
 | `extensions.connections.list` | `tableau.api.extensions.connections.list` | `read` | Lists a site's analytics extension connections for external services. |
 | `extensions.connections.update` | `tableau.api.extensions.connections.update` | `write` | Updates the details of specified analytics extension connection for an external service to a site. |
-| `extensions.safeList.create` | `tableau.api.extensions.safeList.create` | `write` | --- on the signed-in Tableau site. |
-| `extensions.safeList.delete` | `tableau.api.extensions.safeList.delete` | `destructive` | --- on the signed-in Tableau site. |
-| `extensions.safeList.get` | `tableau.api.extensions.safeList.get` | `read` | --- on the signed-in Tableau site. |
-| `extensions.safeList.list` | `tableau.api.extensions.safeList.list` | `read` | --- on the signed-in Tableau site. |
-| `extensions.safeList.update` | `tableau.api.extensions.safeList.update` | `write` | --- on the signed-in Tableau site. |
+| `extensions.safeList.create` | `tableau.api.extensions.safeList.create` | `write` | Allow dashboard extension on site - Retired in API 3.21. |
+| `extensions.safeList.delete` | `tableau.api.extensions.safeList.delete` | `destructive` | Disallow dashboard extension on site - Retired in API 3.21. |
+| `extensions.safeList.get` | `tableau.api.extensions.safeList.get` | `read` | Get allowed dashboard extension on site - Retired in API 3.21. |
+| `extensions.safeList.list` | `tableau.api.extensions.safeList.list` | `read` | List allowed dashboard extensions on site - Retired in API 3.21. |
+| `extensions.safeList.update` | `tableau.api.extensions.safeList.update` | `write` | Update settings for allowed dashboard extension on site - Retired in API 3.21. |
 | `extensions.serverAnalytics.get` | `tableau.api.extensions.serverAnalytics.get` | `read` | Gets the enabled/disabled state of analytics extensions on a server. |
 | `extensions.serverAnalytics.update` | `tableau.api.extensions.serverAnalytics.update` | `write` | Enables or disables analytics extensions on a server. |
-| `extensions.serverDashboard.get` | `tableau.api.extensions.serverDashboard.get` | `read` | --- on the signed-in Tableau site. |
-| `extensions.serverDashboard.update` | `tableau.api.extensions.serverDashboard.update` | `write` | --- on the signed-in Tableau site. |
+| `extensions.serverDashboard.get` | `tableau.api.extensions.serverDashboard.get` | `read` | List settings for dashboard extensions on server - Retired in API 3.21. |
+| `extensions.serverDashboard.update` | `tableau.api.extensions.serverDashboard.update` | `write` | Update dashboard extensions settings of server - Retired in API 3.21. |
 | `extensions.siteAnalytics.get` | `tableau.api.extensions.siteAnalytics.get` | `read` | Gets the enabled/disabled state of analytics extensions on a site. |
 | `extensions.siteAnalytics.update` | `tableau.api.extensions.siteAnalytics.update` | `write` | Enables or disables analytics extensions on a site. |
-| `extensions.siteDashboard.get` | `tableau.api.extensions.siteDashboard.get` | `read` | --- on the signed-in Tableau site. |
-| `extensions.siteDashboard.update` | `tableau.api.extensions.siteDashboard.update` | `write` | --- on the signed-in Tableau site. |
+| `extensions.siteDashboard.get` | `tableau.api.extensions.siteDashboard.get` | `read` | List dashboard extension settings of site - Retired in API 3.21. |
+| `extensions.siteDashboard.update` | `tableau.api.extensions.siteDashboard.update` | `write` | Update dashboard extension settings of site - Retired in API 3.21. |
 | `extensions.workbookConnections.get` | `tableau.api.extensions.workbookConnections.get` | `read` | Gets basic details, including connection type and name, of the analytics extension connection to an external service that the specified workbook is currently using. |
 | `extensions.workbookConnections.list` | `tableau.api.extensions.workbookConnections.list` | `read` | Lists basic details of each analytics extension connection available for a specified workbook, including connection type and name. |
 | `extensions.workbookConnections.remove` | `tableau.api.extensions.workbookConnections.remove` | `destructive` | Remove the currently used analytics extension connection to an external service from the specified workbook. The connection remains configured, and is available for further usage by the workbook. |
@@ -85,7 +85,7 @@ pnpm add @corsair-dev/tableau
 | `flows.tasks.run` | `tableau.api.flows.tasks.run` | `destructive` | Run a scheduled flow task now. |
 | `flows.update` | `tableau.api.flows.update` | `write` | Update a flow's metadata, owner or project. |
 | `groups.create` | `tableau.api.groups.create` | `write` | Create a local group on the signed-in site. |
-| `groups.delete` | `tableau.api.groups.delete` | `destructive` | Delete a site group on the signed-in Tableau site. |
+| `groups.delete` | `tableau.api.groups.delete` | `destructive` | Delete a site group in Tableau. |
 | `groups.list` | `tableau.api.groups.list` | `read` | List groups on the signed-in site. |
 | `groups.members.add` | `tableau.api.groups.members.add` | `write` | Add an existing assigned-site user to a group. |
 | `groups.members.list` | `tableau.api.groups.members.list` | `read` | List the users in a group. |
@@ -142,9 +142,9 @@ pnpm add @corsair-dev/tableau
 | `pulse.insights.getDetail` | `tableau.api.pulse.insights.getDetail` | `read` | Generates a detail insight bundle. |
 | `pulse.insights.getPeriods` | `tableau.api.pulse.insights.getPeriods` | `read` | Gets the measurement periods for the specified metric definition. |
 | `pulse.insights.getSpringboard` | `tableau.api.pulse.insights.getSpringboard` | `read` | Generates a springboard insight bundle. |
-| `pulse.metrics.create` | `tableau.api.pulse.metrics.create` | `write` | Creates a metric on the signed-in Tableau site. |
+| `pulse.metrics.create` | `tableau.api.pulse.metrics.create` | `write` | Creates a metric in Tableau. |
 | `pulse.metrics.createTag` | `tableau.api.pulse.metrics.createTag` | `write` | Creates a tag for the specified metric, for the signed in user. |
-| `pulse.metrics.delete` | `tableau.api.pulse.metrics.delete` | `destructive` | Deletes a metric on the signed-in Tableau site. |
+| `pulse.metrics.delete` | `tableau.api.pulse.metrics.delete` | `destructive` | Deletes a metric in Tableau. |
 | `pulse.metrics.deleteTag` | `tableau.api.pulse.metrics.deleteTag` | `destructive` | Deletes the specified metric tag. > **Version:** Available in API 3.25 (Tableau Cloud March 2025) and later. Not available for Tableau Server. *Version Overview*. |
 | `pulse.metrics.get` | `tableau.api.pulse.metrics.get` | `read` | Gets the details of the specified metric. |
 | `pulse.metrics.getMany` | `tableau.api.pulse.metrics.getMany` | `read` | Gets batches of metrics available on a server. Only metrics a user has privileges to view will be visible. This endpoint uses POST as an alternative to GET, where long lists of URL parameters could be problematic. |

@@ -116,8 +116,9 @@ export async function tableauRequest(
 				contentType: response.headers.get('Content-Type'),
 			};
 		}
-		const text = response.status === 204 ? undefined : await response.text();
-		if (response.ok) return text;
+		if (response.ok)
+			return response.status === 204 ? undefined : await response.text();
+		const text = await response.text().catch(() => undefined);
 		throw new ApiError(
 			call,
 			{

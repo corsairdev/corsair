@@ -4797,6 +4797,8 @@ export type TableauOperationInputs = {
 	'views.downloadCrosstab': {
 		viewId: string;
 		maxAge?: number;
+		/** View field names and values to send as vf_ query parameters. */
+		viewFilters?: { [key: string]: string };
 	};
 	'views.downloadCsv': {
 		viewId: string;
