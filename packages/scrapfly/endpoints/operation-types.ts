@@ -261,17 +261,6 @@ export type ScrapflyOperationInputs = {
 			/** Narrow the corpus before ranking: `url_prefix`, `host`, `source_format`, `content_type`, `http_status` (a number or [min, max]), `crawler_uuid`. */
 			filters?: Record<string, ScrapflyJsonValue>;
 		};
-		/** Generation settings. The plugin always asks for the non-streaming answer (`stream: false`). */
-		generation?: {
-			/** The model that writes the answer. Default: gemini-2.5-flash-lite. */
-			model?:
-				| 'gemini-2.5-flash-lite'
-				| 'gemini-3.5-flash-lite'
-				| 'gemini-2.5-flash'
-				| 'gemini-2.0-flash'
-				| 'gemini-2.0-flash-lite'
-				| 'gemini-1.5-pro-002';
-		};
 	};
 	'crawls.getArtifact': {
 		/** The crawl id (`crawler_uuid` from crawls.create). */
@@ -371,29 +360,29 @@ export type ScrapflyOperationInputs = {
 		crawler_uuid: string;
 	};
 	'crawls.search': {
-		/** The search text. */
-		query?: string;
+		/** The search text, sent on every page (also with `cursor`). */
+		query: string;
 		/** The crawls to search (crawler_uuid values), up to 256, no duplicates. */
-		crawl_ids?: Array<string>;
+		crawl_ids: Array<string>;
 		/** Results per page, 50 at most. Default: 10. */
 		limit?: number;
 		/** `hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers). */
 		mode?: 'hybrid' | 'vector' | 'fts';
 		/** Narrow the corpus before ranking: `url_prefix`, `host`, `source_format`, `content_type`, `http_status` (a number or [min, max]), `crawler_uuid`. */
 		filters?: Record<string, ScrapflyJsonValue>;
-		/** The `cursor` of the previous answer; sent alone it returns the next page. */
+		/** The `cursor` of the previous answer, sent with the same `query` and `crawl_ids`: "`query` and `crawl_ids` stay required on a cursor request" (https://scrapfly.io/docs/crawler-api/search#paging). */
 		cursor?: string;
 	};
 	'crawls.searchOne': {
 		/** The crawl id (`crawler_uuid` from crawls.create). */
 		crawler_uuid: string;
-		/** The search text. Required on the first page; leave it out when you send `cursor`. */
-		q?: string;
+		/** The search text, sent on every page: a later page resends the same `q` with `cursor` (a cursor alone is refused with 400 "A non-empty query must be given", live 2026-12-08). */
+		q: string;
 		/** Results per page, 50 at most. Default: 10. */
 		limit?: number;
 		/** `hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers). */
 		mode?: 'hybrid' | 'vector' | 'fts';
-		/** The `cursor` of the previous page; sent alone (without `q`) it returns the next page ("Sent alone, it returns the next page"). */
+		/** The `cursor` of the previous answer, sent with the same `q`: "Resend the request you paged from and add the cursor" (https://scrapfly.io/docs/crawler-api/search#paging). The cursor wins over a changed `q`, `mode` or filter. */
 		cursor?: string;
 	};
 	'crawls.updateRefresh': {

@@ -370,7 +370,6 @@ await corsair.scrapfly.api.crawls.extract({
 | `schema` | `object` | Yes | The JSON Schema the result must match. Keep it tight: types, enums and required are what the answer is validated against. |
 | `crawl_ids` | `string[]` | Yes | The crawls to search (crawler_uuid values), up to 256, no duplicates. |
 | `search` | `object` | No | The retrieval request: `limit` (default 30, at most 50), `mode` and `filters`, as in crawls.search. |
-| `generation` | `object` | No | Generation settings. The plugin always asks for the non-streaming answer (`stream: false`). |
 
 <AccordionGroup>
 <Accordion title="schema full type">
@@ -389,15 +388,6 @@ await corsair.scrapfly.api.crawls.extract({
   mode?: hybrid | vector | fts,
   filters?: {
   }
-}
-```
-</Accordion>
-
-<Accordion title="generation full type">
-
-```ts
-{
-  model?: gemini-2.5-flash-lite | gemini-3.5-flash-lite | gemini-2.5-flash | gemini-2.0-flash | gemini-2.0-flash-lite | gemini-1.5-pro-002
 }
 ```
 </Accordion>
@@ -952,12 +942,12 @@ await corsair.scrapfly.api.crawls.search({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `query` | `string` | No | The search text. |
-| `crawl_ids` | `string[]` | No | The crawls to search (crawler_uuid values), up to 256, no duplicates. |
+| `query` | `string` | Yes | The search text, sent on every page (also with `cursor`). |
+| `crawl_ids` | `string[]` | Yes | The crawls to search (crawler_uuid values), up to 256, no duplicates. |
 | `limit` | `number` | No | Results per page, 50 at most. Default: 10. |
 | `mode` | `hybrid \| vector \| fts` | No | `hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers). |
 | `filters` | `object` | No | Narrow the corpus before ranking: `url_prefix`, `host`, `source_format`, `content_type`, `http_status` (a number or [min, max]), `crawler_uuid`. |
-| `cursor` | `string` | No | The `cursor` of the previous answer; sent alone it returns the next page. |
+| `cursor` | `string` | No | The `cursor` of the previous answer, sent with the same `query` and `crawl_ids`: "`query` and `crawl_ids` stay required on a cursor request" (https://scrapfly.io/docs/crawler-api/search#paging). |
 
 <AccordionGroup>
 <Accordion title="filters full type">
@@ -1063,10 +1053,10 @@ await corsair.scrapfly.api.crawls.searchOne({ crawler_uuid: '550e8400-e29b-41d4-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
-| `q` | `string` | No | The search text. Required on the first page; leave it out when you send `cursor`. |
+| `q` | `string` | Yes | The search text, sent on every page: a later page resends the same `q` with `cursor` (a cursor alone is refused with 400 "A non-empty query must be given", live 2026-12-08). |
 | `limit` | `number` | No | Results per page, 50 at most. Default: 10. |
 | `mode` | `hybrid \| vector \| fts` | No | `hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers). |
-| `cursor` | `string` | No | The `cursor` of the previous page; sent alone (without `q`) it returns the next page ("Sent alone, it returns the next page"). |
+| `cursor` | `string` | No | The `cursor` of the previous answer, sent with the same `q`: "Resend the request you paged from and add the cursor" (https://scrapfly.io/docs/crawler-api/search#paging). The cursor wins over a changed `q`, `mode` or filter. |
 
 
 

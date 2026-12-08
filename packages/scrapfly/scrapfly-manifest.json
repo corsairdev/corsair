@@ -1045,25 +1045,6 @@
               }
             },
             "description": "The retrieval request: `limit` (default 30, at most 50), `mode` and `filters`, as in crawls.search."
-          },
-          "generation": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "model": {
-                "type": "string",
-                "enum": [
-                  "gemini-2.5-flash-lite",
-                  "gemini-3.5-flash-lite",
-                  "gemini-2.5-flash",
-                  "gemini-2.0-flash",
-                  "gemini-2.0-flash-lite",
-                  "gemini-1.5-pro-002"
-                ],
-                "description": "The model that writes the answer. Default: gemini-2.5-flash-lite."
-              }
-            },
-            "description": "Generation settings. The plugin always asks for the non-streaming answer (`stream: false`)."
           }
         },
         "additionalProperties": false,
@@ -1114,12 +1095,7 @@
           }
         }
       },
-      "timeoutMs": 120000,
-      "forceBody": {
-        "generation": {
-          "stream": false
-        }
-      }
+      "timeoutMs": 120000
     },
     {
       "id": "crawls.getArtifact",
@@ -1658,7 +1634,7 @@
           "query": {
             "type": "string",
             "minLength": 1,
-            "description": "The search text."
+            "description": "The search text, sent on every page (also with `cursor`)."
           },
           "crawl_ids": {
             "type": "array",
@@ -1689,10 +1665,11 @@
           "cursor": {
             "type": "string",
             "minLength": 1,
-            "description": "The `cursor` of the previous answer; sent alone it returns the next page."
+            "description": "The `cursor` of the previous answer, sent with the same `query` and `crawl_ids`: \"`query` and `crawl_ids` stay required on a cursor request\" (https://scrapfly.io/docs/crawler-api/search#paging)."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": ["query", "crawl_ids"]
       },
       "output": {
         "type": "object",
@@ -1786,7 +1763,7 @@
           "q": {
             "type": "string",
             "minLength": 1,
-            "description": "The search text. Required on the first page; leave it out when you send `cursor`.",
+            "description": "The search text, sent on every page: a later page resends the same `q` with `cursor` (a cursor alone is refused with 400 \"A non-empty query must be given\", live 2026-12-08).",
             "x-corsair-in": "query"
           },
           "limit": {
@@ -1805,19 +1782,11 @@
           "cursor": {
             "type": "string",
             "minLength": 1,
-            "description": "The `cursor` of the previous page; sent alone (without `q`) it returns the next page (\"Sent alone, it returns the next page\").",
+            "description": "The `cursor` of the previous answer, sent with the same `q`: \"Resend the request you paged from and add the cursor\" (https://scrapfly.io/docs/crawler-api/search#paging). The cursor wins over a changed `q`, `mode` or filter.",
             "x-corsair-in": "query"
           }
         },
-        "required": ["crawler_uuid"],
-        "anyOf": [
-          {
-            "required": ["q"]
-          },
-          {
-            "required": ["cursor"]
-          }
-        ]
+        "required": ["crawler_uuid", "q"]
       },
       "output": {
         "type": "object",

@@ -540,21 +540,29 @@ it('always asks a crawl prompt for the non-streaming answer', async () => {
 	});
 });
 
-// https://scrapfly.io/docs/crawler-api/search#paging : the cursor of one answer fetches the next page.
-it('pages a crawl search with the cursor', async () => {
+// https://scrapfly.io/docs/crawler-api/search#paging : "Resend the request you paged from and add the cursor."
+it('pages a crawl search with the cursor, resending query and crawl_ids', async () => {
 	const seen = respond(
 		Response.json(
 			{ query: 'tls', results: [], cursor: null, completeness: 'exact' },
 			{ headers: cost(1, 969) },
 		),
 	);
-	await expect(
-		api.crawls.search({ cursor: 'eyJ2IjoxLCJvIjoyMH0' }),
-	).resolves.toMatchObject({ cursor: null, apiCost: 1 });
-	expect(JSON.parse(await bodyText(only(seen)))).toEqual({
+	const page = {
+		query: 'tls',
+		crawl_ids: ['550e8400-e29b-41d4-a716-446655440000'],
 		cursor: 'eyJ2IjoxLCJvIjoyMH0',
+	};
+	await expect(api.crawls.search(page)).resolves.toMatchObject({
+		cursor: null,
+		apiCost: 1,
 	});
+	expect(JSON.parse(await bodyText(only(seen)))).toEqual(page);
 	expect(only(seen).url.href).toBe('https://api.scrapfly.io/crawl/search');
+	// A cursor alone is refused here, as Scrapfly refuses it (400, live 2026-12-08).
+	await expect(
+		api.crawls.search({ cursor: 'eyJ2IjoxLCJvIjoyMH0' } as never),
+	).rejects.toThrow('Invalid input');
 });
 
 it('scrubs one forwarded field or header value quoted alone in an error', async () => {
@@ -631,8 +639,9 @@ it('refuses a crawl without url, url_list or remote_url_list before any request'
 	expect(fetchSpy).not.toHaveBeenCalled();
 });
 
-// The extracted data follows the caller's JSON Schema, here an integer.
-it('asks crawls.extract for the non-streaming answer and keeps data as the schema shapes it', async () => {
+// The extracted data follows the caller's JSON Schema, here an integer. /crawl/extract has no
+// generation block: "There is no streaming variant", and Scrapfly refuses the field (live 400).
+it('sends crawls.extract without a generation block and keeps data as the schema shapes it', async () => {
 	const seen = respond(
 		Response.json(
 			{ data: { products: 3 }, api_credit: 2 },
@@ -646,13 +655,14 @@ it('asks crawls.extract for the non-streaming answer and keeps data as the schem
 			crawl_ids: ['550e8400-e29b-41d4-a716-446655440000'],
 		}),
 	).resolves.toMatchObject({ data: { products: 3 }, apiCost: 2 });
-	expect(JSON.parse(await bodyText(only(seen)))).toMatchObject({
-		generation: { stream: false },
-	});
+	expect(JSON.parse(await bodyText(only(seen)))).not.toHaveProperty(
+		'generation',
+	);
 });
 
-// https://scrapfly.io/docs/crawler-api/search#paging : "Sent alone, it returns the next page."
-it("pages one crawl's search with the cursor alone, and needs q or a cursor", async () => {
+// https://scrapfly.io/docs/crawler-api/search#paging : the cursor goes with the same q; a cursor
+// alone is a live 400 "A non-empty query must be given" (2026-12-08).
+it("pages one crawl's search with q and the cursor, and needs q", async () => {
 	const seen = respond(
 		Response.json(
 			{ query: 'tls', results: [], cursor: null, completeness: 'exact' },
@@ -662,11 +672,12 @@ it("pages one crawl's search with the cursor alone, and needs q or a cursor", as
 	await expect(
 		api.crawls.searchOne({
 			crawler_uuid: '550e8400-e29b-41d4-a716-446655440000',
+			q: 'tls',
 			cursor: 'eyJ2IjoxLCJvIjoyMH0',
 		}),
 	).resolves.toMatchObject({ cursor: null, apiCost: 1 });
 	expect(only(seen).url.href).toBe(
-		'https://api.scrapfly.io/crawl/550e8400-e29b-41d4-a716-446655440000/search?cursor=eyJ2IjoxLCJvIjoyMH0',
+		'https://api.scrapfly.io/crawl/550e8400-e29b-41d4-a716-446655440000/search?q=tls&cursor=eyJ2IjoxLCJvIjoyMH0',
 	);
 	const fetchSpy = jest
 		.spyOn(globalThis, 'fetch')
@@ -674,7 +685,8 @@ it("pages one crawl's search with the cursor alone, and needs q or a cursor", as
 	await expect(
 		api.crawls.searchOne({
 			crawler_uuid: '550e8400-e29b-41d4-a716-446655440000',
-		}),
+			cursor: 'eyJ2IjoxLCJvIjoyMH0',
+		} as never),
 	).rejects.toThrow('Invalid input');
 	expect(fetchSpy).toHaveBeenCalledTimes(1);
 });
