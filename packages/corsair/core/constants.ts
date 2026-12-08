@@ -652,6 +652,7 @@ export const BaseProviders = [
 	'personio',
 	'phantombuster',
 	'piggy',
+	'pinata',
 	'pingdom',
 	'pinecone',
 	'pipedrive',
@@ -1624,6 +1625,7 @@ export const ProviderDisplayNames = {
 	personio: 'Personio',
 	phantombuster: 'PhantomBuster',
 	piggy: 'Piggy',
+	pinata: 'Pinata',
 	pingdom: 'Pingdom',
 	pinecone: 'Pinecone',
 	pipedrive: 'Pipedrive',
@@ -2603,6 +2605,7 @@ export type AllProviders =
 	| 'personio'
 	| 'phantombuster'
 	| 'piggy'
+	| 'pinata'
 	| 'pinecone'
 	| 'pingdom'
 	| 'pipedrive'
