@@ -298,6 +298,7 @@ export const BaseProviders = [
 	'ebay',
 	'echtpost',
 	'ecologi',
+	'edenai',
 	'egnyte',
 	'elasticemail',
 	'elasticsearch',
@@ -1316,6 +1317,7 @@ export const ProviderDisplayNames = {
 	ebay: 'eBay',
 	echtpost: 'Echtpost',
 	ecologi: 'Ecologi',
+	edenai: 'Eden AI',
 	egnyte: 'Egnyte',
 	elasticemail: 'Elastic Email',
 	elasticsearch: 'Elasticsearch',
@@ -2341,6 +2343,7 @@ export type AllProviders =
 	| 'ebay'
 	| 'echtpost'
 	| 'ecologi'
+	| 'edenai'
 	| 'egnyte'
 	| 'elasticemail'
 	| 'elasticsearch'
