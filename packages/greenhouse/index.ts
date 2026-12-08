@@ -144,9 +144,11 @@ export function greenhouse<const T extends GreenhousePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: GreenhouseKeyBuilderContext, source) => {
+			const local =
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
 				return (
-					options.webhookSecret ??
+					local?.webhookSecret ??
 					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature())) ??
 					''
 				);
@@ -154,17 +156,17 @@ export function greenhouse<const T extends GreenhousePluginOptions>(
 			const operation = ctx.meteredOperationId ?? '';
 			if (operation.endsWith('boardApplications.submit')) {
 				return (
-					options.jobBoardKey ??
+					local?.jobBoardKey ??
 					(await tryGetStoredKey(() => ctx.keys.get_job_board_key())) ??
 					''
 				);
 			}
 			if (/(^|\.)board[A-Zs]/.test(operation)) return '';
-			if (options.key) return options.key;
+			if (local?.key) return local.key;
 			const explicit =
-				options.clientId !== undefined || options.clientSecret !== undefined;
+				local?.clientId !== undefined || local?.clientSecret !== undefined;
 			const [clientId, clientSecret, userId, accessToken] = explicit
-				? [options.clientId, options.clientSecret, options.userId, undefined]
+				? [local?.clientId, local?.clientSecret, local?.userId, undefined]
 				: await Promise.all([
 						tryGetStoredKey(() => ctx.keys.get_client_id()),
 						tryGetStoredKey(() => ctx.keys.get_client_secret()),
@@ -176,7 +178,7 @@ export function greenhouse<const T extends GreenhousePluginOptions>(
 			return resolveToken(ctx.tenantId, {
 				clientId,
 				clientSecret,
-				userId: options.userId ?? userId,
+				userId: local?.userId ?? userId,
 			});
 		},
 	} satisfies InternalGreenhousePlugin;

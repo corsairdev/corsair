@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { createCorsair } from 'corsair/core';
 import { createHarvestTokenResolver } from './auth';
 import { createGreenhouseOperation } from './endpoints';
 import { errorHandlers } from './error-handlers';
@@ -258,6 +259,28 @@ describe('Harvest writes and errors', () => {
 });
 
 describe('Greenhouse Recruiting webhooks', () => {
+	it('accepts Hub-verified deliveries and registration pings without a signing key', async () => {
+		const { webhooks } = createCorsair({ plugins: [greenhouse()] }).greenhouse;
+		const action = greenhouseActions.candidateHired;
+		const payload = { action, payload: { candidate: { id: 1354 } } };
+		await expect(
+			webhooks.recruiting.candidateHired.handler({
+				hubVerified: true,
+				headers: {
+					'Greenhouse-Event-ID': '83a3559a-7d5a-4dd0-a0f3-41a20ae98db9',
+				},
+				payload,
+			}),
+		).resolves.toEqual({ success: true, data: payload });
+		await expect(
+			webhooks.registration.ping.handler({
+				hubVerified: true,
+				headers: {},
+				payload: { action: 'ping' },
+			}),
+		).resolves.toEqual({ success: true, statusCode: 200 });
+	});
+
 	it.each(Object.entries(greenhouseActions))(
 		'%s verifies raw bytes and preserves the provider payload',
 		async (name, action) => {

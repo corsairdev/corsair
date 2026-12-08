@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { greenhouseEndpointMeta } from './endpoints/catalog';
 import {
 	GreenhouseManifestSchema,
@@ -116,7 +117,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert.ok(operation);
 		const schema = getGreenhouseInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [

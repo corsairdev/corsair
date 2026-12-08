@@ -6,13 +6,13 @@ domain: greenhouse.io
 description: "Manage recruiting in Greenhouse with Harvest v3, the Job Board API, and signed Recruiting webhooks (204 operations)."
 recommendedAuth: api_key
 overviewNote: |
-  In Greenhouse Recruiting, create a Harvest V3 (OAuth) credential in **Configure > Dev Center > API Credential Management**. Grant the scopes your operations use. For automatic token renewal, set `clientId` and `clientSecret` in SDK options or store them as `client_id` and `client_secret` on the account. Set `userId` or `user_id` to act as a specific Greenhouse user. The integration service user is the default. When migrating an existing account to stored client credentials, clear its stored `api_key` access token so the SDK starts exchanging the client credentials.
+  In Greenhouse Recruiting, create a Harvest v3 OAuth credential in **Configure > Dev Center > API Credential Management**. Grant the scopes your operations use. Store `client_id` and `client_secret` on each tenant's account for automatic token renewal. Store `user_id` to act as a specific Greenhouse user. Greenhouse uses the integration service user by default. You can set `clientId`, `clientSecret`, and `userId` in SDK options for the default tenant. When migrating an existing account to stored client credentials, clear its stored `api_key` access token so the SDK starts exchanging the client credentials.
 
   Harvest list operations return `items` and `nextCursor`. When you pass `cursor`, omit all other query fields. Use `ids` on a list operation to retrieve specific records.
 
-  Job Board reads use the board's public token. Application submissions need a separate Job Board API key, supplied as `jobBoardKey` or stored as `job_board_key`. Call `boardJobs.get` with `questions: true` before submitting a custom application. Send custom answers under `questions` and attachments as base64 with a filename, a URL with a filename, or plain text.
+  Job Board reads use the board's public token. Store a separate `job_board_key` on each tenant that submits applications. You can set `jobBoardKey` in SDK options for the default tenant. Call `boardJobs.get` with `questions: true` before submitting a custom application. Send custom answers under `questions` and attachments as base64 with a filename, a URL with a filename, or plain text.
 
-  For Recruiting webhooks, configure a secret in Greenhouse and provide it as `webhookSecret` or store it as `webhook_signature`. Use the destination URL for the tenant that owns the secret. The receiver acknowledges signed registration pings with HTTP 200. Event handlers return the full verified Recruiting payload.
+  For Recruiting webhooks, configure a secret in Greenhouse and store it as `webhook_signature` on the account that owns the destination URL. You can set `webhookSecret` in SDK options for the default tenant. The receiver acknowledges verified registration pings with HTTP 200. Event handlers return the full verified Recruiting payload.
 examples:
   read:
     path: jobs.list
@@ -72,15 +72,15 @@ apiExamples:
   approvers.list:
     args: {}
   attachments.create:
-    args: {"application_id": 1, "filename": "example", "type": "resume"}
+    args: {"application_id": 1, "filename": "taylor-jordan-resume.pdf", "type": "resume"}
   attachments.delete:
     args: {"id": "42"}
   attachments.list:
     args: {}
   blockedSpamSources.create:
-    args: {"source_type": "ip_address", "value": "example"}
+    args: {"source_type": "ip_address", "value": "192.0.2.42"}
   blockedSpamSources.createMany:
-    args: {"data": [{"source_type": "ip_address", "value": "example"}]}
+    args: {"data": [{"source_type": "ip_address", "value": "192.0.2.42"}]}
   blockedSpamSources.delete:
     args: {"id": "42"}
   blockedSpamSources.deleteMany:
@@ -92,31 +92,31 @@ apiExamples:
   blockedSpamSources.updateMany:
     args: {"data": [{"id": 42}]}
   boardApplications.submit:
-    args: {"board_token": "example-board", "id": 42, "first_name": "example", "last_name": "example", "email": "ada@example.com"}
+    args: {"board_token": "acme", "id": 42, "first_name": "Taylor", "last_name": "Jordan", "email": "ada@example.com"}
   boardDegrees.list:
-    args: {"board_token": "example-board"}
+    args: {"board_token": "acme"}
   boardDepartments.get:
-    args: {"board_token": "example-board", "department_id": 1}
+    args: {"board_token": "acme", "department_id": 1}
   boardDepartments.list:
-    args: {"board_token": "example-board"}
+    args: {"board_token": "acme"}
   boardDisciplines.list:
-    args: {"board_token": "example-board"}
+    args: {"board_token": "acme"}
   boardJobs.get:
-    args: {"board_token": "example-board", "job_id": 1}
+    args: {"board_token": "acme", "job_id": 1}
   boardJobs.list:
-    args: {"board_token": "example-board"}
+    args: {"board_token": "acme"}
   boardOffices.get:
-    args: {"board_token": "example-board", "office_id": 1}
+    args: {"board_token": "acme", "office_id": 1}
   boardOffices.list:
-    args: {"board_token": "example-board"}
+    args: {"board_token": "acme"}
   boardSchools.list:
-    args: {"board_token": "example-board"}
+    args: {"board_token": "acme"}
   boardSections.get:
-    args: {"board_token": "example-board", "section_id": 1}
+    args: {"board_token": "acme", "section_id": 1}
   boardSections.list:
-    args: {"board_token": "example-board"}
+    args: {"board_token": "acme"}
   boards.get:
-    args: {"board_token": "example-board"}
+    args: {"board_token": "acme"}
   bulkRequests.get:
     args: {"bulk_action_uuid": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
   bulkRequests.list:
@@ -130,13 +130,13 @@ apiExamples:
   candidateEducations.list:
     args: {}
   candidateEmployments.create:
-    args: {"candidate_id": 1, "company_name": "example", "title": "example", "start_date": "example"}
+    args: {"candidate_id": 1, "company_name": "Northwind Labs", "title": "Software Engineer", "start_date": "2024-04-15"}
   candidateEmployments.delete:
     args: {"id": "42"}
   candidateEmployments.list:
     args: {}
   candidateTags.create:
-    args: {"name": "example"}
+    args: {"name": "Engineering"}
   candidateTags.delete:
     args: {"id": "42"}
   candidateTags.list:
@@ -144,9 +144,9 @@ apiExamples:
   candidates.anonymize:
     args: {"id": 42, "fields": ["attachments"]}
   candidates.create:
-    args: {"first_name": "example", "last_name": "example"}
+    args: {"first_name": "Taylor", "last_name": "Jordan"}
   candidates.createMany:
-    args: {"data": [{"first_name": "example", "last_name": "example"}]}
+    args: {"data": [{"first_name": "Taylor", "last_name": "Jordan"}]}
   candidates.delete:
     args: {"id": "42"}
   candidates.list:
@@ -174,9 +174,9 @@ apiExamples:
   customFieldOffices.list:
     args: {}
   customFieldOptions.create:
-    args: {"name": "example", "sort_order": 1, "custom_field_id": 1}
+    args: {"name": "Engineering", "sort_order": 1, "custom_field_id": 1}
   customFieldOptions.createMany:
-    args: {"data": [{"name": "example", "sort_order": 1, "custom_field_id": 1}]}
+    args: {"data": [{"name": "Engineering", "sort_order": 1, "custom_field_id": 1}]}
   customFieldOptions.delete:
     args: {"id": "42"}
   customFieldOptions.deleteMany:
@@ -188,7 +188,7 @@ apiExamples:
   customFieldOptions.updateMany:
     args: {"data": [{"id": 42}]}
   customFields.create:
-    args: {"name": "example", "field_type": "application", "value_type": "short_text"}
+    args: {"name": "Engineering", "field_type": "application", "value_type": "short_text"}
   customFields.delete:
     args: {"id": "42"}
   customFields.list:
@@ -206,7 +206,7 @@ apiExamples:
   demographicQuestions.list:
     args: {}
   departments.create:
-    args: {"name": "example"}
+    args: {"name": "Engineering"}
   departments.delete:
     args: {"id": 42}
   departments.deleteMany:
@@ -240,7 +240,7 @@ apiExamples:
   interviewers.list:
     args: {}
   interviews.create:
-    args: {"application_id": 1, "job_interview_id": 1, "interviewers": [{}], "starts_at": "2026-04-09T10:00:00Z", "ends_at": "2026-04-09T10:00:00Z", "external_event_id": "example"}
+    args: {"application_id": 1, "job_interview_id": 1, "interviewers": [{}], "starts_at": "2026-04-09T10:00:00Z", "ends_at": "2026-04-09T10:00:00Z", "external_event_id": "evt_972618"}
   interviews.delete:
     args: {"id": "42"}
   interviews.list:
@@ -264,7 +264,7 @@ apiExamples:
   jobInterviews.list:
     args: {}
   jobNotes.create:
-    args: {"job_id": 1, "user_id": 1, "body": "example", "visibility": "admin_only_visible"}
+    args: {"job_id": 1, "user_id": 1, "body": "Technical interview scheduled for next week.", "visibility": "admin_only_visible"}
   jobNotes.delete:
     args: {"id": "42"}
   jobNotes.list:
@@ -278,7 +278,7 @@ apiExamples:
   jobOwners.list:
     args: {}
   jobPostLocations.create:
-    args: {"job_post_id": 1, "type": "free_text", "value": "example"}
+    args: {"job_post_id": 1, "type": "free_text", "value": "Senior"}
   jobPostLocations.delete:
     args: {"id": "42"}
   jobPostLocations.list:
@@ -302,7 +302,7 @@ apiExamples:
   jobs.update:
     args: {"id": 42}
   notes.create:
-    args: {"body": "example", "visibility": "admin_only", "note_type": "EMAIL"}
+    args: {"body": "Technical interview scheduled for next week.", "visibility": "admin_only", "note_type": "EMAIL"}
   notes.delete:
     args: {"id": "42"}
   notes.list:
@@ -318,7 +318,7 @@ apiExamples:
   offers.update:
     args: {"id": 42}
   offices.create:
-    args: {"name": "example"}
+    args: {"name": "Engineering"}
   offices.list:
     args: {}
   offices.update:
@@ -350,7 +350,7 @@ apiExamples:
   prospectPools.list:
     args: {}
   referrers.create:
-    args: {"name": "example"}
+    args: {"name": "Engineering"}
   referrers.list:
     args: {}
   rejectionDetails.list:
@@ -374,13 +374,13 @@ apiExamples:
   scorecardQuestionCandidateAttributes.update:
     args: {"id": 42, "job_candidate_attribute_id": 1}
   scorecardQuestionOptions.create:
-    args: {"scorecard_question_id": 1, "name": "example"}
+    args: {"scorecard_question_id": 1, "name": "Engineering"}
   scorecardQuestionOptions.list:
     args: {}
   scorecardQuestionOptions.update:
     args: {"id": 42}
   scorecardQuestions.create:
-    args: {"interview_kit_id": 1, "question": "example", "answer_type": "text"}
+    args: {"interview_kit_id": 1, "question": "How did the candidate approach the design exercise?", "answer_type": "text"}
   scorecardQuestions.list:
     args: {}
   scorecardQuestions.update:
@@ -412,21 +412,21 @@ apiExamples:
   users.activate:
     args: {"id": 42}
   users.activateBulk:
-    args: {"data": ["example"]}
+    args: {"data": ["42"]}
   users.create:
-    args: {"first_name": "example", "last_name": "example", "primary_email": "ada@example.com"}
+    args: {"first_name": "Taylor", "last_name": "Jordan", "primary_email": "ada@example.com"}
   users.createMany:
-    args: {"data": [{"first_name": "example", "last_name": "example", "primary_email": "ada@example.com"}]}
+    args: {"data": [{"first_name": "Taylor", "last_name": "Jordan", "primary_email": "ada@example.com"}]}
   users.deactivate:
     args: {"id": 42}
   users.deactivateBulk:
-    args: {"data": ["example"]}
+    args: {"data": ["42"]}
   users.list:
     args: {}
   users.revokePermissions:
     args: {"id": 42}
   users.revokePermissionsBulk:
-    args: {"data": ["example"]}
+    args: {"data": ["42"]}
   users.update:
     args: {"id": 42}
   users.updateMany:
