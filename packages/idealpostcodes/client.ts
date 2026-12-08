@@ -244,8 +244,8 @@ const documentedReasons: Readonly<Record<string, string>> = {
 	'Invalid Key. For more information see https://docs.ideal-postcodes.co.uk/docs/guides/error-codes#4010':
 		'Invalid Key. For more information see https://docs.ideal-postcodes.co.uk/docs/guides/error-codes#4010',
 	'4010': 'Invalid Key',
-	'4020': 'Balance depleted',
-	'4021': 'Lookup limit reached',
+	'4020': 'Key balance depleted',
+	'4021': 'Lookup Limit Reached',
 	'Invalid request': 'Invalid request',
 	'Invalid Key': 'Invalid Key',
 	'Balance depleted': 'Balance depleted',
@@ -350,8 +350,7 @@ export function withoutRequestData(
 			: undefined;
 	const safeMessage =
 		typeof candidate === 'string' ? scrubSent(candidate, sent) : undefined;
-	const fallback =
-		mapped ?? (error.statusText || STATUS_CODES[status] || `HTTP ${status}`);
+	const fallback = mapped ?? STATUS_CODES[status] ?? `HTTP ${status}`;
 	const reason =
 		safeMessage && safeMessage !== REDACTED
 			? safeMessage
