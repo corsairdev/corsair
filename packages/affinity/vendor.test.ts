@@ -1,6 +1,7 @@
 // Literal requests and responses from Affinity's API v2 reference (developer.affinity.co,
 // version 2026-09-17): methods, URLs, bodies and example payloads copied from the docs.
 import { ApiError } from 'corsair/http';
+import { AFFINITY_UPLOAD_MAX_BYTES } from './client';
 import { createAffinityOperation } from './endpoints';
 import type { AffinityContext } from './index';
 
@@ -304,6 +305,39 @@ describe('Affinity API v2, literal docs examples', () => {
 		expect((error as ApiError).status).toBe(400);
 		expect((error as ApiError).message).toContain('[REDACTED] is too short');
 		expect(JSON.stringify((error as ApiError).body)).not.toContain('"Q ');
+	});
+
+	it('drops a small number from the body when Affinity quotes it back', async () => {
+		// A field value is customer data at any size; Affinity can echo it as a
+		// number and in its message.
+		respond([
+			400,
+			{
+				errors: [
+					{
+						code: 'validation',
+						message: 'Value 7500 is above the field maximum',
+						param: 'value',
+						value: 7500,
+					},
+				],
+			},
+		]);
+		const error = await createAffinityOperation('companies.fieldValues.update')(
+			context(),
+			{
+				companyId: 12345,
+				fieldId: 'field-14',
+				value: { type: 'number', data: 7500 },
+			},
+		).catch((caught: unknown) => caught);
+		expect((error as ApiError).status).toBe(400);
+		expect((error as ApiError).message).toContain('Value [REDACTED] is above');
+		expect(JSON.stringify((error as ApiError).body)).not.toContain('7500');
+	});
+
+	it('lets files up to the documented 100 MB through the local size check', () => {
+		expect(AFFINITY_UPLOAD_MAX_BYTES).toBe(100 * 1024 * 1024);
 	});
 
 	it("names the status itself, never the provider's status line", async () => {

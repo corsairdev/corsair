@@ -17,8 +17,11 @@ export const AFFINITY_API_VERSION = '2026-09-17';
 
 export const AFFINITY_DEFAULT_TIMEOUT_MS = 60_000;
 
-/** Largest file the upload routes send. */
-export const AFFINITY_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
+/**
+ * Largest file the upload routes send: Affinity takes files of 100 MB or
+ * smaller (read as MiB, so no file Affinity accepts is refused here).
+ */
+export const AFFINITY_UPLOAD_MAX_BYTES = 100 * 1024 * 1024;
 
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
@@ -368,7 +371,12 @@ type SentString = { text: string; wholeWord: boolean };
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
-	const visit = (value: unknown, depth: number, secret: boolean) => {
+	const visit = (
+		value: unknown,
+		depth: number,
+		secret: boolean,
+		sentBody = false,
+	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
@@ -377,22 +385,27 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		// Five digits or more (a phone number, an account id) is customer data under any key.
-		if (typeof value === 'number' && (secret || Math.abs(value) >= 10_000)) {
+		// Any number in the body is customer data (a field value of 7500); in the query
+		// (page sizes, limits) only five digits or more, or under a secret-looking key.
+		if (
+			typeof value === 'number' &&
+			(secret || sentBody || Math.abs(value) >= 10_000)
+		) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret);
+			for (const item of value) visit(item, depth + 1, secret, sentBody);
 			return;
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
 			// Text fields and file names; file contents are never read.
 			value.forEach((entry) => {
-				if (typeof entry === 'string') visit(entry, depth + 1, secret);
+				if (typeof entry === 'string')
+					visit(entry, depth + 1, secret, sentBody);
 				else if (typeof File !== 'undefined' && entry instanceof File) {
-					visit(entry.name, depth + 1, secret);
+					visit(entry.name, depth + 1, secret, sentBody);
 				}
 			});
 			return;
@@ -400,11 +413,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
 			}
 		}
 	};
-	visit(request.body, 0, false);
+	visit(request.body, 0, false, true);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
