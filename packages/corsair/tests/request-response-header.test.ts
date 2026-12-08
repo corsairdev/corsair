@@ -92,6 +92,7 @@ it.each([
 				headers: {
 					'content-type': 'application/json',
 					'retry-after': String(header),
+					'x-ratelimit-reset': String(Date.UTC(2026, 11, 10) / 1000),
 				},
 			}),
 		);

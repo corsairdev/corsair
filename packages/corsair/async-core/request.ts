@@ -11,6 +11,7 @@ import {
 	DEFAULT_RATE_LIMIT_CONFIG,
 	extractRateLimitInfo,
 	isRateLimitError,
+	readRetryAfter,
 	sleep,
 } from './rate-limit';
 
@@ -548,7 +549,7 @@ export const request = <T>(
 					options,
 					result,
 					options.includeServerRetryAfter && response.status >= 500
-						? extractRateLimitInfo(response, rateLimitConfig)
+						? { retryAfter: readRetryAfter(response, rateLimitConfig) }
 						: undefined,
 					response.ok ? [] : credentialValues(headers, options, url),
 				);

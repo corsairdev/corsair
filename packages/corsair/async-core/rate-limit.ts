@@ -32,7 +32,13 @@ export const DEFAULT_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	},
 };
 
-function parseRetryAfter(value: string): number | undefined {
+export function readRetryAfter(
+	response: Response,
+	config: RateLimitConfig,
+): number | undefined {
+	const header = config.headerNames.retryAfter;
+	const value = header && response.headers.get(header);
+	if (!value) return undefined;
 	if (/^\d+$/.test(value)) {
 		const delay = Number(value) * 1000;
 		return Number.isSafeInteger(delay) ? delay : undefined;
@@ -51,12 +57,8 @@ export function extractRateLimitInfo(
 ): RateLimitInfo {
 	const info: RateLimitInfo = {};
 
-	if (config.headerNames.retryAfter) {
-		const retryAfter = response.headers.get(config.headerNames.retryAfter);
-		if (retryAfter) {
-			info.retryAfter = parseRetryAfter(retryAfter);
-		}
-	}
+	const retryAfter = readRetryAfter(response, config);
+	if (retryAfter !== undefined) info.retryAfter = retryAfter;
 
 	if (config.headerNames.resetTime) {
 		const resetTime = response.headers.get(config.headerNames.resetTime);
@@ -67,7 +69,7 @@ export function extractRateLimitInfo(
 				const resetMs =
 					timestamp > 1000000000000 ? timestamp : timestamp * 1000;
 				info.rateLimitReset = resetMs;
-				if (info.retryAfter === undefined && resetMs > now) {
+				if (resetMs > now) {
 					info.retryAfter = resetMs - now;
 				}
 			}
