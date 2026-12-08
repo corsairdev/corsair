@@ -15,7 +15,7 @@ pnpm add @corsair-dev/zohorecruit
 | `attachments.delete` | `zohorecruit.api.attachments.delete` | `destructive` | Delete a file attached to a Recruit record. |
 | `attachments.download` | `zohorecruit.api.attachments.download` | `read` | Download a file attached to a Recruit record. |
 | `attachments.list` | `zohorecruit.api.attachments.list` | `read` | List attachments for a Recruit record. |
-| `attachments.upload` | `zohorecruit.api.attachments.upload` | `write` | Upload a file to a Recruit record. |
+| `attachments.upload` | `zohorecruit.api.attachments.upload` | `write` | Attach a file or URL to a record. Provide attachments_category or attachments_category_id. |
 | `customViews.get` | `zohorecruit.api.customViews.get` | `read` | Get a custom view for a Recruit module. |
 | `customViews.list` | `zohorecruit.api.customViews.list` | `read` | List custom views for a Recruit module. |
 | `fields.list` | `zohorecruit.api.fields.list` | `read` | List fields for a Recruit module. |

@@ -43,6 +43,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type ZohoRecruitCallContext = {
+	tenantId?: string;
 	key: string;
 	options: { region?: ZohoRecruitRegion };
 	keys?: ZohoRecruitApiDomainKeys;
