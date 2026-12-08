@@ -1,7 +1,6 @@
-import { logEventFromContext } from 'corsair/core';
+import { logEventFromContext, saveChanges } from 'corsair/core';
 import type { SlackWebhooks } from '../index';
 import { toMessageChanges } from './changes';
-import { saveChanges } from './save';
 import { createSlackEventMatch, verifySlackWebhookSignature } from './types';
 
 export const message: SlackWebhooks['message'] = {
