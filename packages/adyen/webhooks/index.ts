@@ -196,7 +196,11 @@ const standard: CorsairWebhook<AdyenContext, unknown, Standard> = {
 					)),
 		);
 		return checks
-			? { success: true, statusCode: 202, data: result.data }
+			? {
+					success: true,
+					statusCode: request.hubVerified === true ? 200 : 202,
+					data: result.data,
+				}
 			: {
 					success: false,
 					statusCode: 401,
@@ -228,7 +232,11 @@ const management: CorsairWebhook<AdyenContext, unknown, Management> = {
 			decode(request.rawBody ?? request.payload),
 		);
 		return result.success && managementEvent(result.data)
-			? { success: true, statusCode: 202, data: result.data }
+			? {
+					success: true,
+					statusCode: request.hubVerified === true ? 200 : 202,
+					data: result.data,
+				}
 			: {
 					success: false,
 					statusCode: 400,

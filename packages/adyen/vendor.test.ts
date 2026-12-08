@@ -210,3 +210,36 @@ it('verifies raw-body Management delivery and rejects edits after signing', asyn
 		}),
 	).toMatchObject({ success: false, statusCode: 401 });
 });
+
+it('accepts both webhook formats after Hub verification without a signing key', async () => {
+	const standard = publishedFixture.body;
+	await expect(
+		adyenWebhooks.notifications.standard.handler(
+			{ ...ctx, key: '' },
+			{
+				headers: {},
+				payload: standard,
+				hubVerified: true,
+			},
+		),
+	).resolves.toMatchObject({ success: true, statusCode: 200, data: standard });
+	const management = {
+		type: 'merchant.created',
+		data: { merchantId: 'TestMerchant' },
+	};
+	await expect(
+		adyenWebhooks.notifications.management.handler(
+			{ ...ctx, key: '' },
+			{
+				headers: {},
+				rawBody: JSON.stringify(management),
+				payload: management,
+				hubVerified: true,
+			},
+		),
+	).resolves.toMatchObject({
+		success: true,
+		statusCode: 200,
+		data: management,
+	});
+});

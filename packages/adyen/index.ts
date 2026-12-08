@@ -145,7 +145,8 @@ export function adyen<const T extends AdyenPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: AdyenKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if ((ctx.tenantId ?? 'default') === 'default' && options.webhookSecret)
+					return options.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -154,7 +155,7 @@ export function adyen<const T extends AdyenPluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) {
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveAdyenTarget({ key: options.key, options, keys: ctx.keys });
 				return options.key;
@@ -165,8 +166,16 @@ export function adyen<const T extends AdyenPluginOptions>(
 			if (!storedKey) throw new AuthMissingError('adyen', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkAdyenStoredPairing(options, ctx.keys);
-			await resolveAdyenTarget({ key: storedKey, options, keys: ctx.keys });
+			await checkAdyenStoredPairing(
+				(ctx.tenantId ?? 'default') === 'default' ? options : {},
+				ctx.keys,
+			);
+			await resolveAdyenTarget({
+				key: storedKey,
+				tenantId: ctx.tenantId,
+				options,
+				keys: ctx.keys,
+			});
 			return storedKey;
 		},
 	} satisfies InternalAdyenPlugin;

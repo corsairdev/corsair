@@ -1031,7 +1031,7 @@ export const adyenEndpointMeta = {
 		description: 'Get a list of terminal products.',
 	},
 	'companies.terminalSettings.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get terminal settings.',
 	},
 	'companies.terminalSettings.update': {
@@ -1226,19 +1226,19 @@ export const adyenEndpointMeta = {
 		description: 'Get a list of merchant accounts.',
 	},
 	'merchants.paymentMethodSettings.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Request a payment method.',
 	},
 	'merchants.paymentMethodSettings.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get payment method details.',
 	},
 	'merchants.paymentMethodSettings.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get all payment methods.',
 	},
 	'merchants.paymentMethodSettings.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a payment method.',
 	},
 	'merchants.paymentMethodSettingsAddApplePayDomains.create': {
@@ -1345,7 +1345,7 @@ export const adyenEndpointMeta = {
 		description: 'Update the terminal logo.',
 	},
 	'merchants.storesTerminalSettings.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get terminal settings.',
 	},
 	'merchants.storesTerminalSettings.update': {
@@ -1393,7 +1393,7 @@ export const adyenEndpointMeta = {
 		description: 'Get a list of terminal products.',
 	},
 	'merchants.terminalSettings.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get terminal settings.',
 	},
 	'merchants.terminalSettings.update': {
@@ -1514,7 +1514,7 @@ export const adyenEndpointMeta = {
 		description: 'Update the status of a payment link.',
 	},
 	'paymentMethods.balance.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Get the balance of a gift card.',
 	},
 	'paymentMethods.list': {
@@ -1570,7 +1570,7 @@ export const adyenEndpointMeta = {
 		description: 'Update a payment session.',
 	},
 	'storedPaymentMethods.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a token to store payment details.',
 	},
 	'storedPaymentMethods.delete': {
@@ -1603,7 +1603,7 @@ export const adyenEndpointMeta = {
 		description: 'Update the terminal logo.',
 	},
 	'stores.terminalSettings.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get terminal settings.',
 	},
 	'stores.terminalSettings.update': {
@@ -1645,7 +1645,7 @@ export const adyenEndpointMeta = {
 			'Update the logo (PATCH /v3/terminals/{terminalId}/terminalLogos).',
 	},
 	'terminals.terminalSettings.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get terminal settings.',
 	},
 	'terminals.terminalSettings.update': {

@@ -47,9 +47,7 @@ import { adyen } from '@corsair-dev/adyen';
 
 export const corsair = createCorsair({
 	plugins: [
-		adyen({
-			environment: 'test',
-		}),
+		adyen(),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -71,12 +69,10 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 Store the Adyen API key before the first call: `pnpm corsair setup --plugin=adyen --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
-Configure environment and, for live Checkout, the prefix from the Live Customer Area.
+Store environment and checkout_live_prefix on each connected account. Use the prefix assigned in the Live Customer Area for Live Checkout. For the default tenant, you can pass environment, checkoutLivePrefix and the matching key directly to the plugin.
 
 ```ts
-adyen({
-	environment: 'test',
-})
+adyen()
 ```
 
 More: [API Key](/concepts/api-key)
@@ -117,7 +113,7 @@ await tenant.adyen.api.companies.list({ pageNumber: 1, pageSize: 20 });
 const tenant = corsair.withTenant('acme');
 await tenant.adyen.api.payments.create({
 	merchantAccount: 'TestMerchant',
-	reference: 'order-fixture',
+	reference: 'order-78214',
 	amount: { currency: 'EUR', value: 1000 },
 	paymentMethod: {
 		type: 'scheme',
@@ -126,7 +122,7 @@ await tenant.adyen.api.payments.create({
 		encryptedExpiryYear: 'test_2030',
 		encryptedSecurityCode: 'test_737',
 	},
-	returnUrl: 'https://merchant.example/return',
+	returnUrl: 'https://portal.northwind.test/payments/return',
 });
 ```
 

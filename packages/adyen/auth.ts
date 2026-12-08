@@ -49,11 +49,17 @@ export async function checkAdyenStoredPairing(
 }
 
 export async function resolveAdyenTarget(
-	ctx: { key: string; options: AdyenAuthOptions; keys?: AdyenStoredKeys },
+	ctx: {
+		key: string;
+		tenantId?: string;
+		options: AdyenAuthOptions;
+		keys?: AdyenStoredKeys;
+	},
 	host?: string,
 ) {
+	const options = (ctx.tenantId ?? 'default') === 'default' ? ctx.options : {};
 	const environment = environmentOf(
-		ctx.options.environment ?? (await read(ctx.keys?.get_environment)),
+		options.environment ?? (await read(ctx.keys?.get_environment)),
 	);
 	const checkout = host === 'checkout-test.adyen.com';
 	let base = checkout
@@ -63,7 +69,7 @@ export async function resolveAdyenTarget(
 		base = 'https://management-live.adyen.com';
 		if (checkout) {
 			const prefix =
-				ctx.options.checkoutLivePrefix ??
+				options.checkoutLivePrefix ??
 				(await read(ctx.keys?.get_checkout_live_prefix));
 			if (!prefix || !/^[A-Za-z0-9][A-Za-z0-9-]{0,39}$/.test(prefix)) {
 				throw new AuthMissingError(

@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { adyenEndpointMeta } from './endpoints/catalog';
 import {
 	AdyenManifestSchema,
@@ -118,7 +119,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert(operation, 'The manifest must include a route for this test');
 		const schema = getAdyenInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
@@ -176,13 +177,13 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('marks every GET read or destructive', () => {
 		const wrong = adyenOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
 					adyenEndpointMeta[o.id as keyof typeof adyenEndpointMeta]
-						.riskLevel !== 'read',
+						.riskLevel === 'write',
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);

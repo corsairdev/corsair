@@ -57,7 +57,7 @@ pnpm add @corsair-dev/adyen
 | `companies.terminalOrders.update` | `adyen.api.companies.terminalOrders.update` | `destructive` | Update an order (PATCH /v3/companies/{companyId}/terminalOrders/{orderId}). |
 | `companies.terminalOrdersCancel.create` | `adyen.api.companies.terminalOrdersCancel.create` | `destructive` | Cancel an order (POST /v3/companies/{companyId}/terminalOrders/{orderId}/cancel). |
 | `companies.terminalProducts.list` | `adyen.api.companies.terminalProducts.list` | `read` | Get a list of terminal products. |
-| `companies.terminalSettings.get` | `adyen.api.companies.terminalSettings.get` | `read` | Get terminal settings. |
+| `companies.terminalSettings.get` | `adyen.api.companies.terminalSettings.get` | `destructive` | Get terminal settings. |
 | `companies.terminalSettings.update` | `adyen.api.companies.terminalSettings.update` | `write` | Update terminal settings. |
 | `companies.terminalThemes.create` | `adyen.api.companies.terminalThemes.create` | `write` | Create a terminal theme. |
 | `companies.terminalThemes.delete` | `adyen.api.companies.terminalThemes.delete` | `destructive` | Delete a terminal theme. |
@@ -103,10 +103,10 @@ pnpm add @corsair-dev/adyen
 | `merchants.create` | `adyen.api.merchants.create` | `write` | Create a merchant account. |
 | `merchants.get` | `adyen.api.merchants.get` | `read` | Get a merchant account. |
 | `merchants.list` | `adyen.api.merchants.list` | `read` | Get a list of merchant accounts. |
-| `merchants.paymentMethodSettings.create` | `adyen.api.merchants.paymentMethodSettings.create` | `write` | Request a payment method. |
-| `merchants.paymentMethodSettings.get` | `adyen.api.merchants.paymentMethodSettings.get` | `read` | Get payment method details. |
-| `merchants.paymentMethodSettings.list` | `adyen.api.merchants.paymentMethodSettings.list` | `read` | Get all payment methods. |
-| `merchants.paymentMethodSettings.update` | `adyen.api.merchants.paymentMethodSettings.update` | `write` | Update a payment method. |
+| `merchants.paymentMethodSettings.create` | `adyen.api.merchants.paymentMethodSettings.create` | `destructive` | Request a payment method. |
+| `merchants.paymentMethodSettings.get` | `adyen.api.merchants.paymentMethodSettings.get` | `destructive` | Get payment method details. |
+| `merchants.paymentMethodSettings.list` | `adyen.api.merchants.paymentMethodSettings.list` | `destructive` | Get all payment methods. |
+| `merchants.paymentMethodSettings.update` | `adyen.api.merchants.paymentMethodSettings.update` | `destructive` | Update a payment method. |
 | `merchants.paymentMethodSettingsAddApplePayDomains.create` | `adyen.api.merchants.paymentMethodSettingsAddApplePayDomains.create` | `write` | Add an Apple Pay domain. |
 | `merchants.paymentMethodSettingsGetApplePayDomains.get` | `adyen.api.merchants.paymentMethodSettingsGetApplePayDomains.get` | `read` | Get Apple Pay domains. |
 | `merchants.payoutSettings.create` | `adyen.api.merchants.payoutSettings.create` | `destructive` | Add a payout setting. |
@@ -131,7 +131,7 @@ pnpm add @corsair-dev/adyen
 | `merchants.stores.update` | `adyen.api.merchants.stores.update` | `write` | Update a store (PATCH /v3/merchants/{merchantId}/stores/{storeId}). |
 | `merchants.storesTerminalLogos.get` | `adyen.api.merchants.storesTerminalLogos.get` | `read` | Get the terminal logo. |
 | `merchants.storesTerminalLogos.update` | `adyen.api.merchants.storesTerminalLogos.update` | `write` | Update the terminal logo. |
-| `merchants.storesTerminalSettings.get` | `adyen.api.merchants.storesTerminalSettings.get` | `read` | Get terminal settings. |
+| `merchants.storesTerminalSettings.get` | `adyen.api.merchants.storesTerminalSettings.get` | `destructive` | Get terminal settings. |
 | `merchants.storesTerminalSettings.update` | `adyen.api.merchants.storesTerminalSettings.update` | `write` | Update terminal settings. |
 | `merchants.terminalLogos.get` | `adyen.api.merchants.terminalLogos.get` | `read` | Get the terminal logo. |
 | `merchants.terminalLogos.update` | `adyen.api.merchants.terminalLogos.update` | `write` | Update the terminal logo. |
@@ -142,7 +142,7 @@ pnpm add @corsair-dev/adyen
 | `merchants.terminalOrders.update` | `adyen.api.merchants.terminalOrders.update` | `destructive` | Update an order (PATCH /v3/merchants/{merchantId}/terminalOrders/{orderId}). |
 | `merchants.terminalOrdersCancel.create` | `adyen.api.merchants.terminalOrdersCancel.create` | `destructive` | Cancel an order (POST /v3/merchants/{merchantId}/terminalOrders/{orderId}/cancel). |
 | `merchants.terminalProducts.list` | `adyen.api.merchants.terminalProducts.list` | `read` | Get a list of terminal products. |
-| `merchants.terminalSettings.get` | `adyen.api.merchants.terminalSettings.get` | `read` | Get terminal settings. |
+| `merchants.terminalSettings.get` | `adyen.api.merchants.terminalSettings.get` | `destructive` | Get terminal settings. |
 | `merchants.terminalSettings.update` | `adyen.api.merchants.terminalSettings.update` | `write` | Update terminal settings. |
 | `merchants.terminalThemes.create` | `adyen.api.merchants.terminalThemes.create` | `write` | Create a terminal theme. |
 | `merchants.terminalThemes.delete` | `adyen.api.merchants.terminalThemes.delete` | `destructive` | Delete a terminal theme. |
@@ -170,7 +170,7 @@ pnpm add @corsair-dev/adyen
 | `paymentLinks.create` | `adyen.api.paymentLinks.create` | `write` | Create a payment link. |
 | `paymentLinks.get` | `adyen.api.paymentLinks.get` | `read` | Get a payment link (GET /v72/paymentLinks/{linkId}). |
 | `paymentLinks.update` | `adyen.api.paymentLinks.update` | `write` | Update the status of a payment link. |
-| `paymentMethods.balance.create` | `adyen.api.paymentMethods.balance.create` | `write` | Get the balance of a gift card. |
+| `paymentMethods.balance.create` | `adyen.api.paymentMethods.balance.create` | `read` | Get the balance of a gift card. |
 | `paymentMethods.list` | `adyen.api.paymentMethods.list` | `read` | Get a list of available payment methods. |
 | `payments.cancel` | `adyen.api.payments.cancel` | `destructive` | Cancel an authorised payment. |
 | `payments.cancelByReference` | `adyen.api.payments.cancelByReference` | `destructive` | Cancel an authorised payment. |
@@ -184,7 +184,7 @@ pnpm add @corsair-dev/adyen
 | `sessions.create` | `adyen.api.sessions.create` | `write` | Create a payment session. |
 | `sessions.get` | `adyen.api.sessions.get` | `read` | Get the result of a payment session. |
 | `sessions.update` | `adyen.api.sessions.update` | `write` | Update a payment session. |
-| `storedPaymentMethods.create` | `adyen.api.storedPaymentMethods.create` | `write` | Create a token to store payment details. |
+| `storedPaymentMethods.create` | `adyen.api.storedPaymentMethods.create` | `destructive` | Create a token to store payment details. |
 | `storedPaymentMethods.delete` | `adyen.api.storedPaymentMethods.delete` | `destructive` | Delete a token for stored payment details. |
 | `storedPaymentMethods.list` | `adyen.api.storedPaymentMethods.list` | `read` | Get tokens for stored payment details. |
 | `stores.create` | `adyen.api.stores.create` | `write` | Create a store (POST /v3/stores). |
@@ -192,7 +192,7 @@ pnpm add @corsair-dev/adyen
 | `stores.list` | `adyen.api.stores.list` | `read` | Get a list of stores. |
 | `stores.terminalLogos.get` | `adyen.api.stores.terminalLogos.get` | `read` | Get the terminal logo. |
 | `stores.terminalLogos.update` | `adyen.api.stores.terminalLogos.update` | `write` | Update the terminal logo. |
-| `stores.terminalSettings.get` | `adyen.api.stores.terminalSettings.get` | `read` | Get terminal settings. |
+| `stores.terminalSettings.get` | `adyen.api.stores.terminalSettings.get` | `destructive` | Get terminal settings. |
 | `stores.terminalSettings.update` | `adyen.api.stores.terminalSettings.update` | `write` | Update terminal settings. |
 | `stores.terminalThemesApply.create` | `adyen.api.stores.terminalThemesApply.create` | `write` | Apply a terminal theme. |
 | `stores.terminalThemesUnapply.create` | `adyen.api.stores.terminalThemesUnapply.create` | `write` | Unapply a terminal theme. |
@@ -202,7 +202,7 @@ pnpm add @corsair-dev/adyen
 | `terminals.scheduleActions.create` | `adyen.api.terminals.scheduleActions.create` | `write` | Create a terminal action. |
 | `terminals.terminalLogos.get` | `adyen.api.terminals.terminalLogos.get` | `read` | Get the terminal logo. |
 | `terminals.terminalLogos.update` | `adyen.api.terminals.terminalLogos.update` | `write` | Update the logo (PATCH /v3/terminals/{terminalId}/terminalLogos). |
-| `terminals.terminalSettings.get` | `adyen.api.terminals.terminalSettings.get` | `read` | Get terminal settings. |
+| `terminals.terminalSettings.get` | `adyen.api.terminals.terminalSettings.get` | `destructive` | Get terminal settings. |
 | `terminals.terminalSettings.update` | `adyen.api.terminals.terminalSettings.update` | `write` | Update terminal settings. |
 | `terminals.terminalThemesApply.create` | `adyen.api.terminals.terminalThemesApply.create` | `write` | Apply a terminal theme. |
 | `terminals.terminalThemesUnapply.create` | `adyen.api.terminals.terminalThemesUnapply.create` | `write` | Unapply a terminal theme. |
