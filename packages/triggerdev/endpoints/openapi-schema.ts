@@ -508,8 +508,14 @@ function buildOutputSchema(
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
 	if (operation.response === 'text') return TriggerDevTextResponseSchema;
+	const output = operation.output;
+	// Keep all documented trace fields typed even when a provider omits the shape markers.
+	const variants =
+		operation.id === 'runs.getTrace' && isRecord(output)
+			? output.oneOf
+			: undefined;
 	const schema = schemaFromOpenApi(
-		operation.output,
+		Array.isArray(variants) ? { allOf: variants } : output,
 		'response',
 		definitionCache,
 	);

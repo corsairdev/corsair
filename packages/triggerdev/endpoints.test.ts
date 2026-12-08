@@ -373,3 +373,51 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('sends one comma-separated status filter when listing runs', async () => {
+	reply(200, { data: [], pagination: {} });
+	await endpointFor('runs.list')(ctx(), {
+		filter: { status: ['QUEUED', 'EXECUTING'] },
+	});
+	const url = new URL(String(calls[0]?.url));
+	expect(url.pathname).toBe('/api/v1/runs');
+	expect(url.searchParams.getAll('filter[status]')).toEqual([
+		'QUEUED,EXECUTING',
+	]);
+});
+
+it('does not turn a negative schedule acknowledgement into success', async () => {
+	reply(200, { success: false });
+	await expect(
+		endpointFor('schedules.delete')(ctx(), { schedule_id: 'sched_4194' }),
+	).rejects.toThrow(/response did not match/);
+});
+
+it('redacts single-character environment variable values from errors', async () => {
+	reply(400, { message: "Rejected value 'x'" });
+	await expect(
+		endpointFor('envVars.create')(ctx(), {
+			projectRef: 'proj_4194',
+			env: 'dev',
+			name: 'DEPLOY_VALUE',
+			value: 'x',
+		}),
+	).rejects.toMatchObject({
+		message: expect.stringContaining("Rejected value '[REDACTED]'"),
+		body: { message: "Rejected value '[REDACTED]'" },
+	});
+});
+
+it('rejects malformed paged run traces and accepts inline JSON run payloads', async () => {
+	reply(200, { data: [], pagination: { next: 42 } });
+	await expect(
+		endpointFor('runs.getTrace')(
+			ctx(),
+			docs.apiExamples['runs.getTrace']?.args ?? {},
+		),
+	).rejects.toThrow(/response did not match/);
+	reply(200, { payload: ['a'], output: 42 });
+	await expect(
+		endpointFor('runs.get')(ctx(), docs.apiExamples['runs.get']?.args ?? {}),
+	).resolves.toMatchObject({ payload: ['a'], output: 42 });
+});

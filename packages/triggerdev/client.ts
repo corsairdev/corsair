@@ -342,7 +342,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+	/pass|secret|token|credential|key$|^value$|otp|code$|phone|number|email|address|to$|from$/i;
 
 type SentString = { text: string; wholeWord: boolean };
 

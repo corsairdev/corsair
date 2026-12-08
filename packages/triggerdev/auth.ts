@@ -1,5 +1,3 @@
-export const triggerdevAccountFields = ['webhook_signature'] as const;
-
 export type TriggerDevAuthOptions = { webhookSecret?: string };
 export type TriggerDevStoredKeys = {
 	get_api_key?: () => Promise<string | null | undefined>;

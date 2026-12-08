@@ -893,11 +893,11 @@ export type TriggerDevReplayWebhookDeliveryResponse = {
 
 export type TriggerDevRetrieveRunResponse = TriggerDevCommonRunObject & {
 	/** The payload that was sent to the task. Will be omitted if the request was made with a Public API key */
-	payload?: Record<string, TriggerDevJsonValue> | null;
+	payload?: TriggerDevJsonValue;
 	/** The presigned URL to download the payload. Will only be included if the payload is too large to be included in the response. Expires in 5 minutes. */
 	payloadPresignedUrl?: string | null;
 	/** The output of the run. Will be omitted if the request was made with a Public API key */
-	output?: Record<string, TriggerDevJsonValue> | null;
+	output?: TriggerDevJsonValue;
 	/** The presigned URL to download the output. Will only be included if the output is too large to be included in the response. Expires in 5 minutes. */
 	outputPresignedUrl?: string | null;
 	relatedRuns?: {

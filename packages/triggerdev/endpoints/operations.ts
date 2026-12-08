@@ -265,8 +265,16 @@ export function queryValue(value: unknown, join?: string): unknown {
 			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
 		);
 	}
-	// A map goes through as is: core writes it as `name[key]=value` (deepObject).
 	return value;
+}
+
+// Trigger.dev expects arrays within filter objects as comma-separated values.
+function filterQueryValue(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(String).join(',');
+	if (typeof value !== 'object' || value === null) return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([key, item]) => [key, filterQueryValue(item)]),
+	);
 }
 
 /**
@@ -355,7 +363,10 @@ export function createTriggerDevOperation<Id extends TriggerDevOperationId>(
 					headers[field.header ?? field.wire] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.wire] =
+						field.wire === 'filter'
+							? filterQueryValue(value)
+							: queryValue(value, field.join);
 					break;
 			}
 		}
@@ -475,12 +486,11 @@ export function createTriggerDevOperation<Id extends TriggerDevOperationId>(
 				contentType: binary.contentType ?? null,
 			};
 		} else if (operation.response === 'empty') {
-			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: JSON is fine, but bytes that aren't JSON point at
-			// something other than Trigger.dev (a proxy page) and throw instead of
-			// counting as a success.
-			decodeMaybeEmpty(id, await makeTriggerDevRequest(ctx, request));
-			response = { success: true };
+			const result = decodeMaybeEmpty(
+				id,
+				await makeTriggerDevRequest(ctx, request),
+			);
+			response = result === EMPTY ? { success: true } : result;
 		} else if (operation.responseHeader) {
 			const kept = operation.responseHeader;
 			const answer = await makeTriggerDevHeaderRequest(

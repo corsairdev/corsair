@@ -77,7 +77,7 @@ pnpm add @corsair-dev/triggerdev
 | `schedules.listTimezones` | `triggerdev.api.schedules.listTimezones` | `read` | Get all supported timezones. |
 | `schedules.update` | `triggerdev.api.schedules.update` | `destructive` | Update Schedule in Trigger.dev. |
 | `sessions.close` | `triggerdev.api.sessions.close` | `write` | Close a session in Trigger.dev. |
-| `sessions.create` | `triggerdev.api.sessions.create` | `write` | Create a session in Trigger.dev. |
+| `sessions.create` | `triggerdev.api.sessions.create` | `destructive` | Create a session in Trigger.dev. |
 | `sessions.get` | `triggerdev.api.sessions.get` | `read` | Retrieve a session in Trigger.dev. |
 | `sessions.list` | `triggerdev.api.sessions.list` | `read` | List sessions in Trigger.dev. |
 | `sessions.update` | `triggerdev.api.sessions.update` | `write` | Update a session in Trigger.dev. |
@@ -86,8 +86,8 @@ pnpm add @corsair-dev/triggerdev
 | `tasks.triggerBatchForTask` | `triggerdev.api.tasks.triggerBatchForTask` | `destructive` | Batch trigger a specific task. |
 | `waitpoints.complete` | `triggerdev.api.waitpoints.complete` | `destructive` | Complete a waitpoint token. |
 | `waitpoints.create` | `triggerdev.api.waitpoints.create` | `write` | Create a waitpoint token. |
-| `waitpoints.get` | `triggerdev.api.waitpoints.get` | `read` | Retrieve a waitpoint token. |
-| `waitpoints.list` | `triggerdev.api.waitpoints.list` | `read` | List waitpoint tokens. |
+| `waitpoints.get` | `triggerdev.api.waitpoints.get` | `destructive` | Retrieve a waitpoint token. |
+| `waitpoints.list` | `triggerdev.api.waitpoints.list` | `destructive` | List waitpoint tokens. |
 | `webhookDeliveries.get` | `triggerdev.api.webhookDeliveries.get` | `read` | Retrieve a webhook delivery. |
 | `webhookDeliveries.list` | `triggerdev.api.webhookDeliveries.list` | `read` | List webhook deliveries. |
 | `webhookDeliveries.replay` | `triggerdev.api.webhookDeliveries.replay` | `destructive` | Replay a webhook delivery. |

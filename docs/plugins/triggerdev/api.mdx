@@ -977,6 +977,7 @@ await corsair.triggerdev.api.dashboards.replace({
 	widgets: [{
 		title: 'Customer kickoff',
 		display: { type: 'table' },
+		query: 'SELECT run_id, status FROM runs LIMIT 10',
 	}],
 });
 ```
@@ -1210,6 +1211,7 @@ await corsair.triggerdev.api.dashboardWidgets.add({
 	dashboardId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
 	title: 'Customer kickoff',
 	display: { type: 'table' },
+	query: 'SELECT run_id, status FROM runs LIMIT 10',
 });
 ```
 
@@ -2519,7 +2521,7 @@ Execute a TRQL query.
 **Risk:** `read`
 
 ```ts
-await corsair.triggerdev.api.queries.execute({ query: 'status:completed' });
+await corsair.triggerdev.api.queries.execute({ query: 'SELECT run_id, status FROM runs LIMIT 10' });
 ```
 
 **Input**
@@ -2613,7 +2615,7 @@ Retrieve a queue in Trigger.dev.
 **Risk:** `read`
 
 ```ts
-await corsair.triggerdev.api.queues.get({ queueParam: 'default' });
+await corsair.triggerdev.api.queues.get({ queueParam: 'default', type: 'custom' });
 ```
 
 **Input**
@@ -2735,7 +2737,7 @@ Override queue concurrency limit.
 **Risk:** `write`
 
 ```ts
-await corsair.triggerdev.api.queues.overrideConcurrency({ queueParam: 'default', concurrencyLimit: 1 });
+await corsair.triggerdev.api.queues.overrideConcurrency({ queueParam: 'default', type: 'custom', concurrencyLimit: 1 });
 ```
 
 **Input**
@@ -2790,7 +2792,7 @@ Pause or resume a queue.
 **Risk:** `write`
 
 ```ts
-await corsair.triggerdev.api.queues.pause({ queueParam: 'default', action: 'pause' });
+await corsair.triggerdev.api.queues.pause({ queueParam: 'default', type: 'custom', action: 'pause' });
 ```
 
 **Input**
@@ -2845,7 +2847,7 @@ Reset queue concurrency limit.
 **Risk:** `write`
 
 ```ts
-await corsair.triggerdev.api.queues.resetConcurrency({ queueParam: 'default' });
+await corsair.triggerdev.api.queues.resetConcurrency({ queueParam: 'default', type: 'custom' });
 ```
 
 **Input**
@@ -2998,9 +3000,9 @@ await corsair.triggerdev.api.runs.get({ runId: 'run_abc123' });
 | `depth` | `number \| null` | No | The depth of the run in the task run hierarchy. The root run has a depth of 0. |
 | `batchId` | `string \| null` | No | The ID of the batch that this run belongs to |
 | `triggerFunction` | `string \| null` | No | The name of the function that triggered the run |
-| `payload` | `object \| null` | No | The payload that was sent to the task. Will be omitted if the request was made with a Public API key |
+| `payload` | `any \| null` | No | The payload that was sent to the task. Will be omitted if the request was made with a Public API key |
 | `payloadPresignedUrl` | `string \| null` | No | The presigned URL to download the payload. Will only be included if the payload is too large to be included in the response. Expires in 5 minutes. |
-| `output` | `object \| null` | No | The output of the run. Will be omitted if the request was made with a Public API key |
+| `output` | `any \| null` | No | The output of the run. Will be omitted if the request was made with a Public API key |
 | `outputPresignedUrl` | `string \| null` | No | The presigned URL to download the output. Will only be included if the output is too large to be included in the response. Expires in 5 minutes. |
 | `relatedRuns` | `object \| null` | No | — |
 | `schedule` | `object \| null` | No | The schedule that triggered the run. Will be omitted if the run was not triggered by a schedule |
@@ -3008,22 +3010,6 @@ await corsair.triggerdev.api.runs.get({ runId: 'run_abc123' });
 
 <AccordionGroup>
 <Accordion title="metadata full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="payload full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="output full type">
 
 ```ts
 {
@@ -3295,16 +3281,45 @@ await corsair.triggerdev.api.runs.getTrace({ runId: 'run_abc123' });
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | Spans on this page, in start-time order. A span can appear on two pages (in progress, then finished); keep the finished one. |
+| `attemptFailures` | `object[] \| null` | No | Failed-attempt records on this page. A span still in progress under a failed attempt of its run counts as errored. |
+| `pagination` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="trace full type">
 
 ```ts
 {
-  trace?: {
-    traceId?: string | null,
-    rootSpan?: {
+  traceId?: string | null,
+  rootSpan?: {
+    id?: string | null,
+    parentId?: string | null | null,
+    runId?: string | null,
+    data?: {
+      message?: string | null,
+      taskSlug?: string | null,
+      startTime?: string | null,
+      duration?: number | null,
+      isError?: boolean | null,
+      isPartial?: boolean | null,
+      isCancelled?: boolean | null,
+      level?: string | null,
+      attemptNumber?: number | null | null,
+      properties?: {
+      } | null,
+      events?: {
+        name?: string | null,
+        time?: string | null,
+        properties?: {
+        } | null
+      }[] | null
+    } | null,
+    children?: {
       id?: string | null,
       parentId?: string | null | null,
       runId?: string | null,
@@ -3350,61 +3365,55 @@ await corsair.triggerdev.api.runs.getTrace({ runId: 'run_abc123' });
             } | null
           }[] | null
         } | null,
-        children?: {
-          id?: string | null,
-          parentId?: string | null | null,
-          runId?: string | null,
-          data?: {
-            message?: string | null,
-            taskSlug?: string | null,
-            startTime?: string | null,
-            duration?: number | null,
-            isError?: boolean | null,
-            isPartial?: boolean | null,
-            isCancelled?: boolean | null,
-            level?: string | null,
-            attemptNumber?: number | null | null,
-            properties?: {
-            } | null,
-            events?: {
-              name?: string | null,
-              time?: string | null,
-              properties?: {
-              } | null
-            }[] | null
-          } | null,
-          children?: (recursive)[] | null
-        }[] | null
+        children?: (recursive)[] | null
       }[] | null
-    } | null
+    }[] | null
   } | null
-} | {
-  data?: {
-    id?: string | null,
-    parentId?: string | null,
-    runId?: string | null,
-    message?: string | null,
-    startTime?: string | null,
-    duration?: number | null,
-    isError?: boolean | null,
-    isPartial?: boolean | null,
-    isCancelled?: boolean | null,
-    level?: string | null,
-    attemptNumber?: number | null
-  }[] | null,
-  attemptFailures?: {
-    spanId?: string | null,
-    attemptNumber?: number | null,
-    runId?: string | null
-  }[] | null,
-  pagination?: {
-    next?: string | null,
-    truncated?: boolean | null
-  } | null
-}
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  parentId?: string | null,
+  runId?: string | null,
+  message?: string | null,
+  startTime?: string | null,
+  duration?: number | null,
+  isError?: boolean | null,
+  isPartial?: boolean | null,
+  isCancelled?: boolean | null,
+  level?: string | null,
+  attemptNumber?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attemptFailures full type">
+
+```ts
+{
+  spanId?: string | null,
+  attemptNumber?: number | null,
+  runId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  next?: string | null,
+  truncated?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -3759,9 +3768,9 @@ await corsair.triggerdev.api.runs.reschedule({ runId: 'run_abc123' });
 | `depth` | `number \| null` | No | The depth of the run in the task run hierarchy. The root run has a depth of 0. |
 | `batchId` | `string \| null` | No | The ID of the batch that this run belongs to |
 | `triggerFunction` | `string \| null` | No | The name of the function that triggered the run |
-| `payload` | `object \| null` | No | The payload that was sent to the task. Will be omitted if the request was made with a Public API key |
+| `payload` | `any \| null` | No | The payload that was sent to the task. Will be omitted if the request was made with a Public API key |
 | `payloadPresignedUrl` | `string \| null` | No | The presigned URL to download the payload. Will only be included if the payload is too large to be included in the response. Expires in 5 minutes. |
-| `output` | `object \| null` | No | The output of the run. Will be omitted if the request was made with a Public API key |
+| `output` | `any \| null` | No | The output of the run. Will be omitted if the request was made with a Public API key |
 | `outputPresignedUrl` | `string \| null` | No | The presigned URL to download the output. Will only be included if the output is too large to be included in the response. Expires in 5 minutes. |
 | `relatedRuns` | `object \| null` | No | — |
 | `schedule` | `object \| null` | No | The schedule that triggered the run. Will be omitted if the run was not triggered by a schedule |
@@ -3769,22 +3778,6 @@ await corsair.triggerdev.api.runs.reschedule({ runId: 'run_abc123' });
 
 <AccordionGroup>
 <Accordion title="metadata full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="payload full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="output full type">
 
 ```ts
 {
@@ -4498,7 +4491,7 @@ await corsair.triggerdev.api.sessions.close({ session: '1cae9c89-38e8-41dc-94c6-
 
 Create a session in Trigger.dev.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.triggerdev.api.sessions.create({
@@ -5112,7 +5105,7 @@ await corsair.triggerdev.api.waitpoints.create({});
 
 Retrieve a waitpoint token.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.triggerdev.api.waitpoints.get({ waitpointId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
@@ -5153,7 +5146,7 @@ await corsair.triggerdev.api.waitpoints.get({ waitpointId: '8a0f3a52-4b8e-4c8e-9
 
 List waitpoint tokens.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.triggerdev.api.waitpoints.list({});

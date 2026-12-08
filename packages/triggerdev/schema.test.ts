@@ -143,19 +143,28 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('requires approval before reading environment secrets', () => {
+	it('requires approval before reading environment secrets or waitpoint completion URLs', () => {
+		const restricted = new Set([
+			'envVars.get',
+			'envVars.list',
+			'waitpoints.get',
+			'waitpoints.list',
+		]);
 		const wrong = triggerdevOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
 					triggerdevEndpointMeta[o.id as keyof typeof triggerdevEndpointMeta]
-						.riskLevel !==
-					(o.id === 'envVars.get' || o.id === 'envVars.list'
-						? 'destructive'
-						: 'read'),
+						.riskLevel !== (restricted.has(o.id) ? 'destructive' : 'read'),
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
+	});
+
+	it('requires approval before creating a session that starts a run', () => {
+		expect(triggerdevEndpointMeta['sessions.create'].riskLevel).toBe(
+			'destructive',
+		);
 	});
 
 	it('gives every operation a description', () => {

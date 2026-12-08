@@ -523,7 +523,7 @@ export const triggerdevEndpointMeta = {
 		description: 'Close a session in Trigger.dev.',
 	},
 	'sessions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a session in Trigger.dev.',
 	},
 	'sessions.get': {
@@ -559,11 +559,11 @@ export const triggerdevEndpointMeta = {
 		description: 'Create a waitpoint token.',
 	},
 	'waitpoints.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Retrieve a waitpoint token.',
 	},
 	'waitpoints.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List waitpoint tokens.',
 	},
 	'webhookDeliveries.get': {

@@ -12,7 +12,6 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type { TriggerDevAuthOptions } from './auth';
-import { triggerdevAccountFields } from './auth';
 import { tryGetStoredKey } from './client';
 import {
 	triggerdevEndpointMeta as generatedEndpointMeta,
@@ -43,9 +42,7 @@ export type TriggerDevPluginOptions = TriggerDevAuthOptions & {
 };
 
 export const triggerdevAuthConfig = {
-	api_key: {
-		account: triggerdevAccountFields,
-	},
+	api_key: {},
 } as const satisfies PluginAuthConfig;
 
 export type TriggerDevContext = CorsairPluginContext<

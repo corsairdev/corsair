@@ -1,6 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { triggerdevAccountFields } from './auth';
 import { triggerdevOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { triggerdev } from './index';
@@ -39,7 +38,7 @@ describe('triggerdev plugin', () => {
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({
-			api_key: { account: [...triggerdevAccountFields] },
+			api_key: {},
 		});
 	});
 
