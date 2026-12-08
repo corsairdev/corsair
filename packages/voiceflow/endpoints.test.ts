@@ -21,7 +21,7 @@ type Captured = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
-	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	// `unknown` because the sent body is a JSON string or a FormData.
 	body: unknown;
 };
 
@@ -114,32 +114,21 @@ describe('every operation', () => {
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
-			if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
-			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
-			} else if (operation.response === 'empty') {
-				reply(204, undefined);
-			} else {
-				reply(
-					200,
-					output.type === 'array'
-						? []
-						: output.type === 'string'
-							? 'ok'
-							: output.type === 'integer' || output.type === 'number'
-								? 1
-								: output.type === 'boolean'
-									? true
-									: {},
-				);
-			}
+			reply(
+				200,
+				output.type === 'array'
+					? []
+					: output.type === 'string'
+						? 'ok'
+						: output.type === 'integer' || output.type === 'number'
+							? 1
+							: output.type === 'boolean'
+								? true
+								: {},
+			);
 			const args = docs.apiExamples[id]?.args ?? {};
 			const result = await endpointFor(id)(ctx(), args);
 			expect(calls).toHaveLength(1);
-			if (operation.response === 'empty') {
-				expect(result).toEqual({ success: true });
-			}
 			const url = new URL(String(calls[0]?.url));
 			const base = new URL(VOICEFLOW_API_BASE);
 			const properties = (operation.input.properties ?? {}) as Record<
@@ -241,14 +230,14 @@ describe('requests', () => {
 		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
 	});
 
-	it('uses the baseUrl option for a proxy', async () => {
+	it('uses the baseUrl option for EU Public Cloud or a private deployment', async () => {
 		expect(baseUrlOf({ key: KEY, options: {} })).toBe(VOICEFLOW_API_BASE);
 		expect(
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'https://egress-proxy.acme-support.dev/' },
+				options: { baseUrl: 'https://realtime-http-api.eu.voiceflow.com/' },
 			}),
-		).toBe('https://egress-proxy.acme-support.dev');
+		).toBe('https://realtime-http-api.eu.voiceflow.com');
 		expect(() =>
 			baseUrlOf({ key: KEY, options: { baseUrl: 'file:///etc/passwd' } }),
 		).toThrow('https URL');
@@ -256,7 +245,7 @@ describe('requests', () => {
 		expect(() =>
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'http://egress-proxy.acme-support.dev' },
+				options: { baseUrl: 'http://realtime-http-api.eu.voiceflow.com' },
 			}),
 		).toThrow('https URL');
 		expect(
@@ -280,10 +269,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = voiceflowOperations.find(
-			(o) =>
-				o.response === 'json' &&
-				!o.emptyOk &&
-				resolveSchema(o.output).type === 'object',
+			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
 		);
 		assert.ok(operation);
 		reply(200, [1, 2]);
@@ -350,9 +336,14 @@ describe('errors', () => {
 			new File([new Uint8Array([1])], 'alice@example.test.pdf'),
 		);
 		const error = new ApiError(
-			{ method: 'POST', url: '/upload', formData: undefined, body: form },
 			{
-				url: `${VOICEFLOW_API_BASE}/upload`,
+				method: 'POST',
+				url: '/v1/stable/document/text',
+				formData: undefined,
+				body: form,
+			},
+			{
+				url: `${VOICEFLOW_API_BASE}/v1/stable/document/text`,
 				ok: false,
 				status: 400,
 				statusText: 'Bad',

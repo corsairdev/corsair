@@ -35,7 +35,10 @@ export type VoiceflowPluginOptions = {
 	/** A Voiceflow Secret Key (personal or service key) from workspace Settings, sent as a Bearer token. Deletes need a key with delete permissions: a Custom key with them checked (the "Read & write" preset key gets 401 on deletes). */
 	key?: string;
 	/**
-	 * Override the Voiceflow API base URL for the default tenant, for example to use a proxy.
+	 * Voiceflow API base URL for the default tenant: EU Public Cloud
+	 * (`https://realtime-http-api.eu.voiceflow.com`) or a private deployment. Other
+	 * accounts use the `base_url` stored with their key, else US Public Cloud
+	 * (`https://realtime-api.voiceflow.com`).
 	 */
 	baseUrl?: string;
 	/**
@@ -62,7 +65,8 @@ export type VoiceflowPluginOptions = {
  * whose `project_id` matches, organization events to the one whose
  * `organization_id` matches. Connect one account per project that sends
  * webhooks; `organization_webhook_secret` holds the organization webhook's
- * own signing secret.
+ * own signing secret. `base_url` holds the API base of an account outside US
+ * Public Cloud (EU Public Cloud: `https://realtime-http-api.eu.voiceflow.com`).
  */
 export const voiceflowAuthConfig = {
 	api_key: {
@@ -70,6 +74,7 @@ export const voiceflowAuthConfig = {
 			'project_id',
 			'organization_id',
 			'organization_webhook_secret',
+			'base_url',
 		] as const,
 	},
 } as const satisfies PluginAuthConfig;

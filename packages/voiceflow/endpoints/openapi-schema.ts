@@ -1,4 +1,4 @@
-import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	VoiceflowOpenApiSchema,
@@ -429,26 +429,6 @@ function schemaFromOpenApi(
 	return withDescription(nullable ? schema.nullable() : schema, value);
 }
 
-/** What a route that answers with text (Markdown, plain text) returns. */
-export const VoiceflowTextResponseSchema = z
-	.object({
-		text: z.string().describe('The response body as text.'),
-		contentType: z
-			.string()
-			.nullable()
-			.describe('The content type Voiceflow answered with.'),
-	})
-	.strict();
-
-/** What a call that answers 2xx with no body returns. */
-export const VoiceflowEmptyResponseSchema = z
-	.object({
-		success: z
-			.literal(true)
-			.describe('Voiceflow accepted the call; it answered with no body.'),
-	})
-	.strict();
-
 // Built on first use, one operation at a time: converting every operation at
 // import would build every response model for an instance that may call two.
 const definitionCache = new Map<string, z.ZodType>();
@@ -492,31 +472,13 @@ export function getVoiceflowInputSchema(
 }
 
 function buildOutputSchema(operation: VoiceflowOperationDefinition): z.ZodType {
-	if (operation.response === 'empty') return VoiceflowEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	if (operation.response === 'text') return VoiceflowTextResponseSchema;
+	// The top-level response stays non-null: a null or empty body is malformed.
 	const schema = schemaFromOpenApi(
 		operation.output,
 		'response',
 		definitionCache,
 	);
-	const paging = operation.headerCursor;
-	if (paging) {
-		return z.object({
-			[paging.items]: schema.describe('This page of results.'),
-			nextCursor: z
-				.string()
-				.nullable()
-				.describe(
-					`Pass as ${paging.input} to read the next page; null on the last page.`,
-				),
-		});
-	}
-	return operation.emptyOk
-		? z.union([schema, VoiceflowEmptyResponseSchema])
-		: schema;
+	return schema;
 }
 
 export function getVoiceflowOutputSchema(id: string): z.ZodType {
@@ -581,8 +543,6 @@ export type VoiceflowInputField = {
 	header?: string;
 	/** A query list sent as one joined value (`include=chunks,memories`). */
 	join?: string;
-	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
-	slashes?: boolean;
 };
 
 const fieldCache = new Map<string, readonly VoiceflowInputField[]>();
@@ -616,7 +576,6 @@ export function voiceflowInputFields(
 			...(typeof record['x-corsair-join'] === 'string'
 				? { join: record['x-corsair-join'] }
 				: {}),
-			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
 		};
 	});
 	fieldCache.set(id, fields);
@@ -691,15 +650,7 @@ export function maskedIssuePath(
 	// `unknown` is necessary because the walk covers raw JSON Schema documents.
 	let current: unknown = mode === 'input' ? operation.input : operation.output;
 	const parts: string[] = [];
-	let rest = path;
-	// A header-paged output wraps the documented list in `{ <items>, nextCursor }`.
-	const paging = mode === 'output' ? operation.headerCursor : undefined;
-	if (paging && (path[0] === paging.items || path[0] === 'nextCursor')) {
-		parts.push(String(path[0]));
-		if (path[0] === 'nextCursor') return parts.join('.');
-		rest = path.slice(1);
-	}
-	for (const segment of rest) {
+	for (const segment of path) {
 		const options = alternatives(current);
 		if (typeof segment === 'number') {
 			parts.push(String(segment));

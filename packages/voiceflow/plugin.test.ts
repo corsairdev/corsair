@@ -44,6 +44,7 @@ describe('voiceflow plugin', () => {
 					'project_id',
 					'organization_id',
 					'organization_webhook_secret',
+					'base_url',
 				],
 			},
 		});

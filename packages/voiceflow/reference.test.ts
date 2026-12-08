@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { resolveVoiceflowBaseUrl, VOICEFLOW_API_BASE } from './client';
 import { voiceflow } from './index';
 
 jest.mock('corsair/core', () => ({
@@ -233,4 +234,57 @@ it('names the fields of a validation failure', async () => {
 	expect((error as ApiError).message).toBe(
 		'Voiceflow 400: Validation failed: truePrompt: Invalid input: expected string, received undefined; falsePrompt: Invalid input: expected string, received undefined',
 	);
+});
+
+// Rule 13: US and EU Public Cloud are separate deployments with separate keys
+// (https://www.voiceflow.com/docs/guides/migrate-from-us-to-eu-public-cloud.md).
+describe('EU Public Cloud and private deployments', () => {
+	const stored = (value: string | null) => ({
+		get_base_url: async () => value,
+	});
+
+	it('sends the default tenant to the baseUrl option', async () => {
+		const eu = createCorsair({
+			plugins: [
+				voiceflow({
+					key: KEY,
+					baseUrl: 'https://realtime-http-api.eu.voiceflow.com/',
+				}),
+			],
+		}).voiceflow.api;
+		const fetchMock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ workspaces: [] }));
+		await eu.workspaces.list({});
+		expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+			'https://realtime-http-api.eu.voiceflow.com/v1/stable/workspace',
+		);
+	});
+
+	it('uses each account’s stored base_url and ignores the option for other tenants', async () => {
+		await expect(
+			resolveVoiceflowBaseUrl({
+				key: KEY,
+				tenantId: 'tenant-eu',
+				options: { baseUrl: 'https://voiceflow.default-tenant.dev' },
+				keys: stored('https://realtime-http-api.eu.voiceflow.com/'),
+			}),
+		).resolves.toBe('https://realtime-http-api.eu.voiceflow.com');
+		await expect(
+			resolveVoiceflowBaseUrl({
+				key: KEY,
+				tenantId: 'tenant-us',
+				options: { baseUrl: 'https://voiceflow.default-tenant.dev' },
+				keys: stored(null),
+			}),
+		).resolves.toBe(VOICEFLOW_API_BASE);
+		await expect(
+			resolveVoiceflowBaseUrl({
+				key: KEY,
+				tenantId: 'tenant-eu',
+				options: {},
+				keys: stored('http://realtime-http-api.eu.voiceflow.com'),
+			}),
+		).rejects.toThrow(/https/);
+	});
 });

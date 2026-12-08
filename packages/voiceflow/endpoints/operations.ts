@@ -174,19 +174,6 @@ export function queryValue(value: unknown, join?: string): unknown {
 }
 
 /**
- * A path value that may hold slashes (`downloads/report.pdf`): each segment is
- * encoded on its own, so the slashes stay and nothing else can change the
- * route. Empty, `.` and `..` segments are refused.
- */
-export function encodeSlashPath(value: string): string {
-	const segments = value.replace(/^\/+/, '').split('/');
-	if (segments.some((part) => part === '' || part === '.' || part === '..')) {
-		throw new Error('Invalid Voiceflow file path');
-	}
-	return segments.map(encodeURIComponent).join('/');
-}
-
-/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
@@ -239,20 +226,9 @@ export function createVoiceflowOperation<Id extends VoiceflowOperationId>(
 			}
 		}
 
-		// Slash-keeping values are encoded here, segment by segment, and sent
-		// as they are; the route keeps its placeholder for error URLs.
-		const rawPathValues = new Set<string>();
-		for (const field of fields) {
-			const value = pathParameters[field.wire];
-			if (!field.slashes || value === undefined) continue;
-			pathParameters[field.wire] = encodeSlashPath(value);
-			rawPathValues.add(pathParameters[field.wire] as string);
-		}
-
 		const request: VoiceflowRequest = {
 			method: operation.method,
 			path: operation.path,
-			...(rawPathValues.size > 0 ? { rawPathValues } : {}),
 			pathParameters,
 			query,
 			headers,
