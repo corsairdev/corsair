@@ -79,6 +79,7 @@ export const BaseProviders = [
 	'attio',
 	'auth0',
 	'autom',
+	'aviationstack',
 	'avoma',
 	'aws',
 	'ayrshare',
@@ -107,6 +108,7 @@ export const BaseProviders = [
 	'bigmailer',
 	'bigml',
 	'bigpictureio',
+	'bingwebmaster',
 	'bird',
 	'bitbucket',
 	'bitwarden',
@@ -231,6 +233,7 @@ export const BaseProviders = [
 	'craftmypdf',
 	'crawl4ai',
 	'crisp',
+	'crowdin',
 	'crowterminal',
 	'currencyapi',
 	'currencyscoop',
@@ -251,6 +254,7 @@ export const BaseProviders = [
 	'dataforseo',
 	'datarobot',
 	'daytona',
+	'deepgram',
 	'deepl',
 	'deepline',
 	'deepseek',
@@ -294,6 +298,7 @@ export const BaseProviders = [
 	'echtpost',
 	'ecologi',
 	'egnyte',
+	'elasticemail',
 	'elevenlabs',
 	'elorus',
 	'emailable',
@@ -335,10 +340,12 @@ export const BaseProviders = [
 	'findymail',
 	'finerworks',
 	'finmei',
+	'finnhub',
 	'firebase',
 	'fireberry',
 	'firecrawl',
 	'fireflies',
+	'fireworks',
 	'fishaudio',
 	'fixer',
 	'flexisign',
@@ -359,6 +366,7 @@ export const BaseProviders = [
 	'freshbooks',
 	'freshdesk',
 	'freshsales',
+	'freshservice',
 	'front',
 	'fundable',
 	'gagelist',
@@ -394,6 +402,7 @@ export const BaseProviders = [
 	'googleanalytics',
 	'googleappsscript',
 	'googlebigquery',
+	'googlebusinessprofile',
 	'googlecalendar',
 	'googlecloud',
 	'googledriveactivity',
@@ -406,6 +415,7 @@ export const BaseProviders = [
 	'googledrive',
 	'googlemaps',
 	'googlemeet',
+	'googleplay',
 	'googlesheets',
 	'googlesearchconsole',
 	'googleslides',
@@ -414,6 +424,7 @@ export const BaseProviders = [
 	'gorgias',
 	'gosquared',
 	'grafana',
+	'grain',
 	'granola',
 	'greenhouse',
 	'griptape',
@@ -459,6 +470,7 @@ export const BaseProviders = [
 	'inboxkit',
 	'incidentio',
 	'infisical',
+	'influxdb',
 	'inkbox',
 	'insightoai',
 	'instabox',
@@ -473,6 +485,7 @@ export const BaseProviders = [
 	'jigsawstack',
 	'jina',
 	'jira',
+	'jobber',
 	'jobnimbus',
 	'jotform',
 	'judgeme',
@@ -525,6 +538,7 @@ export const BaseProviders = [
 	'livesession',
 	'lob',
 	'logodev',
+	'lokalise',
 	'lookerstudio',
 	'loomio',
 	'loops',
@@ -556,7 +570,9 @@ export const BaseProviders = [
 	'metabase',
 	'microsoftbookings',
 	'microsoftclarity',
+	'microsoftdefender',
 	'microsoftentraid',
+	'microsoftintune',
 	'microsoftplanner',
 	'microsofttodo',
 	'minerstat',
@@ -974,16 +990,20 @@ export const BaseProviders = [
 	'zernio',
 	'zohoanalytics',
 	'zohobigin',
+	'zohobilling',
 	'zohobookings',
 	'zohobooks',
+	'zohocampaigns',
 	'zohocreator',
 	'zohocrm',
 	'zohodesk',
 	'zohoexpense',
+	'zohoforms',
 	'zohoinventory',
 	'zohoinvoice',
 	'zohomail',
 	'zohopeople',
+	'zohosheet',
 	'zohosign',
 	'zohoworkdrive',
 	'zoom',
@@ -1057,6 +1077,7 @@ export const ProviderDisplayNames = {
 	attio: 'Attio',
 	auth0: 'Auth0',
 	autom: 'Autom',
+	aviationstack: 'Aviationstack',
 	avoma: 'Avoma',
 	aws: 'AWS',
 	ayrshare: 'Ayrshare',
@@ -1085,6 +1106,7 @@ export const ProviderDisplayNames = {
 	bigmailer: 'BigMailer',
 	bigml: 'BigML',
 	bigpictureio: 'BigPicture.io',
+	bingwebmaster: 'Bing Webmaster',
 	bird: 'Bird',
 	bitbucket: 'Bitbucket',
 	bitwarden: 'Bitwarden',
@@ -1209,6 +1231,7 @@ export const ProviderDisplayNames = {
 	craftmypdf: 'CraftMyPDF',
 	crawl4ai: 'Crawl4AI',
 	crisp: 'Crisp',
+	crowdin: 'Crowdin',
 	crowterminal: 'CrowTerminal',
 	currencyapi: 'currencyapi',
 	currencyscoop: 'CurrencyScoop',
@@ -1229,6 +1252,7 @@ export const ProviderDisplayNames = {
 	dataforseo: 'DataForSEO',
 	datarobot: 'DataRobot',
 	daytona: 'Daytona',
+	deepgram: 'Deepgram',
 	deepl: 'DeepL',
 	deepline: 'Deepline',
 	deepseek: 'DeepSeek',
@@ -1272,6 +1296,7 @@ export const ProviderDisplayNames = {
 	echtpost: 'Echtpost',
 	ecologi: 'Ecologi',
 	egnyte: 'Egnyte',
+	elasticemail: 'Elastic Email',
 	elevenlabs: 'ElevenLabs',
 	elorus: 'Elorus',
 	emailable: 'Emailable',
@@ -1313,10 +1338,12 @@ export const ProviderDisplayNames = {
 	findymail: 'Findymail',
 	finerworks: 'FinerWorks',
 	finmei: 'Finmei',
+	finnhub: 'Finnhub',
 	firebase: 'Firebase',
 	fireberry: 'Fireberry',
 	firecrawl: 'Firecrawl',
 	fireflies: 'Fireflies',
+	fireworks: 'Fireworks AI',
 	fishaudio: 'Fish Audio',
 	fixer: 'Fixer',
 	flexisign: 'Flexisign',
@@ -1337,6 +1364,7 @@ export const ProviderDisplayNames = {
 	freshbooks: 'FreshBooks',
 	freshdesk: 'Freshdesk',
 	freshsales: 'Freshsales',
+	freshservice: 'Freshservice',
 	front: 'Front',
 	fundable: 'Fundable',
 	gagelist: 'Gagelist',
@@ -1372,6 +1400,7 @@ export const ProviderDisplayNames = {
 	googleanalytics: 'Google Analytics',
 	googleappsscript: 'Google Apps Script',
 	googlebigquery: 'Google BigQuery',
+	googlebusinessprofile: 'Google Business Profile',
 	googlecalendar: 'Google Calendar',
 	googlecloud: 'Google Cloud',
 	googledriveactivity: 'Google Drive Activity',
@@ -1384,6 +1413,7 @@ export const ProviderDisplayNames = {
 	googledrive: 'Google Drive',
 	googlemaps: 'Google Maps',
 	googlemeet: 'Google Meet',
+	googleplay: 'Google Play',
 	googlesheets: 'Google Sheets',
 	googlesearchconsole: 'Google Search Console',
 	googleslides: 'Google Slides',
@@ -1392,6 +1422,7 @@ export const ProviderDisplayNames = {
 	gorgias: 'Gorgias',
 	gosquared: 'GoSquared',
 	grafana: 'Grafana',
+	grain: 'Grain',
 	granola: 'Granola',
 	greenhouse: 'Greenhouse',
 	griptape: 'Griptape',
@@ -1437,6 +1468,7 @@ export const ProviderDisplayNames = {
 	inboxkit: 'InboxKit',
 	incidentio: 'incident.io',
 	infisical: 'Infisical',
+	influxdb: 'InfluxDB',
 	inkbox: 'Inkbox',
 	insightoai: 'Insighto.ai',
 	instabox: 'InstaBox',
@@ -1451,6 +1483,7 @@ export const ProviderDisplayNames = {
 	jigsawstack: 'JigsawStack',
 	jina: 'Jina',
 	jira: 'Jira',
+	jobber: 'Jobber',
 	jobnimbus: 'JobNimbus',
 	jotform: 'Jotform',
 	judgeme: 'Judge.me',
@@ -1503,6 +1536,7 @@ export const ProviderDisplayNames = {
 	livesession: 'LiveSession',
 	lob: 'Lob',
 	logodev: 'Logo.dev',
+	lokalise: 'Lokalise',
 	lookerstudio: 'Looker Studio',
 	loomio: 'Loomio',
 	loops: 'Loops',
@@ -1534,7 +1568,9 @@ export const ProviderDisplayNames = {
 	metabase: 'Metabase',
 	microsoftbookings: 'Microsoft Bookings',
 	microsoftclarity: 'Microsoft Clarity',
+	microsoftdefender: 'Microsoft Defender',
 	microsoftentraid: 'Microsoft Entra ID',
+	microsoftintune: 'Microsoft Intune',
 	microsoftplanner: 'Microsoft Planner',
 	microsofttodo: 'Microsoft To Do',
 	minerstat: 'Minerstat',
@@ -1952,16 +1988,20 @@ export const ProviderDisplayNames = {
 	zernio: 'Zernio',
 	zohoanalytics: 'Zoho Analytics',
 	zohobigin: 'Zoho Bigin',
+	zohobilling: 'Zoho Billing',
 	zohobookings: 'Zoho Bookings',
 	zohobooks: 'Zoho Books',
+	zohocampaigns: 'Zoho Campaigns',
 	zohocreator: 'Zoho Creator',
 	zohocrm: 'Zoho CRM',
 	zohodesk: 'Zoho Desk',
 	zohoexpense: 'Zoho Expense',
+	zohoforms: 'Zoho Forms',
 	zohoinventory: 'Zoho Inventory',
 	zohoinvoice: 'Zoho Invoice',
 	zohomail: 'Zoho Mail',
 	zohopeople: 'Zoho People',
+	zohosheet: 'Zoho Sheet',
 	zohosign: 'Zoho Sign',
 	zohoworkdrive: 'Zoho WorkDrive',
 	zoom: 'Zoom',
@@ -2042,6 +2082,7 @@ export type AllProviders =
 	| 'attio'
 	| 'auth0'
 	| 'autom'
+	| 'aviationstack'
 	| 'avoma'
 	| 'aws'
 	| 'ayrshare'
@@ -2070,6 +2111,7 @@ export type AllProviders =
 	| 'bigmailer'
 	| 'bigml'
 	| 'bigpictureio'
+	| 'bingwebmaster'
 	| 'bird'
 	| 'bitbucket'
 	| 'bitwarden'
@@ -2194,6 +2236,7 @@ export type AllProviders =
 	| 'craftmypdf'
 	| 'crawl4ai'
 	| 'crisp'
+	| 'crowdin'
 	| 'crowterminal'
 	| 'currencyapi'
 	| 'currencyscoop'
@@ -2214,6 +2257,7 @@ export type AllProviders =
 	| 'dataforseo'
 	| 'datarobot'
 	| 'daytona'
+	| 'deepgram'
 	| 'deepl'
 	| 'deepline'
 	| 'deepseek'
@@ -2257,6 +2301,7 @@ export type AllProviders =
 	| 'echtpost'
 	| 'ecologi'
 	| 'egnyte'
+	| 'elasticemail'
 	| 'elevenlabs'
 	| 'elorus'
 	| 'emailable'
@@ -2298,10 +2343,12 @@ export type AllProviders =
 	| 'findymail'
 	| 'finerworks'
 	| 'finmei'
+	| 'finnhub'
 	| 'firebase'
 	| 'fireberry'
 	| 'firecrawl'
 	| 'fireflies'
+	| 'fireworks'
 	| 'fishaudio'
 	| 'fixer'
 	| 'flexisign'
@@ -2322,6 +2369,7 @@ export type AllProviders =
 	| 'freshbooks'
 	| 'freshdesk'
 	| 'freshsales'
+	| 'freshservice'
 	| 'front'
 	| 'fundable'
 	| 'gagelist'
@@ -2357,6 +2405,7 @@ export type AllProviders =
 	| 'googleanalytics'
 	| 'googleappsscript'
 	| 'googlebigquery'
+	| 'googlebusinessprofile'
 	| 'googlecalendar'
 	| 'googlecloud'
 	| 'googledriveactivity'
@@ -2369,6 +2418,7 @@ export type AllProviders =
 	| 'googledrive'
 	| 'googlemaps'
 	| 'googlemeet'
+	| 'googleplay'
 	| 'googlesheets'
 	| 'googlesearchconsole'
 	| 'googleslides'
@@ -2377,6 +2427,7 @@ export type AllProviders =
 	| 'gorgias'
 	| 'gosquared'
 	| 'grafana'
+	| 'grain'
 	| 'granola'
 	| 'greenhouse'
 	| 'griptape'
@@ -2422,6 +2473,7 @@ export type AllProviders =
 	| 'inboxkit'
 	| 'incidentio'
 	| 'infisical'
+	| 'influxdb'
 	| 'inkbox'
 	| 'insightoai'
 	| 'instabox'
@@ -2436,6 +2488,7 @@ export type AllProviders =
 	| 'jigsawstack'
 	| 'jina'
 	| 'jira'
+	| 'jobber'
 	| 'jobnimbus'
 	| 'jotform'
 	| 'judgeme'
@@ -2488,6 +2541,7 @@ export type AllProviders =
 	| 'livesession'
 	| 'lob'
 	| 'logodev'
+	| 'lokalise'
 	| 'lookerstudio'
 	| 'loomio'
 	| 'loops'
@@ -2519,7 +2573,9 @@ export type AllProviders =
 	| 'metabase'
 	| 'microsoftbookings'
 	| 'microsoftclarity'
+	| 'microsoftdefender'
 	| 'microsoftentraid'
+	| 'microsoftintune'
 	| 'microsoftplanner'
 	| 'microsofttodo'
 	| 'minerstat'
@@ -2937,16 +2993,20 @@ export type AllProviders =
 	| 'zernio'
 	| 'zohoanalytics'
 	| 'zohobigin'
+	| 'zohobilling'
 	| 'zohobookings'
 	| 'zohobooks'
+	| 'zohocampaigns'
 	| 'zohocreator'
 	| 'zohocrm'
 	| 'zohodesk'
 	| 'zohoexpense'
+	| 'zohoforms'
 	| 'zohoinventory'
 	| 'zohoinvoice'
 	| 'zohomail'
 	| 'zohopeople'
+	| 'zohosheet'
 	| 'zohosign'
 	| 'zohoworkdrive'
 	| 'zoom'
