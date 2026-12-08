@@ -26,7 +26,7 @@ import { VivaEngageSchema } from './schema';
 
 export type VivaEngagePluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
-	/** Optional access token for a short-lived run. */
+	/** Optional access token for short-lived runs by the default tenant. */
 	key?: string;
 	/**
 	 * Use a trusted API proxy for the default tenant.
@@ -152,7 +152,11 @@ export function vivaengage<const T extends VivaEngagePluginOptions>(
 				await attachManagedRefreshAuth(ctx, managed);
 				return result.accessToken;
 			}
-			throw new AuthMissingError('vivaengage', ctx.authType);
+			throw new AuthMissingError(
+				'vivaengage',
+				ctx.authType ?? 'oauth_2',
+				ctx.authType ? undefined : 'Connect an OAuth account for this tenant.',
+			);
 		},
 	} satisfies InternalVivaEngagePlugin;
 }
