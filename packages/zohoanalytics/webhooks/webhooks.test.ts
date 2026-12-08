@@ -28,6 +28,13 @@ it('reads a Zoho Analytics alert only under its tenant secret', async () => {
 		data: payload,
 	});
 	await expect(
+		webhook.handler({} as typeof ctx, {
+			...request,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
+	await expect(
 		webhook.handler({ ...ctx, key: 'another-tenant-secret' }, request),
 	).resolves.toMatchObject({ statusCode: 401 });
 	await expect(

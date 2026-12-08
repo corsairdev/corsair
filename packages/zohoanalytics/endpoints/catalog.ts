@@ -13,12 +13,12 @@ export const zohoanalyticsEndpointsNested = {
 		changeAlertStatus: op('alerts.changeAlertStatus'),
 		create: op('alerts.create'),
 		delete: op('alerts.delete'),
-		getAlertConfiguration: op('alerts.getAlertConfiguration'),
-		getAlertEvents: op('alerts.getAlertEvents'),
-		getAlertsInView: op('alerts.getAlertsInView'),
-		getAlertsInWorkspace: op('alerts.getAlertsInWorkspace'),
+		getConfiguration: op('alerts.getConfiguration'),
+		getEvents: op('alerts.getEvents'),
 		getViewMetadataFor: op('alerts.getViewMetadataFor'),
-		runAlert: op('alerts.runAlert'),
+		listByView: op('alerts.listByView'),
+		listByWorkspace: op('alerts.listByWorkspace'),
+		run: op('alerts.run'),
 		update: op('alerts.update'),
 	},
 	autoAnalysis: {
@@ -27,18 +27,18 @@ export const zohoanalyticsEndpointsNested = {
 	},
 	autoMl: {
 		autoMLWhatIfAnalysis: op('autoMl.autoMLWhatIfAnalysis'),
-		createAutoMLAnalysis: op('autoMl.createAutoMLAnalysis'),
-		createAutoMLAnalysisDeployment: op('autoMl.createAutoMLAnalysisDeployment'),
+		createAnalysis: op('autoMl.createAnalysis'),
+		createAnalysisDeployment: op('autoMl.createAnalysisDeployment'),
 		deleteAutoMLAnalysis: op('autoMl.deleteAutoMLAnalysis'),
 		deleteAutoMLAnalysisModel: op('autoMl.deleteAutoMLAnalysisModel'),
 		deleteAutoMLAnalysisModelDeployment: op(
 			'autoMl.deleteAutoMLAnalysisModelDeployment',
 		),
-		getAutoMLAnalysisDetails: op('autoMl.getAutoMLAnalysisDetails'),
-		getAutoMLAnalysisInOrg: op('autoMl.getAutoMLAnalysisInOrg'),
-		getAutoMLAnalysisInWorkspace: op('autoMl.getAutoMLAnalysisInWorkspace'),
+		getAnalysisDetails: op('autoMl.getAnalysisDetails'),
+		getAnalysisInOrg: op('autoMl.getAnalysisInOrg'),
+		getAnalysisInWorkspace: op('autoMl.getAnalysisInWorkspace'),
 		getDeploymentsForModel: op('autoMl.getDeploymentsForModel'),
-		runAutoMLAnalysis: op('autoMl.runAutoMLAnalysis'),
+		runAnalysis: op('autoMl.runAnalysis'),
 	},
 	backups: {
 		backupWorkspaceNow: op('backups.backupWorkspaceNow'),
@@ -51,10 +51,10 @@ export const zohoanalyticsEndpointsNested = {
 	columns: {
 		create: op('columns.create'),
 		delete: op('columns.delete'),
-		getColumnDependents: op('columns.getColumnDependents'),
-		hideColumns: op('columns.hideColumns'),
-		reorderColumns: op('columns.reorderColumns'),
-		showColumns: op('columns.showColumns'),
+		getDependents: op('columns.getDependents'),
+		hide: op('columns.hide'),
+		reorder: op('columns.reorder'),
+		show: op('columns.show'),
 		sortDataBy: op('columns.sortDataBy'),
 		update: op('columns.update'),
 	},
@@ -67,7 +67,7 @@ export const zohoanalyticsEndpointsNested = {
 	},
 	dashboards: {
 		create: op('dashboards.create'),
-		getDashboardMetadata: op('dashboards.getDashboardMetadata'),
+		getMetadata: op('dashboards.getMetadata'),
 		update: op('dashboards.update'),
 	},
 	domains: {
@@ -83,13 +83,13 @@ export const zohoanalyticsEndpointsNested = {
 		update: op('emailSchedules.update'),
 	},
 	embeds: {
-		getEmbedUrl: op('embeds.getEmbedUrl'),
+		getUrl: op('embeds.getUrl'),
 	},
 	exportJobs: {
-		createExportJobSQLQuery: op('exportJobs.createExportJobSQLQuery'),
-		createExportJobViewId: op('exportJobs.createExportJobViewId'),
+		createSQLQuery: op('exportJobs.createSQLQuery'),
+		createViewId: op('exportJobs.createViewId'),
 		downloadExportedData: op('exportJobs.downloadExportedData'),
-		getExportJobDetails: op('exportJobs.getExportJobDetails'),
+		getDetails: op('exportJobs.getDetails'),
 	},
 	exports: {
 		exportDataView: op('exports.exportDataView'),
@@ -123,20 +123,20 @@ export const zohoanalyticsEndpointsNested = {
 		),
 	},
 	groups: {
-		addGroupMembers: op('groups.addGroupMembers'),
+		addMembers: op('groups.addMembers'),
 		create: op('groups.create'),
 		delete: op('groups.delete'),
-		getGroupDetails: op('groups.getGroupDetails'),
+		getDetails: op('groups.getDetails'),
 		list: op('groups.list'),
-		removeGroupMembers: op('groups.removeGroupMembers'),
+		removeMembers: op('groups.removeMembers'),
 		update: op('groups.update'),
 	},
 	importJobs: {
 		batchImportExistingTable: op('importJobs.batchImportExistingTable'),
 		batchImportNewTable: op('importJobs.batchImportNewTable'),
-		createImportJobExistingTable: op('importJobs.createImportJobExistingTable'),
-		createImportJobNewTable: op('importJobs.createImportJobNewTable'),
-		getImportJobDetails: op('importJobs.getImportJobDetails'),
+		createExistingTable: op('importJobs.createExistingTable'),
+		createNewTable: op('importJobs.createNewTable'),
+		getDetails: op('importJobs.getDetails'),
 	},
 	imports: {
 		importDataExistingTable: op('imports.importDataExistingTable'),
@@ -144,16 +144,10 @@ export const zohoanalyticsEndpointsNested = {
 	},
 	linkedWorkspaces: {
 		create: op('linkedWorkspaces.create'),
+		getForMasterWorkspace: op('linkedWorkspaces.getForMasterWorkspace'),
+		getForOrganization: op('linkedWorkspaces.getForOrganization'),
 		getLinkableWorkspaces: op('linkedWorkspaces.getLinkableWorkspaces'),
-		getLinkedWorkspaceSyncDetails: op(
-			'linkedWorkspaces.getLinkedWorkspaceSyncDetails',
-		),
-		getLinkedWorkspacesForMasterWorkspace: op(
-			'linkedWorkspaces.getLinkedWorkspacesForMasterWorkspace',
-		),
-		getLinkedWorkspacesForOrganization: op(
-			'linkedWorkspaces.getLinkedWorkspacesForOrganization',
-		),
+		getSyncDetails: op('linkedWorkspaces.getSyncDetails'),
 		getWorkspaceLinkingCompatibility: op(
 			'linkedWorkspaces.getWorkspaceLinkingCompatibility',
 		),
@@ -186,13 +180,13 @@ export const zohoanalyticsEndpointsNested = {
 	},
 	queryTables: {
 		create: op('queryTables.create'),
-		getQueryTableDetails: op('queryTables.getQueryTableDetails'),
+		getDetails: op('queryTables.getDetails'),
 		list: op('queryTables.list'),
 		update: op('queryTables.update'),
 	},
 	reports: {
 		create: op('reports.create'),
-		getReportMetadata: op('reports.getReportMetadata'),
+		getMetadata: op('reports.getMetadata'),
 		update: op('reports.update'),
 	},
 	roles: {
@@ -227,30 +221,30 @@ export const zohoanalyticsEndpointsNested = {
 	slideshows: {
 		create: op('slideshows.create'),
 		delete: op('slideshows.delete'),
-		getSlideshowDetails: op('slideshows.getSlideshowDetails'),
-		getSlideshowUrl: op('slideshows.getSlideshowUrl'),
+		getDetails: op('slideshows.getDetails'),
+		getUrl: op('slideshows.getUrl'),
 		list: op('slideshows.list'),
 		update: op('slideshows.update'),
 	},
 	tables: {
 		create: op('tables.create'),
-		getTableMetadata: op('tables.getTableMetadata'),
+		getMetadata: op('tables.getMetadata'),
 	},
 	tags: {
-		addTagToViews: op('tags.addTagToViews'),
-		addTagsToView: op('tags.addTagsToView'),
+		addToView: op('tags.addToView'),
+		addToViews: op('tags.addToViews'),
 		create: op('tags.create'),
 		delete: op('tags.delete'),
 		getTaggedViews: op('tags.getTaggedViews'),
 		getView: op('tags.getView'),
 		list: op('tags.list'),
-		removeTagFromViews: op('tags.removeTagFromViews'),
-		removeTagsFromView: op('tags.removeTagsFromView'),
+		removeFromView: op('tags.removeFromView'),
+		removeFromViews: op('tags.removeFromViews'),
 		update: op('tags.update'),
 	},
 	trash: {
 		deleteTrashView: op('trash.deleteTrashView'),
-		getTrashViews: op('trash.getTrashViews'),
+		getViews: op('trash.getViews'),
 		restoreTrashView: op('trash.restoreTrashView'),
 	},
 	users: {
@@ -265,7 +259,7 @@ export const zohoanalyticsEndpointsNested = {
 	variables: {
 		create: op('variables.create'),
 		delete: op('variables.delete'),
-		getVariableDetails: op('variables.getVariableDetails'),
+		getDetails: op('variables.getDetails'),
 		list: op('variables.list'),
 		update: op('variables.update'),
 	},
@@ -277,9 +271,9 @@ export const zohoanalyticsEndpointsNested = {
 		create: op('views.create'),
 		createSimilar: op('views.createSimilar'),
 		delete: op('views.delete'),
-		getViewDependents: op('views.getViewDependents'),
-		getViewDetails: op('views.getViewDetails'),
-		getViewUrl: op('views.getViewUrl'),
+		getDependents: op('views.getDependents'),
+		getDetails: op('views.getDetails'),
+		getUrl: op('views.getUrl'),
 		list: op('views.list'),
 		saveAs: op('views.saveAs'),
 		update: op('views.update'),
@@ -306,7 +300,7 @@ export const zohoanalyticsEndpointsNested = {
 		delete: op('workspaces.delete'),
 		exportAsTemplate: op('workspaces.exportAsTemplate'),
 		get: op('workspaces.get'),
-		getWorkspaceSecretKey: op('workspaces.getWorkspaceSecretKey'),
+		revealSecretKey: op('workspaces.revealSecretKey'),
 		update: op('workspaces.update'),
 	},
 } as const;
@@ -317,18 +311,16 @@ export const zohoanalyticsEndpointSchemas = {
 	),
 	'alerts.create': zohoanalyticsSchemaEntry('alerts.create'),
 	'alerts.delete': zohoanalyticsSchemaEntry('alerts.delete'),
-	'alerts.getAlertConfiguration': zohoanalyticsSchemaEntry(
-		'alerts.getAlertConfiguration',
+	'alerts.getConfiguration': zohoanalyticsSchemaEntry(
+		'alerts.getConfiguration',
 	),
-	'alerts.getAlertEvents': zohoanalyticsSchemaEntry('alerts.getAlertEvents'),
-	'alerts.getAlertsInView': zohoanalyticsSchemaEntry('alerts.getAlertsInView'),
-	'alerts.getAlertsInWorkspace': zohoanalyticsSchemaEntry(
-		'alerts.getAlertsInWorkspace',
-	),
+	'alerts.getEvents': zohoanalyticsSchemaEntry('alerts.getEvents'),
 	'alerts.getViewMetadataFor': zohoanalyticsSchemaEntry(
 		'alerts.getViewMetadataFor',
 	),
-	'alerts.runAlert': zohoanalyticsSchemaEntry('alerts.runAlert'),
+	'alerts.listByView': zohoanalyticsSchemaEntry('alerts.listByView'),
+	'alerts.listByWorkspace': zohoanalyticsSchemaEntry('alerts.listByWorkspace'),
+	'alerts.run': zohoanalyticsSchemaEntry('alerts.run'),
 	'alerts.update': zohoanalyticsSchemaEntry('alerts.update'),
 	'autoAnalysis.autoAnalyseColumn': zohoanalyticsSchemaEntry(
 		'autoAnalysis.autoAnalyseColumn',
@@ -339,11 +331,9 @@ export const zohoanalyticsEndpointSchemas = {
 	'autoMl.autoMLWhatIfAnalysis': zohoanalyticsSchemaEntry(
 		'autoMl.autoMLWhatIfAnalysis',
 	),
-	'autoMl.createAutoMLAnalysis': zohoanalyticsSchemaEntry(
-		'autoMl.createAutoMLAnalysis',
-	),
-	'autoMl.createAutoMLAnalysisDeployment': zohoanalyticsSchemaEntry(
-		'autoMl.createAutoMLAnalysisDeployment',
+	'autoMl.createAnalysis': zohoanalyticsSchemaEntry('autoMl.createAnalysis'),
+	'autoMl.createAnalysisDeployment': zohoanalyticsSchemaEntry(
+		'autoMl.createAnalysisDeployment',
 	),
 	'autoMl.deleteAutoMLAnalysis': zohoanalyticsSchemaEntry(
 		'autoMl.deleteAutoMLAnalysis',
@@ -354,21 +344,19 @@ export const zohoanalyticsEndpointSchemas = {
 	'autoMl.deleteAutoMLAnalysisModelDeployment': zohoanalyticsSchemaEntry(
 		'autoMl.deleteAutoMLAnalysisModelDeployment',
 	),
-	'autoMl.getAutoMLAnalysisDetails': zohoanalyticsSchemaEntry(
-		'autoMl.getAutoMLAnalysisDetails',
+	'autoMl.getAnalysisDetails': zohoanalyticsSchemaEntry(
+		'autoMl.getAnalysisDetails',
 	),
-	'autoMl.getAutoMLAnalysisInOrg': zohoanalyticsSchemaEntry(
-		'autoMl.getAutoMLAnalysisInOrg',
+	'autoMl.getAnalysisInOrg': zohoanalyticsSchemaEntry(
+		'autoMl.getAnalysisInOrg',
 	),
-	'autoMl.getAutoMLAnalysisInWorkspace': zohoanalyticsSchemaEntry(
-		'autoMl.getAutoMLAnalysisInWorkspace',
+	'autoMl.getAnalysisInWorkspace': zohoanalyticsSchemaEntry(
+		'autoMl.getAnalysisInWorkspace',
 	),
 	'autoMl.getDeploymentsForModel': zohoanalyticsSchemaEntry(
 		'autoMl.getDeploymentsForModel',
 	),
-	'autoMl.runAutoMLAnalysis': zohoanalyticsSchemaEntry(
-		'autoMl.runAutoMLAnalysis',
-	),
+	'autoMl.runAnalysis': zohoanalyticsSchemaEntry('autoMl.runAnalysis'),
 	'backups.backupWorkspaceNow': zohoanalyticsSchemaEntry(
 		'backups.backupWorkspaceNow',
 	),
@@ -387,12 +375,10 @@ export const zohoanalyticsEndpointSchemas = {
 	),
 	'columns.create': zohoanalyticsSchemaEntry('columns.create'),
 	'columns.delete': zohoanalyticsSchemaEntry('columns.delete'),
-	'columns.getColumnDependents': zohoanalyticsSchemaEntry(
-		'columns.getColumnDependents',
-	),
-	'columns.hideColumns': zohoanalyticsSchemaEntry('columns.hideColumns'),
-	'columns.reorderColumns': zohoanalyticsSchemaEntry('columns.reorderColumns'),
-	'columns.showColumns': zohoanalyticsSchemaEntry('columns.showColumns'),
+	'columns.getDependents': zohoanalyticsSchemaEntry('columns.getDependents'),
+	'columns.hide': zohoanalyticsSchemaEntry('columns.hide'),
+	'columns.reorder': zohoanalyticsSchemaEntry('columns.reorder'),
+	'columns.show': zohoanalyticsSchemaEntry('columns.show'),
 	'columns.sortDataBy': zohoanalyticsSchemaEntry('columns.sortDataBy'),
 	'columns.update': zohoanalyticsSchemaEntry('columns.update'),
 	'connections.getDatasources': zohoanalyticsSchemaEntry(
@@ -411,9 +397,7 @@ export const zohoanalyticsEndpointSchemas = {
 		'connections.updateDatasource',
 	),
 	'dashboards.create': zohoanalyticsSchemaEntry('dashboards.create'),
-	'dashboards.getDashboardMetadata': zohoanalyticsSchemaEntry(
-		'dashboards.getDashboardMetadata',
-	),
+	'dashboards.getMetadata': zohoanalyticsSchemaEntry('dashboards.getMetadata'),
 	'dashboards.update': zohoanalyticsSchemaEntry('dashboards.update'),
 	'domains.disableDomainWorkspace': zohoanalyticsSchemaEntry(
 		'domains.disableDomainWorkspace',
@@ -431,19 +415,17 @@ export const zohoanalyticsEndpointSchemas = {
 		'emailSchedules.triggerEmailSchedule',
 	),
 	'emailSchedules.update': zohoanalyticsSchemaEntry('emailSchedules.update'),
-	'embeds.getEmbedUrl': zohoanalyticsSchemaEntry('embeds.getEmbedUrl'),
-	'exportJobs.createExportJobSQLQuery': zohoanalyticsSchemaEntry(
-		'exportJobs.createExportJobSQLQuery',
+	'embeds.getUrl': zohoanalyticsSchemaEntry('embeds.getUrl'),
+	'exportJobs.createSQLQuery': zohoanalyticsSchemaEntry(
+		'exportJobs.createSQLQuery',
 	),
-	'exportJobs.createExportJobViewId': zohoanalyticsSchemaEntry(
-		'exportJobs.createExportJobViewId',
+	'exportJobs.createViewId': zohoanalyticsSchemaEntry(
+		'exportJobs.createViewId',
 	),
 	'exportJobs.downloadExportedData': zohoanalyticsSchemaEntry(
 		'exportJobs.downloadExportedData',
 	),
-	'exportJobs.getExportJobDetails': zohoanalyticsSchemaEntry(
-		'exportJobs.getExportJobDetails',
-	),
+	'exportJobs.getDetails': zohoanalyticsSchemaEntry('exportJobs.getDetails'),
 	'exports.exportDataView': zohoanalyticsSchemaEntry('exports.exportDataView'),
 	'folders.changeFolderHierarchy': zohoanalyticsSchemaEntry(
 		'folders.changeFolderHierarchy',
@@ -483,14 +465,12 @@ export const zohoanalyticsEndpointSchemas = {
 	'formulas.getAggregateFormulasInWorkspace': zohoanalyticsSchemaEntry(
 		'formulas.getAggregateFormulasInWorkspace',
 	),
-	'groups.addGroupMembers': zohoanalyticsSchemaEntry('groups.addGroupMembers'),
+	'groups.addMembers': zohoanalyticsSchemaEntry('groups.addMembers'),
 	'groups.create': zohoanalyticsSchemaEntry('groups.create'),
 	'groups.delete': zohoanalyticsSchemaEntry('groups.delete'),
-	'groups.getGroupDetails': zohoanalyticsSchemaEntry('groups.getGroupDetails'),
+	'groups.getDetails': zohoanalyticsSchemaEntry('groups.getDetails'),
 	'groups.list': zohoanalyticsSchemaEntry('groups.list'),
-	'groups.removeGroupMembers': zohoanalyticsSchemaEntry(
-		'groups.removeGroupMembers',
-	),
+	'groups.removeMembers': zohoanalyticsSchemaEntry('groups.removeMembers'),
 	'groups.update': zohoanalyticsSchemaEntry('groups.update'),
 	'importJobs.batchImportExistingTable': zohoanalyticsSchemaEntry(
 		'importJobs.batchImportExistingTable',
@@ -498,15 +478,13 @@ export const zohoanalyticsEndpointSchemas = {
 	'importJobs.batchImportNewTable': zohoanalyticsSchemaEntry(
 		'importJobs.batchImportNewTable',
 	),
-	'importJobs.createImportJobExistingTable': zohoanalyticsSchemaEntry(
-		'importJobs.createImportJobExistingTable',
+	'importJobs.createExistingTable': zohoanalyticsSchemaEntry(
+		'importJobs.createExistingTable',
 	),
-	'importJobs.createImportJobNewTable': zohoanalyticsSchemaEntry(
-		'importJobs.createImportJobNewTable',
+	'importJobs.createNewTable': zohoanalyticsSchemaEntry(
+		'importJobs.createNewTable',
 	),
-	'importJobs.getImportJobDetails': zohoanalyticsSchemaEntry(
-		'importJobs.getImportJobDetails',
-	),
+	'importJobs.getDetails': zohoanalyticsSchemaEntry('importJobs.getDetails'),
 	'imports.importDataExistingTable': zohoanalyticsSchemaEntry(
 		'imports.importDataExistingTable',
 	),
@@ -516,20 +494,18 @@ export const zohoanalyticsEndpointSchemas = {
 	'linkedWorkspaces.create': zohoanalyticsSchemaEntry(
 		'linkedWorkspaces.create',
 	),
+	'linkedWorkspaces.getForMasterWorkspace': zohoanalyticsSchemaEntry(
+		'linkedWorkspaces.getForMasterWorkspace',
+	),
+	'linkedWorkspaces.getForOrganization': zohoanalyticsSchemaEntry(
+		'linkedWorkspaces.getForOrganization',
+	),
 	'linkedWorkspaces.getLinkableWorkspaces': zohoanalyticsSchemaEntry(
 		'linkedWorkspaces.getLinkableWorkspaces',
 	),
-	'linkedWorkspaces.getLinkedWorkspaceSyncDetails': zohoanalyticsSchemaEntry(
-		'linkedWorkspaces.getLinkedWorkspaceSyncDetails',
+	'linkedWorkspaces.getSyncDetails': zohoanalyticsSchemaEntry(
+		'linkedWorkspaces.getSyncDetails',
 	),
-	'linkedWorkspaces.getLinkedWorkspacesForMasterWorkspace':
-		zohoanalyticsSchemaEntry(
-			'linkedWorkspaces.getLinkedWorkspacesForMasterWorkspace',
-		),
-	'linkedWorkspaces.getLinkedWorkspacesForOrganization':
-		zohoanalyticsSchemaEntry(
-			'linkedWorkspaces.getLinkedWorkspacesForOrganization',
-		),
 	'linkedWorkspaces.getWorkspaceLinkingCompatibility': zohoanalyticsSchemaEntry(
 		'linkedWorkspaces.getWorkspaceLinkingCompatibility',
 	),
@@ -582,15 +558,11 @@ export const zohoanalyticsEndpointSchemas = {
 		'publishing.updatePublishConfigurations',
 	),
 	'queryTables.create': zohoanalyticsSchemaEntry('queryTables.create'),
-	'queryTables.getQueryTableDetails': zohoanalyticsSchemaEntry(
-		'queryTables.getQueryTableDetails',
-	),
+	'queryTables.getDetails': zohoanalyticsSchemaEntry('queryTables.getDetails'),
 	'queryTables.list': zohoanalyticsSchemaEntry('queryTables.list'),
 	'queryTables.update': zohoanalyticsSchemaEntry('queryTables.update'),
 	'reports.create': zohoanalyticsSchemaEntry('reports.create'),
-	'reports.getReportMetadata': zohoanalyticsSchemaEntry(
-		'reports.getReportMetadata',
-	),
+	'reports.getMetadata': zohoanalyticsSchemaEntry('reports.getMetadata'),
 	'reports.update': zohoanalyticsSchemaEntry('reports.update'),
 	'roles.createCustom': zohoanalyticsSchemaEntry('roles.createCustom'),
 	'roles.deleteCustom': zohoanalyticsSchemaEntry('roles.deleteCustom'),
@@ -627,34 +599,24 @@ export const zohoanalyticsEndpointSchemas = {
 	),
 	'slideshows.create': zohoanalyticsSchemaEntry('slideshows.create'),
 	'slideshows.delete': zohoanalyticsSchemaEntry('slideshows.delete'),
-	'slideshows.getSlideshowDetails': zohoanalyticsSchemaEntry(
-		'slideshows.getSlideshowDetails',
-	),
-	'slideshows.getSlideshowUrl': zohoanalyticsSchemaEntry(
-		'slideshows.getSlideshowUrl',
-	),
+	'slideshows.getDetails': zohoanalyticsSchemaEntry('slideshows.getDetails'),
+	'slideshows.getUrl': zohoanalyticsSchemaEntry('slideshows.getUrl'),
 	'slideshows.list': zohoanalyticsSchemaEntry('slideshows.list'),
 	'slideshows.update': zohoanalyticsSchemaEntry('slideshows.update'),
 	'tables.create': zohoanalyticsSchemaEntry('tables.create'),
-	'tables.getTableMetadata': zohoanalyticsSchemaEntry(
-		'tables.getTableMetadata',
-	),
-	'tags.addTagToViews': zohoanalyticsSchemaEntry('tags.addTagToViews'),
-	'tags.addTagsToView': zohoanalyticsSchemaEntry('tags.addTagsToView'),
+	'tables.getMetadata': zohoanalyticsSchemaEntry('tables.getMetadata'),
+	'tags.addToView': zohoanalyticsSchemaEntry('tags.addToView'),
+	'tags.addToViews': zohoanalyticsSchemaEntry('tags.addToViews'),
 	'tags.create': zohoanalyticsSchemaEntry('tags.create'),
 	'tags.delete': zohoanalyticsSchemaEntry('tags.delete'),
 	'tags.getTaggedViews': zohoanalyticsSchemaEntry('tags.getTaggedViews'),
 	'tags.getView': zohoanalyticsSchemaEntry('tags.getView'),
 	'tags.list': zohoanalyticsSchemaEntry('tags.list'),
-	'tags.removeTagFromViews': zohoanalyticsSchemaEntry(
-		'tags.removeTagFromViews',
-	),
-	'tags.removeTagsFromView': zohoanalyticsSchemaEntry(
-		'tags.removeTagsFromView',
-	),
+	'tags.removeFromView': zohoanalyticsSchemaEntry('tags.removeFromView'),
+	'tags.removeFromViews': zohoanalyticsSchemaEntry('tags.removeFromViews'),
 	'tags.update': zohoanalyticsSchemaEntry('tags.update'),
 	'trash.deleteTrashView': zohoanalyticsSchemaEntry('trash.deleteTrashView'),
-	'trash.getTrashViews': zohoanalyticsSchemaEntry('trash.getTrashViews'),
+	'trash.getViews': zohoanalyticsSchemaEntry('trash.getViews'),
 	'trash.restoreTrashView': zohoanalyticsSchemaEntry('trash.restoreTrashView'),
 	'users.changeUserRole': zohoanalyticsSchemaEntry('users.changeUserRole'),
 	'users.create': zohoanalyticsSchemaEntry('users.create'),
@@ -665,9 +627,7 @@ export const zohoanalyticsEndpointSchemas = {
 	'users.update': zohoanalyticsSchemaEntry('users.update'),
 	'variables.create': zohoanalyticsSchemaEntry('variables.create'),
 	'variables.delete': zohoanalyticsSchemaEntry('variables.delete'),
-	'variables.getVariableDetails': zohoanalyticsSchemaEntry(
-		'variables.getVariableDetails',
-	),
+	'variables.getDetails': zohoanalyticsSchemaEntry('variables.getDetails'),
 	'variables.list': zohoanalyticsSchemaEntry('variables.list'),
 	'variables.update': zohoanalyticsSchemaEntry('variables.update'),
 	'viewPreferences.addFavoriteView': zohoanalyticsSchemaEntry(
@@ -679,11 +639,9 @@ export const zohoanalyticsEndpointSchemas = {
 	'views.create': zohoanalyticsSchemaEntry('views.create'),
 	'views.createSimilar': zohoanalyticsSchemaEntry('views.createSimilar'),
 	'views.delete': zohoanalyticsSchemaEntry('views.delete'),
-	'views.getViewDependents': zohoanalyticsSchemaEntry(
-		'views.getViewDependents',
-	),
-	'views.getViewDetails': zohoanalyticsSchemaEntry('views.getViewDetails'),
-	'views.getViewUrl': zohoanalyticsSchemaEntry('views.getViewUrl'),
+	'views.getDependents': zohoanalyticsSchemaEntry('views.getDependents'),
+	'views.getDetails': zohoanalyticsSchemaEntry('views.getDetails'),
+	'views.getUrl': zohoanalyticsSchemaEntry('views.getUrl'),
 	'views.list': zohoanalyticsSchemaEntry('views.list'),
 	'views.saveAs': zohoanalyticsSchemaEntry('views.saveAs'),
 	'views.update': zohoanalyticsSchemaEntry('views.update'),
@@ -726,8 +684,8 @@ export const zohoanalyticsEndpointSchemas = {
 		'workspaces.exportAsTemplate',
 	),
 	'workspaces.get': zohoanalyticsSchemaEntry('workspaces.get'),
-	'workspaces.getWorkspaceSecretKey': zohoanalyticsSchemaEntry(
-		'workspaces.getWorkspaceSecretKey',
+	'workspaces.revealSecretKey': zohoanalyticsSchemaEntry(
+		'workspaces.revealSecretKey',
 	),
 	'workspaces.update': zohoanalyticsSchemaEntry('workspaces.update'),
 } satisfies RequiredPluginEndpointSchemas<typeof zohoanalyticsEndpointsNested>;
@@ -746,27 +704,27 @@ export const zohoanalyticsEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Alerts in Zoho Analytics.',
 	},
-	'alerts.getAlertConfiguration': {
+	'alerts.getConfiguration': {
 		riskLevel: 'read',
 		description: 'Get Alert Configuration.',
 	},
-	'alerts.getAlertEvents': {
+	'alerts.getEvents': {
 		riskLevel: 'read',
 		description: 'Get Alert Events in Zoho Analytics.',
-	},
-	'alerts.getAlertsInView': {
-		riskLevel: 'read',
-		description: 'Get Alerts In View in Zoho Analytics.',
-	},
-	'alerts.getAlertsInWorkspace': {
-		riskLevel: 'read',
-		description: 'Get Alerts In Workspace.',
 	},
 	'alerts.getViewMetadataFor': {
 		riskLevel: 'read',
 		description: 'Get View Metadata For Alert.',
 	},
-	'alerts.runAlert': {
+	'alerts.listByView': {
+		riskLevel: 'read',
+		description: 'Get Alerts In View in Zoho Analytics.',
+	},
+	'alerts.listByWorkspace': {
+		riskLevel: 'read',
+		description: 'Get Alerts In Workspace.',
+	},
+	'alerts.run': {
 		riskLevel: 'destructive',
 		description: 'Run Alert in Zoho Analytics.',
 	},
@@ -786,11 +744,11 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'AutoML What If Analysis.',
 	},
-	'autoMl.createAutoMLAnalysis': {
+	'autoMl.createAnalysis': {
 		riskLevel: 'destructive',
 		description: 'Create AutoML Analysis.',
 	},
-	'autoMl.createAutoMLAnalysisDeployment': {
+	'autoMl.createAnalysisDeployment': {
 		riskLevel: 'destructive',
 		description: 'Create AutoML Analysis Deployment.',
 	},
@@ -809,15 +767,15 @@ export const zohoanalyticsEndpointMeta = {
 		irreversible: true,
 		description: 'Delete AutoML Analysis Model Deployment.',
 	},
-	'autoMl.getAutoMLAnalysisDetails': {
+	'autoMl.getAnalysisDetails': {
 		riskLevel: 'read',
 		description: 'Get AutoML Analysis Details.',
 	},
-	'autoMl.getAutoMLAnalysisInOrg': {
+	'autoMl.getAnalysisInOrg': {
 		riskLevel: 'read',
 		description: 'Get AutoML Analysis In Org.',
 	},
-	'autoMl.getAutoMLAnalysisInWorkspace': {
+	'autoMl.getAnalysisInWorkspace': {
 		riskLevel: 'read',
 		description: 'Get AutoML Analysis In Workspace.',
 	},
@@ -825,7 +783,7 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Deployments For A Model.',
 	},
-	'autoMl.runAutoMLAnalysis': {
+	'autoMl.runAnalysis': {
 		riskLevel: 'write',
 		description: 'Run AutoML Analysis.',
 	},
@@ -862,19 +820,19 @@ export const zohoanalyticsEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Column in Zoho Analytics.',
 	},
-	'columns.getColumnDependents': {
+	'columns.getDependents': {
 		riskLevel: 'read',
 		description: 'Get Column Dependents.',
 	},
-	'columns.hideColumns': {
+	'columns.hide': {
 		riskLevel: 'write',
 		description: 'Hide Columns in Zoho Analytics.',
 	},
-	'columns.reorderColumns': {
+	'columns.reorder': {
 		riskLevel: 'write',
 		description: 'Reorder Columns in Zoho Analytics.',
 	},
-	'columns.showColumns': {
+	'columns.show': {
 		riskLevel: 'write',
 		description: 'Show Columns in Zoho Analytics.',
 	},
@@ -910,7 +868,7 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Dashboard in Zoho Analytics.',
 	},
-	'dashboards.getDashboardMetadata': {
+	'dashboards.getMetadata': {
 		riskLevel: 'read',
 		description: 'Read Dashboard Metadata.',
 	},
@@ -952,15 +910,15 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Update Email Schedule.',
 	},
-	'embeds.getEmbedUrl': {
+	'embeds.getUrl': {
 		riskLevel: 'read',
 		description: 'Get Embed URL in Zoho Analytics.',
 	},
-	'exportJobs.createExportJobSQLQuery': {
+	'exportJobs.createSQLQuery': {
 		riskLevel: 'read',
 		description: 'Create Export Job using SQL Query.',
 	},
-	'exportJobs.createExportJobViewId': {
+	'exportJobs.createViewId': {
 		riskLevel: 'read',
 		description: 'Create Export Job using View ID.',
 	},
@@ -968,7 +926,7 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Download Exported Data.',
 	},
-	'exportJobs.getExportJobDetails': {
+	'exportJobs.getDetails': {
 		riskLevel: 'read',
 		description: 'Get Export Job Details.',
 	},
@@ -1059,7 +1017,7 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Unified Metrics in Workspace.',
 	},
-	'groups.addGroupMembers': {
+	'groups.addMembers': {
 		riskLevel: 'write',
 		description: 'Add Group Members in Zoho Analytics.',
 	},
@@ -1072,7 +1030,7 @@ export const zohoanalyticsEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Group in Zoho Analytics.',
 	},
-	'groups.getGroupDetails': {
+	'groups.getDetails': {
 		riskLevel: 'read',
 		description: 'Get Group Details in Zoho Analytics.',
 	},
@@ -1080,7 +1038,7 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Group List in Zoho Analytics.',
 	},
-	'groups.removeGroupMembers': {
+	'groups.removeMembers': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove Group Members.',
@@ -1097,15 +1055,15 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Batch Import Data into New Table.',
 	},
-	'importJobs.createImportJobExistingTable': {
+	'importJobs.createExistingTable': {
 		riskLevel: 'write',
 		description: 'Create Import Job for an Existing Table.',
 	},
-	'importJobs.createImportJobNewTable': {
+	'importJobs.createNewTable': {
 		riskLevel: 'write',
 		description: 'Create Import Job for a New Table.',
 	},
-	'importJobs.getImportJobDetails': {
+	'importJobs.getDetails': {
 		riskLevel: 'read',
 		description: 'Get Import Job Details.',
 	},
@@ -1121,21 +1079,21 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Sync Linked Workspaces.',
 	},
+	'linkedWorkspaces.getForMasterWorkspace': {
+		riskLevel: 'read',
+		description: 'Get Linked Workspaces For Master Workspace.',
+	},
+	'linkedWorkspaces.getForOrganization': {
+		riskLevel: 'read',
+		description: 'Get Linked Workspaces For Organization.',
+	},
 	'linkedWorkspaces.getLinkableWorkspaces': {
 		riskLevel: 'read',
 		description: 'Get Linkable Workspaces.',
 	},
-	'linkedWorkspaces.getLinkedWorkspaceSyncDetails': {
+	'linkedWorkspaces.getSyncDetails': {
 		riskLevel: 'read',
 		description: 'Get Linked Workspace Sync Details.',
-	},
-	'linkedWorkspaces.getLinkedWorkspacesForMasterWorkspace': {
-		riskLevel: 'read',
-		description: 'Get Linked Workspaces For Master Workspace.',
-	},
-	'linkedWorkspaces.getLinkedWorkspacesForOrganization': {
-		riskLevel: 'read',
-		description: 'Get Linked Workspaces For Organization.',
 	},
 	'linkedWorkspaces.getWorkspaceLinkingCompatibility': {
 		riskLevel: 'read',
@@ -1221,7 +1179,7 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Query Table in Zoho Analytics.',
 	},
-	'queryTables.getQueryTableDetails': {
+	'queryTables.getDetails': {
 		riskLevel: 'read',
 		description: 'Get Query Table Details.',
 	},
@@ -1237,7 +1195,7 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Report in Zoho Analytics.',
 	},
-	'reports.getReportMetadata': {
+	'reports.getMetadata': {
 		riskLevel: 'read',
 		description: 'Read Report Metadata.',
 	},
@@ -1325,11 +1283,11 @@ export const zohoanalyticsEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Slideshow in Zoho Analytics.',
 	},
-	'slideshows.getSlideshowDetails': {
+	'slideshows.getDetails': {
 		riskLevel: 'read',
 		description: 'Get Slideshow Details.',
 	},
-	'slideshows.getSlideshowUrl': {
+	'slideshows.getUrl': {
 		riskLevel: 'read',
 		description: 'Get Slideshow URL in Zoho Analytics.',
 	},
@@ -1345,17 +1303,17 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create Table in Zoho Analytics.',
 	},
-	'tables.getTableMetadata': {
+	'tables.getMetadata': {
 		riskLevel: 'read',
 		description: 'Get Table Metadata in Zoho Analytics.',
 	},
-	'tags.addTagToViews': {
-		riskLevel: 'write',
-		description: 'Add Tag To Multiple Views.',
-	},
-	'tags.addTagsToView': {
+	'tags.addToView': {
 		riskLevel: 'write',
 		description: 'Add Multiple Tags To View.',
+	},
+	'tags.addToViews': {
+		riskLevel: 'write',
+		description: 'Add Tag To Multiple Views.',
 	},
 	'tags.create': {
 		riskLevel: 'write',
@@ -1378,15 +1336,15 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Tags List in Zoho Analytics.',
 	},
-	'tags.removeTagFromViews': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Remove Tag From Multiple Views.',
-	},
-	'tags.removeTagsFromView': {
+	'tags.removeFromView': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove Multiple Tags From View.',
+	},
+	'tags.removeFromViews': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Remove Tag From Multiple Views.',
 	},
 	'tags.update': {
 		riskLevel: 'write',
@@ -1397,7 +1355,7 @@ export const zohoanalyticsEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Trash View in Zoho Analytics.',
 	},
-	'trash.getTrashViews': {
+	'trash.getViews': {
 		riskLevel: 'read',
 		description: 'Get Trash Views in Zoho Analytics.',
 	},
@@ -1443,7 +1401,7 @@ export const zohoanalyticsEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Variable in Zoho Analytics.',
 	},
-	'variables.getVariableDetails': {
+	'variables.getDetails': {
 		riskLevel: 'read',
 		description: 'Get Variable Details.',
 	},
@@ -1477,15 +1435,15 @@ export const zohoanalyticsEndpointMeta = {
 		irreversible: true,
 		description: 'Delete View in Zoho Analytics.',
 	},
-	'views.getViewDependents': {
+	'views.getDependents': {
 		riskLevel: 'read',
 		description: 'Get View Dependents.',
 	},
-	'views.getViewDetails': {
+	'views.getDetails': {
 		riskLevel: 'read',
 		description: 'Get View Details in Zoho Analytics.',
 	},
-	'views.getViewUrl': {
+	'views.getUrl': {
 		riskLevel: 'read',
 		description: 'Get View URL in Zoho Analytics.',
 	},
@@ -1574,8 +1532,8 @@ export const zohoanalyticsEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Workspace Info in Zoho Analytics.',
 	},
-	'workspaces.getWorkspaceSecretKey': {
-		riskLevel: 'read',
+	'workspaces.revealSecretKey': {
+		riskLevel: 'destructive',
 		description: 'Get Workspace Secret Key.',
 	},
 	'workspaces.update': {

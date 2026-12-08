@@ -58,11 +58,12 @@ export type ZohoAnalyticsApiDomainKeys = {
 
 /**
  * The data center for a call: the one named by the `api_domain` stored with
- * the account (the token's own data center), else the `region` option, else
+ * the account (the token's own data center), else the default tenant's `region` option, else
  * US. A stored value that is blank or not a Zoho API host is ignored; a read
  * that fails throws.
  */
 export async function resolveZohoAnalyticsRegion(ctx: {
+	tenantId?: string;
 	options: { region?: ZohoAnalyticsRegion };
 	keys?: ZohoAnalyticsApiDomainKeys;
 }): Promise<ZohoAnalyticsRegion | undefined> {
@@ -73,7 +74,12 @@ export async function resolveZohoAnalyticsRegion(ctx: {
 		typeof stored === 'string'
 			? zohoanalyticsRegionFromApiDomain(stored)
 			: undefined;
-	return fromStored ?? ctx.options.region;
+	return (
+		fromStored ??
+		(ctx.tenantId === undefined || ctx.tenantId === 'default'
+			? ctx.options.region
+			: undefined)
+	);
 }
 
 export type ZohoAnalyticsRegion = keyof typeof REGION_DOMAIN;

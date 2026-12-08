@@ -58,7 +58,10 @@ function event(): CorsairWebhook<ZohoAnalyticsContext, Event, Event> {
 	return {
 		match: (request) => matchZohoAnalyticsWebhook(request),
 		handler: async (ctx, request) => {
-			if (!verifySecret(ctx.key, getHeader(request.headers, secretHeader))) {
+			if (
+				request.hubVerified !== true &&
+				!verifySecret(ctx.key, getHeader(request.headers, secretHeader))
+			) {
 				return {
 					success: false,
 					statusCode: 401,

@@ -18,26 +18,26 @@ export const ZOHOANALYTICS_OPERATION_IDS = [
 	'alerts.changeAlertStatus',
 	'alerts.create',
 	'alerts.delete',
-	'alerts.getAlertConfiguration',
-	'alerts.getAlertEvents',
-	'alerts.getAlertsInView',
-	'alerts.getAlertsInWorkspace',
+	'alerts.getConfiguration',
+	'alerts.getEvents',
+	'alerts.listByView',
+	'alerts.listByWorkspace',
 	'alerts.getViewMetadataFor',
-	'alerts.runAlert',
+	'alerts.run',
 	'alerts.update',
 	'autoAnalysis.autoAnalyseColumn',
 	'autoAnalysis.autoAnalyseView',
 	'autoMl.autoMLWhatIfAnalysis',
-	'autoMl.createAutoMLAnalysis',
-	'autoMl.createAutoMLAnalysisDeployment',
+	'autoMl.createAnalysis',
+	'autoMl.createAnalysisDeployment',
 	'autoMl.deleteAutoMLAnalysis',
 	'autoMl.deleteAutoMLAnalysisModel',
 	'autoMl.deleteAutoMLAnalysisModelDeployment',
-	'autoMl.getAutoMLAnalysisDetails',
-	'autoMl.getAutoMLAnalysisInOrg',
-	'autoMl.getAutoMLAnalysisInWorkspace',
+	'autoMl.getAnalysisDetails',
+	'autoMl.getAnalysisInOrg',
+	'autoMl.getAnalysisInWorkspace',
 	'autoMl.getDeploymentsForModel',
-	'autoMl.runAutoMLAnalysis',
+	'autoMl.runAnalysis',
 	'backups.backupWorkspaceNow',
 	'backups.downloadWorkspace',
 	'backups.getWorkspace',
@@ -46,10 +46,10 @@ export const ZOHOANALYTICS_OPERATION_IDS = [
 	'backups.restoreWorkspaceFrom',
 	'columns.create',
 	'columns.delete',
-	'columns.getColumnDependents',
-	'columns.hideColumns',
-	'columns.reorderColumns',
-	'columns.showColumns',
+	'columns.getDependents',
+	'columns.hide',
+	'columns.reorder',
+	'columns.show',
 	'columns.sortDataBy',
 	'columns.update',
 	'connections.getDatasources',
@@ -58,7 +58,7 @@ export const ZOHOANALYTICS_OPERATION_IDS = [
 	'connections.syncDatasource',
 	'connections.updateDatasource',
 	'dashboards.create',
-	'dashboards.getDashboardMetadata',
+	'dashboards.getMetadata',
 	'dashboards.update',
 	'domains.disableDomainWorkspace',
 	'domains.enableDomainWorkspace',
@@ -68,11 +68,11 @@ export const ZOHOANALYTICS_OPERATION_IDS = [
 	'emailSchedules.list',
 	'emailSchedules.triggerEmailSchedule',
 	'emailSchedules.update',
-	'embeds.getEmbedUrl',
-	'exportJobs.createExportJobSQLQuery',
-	'exportJobs.createExportJobViewId',
+	'embeds.getUrl',
+	'exportJobs.createSQLQuery',
+	'exportJobs.createViewId',
 	'exportJobs.downloadExportedData',
-	'exportJobs.getExportJobDetails',
+	'exportJobs.getDetails',
 	'exports.exportDataView',
 	'folders.changeFolderHierarchy',
 	'folders.changeFolderPosition',
@@ -94,25 +94,25 @@ export const ZOHOANALYTICS_OPERATION_IDS = [
 	'formulas.getAggregateFormulaList',
 	'formulas.getAggregateFormulaValue',
 	'formulas.getAggregateFormulasInWorkspace',
-	'groups.addGroupMembers',
+	'groups.addMembers',
 	'groups.create',
 	'groups.delete',
-	'groups.getGroupDetails',
+	'groups.getDetails',
 	'groups.list',
-	'groups.removeGroupMembers',
+	'groups.removeMembers',
 	'groups.update',
 	'importJobs.batchImportExistingTable',
 	'importJobs.batchImportNewTable',
-	'importJobs.createImportJobExistingTable',
-	'importJobs.createImportJobNewTable',
-	'importJobs.getImportJobDetails',
+	'importJobs.createExistingTable',
+	'importJobs.createNewTable',
+	'importJobs.getDetails',
 	'imports.importDataExistingTable',
 	'imports.importDataNewTable',
 	'linkedWorkspaces.create',
 	'linkedWorkspaces.getLinkableWorkspaces',
-	'linkedWorkspaces.getLinkedWorkspaceSyncDetails',
-	'linkedWorkspaces.getLinkedWorkspacesForMasterWorkspace',
-	'linkedWorkspaces.getLinkedWorkspacesForOrganization',
+	'linkedWorkspaces.getSyncDetails',
+	'linkedWorkspaces.getForMasterWorkspace',
+	'linkedWorkspaces.getForOrganization',
 	'linkedWorkspaces.getWorkspaceLinkingCompatibility',
 	'linkedWorkspaces.linkWorkspaces',
 	'linkedWorkspaces.unlinkWorkspaces',
@@ -133,11 +133,11 @@ export const ZOHOANALYTICS_OPERATION_IDS = [
 	'publishing.removePublicPermission',
 	'publishing.updatePublishConfigurations',
 	'queryTables.create',
-	'queryTables.getQueryTableDetails',
+	'queryTables.getDetails',
 	'queryTables.list',
 	'queryTables.update',
 	'reports.create',
-	'reports.getReportMetadata',
+	'reports.getMetadata',
 	'reports.update',
 	'roles.createCustom',
 	'roles.deleteCustom',
@@ -158,24 +158,24 @@ export const ZOHOANALYTICS_OPERATION_IDS = [
 	'shares.updateSharedDetailsForView',
 	'slideshows.create',
 	'slideshows.delete',
-	'slideshows.getSlideshowDetails',
-	'slideshows.getSlideshowUrl',
+	'slideshows.getDetails',
+	'slideshows.getUrl',
 	'slideshows.list',
 	'slideshows.update',
 	'tables.create',
-	'tables.getTableMetadata',
-	'tags.addTagToViews',
-	'tags.addTagsToView',
+	'tables.getMetadata',
+	'tags.addToViews',
+	'tags.addToView',
 	'tags.create',
 	'tags.delete',
 	'tags.getTaggedViews',
 	'tags.getView',
 	'tags.list',
-	'tags.removeTagFromViews',
-	'tags.removeTagsFromView',
+	'tags.removeFromViews',
+	'tags.removeFromView',
 	'tags.update',
 	'trash.deleteTrashView',
-	'trash.getTrashViews',
+	'trash.getViews',
 	'trash.restoreTrashView',
 	'users.changeUserRole',
 	'users.create',
@@ -186,7 +186,7 @@ export const ZOHOANALYTICS_OPERATION_IDS = [
 	'users.update',
 	'variables.create',
 	'variables.delete',
-	'variables.getVariableDetails',
+	'variables.getDetails',
 	'variables.list',
 	'variables.update',
 	'viewPreferences.addFavoriteView',
@@ -194,9 +194,9 @@ export const ZOHOANALYTICS_OPERATION_IDS = [
 	'views.create',
 	'views.createSimilar',
 	'views.delete',
-	'views.getViewDependents',
-	'views.getViewDetails',
-	'views.getViewUrl',
+	'views.getDependents',
+	'views.getDetails',
+	'views.getUrl',
 	'views.list',
 	'views.saveAs',
 	'views.update',
@@ -217,7 +217,7 @@ export const ZOHOANALYTICS_OPERATION_IDS = [
 	'workspaces.delete',
 	'workspaces.exportAsTemplate',
 	'workspaces.get',
-	'workspaces.getWorkspaceSecretKey',
+	'workspaces.revealSecretKey',
 	'workspaces.update',
 ] as const;
 
@@ -7631,7 +7631,7 @@ export type ZohoAnalyticsOperationInputs = {
 		workspace_id: string;
 		CONFIG: ZohoAnalyticsSchedulesAlertsDeleteAlertsConfigInput;
 	};
-	'alerts.getAlertConfiguration': {
+	'alerts.getConfiguration': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7639,7 +7639,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the alert. */
 		alert_id: string;
 	};
-	'alerts.getAlertEvents': {
+	'alerts.getEvents': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7649,7 +7649,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** Configuration for this request. As this is a GET request, the value must be stringified and URL encoded before it is sent. */
 		CONFIG?: ZohoAnalyticsSchedulesAlertsGetAlertEventsConfigInput;
 	};
-	'alerts.getAlertsInView': {
+	'alerts.listByView': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7657,7 +7657,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the view. */
 		view_id: string;
 	};
-	'alerts.getAlertsInWorkspace': {
+	'alerts.listByWorkspace': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7671,7 +7671,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the view. */
 		view_id: string;
 	};
-	'alerts.runAlert': {
+	'alerts.run': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7719,14 +7719,14 @@ export type ZohoAnalyticsOperationInputs = {
 		model_id: string;
 		CONFIG: ZohoAnalyticsDsmlAutoMLWhatIfAnalysisConfigInput;
 	};
-	'autoMl.createAutoMLAnalysis': {
+	'autoMl.createAnalysis': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
 		workspace_id: string;
 		CONFIG: ZohoAnalyticsDsmlCreateAutoMLAnalysisConfigInput;
 	};
-	'autoMl.createAutoMLAnalysisDeployment': {
+	'autoMl.createAnalysisDeployment': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7765,7 +7765,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the AutoML analysis deployment. */
 		deployment_id: string;
 	};
-	'autoMl.getAutoMLAnalysisDetails': {
+	'autoMl.getAnalysisDetails': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7773,11 +7773,11 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the AutoML analysis. */
 		analysis_id: string;
 	};
-	'autoMl.getAutoMLAnalysisInOrg': {
+	'autoMl.getAnalysisInOrg': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 	};
-	'autoMl.getAutoMLAnalysisInWorkspace': {
+	'autoMl.getAnalysisInWorkspace': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7793,7 +7793,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the AutoML analysis model. */
 		model_id: string;
 	};
-	'autoMl.runAutoMLAnalysis': {
+	'autoMl.runAnalysis': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7869,7 +7869,7 @@ export type ZohoAnalyticsOperationInputs = {
 		column_id: string;
 		CONFIG?: ZohoAnalyticsDataModelingSchemaDeleteColumnConfigInput;
 	};
-	'columns.getColumnDependents': {
+	'columns.getDependents': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7879,7 +7879,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the column. */
 		column_id: string;
 	};
-	'columns.hideColumns': {
+	'columns.hide': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7888,7 +7888,7 @@ export type ZohoAnalyticsOperationInputs = {
 		view_id: string;
 		CONFIG: ZohoAnalyticsDataModelingSchemaHideShowColumnConfigInput;
 	};
-	'columns.reorderColumns': {
+	'columns.reorder': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7897,7 +7897,7 @@ export type ZohoAnalyticsOperationInputs = {
 		view_id: string;
 		CONFIG: ZohoAnalyticsDataModelingSchemaReorderColumnsConfigInput;
 	};
-	'columns.showColumns': {
+	'columns.show': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -7974,7 +7974,7 @@ export type ZohoAnalyticsOperationInputs = {
 		workspace_id: string;
 		CONFIG: ZohoAnalyticsReportsDashboardsCreateDashboardConfigInput;
 	};
-	'dashboards.getDashboardMetadata': {
+	'dashboards.getMetadata': {
 		/** ID of the organization that owns the workspace. */
 		organization_id: string;
 		/** ID of the workspace that contains the dashboard. */
@@ -8052,7 +8052,7 @@ export type ZohoAnalyticsOperationInputs = {
 		schedule_id: string;
 		CONFIG: ZohoAnalyticsSchedulesAlertsUpdateEmailScheduleConfigInput;
 	};
-	'embeds.getEmbedUrl': {
+	'embeds.getUrl': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8062,7 +8062,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** Config parameter that controls the permissions carried by the embed URL, the rows and columns visible through it, and how long it stays valid. As this is a GET request, the value must be stringified and URL encoded before it is sent. */
 		CONFIG?: ZohoAnalyticsSharePublishGetEmbedUrlConfigInput;
 	};
-	'exportJobs.createExportJobSQLQuery': {
+	'exportJobs.createSQLQuery': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8070,7 +8070,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** JSONObject with configuration to create an export job using an SQL SELECT statement. (Refer `ExportJobConfigSQLQuery` schema). As this is a GET request, the value must be stringified and URL encoded before it is sent. */
 		CONFIG: ZohoAnalyticsDataOperationsExportJobConfigSQLQueryInput;
 	};
-	'exportJobs.createExportJobViewId': {
+	'exportJobs.createViewId': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8088,7 +8088,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** The unique identifier of the import/export job. */
 		job_id: string;
 	};
-	'exportJobs.getExportJobDetails': {
+	'exportJobs.getDetails': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8281,7 +8281,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the workspace. */
 		workspace_id: string;
 	};
-	'groups.addGroupMembers': {
+	'groups.addMembers': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8305,7 +8305,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the group. */
 		group_id: string;
 	};
-	'groups.getGroupDetails': {
+	'groups.getDetails': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8319,7 +8319,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the workspace. */
 		workspace_id: string;
 	};
-	'groups.removeGroupMembers': {
+	'groups.removeMembers': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8357,7 +8357,7 @@ export type ZohoAnalyticsOperationInputs = {
 		FILE: FileInput;
 		CONFIG: ZohoAnalyticsDataOperationsBatchImportConfigNewTableInput;
 	};
-	'importJobs.createImportJobExistingTable': {
+	'importJobs.createExistingTable': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8368,7 +8368,7 @@ export type ZohoAnalyticsOperationInputs = {
 		FILE: FileInput;
 		CONFIG: ZohoAnalyticsDataOperationsBulkImportConfigExistingTableInput;
 	};
-	'importJobs.createImportJobNewTable': {
+	'importJobs.createNewTable': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8377,7 +8377,7 @@ export type ZohoAnalyticsOperationInputs = {
 		FILE: FileInput;
 		CONFIG: ZohoAnalyticsDataOperationsBulkImportConfigNewTableInput;
 	};
-	'importJobs.getImportJobDetails': {
+	'importJobs.getDetails': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8422,7 +8422,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** The ID of the workspace. It can be obtained using any of the workspace list APIs. */
 		workspace_id: string;
 	};
-	'linkedWorkspaces.getLinkedWorkspaceSyncDetails': {
+	'linkedWorkspaces.getSyncDetails': {
 		/** The ID of the organization in which the operation has to be performed. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** The ID of the workspace. It can be obtained using any of the workspace list APIs. */
@@ -8430,13 +8430,13 @@ export type ZohoAnalyticsOperationInputs = {
 		/** Configuration for this request. As this is a GET request, the value must be stringified and URL encoded before it is sent. */
 		CONFIG?: ZohoAnalyticsWorkspaceManagementGetLinkedWorkspaceSyncDetailsConfigInput;
 	};
-	'linkedWorkspaces.getLinkedWorkspacesForMasterWorkspace': {
+	'linkedWorkspaces.getForMasterWorkspace': {
 		/** The ID of the organization in which the operation has to be performed. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** The ID of the workspace. It can be obtained using any of the workspace list APIs. */
 		workspace_id: string;
 	};
-	'linkedWorkspaces.getLinkedWorkspacesForOrganization': {
+	'linkedWorkspaces.getForOrganization': {
 		/** The ID of the organization in which the operation has to be performed. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 	};
@@ -8581,7 +8581,7 @@ export type ZohoAnalyticsOperationInputs = {
 		workspace_id: string;
 		CONFIG: ZohoAnalyticsDataModelingSchemaCreateQueryTableConfigInput;
 	};
-	'queryTables.getQueryTableDetails': {
+	'queryTables.getDetails': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8613,7 +8613,7 @@ export type ZohoAnalyticsOperationInputs = {
 		workspace_id: string;
 		CONFIG: ZohoAnalyticsReportsDashboardsCreateReportConfigInput;
 	};
-	'reports.getReportMetadata': {
+	'reports.getMetadata': {
 		/** ID of the organization that owns the workspace. */
 		organization_id: string;
 		/** ID of the workspace that contains the analysis view. */
@@ -8761,7 +8761,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the slide. */
 		slide_id: string;
 	};
-	'slideshows.getSlideshowDetails': {
+	'slideshows.getDetails': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8769,7 +8769,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the slide. */
 		slide_id: string;
 	};
-	'slideshows.getSlideshowUrl': {
+	'slideshows.getUrl': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8801,7 +8801,7 @@ export type ZohoAnalyticsOperationInputs = {
 		workspace_id: string;
 		CONFIG: ZohoAnalyticsDataModelingSchemaCreateTableConfigInput;
 	};
-	'tables.getTableMetadata': {
+	'tables.getMetadata': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8809,7 +8809,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the view. */
 		view_id: string;
 	};
-	'tags.addTagToViews': {
+	'tags.addToViews': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8818,7 +8818,7 @@ export type ZohoAnalyticsOperationInputs = {
 		tag_id: string;
 		CONFIG: ZohoAnalyticsViewsManagementAddTagToViewsConfigInput;
 	};
-	'tags.addTagsToView': {
+	'tags.addToView': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8866,7 +8866,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the workspace. */
 		workspace_id: string;
 	};
-	'tags.removeTagFromViews': {
+	'tags.removeFromViews': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8875,7 +8875,7 @@ export type ZohoAnalyticsOperationInputs = {
 		tag_id: string;
 		CONFIG: ZohoAnalyticsViewsManagementRemoveTagFromViewsConfigInput;
 	};
-	'tags.removeTagsFromView': {
+	'tags.removeFromView': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8902,7 +8902,7 @@ export type ZohoAnalyticsOperationInputs = {
 		view_id: string;
 		CONFIG?: ZohoAnalyticsViewsManagementDeleteTrashViewConfigInput;
 	};
-	'trash.getTrashViews': {
+	'trash.getViews': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -8965,7 +8965,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the variable. */
 		variable_id: string;
 	};
-	'variables.getVariableDetails': {
+	'variables.getDetails': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -9031,7 +9031,7 @@ export type ZohoAnalyticsOperationInputs = {
 		view_id: string;
 		CONFIG?: ZohoAnalyticsViewsManagementDeleteViewConfigInput;
 	};
-	'views.getViewDependents': {
+	'views.getDependents': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -9039,7 +9039,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** ID of the view. */
 		view_id: string;
 	};
-	'views.getViewDetails': {
+	'views.getDetails': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the view. */
@@ -9047,7 +9047,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** JSONObject that controls whether extended metadata is returned along with the base view attributes. As this is a GET request, the value must be stringified and URL encoded before it is sent. */
 		CONFIG?: ZohoAnalyticsViewsManagementGetViewDetailsConfigInput;
 	};
-	'views.getViewUrl': {
+	'views.getUrl': {
 		/** Organization ID. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** ID of the workspace. */
@@ -9197,7 +9197,7 @@ export type ZohoAnalyticsOperationInputs = {
 		/** JSONObject that controls the details returned for the workspace. As this is a GET request, the value must be stringified and URL encoded before it is sent. */
 		CONFIG?: ZohoAnalyticsWorkspaceManagementGetWorkspaceInfoConfigInput;
 	};
-	'workspaces.getWorkspaceSecretKey': {
+	'workspaces.revealSecretKey': {
 		/** The ID of the organization in which the operation has to be performed. It is shown in the Zoho Analytics UI under Settings > Organisation. */
 		organization_id: string;
 		/** The ID of the workspace. It can be obtained using any of the workspace list APIs. */
@@ -9224,12 +9224,12 @@ export type ZohoAnalyticsOperationOutputs = {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'alerts.getAlertConfiguration': ZohoAnalyticsSchedulesAlertsGetAlertConfigurationResponse;
-	'alerts.getAlertEvents': ZohoAnalyticsSchedulesAlertsGetAlertEventsResponse;
-	'alerts.getAlertsInView': ZohoAnalyticsSchedulesAlertsGetAlertsInViewResponse;
-	'alerts.getAlertsInWorkspace': ZohoAnalyticsSchedulesAlertsGetAlertsInWorkspaceResponse;
+	'alerts.getConfiguration': ZohoAnalyticsSchedulesAlertsGetAlertConfigurationResponse;
+	'alerts.getEvents': ZohoAnalyticsSchedulesAlertsGetAlertEventsResponse;
+	'alerts.listByView': ZohoAnalyticsSchedulesAlertsGetAlertsInViewResponse;
+	'alerts.listByWorkspace': ZohoAnalyticsSchedulesAlertsGetAlertsInWorkspaceResponse;
 	'alerts.getViewMetadataFor': ZohoAnalyticsSchedulesAlertsGetViewMetadataForAlertResponse;
-	'alerts.runAlert': {
+	'alerts.run': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -9240,8 +9240,8 @@ export type ZohoAnalyticsOperationOutputs = {
 	'autoAnalysis.autoAnalyseColumn': ZohoAnalyticsViewsManagementAutoAnalyseResponse;
 	'autoAnalysis.autoAnalyseView': ZohoAnalyticsViewsManagementAutoAnalyseResponse;
 	'autoMl.autoMLWhatIfAnalysis': ZohoAnalyticsDsmlAutoMLWhatIfAnalysisResponse;
-	'autoMl.createAutoMLAnalysis': ZohoAnalyticsDsmlCreateAutoMLAnalysisResponse;
-	'autoMl.createAutoMLAnalysisDeployment': ZohoAnalyticsDsmlCreateAutoMLAnalysisDeploymentResponse;
+	'autoMl.createAnalysis': ZohoAnalyticsDsmlCreateAutoMLAnalysisResponse;
+	'autoMl.createAnalysisDeployment': ZohoAnalyticsDsmlCreateAutoMLAnalysisDeploymentResponse;
 	'autoMl.deleteAutoMLAnalysis': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
@@ -9254,11 +9254,11 @@ export type ZohoAnalyticsOperationOutputs = {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'autoMl.getAutoMLAnalysisDetails': ZohoAnalyticsDsmlGetAutoMLAnalysisDetailsResponse;
-	'autoMl.getAutoMLAnalysisInOrg': ZohoAnalyticsDsmlGetAutoMLAnalysisInOrgResponse;
-	'autoMl.getAutoMLAnalysisInWorkspace': ZohoAnalyticsDsmlGetAutoMLAnalysisInWorkspaceResponse;
+	'autoMl.getAnalysisDetails': ZohoAnalyticsDsmlGetAutoMLAnalysisDetailsResponse;
+	'autoMl.getAnalysisInOrg': ZohoAnalyticsDsmlGetAutoMLAnalysisInOrgResponse;
+	'autoMl.getAnalysisInWorkspace': ZohoAnalyticsDsmlGetAutoMLAnalysisInWorkspaceResponse;
 	'autoMl.getDeploymentsForModel': ZohoAnalyticsDsmlGetDeploymentsForModelResponse;
-	'autoMl.runAutoMLAnalysis': {
+	'autoMl.runAnalysis': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -9273,16 +9273,16 @@ export type ZohoAnalyticsOperationOutputs = {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'columns.getColumnDependents': ZohoAnalyticsDataModelingSchemaGetColumnDependentsResponse;
-	'columns.hideColumns': {
+	'columns.getDependents': ZohoAnalyticsDataModelingSchemaGetColumnDependentsResponse;
+	'columns.hide': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'columns.reorderColumns': {
+	'columns.reorder': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'columns.showColumns': {
+	'columns.show': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -9309,7 +9309,7 @@ export type ZohoAnalyticsOperationOutputs = {
 		success: true;
 	};
 	'dashboards.create': ZohoAnalyticsReportsDashboardsCreateDashboardResponse;
-	'dashboards.getDashboardMetadata': ZohoAnalyticsReportsDashboardsGetDashboardMetadataResponse;
+	'dashboards.getMetadata': ZohoAnalyticsReportsDashboardsGetDashboardMetadataResponse;
 	'dashboards.update': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
@@ -9337,11 +9337,11 @@ export type ZohoAnalyticsOperationOutputs = {
 		success: true;
 	};
 	'emailSchedules.update': ZohoAnalyticsSchedulesAlertsUpdateEmailScheduleResponse;
-	'embeds.getEmbedUrl': ZohoAnalyticsSharePublishGetEmbedUrlResponse;
-	'exportJobs.createExportJobSQLQuery': ZohoAnalyticsDataOperationsExportJobCreationResponse;
-	'exportJobs.createExportJobViewId': ZohoAnalyticsDataOperationsExportJobCreationResponse;
+	'embeds.getUrl': ZohoAnalyticsSharePublishGetEmbedUrlResponse;
+	'exportJobs.createSQLQuery': ZohoAnalyticsDataOperationsExportJobCreationResponse;
+	'exportJobs.createViewId': ZohoAnalyticsDataOperationsExportJobCreationResponse;
 	'exportJobs.downloadExportedData': ZohoAnalyticsJsonValue;
-	'exportJobs.getExportJobDetails': ZohoAnalyticsDataOperationsExportJobDetailsResponse;
+	'exportJobs.getDetails': ZohoAnalyticsDataOperationsExportJobDetailsResponse;
 	'exports.exportDataView': ZohoAnalyticsJsonValue;
 	'folders.changeFolderHierarchy': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
@@ -9396,7 +9396,7 @@ export type ZohoAnalyticsOperationOutputs = {
 	'formulas.getAggregateFormulaList': ZohoAnalyticsDataModelingSchemaGetAggregateFormulaListResponse;
 	'formulas.getAggregateFormulaValue': ZohoAnalyticsDataModelingSchemaGetAggregateFormulaValueResponse;
 	'formulas.getAggregateFormulasInWorkspace': ZohoAnalyticsDataModelingSchemaGetAggregateFormulasInWorkspaceResponse;
-	'groups.addGroupMembers': {
+	'groups.addMembers': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -9405,9 +9405,9 @@ export type ZohoAnalyticsOperationOutputs = {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'groups.getGroupDetails': ZohoAnalyticsUserGroupsGetGroupDetailsResponse;
+	'groups.getDetails': ZohoAnalyticsUserGroupsGetGroupDetailsResponse;
 	'groups.list': ZohoAnalyticsUserGroupsGetGroupsResponse;
-	'groups.removeGroupMembers': {
+	'groups.removeMembers': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -9417,9 +9417,9 @@ export type ZohoAnalyticsOperationOutputs = {
 	};
 	'importJobs.batchImportExistingTable': ZohoAnalyticsDataOperationsBatchImportSuccessResponse;
 	'importJobs.batchImportNewTable': ZohoAnalyticsDataOperationsBatchImportSuccessResponse;
-	'importJobs.createImportJobExistingTable': ZohoAnalyticsDataOperationsImportJobCreationResponse;
-	'importJobs.createImportJobNewTable': ZohoAnalyticsDataOperationsImportJobCreationResponse;
-	'importJobs.getImportJobDetails': ZohoAnalyticsDataOperationsImportJobDetailsResponse;
+	'importJobs.createExistingTable': ZohoAnalyticsDataOperationsImportJobCreationResponse;
+	'importJobs.createNewTable': ZohoAnalyticsDataOperationsImportJobCreationResponse;
+	'importJobs.getDetails': ZohoAnalyticsDataOperationsImportJobDetailsResponse;
 	'imports.importDataExistingTable': ZohoAnalyticsDataOperationsExistImportSuccessResponse;
 	'imports.importDataNewTable': ZohoAnalyticsDataOperationsImportSuccessResponse;
 	'linkedWorkspaces.create': {
@@ -9427,9 +9427,9 @@ export type ZohoAnalyticsOperationOutputs = {
 		success: true;
 	};
 	'linkedWorkspaces.getLinkableWorkspaces': ZohoAnalyticsWorkspaceManagementGetLinkableWorkspacesResponse;
-	'linkedWorkspaces.getLinkedWorkspaceSyncDetails': ZohoAnalyticsWorkspaceManagementGetLinkedWorkspaceSyncDetailsResponse;
-	'linkedWorkspaces.getLinkedWorkspacesForMasterWorkspace': ZohoAnalyticsWorkspaceManagementGetLinkedWorkspacesForMasterWorkspaceResponse;
-	'linkedWorkspaces.getLinkedWorkspacesForOrganization': ZohoAnalyticsWorkspaceManagementGetLinkedWorkspacesForOrganizationResponse;
+	'linkedWorkspaces.getSyncDetails': ZohoAnalyticsWorkspaceManagementGetLinkedWorkspaceSyncDetailsResponse;
+	'linkedWorkspaces.getForMasterWorkspace': ZohoAnalyticsWorkspaceManagementGetLinkedWorkspacesForMasterWorkspaceResponse;
+	'linkedWorkspaces.getForOrganization': ZohoAnalyticsWorkspaceManagementGetLinkedWorkspacesForOrganizationResponse;
 	'linkedWorkspaces.getWorkspaceLinkingCompatibility': ZohoAnalyticsWorkspaceManagementGetWorkspaceLinkingCompatibilityResponse;
 	'linkedWorkspaces.linkWorkspaces': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
@@ -9476,14 +9476,14 @@ export type ZohoAnalyticsOperationOutputs = {
 		success: true;
 	};
 	'queryTables.create': ZohoAnalyticsDataModelingSchemaCreateQueryTableResponse;
-	'queryTables.getQueryTableDetails': ZohoAnalyticsDataModelingSchemaGetQueryTableDetailsResponse;
+	'queryTables.getDetails': ZohoAnalyticsDataModelingSchemaGetQueryTableDetailsResponse;
 	'queryTables.list': ZohoAnalyticsDataModelingSchemaGetQueryTablesResponse;
 	'queryTables.update': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
 	'reports.create': ZohoAnalyticsReportsDashboardsCreateReportResponse;
-	'reports.getReportMetadata': ZohoAnalyticsReportsDashboardsGetReportMetadataResponse;
+	'reports.getMetadata': ZohoAnalyticsReportsDashboardsGetReportMetadataResponse;
 	'reports.update': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
@@ -9531,20 +9531,20 @@ export type ZohoAnalyticsOperationOutputs = {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'slideshows.getSlideshowDetails': ZohoAnalyticsSharePublishGetSlideshowDetailsResponse;
-	'slideshows.getSlideshowUrl': ZohoAnalyticsSharePublishGetSlideshowUrlResponse;
+	'slideshows.getDetails': ZohoAnalyticsSharePublishGetSlideshowDetailsResponse;
+	'slideshows.getUrl': ZohoAnalyticsSharePublishGetSlideshowUrlResponse;
 	'slideshows.list': ZohoAnalyticsSharePublishGetSlideshowsResponse;
 	'slideshows.update': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
 	'tables.create': ZohoAnalyticsDataModelingSchemaCreateTableResponse;
-	'tables.getTableMetadata': ZohoAnalyticsDataModelingSchemaGetTableMetadataResponse;
-	'tags.addTagToViews': {
+	'tables.getMetadata': ZohoAnalyticsDataModelingSchemaGetTableMetadataResponse;
+	'tags.addToViews': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tags.addTagsToView': {
+	'tags.addToView': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -9556,11 +9556,11 @@ export type ZohoAnalyticsOperationOutputs = {
 	'tags.getTaggedViews': ZohoAnalyticsViewsManagementGetTaggedViewsResponse;
 	'tags.getView': ZohoAnalyticsViewsManagementGetViewTagsResponse;
 	'tags.list': ZohoAnalyticsViewsManagementGetTagsResponse;
-	'tags.removeTagFromViews': {
+	'tags.removeFromViews': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tags.removeTagsFromView': {
+	'tags.removeFromView': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -9572,7 +9572,7 @@ export type ZohoAnalyticsOperationOutputs = {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'trash.getTrashViews': ZohoAnalyticsViewsManagementGetTrashViewsResponse;
+	'trash.getViews': ZohoAnalyticsViewsManagementGetTrashViewsResponse;
 	'trash.restoreTrashView': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
@@ -9604,7 +9604,7 @@ export type ZohoAnalyticsOperationOutputs = {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'variables.getVariableDetails': ZohoAnalyticsDataModelingSchemaGetVariableDetailsResponse;
+	'variables.getDetails': ZohoAnalyticsDataModelingSchemaGetVariableDetailsResponse;
 	'variables.list': ZohoAnalyticsDataModelingSchemaGetVariablesResponse;
 	'variables.update': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
@@ -9627,9 +9627,9 @@ export type ZohoAnalyticsOperationOutputs = {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;
 	};
-	'views.getViewDependents': ZohoAnalyticsViewsManagementGetViewDependentsResponse;
-	'views.getViewDetails': ZohoAnalyticsViewsManagementGetViewDetailsResponse;
-	'views.getViewUrl': ZohoAnalyticsViewsManagementGetViewUrlResponse;
+	'views.getDependents': ZohoAnalyticsViewsManagementGetViewDependentsResponse;
+	'views.getDetails': ZohoAnalyticsViewsManagementGetViewDetailsResponse;
+	'views.getUrl': ZohoAnalyticsViewsManagementGetViewUrlResponse;
 	'views.list': ZohoAnalyticsViewsManagementGetViewsResponse;
 	'views.saveAs': ZohoAnalyticsViewsManagementSaveAsViewResponse;
 	'views.update': {
@@ -9686,7 +9686,7 @@ export type ZohoAnalyticsOperationOutputs = {
 	};
 	'workspaces.exportAsTemplate': FileOutput;
 	'workspaces.get': ZohoAnalyticsWorkspaceManagementGetWorkspaceDetailsResponse;
-	'workspaces.getWorkspaceSecretKey': ZohoAnalyticsWorkspaceManagementGetWorkspaceSecretKeyResponse;
+	'workspaces.revealSecretKey': ZohoAnalyticsWorkspaceManagementGetWorkspaceSecretKeyResponse;
 	'workspaces.update': {
 		/** ZohoAnalytics accepted the call; it answered with no body. */
 		success: true;

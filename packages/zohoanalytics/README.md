@@ -15,26 +15,26 @@ pnpm add @corsair-dev/zohoanalytics
 | `alerts.changeAlertStatus` | `zohoanalytics.api.alerts.changeAlertStatus` | `destructive` | Change Alert Status. |
 | `alerts.create` | `zohoanalytics.api.alerts.create` | `destructive` | Create Alert in Zoho Analytics. |
 | `alerts.delete` | `zohoanalytics.api.alerts.delete` | `destructive` | Delete Alerts in Zoho Analytics. |
-| `alerts.getAlertConfiguration` | `zohoanalytics.api.alerts.getAlertConfiguration` | `read` | Get Alert Configuration. |
-| `alerts.getAlertEvents` | `zohoanalytics.api.alerts.getAlertEvents` | `read` | Get Alert Events in Zoho Analytics. |
-| `alerts.getAlertsInView` | `zohoanalytics.api.alerts.getAlertsInView` | `read` | Get Alerts In View in Zoho Analytics. |
-| `alerts.getAlertsInWorkspace` | `zohoanalytics.api.alerts.getAlertsInWorkspace` | `read` | Get Alerts In Workspace. |
+| `alerts.getConfiguration` | `zohoanalytics.api.alerts.getConfiguration` | `read` | Get Alert Configuration. |
+| `alerts.getEvents` | `zohoanalytics.api.alerts.getEvents` | `read` | Get Alert Events in Zoho Analytics. |
 | `alerts.getViewMetadataFor` | `zohoanalytics.api.alerts.getViewMetadataFor` | `read` | Get View Metadata For Alert. |
-| `alerts.runAlert` | `zohoanalytics.api.alerts.runAlert` | `destructive` | Run Alert in Zoho Analytics. |
+| `alerts.listByView` | `zohoanalytics.api.alerts.listByView` | `read` | Get Alerts In View in Zoho Analytics. |
+| `alerts.listByWorkspace` | `zohoanalytics.api.alerts.listByWorkspace` | `read` | Get Alerts In Workspace. |
+| `alerts.run` | `zohoanalytics.api.alerts.run` | `destructive` | Run Alert in Zoho Analytics. |
 | `alerts.update` | `zohoanalytics.api.alerts.update` | `destructive` | Update Alert in Zoho Analytics. |
 | `autoAnalysis.autoAnalyseColumn` | `zohoanalytics.api.autoAnalysis.autoAnalyseColumn` | `write` | Auto Analyse Column. |
 | `autoAnalysis.autoAnalyseView` | `zohoanalytics.api.autoAnalysis.autoAnalyseView` | `write` | Auto Analyse View in Zoho Analytics. |
 | `autoMl.autoMLWhatIfAnalysis` | `zohoanalytics.api.autoMl.autoMLWhatIfAnalysis` | `write` | AutoML What If Analysis. |
-| `autoMl.createAutoMLAnalysis` | `zohoanalytics.api.autoMl.createAutoMLAnalysis` | `destructive` | Create AutoML Analysis. |
-| `autoMl.createAutoMLAnalysisDeployment` | `zohoanalytics.api.autoMl.createAutoMLAnalysisDeployment` | `destructive` | Create AutoML Analysis Deployment. |
+| `autoMl.createAnalysis` | `zohoanalytics.api.autoMl.createAnalysis` | `destructive` | Create AutoML Analysis. |
+| `autoMl.createAnalysisDeployment` | `zohoanalytics.api.autoMl.createAnalysisDeployment` | `destructive` | Create AutoML Analysis Deployment. |
 | `autoMl.deleteAutoMLAnalysis` | `zohoanalytics.api.autoMl.deleteAutoMLAnalysis` | `destructive` | Delete AutoML Analysis. |
 | `autoMl.deleteAutoMLAnalysisModel` | `zohoanalytics.api.autoMl.deleteAutoMLAnalysisModel` | `destructive` | Delete AutoML Analysis Model. |
 | `autoMl.deleteAutoMLAnalysisModelDeployment` | `zohoanalytics.api.autoMl.deleteAutoMLAnalysisModelDeployment` | `destructive` | Delete AutoML Analysis Model Deployment. |
-| `autoMl.getAutoMLAnalysisDetails` | `zohoanalytics.api.autoMl.getAutoMLAnalysisDetails` | `read` | Get AutoML Analysis Details. |
-| `autoMl.getAutoMLAnalysisInOrg` | `zohoanalytics.api.autoMl.getAutoMLAnalysisInOrg` | `read` | Get AutoML Analysis In Org. |
-| `autoMl.getAutoMLAnalysisInWorkspace` | `zohoanalytics.api.autoMl.getAutoMLAnalysisInWorkspace` | `read` | Get AutoML Analysis In Workspace. |
+| `autoMl.getAnalysisDetails` | `zohoanalytics.api.autoMl.getAnalysisDetails` | `read` | Get AutoML Analysis Details. |
+| `autoMl.getAnalysisInOrg` | `zohoanalytics.api.autoMl.getAnalysisInOrg` | `read` | Get AutoML Analysis In Org. |
+| `autoMl.getAnalysisInWorkspace` | `zohoanalytics.api.autoMl.getAnalysisInWorkspace` | `read` | Get AutoML Analysis In Workspace. |
 | `autoMl.getDeploymentsForModel` | `zohoanalytics.api.autoMl.getDeploymentsForModel` | `read` | Get Deployments For A Model. |
-| `autoMl.runAutoMLAnalysis` | `zohoanalytics.api.autoMl.runAutoMLAnalysis` | `write` | Run AutoML Analysis. |
+| `autoMl.runAnalysis` | `zohoanalytics.api.autoMl.runAnalysis` | `write` | Run AutoML Analysis. |
 | `backups.backupWorkspaceNow` | `zohoanalytics.api.backups.backupWorkspaceNow` | `destructive` | Backup Workspace Now. |
 | `backups.downloadWorkspace` | `zohoanalytics.api.backups.downloadWorkspace` | `read` | Download Workspace Backup. |
 | `backups.getWorkspace` | `zohoanalytics.api.backups.getWorkspace` | `read` | Get Workspace Backups. |
@@ -43,10 +43,10 @@ pnpm add @corsair-dev/zohoanalytics
 | `backups.restoreWorkspaceFrom` | `zohoanalytics.api.backups.restoreWorkspaceFrom` | `destructive` | Restore Workspace from Backup. |
 | `columns.create` | `zohoanalytics.api.columns.create` | `write` | Add Column in Zoho Analytics. |
 | `columns.delete` | `zohoanalytics.api.columns.delete` | `destructive` | Delete Column in Zoho Analytics. |
-| `columns.getColumnDependents` | `zohoanalytics.api.columns.getColumnDependents` | `read` | Get Column Dependents. |
-| `columns.hideColumns` | `zohoanalytics.api.columns.hideColumns` | `write` | Hide Columns in Zoho Analytics. |
-| `columns.reorderColumns` | `zohoanalytics.api.columns.reorderColumns` | `write` | Reorder Columns in Zoho Analytics. |
-| `columns.showColumns` | `zohoanalytics.api.columns.showColumns` | `write` | Show Columns in Zoho Analytics. |
+| `columns.getDependents` | `zohoanalytics.api.columns.getDependents` | `read` | Get Column Dependents. |
+| `columns.hide` | `zohoanalytics.api.columns.hide` | `write` | Hide Columns in Zoho Analytics. |
+| `columns.reorder` | `zohoanalytics.api.columns.reorder` | `write` | Reorder Columns in Zoho Analytics. |
+| `columns.show` | `zohoanalytics.api.columns.show` | `write` | Show Columns in Zoho Analytics. |
 | `columns.sortDataBy` | `zohoanalytics.api.columns.sortDataBy` | `write` | Sort Data by Columns. |
 | `columns.update` | `zohoanalytics.api.columns.update` | `write` | Rename Column in Zoho Analytics. |
 | `connections.getDatasources` | `zohoanalytics.api.connections.getDatasources` | `read` | Get Datasources in Zoho Analytics. |
@@ -55,7 +55,7 @@ pnpm add @corsair-dev/zohoanalytics
 | `connections.syncDatasource` | `zohoanalytics.api.connections.syncDatasource` | `write` | Sync Data in Zoho Analytics. |
 | `connections.updateDatasource` | `zohoanalytics.api.connections.updateDatasource` | `write` | Update Datasource Connection. |
 | `dashboards.create` | `zohoanalytics.api.dashboards.create` | `write` | Create Dashboard in Zoho Analytics. |
-| `dashboards.getDashboardMetadata` | `zohoanalytics.api.dashboards.getDashboardMetadata` | `read` | Read Dashboard Metadata. |
+| `dashboards.getMetadata` | `zohoanalytics.api.dashboards.getMetadata` | `read` | Read Dashboard Metadata. |
 | `dashboards.update` | `zohoanalytics.api.dashboards.update` | `write` | Update Dashboard in Zoho Analytics. |
 | `domains.disableDomainWorkspace` | `zohoanalytics.api.domains.disableDomainWorkspace` | `destructive` | Disable Workspace for Domain Access. |
 | `domains.enableDomainWorkspace` | `zohoanalytics.api.domains.enableDomainWorkspace` | `write` | Enable Workspace for Domain Access. |
@@ -65,11 +65,11 @@ pnpm add @corsair-dev/zohoanalytics
 | `emailSchedules.list` | `zohoanalytics.api.emailSchedules.list` | `read` | Get Email Schedules. |
 | `emailSchedules.triggerEmailSchedule` | `zohoanalytics.api.emailSchedules.triggerEmailSchedule` | `destructive` | Trigger Email Schedule. |
 | `emailSchedules.update` | `zohoanalytics.api.emailSchedules.update` | `destructive` | Update Email Schedule. |
-| `embeds.getEmbedUrl` | `zohoanalytics.api.embeds.getEmbedUrl` | `read` | Get Embed URL in Zoho Analytics. |
-| `exportJobs.createExportJobSQLQuery` | `zohoanalytics.api.exportJobs.createExportJobSQLQuery` | `read` | Create Export Job using SQL Query. |
-| `exportJobs.createExportJobViewId` | `zohoanalytics.api.exportJobs.createExportJobViewId` | `read` | Create Export Job using View ID. |
+| `embeds.getUrl` | `zohoanalytics.api.embeds.getUrl` | `read` | Get Embed URL in Zoho Analytics. |
+| `exportJobs.createSQLQuery` | `zohoanalytics.api.exportJobs.createSQLQuery` | `read` | Create Export Job using SQL Query. |
+| `exportJobs.createViewId` | `zohoanalytics.api.exportJobs.createViewId` | `read` | Create Export Job using View ID. |
 | `exportJobs.downloadExportedData` | `zohoanalytics.api.exportJobs.downloadExportedData` | `read` | Download Exported Data. |
-| `exportJobs.getExportJobDetails` | `zohoanalytics.api.exportJobs.getExportJobDetails` | `read` | Get Export Job Details. |
+| `exportJobs.getDetails` | `zohoanalytics.api.exportJobs.getDetails` | `read` | Get Export Job Details. |
 | `exports.exportDataView` | `zohoanalytics.api.exports.exportDataView` | `read` | Export Data from a View. |
 | `folders.changeFolderHierarchy` | `zohoanalytics.api.folders.changeFolderHierarchy` | `write` | Change Folder Hierarchy. |
 | `folders.changeFolderPosition` | `zohoanalytics.api.folders.changeFolderPosition` | `write` | Change Folder Position. |
@@ -91,25 +91,25 @@ pnpm add @corsair-dev/zohoanalytics
 | `formulas.getAggregateFormulaList` | `zohoanalytics.api.formulas.getAggregateFormulaList` | `read` | Get Aggregate Formula. |
 | `formulas.getAggregateFormulasInWorkspace` | `zohoanalytics.api.formulas.getAggregateFormulasInWorkspace` | `read` | Get Unified Metrics in Workspace. |
 | `formulas.getAggregateFormulaValue` | `zohoanalytics.api.formulas.getAggregateFormulaValue` | `read` | Get Aggregate Formula Value. |
-| `groups.addGroupMembers` | `zohoanalytics.api.groups.addGroupMembers` | `write` | Add Group Members in Zoho Analytics. |
+| `groups.addMembers` | `zohoanalytics.api.groups.addMembers` | `write` | Add Group Members in Zoho Analytics. |
 | `groups.create` | `zohoanalytics.api.groups.create` | `write` | Create Group in Zoho Analytics. |
 | `groups.delete` | `zohoanalytics.api.groups.delete` | `destructive` | Delete Group in Zoho Analytics. |
-| `groups.getGroupDetails` | `zohoanalytics.api.groups.getGroupDetails` | `read` | Get Group Details in Zoho Analytics. |
+| `groups.getDetails` | `zohoanalytics.api.groups.getDetails` | `read` | Get Group Details in Zoho Analytics. |
 | `groups.list` | `zohoanalytics.api.groups.list` | `read` | Get Group List in Zoho Analytics. |
-| `groups.removeGroupMembers` | `zohoanalytics.api.groups.removeGroupMembers` | `destructive` | Remove Group Members. |
+| `groups.removeMembers` | `zohoanalytics.api.groups.removeMembers` | `destructive` | Remove Group Members. |
 | `groups.update` | `zohoanalytics.api.groups.update` | `write` | Rename Group in Zoho Analytics. |
 | `importJobs.batchImportExistingTable` | `zohoanalytics.api.importJobs.batchImportExistingTable` | `write` | Batch Import Data into Existing Table. |
 | `importJobs.batchImportNewTable` | `zohoanalytics.api.importJobs.batchImportNewTable` | `write` | Batch Import Data into New Table. |
-| `importJobs.createImportJobExistingTable` | `zohoanalytics.api.importJobs.createImportJobExistingTable` | `write` | Create Import Job for an Existing Table. |
-| `importJobs.createImportJobNewTable` | `zohoanalytics.api.importJobs.createImportJobNewTable` | `write` | Create Import Job for a New Table. |
-| `importJobs.getImportJobDetails` | `zohoanalytics.api.importJobs.getImportJobDetails` | `read` | Get Import Job Details. |
+| `importJobs.createExistingTable` | `zohoanalytics.api.importJobs.createExistingTable` | `write` | Create Import Job for an Existing Table. |
+| `importJobs.createNewTable` | `zohoanalytics.api.importJobs.createNewTable` | `write` | Create Import Job for a New Table. |
+| `importJobs.getDetails` | `zohoanalytics.api.importJobs.getDetails` | `read` | Get Import Job Details. |
 | `imports.importDataExistingTable` | `zohoanalytics.api.imports.importDataExistingTable` | `write` | Import Data into an Existing Table. |
 | `imports.importDataNewTable` | `zohoanalytics.api.imports.importDataNewTable` | `write` | Import Data into a New Table. |
 | `linkedWorkspaces.create` | `zohoanalytics.api.linkedWorkspaces.create` | `write` | Sync Linked Workspaces. |
+| `linkedWorkspaces.getForMasterWorkspace` | `zohoanalytics.api.linkedWorkspaces.getForMasterWorkspace` | `read` | Get Linked Workspaces For Master Workspace. |
+| `linkedWorkspaces.getForOrganization` | `zohoanalytics.api.linkedWorkspaces.getForOrganization` | `read` | Get Linked Workspaces For Organization. |
 | `linkedWorkspaces.getLinkableWorkspaces` | `zohoanalytics.api.linkedWorkspaces.getLinkableWorkspaces` | `read` | Get Linkable Workspaces. |
-| `linkedWorkspaces.getLinkedWorkspacesForMasterWorkspace` | `zohoanalytics.api.linkedWorkspaces.getLinkedWorkspacesForMasterWorkspace` | `read` | Get Linked Workspaces For Master Workspace. |
-| `linkedWorkspaces.getLinkedWorkspacesForOrganization` | `zohoanalytics.api.linkedWorkspaces.getLinkedWorkspacesForOrganization` | `read` | Get Linked Workspaces For Organization. |
-| `linkedWorkspaces.getLinkedWorkspaceSyncDetails` | `zohoanalytics.api.linkedWorkspaces.getLinkedWorkspaceSyncDetails` | `read` | Get Linked Workspace Sync Details. |
+| `linkedWorkspaces.getSyncDetails` | `zohoanalytics.api.linkedWorkspaces.getSyncDetails` | `read` | Get Linked Workspace Sync Details. |
 | `linkedWorkspaces.getWorkspaceLinkingCompatibility` | `zohoanalytics.api.linkedWorkspaces.getWorkspaceLinkingCompatibility` | `read` | Get Workspace Linking Compatibility. |
 | `linkedWorkspaces.linkWorkspaces` | `zohoanalytics.api.linkedWorkspaces.linkWorkspaces` | `write` | Link Workspaces in Zoho Analytics. |
 | `linkedWorkspaces.unlinkWorkspaces` | `zohoanalytics.api.linkedWorkspaces.unlinkWorkspaces` | `destructive` | Unlink Workspaces in Zoho Analytics. |
@@ -130,11 +130,11 @@ pnpm add @corsair-dev/zohoanalytics
 | `publishing.removePublicPermission` | `zohoanalytics.api.publishing.removePublicPermission` | `destructive` | Remove Public Permission. |
 | `publishing.updatePublishConfigurations` | `zohoanalytics.api.publishing.updatePublishConfigurations` | `destructive` | Update Publish Configurations. |
 | `queryTables.create` | `zohoanalytics.api.queryTables.create` | `write` | Create Query Table in Zoho Analytics. |
-| `queryTables.getQueryTableDetails` | `zohoanalytics.api.queryTables.getQueryTableDetails` | `read` | Get Query Table Details. |
+| `queryTables.getDetails` | `zohoanalytics.api.queryTables.getDetails` | `read` | Get Query Table Details. |
 | `queryTables.list` | `zohoanalytics.api.queryTables.list` | `read` | Get Query Tables in Zoho Analytics. |
 | `queryTables.update` | `zohoanalytics.api.queryTables.update` | `write` | Edit Query Table in Zoho Analytics. |
 | `reports.create` | `zohoanalytics.api.reports.create` | `write` | Create Report in Zoho Analytics. |
-| `reports.getReportMetadata` | `zohoanalytics.api.reports.getReportMetadata` | `read` | Read Report Metadata. |
+| `reports.getMetadata` | `zohoanalytics.api.reports.getMetadata` | `read` | Read Report Metadata. |
 | `reports.update` | `zohoanalytics.api.reports.update` | `write` | Update Report in Zoho Analytics. |
 | `roles.createCustom` | `zohoanalytics.api.roles.createCustom` | `write` | Create Custom Role in Zoho Analytics. |
 | `roles.deleteCustom` | `zohoanalytics.api.roles.deleteCustom` | `destructive` | Delete Custom Role in Zoho Analytics. |
@@ -155,24 +155,24 @@ pnpm add @corsair-dev/zohoanalytics
 | `shares.updateSharedDetailsForView` | `zohoanalytics.api.shares.updateSharedDetailsForView` | `destructive` | Update Shared Details For View. |
 | `slideshows.create` | `zohoanalytics.api.slideshows.create` | `write` | Create Slideshow in Zoho Analytics. |
 | `slideshows.delete` | `zohoanalytics.api.slideshows.delete` | `destructive` | Delete Slideshow in Zoho Analytics. |
-| `slideshows.getSlideshowDetails` | `zohoanalytics.api.slideshows.getSlideshowDetails` | `read` | Get Slideshow Details. |
-| `slideshows.getSlideshowUrl` | `zohoanalytics.api.slideshows.getSlideshowUrl` | `read` | Get Slideshow URL in Zoho Analytics. |
+| `slideshows.getDetails` | `zohoanalytics.api.slideshows.getDetails` | `read` | Get Slideshow Details. |
+| `slideshows.getUrl` | `zohoanalytics.api.slideshows.getUrl` | `read` | Get Slideshow URL in Zoho Analytics. |
 | `slideshows.list` | `zohoanalytics.api.slideshows.list` | `read` | Get Slideshows in Zoho Analytics. |
 | `slideshows.update` | `zohoanalytics.api.slideshows.update` | `write` | Update Slideshow in Zoho Analytics. |
 | `tables.create` | `zohoanalytics.api.tables.create` | `write` | Create Table in Zoho Analytics. |
-| `tables.getTableMetadata` | `zohoanalytics.api.tables.getTableMetadata` | `read` | Get Table Metadata in Zoho Analytics. |
-| `tags.addTagsToView` | `zohoanalytics.api.tags.addTagsToView` | `write` | Add Multiple Tags To View. |
-| `tags.addTagToViews` | `zohoanalytics.api.tags.addTagToViews` | `write` | Add Tag To Multiple Views. |
+| `tables.getMetadata` | `zohoanalytics.api.tables.getMetadata` | `read` | Get Table Metadata in Zoho Analytics. |
+| `tags.addToView` | `zohoanalytics.api.tags.addToView` | `write` | Add Multiple Tags To View. |
+| `tags.addToViews` | `zohoanalytics.api.tags.addToViews` | `write` | Add Tag To Multiple Views. |
 | `tags.create` | `zohoanalytics.api.tags.create` | `write` | Create Tag in Zoho Analytics. |
 | `tags.delete` | `zohoanalytics.api.tags.delete` | `destructive` | Delete Tag in Zoho Analytics. |
 | `tags.getTaggedViews` | `zohoanalytics.api.tags.getTaggedViews` | `read` | Get Tagged Views in Zoho Analytics. |
 | `tags.getView` | `zohoanalytics.api.tags.getView` | `read` | Get View Tags in Zoho Analytics. |
 | `tags.list` | `zohoanalytics.api.tags.list` | `read` | Get Tags List in Zoho Analytics. |
-| `tags.removeTagFromViews` | `zohoanalytics.api.tags.removeTagFromViews` | `destructive` | Remove Tag From Multiple Views. |
-| `tags.removeTagsFromView` | `zohoanalytics.api.tags.removeTagsFromView` | `destructive` | Remove Multiple Tags From View. |
+| `tags.removeFromView` | `zohoanalytics.api.tags.removeFromView` | `destructive` | Remove Multiple Tags From View. |
+| `tags.removeFromViews` | `zohoanalytics.api.tags.removeFromViews` | `destructive` | Remove Tag From Multiple Views. |
 | `tags.update` | `zohoanalytics.api.tags.update` | `write` | Update Tag in Zoho Analytics. |
 | `trash.deleteTrashView` | `zohoanalytics.api.trash.deleteTrashView` | `destructive` | Delete Trash View in Zoho Analytics. |
-| `trash.getTrashViews` | `zohoanalytics.api.trash.getTrashViews` | `read` | Get Trash Views in Zoho Analytics. |
+| `trash.getViews` | `zohoanalytics.api.trash.getViews` | `read` | Get Trash Views in Zoho Analytics. |
 | `trash.restoreTrashView` | `zohoanalytics.api.trash.restoreTrashView` | `write` | Restore Trash View in Zoho Analytics. |
 | `users.changeUserRole` | `zohoanalytics.api.users.changeUserRole` | `write` | Change User Role in Zoho Analytics. |
 | `users.create` | `zohoanalytics.api.users.create` | `destructive` | Add Users in Zoho Analytics. |
@@ -183,7 +183,7 @@ pnpm add @corsair-dev/zohoanalytics
 | `users.update` | `zohoanalytics.api.users.update` | `write` | Activate Users in Zoho Analytics. |
 | `variables.create` | `zohoanalytics.api.variables.create` | `write` | Create Variable in Zoho Analytics. |
 | `variables.delete` | `zohoanalytics.api.variables.delete` | `destructive` | Delete Variable in Zoho Analytics. |
-| `variables.getVariableDetails` | `zohoanalytics.api.variables.getVariableDetails` | `read` | Get Variable Details. |
+| `variables.getDetails` | `zohoanalytics.api.variables.getDetails` | `read` | Get Variable Details. |
 | `variables.list` | `zohoanalytics.api.variables.list` | `read` | Get Variables in Zoho Analytics. |
 | `variables.update` | `zohoanalytics.api.variables.update` | `write` | Edit Variable in Zoho Analytics. |
 | `viewPreferences.addFavoriteView` | `zohoanalytics.api.viewPreferences.addFavoriteView` | `write` | Add Favorite View in Zoho Analytics. |
@@ -191,9 +191,9 @@ pnpm add @corsair-dev/zohoanalytics
 | `views.create` | `zohoanalytics.api.views.create` | `write` | Copy Views in Zoho Analytics. |
 | `views.createSimilar` | `zohoanalytics.api.views.createSimilar` | `write` | Create Similar Views. |
 | `views.delete` | `zohoanalytics.api.views.delete` | `destructive` | Delete View in Zoho Analytics. |
-| `views.getViewDependents` | `zohoanalytics.api.views.getViewDependents` | `read` | Get View Dependents. |
-| `views.getViewDetails` | `zohoanalytics.api.views.getViewDetails` | `read` | Get View Details in Zoho Analytics. |
-| `views.getViewUrl` | `zohoanalytics.api.views.getViewUrl` | `read` | Get View URL in Zoho Analytics. |
+| `views.getDependents` | `zohoanalytics.api.views.getDependents` | `read` | Get View Dependents. |
+| `views.getDetails` | `zohoanalytics.api.views.getDetails` | `read` | Get View Details in Zoho Analytics. |
+| `views.getUrl` | `zohoanalytics.api.views.getUrl` | `read` | Get View URL in Zoho Analytics. |
 | `views.list` | `zohoanalytics.api.views.list` | `read` | Get View List in Zoho Analytics. |
 | `views.saveAs` | `zohoanalytics.api.views.saveAs` | `write` | Save As View in Zoho Analytics. |
 | `views.update` | `zohoanalytics.api.views.update` | `write` | Rename View in Zoho Analytics. |
@@ -206,7 +206,7 @@ pnpm add @corsair-dev/zohoanalytics
 | `workspaces.delete` | `zohoanalytics.api.workspaces.delete` | `destructive` | Delete Workspace in Zoho Analytics. |
 | `workspaces.exportAsTemplate` | `zohoanalytics.api.workspaces.exportAsTemplate` | `read` | Export as Template in Zoho Analytics. |
 | `workspaces.get` | `zohoanalytics.api.workspaces.get` | `read` | Get Workspace Info in Zoho Analytics. |
-| `workspaces.getWorkspaceSecretKey` | `zohoanalytics.api.workspaces.getWorkspaceSecretKey` | `read` | Get Workspace Secret Key. |
+| `workspaces.revealSecretKey` | `zohoanalytics.api.workspaces.revealSecretKey` | `destructive` | Get Workspace Secret Key. |
 | `workspaces.update` | `zohoanalytics.api.workspaces.update` | `write` | Rename Workspace in Zoho Analytics. |
 | `workspaceUsers.addWorkspaceAdmins` | `zohoanalytics.api.workspaceUsers.addWorkspaceAdmins` | `write` | Add Workspace Admins. |
 | `workspaceUsers.changeWorkspaceUsersRole` | `zohoanalytics.api.workspaceUsers.changeWorkspaceUsersRole` | `write` | Change Workspace Users Role. |
