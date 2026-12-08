@@ -1,7 +1,7 @@
 // Hand-written wire tests: literal URLs, headers and bodies, with response
 // bodies recorded from Spider's live API on 2026-12-08 (trimmed).
 import { createCorsair } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, setFileSink } from 'corsair/http';
 import { spider } from './index';
 
 jest.mock('corsair/core', () => ({
@@ -185,7 +185,12 @@ describe('web.scrape', () => {
 
 	it('needs a url or text and refuses an unknown field, sending nothing', async () => {
 		const seen = respond(json(200, []));
-		const missing = await rejection(api.web.scrape({ limit: 1 }));
+		// The input type needs url or text too; the cast checks the runtime refusal.
+		const missing = await rejection(
+			api.web.scrape({ limit: 1 } as unknown as Parameters<
+				typeof api.web.scrape
+			>[0]),
+		);
 		expect(missing.message).toMatch(/at least one of: url, text/);
 		const unknown = await rejection(
 			api.web.scrape({
@@ -429,5 +434,212 @@ describe('screenshots.capture', () => {
 		await expect(
 			api.screenshots.capture({ url: 'https://books.toscrape.com/' }),
 		).rejects.toThrow('not base64 image data');
+	});
+
+	it('refuses base64 that decodes to nothing or to something other than an image', async () => {
+		for (const content of [
+			'A',
+			'AAAA',
+			Buffer.from('<html>').toString('base64'),
+		]) {
+			respond(json(200, [{ content, status: 200 }]));
+			await expect(
+				api.screenshots.capture({ url: 'https://books.toscrape.com/' }),
+			).rejects.toThrow(/not (base64 image data|a PNG, JPEG or WebP image)/);
+			jest.restoreAllMocks();
+		}
+	});
+
+	it('takes URL-safe base64', async () => {
+		const urlSafe = PNG.replace(/\+/g, '-')
+			.replace(/\//g, '_')
+			.replace(/=+$/, '');
+		respond(json(200, [{ content: urlSafe, status: 200 }]));
+		const [page] = await api.screenshots.capture({
+			url: 'https://books.toscrape.com/',
+		});
+		expect(page?.file).toMatchObject({
+			contentType: 'image/png',
+			byteLength: 70,
+		});
+	});
+
+	describe('with a host file sink', () => {
+		const sink = jest.fn(() => 'held_1');
+		beforeEach(() => {
+			sink.mockClear();
+			setFileSink(() => sink, { everyFile: true });
+		});
+		afterEach(() => setFileSink(() => undefined));
+
+		it('offers a valid answer to the sink', async () => {
+			respond(json(200, [{ content: PNG, status: 200 }]));
+			const [page] = await api.screenshots.capture({
+				url: 'https://books.toscrape.com/',
+			});
+			expect(page?.file?.fileId).toBe('held_1');
+			expect(sink).toHaveBeenCalledTimes(1);
+		});
+
+		it('sends nothing to the sink when a later page is invalid', async () => {
+			respond(
+				json(200, [
+					{ content: PNG, status: 200 },
+					{ content: PNG, status: 'not a status' },
+				]),
+			);
+			await expect(
+				api.screenshots.capture({ url: 'https://books.toscrape.com/' }),
+			).rejects.toThrow();
+			expect(sink).not.toHaveBeenCalled();
+		});
+
+		it('rejects an entry that is a list, sending nothing to the sink', async () => {
+			respond(json(200, [{ content: PNG, status: 200 }, []]));
+			await expect(
+				api.screenshots.capture({ url: 'https://books.toscrape.com/' }),
+			).rejects.toThrow();
+			expect(sink).not.toHaveBeenCalled();
+		});
+	});
+});
+
+// The routes no other test calls: each sends its docs example to its own path.
+describe('ai.* and unlimited.* routes', () => {
+	const PAGE = {
+		content: null,
+		error: null,
+		status: 200,
+		url: 'https://books.toscrape.com/',
+		metadata: { extracted_data: { title: 'All products' } },
+	};
+	it.each([
+		[
+			'ai.browse',
+			'/ai/browser',
+			{
+				url: 'https://books.toscrape.com/',
+				prompt: 'Open the Poetry category and read the first three book titles',
+			},
+		],
+		[
+			'ai.collectLinks',
+			'/ai/links',
+			{
+				url: 'https://books.toscrape.com/',
+				limit: 1,
+				prompt: 'Only links to book category pages',
+			},
+		],
+		[
+			'ai.crawl',
+			'/ai/crawl',
+			{
+				url: 'https://books.toscrape.com/',
+				limit: 2,
+				prompt: 'List each book title and price',
+			},
+		],
+		[
+			'ai.scrape',
+			'/ai/scrape',
+			{ url: 'https://books.toscrape.com/', prompt: 'Get the page title' },
+		],
+		[
+			'unlimited.collectLinks',
+			'/unlimited/links',
+			{ url: 'https://books.toscrape.com/', limit: 1 },
+		],
+		[
+			'unlimited.crawl',
+			'/unlimited/crawl',
+			{
+				url: 'https://books.toscrape.com/',
+				limit: 2,
+				return_format: 'markdown',
+			},
+		],
+	] as const)(
+		'%s posts to %s and returns the pages',
+		async (id, path, input) => {
+			const seen = respond(json(200, [PAGE]));
+			const [group, name] = id.split('.') as [string, string];
+			// `unknown` because the nested API is indexed by operation id here.
+			const call = (
+				api as unknown as Record<
+					string,
+					Record<string, (input: unknown) => Promise<unknown>>
+				>
+			)[group]?.[name];
+			await expect(call?.(input)).resolves.toEqual([PAGE]);
+			const sent = only(seen);
+			expect([sent.method, sent.url]).toEqual([
+				'POST',
+				`https://api.spider.cloud${path}`,
+			]);
+			expect(sent.headers.get('authorization')).toBe(`Bearer ${KEY}`);
+			expect(JSON.parse(String(sent.body))).toEqual(input);
+		},
+	);
+});
+
+describe('browser actions and page scripts', () => {
+	it('are refused on a read, since a Click or Fill can submit a form', async () => {
+		const seen = respond(json(200, []));
+		for (const field of ['automation_scripts', 'execution_scripts']) {
+			await expect(
+				api.web.scrape({
+					url: 'https://books.toscrape.com/',
+					request: 'browser',
+					[field]: { '/': [{ Click: 'button[type=submit]' }] },
+				} as Parameters<typeof api.web.scrape>[0]),
+			).rejects.toThrow(/Invalid input for spider web.scrape/);
+		}
+		expect(seen).toHaveLength(0);
+	});
+
+	it('go out on ai.browse, which is destructive', async () => {
+		const seen = respond(json(200, []));
+		const automation = { '/': [{ Click: 'a[href*=poetry]' }] };
+		await api.ai.browse({
+			url: 'https://books.toscrape.com/',
+			prompt: 'Read the first book title',
+			automation_scripts: automation,
+		});
+		expect(JSON.parse(String(only(seen).body))).toMatchObject({
+			automation_scripts: automation,
+		});
+	});
+});
+
+describe('target-site credentials in errors', () => {
+	it('scrubs the token after Bearer and each cookie in a Cookie header', async () => {
+		respond(
+			json(400, {
+				error:
+					'token tok_live_9f8e7d6c5b4a rejected; session s3cr3t-cookie2 expired; user alice:pa55word',
+			}),
+		);
+		const error = await rejection(
+			api.web.scrape({
+				url: 'https://books.toscrape.com/',
+				headers: {
+					Authorization: 'Bearer tok_live_9f8e7d6c5b4a',
+					cookie: 'session=s3cr3t-cookie2; theme=dark',
+					'Proxy-Authorization': `Basic ${Buffer.from('alice:pa55word').toString('base64')}`,
+				},
+			}),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		const shown = `${error.message} ${JSON.stringify(error)}`;
+		for (const secret of [
+			'tok_live_9f8e7d6c5b4a',
+			's3cr3t-cookie2',
+			'pa55word',
+			'alice',
+		]) {
+			expect(shown).not.toContain(secret);
+		}
+		expect(error.message).toContain('rejected');
 	});
 });

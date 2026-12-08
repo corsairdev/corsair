@@ -176,7 +176,7 @@ export type SpiderScreenshotResult = {
 	cookies?: Record<string, SpiderJsonValue> | null;
 	/** JSON found in script tags. Present with return_json_data. */
 	json_data?: Record<string, SpiderJsonValue> | null;
-	/** The screenshot as a file: contentType (image/png unless cdp_params asked for another format), byteLength, and contentBase64 when it is at most 700,000 bytes. A larger image comes back as a fileId when the host registered a file sink (setFileSink from corsair/http; Corsair's hosted runtime has… */
+	/** The screenshot as a file: contentType (image/png unless cdp_params asked for JPEG or WebP), byteLength, and contentBase64 when the image fits the inline limit (700,000 bytes by default; the host can change it). A larger image comes back as a fileId when the host registered a file sink that… */
 	file?: {
 		contentType?: string | null;
 		byteLength?: number | null;
@@ -206,11 +206,11 @@ export type SpiderTransformResponse = {
 
 export type SpiderOperationInputs = {
 	'ai.browse': {
-		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
+		/** The page or site to fetch. Separate several URLs with commas. */
 		url?: string;
 		/** Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. */
 		limit?: number;
-		/** Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. */
+		/** Cookie header value to send with each request, for pages that need a session. */
 		cookies?: string;
 		/** Use HTTP caching. Defaults to true. Standard routes skip browser when cached; AI routes always use browser. */
 		cache?:
@@ -230,9 +230,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -246,7 +246,7 @@ export type SpiderOperationInputs = {
 		delay?: number;
 		/** Set true for a page that refuses plain requests or returns a challenge page. Costs more than a standard request. */
 		stealth?: boolean;
-		/** HTTP headers to send with every request, as a map of name to value. Sent to the target site; the values are kept out of errors. */
+		/** HTTP headers to send with every request, as a map of name to value. */
 		headers?: Record<string, SpiderJsonValue>;
 		/** Browser viewport: width, height, device_scale_factor, emulating_mobile, is_landscape, has_touch. */
 		viewport?: Record<string, SpiderJsonValue>;
@@ -380,7 +380,7 @@ export type SpiderOperationInputs = {
 		};
 		/** How to clean the page before the model reads it. */
 		cleaning_intent?: 'extraction' | 'action' | 'general';
-	};
+	} & ({ url: NonNullable<unknown> } | { text: NonNullable<unknown> });
 	'ai.collectLinks': {
 		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
 		url?: string;
@@ -406,9 +406,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -493,8 +493,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -509,8 +507,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -556,7 +552,7 @@ export type SpiderOperationInputs = {
 		};
 		/** How to clean the page before the model reads it. */
 		cleaning_intent?: 'extraction' | 'action' | 'general';
-	};
+	} & ({ url: NonNullable<unknown> } | { text: NonNullable<unknown> });
 	'ai.crawl': {
 		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
 		url?: string;
@@ -582,9 +578,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -669,8 +665,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -685,8 +679,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -732,7 +724,7 @@ export type SpiderOperationInputs = {
 		};
 		/** How to clean the page before the model reads it. */
 		cleaning_intent?: 'extraction' | 'action' | 'general';
-	};
+	} & ({ url: NonNullable<unknown> } | { text: NonNullable<unknown> });
 	'ai.scrape': {
 		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
 		url?: string;
@@ -758,9 +750,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -845,8 +837,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -861,8 +851,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -908,7 +896,7 @@ export type SpiderOperationInputs = {
 		};
 		/** How to clean the page before the model reads it. */
 		cleaning_intent?: 'extraction' | 'action' | 'general';
-	};
+	} & ({ url: NonNullable<unknown> } | { text: NonNullable<unknown> });
 	'ai.search': {
 		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
 		url?: string;
@@ -934,9 +922,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -1021,8 +1009,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -1037,8 +1023,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -1162,9 +1146,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -1245,8 +1229,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -1261,8 +1243,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -1319,9 +1299,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -1406,8 +1386,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -1422,8 +1400,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -1462,11 +1438,11 @@ export type SpiderOperationInputs = {
 		omit_background?: boolean;
 		/** Capture settings: format, quality, clip. */
 		cdp_params?: SpiderCaptureScreenshotParamsInput;
-	};
+	} & ({ url: NonNullable<unknown> } | { text: NonNullable<unknown> });
 	'unlimited.collectLinks': {
 		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
 		url?: string;
-		/** Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. */
+		/** Maximum pages to crawl per site. Unset or 0 crawls every page found. */
 		limit?: number;
 		/** Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. */
 		cookies?: string;
@@ -1488,9 +1464,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -1575,8 +1551,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -1591,8 +1565,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -1623,11 +1595,11 @@ export type SpiderOperationInputs = {
 		block_analytics?: boolean;
 		/** Block stylesheets in the browser. Default true. */
 		block_stylesheets?: boolean;
-	};
+	} & ({ url: NonNullable<unknown> } | { text: NonNullable<unknown> });
 	'unlimited.crawl': {
 		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
 		url?: string;
-		/** Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. */
+		/** Maximum pages to crawl per site. Unset or 0 crawls every page found. */
 		limit?: number;
 		/** Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. */
 		cookies?: string;
@@ -1649,9 +1621,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -1736,8 +1708,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -1752,8 +1722,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -1784,11 +1752,11 @@ export type SpiderOperationInputs = {
 		block_analytics?: boolean;
 		/** Block stylesheets in the browser. Default true. */
 		block_stylesheets?: boolean;
-	};
+	} & ({ url: NonNullable<unknown> } | { text: NonNullable<unknown> });
 	'unlimited.scrape': {
 		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
 		url?: string;
-		/** Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. */
+		/** Maximum pages to crawl per site. Unset or 0 crawls every page found. */
 		limit?: number;
 		/** Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. */
 		cookies?: string;
@@ -1810,9 +1778,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -1897,8 +1865,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -1913,8 +1879,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -1945,7 +1909,7 @@ export type SpiderOperationInputs = {
 		block_analytics?: boolean;
 		/** Block stylesheets in the browser. Default true. */
 		block_stylesheets?: boolean;
-	};
+	} & ({ url: NonNullable<unknown> } | { text: NonNullable<unknown> });
 	'web.collectLinks': {
 		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
 		url?: string;
@@ -1971,9 +1935,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -2058,8 +2022,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -2074,8 +2036,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -2106,7 +2066,7 @@ export type SpiderOperationInputs = {
 		block_analytics?: boolean;
 		/** Block stylesheets in the browser. Default true. */
 		block_stylesheets?: boolean;
-	};
+	} & ({ url: NonNullable<unknown> } | { text: NonNullable<unknown> });
 	'web.crawl': {
 		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
 		url?: string;
@@ -2132,9 +2092,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -2219,8 +2179,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -2235,8 +2193,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -2267,7 +2223,7 @@ export type SpiderOperationInputs = {
 		block_analytics?: boolean;
 		/** Block stylesheets in the browser. Default true. */
 		block_stylesheets?: boolean;
-	};
+	} & ({ url: NonNullable<unknown> } | { text: NonNullable<unknown> });
 	'web.scrape': {
 		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
 		url?: string;
@@ -2293,9 +2249,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -2380,8 +2336,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -2396,8 +2350,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */
@@ -2428,7 +2380,7 @@ export type SpiderOperationInputs = {
 		block_analytics?: boolean;
 		/** Block stylesheets in the browser. Default true. */
 		block_stylesheets?: boolean;
-	};
+	} & ({ url: NonNullable<unknown> } | { text: NonNullable<unknown> });
 	'web.search': {
 		/** The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. */
 		url?: string;
@@ -2454,9 +2406,9 @@ export type SpiderOperationInputs = {
 		root_selector?: string;
 		/** CSS selector for content to drop from the output. */
 		exclude_selector?: string;
-		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. */
+		/** Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. */
 		return_format?: SpiderContentInput;
-		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http… */
+		/** How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before… */
 		request?: SpiderRequestTypeInput;
 		/** Maximum crawl depth. Default 25. 0 removes the limit. */
 		depth?: number;
@@ -2541,8 +2493,6 @@ export type SpiderOperationInputs = {
 			/** Wait for page navigations to finish. Default false. */
 			page_navigations?: boolean;
 		};
-		/** JavaScript to run per path, as {"/path": "script"}. Needs a browser or smart request. */
-		execution_scripts?: Record<string, SpiderJsonValue>;
 		/** Turn off request interception on browser and smart requests. Default false. */
 		disable_intercept?: boolean;
 		/** Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. */
@@ -2557,8 +2507,6 @@ export type SpiderOperationInputs = {
 		css_extraction_map?: Record<string, SpiderJsonValue>;
 		/** Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. */
 		scroll?: number;
-		/** Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. */
-		automation_scripts?: Record<string, SpiderJsonValue>;
 		/** Add the response headers to each page. Default false. */
 		return_headers?: boolean;
 		/** Add the response cookies to each page. Default false. */

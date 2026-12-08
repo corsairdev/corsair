@@ -26,22 +26,22 @@ await corsair.spider.api.ai.browse({ url: 'https://books.toscrape.com/', prompt:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | `string` | No | The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. |
+| `url` | `string` | No | The page or site to fetch. Separate several URLs with commas. |
 | `limit` | `number` | No | Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. |
-| `cookies` | `string` | No | Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. |
+| `cookies` | `string` | No | Cookie header value to send with each request, for pages that need a session. |
 | `cache` | `boolean \| object` | No | Use HTTP caching. Defaults to true. Standard routes skip browser when cached; AI routes always use browser. |
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
 | `request_timeout` | `number` | No | Timeout for each request in seconds, from 5 to 255. |
 | `delay` | `number` | No | Milliseconds to wait between requests, up to 60000. Turns off concurrency. |
 | `stealth` | `boolean` | No | Set true for a page that refuses plain requests or returns a challenge page. Costs more than a standard request. |
-| `headers` | `object` | No | HTTP headers to send with every request, as a map of name to value. Sent to the target site; the values are kept out of errors. |
+| `headers` | `object` | No | HTTP headers to send with every request, as a map of name to value. |
 | `viewport` | `object` | No | Browser viewport: width, height, device_scale_factor, emulating_mobile, is_landscape, has_touch. |
 | `device` | `mobile \| tablet \| desktop` | No | Device class to present as. |
 | `readability` | `boolean` | No | Strip boilerplate before converting. Default false. |
@@ -291,8 +291,8 @@ await corsair.spider.api.ai.collectLinks({ url: 'https://books.toscrape.com/', l
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -320,7 +320,6 @@ await corsair.spider.api.ai.collectLinks({ url: 'https://books.toscrape.com/', l
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -328,7 +327,6 @@ await corsair.spider.api.ai.collectLinks({ url: 'https://books.toscrape.com/', l
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -442,23 +440,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -549,8 +531,8 @@ await corsair.spider.api.ai.crawl({ url: 'https://books.toscrape.com/', limit: 2
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -578,7 +560,6 @@ await corsair.spider.api.ai.crawl({ url: 'https://books.toscrape.com/', limit: 2
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -586,7 +567,6 @@ await corsair.spider.api.ai.crawl({ url: 'https://books.toscrape.com/', limit: 2
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -700,23 +680,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -807,8 +771,8 @@ await corsair.spider.api.ai.scrape({ url: 'https://books.toscrape.com/', prompt:
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -836,7 +800,6 @@ await corsair.spider.api.ai.scrape({ url: 'https://books.toscrape.com/', prompt:
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -844,7 +807,6 @@ await corsair.spider.api.ai.scrape({ url: 'https://books.toscrape.com/', prompt:
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -958,23 +920,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -1065,8 +1011,8 @@ await corsair.spider.api.ai.search({ prompt: 'Find pages that list web scraping 
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -1094,7 +1040,6 @@ await corsair.spider.api.ai.search({ prompt: 'Find pages that list web scraping 
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -1102,7 +1047,6 @@ await corsair.spider.api.ai.search({ prompt: 'Find pages that list web scraping 
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -1230,23 +1174,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -1372,7 +1300,7 @@ await corsair.spider.api.credits.get({});
 
 `html.transform`
 
-Converts HTML to markdown or text. It fetches nothing. Up to 10 MB per request. Spends credits for the bandwidth and compute it uses (10,000 credits are $1), whatever status the page returns; each page reports its `costs`.
+Converts HTML to markdown or text. It fetches nothing. Up to 10 MB per request. Spends credits for the conversion (10,000 credits are $1). The answer is &#123; content: [...] &#125; with no per-page `costs` (live 2026-12-08).
 
 **Risk:** `read`
 
@@ -1425,7 +1353,7 @@ await corsair.spider.api.html.transform({
 
 `pages.fetch`
 
-Reads one page. The target is the path instead of a url field, so POST /fetch/news.ycombinator.com/newest reads https://news.ycombinator.com/newest. The settings saved for that domain and exact path apply before the fetch, and a body overrides them. A url in the body is dropped. The first call for a path with no stored settings runs discovery, which is slow and can return a retryable 503. A GET returns 400. Spends credits for the bandwidth and compute it uses (10,000 credits are $1), whatever status the page returns; each page reports its `costs`.
+Reads one page. The target is the path instead of a url field, so POST /fetch/news.ycombinator.com/newest reads https://news.ycombinator.com/newest. The settings saved for that domain and exact path apply before the fetch, and a body overrides them. The input has no url or text field and refuses one: give domain and, below the site root, path. The first call for a path with no stored settings runs discovery, which is slow and can return a retryable 503. A GET returns 400. Spends credits for the bandwidth and compute it uses (10,000 credits are $1), whatever status the page returns; each page reports its `costs`.
 
 **Risk:** `read`
 
@@ -1445,8 +1373,8 @@ await corsair.spider.api.pages.fetch({ domain: 'books.toscrape.com', path: 'cata
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -1472,7 +1400,6 @@ await corsair.spider.api.pages.fetch({ domain: 'books.toscrape.com', path: 'cata
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -1480,7 +1407,6 @@ await corsair.spider.api.pages.fetch({ domain: 'books.toscrape.com', path: 'cata
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -1591,23 +1517,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -1688,8 +1598,8 @@ await corsair.spider.api.screenshots.capture({ url: 'https://books.toscrape.com/
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -1717,7 +1627,6 @@ await corsair.spider.api.screenshots.capture({ url: 'https://books.toscrape.com/
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -1725,7 +1634,6 @@ await corsair.spider.api.screenshots.capture({ url: 'https://books.toscrape.com/
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -1840,23 +1748,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -1952,14 +1844,14 @@ await corsair.spider.api.unlimited.collectLinks({ url: 'https://books.toscrape.c
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string` | No | The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. |
-| `limit` | `number` | No | Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. |
+| `limit` | `number` | No | Maximum pages to crawl per site. Unset or 0 crawls every page found. |
 | `cookies` | `string` | No | Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. |
 | `cache` | `boolean \| object` | No | Use HTTP caching. Defaults to true. Standard routes skip browser when cached; AI routes always use browser. |
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -1987,7 +1879,6 @@ await corsair.spider.api.unlimited.collectLinks({ url: 'https://books.toscrape.c
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -1995,7 +1886,6 @@ await corsair.spider.api.unlimited.collectLinks({ url: 'https://books.toscrape.c
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -2106,23 +1996,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -2195,14 +2069,14 @@ await corsair.spider.api.unlimited.crawl({ url: 'https://books.toscrape.com/', l
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string` | No | The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. |
-| `limit` | `number` | No | Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. |
+| `limit` | `number` | No | Maximum pages to crawl per site. Unset or 0 crawls every page found. |
 | `cookies` | `string` | No | Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. |
 | `cache` | `boolean \| object` | No | Use HTTP caching. Defaults to true. Standard routes skip browser when cached; AI routes always use browser. |
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -2230,7 +2104,6 @@ await corsair.spider.api.unlimited.crawl({ url: 'https://books.toscrape.com/', l
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -2238,7 +2111,6 @@ await corsair.spider.api.unlimited.crawl({ url: 'https://books.toscrape.com/', l
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -2349,23 +2221,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -2438,14 +2294,14 @@ await corsair.spider.api.unlimited.scrape({ url: 'https://books.toscrape.com/', 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string` | No | The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. |
-| `limit` | `number` | No | Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. |
+| `limit` | `number` | No | Maximum pages to crawl per site. Unset or 0 crawls every page found. |
 | `cookies` | `string` | No | Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. |
 | `cache` | `boolean \| object` | No | Use HTTP caching. Defaults to true. Standard routes skip browser when cached; AI routes always use browser. |
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -2473,7 +2329,6 @@ await corsair.spider.api.unlimited.scrape({ url: 'https://books.toscrape.com/', 
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -2481,7 +2336,6 @@ await corsair.spider.api.unlimited.scrape({ url: 'https://books.toscrape.com/', 
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -2592,23 +2446,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -2689,8 +2527,8 @@ await corsair.spider.api.web.collectLinks({ url: 'https://books.toscrape.com/', 
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -2718,7 +2556,6 @@ await corsair.spider.api.web.collectLinks({ url: 'https://books.toscrape.com/', 
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -2726,7 +2563,6 @@ await corsair.spider.api.web.collectLinks({ url: 'https://books.toscrape.com/', 
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -2837,23 +2673,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -2937,8 +2757,8 @@ await corsair.spider.api.web.crawl({
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -2966,7 +2786,6 @@ await corsair.spider.api.web.crawl({
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -2974,7 +2793,6 @@ await corsair.spider.api.web.crawl({
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -3085,23 +2903,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -3180,8 +2982,8 @@ await corsair.spider.api.web.scrape({ url: 'https://books.toscrape.com/', return
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -3209,7 +3011,6 @@ await corsair.spider.api.web.scrape({ url: 'https://books.toscrape.com/', return
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -3217,7 +3018,6 @@ await corsair.spider.api.web.scrape({ url: 'https://books.toscrape.com/', return
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -3328,23 +3128,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {
@@ -3423,8 +3207,8 @@ await corsair.spider.api.web.search({ search: 'web scraping api', search_limit: 
 | `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
 | `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
 | `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
-| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. An unrecognized value falls back to raw. |
-| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. An unrecognized value falls back to http. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
 | `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
 | `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
 | `locale` | `string` | No | Locale for the request, for example en-US. |
@@ -3452,7 +3236,6 @@ await corsair.spider.api.web.search({ search: 'web scraping api', search_limit: 
 | `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
 | `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
 | `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
-| `execution_scripts` | `object` | No | JavaScript to run per path, as &#123;"/path": "script"&#125;. Needs a browser or smart request. |
 | `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
 | `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
 | `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
@@ -3460,7 +3243,6 @@ await corsair.spider.api.web.search({ search: 'web scraping api', search_limit: 
 | `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
 | `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
 | `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
-| `automation_scripts` | `object` | No | Browser actions to run per path, such as Click, Fill, Wait and Scroll. Needs a browser or smart request. |
 | `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
 | `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
 | `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
@@ -3585,23 +3367,7 @@ boolean | {
 ```
 </Accordion>
 
-<Accordion title="execution_scripts full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="css_extraction_map full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="automation_scripts full type">
 
 ```ts
 {

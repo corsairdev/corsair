@@ -94,12 +94,12 @@ export const spiderEndpointMeta = {
 	'html.transform': {
 		riskLevel: 'read',
 		description:
-			'Converts HTML to markdown or text. It fetches nothing. Up to 10 MB per request. Spends credits for the bandwidth and compute it uses (10,000 credits are $1), whatever status the page returns; each page reports its `costs`.',
+			'Converts HTML to markdown or text. It fetches nothing. Up to 10 MB per request. Spends credits for the conversion (10,000 credits are $1). The answer is { content: [...] } with no per-page `costs` (live 2026-12-08).',
 	},
 	'pages.fetch': {
 		riskLevel: 'read',
 		description:
-			'Reads one page. The target is the path instead of a url field, so POST /fetch/news.ycombinator.com/newest reads https://news.ycombinator.com/newest. The settings saved for that domain and exact path apply before the fetch, and a body overrides them. A url in the body is dropped. The first call for a path with no stored settings runs discovery, which is slow and can return a retryable 503. A GET returns 400. Spends credits for the bandwidth and compute it uses (10,000 credits are $1), whatever status the page returns; each page reports its `costs`.',
+			'Reads one page. The target is the path instead of a url field, so POST /fetch/news.ycombinator.com/newest reads https://news.ycombinator.com/newest. The settings saved for that domain and exact path apply before the fetch, and a body overrides them. The input has no url or text field and refuses one: give domain and, below the site root, path. The first call for a path with no stored settings runs discovery, which is slow and can return a retryable 503. A GET returns 400. Spends credits for the bandwidth and compute it uses (10,000 credits are $1), whatever status the page returns; each page reports its `costs`.',
 	},
 	'screenshots.capture': {
 		riskLevel: 'read',

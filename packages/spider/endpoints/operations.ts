@@ -130,6 +130,7 @@ export function createSpiderOperation<Id extends SpiderOperationId>(
 			sensitive: [
 				...customerMapKeys(operation.input, parsedInput.data),
 				...cookieValues(parsedInput.data.cookies),
+				...headerSecrets(parsedInput.data.headers),
 			],
 		};
 		// `unknown` because each body field keeps its validated type.
@@ -155,9 +156,15 @@ export function createSpiderOperation<Id extends SpiderOperationId>(
 			);
 		}
 		// A screenshot comes back as a file output, so a full-page image goes to
-		// the host's file sink instead of the agent's context.
+		// the host's file sink instead of the agent's context. The whole answer
+		// is checked first, so a rejected answer sends nothing to the sink.
 		const answer =
-			id === 'screenshots.capture' ? withScreenshotFiles(result) : result;
+			id === 'screenshots.capture'
+				? withScreenshotFiles(
+						result,
+						(pages) => getSpiderOutputSchema(id).safeParse(pages).success,
+					)
+				: result;
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
@@ -192,35 +199,115 @@ function cookieValues(cookies: unknown): string[] {
 	return values;
 }
 
-const BASE64 = /^[A-Za-z0-9+/_-]*={0,2}$/;
+/** Header names whose values are credentials for the target site. */
+const SECRET_HEADER = /auth|token|key|secret|session|password|credential/i;
+/** Auth scheme names, kept in errors: they say nothing about the credential. */
+const AUTH_SCHEME = /^(bearer|basic|digest|token|negotiate|apikey|key)$/i;
 
-/** Spider's screenshot pages with each URL-safe base64 `content` swapped for `file`. */
+/**
+ * The parts of the target-site headers an error could quote on their own: the
+ * token after `Bearer`, the user and password in `Basic`, each cookie value.
+ * The whole values are scrubbed already (they are sent strings).
+ */
+// `unknown` because the field is read from the validated input by name.
+function headerSecrets(headers: unknown): string[] {
+	if (
+		typeof headers !== 'object' ||
+		headers === null ||
+		Array.isArray(headers)
+	) {
+		return [];
+	}
+	const parts: string[] = [];
+	for (const [name, value] of Object.entries(headers)) {
+		if (typeof value !== 'string') continue;
+		if (/^cookie$/i.test(name)) {
+			parts.push(...cookieValues(value));
+			continue;
+		}
+		if (!SECRET_HEADER.test(name)) continue;
+		const words = value.split(/[\s,;=]+/).filter((word) => word.length >= 4);
+		for (const word of words) {
+			if (AUTH_SCHEME.test(word)) continue;
+			parts.push(word);
+		}
+		const basic = /^\s*basic\s+([A-Za-z0-9+/=]+)\s*$/i.exec(value)?.[1];
+		if (basic) {
+			for (const part of Buffer.from(basic, 'base64')
+				.toString('utf8')
+				.split(':')) {
+				if (part.length >= 4) parts.push(part);
+			}
+		}
+	}
+	return parts;
+}
+
+/**
+ * Spider's screenshot pages with each base64 `content` swapped for `file`.
+ * Every page and image is checked before the first file output is made, so a
+ * rejected answer never reaches the host's file sink: an entry that is not an
+ * object, or pages the output schema refuses, go back unchanged for output
+ * validation to reject; content that is not a base64 PNG, JPEG or WebP image
+ * is an error.
+ */
 // `unknown` because the response is untrusted until the output schema parses it.
-export function withScreenshotFiles(result: unknown): unknown {
+export function withScreenshotFiles(
+	result: unknown,
+	valid: (pages: unknown[]) => boolean,
+): unknown {
 	if (!Array.isArray(result)) return result;
-	return result.map((page) => {
-		if (typeof page !== 'object' || page === null) return page;
+	// `unknown` because each page field is checked by the output schema.
+	const pages: Record<string, unknown>[] = [];
+	const images: (Uint8Array | undefined)[] = [];
+	for (const page of result) {
+		if (typeof page !== 'object' || page === null || Array.isArray(page)) {
+			return result;
+		}
 		// `unknown` because each page field is checked by the output schema next.
 		const { content, ...rest } = page as Record<string, unknown>;
-		if (content === undefined || content === null || content === '') {
-			return rest;
-		}
-		if (typeof content !== 'string' || !BASE64.test(content)) {
-			throw new Error(
-				'Spider screenshots.capture answered with content that is not base64 image data',
-			);
-		}
-		const bytes = new Uint8Array(Buffer.from(content, 'base64'));
-		return { ...rest, file: toFileOutput(bytes, imageType(bytes)) };
+		pages.push(rest);
+		images.push(
+			content === undefined || content === null || content === ''
+				? undefined
+				: screenshotBytes(content),
+		);
+	}
+	if (!valid(pages)) return result;
+	return pages.map((page, index) => {
+		const bytes = images[index];
+		if (!bytes) return page;
+		return { ...page, file: toFileOutput(bytes, imageType(bytes) as string) };
 	});
 }
 
+/** A screenshot's bytes from standard or URL-safe base64; anything else is refused. */
+// `unknown` because the content is untrusted provider data.
+function screenshotBytes(content: unknown): Uint8Array {
+	const text =
+		typeof content === 'string'
+			? content.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '')
+			: '';
+	if (!/^[A-Za-z0-9+/]+$/.test(text) || text.length % 4 === 1) {
+		throw new Error(
+			'Spider screenshots.capture answered with content that is not base64 image data',
+		);
+	}
+	const bytes = new Uint8Array(Buffer.from(text, 'base64'));
+	if (bytes.byteLength === 0 || imageType(bytes) === undefined) {
+		throw new Error(
+			'Spider screenshots.capture answered with content that is not a PNG, JPEG or WebP image',
+		);
+	}
+	return bytes;
+}
+
 /** The image type from its first bytes: PNG by default, JPEG or WebP through cdp_params. */
-function imageType(bytes: Uint8Array): string {
+function imageType(bytes: Uint8Array): string | undefined {
 	const head = String.fromCharCode(...bytes.subarray(0, 12));
 	if (head.startsWith('\x89PNG')) return 'image/png';
 	if (head.startsWith('\xff\xd8\xff')) return 'image/jpeg';
 	if (head.startsWith('RIFF') && head.slice(8, 12) === 'WEBP')
 		return 'image/webp';
-	return 'application/octet-stream';
+	return undefined;
 }
