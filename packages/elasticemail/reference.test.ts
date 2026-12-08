@@ -273,14 +273,12 @@ it('recognizes the documented v4 expired-key body as an auth error', async () =>
 
 it('keeps provider codes and redacts the impersonation header echoed in an error', async () => {
 	const email = 'account@northwind.test';
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			reply(403, {
-				code: 'account_access_denied',
-				detail: `No access to ${email}`,
-			}),
-		);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		reply(403, {
+			code: 'account_access_denied',
+			detail: `No access to ${email}`,
+		}),
+	);
 	const error = await createElasticEmailOperation('domains.list')(ctx, {
 		impersonateAs: email,
 	}).catch((value: unknown) => value);
