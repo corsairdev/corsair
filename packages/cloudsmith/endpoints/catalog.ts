@@ -118,7 +118,6 @@ export const cloudsmithEndpointsNested = {
 			get: op('orgs.members.get'),
 			list: op('orgs.members.list'),
 			refresh: op('orgs.members.refresh'),
-			remove: op('orgs.members.remove'),
 			update: op('orgs.members.update'),
 			updateRole: op('orgs.members.updateRole'),
 			updateVisibility: op('orgs.members.updateVisibility'),
@@ -567,9 +566,7 @@ export const cloudsmithEndpointsNested = {
 			refresh: op('user.apiKeys.refresh'),
 		},
 		get: op('user.get'),
-	},
-	users: {
-		getProfile: op('users.getProfile'),
+		getProfile: op('user.getProfile'),
 	},
 	vulnerablePackages: {
 		listForRepo: op('vulnerablePackages.listForRepo'),
@@ -685,7 +682,6 @@ export const cloudsmithEndpointSchemas = {
 	'orgs.members.get': cloudsmithSchemaEntry('orgs.members.get'),
 	'orgs.members.list': cloudsmithSchemaEntry('orgs.members.list'),
 	'orgs.members.refresh': cloudsmithSchemaEntry('orgs.members.refresh'),
-	'orgs.members.remove': cloudsmithSchemaEntry('orgs.members.remove'),
 	'orgs.members.update': cloudsmithSchemaEntry('orgs.members.update'),
 	'orgs.members.updateRole': cloudsmithSchemaEntry('orgs.members.updateRole'),
 	'orgs.members.updateVisibility': cloudsmithSchemaEntry(
@@ -1169,7 +1165,7 @@ export const cloudsmithEndpointSchemas = {
 	'user.apiKeys.list': cloudsmithSchemaEntry('user.apiKeys.list'),
 	'user.apiKeys.refresh': cloudsmithSchemaEntry('user.apiKeys.refresh'),
 	'user.get': cloudsmithSchemaEntry('user.get'),
-	'users.getProfile': cloudsmithSchemaEntry('users.getProfile'),
+	'user.getProfile': cloudsmithSchemaEntry('user.getProfile'),
 	'vulnerablePackages.listForRepo': cloudsmithSchemaEntry(
 		'vulnerablePackages.listForRepo',
 	),
@@ -1188,19 +1184,22 @@ export const cloudsmithEndpointMeta = {
 	'analytics.listPackageLogs': {
 		riskLevel: 'read',
 		description:
-			'Returns package log events, including uploads, copies, deletes, etc.',
+			'Lists package log events in a workspace (uploads, downloads, copies, moves, deletes, quarantines, syncs), filterable by time window (start_time, end_time), action, actor, repository, package, format and a search query. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'auditLog.listForRepo': {
 		riskLevel: 'read',
-		description: 'Lists audit log entries for a specific repository.',
+		description:
+			"Lists a repository's audit log: who did what and when (actor, IP address and location, event, the object it touched), newest first, filterable with a search query. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'auditLog.listForWorkspace': {
 		riskLevel: 'read',
-		description: 'Lists audit log entries for a specific namespace.',
+		description:
+			"Lists the workspace's audit log: who did what and when (actor, IP address and location, event, the object and target it touched), newest first, filterable with a search query. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'badges.getVersion': {
 		riskLevel: 'read',
-		description: 'Get latest package version for a package or package group.',
+		description:
+			'Returns the latest version of a package (or package group) as a badge: shields.io-style JSON or an SVG, styled with label, color, logo and style. badge_token reads a private repository.',
 	},
 	'broadcasts.createToken': {
 		riskLevel: 'destructive',
@@ -1214,7 +1213,8 @@ export const cloudsmithEndpointMeta = {
 	},
 	'distros.list': {
 		riskLevel: 'read',
-		description: 'Get a list of all supported distributions.',
+		description:
+			'Lists the distributions Cloudsmith supports (Debian, Ubuntu, RedHat and others) with their format and versions; a distro version slug goes in the distribution field of a deb or rpm upload.',
 	},
 	'entitlements.create': {
 		riskLevel: 'destructive',
@@ -1224,15 +1224,18 @@ export const cloudsmithEndpointMeta = {
 	'entitlements.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a specific entitlement in a repository.',
+		description:
+			'Deletes an entitlement token from a repository; clients that download with it get 401 from then on.',
 	},
 	'entitlements.disable': {
 		riskLevel: 'destructive',
-		description: 'Disable an entitlement token in a repository.',
+		description:
+			'Turns an entitlement token off: downloads with it are refused until entitlements.enable turns it back on.',
 	},
 	'entitlements.enable': {
 		riskLevel: 'destructive',
-		description: 'Enable an entitlement token in a repository.',
+		description:
+			'Turns a disabled entitlement token back on, so downloads with it work again within its limits. entitlements.disable turns it off.',
 	},
 	'entitlements.get': {
 		riskLevel: 'destructive',
@@ -1242,7 +1245,7 @@ export const cloudsmithEndpointMeta = {
 	'entitlements.list': {
 		riskLevel: 'destructive',
 		description:
-			"Lists a repository's entitlement tokens (paged with page and page_size, filtered by query and active), with each token's limits and usage. The token itself, which grants download access to the private repository, comes back masked unless show_tokens is true.",
+			"Lists a repository's entitlement tokens, filtered by query and active, with each token's limits and usage. The token itself, which grants download access to the private repository, comes back masked unless show_tokens is true. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'entitlements.refresh': {
 		riskLevel: 'destructive',
@@ -1262,19 +1265,22 @@ export const cloudsmithEndpointMeta = {
 	'entitlements.togglePrivateBroadcasts': {
 		riskLevel: 'destructive',
 		description:
-			'Set private broadcast access for an entitlement token in a repository.',
+			"Sets whether an entitlement token can also read the repository's private broadcasts (access_private_broadcasts true or false).",
 	},
 	'entitlements.update': {
 		riskLevel: 'destructive',
-		description: 'Update a specific entitlement in a repository.',
+		description:
+			'Changes the given fields of an entitlement token: name, whether it is active, download limits (bandwidth, date range, number of clients or downloads, package and path queries), scheduled reset and EULA requirement. show_tokens returns the token in clear.',
 	},
 	'files.abort': {
 		riskLevel: 'write',
-		description: 'Abort a multipart file upload.',
+		description:
+			'Abandons a multipart upload started with files.create (method put_parts); Cloudsmith drops the parts uploaded so far.',
 	},
 	'files.complete': {
 		riskLevel: 'write',
-		description: 'Complete a multipart file upload.',
+		description:
+			"Finishes a multipart upload once every part is sent (files.getInfo gives each part's URL); the identifier it returns is the package_file for packages.upload.<format>.",
 	},
 	'files.create': {
 		riskLevel: 'write',
@@ -1283,42 +1289,48 @@ export const cloudsmithEndpointMeta = {
 	},
 	'files.getInfo': {
 		riskLevel: 'read',
-		description: 'Get upload information to perform a multipart file upload.',
+		description:
+			'Returns the upload URL and query string for one part (part_number) of a multipart upload started with files.create.',
 	},
 	'files.validate': {
 		riskLevel: 'read',
-		description: 'Validate parameters used for create.',
+		description:
+			'Checks the parameters for files.create (filename, checksums, method) without starting an upload. Answers 204 when they are valid and 400 with the reasons otherwise.',
 	},
 	'formats.get': {
 		riskLevel: 'read',
-		description: 'Get a specific supported package format.',
+		description:
+			'Returns one package format Cloudsmith supports (such as npm or docker): its file extensions, distributions, what it supports and whether it needs a paid plan.',
 	},
 	'formats.list': {
 		riskLevel: 'read',
-		description: 'Get a list of all supported package formats.',
+		description:
+			'Lists the package formats Cloudsmith supports, with their file extensions, distributions, what each supports and whether it needs a paid plan.',
 	},
 	'metrics.entitlements.listForRepo': {
 		riskLevel: 'read',
 		description:
-			"Returns download metrics for a repository's entitlement tokens: active and inactive tokens and their bandwidth, filterable by date range (start, finish) and tokens.",
+			"Returns download metrics for a repository's entitlement tokens: active and inactive tokens and their bandwidth, filterable by date range (start, finish) and tokens. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'metrics.entitlements.listForWorkspace': {
 		riskLevel: 'read',
 		description:
-			"Returns download metrics for the workspace's entitlement tokens: active and inactive tokens and their bandwidth, filterable by date range (start, finish) and tokens.",
+			"Returns download metrics for the workspace's entitlement tokens: active and inactive tokens and their bandwidth, filterable by date range (start, finish) and tokens. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'metrics.packages.list': {
 		riskLevel: 'read',
 		description:
-			"Returns download metrics for a repository's packages: downloads and bandwidth per package, filterable by date range (start, finish) and packages.",
+			"Returns download metrics for a repository's packages: downloads and bandwidth per package, filterable by date range (start, finish) and packages. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'namespaces.get': {
 		riskLevel: 'read',
-		description: 'Get a specific namespace that the user belongs to.',
+		description:
+			"Returns a namespace you belong to (your user or an organization's workspace) by slug: name, slug_perm and type.",
 	},
 	'namespaces.list': {
 		riskLevel: 'read',
-		description: 'Get a list of all namespaces the user belongs to.',
+		description:
+			'Lists the namespaces you belong to: your user namespace and the workspaces of your organizations. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'oidc.exchangeToken': {
 		riskLevel: 'destructive',
@@ -1358,13 +1370,14 @@ export const cloudsmithEndpointMeta = {
 	},
 	'orgs.customDomains.list': {
 		riskLevel: 'read',
-		description: 'Get the details for all custom domains.',
+		description:
+			"Lists the organization's custom domains with their DNS and certificate records, whether each is enabled, validated and primary, and the repository it serves. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'orgs.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes the organization with every repository and package in it.',
+			'Deletes the organization with every repository, package, entitlement token, team and service account in it. There is no undo.',
 	},
 	'orgs.denyPolicies.create': {
 		riskLevel: 'destructive',
@@ -1375,7 +1388,7 @@ export const cloudsmithEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a package deny policy: downloads it blocked are allowed again.',
+			'Deletes a package deny policy: the packages its query matched are no longer blocked by it.',
 	},
 	'orgs.denyPolicies.get': {
 		riskLevel: 'read',
@@ -1385,7 +1398,7 @@ export const cloudsmithEndpointMeta = {
 	'orgs.denyPolicies.list': {
 		riskLevel: 'read',
 		description:
-			"Lists the organization's package deny policies, each with its package query, whether it is enabled and the status of its last run.",
+			"Lists the organization's package deny policies, each with its package query, whether it is enabled and the status of its last run. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'orgs.denyPolicies.replace': {
 		riskLevel: 'destructive',
@@ -1399,7 +1412,8 @@ export const cloudsmithEndpointMeta = {
 	},
 	'orgs.get': {
 		riskLevel: 'read',
-		description: 'Get the details for the specific organization.',
+		description:
+			'Returns an organization by slug: name, slug_perm, location, country, tagline and creation date.',
 	},
 	'orgs.invites.create': {
 		riskLevel: 'destructive',
@@ -1409,23 +1423,28 @@ export const cloudsmithEndpointMeta = {
 	'orgs.invites.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a specific organization invite.',
+		description:
+			'Withdraws a pending organization invite: its link stops working and the person is not added. orgs.invites.create can invite them again.',
 	},
 	'orgs.invites.extend': {
 		riskLevel: 'destructive',
-		description: 'Extends the expiry of an organization invite.',
+		description:
+			'Pushes back the expiry of a pending organization invite. Returns the invite.',
 	},
 	'orgs.invites.list': {
 		riskLevel: 'read',
-		description: 'Get a list of all invites for an organization.',
+		description:
+			"Lists the organization's pending invites: email or user, role, teams, inviter and expiry. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'orgs.invites.resend': {
 		riskLevel: 'destructive',
-		description: 'Sends an organization invite email again.',
+		description:
+			'Emails a pending organization invite to the invitee again. Returns the invite.',
 	},
 	'orgs.invites.update': {
 		riskLevel: 'destructive',
-		description: 'Update a specific organization invite.',
+		description:
+			'Changes the role a pending organization invite grants. Returns the invite.',
 	},
 	'orgs.licensePolicies.create': {
 		riskLevel: 'destructive',
@@ -1436,7 +1455,7 @@ export const cloudsmithEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a package license policy; packages it flagged are no longer checked against it.',
+			'Deletes a license policy: packages are no longer checked against it. packages.quarantine with release true releases a package it quarantined.',
 	},
 	'orgs.licensePolicies.get': {
 		riskLevel: 'read',
@@ -1446,7 +1465,7 @@ export const cloudsmithEndpointMeta = {
 	'orgs.licensePolicies.list': {
 		riskLevel: 'read',
 		description:
-			"Lists the organization's package license policies, each with its SPDX license list, package query and whether violations are quarantined.",
+			"Lists the organization's package license policies, each with its SPDX license list, package query and whether violations are quarantined. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'orgs.licensePolicies.replace': {
 		riskLevel: 'destructive',
@@ -1471,41 +1490,38 @@ export const cloudsmithEndpointMeta = {
 	'orgs.licensePolicyEvaluations.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the evaluations of a license policy, each with its status (Pending, In Progress, Complete, Cancelled or Errored), how many packages it checked and how many violated the policy.',
+			'Lists the evaluations of a license policy, each with its status (Pending, In Progress, Complete, Cancelled or Errored), how many packages it checked and how many violated the policy. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'orgs.licensePolicyViolations.list': {
 		riskLevel: 'read',
 		description:
-			'List all current license policy violations for this Organization.',
+			"Lists the organization's current license policy violations: each package, the policy it breaks and the license found. Paged with cursor and page_size: pass the cursor from the answer's next link to get the next page.",
 	},
 	'orgs.list': {
 		riskLevel: 'read',
-		description: 'Get a list of all the organizations you are associated with.',
+		description:
+			'Lists the organizations you belong to: name, slug, location and creation date. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'orgs.members.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Removes a member from the organization (they lose access to its repositories). orgs.members.remove does the same on the /remove/ route.',
+			'Removes a member from the organization: they lose access to its repositories, and the teams and privileges it gave them.',
 	},
 	'orgs.members.get': {
 		riskLevel: 'read',
-		description: 'Get the details for a specific organization member.',
+		description:
+			'Returns one member of the organization: name, email, role, teams, visibility, whether two-factor is on, when they joined and last signed in.',
 	},
 	'orgs.members.list': {
 		riskLevel: 'read',
-		description: 'Get the details for all organization members.',
+		description:
+			"Lists the organization's members with their role, teams, visibility, two-factor status and last sign-in, filterable by is_active and a search query. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'orgs.members.refresh': {
 		riskLevel: 'destructive',
 		description:
-			"Replaces a member's API key with a new one: the old key stops working.",
-	},
-	'orgs.members.remove': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Removes a member from the organization (they lose access to its repositories). orgs.members.delete does the same on the member route.',
+			"Replaces a member's API key with a new one: the old key stops working at once and the member must use the new one from their user settings.",
 	},
 	'orgs.members.update': {
 		riskLevel: 'destructive',
@@ -1514,41 +1530,44 @@ export const cloudsmithEndpointMeta = {
 	},
 	'orgs.members.updateRole': {
 		riskLevel: 'destructive',
-		description: "Update a member's role in the organization.",
+		description:
+			"Changes a member's role in the organization (Owner, Manager, Member, Read Only), which changes what they can do in every repository. Returns the member.",
 	},
 	'orgs.members.updateVisibility': {
 		riskLevel: 'destructive',
-		description: "Update a member's visibility in the organization.",
+		description:
+			"Sets whether a member is listed publicly on the organization's profile (Public or Private). Returns the member.",
 	},
 	'orgs.oidcDynamicMappings.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve a specific OpenID Connect dynamic mapping for the provider setting.',
+			'Returns one dynamic mapping of an OpenID Connect provider: the claim value and the service account a token with that claim signs in as.',
 	},
 	'orgs.oidcDynamicMappings.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the list of OpenID Connect dynamic mappings for the provider setting.',
+			'Lists the dynamic mappings of an OpenID Connect provider: which claim value signs in as which service account. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'orgs.oidcProviders.create': {
 		riskLevel: 'destructive',
-		description: 'Create the OpenID Connect provider settings for the org.',
+		description:
+			'Adds an OpenID Connect provider (such as GitHub Actions) so CI jobs can sign in without a stored key: name, provider_url, the claims a token must carry, and the service accounts it may sign in as (or a mapping_claim with dynamic mappings). Returns the provider.',
 	},
 	'orgs.oidcProviders.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a specific OpenID Connect provider setting for the org.',
+			'Removes an OpenID Connect provider and its dynamic mappings: CI jobs that sign in through it are refused from then on.',
 	},
 	'orgs.oidcProviders.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve a specific OpenID Connect provider setting for the org.',
+			'Returns one OpenID Connect provider of the organization: its URL, required claims, service accounts, mapping claim and whether it is enabled.',
 	},
 	'orgs.oidcProviders.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the list of OpenID Connect provider settings for the org.',
+			"Lists the organization's OpenID Connect providers with their URL, required claims, service accounts and whether each is enabled, filterable with a search query. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'orgs.oidcProviders.replace': {
 		riskLevel: 'destructive',
@@ -1563,38 +1582,43 @@ export const cloudsmithEndpointMeta = {
 	'orgs.samlAuthentication.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the SAML Authentication settings for this Organization.',
+			"Returns the organization's SAML single sign-on settings: whether it is enabled and enforced, and the identity provider metadata (URL or inline XML).",
 	},
 	'orgs.samlAuthentication.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update the SAML Authentication settings for this Organization.',
+			"Changes the organization's SAML single sign-on settings: enable or enforce it, and set the identity provider metadata (URL or inline XML). Enforcing it signs out members who don't use SSO. Returns the settings.",
 	},
 	'orgs.samlGroupSync.create': {
 		riskLevel: 'destructive',
-		description: 'Create a new SAML Group Sync mapping within an organization.',
+		description:
+			'Maps a SAML group to a team: members whose identity provider attribute idp_key equals idp_value join the team with the given role at sign-in. Returns the mapping.',
 	},
 	'orgs.samlGroupSync.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a SAML Group Sync mapping from an organization.',
+		description:
+			'Deletes a SAML group mapping: sign-ins through the identity provider no longer put members of that group in its team.',
 	},
 	'orgs.samlGroupSync.disable': {
 		riskLevel: 'destructive',
-		description: 'Disable SAML Group Sync for this organization.',
+		description:
+			'Turns SAML group sync off for the organization; team memberships stop following the identity provider.',
 	},
 	'orgs.samlGroupSync.enable': {
 		riskLevel: 'destructive',
-		description: 'Enable SAML Group Sync for this organization.',
+		description:
+			'Turns SAML group sync on: team memberships follow the SAML group mappings at each sign-in.',
 	},
 	'orgs.samlGroupSync.getStatus': {
 		riskLevel: 'read',
-		description: 'Retrieve the SAML Group Sync status for this organization.',
+		description:
+			'Returns whether SAML group sync is on for the organization (team memberships follow the SAML group mappings at each sign-in).',
 	},
 	'orgs.samlGroupSync.list': {
 		riskLevel: 'read',
 		description:
-			'Get the details of all SAML Group Sync mapping within an organization.',
+			"Lists the organization's SAML group mappings: identity provider key and value, team and role. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'orgs.services.create': {
 		riskLevel: 'destructive',
@@ -1605,7 +1629,7 @@ export const cloudsmithEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a service account (a bot user) from the organization; its API key stops working.',
+			'Deletes a service account (a bot user) of the organization; its API key stops working at once.',
 	},
 	'orgs.services.get': {
 		riskLevel: 'read',
@@ -1634,7 +1658,8 @@ export const cloudsmithEndpointMeta = {
 	},
 	'orgs.teamMembers.list': {
 		riskLevel: 'read',
-		description: 'List all members for the team.',
+		description:
+			"Lists a team's members with their role in the team, filterable by user_kind (users or services).",
 	},
 	'orgs.teamMembers.replace': {
 		riskLevel: 'destructive',
@@ -1643,24 +1668,29 @@ export const cloudsmithEndpointMeta = {
 	},
 	'orgs.teams.create': {
 		riskLevel: 'write',
-		description: 'Create a team for this organization.',
+		description:
+			'Creates a team in the organization: name, optional slug, description and visibility (Visible or Hidden). Returns the team.',
 	},
 	'orgs.teams.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a specific team in a organization.',
+		description:
+			'Deletes a team of the organization: its members stay in the organization but lose the repository privileges the team gave them.',
 	},
 	'orgs.teams.get': {
 		riskLevel: 'read',
-		description: 'Get the details of a specific team within an organization.',
+		description:
+			'Returns one team of the organization by slug: its name, slug_perm, description and visibility (Visible or Hidden).',
 	},
 	'orgs.teams.list': {
 		riskLevel: 'read',
-		description: 'Get the details of all teams within an organization.',
+		description:
+			"Lists the organization's teams with their slug, description and visibility, filterable by a member (for_user) or a search query. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'orgs.teams.update': {
 		riskLevel: 'destructive',
-		description: 'Update a specific team in a organization.',
+		description:
+			'Changes the given fields of a team: name, slug, description or visibility. Returns the team.',
 	},
 	'orgs.usageLimits.get': {
 		riskLevel: 'read',
@@ -1691,7 +1721,7 @@ export const cloudsmithEndpointMeta = {
 	'orgs.vulnerabilityPolicies.list': {
 		riskLevel: 'read',
 		description:
-			"Lists the organization's package vulnerability policies, each with its minimum severity, package query and whether violations are quarantined.",
+			"Lists the organization's package vulnerability policies, each with its minimum severity, package query and whether violations are quarantined. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'orgs.vulnerabilityPolicies.replace': {
 		riskLevel: 'destructive',
@@ -1716,12 +1746,12 @@ export const cloudsmithEndpointMeta = {
 	'orgs.vulnerabilityPolicyEvaluations.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the evaluations of a vulnerability policy, each with its status (Pending, In Progress, Complete, Cancelled or Errored), how many packages it checked and how many violated the policy.',
+			'Lists the evaluations of a vulnerability policy, each with its status (Pending, In Progress, Complete, Cancelled or Errored), how many packages it checked and how many violated the policy. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'orgs.vulnerabilityPolicyViolations.list': {
 		riskLevel: 'read',
 		description:
-			'List all current vulnerability policy violations for this Organization.',
+			"Lists the organization's current vulnerability policy violations: each package, the policy it breaks and the severity found. Paged with cursor and page_size: pass the cursor from the answer's next link to get the next page.",
 	},
 	'packageMetadata.create': {
 		riskLevel: 'write',
@@ -1731,19 +1761,23 @@ export const cloudsmithEndpointMeta = {
 	'packageMetadata.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Remove a specific metadata entry from a package.',
+		description:
+			'Removes one metadata entry (such as an SBOM or provenance document) from a package. The package itself stays.',
 	},
 	'packageMetadata.get': {
 		riskLevel: 'read',
-		description: 'Retrieve a specific metadata entry for a package.',
+		description:
+			'Returns one metadata entry of a package: its content and content type, classification, where it came from (source kind and identity) and whether it is canonical.',
 	},
 	'packageMetadata.list': {
 		riskLevel: 'read',
-		description: 'List all metadata entries for a package.',
+		description:
+			"Lists a package's metadata entries (SBOMs, provenance, attestations), filterable by classification and source kind. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'packageMetadata.update': {
 		riskLevel: 'write',
-		description: 'Edit a specific metadata entry for a package.',
+		description:
+			'Changes a metadata entry of a package: its content, content type or source identity. Returns the entry.',
 	},
 	'packageMetadata.validate': {
 		riskLevel: 'read',
@@ -1768,11 +1802,13 @@ export const cloudsmithEndpointMeta = {
 	},
 	'packages.get': {
 		riskLevel: 'read',
-		description: 'Get a specific package in a repository.',
+		description:
+			'Returns a package in a repository by its slug_perm: name, version, format, files and checksums, size, tags, license, sync and security scan status, download count and URLs.',
 	},
 	'packages.getStatus': {
 		riskLevel: 'read',
-		description: 'Get the synchronization status for a package.',
+		description:
+			"Returns a package's processing status: whether its sync is awaiting, in progress, completed or failed, the stage, the reason, and what can be done with it now (copy, move, delete, quarantine, resync, scan).",
 	},
 	'packages.getVulnerabilityCounts': {
 		riskLevel: 'read',
@@ -1781,11 +1817,13 @@ export const cloudsmithEndpointMeta = {
 	},
 	'packages.groups.list': {
 		riskLevel: 'read',
-		description: 'Return a list of Package Groups in a repository.',
+		description:
+			"Lists a repository's packages grouped by name (or by group_by: name, backend kind), with counts, sizes, downloads and the latest version, filterable with a search query. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'packages.list': {
 		riskLevel: 'read',
-		description: 'Get a list of all packages associated with repository.',
+		description:
+			"Lists a repository's packages with their version, format, files, tags, license and status, filterable with a search query (Cloudsmith's query syntax, such as `format:npm tag:latest`) and sortable. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'packages.listDependencies': {
 		riskLevel: 'read',
@@ -1794,7 +1832,8 @@ export const cloudsmithEndpointMeta = {
 	},
 	'packages.listVulnerabilities': {
 		riskLevel: 'read',
-		description: 'OSV advisory data for a specific package.',
+		description:
+			'Lists the known vulnerabilities (OSV advisories) and malware findings for a package, with CVSS score and threat level, filterable by CVSS range, threat level, malware and vulnerability id. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'packages.move': {
 		riskLevel: 'destructive',
@@ -1808,163 +1847,166 @@ export const cloudsmithEndpointMeta = {
 	},
 	'packages.resync': {
 		riskLevel: 'write',
-		description: 'Schedule a package for resynchronisation.',
+		description:
+			'Has Cloudsmith process (synchronise) a package again, such as after a failed sync. Returns the package; packages.getStatus shows progress.',
 	},
 	'packages.tag': {
 		riskLevel: 'write',
-		description: 'Add/Replace/Remove tags for a package.',
+		description:
+			"Adds, replaces, clears or removes a package's tags (action add, replace, clear or remove with tags); is_immutable makes the tags fixed. Returns the package.",
 	},
 	'packages.updateLicense': {
 		riskLevel: 'write',
-		description: 'Update the license for a package.',
+		description:
+			"Sets a package's license: an SPDX identifier (spdx_license), or a custom license_url and license_notes, and whether to override the detected one. Returns the package.",
 	},
 	'packages.upload.alpine': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Alpine package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.cargo': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Cargo package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.cocoapods': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a CocoaPods package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.composer': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Composer package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.conan': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Conan package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.conda': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Conda package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.cran': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a CRAN package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.dart': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Dart package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.deb': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Debian package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.docker': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Docker package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.generic': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Generic package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.go': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Go package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.helm': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Helm package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.hex': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Hex package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.huggingface': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Hugging Face package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.luarocks': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a LuaRocks package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.maven': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Maven package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.mcp': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a MCP package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.nix': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Nix package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.npm': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a npm package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.nuget': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a NuGet package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.p2': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a P2 package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.python': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Python package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.raw': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Raw package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.rpm': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a RPM package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.ruby': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Ruby package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.skills': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a AI Skills package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.swift': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Swift package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.terraform': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Terraform package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
 	'packages.upload.vagrant': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a Vagrant package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.",
 	},
@@ -2127,7 +2169,7 @@ export const cloudsmithEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes an action from a policy; the policy no longer does it when it matches.',
+			'Deletes an action from a policy: when the policy matches a package from then on, it no longer takes that action.',
 	},
 	'policies.actions.get': {
 		riskLevel: 'read',
@@ -2137,7 +2179,7 @@ export const cloudsmithEndpointMeta = {
 	'policies.actions.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the actions of a policy (block, set package state, add or remove tags), each with its precedence.',
+			'Lists the actions of a policy (block, set package state, add or remove tags), each with its precedence. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'policies.actions.replace': {
 		riskLevel: 'destructive',
@@ -2162,21 +2204,23 @@ export const cloudsmithEndpointMeta = {
 	'policies.decisionLogs.list': {
 		riskLevel: 'read',
 		description:
-			'Lists policy decision logs created after created_after (or after_id, the exclusive lower bound for incremental reads): for each evaluation, the policy, the package and whether the policy matched.',
+			'Lists policy decision logs created after created_after (or after_id, the exclusive lower bound for incremental reads): for each evaluation, the policy, the package and whether the policy matched. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'policies.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a policy and its actions.',
+		description:
+			'Deletes a policy and its actions: packages are no longer evaluated against it from then on.',
 	},
 	'policies.get': {
 		riskLevel: 'read',
-		description: 'Returns one policy of the workspace with its Rego source.',
+		description:
+			'Returns one policy of the workspace with its Rego source, precedence, whether it is enabled and terminal, and its version.',
 	},
 	'policies.list': {
 		riskLevel: 'read',
 		description:
-			"Lists the workspace's policies (Rego rules evaluated against packages, such as on upload), with their precedence and whether they are enabled.",
+			"Lists the workspace's policies (Rego rules evaluated against packages, such as on upload), with their precedence and whether they are enabled. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'policies.replace': {
 		riskLevel: 'destructive',
@@ -2186,7 +2230,7 @@ export const cloudsmithEndpointMeta = {
 	'policies.simulate': {
 		riskLevel: 'read',
 		description:
-			'Simulates the execution of a Policy to verify its behavior without taking any actions. Before using this endpoint, the Policy to simulate must be created with the creation endpoint. To experiment with the policy, it is recommended to create the policy with disabled=True, so that it does not take effect outside the simulation endpoint. This endpoint evaluates all packages in the workspace and generates a preview decision log for each evaluation. Each log contains: Package metadata provided to the policy engine at runtime.; Output from the user-defined Rego policy. No actions associated with the policy are executed. Instead, the endpoint reports what would happen to each package if the policy were active.',
+			"Runs a policy against the workspace's packages (or those matching package_query_string) without taking its actions, and answers a preview decision log per package: what the policy saw and what it would do. Create the policy disabled first to try it safely. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'policies.update': {
 		riskLevel: 'destructive',
@@ -2200,19 +2244,23 @@ export const cloudsmithEndpointMeta = {
 	},
 	'quota.get': {
 		riskLevel: 'read',
-		description: 'Quota usage for a given namespace.',
+		description:
+			"Returns the workspace's current usage against its plan: storage and bandwidth used, plan limits and the percentage used of each.",
 	},
 	'quota.getHistory': {
 		riskLevel: 'read',
-		description: 'Quota history for a given namespace.',
+		description:
+			"Returns the workspace's usage history: storage and bandwidth per day over the plan period.",
 	},
 	'quota.getOpenSource': {
 		riskLevel: 'read',
-		description: 'Open-source Quota usage for a given namespace.',
+		description:
+			'Returns the open-source quota usage of the workspace (open-source repositories have their own limits): storage and bandwidth used against them.',
 	},
 	'quota.getOpenSourceHistory': {
 		riskLevel: 'read',
-		description: 'Open-source Quota history for a given namespace.',
+		description:
+			"Returns the workspace's open-source quota history: storage and bandwidth used per day against the open-source limits.",
 	},
 	'rateLimits.get': {
 		riskLevel: 'read',
@@ -2227,32 +2275,38 @@ export const cloudsmithEndpointMeta = {
 	'recycleBin.list': {
 		riskLevel: 'read',
 		description:
-			"Lists soft-deleted packages in the workspace's recycle bin (deleted packages stay there for a while before they are removed for good), filterable by repository.",
+			"Lists soft-deleted packages in the workspace's recycle bin (deleted packages stay there for a while before they are removed for good), filterable by repository. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'repos.connected.create': {
 		riskLevel: 'destructive',
-		description: 'Create a connected repository for this repository.',
+		description:
+			'Connects another repository to this one (target_repository, with a priority among upstreams and whether it is active), so this repository serves its packages too. Returns the connection.',
 	},
 	'repos.connected.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a connected repository for this repository.',
+		description:
+			'Disconnects a connected repository: its packages are no longer served through this one. The other repository is not changed.',
 	},
 	'repos.connected.get': {
 		riskLevel: 'read',
-		description: 'Retrieve a connected repository for this repository.',
+		description:
+			'Returns one connected repository of this repository: the target, priority, whether it is active and why it was disabled.',
 	},
 	'repos.connected.list': {
 		riskLevel: 'read',
-		description: 'List connected repositories for this repository.',
+		description:
+			'Lists the repositories connected to this one, with their target, priority and whether each is active. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'repos.connected.replace': {
 		riskLevel: 'destructive',
-		description: 'Update a connected repository for this repository.',
+		description:
+			"Replaces a connected repository's settings (PUT): target_repository, priority and whether it is active. repos.connected.update changes only the fields given.",
 	},
 	'repos.connected.update': {
 		riskLevel: 'destructive',
-		description: 'Partially update a connected repository for this repository.',
+		description:
+			'Changes the given settings of a connected repository: target, priority or whether it is active.',
 	},
 	'repos.create': {
 		riskLevel: 'destructive',
@@ -2267,56 +2321,68 @@ export const cloudsmithEndpointMeta = {
 	},
 	'repos.ecdsaKey.get': {
 		riskLevel: 'read',
-		description: 'Retrieve the active ECDSA key for the Repository.',
+		description:
+			"Returns the repository's active ECDSA signing key: its public key, fingerprint, creation date and whether it is the default.",
 	},
 	'repos.ecdsaKey.regenerate': {
 		riskLevel: 'destructive',
-		description: 'Regenerate ECDSA Key for the Repository.',
+		description:
+			'Makes a new ECDSA signing key for the repository and makes it active; clients must trust the new public key to verify packages signed from then on. Returns the key.',
 	},
 	'repos.ecdsaKey.set': {
 		riskLevel: 'destructive',
-		description: 'Set the active ECDSA key for the Repository.',
+		description:
+			"Sets the repository's ECDSA signing key from a private key you give (and its passphrase), replacing the active one. Returns the key.",
 	},
 	'repos.ed25519Key.get': {
 		riskLevel: 'read',
-		description: 'Retrieve the active Ed25519 key for the Repository.',
+		description:
+			"Returns the repository's active Ed25519 signing key: its public key, fingerprint, creation date and whether it is the default.",
 	},
 	'repos.ed25519Key.regenerate': {
 		riskLevel: 'destructive',
-		description: 'Regenerate Ed25519 Key for the Repository.',
+		description:
+			'Makes a new Ed25519 signing key for the repository and makes it active; clients must trust the new public key to verify packages signed from then on. Returns the key.',
 	},
 	'repos.ed25519Key.set': {
 		riskLevel: 'destructive',
-		description: 'Set the active Ed25519 key for the Repository.',
+		description:
+			"Sets the repository's Ed25519 signing key from a private key you give (and its passphrase), replacing the active one. Returns the key.",
 	},
 	'repos.geoip.disable': {
 		riskLevel: 'destructive',
-		description: 'Disable GeoIP for this repository.',
+		description:
+			'Turns GeoIP rules off for a repository: downloads are allowed from anywhere again. The rules are kept for repos.geoip.enable.',
 	},
 	'repos.geoip.enable': {
 		riskLevel: 'destructive',
-		description: 'Enable GeoIP for this repository.',
+		description:
+			'Turns GeoIP rules on for a repository: downloads follow its allow and deny lists of CIDR ranges and country codes.',
 	},
 	'repos.geoip.get': {
 		riskLevel: 'read',
-		description: 'List all repository geoip rules.',
+		description:
+			"Returns a repository's GeoIP rules: the CIDR ranges and country codes allowed and denied. repos.geoip.getStatus says whether they are on.",
 	},
 	'repos.geoip.getStatus': {
 		riskLevel: 'read',
-		description: 'Retrieve the GeoIP status for this repository.',
+		description:
+			'Returns whether GeoIP rules are on for a repository. repos.geoip.get returns the rules themselves.',
 	},
 	'repos.geoip.replace': {
 		riskLevel: 'destructive',
-		description: 'Replace repository geoip rules.',
+		description:
+			"Replaces a repository's GeoIP rules (PUT): the allowed and denied CIDR ranges and country codes, all sent again. Returns the rules.",
 	},
 	'repos.geoip.test': {
 		riskLevel: 'read',
 		description:
-			"Test a list of IP addresses against the repository's current GeoIP rules.",
+			"Checks a list of IP addresses against the repository's current GeoIP rules and answers whether each would be allowed. Changes nothing.",
 	},
 	'repos.geoip.update': {
 		riskLevel: 'destructive',
-		description: 'Partially update repository geoip rules.',
+		description:
+			'Changes the given GeoIP rules of a repository: the CIDR ranges or the country codes. Returns the rules.',
 	},
 	'repos.get': {
 		riskLevel: 'read',
@@ -2325,41 +2391,48 @@ export const cloudsmithEndpointMeta = {
 	},
 	'repos.gpgKey.get': {
 		riskLevel: 'read',
-		description: 'Retrieve the active GPG key for the Repository.',
+		description:
+			"Returns the repository's active GPG signing key: its public key, fingerprint, creation date and whether it is the default.",
 	},
 	'repos.gpgKey.regenerate': {
 		riskLevel: 'destructive',
-		description: 'Regenerate GPG Key for the Repository.',
+		description:
+			'Makes a new GPG signing key for the repository and makes it active; clients must trust the new public key to verify packages signed from then on. Returns the key.',
 	},
 	'repos.gpgKey.set': {
 		riskLevel: 'destructive',
-		description: 'Set the active GPG key for the Repository.',
+		description:
+			"Sets the repository's GPG signing key from a private key you give (and its passphrase), replacing the active one. Returns the key.",
 	},
 	'repos.list': {
 		riskLevel: 'read',
 		description:
-			"Lists every repository the API key's user can see, across workspaces (paged with page and page_size). repos.listForWorkspace lists one workspace's repositories.",
+			"Lists every repository the API key's user can see, across workspaces. repos.listForWorkspace lists one workspace's repositories. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'repos.listForWorkspace': {
 		riskLevel: 'read',
-		description: 'Get a list of all repositories within a namespace.',
+		description:
+			'Lists the repositories in a workspace with their settings (visibility, storage region, privileges, retention, signing), filterable with a search query and sortable. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'repos.privileges.list': {
 		riskLevel: 'read',
-		description: 'List all explicity created privileges for the repository.',
+		description:
+			'Lists the privileges set explicitly on a repository: which users, teams and services can Read, Write or Admin it. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'repos.privileges.replace': {
 		riskLevel: 'destructive',
 		description:
-			'Replace all existing repository privileges with those specified.',
+			'Replaces every explicit privilege on a repository with the list given (users, teams or services, each Read, Write or Admin). Anyone left out loses the access it gave.',
 	},
 	'repos.privileges.update': {
 		riskLevel: 'destructive',
-		description: 'Modify privileges for the repository.',
+		description:
+			'Adds or changes explicit privileges on a repository (users, teams or services, each Read, Write or Admin); the others stay.',
 	},
 	'repos.retention.get': {
 		riskLevel: 'read',
-		description: 'Retrieve the retention rules for the repository.',
+		description:
+			"Returns a repository's retention rules: whether retention is on, the count, days and size limits, and how packages are grouped for them (by name, format, package type) and which packages they cover.",
 	},
 	'repos.retention.update': {
 		riskLevel: 'destructive',
@@ -2368,15 +2441,18 @@ export const cloudsmithEndpointMeta = {
 	},
 	'repos.rsaKey.get': {
 		riskLevel: 'read',
-		description: 'Retrieve the active RSA key for the Repository.',
+		description:
+			"Returns the repository's active RSA signing key: its public key, fingerprint, creation date and whether it is the default.",
 	},
 	'repos.rsaKey.regenerate': {
 		riskLevel: 'destructive',
-		description: 'Regenerate RSA Key for the Repository.',
+		description:
+			'Makes a new RSA signing key for the repository and makes it active; clients must trust the new public key to verify packages signed from then on. Returns the key.',
 	},
 	'repos.rsaKey.set': {
 		riskLevel: 'destructive',
-		description: 'Set the active RSA key for the Repository.',
+		description:
+			"Sets the repository's RSA signing key from a private key you give (and its passphrase), replacing the active one. Returns the key.",
 	},
 	'repos.transferRegion': {
 		riskLevel: 'destructive',
@@ -2391,12 +2467,12 @@ export const cloudsmithEndpointMeta = {
 	'repos.x509EcdsaCertificate.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the active X.509 ECDSA certificate for the Repository.',
+			"Returns the repository's active X.509 ECDSA signing certificate and chain with their fingerprints and issuing status.",
 	},
 	'repos.x509RsaCertificate.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the active X.509 RSA certificate for the Repository.',
+			"Returns the repository's active X.509 RSA signing certificate and chain with their fingerprints and issuing status.",
 	},
 	'status.check': {
 		riskLevel: 'read',
@@ -2405,11 +2481,13 @@ export const cloudsmithEndpointMeta = {
 	},
 	'storageRegions.get': {
 		riskLevel: 'read',
-		description: 'Get a specific storage region.',
+		description:
+			"Returns one storage region Cloudsmith offers (label and slug), by slug, such as a repository's storage_region.",
 	},
 	'storageRegions.list': {
 		riskLevel: 'read',
-		description: 'Get a list of all available storage regions.',
+		description:
+			"Lists the storage regions Cloudsmith offers (label and slug), for a repository's storage_region.",
 	},
 	'upstreams.alpine.create': {
 		riskLevel: 'destructive',
@@ -2430,7 +2508,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.alpine.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Alpine upstreams of a repository (paged with page and page_size): each upstream is a remote Alpine source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Alpine upstreams of a repository: each upstream is a remote Alpine source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.alpine.replace': {
 		riskLevel: 'destructive',
@@ -2461,7 +2539,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.cargo.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Cargo upstreams of a repository (paged with page and page_size): each upstream is a remote Cargo source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Cargo upstreams of a repository: each upstream is a remote Cargo source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.cargo.replace': {
 		riskLevel: 'destructive',
@@ -2492,7 +2570,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.composer.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Composer upstreams of a repository (paged with page and page_size): each upstream is a remote Composer source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Composer upstreams of a repository: each upstream is a remote Composer source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.composer.replace': {
 		riskLevel: 'destructive',
@@ -2523,7 +2601,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.conda.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Conda upstreams of a repository (paged with page and page_size): each upstream is a remote Conda source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Conda upstreams of a repository: each upstream is a remote Conda source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.conda.replace': {
 		riskLevel: 'destructive',
@@ -2554,7 +2632,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.cran.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the CRAN upstreams of a repository (paged with page and page_size): each upstream is a remote CRAN source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the CRAN upstreams of a repository: each upstream is a remote CRAN source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.cran.replace': {
 		riskLevel: 'destructive',
@@ -2585,7 +2663,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.dart.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Dart upstreams of a repository (paged with page and page_size): each upstream is a remote Dart source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Dart upstreams of a repository: each upstream is a remote Dart source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.dart.replace': {
 		riskLevel: 'destructive',
@@ -2616,7 +2694,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.deb.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Debian upstreams of a repository (paged with page and page_size): each upstream is a remote Debian source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Debian upstreams of a repository: each upstream is a remote Debian source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.deb.replace': {
 		riskLevel: 'destructive',
@@ -2647,7 +2725,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.docker.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Docker upstreams of a repository (paged with page and page_size): each upstream is a remote Docker source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Docker upstreams of a repository: each upstream is a remote Docker source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.docker.replace': {
 		riskLevel: 'destructive',
@@ -2678,7 +2756,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.generic.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Generic upstreams of a repository (paged with page and page_size): each upstream is a remote Generic source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Generic upstreams of a repository: each upstream is a remote Generic source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.generic.replace': {
 		riskLevel: 'destructive',
@@ -2709,7 +2787,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.go.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Go upstreams of a repository (paged with page and page_size): each upstream is a remote Go source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Go upstreams of a repository: each upstream is a remote Go source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.go.replace': {
 		riskLevel: 'destructive',
@@ -2740,7 +2818,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.helm.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Helm upstreams of a repository (paged with page and page_size): each upstream is a remote Helm source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Helm upstreams of a repository: each upstream is a remote Helm source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.helm.replace': {
 		riskLevel: 'destructive',
@@ -2771,7 +2849,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.hex.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Hex upstreams of a repository (paged with page and page_size): each upstream is a remote Hex source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Hex upstreams of a repository: each upstream is a remote Hex source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.hex.replace': {
 		riskLevel: 'destructive',
@@ -2802,7 +2880,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.huggingface.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Hugging Face upstreams of a repository (paged with page and page_size): each upstream is a remote Hugging Face source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Hugging Face upstreams of a repository: each upstream is a remote Hugging Face source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.huggingface.replace': {
 		riskLevel: 'destructive',
@@ -2833,7 +2911,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.maven.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Maven upstreams of a repository (paged with page and page_size): each upstream is a remote Maven source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Maven upstreams of a repository: each upstream is a remote Maven source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.maven.replace': {
 		riskLevel: 'destructive',
@@ -2864,7 +2942,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.nix.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Nix upstreams of a repository (paged with page and page_size): each upstream is a remote Nix source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Nix upstreams of a repository: each upstream is a remote Nix source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.nix.replace': {
 		riskLevel: 'destructive',
@@ -2895,7 +2973,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.npm.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the npm upstreams of a repository (paged with page and page_size): each upstream is a remote npm source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the npm upstreams of a repository: each upstream is a remote npm source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.npm.replace': {
 		riskLevel: 'destructive',
@@ -2926,7 +3004,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.nuget.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the NuGet upstreams of a repository (paged with page and page_size): each upstream is a remote NuGet source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the NuGet upstreams of a repository: each upstream is a remote NuGet source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.nuget.replace': {
 		riskLevel: 'destructive',
@@ -2957,7 +3035,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.python.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Python upstreams of a repository (paged with page and page_size): each upstream is a remote Python source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Python upstreams of a repository: each upstream is a remote Python source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.python.replace': {
 		riskLevel: 'destructive',
@@ -2988,7 +3066,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.rpm.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the RPM upstreams of a repository (paged with page and page_size): each upstream is a remote RPM source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the RPM upstreams of a repository: each upstream is a remote RPM source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.rpm.replace': {
 		riskLevel: 'destructive',
@@ -3019,7 +3097,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.ruby.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Ruby upstreams of a repository (paged with page and page_size): each upstream is a remote Ruby source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Ruby upstreams of a repository: each upstream is a remote Ruby source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.ruby.replace': {
 		riskLevel: 'destructive',
@@ -3050,7 +3128,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.skills.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the AI Skills upstreams of a repository (paged with page and page_size): each upstream is a remote AI Skills source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the AI Skills upstreams of a repository: each upstream is a remote AI Skills source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.skills.replace': {
 		riskLevel: 'destructive',
@@ -3081,7 +3159,7 @@ export const cloudsmithEndpointMeta = {
 	'upstreams.swift.list': {
 		riskLevel: 'destructive',
 		description:
-			'Lists the Swift upstreams of a repository (paged with page and page_size): each upstream is a remote Swift source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.',
+			'Lists the Swift upstreams of a repository: each upstream is a remote Swift source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'upstreams.swift.replace': {
 		riskLevel: 'destructive',
@@ -3101,7 +3179,7 @@ export const cloudsmithEndpointMeta = {
 	'user.apiKeys.list': {
 		riskLevel: 'read',
 		description:
-			"Lists the current user's API keys (paged with page and page_size): slug_perm, when each was created and the key masked to its last characters.",
+			"Lists the current user's API keys: slug_perm, when each was created and the key masked to its last characters. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'user.apiKeys.refresh': {
 		riskLevel: 'destructive',
@@ -3110,30 +3188,34 @@ export const cloudsmithEndpointMeta = {
 	},
 	'user.get': {
 		riskLevel: 'read',
-		description: 'Provide a brief for the current user (if any).',
+		description:
+			'Returns the user the API key belongs to: name, email, slug and profile URL, and whether the call was authenticated.',
 	},
-	'users.getProfile': {
+	'user.getProfile': {
 		riskLevel: 'read',
-		description: 'Provide a brief for the specified user (if any).',
+		description:
+			"Returns a user's public profile by slug: name, company, job title, tagline, URL and join date.",
 	},
 	'vulnerablePackages.listForRepo': {
 		riskLevel: 'read',
-		description: 'OSV advisory data for a specific repo.',
+		description:
+			'Lists the packages in a repository with known vulnerabilities (OSV advisories) or malware, filterable by threat level, malware and vulnerability id. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'vulnerablePackages.listForWorkspace': {
 		riskLevel: 'read',
-		description: 'OSV advisory data for a specific workspace.',
+		description:
+			'Lists the packages in the workspace with known vulnerabilities (OSV advisories) or malware, filterable by threat level, malware and vulnerability id. Paged with page (from 1) and page_size; a page shorter than page_size is the last.',
 	},
 	'webhooks.create': {
 		riskLevel: 'destructive',
 		description:
-			"Creates a webhook in a repository: target_url, the events to send (ping and package events such as package.created, package.synced, package.deleted), the payload format (request_body_format 0 = JSON object, the format the plugin's webhooks read) and templates (send [] for none). Set signature_key to the webhook secret stored on the connected account: Cloudsmith signs each delivery with it (X-Cloudsmith-Signature, an HMAC-SHA1 hex digest of the body). Returns the webhook.",
+			"Creates a webhook in a repository: target_url, the events to send (ping and package events such as package.created, package.synced, package.deleted), the payload format (request_body_format 0 = JSON object, the format the plugin's webhooks read) and templates (send [] for none). The plugin sends the connected account's stored webhook signature (webhook_signature) as the signature key, so the key never passes through the agent: Cloudsmith signs each delivery with it (X-Cloudsmith-Signature, an HMAC-SHA1 hex digest of the body) and the plugin's webhooks verify it. Fails when the account has no webhook signature stored. Returns the webhook.",
 	},
 	'webhooks.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a webhook from a repository; Cloudsmith stops sending its events.',
+			'Deletes a webhook from a repository: Cloudsmith stops sending its events at once. The signature key stored on the account stays.',
 	},
 	'webhooks.get': {
 		riskLevel: 'read',
@@ -3143,17 +3225,17 @@ export const cloudsmithEndpointMeta = {
 	'webhooks.list': {
 		riskLevel: 'read',
 		description:
-			"Lists a repository's webhooks (paged with page and page_size), each with its target URL in full, subscribed events, payload format and last response. The signature key and secret header value are never returned.",
+			"Lists a repository's webhooks, each with its target URL in full, subscribed events, payload format and last response. The signature key and secret header value are never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 	'webhooks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Changes the given fields of a webhook: target URL, events, payload format and templates, package query, signature key, secret header and value, SSL verification or whether it is active.',
+			"Changes the given fields of a webhook: target URL, events, payload format and templates, package query, secret header and value, SSL verification or whether it is active. When the account has a webhook signature stored, the plugin also sets the webhook's signature key to it, so its deliveries verify.",
 	},
 	'workspaces.listDomains': {
 		riskLevel: 'read',
 		description:
-			'List active custom and Cloudsmith-owned domains available to a workspace. Cloudsmith-owned domains are the shared hostnames every workspace can use; custom domains are listed when enabled and validated, regardless of subscription status. Workspace membership is required, including for service accounts. Discovering a domain does not grant repository access. For client setup, pass both `repository` and `domain_type`, then take the first result as the preferred domain for that repository and purpose. Without `repository`, the response is a workspace-wide inventory: a `REPOSITORY` domain must only be used for the repository named in that entry. The endpoint returns results in preference order: `REPOSITORY` domains come first, then `WORKSPACE` domains, then `GLOBAL` domains. Within each custom domain scope, primary domains come before the rest, then the oldest domain comes first.',
+			"Lists the domains a workspace can serve packages from, in preference order: repository domains, then workspace domains, then Cloudsmith's shared ones. For a client setup, pass repository and domain_type and take the first. Seeing a domain does not grant access to a repository. Paged with page (from 1) and page_size; a page shorter than page_size is the last.",
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof cloudsmithEndpointsNested

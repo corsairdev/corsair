@@ -12,7 +12,7 @@ import {
 import { CLOUDSMITH_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = cloudsmithOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 404;
+const OPERATION_COUNT = 403;
 
 /** A test's subject from the manifest: the test fails when there is none. */
 function subject<T>(value: T | undefined): T {

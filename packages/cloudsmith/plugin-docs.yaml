@@ -6,7 +6,7 @@ domain: cloudsmith.com
 description: "Manage Cloudsmith package repositories: repositories, packages and uploads for 30 formats, upstreams, entitlement tokens, webhooks, signing keys, GeoIP rules, retention, organizations, members, teams, services, policies, vulnerabilities, metrics and quota."
 recommendedAuth: api_key
 overviewNote: |
-  Create an API key in Cloudsmith under User settings > API Settings (or use a service account key) and store it as the API key. Most routes take the workspace slug (owner, org or workspace) and a repository slug. Lists are paged with page (from 1) and page_size; a page shorter than page_size is the last. Reads that can return secrets (entitlement tokens with show_tokens, upstream custom header values) are rated destructive. The plugin verifies Cloudsmith webhooks (X-Cloudsmith-Signature, `sha1=` and the hex HMAC-SHA1 of the body keyed with the webhook's signature key) with the secret stored on the account; create webhooks with that secret as signature_key.
+  Create an API key in Cloudsmith under User settings > API Settings (or use a service account key) and store it as the API key. Most routes take the workspace slug (owner, org or workspace) and a repository slug. Lists are paged with page (from 1) and page_size; a page shorter than page_size is the last. Reads that can return secrets (entitlement tokens with show_tokens, upstream custom header values) are rated destructive. The plugin verifies Cloudsmith webhooks (X-Cloudsmith-Signature, `sha1=` and the hex HMAC-SHA1 of the body keyed with the webhook's signature key) with the secret stored on the account; webhooks.create and webhooks.update send that secret as the signature key themselves.
 examples:
   read:
     path: packages.list
@@ -24,9 +24,9 @@ apiExamples:
   auditLog.listForWorkspace:
     args: {"owner": "acme-corp"}
   badges.getVersion:
-    args: {"owner": "acme-corp", "repo": "packages", "package_format": "raw", "package_name": "checkout-assets", "package_version": "1.0.0", "package_identifiers": "example"}
+    args: {"owner": "acme-corp", "repo": "packages", "package_format": "python", "package_name": "checkout-tools", "package_version": "latest", "package_identifiers": "xf=bdist_wheel;xn=checkout-tools;xv=py3"}
   broadcasts.createToken:
-    args: {"org": "acme-corp", "entitlement_token": "example"}
+    args: {"org": "acme-corp", "entitlement_token": "Qm8Xa2Lp5Rt9Vw3K"}
   distros.get:
     args: {"slug": "ubuntu"}
   distros.list:
@@ -78,7 +78,7 @@ apiExamples:
   namespaces.list:
     args: {}
   oidc.exchangeToken:
-    args: {"owner": "acme-corp", "oidc_token": "example", "service_slug": "ci-deployer"}
+    args: {"owner": "acme-corp", "oidc_token": "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjbWUtY29ycC9jaGVja291dDpyZWY6cmVmcy9oZWFkcy9tYWluIn0.c2lnbmF0dXJl", "service_slug": "ci-deployer"}
   orgs.apiKeyRules.create:
     args: {"org": "acme-corp", "rule_type": "All Accounts"}
   orgs.apiKeyRules.delete:
@@ -150,8 +150,6 @@ apiExamples:
   orgs.members.list:
     args: {"org": "acme-corp"}
   orgs.members.refresh:
-    args: {"org": "acme-corp", "member": "jordan-lee"}
-  orgs.members.remove:
     args: {"org": "acme-corp", "member": "jordan-lee"}
   orgs.members.update:
     args: {"org": "acme-corp", "member": "jordan-lee"}
@@ -406,17 +404,17 @@ apiExamples:
   packages.validateUpload.vagrant:
     args: {"owner": "acme-corp", "repo": "packages", "name": "release-artifacts", "package_file": "Fk7Lm2Np9Qr4", "provider": "virtualbox", "version": "1.0.0"}
   policies.actions.create:
-    args: {"policy": "a1B2c3D4e5F6", "workspace": "acme-corp", "action_type": "example"}
+    args: {"workspace": "acme-corp", "policy": "a1B2c3D4e5F6", "action_type": "AddPackageTags", "tags": ["approved"], "precedence": 1}
   policies.actions.delete:
-    args: {"action": "Add", "policy": "a1B2c3D4e5F6", "workspace": "acme-corp"}
+    args: {"workspace": "acme-corp", "policy": "a1B2c3D4e5F6", "action": "Pq7Rs2Tu9Vw4"}
   policies.actions.get:
-    args: {"action": "Add", "policy": "a1B2c3D4e5F6", "workspace": "acme-corp"}
+    args: {"workspace": "acme-corp", "policy": "a1B2c3D4e5F6", "action": "Pq7Rs2Tu9Vw4"}
   policies.actions.list:
     args: {"policy": "a1B2c3D4e5F6", "workspace": "acme-corp"}
   policies.actions.replace:
-    args: {"action": "Add", "policy": "a1B2c3D4e5F6", "workspace": "acme-corp", "action_type": "example"}
+    args: {"workspace": "acme-corp", "policy": "a1B2c3D4e5F6", "action": "Pq7Rs2Tu9Vw4", "action_type": "AddPackageTags", "tags": ["approved"], "precedence": 1}
   policies.actions.update:
-    args: {"action": "Add", "policy": "a1B2c3D4e5F6", "workspace": "acme-corp"}
+    args: {"workspace": "acme-corp", "policy": "a1B2c3D4e5F6", "action": "Pq7Rs2Tu9Vw4", "tags": ["approved", "reviewed"]}
   policies.create:
     args: {"workspace": "acme-corp", "name": "release-artifacts", "rego": "package cloudsmith\n\ndefault match := false"}
   policies.decisionLogs.get:
@@ -472,13 +470,13 @@ apiExamples:
   repos.ecdsaKey.regenerate:
     args: {"owner": "acme-corp", "identifier": "packages"}
   repos.ecdsaKey.set:
-    args: {"owner": "acme-corp", "identifier": "packages", "ecdsa_private_key": "example"}
+    args: {"owner": "acme-corp", "identifier": "packages", "ecdsa_private_key": "-----BEGIN EC PRIVATE KEY-----..."}
   repos.ed25519Key.get:
     args: {"owner": "acme-corp", "identifier": "packages"}
   repos.ed25519Key.regenerate:
     args: {"owner": "acme-corp", "identifier": "packages"}
   repos.ed25519Key.set:
-    args: {"owner": "acme-corp", "identifier": "packages", "ed25519_private_key": "example"}
+    args: {"owner": "acme-corp", "identifier": "packages", "ed25519_private_key": "-----BEGIN PRIVATE KEY-----..."}
   repos.geoip.disable:
     args: {"owner": "acme-corp", "identifier": "packages"}
   repos.geoip.enable:
@@ -488,11 +486,11 @@ apiExamples:
   repos.geoip.getStatus:
     args: {"owner": "acme-corp", "identifier": "packages"}
   repos.geoip.replace:
-    args: {"owner": "acme-corp", "identifier": "packages", "cidr": {"allow": ["example"], "deny": ["example"]}, "country_code": {"allow": ["example"], "deny": ["example"]}}
+    args: {"owner": "acme-corp", "identifier": "packages", "cidr": {"allow": ["203.0.113.0/24"], "deny": ["198.51.100.0/24"]}, "country_code": {"allow": ["US", "DE"], "deny": ["KP"]}}
   repos.geoip.test:
     args: {"owner": "acme-corp", "identifier": "packages", "addresses": ["203.0.113.7"]}
   repos.geoip.update:
-    args: {"owner": "acme-corp", "identifier": "packages"}
+    args: {"owner": "acme-corp", "identifier": "packages", "country_code": {"allow": ["US", "DE"], "deny": ["KP"]}}
   repos.get:
     args: {"owner": "acme-corp", "identifier": "packages"}
   repos.gpgKey.get:
@@ -500,7 +498,7 @@ apiExamples:
   repos.gpgKey.regenerate:
     args: {"owner": "acme-corp", "identifier": "packages"}
   repos.gpgKey.set:
-    args: {"owner": "acme-corp", "identifier": "packages", "gpg_private_key": "example"}
+    args: {"owner": "acme-corp", "identifier": "packages", "gpg_private_key": "-----BEGIN PGP PRIVATE KEY BLOCK-----..."}
   repos.list:
     args: {}
   repos.listForWorkspace:
@@ -520,7 +518,7 @@ apiExamples:
   repos.rsaKey.regenerate:
     args: {"owner": "acme-corp", "identifier": "packages"}
   repos.rsaKey.set:
-    args: {"owner": "acme-corp", "identifier": "packages", "rsa_private_key": "example"}
+    args: {"owner": "acme-corp", "identifier": "packages", "rsa_private_key": "-----BEGIN RSA PRIVATE KEY-----..."}
   repos.transferRegion:
     args: {"owner": "acme-corp", "repo": "packages"}
   repos.update:
@@ -807,14 +805,14 @@ apiExamples:
     args: {"slug_perm": "a1B2c3D4e5F6"}
   user.get:
     args: {}
-  users.getProfile:
+  user.getProfile:
     args: {"slug": "jordan-lee"}
   vulnerablePackages.listForRepo:
     args: {"repo": "packages", "workspace": "acme-corp"}
   vulnerablePackages.listForWorkspace:
     args: {"workspace": "acme-corp"}
   webhooks.create:
-    args: {"owner": "acme-corp", "repo": "packages", "events": ["*"], "target_url": "https://cloudsmith.com/callback", "templates": [{"event": "example"}]}
+    args: {"owner": "acme-corp", "repo": "packages", "events": ["*"], "target_url": "https://cloudsmith.com/callback", "templates": [{"event": "package.created"}]}
   webhooks.delete:
     args: {"owner": "acme-corp", "repo": "packages", "identifier": "packages"}
   webhooks.get:

@@ -80,7 +80,6 @@ export const CLOUDSMITH_OPERATION_IDS = [
 	'orgs.members.get',
 	'orgs.members.list',
 	'orgs.members.refresh',
-	'orgs.members.remove',
 	'orgs.members.update',
 	'orgs.members.updateRole',
 	'orgs.members.updateVisibility',
@@ -408,7 +407,7 @@ export const CLOUDSMITH_OPERATION_IDS = [
 	'user.apiKeys.list',
 	'user.apiKeys.refresh',
 	'user.get',
-	'users.getProfile',
+	'user.getProfile',
 	'vulnerablePackages.listForRepo',
 	'vulnerablePackages.listForWorkspace',
 	'webhooks.create',
@@ -9972,10 +9971,6 @@ export type CloudsmithOperationInputs = {
 		org: string;
 		member: string;
 	};
-	'orgs.members.remove': {
-		org: string;
-		member: string;
-	};
 	'orgs.members.update': {
 		org: string;
 		member: string;
@@ -14751,7 +14746,7 @@ export type CloudsmithOperationInputs = {
 		slug_perm: string;
 	};
 	'user.get': Record<string, never>;
-	'users.getProfile': {
+	'user.getProfile': {
 		slug: string;
 	};
 	'vulnerablePackages.listForRepo': {
@@ -14824,8 +14819,6 @@ export type CloudsmithOperationInputs = {
 		secret_header?: string | null;
 		/** The value for the predefined secret (note: this is treated as a passphrase and is encrypted when we store it). You can use this as a form of authentication on the endpoint side. */
 		secret_value?: string | null;
-		/** The value for the signature key - This is used to generate an HMAC-based hex digest of the request body, which we send as the X-Cloudsmith-Signature header so that you can ensure that the request wasn't modified by a malicious party (note: this is treated as a passphrase and is encrypted when we… */
-		signature_key?: string;
 		/** The destination URL that webhook payloads will be POST'ed to. */
 		target_url: string;
 		templates: Array<CloudsmithWebhookTemplateInput> | null;
@@ -14882,8 +14875,6 @@ export type CloudsmithOperationInputs = {
 		secret_header?: string | null;
 		/** The value for the predefined secret (note: this is treated as a passphrase and is encrypted when we store it). You can use this as a form of authentication on the endpoint side. */
 		secret_value?: string | null;
-		/** The value for the signature key - This is used to generate an HMAC-based hex digest of the request body, which we send as the X-Cloudsmith-Signature header so that you can ensure that the request wasn't modified by a malicious party (note: this is treated as a passphrase and is encrypted when we… */
-		signature_key?: string;
 		/** The destination URL that webhook payloads will be POST'ed to. */
 		target_url?: string;
 		templates?: Array<CloudsmithWebhookTemplateInput> | null;
@@ -15048,10 +15039,6 @@ export type CloudsmithOperationOutputs = {
 	'orgs.members.get': CloudsmithOrganizationMembership;
 	'orgs.members.list': Array<CloudsmithOrganizationMembership>;
 	'orgs.members.refresh': {
-		/** Cloudsmith accepted the call; it answered with no body. */
-		success: true;
-	};
-	'orgs.members.remove': {
 		/** Cloudsmith accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -15627,7 +15614,7 @@ export type CloudsmithOperationOutputs = {
 	};
 	'user.apiKeys.refresh': CloudsmithUserAuthenticationToken;
 	'user.get': CloudsmithUserBrief;
-	'users.getProfile': CloudsmithUserProfile;
+	'user.getProfile': CloudsmithUserProfile;
 	'vulnerablePackages.listForRepo': CloudsmithPaginatedWebPackageVulnerabilitySummaryList;
 	'vulnerablePackages.listForWorkspace': CloudsmithPaginatedWebPackageVulnerabilitySummaryList;
 	'webhooks.create': CloudsmithRepositoryWebhook;

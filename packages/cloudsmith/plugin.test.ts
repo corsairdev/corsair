@@ -44,14 +44,17 @@ describe('cloudsmith plugin', () => {
 	});
 
 	it('prefers the key from options', async () => {
-		const plugin = cloudsmith({ ...{}, key: 'option-api-key' });
+		const plugin = cloudsmith({
+			...{ webhookSecret: 'fixture-signature-key' },
+			key: 'option-api-key',
+		});
 		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
 			'option-api-key',
 		);
 	});
 
 	it('reads the stored key', async () => {
-		const plugin = cloudsmith({});
+		const plugin = cloudsmith({ webhookSecret: 'fixture-signature-key' });
 		await expect(
 			keyBuilderOf(plugin)(
 				{ keys: { get_api_key: () => Promise.resolve('stored-api-key') } },

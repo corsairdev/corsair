@@ -101,12 +101,15 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Cloudsmith counts requests per fixed window (50,000 per workspace; the
+ * reset was about five minutes off when checked live), so a 429 means the
+ * window's budget is spent. Core would sleep until the reset with no cap; the
+ * 429 goes back at once instead, its ApiError carrying `retryAfter` (ms to the
+ * reset) and `rateLimitReset` from the X-RateLimit headers.
  */
 export const CLOUDSMITH_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 3,
+	maxRetries: 0,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {

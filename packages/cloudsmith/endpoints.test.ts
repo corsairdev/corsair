@@ -61,7 +61,7 @@ const docs = require('./plugin-docs.yaml') as {
 
 const KEY = 'fixture-api-key';
 /** The plugin options every case runs with. */
-const OPTIONS = {};
+const OPTIONS = { webhookSecret: 'fixture-signature-key' };
 /** Where those options send calls. */
 const BASE = 'https://api.cloudsmith.io';
 

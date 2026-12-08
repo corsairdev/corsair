@@ -244,35 +244,41 @@ it('explains why a skills upstream needs Cache Only mode (the live 422 names the
 	);
 });
 
-it('waits for X-RateLimit-Reset (a UNIX timestamp) after a 429, not the 1-second fallback, then retries', async () => {
-	// 980 ms into a second: the reset two seconds on is 1,020 ms away, so a
-	// request that ignored it and waited the 1,000 ms fallback would differ.
-	jest.useFakeTimers({ now: 1796768842 * 1000 + 980 });
-	const reset = 1796768842 + 2;
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{ detail: 'Request was throttled.' },
-				{
-					status: 429,
-					headers: {
-						'X-RateLimit-Interval': '0',
-						'X-RateLimit-Limit': '50000',
-						'X-RateLimit-Remaining': '0',
-						'X-RateLimit-Reset': String(reset),
-					},
+it('returns a 429 at once with the reset from X-RateLimit-Reset, never sleeping until it (X59)', async () => {
+	// The live window resets about five minutes out (12-08): core would sleep
+	// that long, so the 429 goes back to the caller with the reset instead.
+	const now = 1796768842 * 1000 + 980;
+	jest.useFakeTimers({ now });
+	const reset = 1796768842 + 300;
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(
+			{ detail: 'Request was throttled. Expected available in 300 seconds.' },
+			{
+				status: 429,
+				headers: {
+					'X-RateLimit-Interval': '0',
+					'X-RateLimit-Limit': '50000',
+					'X-RateLimit-Remaining': '0',
+					'X-RateLimit-Reset': String(reset),
 				},
-			),
-		)
-		.mockResolvedValueOnce(Response.json([]));
-	const pending = createCloudsmithOperation('repos.list')(ctx(), {});
-	await jest.advanceTimersByTimeAsync(1_000);
-	// Past the fallback's deadline, before the reset: no retry yet.
+			},
+		),
+	);
+	const error = await createCloudsmithOperation('repos.list')(ctx(), {}).catch(
+		(caught: unknown) => caught,
+	);
 	expect(fetch).toHaveBeenCalledTimes(1);
-	await jest.advanceTimersByTimeAsync(20);
-	await expect(pending).resolves.toEqual([]);
-	expect(fetch).toHaveBeenCalledTimes(2);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error).toMatchObject({
+		status: 429,
+		rateLimitReset: reset * 1000,
+		retryAfter: reset * 1000 - now,
+		rateLimitRemaining: 0,
+		rateLimitLimit: 50000,
+	});
+	expect((error as Error).message).toContain(
+		'Expected available in 300 seconds',
+	);
 });
 
 it('reads quota percentages as numbers in `raw` and as text in `display`, as Cloudsmith answers them', async () => {
@@ -410,6 +416,181 @@ it('refuses a path value that would climb to another route', async () => {
 	expect(fetch).not.toHaveBeenCalled();
 });
 
+it('deletes a package with DELETE on its route and reads the 204 as success', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(new Response(null, { status: 204 }));
+	await expect(
+		createCloudsmithOperation('packages.delete')(ctx(), {
+			owner: WORKSPACE,
+			repo: REPO,
+			identifier: PACKAGE_SLUG,
+		}),
+	).resolves.toEqual({ success: true });
+	expect(String(fetch.mock.calls[0]?.[0])).toBe(
+		`${API}/v1/packages/${WORKSPACE}/${REPO}/${PACKAGE_SLUG}/`,
+	);
+	expect(fetch.mock.calls[0]?.[1]?.method).toBe('DELETE');
+	expect(fetch.mock.calls[0]?.[1]?.body ?? null).toBeNull();
+});
+
+it('refuses a package delete that answers with an HTML page instead of a 204', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			new Response('<!doctype html><title>Sign in</title>', { status: 200 }),
+		);
+	await expect(
+		createCloudsmithOperation('packages.delete')(ctx(), {
+			owner: WORKSPACE,
+			repo: REPO,
+			identifier: PACKAGE_SLUG,
+		}),
+	).rejects.toThrow('answered with a body that is not JSON');
+});
+
+describe('webhook signature key (X65: never from the agent)', () => {
+	const HOOK = {
+		events: ['package.created'],
+		target_url: 'https://hooks.acme-corp.dev/cloudsmith',
+		templates: [],
+		slug_perm: WEBHOOK_SLUG,
+	};
+	const withSecrets = (secrets: string | null, tenantId = 'acme') =>
+		ctx({ tenantId, keys: { get_webhook_signature: async () => secrets } });
+
+	it('creates a webhook with the first stored signature key as signature_key', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(Response.json(HOOK, { status: 201 }));
+		await createCloudsmithOperation('webhooks.create')(
+			withSecrets(' acme-signature-key-1  acme-signature-key-2 '),
+			{
+				owner: WORKSPACE,
+				repo: REPO,
+				target_url: HOOK.target_url,
+				events: ['package.created'],
+				templates: [],
+				request_body_format: 0,
+			},
+		);
+		expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+			target_url: HOOK.target_url,
+			events: ['package.created'],
+			templates: [],
+			request_body_format: 0,
+			signature_key: 'acme-signature-key-1',
+		});
+	});
+
+	it('takes the default tenant key from the webhookSecret option', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(Response.json(HOOK, { status: 201 }));
+		await createCloudsmithOperation('webhooks.create')(
+			ctx({
+				tenantId: 'default',
+				options: { webhookSecret: 'factory-signature-key' },
+				keys: { get_webhook_signature: async () => 'stored-signature-key' },
+			}),
+			{
+				owner: WORKSPACE,
+				repo: REPO,
+				target_url: HOOK.target_url,
+				events: ['*'],
+				templates: [],
+			},
+		);
+		expect(
+			JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).signature_key,
+		).toBe('factory-signature-key');
+	});
+
+	it('refuses a signature_key from the caller before any request', async () => {
+		const fetch = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			createCloudsmithOperation('webhooks.create')(
+				withSecrets('acme-signature-key-1'),
+				{
+					owner: WORKSPACE,
+					repo: REPO,
+					target_url: HOOK.target_url,
+					events: ['*'],
+					templates: [],
+					signature_key: 'chosen-by-the-agent',
+				} as never,
+			),
+		).rejects.toThrow('1 unknown field');
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('asks for a stored signature key before creating a webhook without one', async () => {
+		const fetch = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			createCloudsmithOperation('webhooks.create')(withSecrets(null), {
+				owner: WORKSPACE,
+				repo: REPO,
+				target_url: HOOK.target_url,
+				events: ['*'],
+				templates: [],
+			}),
+		).rejects.toMatchObject({ name: 'AuthMissingError' });
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('updates a webhook with the stored key, and leaves the key alone when none is stored', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json(HOOK));
+		const input = {
+			owner: WORKSPACE,
+			repo: REPO,
+			identifier: WEBHOOK_SLUG,
+			is_active: false,
+		};
+		await createCloudsmithOperation('webhooks.update')(
+			withSecrets('acme-signature-key-1'),
+			input,
+		);
+		await createCloudsmithOperation('webhooks.update')(withSecrets(''), input);
+		expect(fetch.mock.calls[0]?.[1]?.method).toBe('PATCH');
+		expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+			is_active: false,
+			signature_key: 'acme-signature-key-1',
+		});
+		expect(JSON.parse(String(fetch.mock.calls[1]?.[1]?.body))).toEqual({
+			is_active: false,
+		});
+	});
+
+	it('keeps the stored key out of an error message', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			Response.json(
+				{
+					code: 'invalid',
+					detail: 'Invalid input.',
+					fields: { signature_key: ['acme-signature-key-1 is too weak.'] },
+				},
+				{ status: 422 },
+			),
+		);
+		const error = await createCloudsmithOperation('webhooks.create')(
+			withSecrets('acme-signature-key-1'),
+			{
+				owner: WORKSPACE,
+				repo: REPO,
+				target_url: HOOK.target_url,
+				events: ['*'],
+				templates: [],
+			},
+		).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(String((error as Error).message)).not.toContain(
+			'acme-signature-key-1',
+		);
+	});
+});
+
 describe('risk levels (checked against live answers 12-08)', () => {
 	it.each([
 		// show_tokens=true returns entitlement tokens in clear.
@@ -425,6 +606,11 @@ describe('risk levels (checked against live answers 12-08)', () => {
 		// A public repository serves every package to anyone (X50).
 		['repos.create', 'destructive'],
 		['packages.validateUpload.raw', 'read'],
+		// Uploads land in a repository whose visibility is set elsewhere, and republish replaces a version (X66).
+		['packages.upload.raw', 'destructive'],
+		['packages.upload.npm', 'destructive'],
+		['packages.copy', 'destructive'],
+		['webhooks.create', 'destructive'],
 		['packages.list', 'read'],
 	] as const)('%s is %s', (id, level) => {
 		expect(cloudsmithEndpointMeta[id].riskLevel).toBe(level);

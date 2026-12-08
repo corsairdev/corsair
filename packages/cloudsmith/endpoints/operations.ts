@@ -1,8 +1,8 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { logEventFromContext } from 'corsair/core';
+import { AuthMissingError, logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
 import type { CloudsmithRequest } from '../client';
-import { makeCloudsmithRequest } from '../client';
+import { makeCloudsmithRequest, tryGetStoredKey } from '../client';
 import type { CloudsmithContext } from '../index';
 import {
 	cloudsmithInputFields,
@@ -66,6 +66,25 @@ export function describeIssues(
 			return `${where}: ${message}`;
 		})
 		.join('; ');
+}
+
+/**
+ * The signature key webhooks.create and webhooks.update send: the first of
+ * the account's stored webhook signatures (the default tenant can set them
+ * as the webhookSecret option instead), so the key never passes through the
+ * agent and deliveries verify against it.
+ */
+export async function storedWebhookSignature(
+	ctx: CloudsmithContext,
+): Promise<string | undefined> {
+	const fromOptions =
+		ctx.tenantId === undefined || ctx.tenantId === 'default'
+			? ctx.options.webhookSecret
+			: undefined;
+	const secrets =
+		fromOptions ||
+		(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature()));
+	return secrets?.trim().split(/\s+/)[0] || undefined;
 }
 
 /** Marks a 2xx that came back without a body. */
@@ -192,6 +211,18 @@ export function createCloudsmithOperation<Id extends CloudsmithOperationId>(
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
+		}
+		if (id === 'webhooks.create' || id === 'webhooks.update') {
+			const signatureKey = await storedWebhookSignature(ctx);
+			if (signatureKey) body.signature_key = signatureKey;
+			// A new webhook needs one; an update without one leaves the key as it is.
+			else if (id === 'webhooks.create') {
+				throw new AuthMissingError(
+					'cloudsmith',
+					'webhook_signature',
+					'Cloudsmith webhooks.create needs a webhook signature stored on the account (webhook_signature): new webhooks are signed with it and deliveries are verified against it.',
+				);
+			}
 		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
