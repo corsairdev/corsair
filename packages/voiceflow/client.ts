@@ -72,8 +72,6 @@ export type VoiceflowRequest = {
 	/** A JSON value or a multipart form. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	/** `binary`: the success comes back as `{ bytes, contentType }`. */
-	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
 	 * Caller strings that aren't values the transport can see: map keys
@@ -190,7 +188,6 @@ export async function makeVoiceflowRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
 		return await request<unknown>(config, requestOptions, {
