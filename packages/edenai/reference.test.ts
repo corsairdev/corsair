@@ -397,6 +397,56 @@ describe('response checks', () => {
 		);
 	});
 
+	// The 7 feature model lists answer the same two views and share the entry schema.
+	it.each([
+		['moderations.listModels', 'moderations/models'],
+		['embeddings.listModels', 'embeddings/models'],
+		['decisions.listModels', 'alpha/decisions/models'],
+		['rerank.listModels', 'rerank/models'],
+		['images.listModels', 'images/models'],
+		['audio.listTranscriptionModels', 'audio/transcriptions/models'],
+		['audio.listSpeechModels', 'audio/speech/models'],
+	] as const)(
+		'%s refuses an entry whose endpoints is not a list, and reads a grouped one',
+		async (op, path) => {
+			const [group, name] = op.split('.') as [keyof typeof api, string];
+			const call = (
+				api[group] as unknown as Record<
+					string,
+					(input: object) => Promise<unknown>
+				>
+			)[name]!;
+			expectCall(
+				'GET',
+				`https://api.edenai.run/v3/${path}?view=models`,
+				Response.json({
+					object: 'list',
+					data: [{ id: 'example', endpoints: 'invalid' }],
+				}),
+			);
+			await expect(call({ view: 'models' })).rejects.toThrow(
+				'did not match its documented schema',
+			);
+			expectCall(
+				'GET',
+				`https://api.edenai.run/v3/${path}?view=models`,
+				Response.json({
+					object: 'list',
+					data: [
+						{
+							id: 'example',
+							endpoints: [{ id: 'provider/example', model_name: 'example' }],
+							endpoint_count: 1,
+						},
+					],
+				}),
+			);
+			await expect(call({ view: 'models' })).resolves.toMatchObject({
+				data: [{ id: 'example', endpoint_count: 1 }],
+			});
+		},
+	);
+
 	it('reads both views of the model list', async () => {
 		const endpoint = {
 			id: 'openai/gpt-4o-mini',

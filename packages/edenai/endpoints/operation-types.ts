@@ -1030,22 +1030,6 @@ export type EdenAIListFilesResponse = {
 	total_pages?: number | null;
 };
 
-/** List models response. */
-export type EdenAIListModelsResponse = {
-	/** Object type */
-	object?: string | null;
-	/** List of models */
-	data?: Array<EdenAIModelObject> | null;
-};
-
-/** `?view=models` response: routable names, each with its provider endpoints. Named for the public vocabulary rather than the internal one: Pydantic class names become OpenAPI schema titles and generated SDK classes, and a caller never needs the word "canonical" -- to them these are simply models,… */
-export type EdenAIListModelsWithEndpointsResponse = {
-	/** Object type */
-	object?: string | null;
-	/** List of routable models */
-	data?: Array<EdenAIModelWithEndpoints> | null;
-};
-
 /** * `sort` - sort * `sticky` - sticky * `allow_fallbacks` - allow_fallbacks * `allowed_providers` - allowed_providers * `ignored_providers` - ignored_providers * `order` - order * `quantizations` - quantizations * `max_price` - max_price * `zero_data_retention` - zero_data_retention * `region` -… */
 export type EdenAILockEnum = string;
 
@@ -1265,7 +1249,7 @@ export type EdenAIMintedManagementKey = {
 	secret?: string | null;
 };
 
-/** One entry of models.list: a routable model with its endpoints nested (view `models`, the default), or one provider endpoint (view `endpoints`). */
+/** One entry of a model list: a routable model with its endpoints nested (view `models`, the default), or one provider endpoint (view `endpoints`). */
 export type EdenAIModelListEntry = {
 	/** View `models`: The routable model name, with no provider prefix (e.g. 'gpt-oss-120b'), or a routing policy you can call (`policy/{name}`). Send this as `model` to let Eden AI choose which provider serves it. A model your organization hosts keeps its full id, as in the `endpoints` view: it runs… */
 	id?: string | null;
@@ -1379,50 +1363,6 @@ export type EdenAIModelObject = {
 	zero_data_retention?: boolean | null;
 	/** Set when this entry is an alias (e.g. 'google/gemini-pro-latest'): the `provider/model` id it currently resolves to. None for concrete models. An alias of a routable model name (e.g. '~claude-sonnet-latest') names no single endpoint, so it is listed with `view=models` only. */
 	alias_of?: string | null;
-};
-
-/** One routable model name and the provider endpoints behind it. The model-level values are derived from the endpoints by :meth:`from_endpoints`, the one way a catalogue entry is built, so a cached payload serves them as stored and the `zero_data_retention` filter rebuilds the entry from the… */
-export type EdenAIModelWithEndpoints = {
-	/** The routable model name, with no provider prefix (e.g. 'gpt-oss-120b'), or a routing policy you can call (`policy/{name}`). Send this as `model` to let Eden AI choose which provider serves it. A model your organization hosts keeps its full id, as in the `endpoints` view: it runs on your… */
-	id?: string | null;
-	/** Object type */
-	object?: string | null;
-	/** Unix timestamp of the newest endpoint serving this model */
-	created?: number | null;
-	/** Who authored the model, independent of who sells it; `private/{deployment}` for a model your organization hosts */
-	owned_by?: string | null;
-	/** What the model does: 'chat', 'embedding', 'stt', 'tts' or 'image_generation'. Lets a caller tell an LLM from a voice. */
-	mode?: string | null;
-	/** The largest context window among the endpoints. A request is only routed to endpoints whose window fits it. */
-	context_length?: number | null;
-	/** The largest prompt an endpoint accepts, when at least one endpoint caps the prompt below its context window; an endpoint without that cap counts its window. A request is only routed to endpoints whose cap holds its prompt. null when no endpoint caps the prompt separately. */
-	max_input_tokens?: number | null;
-	/** The smallest completion limit among the endpoints that state one: a `max_tokens` up to it is accepted by any of them, as routing may pick any. null when no endpoint states one. */
-	max_output_tokens?: number | null;
-	/** What the model is: the text of the model's own lab when it serves the model, else the text every endpoint shares. null when the endpoints describe it differently. Each endpoint keeps its own. */
-	description?: string | null;
-	/** What at least one endpoint supports: a flag is true, and a modality listed, when any endpoint has it. `endpoints` says which. */
-	capabilities?: EdenAICapabilities | null;
-	/** The full price list of the cheapest endpoint a call without a provider can reach, named by `pricing_endpoint`. Among endpoints at the same input and output prices, it is the one with the cheapest cache reads, then cache writes, then the model's own lab when it is one of them. A call routed… */
-	pricing?: Record<string, EdenAIJsonValue> | null;
-	/** The endpoint whose prices `pricing` shows. */
-	pricing_endpoint?: string | null;
-	/** Every region at least one endpoint runs in. */
-	regions?: Array<EdenAIRegionObject> | null;
-	/** The model's repository on Hugging Face (`owner/name`), where its weights, license and model card are published: https://huggingface.co/{hugging_face_id}. null for a closed-weight model, and for an open one whose repository we have no record of */
-	hugging_face_id?: string | null;
-	/** true when the model's weights are published for anyone to download and run (its `hugging_face_id`). This is not a claim the model is open source: its license, on the repository, says what it allows. null when we have no record of published weights, which includes every closed-weight model */
-	open_weights?: boolean | null;
-	/** The date the model's training data ends, as its lab states it. null when not published */
-	knowledge_cutoff?: string | null;
-	/** How the model reasons: whether it always does, the `reasoning_effort` values it accepts and its default, and whether it takes a reasoning token budget. null when we have no details, and on an entry whose `capabilities.supports_reasoning` is false */
-	reasoning?: EdenAIReasoningDetails | null;
-	/** Set when this entry is an alias (e.g. '~claude-sonnet-latest'): the routable model name it currently resolves to, whose values and endpoints it repeats. The id of such an alias starts with `~`. */
-	alias_of?: string | null;
-	/** Every provider endpoint serving this model, each with its own pricing, context length, capabilities and regions. Empty for a routing policy: which of its targets serves a call is decided per request. */
-	endpoints?: Array<EdenAIModelObject> | null;
-	/** How many provider endpoints serve this model */
-	endpoint_count?: number | null;
 };
 
 export type EdenAIModerationResponse = {
@@ -3545,12 +3485,18 @@ export type EdenAIOperationOutputs = {
 	'asyncJobs.delete': Record<string, EdenAIJsonValue>;
 	'asyncJobs.get': EdenAIUniversalAIAsyncResponse;
 	'asyncJobs.list': EdenAIUniversalAIAsyncJobListResponse;
-	'audio.listSpeechModels':
-		| EdenAIListModelsResponse
-		| EdenAIListModelsWithEndpointsResponse;
-	'audio.listTranscriptionModels':
-		| EdenAIListModelsResponse
-		| EdenAIListModelsWithEndpointsResponse;
+	'audio.listSpeechModels': {
+		/** Object type */
+		object?: string | null;
+		/** The models, in the shape the `view` asks for. */
+		data?: Array<EdenAIModelListEntry> | null;
+	};
+	'audio.listTranscriptionModels': {
+		/** Object type */
+		object?: string | null;
+		/** The models, in the shape the `view` asks for. */
+		data?: Array<EdenAIModelListEntry> | null;
+	};
 	'audio.listVoices': EdenAIVoiceListResponse;
 	'audio.speak': FileOutput;
 	'audio.transcribe': EdenAITranscriptionResponse;
@@ -3577,13 +3523,19 @@ export type EdenAIOperationOutputs = {
 	'collections.list': EdenAIListCollectionsResponse;
 	'collections.listItems': EdenAIItemsResponse;
 	'decisions.create': EdenAIDecisionsResponse;
-	'decisions.listModels':
-		| EdenAIListModelsResponse
-		| EdenAIListModelsWithEndpointsResponse;
+	'decisions.listModels': {
+		/** Object type */
+		object?: string | null;
+		/** The models, in the shape the `view` asks for. */
+		data?: Array<EdenAIModelListEntry> | null;
+	};
 	'embeddings.create': EdenAIEmbeddingsResponse;
-	'embeddings.listModels':
-		| EdenAIListModelsResponse
-		| EdenAIListModelsWithEndpointsResponse;
+	'embeddings.listModels': {
+		/** Object type */
+		object?: string | null;
+		/** The models, in the shape the `view` asks for. */
+		data?: Array<EdenAIModelListEntry> | null;
+	};
 	'files.deleteAll': EdenAIDeleteFilesResponse;
 	'files.deleteMany': EdenAIDeleteFilesResponse;
 	'files.download': FileOutput;
@@ -3605,9 +3557,12 @@ export type EdenAIOperationOutputs = {
 	'guardrails.update': EdenAIGuardrail;
 	'images.edit': EdenAIImageResponse;
 	'images.generate': EdenAIImageResponse;
-	'images.listModels':
-		| EdenAIListModelsResponse
-		| EdenAIListModelsWithEndpointsResponse;
+	'images.listModels': {
+		/** Object type */
+		object?: string | null;
+		/** The models, in the shape the `view` asks for. */
+		data?: Array<EdenAIModelListEntry> | null;
+	};
 	'info.getSubfeature': EdenAISubfeatureDetailResponse;
 	'info.listFeatures': EdenAIFeaturesListResponse;
 	'info.listSubfeatures': EdenAIFeatureInfo;
@@ -3634,16 +3589,22 @@ export type EdenAIOperationOutputs = {
 		data?: Array<EdenAIModelListEntry> | null;
 	};
 	'moderations.create': EdenAIModerationResponse;
-	'moderations.listModels':
-		| EdenAIListModelsResponse
-		| EdenAIListModelsWithEndpointsResponse;
+	'moderations.listModels': {
+		/** Object type */
+		object?: string | null;
+		/** The models, in the shape the `view` asks for. */
+		data?: Array<EdenAIModelListEntry> | null;
+	};
 	'organization.get': EdenAIManageOrganization;
 	'organization.update': EdenAIManageOrganization;
 	'permissions.list': EdenAIPaginatedPermissionList;
 	'rerank.create': EdenAIRerankResponse;
-	'rerank.listModels':
-		| EdenAIListModelsResponse
-		| EdenAIListModelsWithEndpointsResponse;
+	'rerank.listModels': {
+		/** Object type */
+		object?: string | null;
+		/** The models, in the shape the `view` asks for. */
+		data?: Array<EdenAIModelListEntry> | null;
+	};
 	'responses.create': EdenAILLMResponseObject;
 	'responses.delete': EdenAIDeleteResponseObject;
 	'responses.get': EdenAILLMResponseObject;
