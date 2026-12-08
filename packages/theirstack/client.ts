@@ -44,8 +44,6 @@ export async function tryGetStoredKey(
 export type TheirstackCallContext = {
 	key: string;
 	tenantId?: string;
-	tenantId?: string;
-	tenantId?: string;
 	options: { baseUrl?: string };
 };
 
