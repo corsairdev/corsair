@@ -1,4 +1,4 @@
-// Generated from Zyte's OpenAPI spec (https://docs.zyte.com/zyte-api/usage/reference.html,
+// Generated from Zyte's API reference (https://docs.zyte.com/zyte-api/usage/reference.html,
 // fetched 2026-12-08); zyte-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional

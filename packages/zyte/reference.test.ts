@@ -1,6 +1,7 @@
 // Hand-written wire tests: literal URLs, headers and bodies. Request bodies and
 // error bodies are the examples in Zyte's OpenAPI document
-// (https://docs.zyte.com/zyte-api/usage/reference.html).
+// (https://docs.zyte.com/zyte-api/usage/reference.html). The example.com target
+// URLs (/, /foo, /cell-phones, /product/) are the ones those examples use.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
@@ -277,14 +278,14 @@ it('extracts a product with the product output switched on', async () => {
 // A listing is paged by URL: productNavigation.nextPage is the next request.
 it('follows productNavigation.nextPage to the next listing page', async () => {
 	const page = (n: number, next?: string) => ({
-		url: `https://example.com/c/shoes?page=${n}`,
+		url: `https://example.com/cell-phones?page=${n}`,
 		statusCode: 200,
 		productNavigation: {
-			url: `https://example.com/c/shoes?page=${n}`,
+			url: `https://example.com/cell-phones?page=${n}`,
 			pageNumber: n,
 			items: [
 				{
-					url: `https://example.com/p/${n}`,
+					url: `https://example.com/product/${n}`,
 					name: `Shoe ${n}`,
 					metadata: { dateDownloaded: '2026-12-08T16:00:00Z' },
 				},
@@ -294,19 +295,19 @@ it('follows productNavigation.nextPage to the next listing page', async () => {
 		},
 	});
 	const seen = respond(
-		Response.json(page(1, 'https://example.com/c/shoes?page=2')),
+		Response.json(page(1, 'https://example.com/cell-phones?page=2')),
 		Response.json(page(2)),
 	);
 	const first = await api.productNavigation.extract({
-		url: 'https://example.com/c/shoes?page=1',
+		url: 'https://example.com/cell-phones?page=1',
 	});
 	const next = first.productNavigation?.nextPage?.url;
-	expect(next).toBe('https://example.com/c/shoes?page=2');
+	expect(next).toBe('https://example.com/cell-phones?page=2');
 	const second = await api.productNavigation.extract({ url: String(next) });
 	expect(second.productNavigation?.nextPage).toBeUndefined();
 	expect(seen.map((call) => jsonBody(call))).toEqual([
-		{ url: 'https://example.com/c/shoes?page=1', productNavigation: true },
-		{ url: 'https://example.com/c/shoes?page=2', productNavigation: true },
+		{ url: 'https://example.com/cell-phones?page=1', productNavigation: true },
+		{ url: 'https://example.com/cell-phones?page=2', productNavigation: true },
 	]);
 });
 

@@ -14,9 +14,6 @@ export const ZYTE_API_BASE = 'https://api.zyte.com/v1';
 
 export const ZYTE_DEFAULT_TIMEOUT_MS = 60_000;
 
-/** Largest file the upload routes send. */
-export const ZYTE_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
-
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
 /**
@@ -82,11 +79,6 @@ export type ZyteRequest = {
 	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
-	 * One attempt only, even on a 429: a route whose 429 means a daily quota
-	 * is spent (R8), where waiting out Retry-After would hold the call for hours.
-	 */
-	singleAttempt?: boolean;
-	/**
 	 * Caller strings that aren't values the transport can see: map keys
 	 * (metadata keys) and file names. Scrubbed from error bodies like the
 	 * values sent.
@@ -94,7 +86,7 @@ export type ZyteRequest = {
 	sensitive?: string[];
 };
 
-/** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else Zyte's own. */
+/** The API base: the plugin's `baseUrl` option (a proxy), else Zyte's own. */
 export function baseUrlOf(ctx: ZyteCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return ZYTE_API_BASE;
@@ -192,9 +184,7 @@ export async function makeZyteRequest(
 	};
 	try {
 		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...ZYTE_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: ZYTE_RATE_LIMIT_CONFIG,
+			rateLimitConfig: ZYTE_RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
@@ -337,7 +327,7 @@ type SentString = { text: string; wholeWord: boolean };
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a memory, a name), so length doesn't exempt
+ * Any of them can be user data (a name, an address), so length doesn't exempt
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
@@ -438,7 +428,7 @@ function redactedValues(
 
 /**
  * The route the call took, without the caller's values:
- * `<base>/things/abc?limit=5` → `<base>/things/{id}?[REDACTED]`.
+ * `<base>/extract?query=…` → `<base>/extract?[REDACTED]`.
  */
 export function routeUrl(
 	url: string,
@@ -451,7 +441,7 @@ export function routeUrl(
 	return `${base}${route}${url.includes('?') ? `?${REDACTED}` : ''}`;
 }
 
-/** `https://…/things?query=…` → `https://…/things?[REDACTED]`. */
+/** `https://…/extract?query=…` → `https://…/extract?[REDACTED]`. */
 export function withoutQuery(url: string): string {
 	const mark = url.indexOf('?');
 	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
@@ -475,156 +465,4 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 		result[key] = withoutEchoedValues(value, depth + 1);
 	}
 	return result;
-}
-
-/** A page from a route that sends its next-page token in a response header. */
-export type ZyteHeaderPage = {
-	// `unknown` because the page body is validated by the operation's output schema.
-	body: unknown;
-	/** The header's value as sent, or null when the response had none. */
-	header: string | null;
-};
-
-/** The longest backoff when a 429 has no Retry-After, as in core. */
-const MAX_RETRY_DELAY_MS = 60_000;
-
-/**
- * The URL core's `request()` builds for the same options: path values through
- * the same encoder, lists as repeated keys, maps as `name[key]=value`.
- */
-export function zyteRequestUrl(base: string, options: ZyteRequest): string {
-	const path = options.path.replace(/\{([^}]+)\}/g, (match, name: string) => {
-		const value = options.pathParameters?.[name];
-		if (value === undefined) return match;
-		return options.rawPathValues?.has(value)
-			? value
-			: encodeZytePathValue(value);
-	});
-	const parts: string[] = [];
-	// `unknown` because query values are validated scalars, lists or maps.
-	const add = (key: string, value: unknown) => {
-		if (value === undefined || value === null) return;
-		if (Array.isArray(value)) {
-			for (const item of value) add(key, item);
-		} else if (typeof value === 'object') {
-			for (const [inner, innerValue] of Object.entries(value)) {
-				add(`${key}[${inner}]`, innerValue);
-			}
-		} else {
-			parts.push(
-				`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`,
-			);
-		}
-	};
-	for (const [key, value] of Object.entries(options.query ?? {})) {
-		add(key, value);
-	}
-	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
-}
-
-function retryAfterMs(value: string | null): number | undefined {
-	if (!value) return undefined;
-	if (/^\d+$/.test(value.trim())) return Number(value) * 1000;
-	const date = Date.parse(value);
-	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
-}
-
-/**
- * A GET whose next-page token comes back in a response header (the
- * `headerCursor` routes, such as a `Next-Cursor` header). Core's `request()` returns the body or
- * one header, never both, so this sends the call with `fetch` and keeps the
- * header. Everything else matches `makeZyteRequest`: the same URL, API key
- * header and timeout, a 429 retried three times (Retry-After in seconds, else
- * 1, 2 and 4 s), and failures raised as the same scrubbed `ApiError`.
- */
-export async function makeZyteHeaderPagedRequest(
-	ctx: ZyteCallContext,
-	options: ZyteRequest,
-	header: string,
-): Promise<ZyteHeaderPage> {
-	if (!ctx.key) {
-		throw new AuthMissingError('zyte', 'api_key');
-	}
-	if (options.method !== 'GET' || options.body !== undefined) {
-		throw new Error('Zyte header paging is for GET routes only');
-	}
-	const base = baseUrlOf(ctx);
-	const config = configFor(
-		base,
-		ctx.key,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
-	const url = zyteRequestUrl(base, options);
-	const requestOptions: ApiRequestOptions = {
-		method: 'GET',
-		url: options.path,
-		path: options.pathParameters,
-		query: options.query,
-		headers: options.headers,
-	};
-	const maxRetries = options.singleAttempt
-		? 0
-		: ZYTE_RATE_LIMIT_CONFIG.maxRetries;
-	for (let attempt = 1; ; attempt++) {
-		const response = await fetch(url, {
-			method: 'GET',
-			headers: { ...config.HEADERS, ...options.headers },
-			signal: AbortSignal.timeout(config.TIMEOUT),
-		});
-		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
-		if (response.status === 429 && attempt <= maxRetries) {
-			await response.body?.cancel().catch(() => undefined);
-			await new Promise((done) =>
-				setTimeout(
-					done,
-					retryAfter ??
-						Math.min(
-							ZYTE_RATE_LIMIT_CONFIG.initialRetryDelay *
-								ZYTE_RATE_LIMIT_CONFIG.backoffMultiplier ** (attempt - 1),
-							MAX_RETRY_DELAY_MS,
-						),
-				),
-			);
-			continue;
-		}
-		const text = await response.text();
-		if (!response.ok) {
-			// `unknown` because an error body is untrusted provider JSON or text.
-			let errorBody: unknown = text.length === 0 ? undefined : text;
-			try {
-				errorBody = JSON.parse(text);
-			} catch {
-				// Not JSON: keep the text.
-			}
-			throw withoutRequestData(
-				new ApiError(
-					requestOptions,
-					{
-						url,
-						ok: false,
-						status: response.status,
-						statusText: response.statusText,
-						body: errorBody,
-					},
-					response.statusText || `HTTP ${response.status}`,
-					retryAfter === undefined ? undefined : { retryAfter },
-				),
-				ctx.key,
-				base,
-				options.sensitive,
-			);
-		}
-		// `unknown` because the page body is validated by the operation's output schema.
-		let body: unknown;
-		if (text.trim().length > 0) {
-			try {
-				body = JSON.parse(text);
-			} catch {
-				// The body itself stays out of the message: it can hold page content.
-				throw new Error('Zyte answered with a body that is not JSON');
-			}
-		}
-		return { body, header: response.headers.get(header) };
-	}
 }

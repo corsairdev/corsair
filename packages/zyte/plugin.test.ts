@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { zyteEndpointMeta } from './endpoints/catalog';
 import { zyteOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { zyte } from './index';
@@ -19,7 +20,7 @@ function apiError(status: number, method = 'GET', url = '/x'): ApiError {
 	return new ApiError(
 		{ method: method as 'GET', url },
 		{
-			url: `https://example.com${url}`,
+			url: `https://api.zyte.com/v1${url}`,
 			ok: false,
 			status,
 			statusText: 'x',
@@ -109,13 +110,16 @@ describe('error handlers', () => {
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = zyteOperations.find((o) => o.method === 'DELETE');
-		if (write) {
-			await expect(
-				errorHandlers.SERVER_ERROR.handler(
-					apiError(503, write.method, write.path),
-				),
-			).resolves.toEqual({ maxRetries: 0 });
-		}
+		const write = zyteOperations.find(
+			(o) =>
+				zyteEndpointMeta[o.id as keyof typeof zyteEndpointMeta].riskLevel !==
+				'read',
+		);
+		if (!write) throw new Error('no write operation in the manifest');
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, write.method, write.path),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
 	});
 });

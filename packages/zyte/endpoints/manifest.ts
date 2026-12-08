@@ -2,7 +2,7 @@ import { z } from 'zod';
 import zyteManifestJson from '../zyte-manifest.json';
 
 /**
- * zyte-manifest.json is Zyte's published OpenAPI spec (https://docs.zyte.com/zyte-api/usage/reference.html)
+ * zyte-manifest.json is built from Zyte's API reference (https://docs.zyte.com/zyte-api/usage/reference.html)
  * cut down to what this plugin uses: one entry per operation with a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the

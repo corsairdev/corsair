@@ -1,4 +1,4 @@
-import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type { ZyteOpenApiSchema, ZyteOperationDefinition } from './manifest';
 import { zyteDefinitions, zyteOperations } from './manifest';
@@ -422,26 +422,6 @@ function schemaFromOpenApi(
 	return withDescription(nullable ? schema.nullable() : schema, value);
 }
 
-/** What a route that answers with text (Markdown, plain text) returns. */
-export const ZyteTextResponseSchema = z
-	.object({
-		text: z.string().describe('The response body as text.'),
-		contentType: z
-			.string()
-			.nullable()
-			.describe('The content type Zyte answered with.'),
-	})
-	.strict();
-
-/** What a call that answers 2xx with no body returns. */
-export const ZyteEmptyResponseSchema = z
-	.object({
-		success: z
-			.literal(true)
-			.describe('Zyte accepted the call; it answered with no body.'),
-	})
-	.strict();
-
 // Built on first use, one operation at a time: converting every operation at
 // import would build every response model for an instance that may call two.
 const definitionCache = new Map<string, z.ZodType>();
@@ -462,9 +442,7 @@ function buildInputSchema(operation: ZyteOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	return schema;
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
@@ -483,11 +461,6 @@ export function getZyteInputSchema(
 }
 
 function buildOutputSchema(operation: ZyteOperationDefinition): z.ZodType {
-	if (operation.response === 'empty') return ZyteEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	if (operation.response === 'text') return ZyteTextResponseSchema;
 	const schema = schemaFromOpenApi(
 		operation.output,
 		'response',
@@ -505,9 +478,7 @@ function buildOutputSchema(operation: ZyteOperationDefinition): z.ZodType {
 				),
 		});
 	}
-	return operation.emptyOk
-		? z.union([schema, ZyteEmptyResponseSchema])
-		: schema;
+	return schema;
 }
 
 export function getZyteOutputSchema(id: string): z.ZodType {

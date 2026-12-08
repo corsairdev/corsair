@@ -53,35 +53,6 @@ describe('zyte-manifest.json', () => {
 		visit(zyteManifest);
 		expect([...missing]).toEqual([]);
 	});
-
-	it('marks every path parameter required', () => {
-		const loose: string[] = [];
-		for (const operation of zyteOperations) {
-			const properties = (operation.input.properties ?? {}) as Record<
-				string,
-				// `unknown` because property schemas are raw JSON Schema documents.
-				Record<string, unknown>
-			>;
-			const required = new Set(
-				(operation.input.required as string[] | undefined) ?? [],
-			);
-			for (const [name, schema] of Object.entries(properties)) {
-				if (schema['x-corsair-in'] === 'path' && !required.has(name)) {
-					loose.push(`${operation.id}.${name}`);
-				}
-			}
-			for (const match of operation.path.matchAll(/\{(\w+)\}/g)) {
-				const wire = match[1];
-				const declared = Object.entries(properties).some(
-					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
-				);
-				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
-			}
-		}
-		expect(loose).toEqual([]);
-	});
 });
 
 describe('schemas', () => {
@@ -98,24 +69,23 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	it('requires path parameters and refuses unknown keys on body-less routes', () => {
+	it('refuses unknown keys on every route', () => {
 		for (const operation of zyteOperations) {
-			if (operation.request !== 'none') continue;
-			const schema = getZyteInputSchema(operation.id);
-			if (/\{[\w.-]+\}/.test(operation.path)) {
-				expect(schema.safeParse({}).success).toBe(false);
-			}
-			const result = schema.safeParse({ __not_a_field__: 1 });
-			expect(result.error?.issues.map((issue) => issue.code)).toContain(
-				'unrecognized_keys',
-			);
+			const result = getZyteInputSchema(operation.id).safeParse({
+				__not_a_field__: 1,
+			});
+			expect([
+				operation.id,
+				result.error?.issues.some(
+					(issue) => issue.code === 'unrecognized_keys',
+				),
+			]).toEqual([operation.id, true]);
 		}
 	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
 		for (const operation of zyteOperations) {
-			if (operation.response !== 'json') continue;
 			const output = operation.output ?? {};
 			const resolved =
 				typeof output.$ref === 'string'
@@ -136,19 +106,6 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every DELETE destructive', () => {
-		const wrong = zyteOperations
-			.filter((o) => o.method === 'DELETE')
-			.filter(
-				(o) =>
-					String(
-						zyteEndpointMeta[o.id as keyof typeof zyteEndpointMeta].riskLevel,
-					) !== 'destructive',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
 	it('marks every GET read', () => {
 		const wrong = zyteOperations
 			.filter((o) => o.method === 'GET')
@@ -160,6 +117,42 @@ describe('risk levels (R8)', () => {
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
+	});
+
+	it('marks every non-GET operation write or destructive, except the listed reads', () => {
+		// Reads sent as POST (they spend credit and change nothing), named so a new one is a decision.
+		const postReads = new Set<string>([
+			'articleLists.extract',
+			'articleNavigation.extract',
+			'articles.extract',
+			'forumThreads.extract',
+			'jobPostingNavigation.extract',
+			'jobPostings.extract',
+			'pageContent.extract',
+			'pages.getBrowserHtml',
+			'pages.getHttpResponse',
+			'pages.getMarkdown',
+			'pages.takeScreenshot',
+			'productLists.extract',
+			'productNavigation.extract',
+			'products.extract',
+			'serp.extract',
+		]);
+		const wrong = zyteOperations
+			.filter((o) => o.method !== 'GET' && !postReads.has(o.id))
+			.filter(
+				(o) =>
+					String(
+						zyteEndpointMeta[o.id as keyof typeof zyteEndpointMeta].riskLevel,
+					) === 'read',
+			)
+			.map((o) => o.id);
+		expect(wrong).toEqual([]);
+		for (const id of postReads) {
+			expect(
+				zyteOperations.some((o) => o.id === id && o.method !== 'GET'),
+			).toBe(true);
+		}
 	});
 
 	it('gives every operation a description', () => {

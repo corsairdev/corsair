@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from Zyte's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from Zyte's API reference:
 // one entry per operation in zyte-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
