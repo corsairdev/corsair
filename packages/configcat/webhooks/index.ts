@@ -138,7 +138,8 @@ const MAX_CACHED = 1_000;
 /**
  * The most webhooks one lookup reads keys from. A config and environment with
  * more is read in batches: each lookup reads the next ten (back to the first
- * after the last), keeping the keys the earlier batches found.
+ * after the last), keeping the keys the earlier batches of the same cycle
+ * found while they are under five minutes old.
  */
 const MAX_WEBHOOKS = 10;
 /**
@@ -149,7 +150,11 @@ const MAX_WEBHOOKS = 10;
 const MAX_LOOKUPS_PER_MINUTE = 20;
 const LOOKUP_WINDOW_MS = 60_000;
 
-/** `next`: where the next lookup's batch starts (0 = every webhook read). */
+/**
+ * `next`: where the next lookup's batch starts (0 = every webhook read).
+ * `fetchedAt`: when this discovery cycle read its first batch, so keys an
+ * earlier batch found expire on time.
+ */
 type CachedKeys = { keys: string[]; fetchedAt: number; next: number };
 const keyCache = new Map<string, CachedKeys>();
 type LookupBudget = { windowStart: number; used: number };
@@ -266,7 +271,12 @@ async function signingKeysFor(
 	if (!takeLookup(owner)) throw new LookupLimitError();
 	const call = { key, options: ctx.options };
 	const start = cached?.next ?? 0;
-	const keys: string[] = start > 0 && cached ? [...cached.keys] : [];
+	// A batch continues the discovery cycle only while that cycle's keys are
+	// fresh: expired keys (a webhook deleted since) never carry into a new
+	// entry. An expired cycle starts again from the first webhook.
+	const carry = start > 0 && cached !== undefined && age < KEYS_TTL_MS;
+	const keys: string[] = carry ? [...cached.keys] : [];
+	let fetchedAt = carry ? cached.fetchedAt : Date.now();
 	let next = 0;
 	try {
 		const config = (await makeConfigCatRequest(call, {
@@ -290,8 +300,11 @@ async function signingKeysFor(
 				)
 				.map((webhook) => webhook?.webhookId)
 				.filter((id): id is number => typeof id === 'number');
-			const from = start < ids.length ? start : 0;
-			if (from === 0) keys.length = 0;
+			const from = carry && start < ids.length ? start : 0;
+			if (from === 0) {
+				keys.length = 0;
+				fetchedAt = Date.now();
+			}
 			next = from + MAX_WEBHOOKS < ids.length ? from + MAX_WEBHOOKS : 0;
 			for (const webhookId of ids.slice(from, from + MAX_WEBHOOKS)) {
 				let pair: Loose;
@@ -331,12 +344,7 @@ async function signingKeysFor(
 		keys.length = 0;
 		next = 0;
 	}
-	setNewest(
-		keyCache,
-		cacheKey,
-		{ keys, fetchedAt: Date.now(), next },
-		MAX_CACHED,
-	);
+	setNewest(keyCache, cacheKey, { keys, fetchedAt, next }, MAX_CACHED);
 	return keys;
 }
 

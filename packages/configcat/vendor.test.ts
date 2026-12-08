@@ -716,6 +716,91 @@ describe('webhook signatures', () => {
 		]);
 	});
 
+	it('drops keys older than five minutes before reading the next batch: a deleted webhook stops verifying', async () => {
+		clearConfigCatWebhookKeys();
+		jest.useFakeTimers({ now: 1796741126 * 1000 + 2000 });
+		const ids = Array.from({ length: 12 }, (_, index) => 1401 + index);
+		const deleted = new Set<number>();
+		const keyOf = (webhookId: number) =>
+			`configcat_whsk_${Buffer.from(`checkout-hook-${webhookId}`).toString('base64')}`;
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (input) => {
+				const url = String(input);
+				if (url.endsWith(`/v1/configs/${CONFIG_ID}`)) {
+					return Response.json({
+						configId: CONFIG_ID,
+						name: 'Main Config',
+						product: { productId: PRODUCT_ID, name: 'Checkout' },
+					});
+				}
+				if (url.endsWith(`/v1/products/${PRODUCT_ID}/webhooks`)) {
+					return Response.json(
+						ids
+							.filter((webhookId) => !deleted.has(webhookId))
+							.map((webhookId) => ({
+								webhookId,
+								url: `https://hooks.acme-corp.test/configcat/${webhookId}`,
+								httpMethod: 'post',
+								content: CONFIGCAT_WEBHOOK_CONTENT,
+								webHookHeaders: [],
+								config: { configId: CONFIG_ID, name: 'Main Config' },
+								environment: {
+									environmentId: ENVIRONMENT_ID,
+									name: 'Test Environment',
+								},
+							})),
+					);
+				}
+				const webhookId = Number(/\/v1\/webhooks\/(\d+)\/keys$/.exec(url)?.[1]);
+				if (webhookId && !deleted.has(webhookId))
+					return Response.json({ key1: keyOf(webhookId), key2: null });
+				return new Response('Resource not found', { status: 404 });
+			});
+		const corsair = createCorsair({ plugins: [configcat({ key: KEY })] });
+		const send = (id: string, signingKey: string) => {
+			const timestamp = String(Math.floor(Date.now() / 1000));
+			const body = JSON.stringify({
+				configId: CONFIG_ID,
+				configName: 'Main Config',
+				environmentId: ENVIRONMENT_ID,
+				environmentName: 'Test Environment',
+				changeNotes: 'Turn on the checkout redesign',
+				changedBy: 'Jordan Lee',
+				changeDetails: [],
+			});
+			const signature = createHmac('sha256', signingKey)
+				.update(id + timestamp + body)
+				.digest('base64');
+			return processWebhook(
+				corsair,
+				{
+					'content-type': 'application/json',
+					'x-configcat-webhook-id': id,
+					'x-configcat-webhook-timestamp': timestamp,
+					'x-configcat-webhook-signature-v1': signature,
+				},
+				body,
+			);
+		};
+
+		// The first lookup reads webhooks 1401-1410; 1411 and 1412 are left for later.
+		await expect(
+			send('1d5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b', keyOf(1401)),
+		).resolves.toMatchObject({ response: { success: true } });
+		// 1401 is deleted, and the keys read for it are past five minutes old.
+		deleted.add(1401);
+		jest.setSystemTime(Date.now() + 6 * 60_000);
+		await expect(
+			send('2e6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c', keyOf(1401)),
+		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+		// The webhooks past the first ten are still found.
+		fetch.mockClear();
+		await expect(
+			send('3f7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d', keyOf(1412)),
+		).resolves.toMatchObject({ response: { success: true } });
+	});
+
 	it('never reuses signing keys read with other credentials, and refuses on revoked ones', async () => {
 		clearConfigCatWebhookKeys();
 		jest.useFakeTimers({ now: 1796741126 * 1000 + 2000 });
