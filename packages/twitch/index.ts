@@ -154,9 +154,10 @@ export function twitch<const T extends TwitchPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: TwitchKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
 				const secret =
-					options.webhookSecret ??
+					(isDefaultTenant ? options.webhookSecret?.trim() : undefined) ||
 					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature()));
 				if (!secret) throw new AuthMissingError('twitch', 'webhook_signature');
 				return secret;
@@ -168,8 +169,8 @@ export function twitch<const T extends TwitchPluginOptions>(
 					tokenAuthMethod: 'body',
 				});
 			}
-			if (options.key) return options.key;
-			if (appAuth) {
+			if (isDefaultTenant && options.key) return options.key;
+			if (isDefaultTenant && appAuth) {
 				const token = await appAuth();
 				(ctx as Record<string, unknown>)._refreshAuth = () => appAuth(token);
 				return token;

@@ -1000,7 +1000,7 @@ export const twitchEndpointMeta = {
 			"Get Followed Streams through Twitch Helix. See Twitch's authorization rules for user:read:follows.",
 	},
 	'streams.getKey': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			"Get Stream Key through Twitch Helix. See Twitch's authorization rules for channel:read:stream_key.",
 	},

@@ -1,6 +1,8 @@
 import { createHmac } from 'node:crypto';
 import type { WebhookRequest } from 'corsair/core';
+import { createCorsair } from 'corsair/core';
 import type { TwitchContext } from './index';
+import { twitch } from './index';
 import {
 	matchesTwitchWebhook,
 	matchTwitchTenantWebhook,
@@ -184,4 +186,46 @@ it('rejects stale timestamps, missing bytes and duplicate signature headers', ()
 			},
 		}),
 	).toBe(false);
+});
+
+it('accepts Hub-verified EventSub deliveries without a signing key', async () => {
+	const { webhooks } = createCorsair({ plugins: [twitch()] }).twitch;
+	const subscription = {
+		id: 'f1c2a387-161a-49f9-a165-0f21d7a4e1c4',
+		type: 'stream.online',
+		version: '1',
+	};
+	const payload = {
+		subscription,
+		event: {
+			id: '9001',
+			broadcaster_user_id: '12826',
+			broadcaster_user_login: 'twitchdev',
+			broadcaster_user_name: 'TwitchDev',
+			type: 'live',
+			started_at: '2020-10-11T10:11:45.672Z',
+		},
+	};
+	const notification = await webhooks.eventSub.streamOnlineV1.handler({
+		hubVerified: true,
+		payload,
+		headers: { 'Twitch-Eventsub-Message-Type': 'notification' },
+	});
+	expect(notification).toMatchObject({ success: true, data: payload });
+	expect(notification?.statusCode ?? 200).toBe(200);
+
+	const challenge = 'pogchamp-kappa-360noscope-vohiyo';
+	const verification = await webhooks.eventSub.challenge.handler({
+		hubVerified: true,
+		payload: { challenge, subscription },
+		headers: {
+			'Twitch-Eventsub-Message-Type': 'webhook_callback_verification',
+		},
+	});
+	expect(verification).toMatchObject({
+		success: true,
+		returnToSender: { validationToken: challenge },
+		responseHeaders: { 'content-type': 'text/plain; charset=utf-8' },
+	});
+	expect(verification?.statusCode ?? 200).toBe(200);
 });

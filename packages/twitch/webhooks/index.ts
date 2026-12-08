@@ -139,8 +139,15 @@ function createEventHandler(definition: EventDefinition) {
 			);
 		},
 		handler: async (ctx, request) => {
-			if (!verifyTwitchWebhook(ctx.key, request)) return invalidSignature;
-			const parsed = schema.safeParse(eventPayload(request.rawBody));
+			if (
+				request.hubVerified !== true &&
+				!verifyTwitchWebhook(ctx.key, request)
+			) {
+				return invalidSignature;
+			}
+			const parsed = schema.safeParse(
+				eventPayload(request.rawBody ?? request.payload),
+			);
 			if (
 				!parsed.success ||
 				header(request.headers, 'message-type') !== notification ||
@@ -166,10 +173,15 @@ function lifecycle(type: typeof challenge | typeof revocation): EventHandler {
 	return {
 		match: ({ headers }) => header(headers, 'message-type') === type,
 		handler: async (ctx, request) => {
-			if (!verifyTwitchWebhook(ctx.key, request)) return invalidSignature;
+			if (
+				request.hubVerified !== true &&
+				!verifyTwitchWebhook(ctx.key, request)
+			) {
+				return invalidSignature;
+			}
 			if (header(request.headers, 'message-type') !== type)
 				return invalidPayload;
-			const payload = eventPayload(request.rawBody);
+			const payload = eventPayload(request.rawBody ?? request.payload);
 			if (type === challenge) {
 				const result = challengeSchema.safeParse(payload);
 				if (!result.success) return invalidPayload;

@@ -43,6 +43,7 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type TwitchCallContext = {
 	key: string;
+	tenantId?: string;
 	options: { baseUrl?: string; clientId?: string };
 	keys?: TwitchContext['keys'];
 };
@@ -98,7 +99,10 @@ export type TwitchRequest = {
 
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else Twitch's own. */
 export function baseUrlOf(ctx: TwitchCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
+	const configured =
+		(ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.baseUrl?.trim()
+			: undefined;
 	if (!configured) return TWITCH_API_BASE;
 	const url = new URL(configured);
 	// The key travels in a header: plain http only to this machine (a local proxy).
@@ -117,7 +121,10 @@ async function getClientId(ctx: TwitchCallContext): Promise<string> {
 	if (keys && 'get_integration_credentials' in keys) {
 		clientId = (await keys.get_integration_credentials()).client_id;
 	} else {
-		clientId = ctx.options.clientId;
+		clientId =
+			(ctx.tenantId ?? 'default') === 'default'
+				? ctx.options.clientId
+				: undefined;
 		if (!clientId && keys && 'get_client_id' in keys) {
 			clientId = await tryGetStoredKey(() => keys.get_client_id());
 		}

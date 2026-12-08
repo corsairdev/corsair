@@ -130,7 +130,7 @@ pnpm add @corsair-dev/twitch
 | `search.channels` | `twitch.api.search.channels` | `read` | Search Channels through Twitch Helix. |
 | `streams.createMarker` | `twitch.api.streams.createMarker` | `write` | Create Stream Marker through Twitch Helix. See Twitch's authorization rules for channel:manage:broadcast, user:edit:broadcast. |
 | `streams.getFollowed` | `twitch.api.streams.getFollowed` | `read` | Get Followed Streams through Twitch Helix. See Twitch's authorization rules for user:read:follows. |
-| `streams.getKey` | `twitch.api.streams.getKey` | `read` | Get Stream Key through Twitch Helix. See Twitch's authorization rules for channel:read:stream_key. |
+| `streams.getKey` | `twitch.api.streams.getKey` | `destructive` | Get Stream Key through Twitch Helix. See Twitch's authorization rules for channel:read:stream_key. |
 | `streams.list` | `twitch.api.streams.list` | `read` | Get Streams through Twitch Helix. |
 | `streams.listMarkers` | `twitch.api.streams.listMarkers` | `read` | Get Stream Markers through Twitch Helix. See Twitch's authorization rules for user:read:broadcast, channel:manage:broadcast. |
 | `subscriptions.checkUser` | `twitch.api.subscriptions.checkUser` | `read` | Check User Subscription through Twitch Helix. See Twitch's authorization rules for user:read:subscriptions. |

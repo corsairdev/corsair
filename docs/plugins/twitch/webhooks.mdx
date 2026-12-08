@@ -118,10 +118,6 @@ export async function POST(request: Request) {
     }
     // A refusal (bad signature) carries no status and answers 400; a handler
     // that threw comes back with 500, so the sender retries it.
-    const challenge = result.returnToSender?.validationToken;
-    if (result.response?.success && challenge !== undefined) {
-        return new Response(challenge, { status: 200, headers: result.responseHeaders });
-    }
     const status =
         result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
     return Response.json(result.response ?? { success: true }, {
@@ -2429,3 +2425,4 @@ twitch({
 ```
 
 ---
+
