@@ -1,10 +1,10 @@
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { ThreadsOAuthContext } from './auth';
 import {
 	getThreadsAccessToken,
 	renewTokenOnReads,
-	tokenFingerprint,
+	tokenExpiryField,
 } from './auth';
 import { threads } from './index';
 
@@ -25,7 +25,7 @@ function account(stored: {
 		expiresAt: hasExpiry ? String(stored.expiresAt) : null,
 		fingerprint:
 			hasExpiry && expiryFor
-				? tokenFingerprint(expiryFor)
+				? tokenExpiryField(expiryFor, Number(stored.expiresAt))
 				: (null as string | null),
 	};
 	return {
@@ -109,7 +109,9 @@ describe('Threads token swap', () => {
 		});
 		expect(state.accessToken).toBe('THQVJlonglived');
 		expect(Number(state.expiresAt) - now()).toBeGreaterThan(5183944 - 5);
-		expect(state.fingerprint).toBe(tokenFingerprint('THQVJlonglived'));
+		expect(state.fingerprint).toBe(
+			tokenExpiryField('THQVJlonglived', Number(state.expiresAt)),
+		);
 	});
 
 	it('swaps the token from a new sign-in though an old expiry is stored', async () => {
@@ -129,7 +131,9 @@ describe('Threads token swap', () => {
 		expect(calledUrl().searchParams.get('access_token')).toBe(
 			'THQVJnewshortlived',
 		);
-		expect(state.fingerprint).toBe(tokenFingerprint('THQVJnewlonglived'));
+		expect(state.fingerprint).toBe(
+			tokenExpiryField('THQVJnewlonglived', Number(state.expiresAt)),
+		);
 	});
 
 	it('uses a 60-day token that is not close to expiring without a call', async () => {
@@ -378,6 +382,86 @@ describe('Threads token swap', () => {
 	});
 });
 
+describe('Threads token saves that stop part way', () => {
+	const dueAccount = () =>
+		account({
+			accessToken: 'THQVJlonglived',
+			// Inside the five-day window: the next call renews it.
+			expiresAt: now() + 2 * DAY,
+		});
+
+	it('uses a renewed token whose expires_at failed to save, without renewing again', async () => {
+		fetchMock.mockResolvedValue(
+			json({ access_token: 'THQVJrenewed', expires_in: 5183944 }),
+		);
+		const { ctx, state } = dueAccount();
+		(ctx.keys.set_expires_at as jest.Mock).mockRejectedValueOnce(
+			new Error('database unavailable'),
+		);
+
+		await expect(getThreadsAccessToken(ctx)).rejects.toThrow(
+			'database unavailable',
+		);
+		expect(state.accessToken).toBe('THQVJrenewed');
+
+		// The token and its expiry were saved together, so the next call uses
+		// the renewed token as it is.
+		await expect(getThreadsAccessToken(ctx)).resolves.toBe('THQVJrenewed');
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it('keeps the old token and its expiry when the expiry write fails first', async () => {
+		fetchMock.mockResolvedValue(
+			json({ access_token: 'THQVJrenewed', expires_in: 5183944 }),
+		);
+		const { ctx, state } = dueAccount();
+		const before = { ...state };
+		(ctx.keys.set_token_fingerprint as jest.Mock).mockRejectedValueOnce(
+			new Error('database unavailable'),
+		);
+
+		await expect(getThreadsAccessToken(ctx)).rejects.toThrow(
+			'database unavailable',
+		);
+		expect(state).toEqual(before);
+		expect(ctx.keys.set_access_token).not.toHaveBeenCalled();
+	});
+
+	it('renews the old token again when the new token failed to save', async () => {
+		fetchMock
+			.mockResolvedValueOnce(
+				json({ access_token: 'THQVJrenewed', expires_in: 5183944 }),
+			)
+			.mockResolvedValueOnce(
+				json({ access_token: 'THQVJrenewedagain', expires_in: 5183944 }),
+			);
+		const { ctx, state } = dueAccount();
+		(ctx.keys.set_access_token as jest.Mock).mockRejectedValueOnce(
+			new Error('database unavailable'),
+		);
+
+		await expect(getThreadsAccessToken(ctx)).rejects.toThrow(
+			'database unavailable',
+		);
+		expect(state.accessToken).toBe('THQVJlonglived');
+
+		// The saved expiry is the new token's, so the old one has none and
+		// (with no app secret here) is extended again.
+		await expect(getThreadsAccessToken(ctx)).resolves.toBe('THQVJlonglived');
+		const renewAfterRejection = (
+			ctx as unknown as { _refreshAuth: () => Promise<string> }
+		)._refreshAuth;
+		await expect(renewAfterRejection()).resolves.toBe('THQVJrenewedagain');
+		expect(calledUrl(1).pathname).toBe('/refresh_access_token');
+		expect(calledUrl(1).searchParams.get('access_token')).toBe(
+			'THQVJlonglived',
+		);
+		expect(state.fingerprint).toBe(
+			tokenExpiryField('THQVJrenewedagain', Number(state.expiresAt)),
+		);
+	});
+});
+
 describe('Threads keyBuilder', () => {
 	type KeyBuilder = (
 		ctx: unknown,
@@ -536,6 +620,72 @@ describe('Threads token renewal on reads', () => {
 				throw original;
 			}).users.listThreads({ ...ctx, key }, {}),
 		).rejects.toBe(original);
+	});
+
+	it('sends the renewed token when core retries the read after a 503', async () => {
+		const { ctx: stored } = account({
+			accessToken: 'THQVJlonglived',
+			expiresAt: now() + 30 * DAY,
+		});
+		const plugin = threads();
+		const api = createCorsair({
+			plugins: [
+				{
+					...plugin,
+					// The real oauth_2 key path, on an in-memory account.
+					keyBuilder: async (ctx: Record<string, unknown>) => {
+						ctx.keys = stored.keys;
+						ctx.tenantId = stored.tenantId;
+						return getThreadsAccessToken(ctx as unknown as ThreadsOAuthContext);
+					},
+				} as typeof plugin,
+			],
+		}).threads.api;
+		const sent: string[] = [];
+		let reads = 0;
+		fetchMock.mockImplementation(async (input: unknown, init?: RequestInit) => {
+			const url = new URL(String(input));
+			if (url.pathname === '/refresh_access_token') {
+				return json({ access_token: 'THQVJrenewed', expires_in: 5183944 });
+			}
+			sent.push(new Headers(init?.headers).get('authorization') ?? '');
+			reads += 1;
+			if (reads === 1) {
+				return json(
+					{
+						error: {
+							message: 'Error validating access token: Session has expired.',
+							type: 'OAuthException',
+							code: 190,
+						},
+					},
+					400,
+				);
+			}
+			if (reads === 2) {
+				return json(
+					{ error: { message: 'Service unavailable', code: 2 } },
+					503,
+				);
+			}
+			return json({ data: [], paging: { cursors: {} } });
+		});
+
+		await expect(
+			api.users.listThreads({ threads_user_id: 'me', limit: 1 }),
+		).resolves.toMatchObject({ data: [] });
+		// The rejected token once, then the renewed one, also on core's retry.
+		expect(sent).toEqual([
+			'Bearer THQVJlonglived',
+			'Bearer THQVJrenewed',
+			'Bearer THQVJrenewed',
+		]);
+		expect(
+			fetchMock.mock.calls.filter(
+				([input]) =>
+					new URL(String(input)).pathname === '/refresh_access_token',
+			),
+		).toHaveLength(1);
 	});
 
 	it('never sends a write twice', async () => {

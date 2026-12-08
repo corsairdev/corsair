@@ -26,10 +26,12 @@ const INVALID_TOKEN_CODES = new Set([102, 190]);
 const RATE_LIMIT_CODES = new Set([4, 17, 32, 613]);
 
 /**
- * Extra `oauth_2` account field: a SHA-256 prefix of the token `expires_at`
- * was saved for. A sign-in saves its new token but keeps the old `expires_at`
- * (Threads' code exchange returns no `expires_in`), so an expiry saved for
- * another token is ignored and the new token is swapped like any sign-in token.
+ * Extra `oauth_2` account field: `<SHA-256 prefix of the token>:<expiry>`, the
+ * token's expiry together with the token it belongs to. A sign-in saves its
+ * new token but keeps the old field (Threads' code exchange returns no
+ * `expires_in`), so an expiry saved for another token is ignored and the new
+ * token is swapped like any sign-in token. The expiry lives here, not in
+ * `expires_at` alone, so one write saves it with its token's fingerprint.
  */
 export const THREADS_OAUTH_ACCOUNT_FIELDS = ['token_fingerprint'] as const;
 
@@ -164,17 +166,29 @@ function isTransient(error: unknown): boolean {
 	);
 }
 
+/** The `token_fingerprint` value that saves `expiresAt` for `accessToken`. */
+export function tokenExpiryField(
+	accessToken: string,
+	expiresAt: number,
+): string {
+	return `${tokenFingerprint(accessToken)}:${expiresAt}`;
+}
+
 /** The stored expiry, when it was saved for this token. */
 function expiryOf(
 	accessToken: string,
-	storedExpiry: string | null | undefined,
-	fingerprint: string | null | undefined,
+	field: string | null | undefined,
 ): number | undefined {
-	if (!storedExpiry || fingerprint !== tokenFingerprint(accessToken)) {
+	const separator = field?.indexOf(':') ?? -1;
+	if (
+		!field ||
+		separator < 0 ||
+		field.slice(0, separator) !== tokenFingerprint(accessToken)
+	) {
 		return undefined;
 	}
-	const expiresAt = Number(storedExpiry);
-	return Number.isFinite(expiresAt) ? expiresAt : undefined;
+	const expiresAt = Number(field.slice(separator + 1));
+	return Number.isFinite(expiresAt) && expiresAt > 0 ? expiresAt : undefined;
 }
 
 function isFresh(expiresAt: number | undefined): boolean {
@@ -187,15 +201,13 @@ async function renew(
 	ctx: ThreadsOAuthContext,
 	force: boolean,
 ): Promise<string> {
-	const [accessToken, storedExpiry, fingerprint, credentials] =
-		await Promise.all([
-			ctx.keys.get_access_token(),
-			ctx.keys.get_expires_at(),
-			ctx.keys.get_token_fingerprint(),
-			ctx.keys.get_integration_credentials(),
-		]);
+	const [accessToken, field, credentials] = await Promise.all([
+		ctx.keys.get_access_token(),
+		ctx.keys.get_token_fingerprint(),
+		ctx.keys.get_integration_credentials(),
+	]);
 	if (!accessToken) throw new AuthMissingError('threads', 'oauth_2');
-	const expiresAt = expiryOf(accessToken, storedExpiry, fingerprint);
+	const expiresAt = expiryOf(accessToken, field);
 	// Re-checked inside the flight: a concurrent caller may have just saved
 	// a renewed token.
 	if (!force && isFresh(expiresAt)) return accessToken;
@@ -249,11 +261,18 @@ async function renew(
 		throw error;
 	}
 
-	await ctx.keys.set_access_token(reply.access_token);
-	await ctx.keys.set_expires_at(
-		String(nowSeconds() + (reply.expires_in ?? LONG_LIVED_SECONDS)),
+	const renewedExpiry = nowSeconds() + (reply.expires_in ?? LONG_LIVED_SECONDS);
+	// The expiry and its token's fingerprint go first, in one write. If a later
+	// write fails, either the old token is still stored (its field no longer
+	// matches, so the next call renews it like a sign-in token) or the new one
+	// is, and its expiry is already saved with it.
+	await ctx.keys.set_token_fingerprint(
+		tokenExpiryField(reply.access_token, renewedExpiry),
 	);
-	await ctx.keys.set_token_fingerprint(tokenFingerprint(reply.access_token));
+	await ctx.keys.set_access_token(reply.access_token);
+	// Kept for anything that reads the standard field; the token code reads
+	// the expiry from token_fingerprint.
+	await ctx.keys.set_expires_at(String(renewedExpiry));
 	return reply.access_token;
 }
 
@@ -292,15 +311,11 @@ export async function getThreadsAccessToken(
 	ctx: ThreadsOAuthContext,
 ): Promise<string> {
 	(ctx as Record<string, unknown>)._refreshAuth = () => renewOnce(ctx, true);
-	const [accessToken, storedExpiry, fingerprint] = await Promise.all([
+	const [accessToken, field] = await Promise.all([
 		ctx.keys.get_access_token(),
-		ctx.keys.get_expires_at(),
 		ctx.keys.get_token_fingerprint(),
 	]);
-	if (
-		accessToken &&
-		isFresh(expiryOf(accessToken, storedExpiry, fingerprint))
-	) {
+	if (accessToken && isFresh(expiryOf(accessToken, field))) {
 		return accessToken;
 	}
 	return renewOnce(ctx, false);
@@ -347,7 +362,10 @@ function renewingRead(endpoint: ThreadsEndpoint): ThreadsEndpoint {
 				}
 				throw error;
 			}
-			return await endpoint({ ...ctx, key }, input);
+			// Core's retries (after a 503 on this second call, say) run with this
+			// same ctx object, so they send the renewed token, not the rejected one.
+			ctx.key = key;
+			return await endpoint(ctx, input);
 		}
 	};
 }

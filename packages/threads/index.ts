@@ -130,16 +130,48 @@ export type InternalThreadsPlugin = BaseThreadsPlugin<ThreadsPluginOptions>;
 export type ExternalThreadsPlugin<T extends ThreadsPluginOptions> =
 	BaseThreadsPlugin<T>;
 
+/**
+ * The auth type a `key` option picks: `api_key` for a non-empty key, the
+ * default for an empty one, and either for a key typed only as `string`.
+ */
+type ThreadsKeyAuthType<T> = T extends { key: infer Key }
+	? Key extends ''
+		? typeof defaultAuthType
+		: string extends Key
+			? 'api_key' | typeof defaultAuthType
+			: Key extends string
+				? 'api_key'
+				: typeof defaultAuthType
+	: typeof defaultAuthType;
+
+/**
+ * The auth type the factory picks: the one passed, `api_key` when a non-empty
+ * `key` is passed, otherwise {@link defaultAuthType}. An `authType` that may be
+ * left out keeps both of its outcomes; one no narrower than the options type
+ * (nothing passed, or an explicit `undefined`) counts as unset.
+ */
+export type ThreadsAuthTypeFor<T extends ThreadsPluginOptions> = T extends {
+	authType: infer Chosen extends NonNullable<ThreadsPluginOptions['authType']>;
+}
+	? Chosen
+	: ThreadsPluginOptions['authType'] extends T['authType']
+		? ThreadsKeyAuthType<T>
+		: NonNullable<T['authType']> | ThreadsKeyAuthType<T>;
+
 export function threads<const T extends ThreadsPluginOptions>(
 	// Safe: every ThreadsPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: ThreadsPluginOptions & T = {} as ThreadsPluginOptions & T,
-): ExternalThreadsPlugin<T> {
+): ExternalThreadsPlugin<
+	Omit<T, 'authType'> & { authType: ThreadsAuthTypeFor<T> }
+> {
+	// The runtime choice below is the one ThreadsAuthTypeFor<T> names; the
+	// picked type replaces the passed `authType` rather than intersecting it.
 	const options = {
 		...incomingOptions,
 		authType:
 			incomingOptions.authType ??
 			(incomingOptions.key ? 'api_key' : defaultAuthType),
-	};
+	} as ThreadsPluginOptions & T & { authType: ThreadsAuthTypeFor<T> };
 	return {
 		id: 'threads',
 		schema: ThreadsSchema,

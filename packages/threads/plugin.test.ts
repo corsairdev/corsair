@@ -11,7 +11,7 @@ type KeyBuilder = (
 	source: 'endpoint' | 'webhook',
 ) => Promise<string>;
 
-function keyBuilderOf(plugin: ReturnType<typeof threads>): KeyBuilder {
+function keyBuilderOf(plugin: { keyBuilder?: unknown }): KeyBuilder {
 	// `unknown` because the key builder's real context type is wider than what these cases build.
 	return plugin.keyBuilder as unknown as KeyBuilder;
 }
@@ -125,5 +125,40 @@ describe('error handlers', () => {
 				apiError(503, write.method, write.path),
 			),
 		).resolves.toEqual({ maxRetries: 0 });
+	});
+});
+
+describe('threads auth type', () => {
+	// The annotations fail type-checking if the factory's type names another auth type.
+	it('types and picks api_key when only a key is passed', () => {
+		const withKey: 'api_key' | undefined = threads({ key: 'k3y-for-tests' })
+			.options?.authType;
+		expect(withKey).toBe('api_key');
+		const byDefault: 'oauth_2' | undefined = threads().options?.authType;
+		expect(byDefault).toBe('oauth_2');
+		const chosen: 'oauth_2' | undefined = threads({
+			key: 'k3y-for-tests',
+			authType: 'oauth_2',
+		}).options?.authType;
+		expect(chosen).toBe('oauth_2');
+	});
+
+	it('types an empty key, an optional authType and an unset one as the factory picks them', () => {
+		const empty: 'oauth_2' | undefined = threads({ key: '' }).options?.authType;
+		expect(empty).toBe('oauth_2');
+		const unset: 'oauth_2' | undefined = threads({
+			authType: undefined,
+		}).options?.authType;
+		expect(unset).toBe('oauth_2');
+		const loose: { key: string; authType?: 'oauth_2' } = {
+			key: 'k3y-for-tests',
+			authType: 'oauth_2',
+		};
+		const plugin = threads(loose);
+		const picked: 'api_key' | 'oauth_2' | undefined = plugin.options?.authType;
+		expect(picked).toBe('oauth_2');
+		// Reading a field fails type-checking if the options collapsed to `never`.
+		const key: string | undefined = plugin.options?.key;
+		expect(key).toBe('k3y-for-tests');
 	});
 });
