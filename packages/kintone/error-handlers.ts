@@ -25,11 +25,32 @@ const READ_ROUTES = new Set(
 		.map((operation) => `${operation.method} ${operation.path}`),
 );
 
+/**
+ * GETs that are not safe to send twice. Kintone's Get Cursor reference: each
+ * call with the same cursor id returns the next page, so a retry after a 5xx
+ * could skip the page the failed call already used up.
+ */
+const NOT_REPLAYABLE = new Set(
+	kintoneOperations
+		.filter((operation) => operation.id === 'cursors.getRecords')
+		.map((operation) => `${operation.method} ${operation.path}`),
+);
+
+/** The route as the manifest names it: guest space calls run at `/k/guest/<id>/v1/…`. */
+function routeOf(error: ApiError): string {
+	const url = (error.request?.url ?? '').replace(
+		/^\/k\/guest\/\d+\/v1\//,
+		'/k/v1/',
+	);
+	return `${error.request?.method} ${url}`;
+}
+
 function isRead(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	const route = routeOf(error);
+	if (NOT_REPLAYABLE.has(route)) return false;
+	if (error.request?.method === 'GET') return true;
+	return READ_ROUTES.has(route);
 }
 
 export const errorHandlers = {

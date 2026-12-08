@@ -187,4 +187,22 @@ describe('error handlers', () => {
 			),
 		).resolves.toEqual({ maxRetries: 0 });
 	});
+
+	it('never replays a cursor page read, on a normal or a guest route', async () => {
+		// Each Get Cursor call with the same id returns the next page.
+		for (const url of [
+			'/k/v1/records/cursor.json',
+			'/k/guest/3/v1/records/cursor.json',
+		]) {
+			await expect(
+				errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET', url)),
+			).resolves.toEqual({ maxRetries: 0 });
+		}
+		// Other reads, guest ones included, are still retried.
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, 'GET', '/k/guest/3/v1/records.json'),
+			),
+		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
+	});
 });

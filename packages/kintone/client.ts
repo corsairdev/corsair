@@ -215,6 +215,21 @@ export async function makeKintoneRequest(
 
 const REDACTED = '[REDACTED]';
 
+/**
+ * The texts of a key kept out of errors: the whole key and, for API tokens
+ * (`login:password` has a colon, a token never does), each token of a
+ * comma-separated list, since an error may quote one of them.
+ */
+function keyTexts(key: string | undefined): string[] {
+	if (!key) return [];
+	if (key.includes(':')) return [key];
+	const tokens = key
+		.split(',')
+		.map((token) => token.trim())
+		.filter((token) => token.length > 0 && token !== key);
+	return [key, ...tokens];
+}
+
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
@@ -235,7 +250,7 @@ export function withoutRequestData(
 	sensitive: readonly string[] = [],
 ): ApiError {
 	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
+		...keyTexts(key).map((text) => ({ text, wholeWord: false })),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),

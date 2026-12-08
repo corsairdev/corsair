@@ -296,3 +296,60 @@ it('refuses a domain that is not a Kintone host before sending the key', async (
 	).rejects.toThrow('Kintone hostname');
 	expect(sent).toHaveLength(0);
 });
+
+it('keeps each of several comma-separated tokens out of an error', async () => {
+	const second = 'Zx9Lk3Qw8Rt2Yp6Mn4Bv7Cd1Fg5Hj0Ks3La8Pe2Ur';
+	// A GAIA_IA02 answer that quotes one of the tokens sent.
+	answer({
+		status: 403,
+		body: {
+			code: 'GAIA_IA02',
+			id: 'k3hGqrZ1xXtYwF0pTzDm',
+			message: `The specified API token (${second}) does not match the API token generated via the app.`,
+		},
+	});
+	const error = (await createKintoneOperation('records.list')(
+		ctx(`${TOKEN}, ${second}`),
+		{ app: 12 },
+	).catch((e: unknown) => e)) as ApiError;
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error.status).toBe(403);
+	expect(error.message).toContain('GAIA_IA02');
+	expect(JSON.stringify(error)).not.toContain(second);
+	expect(String(error.message)).not.toContain(second);
+});
+
+it('downloads an HTML attachment as a file, like any other type', async () => {
+	// files.download is documented as */*: an attachment may be an HTML page.
+	const page = '<!DOCTYPE html><html><body><h1>Q3 report</h1></body></html>';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			async () =>
+				new Response(page, {
+					status: 200,
+					headers: { 'content-type': 'text/html; charset=UTF-8' },
+				}),
+		)
+		.mockImplementationOnce(
+			async () =>
+				new Response('%PDF-1.7', {
+					status: 200,
+					headers: { 'content-type': 'application/pdf' },
+				}),
+		);
+	const download = createKintoneOperation('files.download');
+	await expect(
+		download(ctx(), {
+			fileKey: '201202061155587E339F9067544F1A92C743460E3D12B3297',
+		}),
+	).resolves.toMatchObject({
+		contentType: 'text/html',
+		byteLength: page.length,
+	});
+	await expect(
+		download(ctx(), {
+			fileKey: '201202061155587E339F9067544F1A92C743460E3D12B3298',
+		}),
+	).resolves.toMatchObject({ contentType: 'application/pdf', byteLength: 8 });
+});

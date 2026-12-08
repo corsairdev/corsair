@@ -179,9 +179,19 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 	return `kintone-${what}${extension ? `.${extension}` : ''}`;
 }
 
+function typeMatches(documented: string, type: string): boolean {
+	const declared = documented.toLowerCase();
+	if (declared === '*/*') return true;
+	if (declared.endsWith('/*')) return type.startsWith(declared.slice(0, -1));
+	return declared === type;
+}
+
 /**
  * A download's body is usable when it isn't empty or an HTML page (a login
- * page, a proxy error), unless the route documents HTML.
+ * page, a proxy error), unless the route documents HTML. A route documented
+ * as any type (`files.download`, an attachment) returns HTML files too; a
+ * sign-in or proxy page there comes with an error status, which core raises
+ * before this check.
  */
 export function isUsableFile(
 	operation: KintoneOperationDefinition,
@@ -189,15 +199,14 @@ export function isUsableFile(
 	contentType: string | null | undefined,
 ): boolean {
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
-	if (type.includes('html')) return false;
+	const documented = operation.fileTypes ?? [];
 	// An empty file is a file when it comes back with a type the route
 	// documents; an empty body without one is a proxy or a dropped answer.
 	if (bytes.byteLength === 0) {
-		return (operation.fileTypes ?? []).some(
-			(t) => t.toLowerCase() === type && type !== '',
-		);
+		return type !== '' && documented.some((t) => typeMatches(t, type));
 	}
+	if (documented.some((t) => t === '*/*' || t.includes('html'))) return true;
+	if (type.includes('html')) return false;
 	const head = new TextDecoder()
 		.decode(bytes.subarray(0, 1024))
 		.replace(/^[\s﻿]+/, '');
