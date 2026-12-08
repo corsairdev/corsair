@@ -382,6 +382,59 @@ describe('SmartRecruiters API, literal docs examples', () => {
 		).resolves.toEqual({ success: true });
 	});
 
+	it('returns a candidate\'s attachment as a file (Get a candidate\'s attachment: "Attachment content")', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(new TextEncoder().encode('%PDF-1.7 resume'), {
+				status: 200,
+				headers: { 'content-type': 'application/pdf' },
+			}),
+		);
+		const file = await createSmartRecruitersOperation(
+			'candidateAttachments.get',
+		)(context(), {
+			attachmentId: 'a1b2c3',
+		});
+		expect(file).toMatchObject({
+			contentType: 'application/pdf',
+			byteLength: 15,
+		});
+	});
+
+	it('refuses a body on a route documented without one', async () => {
+		respond([200, { status: 'failed' }]);
+		await expect(
+			createSmartRecruitersOperation('candidateAttachments.delete')(context(), {
+				attachmentId: 'a1b2c3',
+			}),
+		).rejects.toThrow(
+			'answered with a body; the route is documented without one',
+		);
+		respond([204, undefined]);
+		await expect(
+			createSmartRecruitersOperation('candidateAttachments.delete')(context(), {
+				attachmentId: 'a1b2c3',
+			}),
+		).resolves.toEqual({ success: true });
+	});
+
+	it("names the status itself, never the provider's status line", async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(
+				new Response(null, {
+					status: 404,
+					statusText: 'No candidate jane.doe@acme.co',
+				}),
+			);
+		const error = await createSmartRecruitersOperation('users.getMe')(
+			context(),
+			{},
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).statusText).toBe('Not Found');
+		expect(JSON.stringify(error)).not.toContain('jane.doe@acme.co');
+	});
+
 	it('keeps the 401 message SmartRecruiters sends for a bad key (seen live, 2026-12-08)', async () => {
 		respond([401, { message: 'Invalid or expired token' }]);
 		await expect(
@@ -393,7 +446,8 @@ describe('SmartRecruiters API, literal docs examples', () => {
 	});
 
 	it("sends a new value's id in the body, apart from the property id in the path", async () => {
-		respond([201, { id: 'engineering', label: 'Engineering' }]);
+		// The route documents a body-less 204.
+		respond([204, undefined]);
 		await createSmartRecruitersOperation('jobProperties.addDependentValues')(
 			context(),
 			{

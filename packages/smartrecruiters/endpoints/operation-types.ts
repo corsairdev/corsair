@@ -7411,10 +7411,7 @@ export type SmartRecruitersOperationOutputs = {
 		/** SmartRecruiters accepted the call; it answered with no body. */
 		success: true;
 	};
-	'candidateAttachments.get': {
-		/** SmartRecruiters accepted the call; it answered with no body. */
-		success: true;
-	};
+	'candidateAttachments.get': FileOutput;
 	'candidateAttachments.list': SmartRecruitersAttachments;
 	'candidateAttachments.listForJob': SmartRecruitersCandidateAttachmentsForJob;
 	'candidateProperties.createValue': SmartRecruitersConfigurationCandidatePropertyValue;

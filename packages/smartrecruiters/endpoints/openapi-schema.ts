@@ -181,6 +181,65 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	return { type: 'object', properties, required };
 }
 
+// `unknown` because a property schema is raw provider JSON Schema.
+function constantsOf(value: unknown): unknown[] | undefined {
+	if (!isRecord(value)) return undefined;
+	if ('const' in value) return [value.const];
+	const members = Array.isArray(value.enum)
+		? value.enum.filter((member) => member !== null)
+		: [];
+	return members.length > 0 ? members : undefined;
+}
+
+/**
+ * The property every member fixes to its own constants (a tag such as a field
+ * value's `type`; a member may take a few), with each member's values;
+ * undefined when there is none or two members share a value.
+ */
+// `unknown` because union members are raw provider JSON Schema documents.
+function unionTag(
+	members: unknown[],
+): { property: string; values: unknown[][] } | undefined {
+	const objects = members.map(resolve);
+	const first = objects[0];
+	if (!isRecord(first) || !isRecord(first.properties)) return undefined;
+	for (const property of Object.keys(first.properties)) {
+		const values = objects.map((member) =>
+			isRecord(member) && isRecord(member.properties)
+				? constantsOf(member.properties[property])
+				: undefined,
+		);
+		if (values.some((tags) => tags === undefined)) continue;
+		const all = (values as unknown[][]).flat();
+		if (new Set(all).size === all.length) {
+			return { property, values: values as unknown[][] };
+		}
+	}
+	return undefined;
+}
+
+/**
+ * A response union. Response schemas leave constants open (a newer API may
+ * add a value), so when every member fixes a tag property, a value with a
+ * known tag must also parse as the member that tag names; an unknown tag
+ * only has to match the union. The union itself is unchanged, so the docs
+ * list each member once.
+ */
+// `unknown` because union members are raw provider JSON Schema documents.
+function taggedUnion(members: unknown[], built: z.ZodType[]): z.ZodType {
+	const tag = members.length > 1 ? unionTag(members) : undefined;
+	if (!tag) return unionOf(built);
+	const { property, values } = tag;
+	return unionOf(built).refine(
+		(value) => {
+			const named = isRecord(value) ? value[property] : undefined;
+			const index = values.findIndex((tags) => tags.includes(named));
+			return index === -1 || built[index]?.safeParse(value).success === true;
+		},
+		{ message: `does not match the member its ${property} names` },
+	);
+}
+
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
@@ -251,9 +310,10 @@ function schemaFromOpenApi(
 		if (!Array.isArray(list)) continue;
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
-		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
+		const built = members.map((member) =>
+			schemaFromOpenApi(member, mode, cache),
 		);
+		const schema = strict ? unionOf(built) : taggedUnion(members, built);
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);
 	}
@@ -510,9 +570,13 @@ function buildOutputSchema(
 				),
 		});
 	}
-	return operation.emptyOk && !bodyOnly
-		? z.union([schema, SmartRecruitersEmptyResponseSchema])
-		: schema;
+	if (!operation.emptyOk) return schema;
+	if (!bodyOnly) return z.union([schema, SmartRecruitersEmptyResponseSchema]);
+	// A body that came back is never the marker that stands for no body.
+	return schema.refine(
+		(value) => !SmartRecruitersEmptyResponseSchema.safeParse(value).success,
+		'the body is the empty-answer marker { success: true }, not the documented response',
+	);
 }
 
 export function getSmartRecruitersOutputSchema(id: string): z.ZodType {

@@ -15,7 +15,6 @@ import {
 	getSmartRecruitersInputSchema,
 	getSmartRecruitersOutputSchema,
 	getSmartRecruitersResponseBodySchema,
-	MASKED_KEY,
 	maskedIssuePath,
 	smartrecruitersInputFields,
 	smartrecruitersOperationFor,
@@ -61,11 +60,7 @@ export function describeIssues(
 			const unknown = issue.keys?.length ?? 0;
 			const message =
 				issue.code === 'unrecognized_keys'
-					? `${unknown} unknown field${unknown === 1 ? '' : 's'} (${Array(
-							unknown,
-						)
-							.fill(MASKED_KEY)
-							.join(', ')})${
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
 							issue.path.length === 0 && mode === 'input'
 								? `; this operation takes ${
 										smartrecruitersInputFields(id)
@@ -176,7 +171,7 @@ const EXTENSIONS: Record<string, string> = {
 
 /**
  * What to call a downloaded file, from the operation and the content type:
- * `smartrecruiters-offers-getDocument.zip`.
+ * `smartrecruiters-candidateAttachments-get.zip`.
  */
 export function fileNameFor(id: string, contentType?: string | null): string {
 	const what = id
@@ -419,10 +414,18 @@ export function createSmartRecruitersOperation<
 			});
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: JSON is fine, but bytes that aren't JSON point at
-			// something other than SmartRecruiters (a proxy page) and throw instead of
-			// counting as a success.
-			decodeMaybeEmpty(id, await makeSmartRecruitersRequest(ctx, request));
+			// is still read: any body there (JSON or not) means the route did
+			// something other than documented, so it throws instead of counting
+			// as a success.
+			const answer = decodeMaybeEmpty(
+				id,
+				await makeSmartRecruitersRequest(ctx, request),
+			);
+			if (answer !== EMPTY) {
+				throw new Error(
+					`SmartRecruiters ${id} answered with a body; the route is documented without one`,
+				);
+			}
 			response = { success: true };
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;
