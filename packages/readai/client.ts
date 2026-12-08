@@ -360,21 +360,41 @@ function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// A run of characters an email address can hold, and the address itself.
-// Checking whole runs keeps the scan linear on long error text.
-const ADDRESS_RUN = /[^\s"'<>()[\]{},;:]+/g;
-const EMAIL_ADDRESS =
-	/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(\.?)$/;
+// The characters around an `@` that can belong to an address.
+const LOCAL_CHAR = /[A-Za-z0-9._%+-]/;
+const DOMAIN_CHAR = /[A-Za-z0-9.-]/;
+const DOMAIN = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 
 /**
  * Replaces email addresses with `[email]`, as core does in the errors it
- * builds: an error reason can name a participant the call never sent.
+ * builds: an error reason can name a participant the call never sent. Each
+ * `@` is widened to the address characters around it (so `email=a@b.test!`
+ * loses the address but keeps `email=` and `!`), and a trailing `.` stays
+ * outside. Every character is looked at once or twice, so long text stays
+ * linear.
  */
 function withoutEmails(text: string): string {
-	if (!text.includes('@')) return text;
-	return text.replace(ADDRESS_RUN, (run) =>
-		run.replace(EMAIL_ADDRESS, '[email]$1'),
-	);
+	let at = text.indexOf('@');
+	if (at === -1) return text;
+	let out = '';
+	let copied = 0;
+	while (at !== -1) {
+		let start = at;
+		while (start > copied && LOCAL_CHAR.test(text[start - 1] as string)) {
+			start -= 1;
+		}
+		let end = at + 1;
+		while (end < text.length && DOMAIN_CHAR.test(text[end] as string)) {
+			end += 1;
+		}
+		while (end > at + 1 && /[.-]/.test(text[end - 1] as string)) end -= 1;
+		if (start < at && DOMAIN.test(text.slice(at + 1, end))) {
+			out += `${text.slice(copied, start)}[email]`;
+			copied = end;
+		}
+		at = text.indexOf('@', Math.max(end, at + 1));
+	}
+	return out + text.slice(copied);
 }
 
 /**
