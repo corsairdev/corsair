@@ -159,3 +159,42 @@ it('keeps the Google error message while removing echoed request values', async 
 		body: undefined,
 	});
 });
+
+it.each([
+	[
+		'team@contoso.com confidential launch',
+		'team@contoso.com confidential launch',
+	],
+	['team', 'team@contoso.com'],
+	['contoso.com confidential launch', 'team@contoso.com confidential launch'],
+])(
+	'redacts overlaps between a request value and an email',
+	async (title, echo) => {
+		mockHttp().mockResolvedValueOnce(
+			Response.json(
+				{
+					error: {
+						code: 400,
+						status: 'INVALID_ARGUMENT',
+						message: `Invalid title: ${echo}.`,
+					},
+				},
+				{ status: 400 },
+			),
+		);
+		await expect(
+			sendRequest(
+				base,
+				{ key: 'redaction-test-token' },
+				{
+					method: 'POST',
+					url: '/v1/forms',
+					body: { title },
+				},
+			),
+		).rejects.toMatchObject({
+			message:
+				'Google API request failed with HTTP 400: INVALID_ARGUMENT: Invalid title: [redacted].',
+		});
+	},
+);
