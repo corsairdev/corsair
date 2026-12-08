@@ -5,7 +5,11 @@ import {
 	getAvomaOutputSchema,
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
-import type { AvomaContext, AvomaKeyBuilderContext } from './index';
+import type {
+	AvomaContext,
+	AvomaKeyBuilderContext,
+	AvomaPluginOptions,
+} from './index';
 import { avoma } from './index';
 
 const uuid = '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d';
@@ -235,7 +239,7 @@ it('preserves the retry delay from an HTTP date', async () => {
 });
 
 it('uses the stored signing secret and API key for a named tenant', async () => {
-	const plugin = avoma({
+	const plugin = avoma<AvomaPluginOptions>({
 		webhookSecret: 'default-signature',
 		key: 'default-key',
 	});
