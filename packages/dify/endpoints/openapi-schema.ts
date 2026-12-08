@@ -127,6 +127,22 @@ function requiredAlternatives(list: unknown): string[][] {
 	);
 }
 
+/** The fields a `not: {required: [...]}` keyword forbids. */
+// `unknown` because the keyword is raw provider JSON Schema.
+function forbiddenFields(not: unknown): string[] {
+	if (
+		!isRecord(not) ||
+		!isConstraintOnly(not) ||
+		!Array.isArray(not.required)
+	) {
+		return [];
+	}
+	return not.required.filter(
+		// `unknown` because required entries are parsed from provider JSON.
+		(name: unknown): name is string => typeof name === 'string',
+	);
+}
+
 // `unknown` is necessary because a reference resolves to a provider schema document.
 function resolve(value: unknown): unknown {
 	let current = value;
@@ -368,10 +384,19 @@ function schemaFromOpenApi(
 			isRecord(value.additionalProperties)
 		) {
 			// A map (metadata by key): check the values, keep any key.
-			schema = z.record(
+			let mapSchema = z.record(
 				z.string(),
 				schemaFromOpenApi(value.additionalProperties, mode, cache),
 			);
+			// `maxProperties` caps the number of keys (50 provider parameters).
+			const maxProperties = value.maxProperties;
+			if (strict && typeof maxProperties === 'number') {
+				mapSchema = mapSchema.refine(
+					(map) => Object.keys(map).length <= maxProperties,
+					{ message: `Too many keys: expected at most ${maxProperties}` },
+				);
+			}
+			schema = mapSchema;
 		} else {
 			const shape: Record<string, z.ZodType> = {};
 			for (const [name, property] of Object.entries(properties)) {
@@ -410,6 +435,23 @@ function schemaFromOpenApi(
 								.map((names) => names.join(' + '))
 								.join(', ')}`,
 						});
+					}
+				});
+			}
+			// `not: {required: [a]}` on a request object: `a` must be absent (a
+			// remote file attachment can't also name an uploaded file).
+			const forbidden = strict ? forbiddenFields(value.not) : [];
+			if (forbidden.length > 0) {
+				objectSchema = objectSchema.superRefine((input, ctx) => {
+					const given = input as Record<string, unknown>;
+					for (const name of forbidden) {
+						if (given[name] !== undefined) {
+							ctx.addIssue({
+								code: 'custom',
+								path: [name],
+								message: `Dify refuses \`${name}\` here`,
+							});
+						}
 					}
 				});
 			}

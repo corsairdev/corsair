@@ -162,6 +162,8 @@ export type DifyInputFileObjectInput =
 			transfer_method: 'remote_url';
 			/** File URL (when `transfer_method` is `remote_url`). */
 			url: string;
+			/** Not allowed with this transfer method. */
+			upload_file_id?: never;
 			/** File type. */
 			type: 'image' | 'document' | 'audio' | 'video' | 'custom';
 	  }
@@ -170,6 +172,8 @@ export type DifyInputFileObjectInput =
 			transfer_method: 'local_file';
 			/** Uploaded file ID, obtained by uploading through the [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file) API in advance (when `transfer_method` is `local_file`). */
 			upload_file_id: string;
+			/** Not allowed with this transfer method. */
+			url?: never;
 			/** File type. */
 			type: 'image' | 'document' | 'audio' | 'video' | 'custom';
 	  };
@@ -2355,7 +2359,7 @@ export type DifyOperationInputs = {
 		inputs: Record<string, DifyJsonValue>;
 		/** The user's message. */
 		query: string;
-		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. */
+		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. Agent and Legacy Agent apps only stream: Dify answers a `blocking` request to them with `400`. */
 		response_mode?: 'blocking';
 		/** End-user identifier, defined by your app and unique within it. Conversations, messages, and files are visible only to requests carrying the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
@@ -2421,7 +2425,7 @@ export type DifyOperationInputs = {
 		inputs: Record<string, DifyJsonValue>;
 		/** The text to process. Legacy field; newer apps pass this inside `inputs` instead. */
 		query?: string;
-		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. */
+		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. */
 		response_mode?: 'blocking';
 		/** End-user identifier, defined by your app and unique within it. Messages and files are visible only to requests carrying the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
@@ -3125,7 +3129,7 @@ export type DifyOperationInputs = {
 		inputs: Record<string, DifyJsonValue>;
 		/** Whether to run the published version of the pipeline instead of the current draft. Run the draft to test unpublished changes. */
 		is_published: boolean;
-		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. */
+		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. */
 		response_mode: 'blocking';
 		/** ID of the node to start execution from, from [List Datasource Plugins](https://docs.dify.ai/en/api-reference/knowledge-pipeline/list-datasource-plugins). */
 		start_node_id: string;
@@ -3543,8 +3547,8 @@ export type DifyOperationInputs = {
 		metadata?: Record<string, DifyJsonValue> | null;
 		/** New display name. */
 		name?: string | null;
-		/** Parameters defined by the selected data source. This replaces the entire stored `metadata.parameters` object, so include every value you need to keep. Values are booleans, finite numbers, or strings. Credential-like keys are rejected. If [Get… */
-		providerParameters?: Record<string, DifyJsonValue> | null;
+		/** Parameters defined by the selected data source. This replaces the entire stored `metadata.parameters` object, so include every value you need to keep. Values are booleans, finite numbers, or strings, at most 50 keys. Credential-like keys are rejected. If [Get… */
+		providerParameters?: Record<string, boolean | number | string> | null;
 		/** New status. Set `active` or `disabled`. `error` and `syncing` are set by sync runs. `disabled` prevents new scheduled syncs and prevents this update from starting a sync. It does not cancel a sync that was already accepted. */
 		status?: 'active' | 'disabled' | null;
 		/** When `true`, asks for a sync run after the write. The response carries the run as `sync_workflow`, or `sync_workflow: null` when the call started none. A sync starts only when this call changes `uri`, `providerParameters`, or a `metadata` value, and the source's `status` is not `disabled`.… */
@@ -3709,7 +3713,7 @@ export type DifyOperationInputs = {
 			| Array<DifyInputFileObjectInput>
 			| null
 		>;
-		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. */
+		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. */
 		response_mode?: 'blocking';
 		/** End-user identifier, defined by your app and unique within it. Scopes data access: a workflow run and its files are only visible to later requests that carry the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;
@@ -3729,7 +3733,7 @@ export type DifyOperationInputs = {
 			| Array<DifyInputFileObjectInput>
 			| null
 		>;
-		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. */
+		/** Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. */
 		response_mode?: 'blocking';
 		/** End-user identifier, defined by your app and unique within it. Scopes data access: a workflow run and its files are only visible to later requests that carry the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). */
 		user: string;

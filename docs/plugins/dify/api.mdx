@@ -644,7 +644,7 @@ await corsair.dify.api.chat.getSuggestedQuestions({ message_id: '9da23599-e713-4
 
 `chat.send`
 
-Sends a message to a chat app and returns the assistant's reply. The reply comes back in one `blocking` response. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.
+Sends a message to a chat app and returns the assistant's reply in one `blocking` response, the only mode here. Agent and Legacy Agent apps only stream (Dify answers a `blocking` request to them with `400`), and this plugin does not read Dify's Server-Sent Events, so it can't message those apps. Available for Chatflow, Chatbot apps.
 
 **Risk:** `destructive`
 
@@ -665,7 +665,7 @@ await corsair.dify.api.chat.send({
 | `files` | `object[]` | No | Files to attach to the message. For a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file), then reference the returned `id` as `upload_file_id` with `transfer_method: local_file`. Agent apps accept file references but do not process their contents. |
 | `inputs` | `object` | Yes | Values for the app's input variables, keyed by variable name. The expected names and types come from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). When a file or file-list input is omitted or `null`, the app uses the default configured for that input. |
 | `query` | `string` | Yes | The user's message. |
-| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. |
+| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. Agent and Legacy Agent apps only stream: Dify answers a `blocking` request to them with `400`. |
 | `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Conversations, messages, and files are visible only to requests carrying the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
 | `workflow_id` | `string` | No | Chatflow apps only. Specify a published workflow version ID to execute. If not provided, the latest published version is used. On Dify Cloud, pinning a version requires a paid plan. |
 
@@ -1031,7 +1031,7 @@ await corsair.dify.api.completions.create({
 | `files` | `object[]` | No | Files to attach to the request. For a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file), then reference the returned `id` as `upload_file_id` with `transfer_method: local_file`. |
 | `inputs` | `object` | Yes | Values for the app's input variables, keyed by variable name. The expected names and types come from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). When a file or file-list input is omitted or `null`, the app uses the default configured for that input. |
 | `query` | `string` | No | The text to process. Legacy field; newer apps pass this inside `inputs` instead. |
-| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. |
+| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. |
 | `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Messages and files are visible only to requests carrying the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
 
 <AccordionGroup>
@@ -6135,7 +6135,7 @@ await corsair.dify.api.pipeline.run({
 | `datasource_type` | `local_file \| online_document \| website_crawl \| online_drive` | Yes | Type of the datasource. Determines which fields are expected in `datasource_info_list` items. |
 | `inputs` | `object` | Yes | Key-value pairs for pipeline input variables defined in the workflow. Pass `{}` if the pipeline has no input variables. |
 | `is_published` | `boolean` | Yes | Whether to run the published version of the pipeline instead of the current draft. Run the draft to test unpublished changes. |
-| `response_mode` | `blocking` | Yes | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. |
+| `response_mode` | `blocking` | Yes | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. |
 | `start_node_id` | `string` | Yes | ID of the node to start execution from, from [List Datasource Plugins](https://docs.dify.ai/en/api-reference/knowledge-pipeline/list-datasource-plugins). |
 
 <AccordionGroup>
@@ -9236,21 +9236,13 @@ await corsair.dify.api.sources.update({
 | `expectedVersion` | `number \| null` | No | The source's current `version` from [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources) or [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source). A stale value answers `409` and nothing changes. Omit it to let the last write win. |
 | `metadata` | `object \| null` | No | Keys to merge into the stored metadata. Nested objects merge; arrays are replaced. Must not contain `parameters` (use `providerParameters`) or credentials. `datasource`, `pluginId`, `provider`, `providerId`, and `providerKind` cannot change. `tenantId` is overwritten by the service. |
 | `name` | `string \| null` | No | New display name. |
-| `providerParameters` | `object \| null` | No | Parameters defined by the selected data source. This replaces the entire stored `metadata.parameters` object, so include every value you need to keep. Values are booleans, finite numbers, or strings. Credential-like keys are rejected. If [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source) does not expose the complete non-sensitive parameters and you do not already know the data source's parameter contract, configure the source in Dify instead. |
+| `providerParameters` | `Record<string, boolean \| number \| string> \| null` | No | Parameters defined by the selected data source. This replaces the entire stored `metadata.parameters` object, so include every value you need to keep. Values are booleans, finite numbers, or strings, at most 50 keys. Credential-like keys are rejected. If [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source) does not expose the complete non-sensitive parameters and you do not already know the data source's parameter contract, configure the source in Dify instead. |
 | `status` | `active \| disabled \| null` | No | New status. Set `active` or `disabled`. `error` and `syncing` are set by sync runs. `disabled` prevents new scheduled syncs and prevents this update from starting a sync. It does not cancel a sync that was already accepted. |
 | `syncAfterUpdate` | `boolean \| null` | No | When `true`, asks for a sync run after the write. The response carries the run as `sync_workflow`, or `sync_workflow: null` when the call started none. A sync starts only when this call changes `uri`, `providerParameters`, or a `metadata` value, and the source's `status` is not `disabled`. Re-sending the current values does not start a sync. To sync without changing the source, call [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source). For a website source with a saved page list, sync refreshes those pages. Change the list with [Import Website Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-website-pages) or [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages). |
 | `uri` | `string \| null` | No | New URI. For `web` sources it must be an HTTP or HTTPS URL without embedded credentials. `metadata.parameters.url` is updated to match. |
 
 <AccordionGroup>
 <Accordion title="metadata full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="providerParameters full type">
 
 ```ts
 {
@@ -10192,7 +10184,7 @@ await corsair.dify.api.workflows.run({
 |------|------|----------|-------------|
 | `files` | `object[] \| null` | No | File list. Suitable when files need to be combined with text for input, available only when the model supports Vision capability. To attach a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file) and use the returned `id` as `upload_file_id` with `transfer_method: local_file`. |
 | `inputs` | `object` | Yes | Key-value pairs for workflow input variables. Discover the variable names and types your app expects from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). File-type variables take an array of file objects with `type`, `transfer_method`, and either `url` or `upload_file_id`. When a file or file-list input is omitted or `null`, the app uses the default configured for that input. |
-| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. |
+| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. |
 | `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Scopes data access: a workflow run and its files are only visible to later requests that carry the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
 
 <AccordionGroup>
@@ -10295,7 +10287,7 @@ await corsair.dify.api.workflows.runVersion({
 | `workflow_id` | `string` | Yes | Published workflow version to run. Returned in the `workflow_id` field of [Run Workflow](https://docs.dify.ai/en/api-reference/workflow-runs/run-workflow) responses and [Get Workflow Run Detail](https://docs.dify.ai/en/api-reference/workflow-runs/get-workflow-run-detail). Must reference a published version; a draft version ID is rejected with `bad_request`. |
 | `files` | `object[] \| null` | No | File list. Suitable when files need to be combined with text for input, available only when the model supports Vision capability. To attach a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file) and use the returned `id` as `upload_file_id` with `transfer_method: local_file`. |
 | `inputs` | `object` | Yes | Key-value pairs for workflow input variables. Discover the variable names and types your app expects from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). File-type variables take an array of file objects with `type`, `transfer_method`, and either `url` or `upload_file_id`. When a file or file-list input is omitted or `null`, the app uses the default configured for that input. |
-| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode. |
+| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. |
 | `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Scopes data access: a workflow run and its files are only visible to later requests that carry the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
 
 <AccordionGroup>

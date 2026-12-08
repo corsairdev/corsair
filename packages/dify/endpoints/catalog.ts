@@ -429,7 +429,7 @@ export const difyEndpointMeta = {
 	'chat.send': {
 		riskLevel: 'destructive',
 		description:
-			"Sends a message to a chat app and returns the assistant's reply. The reply comes back in one `blocking` response. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.",
+			"Sends a message to a chat app and returns the assistant's reply in one `blocking` response, the only mode here. Agent and Legacy Agent apps only stream (Dify answers a `blocking` request to them with `400`), and this plugin does not read Dify's Server-Sent Events, so it can't message those apps. Available for Chatflow, Chatbot apps.",
 	},
 	'chat.stop': {
 		riskLevel: 'write',

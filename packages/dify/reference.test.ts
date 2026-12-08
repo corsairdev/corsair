@@ -442,6 +442,96 @@ describe('file attachments', () => {
 			answer: 'The contract renews on 1 March.',
 		});
 	});
+
+	// InputFileObject: a remote attachment must not carry `upload_file_id`, a local one not `url`.
+	it.each([
+		{
+			type: 'image',
+			transfer_method: 'remote_url',
+			url: 'https://cdn.acme-support.dev/scans/contract-10482.png',
+			upload_file_id: '72fa9618-8f89-4a37-9b33-7e1178a24a67',
+		},
+		{
+			type: 'document',
+			transfer_method: 'local_file',
+			upload_file_id: '72fa9618-8f89-4a37-9b33-7e1178a24a67',
+			url: 'https://cdn.acme-support.dev/scans/contract-10482.png',
+		},
+	])(
+		'refuses a $transfer_method attachment that names both locators',
+		async (file) => {
+			const fetchSpy = jest.spyOn(globalThis, 'fetch');
+			await expect(
+				// Cast through unknown: the attachment types already refuse both locators.
+				api.completions.create({
+					...base,
+					files: [file],
+				} as unknown as Parameters<typeof api.completions.create>[0]),
+			).rejects.toThrow();
+			expect(fetchSpy).not.toHaveBeenCalled();
+		},
+	);
+});
+
+// https://docs.dify.ai/en/api-reference/sources/update-source: at least one non-null update
+// field, and providerParameters is a map of at most 50 booleans, numbers or strings.
+describe('source updates', () => {
+	const ids = {
+		knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+		source_id: '7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1',
+		expectedVersion: 3,
+	};
+	const url =
+		'https://api.dify.ai/v1/knowledge-fs/spaces/c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47/sources/7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1';
+	const fifty = Object.fromEntries(
+		Array.from({ length: 50 }, (_, index) => [`param${index}`, index]),
+	);
+
+	it.each([
+		['no update field', {}],
+		['only a null update field', { name: null }],
+		['a list as a provider parameter', { providerParameters: { limit: [10] } }],
+		[
+			'51 provider parameters',
+			{ providerParameters: { ...fifty, param50: true } },
+		],
+	])('refuses %s before calling Dify', async (_, fields) => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			api.sources.update({ ...ids, ...fields } as Parameters<
+				typeof api.sources.update
+			>[0]),
+		).rejects.toThrow();
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['a new name alone', { name: 'Dify docs (English)' }],
+		['50 provider parameters', { providerParameters: fifty }],
+		[
+			'scalar provider parameters',
+			{
+				providerParameters: {
+					limit: 10,
+					crawl_subpages: true,
+					url: 'https://docs.dify.ai',
+				},
+			},
+		],
+	])('sends %s', async (_, fields) => {
+		const {
+			knowledge_base_id: _kb,
+			source_id: _source,
+			...body
+		} = {
+			...ids,
+			...fields,
+		};
+		expectCall('PATCH', url, Response.json({ id: ids.source_id }), body);
+		await expect(
+			api.sources.update({ ...ids, ...fields }),
+		).resolves.toMatchObject({ id: ids.source_id });
+	});
 });
 
 // scoreThreshold: the parent's `value` range (0 to 1) applies to the enabled branch too.
@@ -469,6 +559,17 @@ describe('knowledge base retrieval settings', () => {
 		},
 	});
 
+	it('refuses an update that sets neither embedding nor retrieval', async () => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			api.spaceSettings.update({
+				knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+				expectedRevision: 3,
+			}),
+		).rejects.toThrow();
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
 	it('refuses an enabled score cutoff above 1 before calling Dify', async () => {
 		const fetchSpy = jest.spyOn(globalThis, 'fetch');
 		await expect(
@@ -488,14 +589,67 @@ describe('knowledge base retrieval settings', () => {
 		const { knowledge_base_id: _id, ...body } = input as {
 			knowledge_base_id: string;
 		};
+		// https://docs.dify.ai/en/api-reference/settings/update-knowledge-base-settings
+		// (response "success"): the revision sits in `settings`, next to `migration`.
+		const updated = {
+			migration: null,
+			settings: {
+				active_profile_available: false,
+				active_profile_revisions: { embedding: null, retrieval: null },
+				capabilities: {
+					deep: false,
+					index: false,
+					ingest: true,
+					query: false,
+					research: false,
+					source_sync: true,
+				},
+				configuration_state: 'active',
+				embedding: {
+					dimension: null,
+					model: 'text-embedding-3-small',
+					plugin_id: 'langgenius/openai',
+					provider: 'openai',
+					revision: null,
+					vector_space_id: null,
+				},
+				issues: [],
+				retrieval: {
+					default_mode: 'fast',
+					reasoning_model: {
+						dimension: null,
+						model: 'gpt-4.1-mini',
+						plugin_id: 'langgenius/openai',
+						provider: 'openai',
+						revision: null,
+						vector_space_id: null,
+					},
+					rerank: {
+						enabled: true,
+						model: {
+							model: 'rerank-v3.5',
+							pluginId: 'langgenius/cohere',
+							provider: 'cohere',
+						},
+					},
+					revision: null,
+					score_threshold: { enabled: true, stage: 'mode-final', value: 0.4 },
+					top_k: 10,
+				},
+				revision: 8,
+			},
+		};
 		expectCall(
 			'PATCH',
 			'https://api.dify.ai/v1/knowledge-fs/spaces/c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47/settings',
-			Response.json({ revision: 4, status: 'ready' }),
+			Response.json(updated),
 			body,
 		);
-		await expect(api.spaceSettings.update(input)).resolves.toMatchObject({
-			revision: 4,
+		const result = await api.spaceSettings.update(input);
+		expect(result).toEqual(updated);
+		expect(result).toMatchObject({
+			settings: { revision: 8 },
+			migration: null,
 		});
 	});
 });

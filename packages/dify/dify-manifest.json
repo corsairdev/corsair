@@ -405,7 +405,7 @@
             "type": "string"
           },
           "response_mode": {
-            "description": "Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode.",
+            "description": "Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. Agent and Legacy Agent apps only stream: Dify answers a `blocking` request to them with `400`.",
             "enum": ["blocking"],
             "type": "string",
             "default": "blocking"
@@ -699,7 +699,7 @@
             "type": "string"
           },
           "response_mode": {
-            "description": "Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode.",
+            "description": "Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy.",
             "enum": ["blocking"],
             "type": "string",
             "default": "blocking"
@@ -4659,7 +4659,7 @@
             "type": "boolean"
           },
           "response_mode": {
-            "description": "Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode.",
+            "description": "Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy.",
             "enum": ["blocking"],
             "type": "string",
             "default": "blocking"
@@ -7676,9 +7676,23 @@
             "type": "string"
           },
           "providerParameters": {
-            "description": "Parameters defined by the selected data source. This replaces the entire stored `metadata.parameters` object, so include every value you need to keep. Values are booleans, finite numbers, or strings. Credential-like keys are rejected. If [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source) does not expose the complete non-sensitive parameters and you do not already know the data source's parameter contract, configure the source in Dify instead.",
+            "description": "Parameters defined by the selected data source. This replaces the entire stored `metadata.parameters` object, so include every value you need to keep. Values are booleans, finite numbers, or strings, at most 50 keys. Credential-like keys are rejected. If [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source) does not expose the complete non-sensitive parameters and you do not already know the data source's parameter contract, configure the source in Dify instead.",
             "nullable": true,
-            "type": "object"
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "maxProperties": 50
           },
           "status": {
             "description": "New status. Set `active` or `disabled`. `error` and `syncing` are set by sync runs. `disabled` prevents new scheduled syncs and prevents this update from starting a sync. It does not cancel a sync that was already accepted.",
@@ -7699,7 +7713,24 @@
             "type": "string"
           }
         },
-        "required": ["knowledge_base_id", "source_id"]
+        "required": ["knowledge_base_id", "source_id"],
+        "anyOf": [
+          {
+            "required": ["metadata"]
+          },
+          {
+            "required": ["name"]
+          },
+          {
+            "required": ["providerParameters"]
+          },
+          {
+            "required": ["status"]
+          },
+          {
+            "required": ["uri"]
+          }
+        ]
       },
       "output": {
         "$ref": "KnowledgeBaseSource"
@@ -8015,7 +8046,15 @@
             "type": "object"
           }
         },
-        "required": ["knowledge_base_id", "expectedRevision"]
+        "required": ["knowledge_base_id", "expectedRevision"],
+        "anyOf": [
+          {
+            "required": ["embedding"]
+          },
+          {
+            "required": ["retrieval"]
+          }
+        ]
       },
       "output": {
         "anyOf": [
@@ -8437,7 +8476,7 @@
             "type": "object"
           },
           "response_mode": {
-            "description": "Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode.",
+            "description": "Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy.",
             "enum": ["blocking"],
             "type": "string",
             "default": "blocking"
@@ -8505,7 +8544,7 @@
             "type": "object"
           },
           "response_mode": {
-            "description": "Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy; Agent apps only stream and cannot be called in blocking mode.",
+            "description": "Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy.",
             "enum": ["blocking"],
             "type": "string",
             "default": "blocking"
@@ -10297,7 +10336,10 @@
             }
           },
           "required": ["type", "transfer_method", "url"],
-          "type": "object"
+          "type": "object",
+          "not": {
+            "required": ["upload_file_id"]
+          }
         },
         {
           "properties": {
@@ -10317,7 +10359,10 @@
             }
           },
           "required": ["type", "transfer_method", "upload_file_id"],
-          "type": "object"
+          "type": "object",
+          "not": {
+            "required": ["url"]
+          }
         }
       ],
       "type": "object"
