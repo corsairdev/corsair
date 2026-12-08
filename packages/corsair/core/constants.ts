@@ -150,6 +150,7 @@ export const BaseProviders = [
 	'castingwords',
 	'cdrplatform',
 	'celigo',
+	'censusbureau',
 	'certifier',
 	'certspotter',
 	'chargebee',
@@ -1030,6 +1031,7 @@ export const ProviderDisplayNames = {
 	castingwords: 'CastingWords',
 	cdrplatform: 'CDR Platform',
 	celigo: 'Celigo',
+	censusbureau: 'US Census Bureau',
 	certifier: 'Certifier',
 	certspotter: 'SSLMate Cert Spotter',
 	chargebee: 'Chargebee',
@@ -1917,6 +1919,7 @@ export type AllProviders =
 	| 'castingwords'
 	| 'cdrplatform'
 	| 'celigo'
+	| 'censusbureau'
 	| 'certifier'
 	| 'certspotter'
 	| 'chargebee'
