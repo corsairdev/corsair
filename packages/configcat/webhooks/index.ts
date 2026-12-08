@@ -326,6 +326,40 @@ export function matchConfigCatWebhook(request: RawWebhookRequest) {
 	return Boolean(deliveryHeaders(request.headers));
 }
 
+/**
+ * The organization a delivery belongs to. With CONFIGCAT_WEBHOOK_CONTENT the
+ * body's `url` is the change's dashboard link,
+ * https://app.configcat.com/v2/{organizationId}/{productId}/{configId}/{environmentId}.
+ */
+export function organizationIdOf(body: unknown): string | undefined {
+	if (body === null || typeof body !== 'object') return undefined;
+	const url = (body as Record<string, unknown>).url;
+	if (typeof url !== 'string') return undefined;
+	const id = /^https:\/\/app\.configcat\.com\/v2\/([^/?#]+)\//.exec(url)?.[1];
+	return id && UUID.test(id) ? id.toLowerCase() : undefined;
+}
+
+/**
+ * Routes a delivery to the account whose stored organization_id is the
+ * organization the delivery names (X30: the tenant's own id, not the shared
+ * endpoint). The signature is still checked with that account's own keys.
+ */
+export function matchConfigCatTenantWebhook(request: RawWebhookRequest) {
+	if (!deliveryHeaders(request.headers)) return null;
+	const body =
+		typeof request.body === 'string' ? safeJson(request.body) : request.body;
+	const externalId = organizationIdOf(body);
+	return externalId ? { linkType: 'organization_id', externalId } : null;
+}
+
+function safeJson(text: string): unknown {
+	try {
+		return JSON.parse(text);
+	} catch {
+		return undefined;
+	}
+}
+
 export const configcatWebhookSchemas = {
 	'configs.changed': {
 		description:

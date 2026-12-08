@@ -1,7 +1,14 @@
 import { AuthMissingError } from 'corsair/core';
 
-/** Values a connected account stores beside its API credentials. */
-export const configcatAccountFields = ['webhook_signature'] as const;
+/**
+ * Values a connected account stores beside its API credentials. organization_id
+ * (from organizations.list) routes webhook deliveries to the account: each
+ * delivery names its organization in the dashboard URL.
+ */
+export const configcatAccountFields = [
+	'webhook_signature',
+	'organization_id',
+] as const;
 
 /** ConfigCat has one API host and no per-account options. */
 export type ConfigCatAuthOptions = Record<never, never>;

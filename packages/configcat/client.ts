@@ -315,7 +315,7 @@ type SentString = { text: string; wholeWord: boolean };
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a memory, a name), so length doesn't exempt
+ * Any of them can be user data (a name, a note), so length doesn't exempt
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */

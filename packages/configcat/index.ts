@@ -28,6 +28,7 @@ import { ConfigCatSchema } from './schema';
 import {
 	configcatWebhookSchemas,
 	configcatWebhooks,
+	matchConfigCatTenantWebhook,
 	matchConfigCatWebhook,
 } from './webhooks';
 
@@ -51,7 +52,8 @@ export type ConfigCatPluginOptions = ConfigCatAuthOptions & {
  * One API key per connected account: the Public API user name and password
  * joined with a colon. Webhook requests are verified with the signing keys
  * of the named config and environment's webhooks, read with that key; the
- * account can also store one signing key (webhook_signature), tried first.
+ * account can also store one signing key (webhook_signature), tried first,
+ * and its organization_id, which routes deliveries to it.
  */
 export const configcatAuthConfig = {
 	api_key: {
@@ -132,6 +134,7 @@ export function configcat<const T extends ConfigCatPluginOptions>(
 		endpointMeta: configcatEndpointMeta,
 		endpointSchemas: configcatEndpointSchemas,
 		pluginWebhookMatcher: matchConfigCatWebhook,
+		pluginTenantWebhookMatcher: matchConfigCatTenantWebhook,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -198,5 +201,6 @@ export {
 	CONFIGCAT_WEBHOOK_CONTENT,
 	type ConfigCatConfigChangedEvent,
 	clearConfigCatWebhookKeys,
+	organizationIdOf,
 	verifyConfigCatSignature,
 } from './webhooks';
