@@ -1,0 +1,664 @@
+---
+title: "Anymail Finder API reference"
+sidebarTitle: "API"
+description: "API reference for Anymail Finder: every `anymailfinder.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getCredits
+
+`account.getCredits`
+
+Read the credits left on the account and the email of the account that owns the key. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.account.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits_left` | `any \| null` | No | How many credits are left. |
+| `email` | `any \| null` | No | The email address associated with the account that owns the API key used to make the call. |
+
+
+
+---
+
+## Bulk Searches
+
+### create
+
+`bulkSearches.create`
+
+Start a bulk search over a table of up to 100,000 rows. The columns mapped decide the search: names with a company (or a LinkedIn URL) find people, a domain or company with decision_maker_category finds decision makers, a domain or company alone finds company emails, and an email column alone verifies emails. Free to start; credits are charged when the results are first downloaded. Follow it with bulkSearches.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.bulkSearches.create({
+	data: [['domain', 'first', 'last'], ['microsoft.com', 'Bill', 'Gates'], ['amazon.com', 'Jeff', 'Bezos']],
+	domain_field_index: 0,
+	first_name_field_index: 1,
+	last_name_field_index: 2,
+	file_name: 'tech_ceos',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[][]` | Yes | The table to search: a list of rows, each a list of cells. The first row holds the column names unless has_header is false. Up to 100,000 rows. |
+| `has_header` | `boolean` | No | Whether the first row holds column names. Defaults to true. |
+| `file_name` | `string` | No | A label for the bulk search. |
+| `domain_field_index` | `number` | No | The zero-based column holding the company domain (preferred over the company name). |
+| `company_name_field_index` | `number` | No | The zero-based column holding the company name. |
+| `full_name_field_index` | `number` | No | The zero-based column holding the full name. |
+| `first_name_field_index` | `number` | No | The zero-based column holding the first name. |
+| `last_name_field_index` | `number` | No | The zero-based column holding the last name. |
+| `linkedin_url_field_index` | `number` | No | The zero-based column holding the LinkedIn profile URL. |
+| `email_field_index` | `number` | No | The zero-based column holding the emails to verify (a verification bulk: map this column only). |
+| `decision_maker_category` | `string[]` | No | With a domain or company column: search for a decision maker in these 1 to 5 categories, tried in order. Built-in values: ceo (CEO / owner / president / founder), engineering, finance, hr, it, logistics, marketing, operations (operations / administration), buyer (procurement), sales. A custom category from the account's search settings is sent as its API value. |
+
+The mapped columns pick the search: a name (`full_name_field_index`, or first and last) with a company column, or `linkedin_url_field_index`, finds people; a company column with `decision_maker_category` finds decision makers; a company column alone finds company emails; `email_field_index` alone verifies emails. Indexes count from 0 and must be inside the first row. Poll `bulkSearches.get` until `status` is `completed`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `any \| null` | No | The current status of the bulk operation. Each status represents a specific stage in the bulk operation lifecycle: - "on_deck": Indicates the bulk file has been uploaded through the UI, but the columns have not been mapped yet. This status is internal and typically not encountered by API users. - "queued": The bulk operation is queued and will be processed soon. This status implies that the operation is in the waiting list and will be picked up by the processing system. - "running": The bulk operation is currently in progress. This status indicates that the processing of the bulk file is actively ongoing. - "paused": The operation has been temporarily paused. - "completed": The bulk operation has been completed successfully. All records in the bulk file have been processed as intended. - "failed": The bulk operation has failed. This status indicates that there was an error during the processing which prevented the operation from completing successfully. Note: The status flow typically progresses from "queued" to "running", and then to either "completed" or "failed", but can also include "paused". |
+| `counts` | `object \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `credits_needed` | `any \| null` | No | — |
+| `decision_maker_category` | `any \| null` | No | — |
+| `file_name` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `paid` | `any \| null` | No | — |
+| `started_running_at` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```ts
+{
+  failed?: any | null,
+  found_unknown?: any | null,
+  found_valid?: any | null,
+  not_found?: any | null,
+  total?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### download
+
+`bulkSearches.download`
+
+Download the results of a completed bulk search as JSON rows. The first full download charges per row with a valid email (1 credit for person, company and LinkedIn searches, 2 for decision makers); later downloads are free, and preview_only "true" is a free preview without the paid data.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.bulkSearches.download({ searchId: 'blk_123a4b5c', download_as: 'json_obj', preview_only: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchId` | `string` | Yes | The bulk search id that bulkSearches.create returned (e.g. blk_123a4b5c). |
+| `download_as` | `json_obj \| json_arr` | No | json_obj (default): one object per row, keyed by column name. json_arr: a list of rows, the column names first. |
+| `preview_only` | `true \| false` | No | "true": a free preview without the paid data (emails and the like), no credits charged. Defaults to "false": the full results, charged the first time. |
+| `partially_verified` | `0 \| 1` | No | Verification bulks only: "1" (default) keeps rows with a risky email; "0" leaves them out. |
+| `fully_verified` | `0 \| 1` | No | "1" (default) keeps rows with a valid email; "0" leaves them out. |
+| `not_found` | `0 \| 1` | No | "1" (default) keeps rows where no email was found; "0" leaves them out. |
+| `format` | `default \| company-one-email-per-line` | No | default, or company-one-email-per-line: for company searches, one email per row instead of all of a company's emails in one row. |
+| `file_name_column_name` | `string` | No | Adds a column with the search label under this column name. |
+
+The first full download charges the credits `bulkSearches.get` reports in `credits_needed`; `preview_only: "true"` is free. Rows come as JSON objects unless `download_as` is `json_arr`.
+
+
+
+**Output:** `any[]`
+
+
+---
+
+### get
+
+`bulkSearches.get`
+
+Read a bulk search's status (queued, running, paused, completed, failed), row counts (valid, not found, failed) and the credits its download will need. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.bulkSearches.get({ searchId: 'blk_123a4b5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchId` | `string` | Yes | The bulk search id that bulkSearches.create returned (e.g. blk_123a4b5c). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `any \| null` | No | The current status of the bulk operation. Each status represents a specific stage in the bulk operation lifecycle: - "on_deck": Indicates the bulk file has been uploaded through the UI, but the columns have not been mapped yet. This status is internal and typically not encountered by API users. - "queued": The bulk operation is queued and will be processed soon. This status implies that the operation is in the waiting list and will be picked up by the processing system. - "running": The bulk operation is currently in progress. This status indicates that the processing of the bulk file is actively ongoing. - "paused": The operation has been temporarily paused. - "completed": The bulk operation has been completed successfully. All records in the bulk file have been processed as intended. - "failed": The bulk operation has failed. This status indicates that there was an error during the processing which prevented the operation from completing successfully. Note: The status flow typically progresses from "queued" to "running", and then to either "completed" or "failed", but can also include "paused". |
+| `counts` | `object \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `credits_needed` | `any \| null` | No | — |
+| `decision_maker_category` | `any \| null` | No | — |
+| `file_name` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `paid` | `any \| null` | No | — |
+| `started_running_at` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```ts
+{
+  failed?: any | null,
+  found_unknown?: any | null,
+  found_valid?: any | null,
+  not_found?: any | null,
+  total?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Emails
+
+### findCompany
+
+`emails.findCompany`
+
+Find up to 20 verified emails at a company from its domain or name, all emails or only generic or personal ones. Costs 1 credit for the whole search only when a verified email is returned; a repeat within 30 days is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.emails.findCompany({ domain: 'microsoft.com', email_type: 'generic' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | The company domain, e.g. microsoft.com. Preferred over company_name; a company name sent here is resolved to a domain. |
+| `company_name` | `string` | No | The company name, when the domain is not known. Anymail Finder resolves it to a domain. |
+| `email_type` | `any \| generic \| personal` | No | Which emails to return: any (default), generic (role addresses such as info@ or sales@) or personal (one person each). |
+
+Pass `domain` or `company_name`; the domain gives better results.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object \| null` | No | Your request original input. |
+| `credits_charged` | `any \| null` | No | Number of credits charged for this request. |
+| `email_status` | `any \| null` | No | The email status. One of the following: valid, not_found, blacklisted. |
+| `emails` | `any[] \| null` | No | An array containing up to 20 email addresses found for the specified company. |
+| `mx_domain` | `any \| null` | No | The root domain of the MX hostname, e.g. google.com or outlook.com. null when mx_host is null. |
+| `mx_host` | `any \| null` | No | The domain's primary MX hostname, or null if no email was found. |
+| `valid_emails` | `any[] \| null` | No | An array containing up to 20 email addresses found for the company, only when email_status is valid. Otherwise, this array is empty. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### findDecisionMaker
+
+`emails.findDecisionMaker`
+
+Find the decision maker in a role (ceo, sales, marketing, hr and more) at a company and their verified email, name, job title and LinkedIn URL. Costs 2 credits only when a verified email is returned; a repeat finding the same person within 30 days is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.emails.findDecisionMaker({
+	domain: 'microsoft.com',
+	decision_maker_category: ['ceo'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `decision_maker_category` | `string[]` | Yes | 1 to 5 decision-maker categories, tried in order: the search returns the first one that resolves to a valid email. Built-in values: ceo (CEO / owner / president / founder), engineering, finance, hr, it, logistics, marketing, operations (operations / administration), buyer (procurement), sales. A custom category from the account's search settings is sent as its API value. |
+| `domain` | `string` | No | The company domain, e.g. microsoft.com. Preferred over company_name; a company name sent here is resolved to a domain. |
+| `company_name` | `string` | No | The company name, when the domain is not known. Anymail Finder resolves it to a domain. |
+
+Pass `domain` or `company_name`, and 1 to 5 categories, tried in order.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object \| null` | No | Your request original input. |
+| `credits_charged` | `any \| null` | No | Number of credits charged for this request. |
+| `decision_maker_category` | `any \| null` | No | The decision maker category that matched, or null if not found. |
+| `email` | `any \| null` | No | The email found, or null if not found. |
+| `email_status` | `any \| null` | No | The email status. One of the following: valid, not_found, blacklisted. |
+| `mx_domain` | `any \| null` | No | The root domain of the MX hostname, e.g. google.com or outlook.com. null when mx_host is null. |
+| `mx_host` | `any \| null` | No | The domain's primary MX hostname, or null if no email was found. |
+| `person_first_name` | `any \| null` | No | The decision maker's first (given) name. Null when the full name could not be confidently split into first and last name. |
+| `person_full_name` | `any \| null` | No | The full name of the decision maker. |
+| `person_job_title` | `any \| null` | No | The job title of the decision maker. |
+| `person_last_name` | `any \| null` | No | The decision maker's last (family) name. Null when the full name could not be confidently split into first and last name. |
+| `person_linkedin_url` | `any \| null` | No | The LinkedIn profile URL of the decision maker, if available. |
+| `valid_email` | `any \| null` | No | The email only when email_status is valid. Otherwise null. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### findPerson
+
+`emails.findPerson`
+
+Find one person's verified work email from their name and company (domain or company name), or from their LinkedIn profile URL. Costs 1 credit only when a verified email is returned; a miss, a blacklisted result and a repeat within 30 days are free. Answers in 5-15 seconds, longer when the company's mail server is slow.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.emails.findPerson({ domain: 'microsoft.com', full_name: 'John Doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_url` | `string` | No | The person's LinkedIn profile URL. It can be sent alone. With a name and company too, the name and company are tried first and the profile is the fallback, which may return an email at another company. |
+| `full_name` | `string` | No | The person's full name; or send first_name and last_name. |
+| `first_name` | `string` | No | The person's first name, sent with last_name. |
+| `last_name` | `string` | No | The person's last name, sent with first_name. |
+| `domain` | `string` | No | The company domain, e.g. microsoft.com. Preferred over company_name; a company name sent here is resolved to a domain. |
+| `company_name` | `string` | No | The company name, when the domain is not known. Anymail Finder resolves it to a domain. |
+
+Pass `linkedin_url`, or a name (`full_name`, or `first_name` and `last_name`) with `domain` or `company_name`. With both, the name and company are tried first and the profile is the fallback.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object \| null` | No | Your request original input. |
+| `credits_charged` | `any \| null` | No | Number of credits charged for this request. |
+| `email` | `any \| null` | No | The email found, or null if not found. |
+| `email_status` | `any \| null` | No | The email status. One of the following: valid, not_found, blacklisted. |
+| `mx_domain` | `any \| null` | No | The root domain of the MX hostname, e.g. google.com or outlook.com. null when mx_host is null. |
+| `mx_host` | `any \| null` | No | The domain's primary MX hostname, or null if no email was found. |
+| `person_company_name` | `any \| null` | No | Name of the company at which the returned email lives. Populated when email_status is valid, otherwise null. |
+| `person_full_name` | `any \| null` | No | Full name of the person we found the email for. May reflect a LinkedIn-extended version of the supplied name. Populated when email_status is valid, otherwise null. |
+| `person_job_title` | `any \| null` | No | Job title of the person, sourced from LinkedIn. Populated when email_status is valid AND a LinkedIn URL was provided whose profile we successfully fetched. Otherwise null. |
+| `valid_email` | `any \| null` | No | The email only when email_status is valid. Otherwise null. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reportBad
+
+`emails.reportBad`
+
+Report an email Anymail Finder returned as valid that bounced, with the reason and the bounce message. Anymail Finder reviews it and may refund the credit. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.anymailfinder.api.emails.reportBad({ email: 'john.doe@microsoft.com', additional_info: 'Email bounced with error: mailbox not found', bounce_message: '550 5.1.1 <john.doe@microsoft.com>... User unknown' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email Anymail Finder returned as valid that bounced. |
+| `additional_info` | `string` | Yes | Why the email is bad, e.g. "Email bounced with error: mailbox not found". |
+| `bounce_message` | `string` | No | The bounce message the mail server sent, e.g. "550 5.1.1 User unknown". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object \| null` | No | Your request original input. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reverseLookup
+
+`emails.reverseLookup`
+
+Find the person behind an email: LinkedIn profile URL, name, job title and company. Costs 2 credits when the person is found; a repeat within 30 days is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.emails.reverseLookup({ email: 'satyan@microsoft.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email of the person to look up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object \| null` | No | Your request original input. |
+| `credits_charged` | `any \| null` | No | Number of credits charged for this request. |
+| `person_company_name` | `any \| null` | No | The person's company name. |
+| `person_full_name` | `any \| null` | No | The full name of the person. |
+| `person_job_title` | `any \| null` | No | The job title of the person. |
+| `person_linkedin_url` | `any \| null` | No | The LinkedIn profile URL of the person, or null if not found. |
+| `person_status` | `any \| null` | No | The lookup status. One of the following: found, not_found. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verify
+
+`emails.verify`
+
+Verify one email address: valid (deliverable), risky (inconclusive, may bounce) or invalid, catch-all domains included. Costs 0.2 credits whatever the result; a repeat within 30 days is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.emails.verify({ email: 'john.doe@microsoft.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address to verify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object \| null` | No | Your request original input. |
+| `credits_charged` | `any \| null` | No | Number of credits charged for this request. |
+| `email_status` | `any \| null` | No | The result of the email validation: 'valid', 'risky' or 'invalid'. |
+| `mx_domain` | `any \| null` | No | The root domain of the MX hostname, e.g. google.com or outlook.com. null if mx_host is null. |
+| `mx_host` | `any \| null` | No | The domain's primary MX hostname, or null if none found. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Geo Leads
+
+### create
+
+`geoLeads.create`
+
+Start a GeoLead search: find businesses matching a query (e.g. "restaurants") within 1-25 km of a point, then their company and decision-maker emails. Free to start; credits are charged when the results are first downloaded. Follow it with geoLeads.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.geoLeads.create({
+	file_name: 'restaurants_in_new_york',
+	query: 'restaurants',
+	latitude: 40.7127753,
+	longitude: -74.0059728,
+	radius_km: 1,
+	find_company_emails: true,
+	find_decision_maker_categories: ['ceo'],
+	result_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The kind of business to find, e.g. "restaurants". |
+| `latitude` | `number` | Yes | Latitude of the search center. |
+| `longitude` | `number` | Yes | Longitude of the search center. |
+| `radius_km` | `number` | Yes | Search radius in km from the center, 1 to 25. |
+| `find_company_emails` | `boolean` | Yes | Whether to search for company emails of each business found. |
+| `find_decision_maker_categories` | `string[]` | Yes | Decision-maker categories to search for at each business; an empty list turns the decision-maker search off. Built-in values: ceo (CEO / owner / president / founder), engineering, finance, hr, it, logistics, marketing, operations (operations / administration), buyer (procurement), sales. A custom category from the account's search settings is sent as its API value. |
+| `result_limit` | `number` | No | Stop after this many businesses. Left out, every match is kept. |
+| `file_name` | `string` | No | A label for the GeoLead search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `any \| null` | No | The current status of the GeoLead search: - "extraction_queued": The search for companies matching the specified criteria is queued and will start soon. - "extraction_running": The search for companies is in progress. - "queued": The search for emails of the found companies is queued and will start soon. - "running": The search for emails of the found companies is in progress. - "paused": The GeoLead search has been temporarily paused. - "completed": The GeoLead search has finished successfully. - "failed": The GeoLead search has failed. This indicates that an error occurred during processing and the operation could not complete. |
+| `counts` | `object \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `credits_needed` | `any \| null` | No | — |
+| `file_name` | `any \| null` | No | — |
+| `find_company_emails` | `any \| null` | No | — |
+| `find_decision_maker_categories` | `any[] \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `latitude` | `any \| null` | No | — |
+| `longitude` | `any \| null` | No | — |
+| `paid` | `any \| null` | No | — |
+| `query` | `any \| null` | No | — |
+| `radius_km` | `any \| null` | No | — |
+| `result_limit` | `any \| null` | No | — |
+| `started_running_at` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```ts
+{
+  failed?: any | null,
+  found_unknown?: any | null,
+  found_valid?: any | null,
+  not_found?: any | null,
+  total?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### download
+
+`geoLeads.download`
+
+Download the results of a completed GeoLead search as JSON rows. The first full download charges per row: 1 credit with only company emails, 2 with decision-maker emails; rows without an email are free, and preview_only "true" is a free preview.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.geoLeads.download({ searchId: 'blk_9x8y7z6w', preview_only: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchId` | `string` | Yes | The geo search id that geoLeads.create returned (e.g. blk_9x8y7z6w). |
+| `download_as` | `json_obj \| json_arr` | No | json_obj (default): one object per row, keyed by column name. json_arr: a list of rows, the column names first. |
+| `preview_only` | `true \| false` | No | "true": a free preview without the paid data (emails and the like), no credits charged. Defaults to "false": the full results, charged the first time. |
+| `fully_verified` | `0 \| 1` | No | "1" (default) keeps rows with a valid email; "0" leaves them out. |
+| `not_found` | `0 \| 1` | No | "1" (default) keeps rows where no email was found; "0" leaves them out. |
+| `file_name_column_name` | `string` | No | Adds a column with the search label under this column name. |
+
+The first full download charges the credits `geoLeads.get` reports in `credits_needed`; `preview_only: "true"` is free. Rows come as JSON objects unless `download_as` is `json_arr`.
+
+
+
+**Output:** `any[]`
+
+
+---
+
+### get
+
+`geoLeads.get`
+
+Read a GeoLead search's status (extraction_queued, extraction_running, queued, running, paused, completed, failed), row counts and the credits its download will need. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.anymailfinder.api.geoLeads.get({ searchId: 'blk_9x8y7z6w' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchId` | `string` | Yes | The geo search id that geoLeads.create returned (e.g. blk_9x8y7z6w). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `any \| null` | No | The current status of the GeoLead search: - "extraction_queued": The search for companies matching the specified criteria is queued and will start soon. - "extraction_running": The search for companies is in progress. - "queued": The search for emails of the found companies is queued and will start soon. - "running": The search for emails of the found companies is in progress. - "paused": The GeoLead search has been temporarily paused. - "completed": The GeoLead search has finished successfully. - "failed": The GeoLead search has failed. This indicates that an error occurred during processing and the operation could not complete. |
+| `counts` | `object \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `credits_needed` | `any \| null` | No | — |
+| `file_name` | `any \| null` | No | — |
+| `find_company_emails` | `any \| null` | No | — |
+| `find_decision_maker_categories` | `any[] \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `latitude` | `any \| null` | No | — |
+| `longitude` | `any \| null` | No | — |
+| `paid` | `any \| null` | No | — |
+| `query` | `any \| null` | No | — |
+| `radius_km` | `any \| null` | No | — |
+| `result_limit` | `any \| null` | No | — |
+| `started_running_at` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```ts
+{
+  failed?: any | null,
+  found_unknown?: any | null,
+  found_valid?: any | null,
+  not_found?: any | null,
+  total?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
