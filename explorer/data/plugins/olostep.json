@@ -1,0 +1,3244 @@
+{
+  "id": "olostep",
+  "displayName": "Olostep",
+  "description": "Search and scrape the web and manage Olostep crawls, monitors, batches, and files with 42 operations.",
+  "npmPackageName": "@corsair-dev/olostep",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 42,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "olostep.api.answers.create",
+      "shortPath": "answers.create",
+      "description": "Create Answer on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: 7d | 10d | 30d | 60d | 90d | 180d | 365d | never }",
+            "description": "Controls how long this answer's stored files (its result file and the pages fetched to build it) are retained. When omitted, they are kept for 7 days. The value in effect is returned in the response as storage.expires_in. See the Storage section in the feature docs. An invalid value returns 400 with code invalid_storage_expires_in."
+          },
+          {
+            "key": "task",
+            "optional": false,
+            "type": "string",
+            "description": "The task to be performed."
+          },
+          {
+            "key": "json_format",
+            "optional": true,
+            "type": "{} | string",
+            "description": "The desired output JSON object with empty values as a schema, or simply describe the data you want as a string."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: string | null } | null",
+            "description": "Retention applied to this answer's stored files."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ json_content?: string | null, json_hosted_url?: string | null, sources?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.answers.get",
+      "shortPath": "answers.get",
+      "description": "Get Answer on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "answer_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the answer to be retrieved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: string | null } | null",
+            "description": "Retention applied to this answer's stored files."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ json_content?: string | null, json_hosted_url?: string | null, sources?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.batches.cancel",
+      "shortPath": "batches.cancel",
+      "description": "Cancel a batch on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the batch to cancel."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total items in the batch."
+          },
+          {
+            "key": "done_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Items already finished or canceled before this call."
+          },
+          {
+            "key": "in_flight_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Items already running. They are not canceled."
+          },
+          {
+            "key": "canceled_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Queued items canceled by this call."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.batches.create",
+      "shortPath": "batches.create",
+      "description": "Start a new batch on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ custom_id: string, url: string, metadata?: Record<string, string | number | boolean> }[]",
+            "description": "Array of items to be processed in the batch."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Country for the batch execution. Provide in ISO 3166-1 alpha-2 codes like US(USA), IN(India), etc"
+          },
+          {
+            "key": "parser",
+            "optional": true,
+            "type": "{ id: string }",
+            "description": "You can use this parameter to specify the parser to use. Parsers are useful to extract structured content from web pages. Olostep has a few parsers built in for most common web pages, and you can also create your own parsers."
+          },
+          {
+            "key": "links_on_page",
+            "optional": true,
+            "type": "{ include_links?: string[], exclude_links?: string[] }",
+            "description": "Get all the links present on each page in the batch. Links are always returned as absolute URLs."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Batch metadata. Olostep stores numbers and booleans as strings."
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "string",
+            "description": "HTTPS URL to receive a POST request when the batch completes. Must be a publicly accessible URL using `http://` or `https://` protocol. Cannot point to localhost or private IP addresses. See [Webhooks](https://docs.olostep.com/api-reference/common/webhooks) for payload format and retry behavior."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Batch ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"batch\" for this endpoint."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`in_progress` or `completed`"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Created epoch"
+          },
+          {
+            "key": "total_urls",
+            "optional": true,
+            "type": "number | null",
+            "description": "Count of URLs in the batch"
+          },
+          {
+            "key": "completed_urls",
+            "optional": true,
+            "type": "number | null",
+            "description": "Count of completed URLs"
+          },
+          {
+            "key": "parser",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string> | null",
+            "description": "Set of key-value pairs for storing additional information about an object. Follows Stripe's approach with validation rules: max 50 keys, key max 40 characters (no square brackets), value max 500 characters, all values stored as strings."
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "string | null",
+            "description": "Webhook URL to receive completion notification"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.batches.get",
+      "shortPath": "batches.get",
+      "description": "Retrieve batch information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the batch to retrieve information for."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Batch ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"batch\" for this endpoint."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`in_progress` or `completed`"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Created epoch"
+          },
+          {
+            "key": "total_urls",
+            "optional": true,
+            "type": "number | null",
+            "description": "Count of URLs in the batch"
+          },
+          {
+            "key": "completed_urls",
+            "optional": true,
+            "type": "number | null",
+            "description": "Count of completed URLs"
+          },
+          {
+            "key": "parser",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string> | null",
+            "description": "Set of key-value pairs for storing additional information about an object. Follows Stripe's approach with validation rules: max 50 keys, key max 40 characters (no square brackets), value max 500 characters, all values stored as strings."
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "string | null",
+            "description": "Webhook URL to receive completion notification"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.batches.items.list",
+      "shortPath": "batches.items.list",
+      "description": "Retrieve completed or failed items for a specific batch.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the batch to retrieve items for."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "completed | failed",
+            "description": "Status of the URLs to retrieve (completed or failed)."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination cursor. Omit on the first request. When the previous response includes `cursor`, pass that value to fetch the next page. See [Paginate or Stream](https://docs.olostep.com/features/batches/example-paginate)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return. Defaults to 10000. Maximum is 10000. When more items remain, the response includes a `cursor`. Pass it on the next request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ custom_id?: string | null, retrieve_id?: string | null, url?: string | null, metadata?: Record<string, string> | null, links_on_page?: string[] | null }[] | null"
+          },
+          {
+            "key": "items_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | null",
+            "description": "Pagination cursor. Present when more items remain. Pass this value as the next request's `cursor`. Absent on the last page of a completed batch. See [Paginate or Stream](https://docs.olostep.com/features/batches/example-paginate)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.batches.list",
+      "shortPath": "batches.list",
+      "description": "List recent batches on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of batches to return (default 50, max 100)."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by source (optional)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, status?: string | null, created?: number | null, total_urls?: number | null, completed_urls?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.batches.test",
+      "shortPath": "batches.test",
+      "description": "Test batch on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ custom_id: string, url: string }[]",
+            "description": "Array of items to be processed in the batch."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Batch ID"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.batches.update",
+      "shortPath": "batches.update",
+      "description": "Update batch metadata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the batch to update."
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Batch metadata. Olostep stores numbers and booleans as strings."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Batch ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"batch\" for this endpoint."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`in_progress` or `completed`"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Created epoch"
+          },
+          {
+            "key": "total_urls",
+            "optional": true,
+            "type": "number | null",
+            "description": "Count of URLs in the batch"
+          },
+          {
+            "key": "completed_urls",
+            "optional": true,
+            "type": "number | null",
+            "description": "Count of completed URLs"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string> | null",
+            "description": "Set of key-value pairs for storing additional information about an object. Follows Stripe's approach with validation rules: max 50 keys, key max 40 characters (no square brackets), value max 500 characters, all values stored as strings."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.crawls.create",
+      "shortPath": "crawls.create",
+      "description": "Start a new crawl on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: 7d | 10d | 30d | 60d | 90d | 180d | 365d | never }",
+            "description": "Controls how long this crawl's stored files (its crawled pages) are retained. When omitted, they are kept for 7 days. The value in effect is returned in the response as storage.expires_in. See the Storage section in the feature docs. An invalid value returns 400 with code invalid_storage_expires_in."
+          },
+          {
+            "key": "start_url",
+            "optional": false,
+            "type": "string",
+            "description": "The starting point of the crawl."
+          },
+          {
+            "key": "include_urls",
+            "optional": true,
+            "type": "string[]",
+            "description": "URL path patterns to include in the crawl using glob syntax. Defaults to `/**` which includes all URLs. Use patterns like `/blog/**` to crawl specific sections (e.g., only blog pages), `/products/*.html` for product pages, or multiple patterns for different sections. Supports standard glob features like * (any characters) and ** (recursive matching)."
+          },
+          {
+            "key": "exclude_urls",
+            "optional": true,
+            "type": "string[]",
+            "description": "URL path names in glob pattern to exclude. For example: `/careers/**`. Excluded URLs will supersede included URLs."
+          },
+          {
+            "key": "max_pages",
+            "optional": false,
+            "type": "number",
+            "description": "Maximum number of pages to crawl. Recommended for most use cases like crawling an entire website."
+          },
+          {
+            "key": "max_depth",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum depth of the crawl. Useful to extract only up to n-degree of links."
+          },
+          {
+            "key": "include_external",
+            "optional": true,
+            "type": "boolean",
+            "description": "Crawl first-degree external links."
+          },
+          {
+            "key": "include_subdomain",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include subdomains of the website. `false` by default."
+          },
+          {
+            "key": "search_query",
+            "optional": true,
+            "type": "string",
+            "description": "An optional search query to find specific links and also sort the results by relevance."
+          },
+          {
+            "key": "top_n",
+            "optional": true,
+            "type": "number",
+            "description": "An optional number to only crawl the top N most relevant links on every page as per search query."
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "string",
+            "description": "HTTPS URL to receive a POST request when the crawl completes. Must be a publicly accessible URL using `http://` or `https://` protocol. Cannot point to localhost or private IP addresses. See [Webhooks](https://docs.olostep.com/api-reference/common/webhooks) for payload format and retry behavior."
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number",
+            "description": "End the crawl after n seconds with the pages completed until then. May take ~10s extra from provided timeout."
+          },
+          {
+            "key": "follow_robots_txt",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to respect robots.txt rules. If set to `false`, the crawler will scrape the website regardless of robots.txt disallow directives. `true` by default."
+          },
+          {
+            "key": "scrape_options",
+            "optional": true,
+            "type": "{ formats?: (html | markdown | text | json | screenshot)[], parser?: string }",
+            "description": "Controls what each individual page scrape requests from the Olostep API. All fields are optional."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: string | null } | null",
+            "description": "Retention applied to this crawl's stored files."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Crawl ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"crawl\" for this endpoint."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`in_progress` or `completed`"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Created time in epoch"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Created time in date"
+          },
+          {
+            "key": "start_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_depth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "exclude_urls",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "include_urls",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "include_external",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "search_query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "top_n",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "current_depth",
+            "optional": true,
+            "type": "number | null",
+            "description": "The current depth of the crawl process."
+          },
+          {
+            "key": "pages_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Count of pages crawled"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "follow_robots_txt",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.crawls.get",
+      "shortPath": "crawls.get",
+      "description": "Retrieve crawl information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crawl_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the crawl to retrieve information for."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: string | null } | null",
+            "description": "Retention applied to this crawl's stored files."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Crawl ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"crawl\" for this endpoint."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`in_progress` or `completed`"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Created time in epoch"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Created time in date"
+          },
+          {
+            "key": "start_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_depth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "exclude_urls",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "include_urls",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "include_external",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "search_query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "top_n",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "current_depth",
+            "optional": true,
+            "type": "number | null",
+            "description": "The current depth of the crawl process."
+          },
+          {
+            "key": "pages_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Count of pages crawled"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "follow_robots_txt",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.crawls.pages.list",
+      "shortPath": "crawls.pages.list",
+      "description": "Retrieve list of crawled pages optionally with content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crawl_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the crawl to retrieve the list of URLs for."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number",
+            "description": "Optional integer representing the index to start fetching content from. Useful to paginate until all URLs are fetched. Start with 0, then provide `response['cursor']` value of the last request."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Optional integer to limit the number of results returned. Recommended 10-50 results at a time. Paginated using *cursor*. Maximum 10MB of content can be fetched in a single request."
+          },
+          {
+            "key": "search_query",
+            "optional": true,
+            "type": "string",
+            "description": "An optional search query to sort the results by relevance. Uses the original search_query by default if provided."
+          },
+          {
+            "key": "formats",
+            "optional": true,
+            "type": "(html | markdown)[]",
+            "description": "**Deprecated:** Use `/retrieve` endpoint with `retrieve_id`. Array of formats to fetch (e.g., [\"html\", \"markdown\"])."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "crawl_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Crawl ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"crawl\" for this endpoint."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`in_progress` or `completed`"
+          },
+          {
+            "key": "search_query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pages_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ id?: string | null, retrieve_id?: string | null, url?: string | null, is_external?: boolean | null, html_content?: string | null, markdown_content?: string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ external_urls?: string[] | null, failed_urls?: string[] | null } | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | null",
+            "description": "To be passed in the query in next request to get the next items."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.credits.get",
+      "shortPath": "credits.get",
+      "description": "Get credit info on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total remaining credits across all non-expired lots."
+          },
+          {
+            "key": "breakdown",
+            "optional": true,
+            "type": "{ purchase_kind?: string | null, allocated_units?: number | null, remaining_units?: number | null, expiry_date?: number | null }[] | null",
+            "description": "Per-lot credit detail."
+          },
+          {
+            "key": "active_subscription",
+            "optional": true,
+            "type": "{ id?: string | null, display_name?: string | null, credits?: number | null, created_at?: number | null } | null"
+          },
+          {
+            "key": "allow_usage",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the team can still consume credits."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.credits.purchase",
+      "shortPath": "credits.purchase",
+      "description": "Purchase top-up on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "10000 | 20000 | 80000 | 100000",
+            "description": "Number of credits to purchase. Allowed values: **10,000**, **20,000**, **80,000**, or **100,000**."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, payment_intent_id?: string | null, credits?: number | null } | { success?: boolean | null, status?: string | null, payment_intent_id?: string | null, message?: string | null, credits?: number | null }"
+      }
+    },
+    {
+      "path": "olostep.api.feedback.submit",
+      "shortPath": "feedback.submit",
+      "description": "Submit feedback on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "output_quality | reliability | performance | documentation | api_usability | feature_gap | other",
+            "description": "The broad reason for the feedback."
+          },
+          {
+            "key": "note",
+            "optional": false,
+            "type": "string",
+            "description": "What went wrong and what you expected instead."
+          },
+          {
+            "key": "issues",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specific symptoms, as lowercase snake_case codes. Documented codes: missing_content, incorrect_content, incomplete_content, broken_formatting, irrelevant_results, duplicate_results, stale_content, request_failed, timeout, slow_response, inconsistent_result, docs_mismatch, broken_example, confusing_schema, confusing_error, unsupported_website, unsupported_format. Any other code of the same shape is accepted."
+          },
+          {
+            "key": "affected_endpoint",
+            "optional": true,
+            "type": "string",
+            "description": "The endpoint the feedback is about, as `METHOD /path` with the canonical plural path."
+          },
+          {
+            "key": "related_object_id",
+            "optional": true,
+            "type": "string",
+            "description": "The id of the object the API returned that the feedback is about: a scrape_…, batch_… or similar resource id, or the id of the error object (error_…) when the call failed."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "The page the feedback is about, such as the URL that was scraped."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "issues",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "affected_endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "related_object_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.files.complete",
+      "shortPath": "files.complete",
+      "description": "Complete File Upload.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the file to complete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "File ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"file\" for this endpoint."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Created epoch timestamp"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null",
+            "description": "The filename of the uploaded file"
+          },
+          {
+            "key": "bytes",
+            "optional": true,
+            "type": "number | null",
+            "description": "File size in bytes"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null",
+            "description": "The purpose of the file"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "File status. Will be 'completed' after successful completion."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.files.create",
+      "shortPath": "files.create",
+      "description": "Create File Upload on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string",
+            "description": "The filename for the file. Must end with .json extension."
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "context | batch",
+            "description": "The purpose of the file. Supported values: 'context' or 'batch'. Defaults to 'context'."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "File ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"file.upload\" for this endpoint."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Created epoch timestamp"
+          },
+          {
+            "key": "upload_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pre-signed URL for uploading the file. Expires in 10 minutes."
+          },
+          {
+            "key": "expires_in",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of seconds until the upload URL expires (600 seconds = 10 minutes)"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete File on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the file to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "File ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"file\" for this endpoint."
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates the file was successfully deleted"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.files.get",
+      "shortPath": "files.get",
+      "description": "Get File Metadata by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the file to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "File ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"file\" for this endpoint."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Created epoch timestamp"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null",
+            "description": "The filename of the uploaded file"
+          },
+          {
+            "key": "bytes",
+            "optional": true,
+            "type": "number | null",
+            "description": "File size in bytes"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null",
+            "description": "The purpose of the file"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "File status (e.g., 'pending', 'completed')"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.files.getContent",
+      "shortPath": "files.getContent",
+      "description": "Get File Object by ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the file to download."
+          },
+          {
+            "key": "expires_in",
+            "optional": true,
+            "type": "number",
+            "description": "Number of seconds until the download URL expires. Defaults to 600 seconds (10 minutes)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "File ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"file\" for this endpoint."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Created epoch timestamp"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null",
+            "description": "The filename of the uploaded file"
+          },
+          {
+            "key": "bytes",
+            "optional": true,
+            "type": "number | null",
+            "description": "File size in bytes"
+          },
+          {
+            "key": "download_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pre-signed URL for downloading the file. Expires after the specified expires_in time."
+          },
+          {
+            "key": "expires_in",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of seconds until the download URL expires"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.files.list",
+      "shortPath": "files.list",
+      "description": "List Files on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "context | batch",
+            "description": "Filter files by purpose. Supported values: 'context' or 'batch'."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"list\" for this endpoint."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, created?: number | null, filename?: string | null, bytes?: number | null, purpose?: string | null, status?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.maps.create",
+      "shortPath": "maps.create",
+      "description": "Get all the urls on a certain website.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: 7d | 10d | 30d | 60d | 90d | 180d | 365d | never }",
+            "description": "Controls how long this map's stored files (its result and the pages scraped during discovery) are retained. When omitted, they are kept for 7 days. The value in effect is returned in the response as storage.expires_in. See the Storage section in the feature docs. An invalid value returns 400 with code invalid_storage_expires_in."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The URL of the website for which you want the links"
+          },
+          {
+            "key": "search_query",
+            "optional": true,
+            "type": "string",
+            "description": "An optional search query to sort the links by search relevance."
+          },
+          {
+            "key": "top_n",
+            "optional": true,
+            "type": "number",
+            "description": "An optional number to limit to only top n links for a search query."
+          },
+          {
+            "key": "include_subdomain",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include subdomains of the given URL. `true` by default."
+          },
+          {
+            "key": "include_urls",
+            "optional": true,
+            "type": "string[]",
+            "description": "URL path patterns to include using glob syntax. For example: `/blog/**` to only include blog URLs. Only URLs matching these patterns will be returned."
+          },
+          {
+            "key": "exclude_urls",
+            "optional": true,
+            "type": "string[]",
+            "description": "URL path patterns to exclude using glob syntax. For example: `/careers/**`. Excluded URLs will supersede included URLs."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "OPTIONAL: Pagination cursor from a previous response. When provided, returns the next set of URLs from where the previous request left off due to response size limit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: string | null } | null",
+            "description": "Retention applied to this map's stored files."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for this map"
+          },
+          {
+            "key": "urls_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of URLs in the current response"
+          },
+          {
+            "key": "urls",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Array of URLs found on the page"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pagination cursor to retrieve the next set of URLs limited due to 10MB size limit. If null or not present, all URLs have been retrieved."
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.maps.get",
+      "shortPath": "maps.get",
+      "description": "Get Map on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "map_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the map to be retrieved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: string | null } | null",
+            "description": "Retention applied to this map's stored files."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for this map"
+          },
+          {
+            "key": "urls_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of URLs in the current response"
+          },
+          {
+            "key": "urls",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Array of URLs found on the page"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pagination cursor to retrieve the next set of URLs. If null, all URLs have been retrieved."
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.monitors.create",
+      "shortPath": "monitors.create",
+      "description": "Create Monitor on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to monitor, in natural language."
+          },
+          {
+            "key": "source_policy",
+            "optional": true,
+            "type": "{ include_urls?: string[], exclude_urls?: string[], include_domains?: string[], exclude_domains?: string[] }",
+            "description": "Optional URL/domain allow and deny lists applied during planning and execution."
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string",
+            "description": "Natural-language schedule (for example `every day at 9am`). Minimum interval is every 10 minutes. Schedules use UTC."
+          },
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "{ events?: (changed | first_snapshot)[], channels?: { type: email | slack | sms, target: string, events?: (changed | first_snapshot)[] }[] }"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ url: string }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "output_schema",
+            "optional": true,
+            "type": "{}",
+            "description": "JSON Schema for structured extraction output."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique monitor identifier (`monitor_…`)."
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "Monitoring intent in natural language."
+          },
+          {
+            "key": "tracked",
+            "optional": true,
+            "type": "{ type?: string | null | null, urls?: string[] | null, web_query?: string | null | null } | null",
+            "description": "Resolved targets the monitor tracks after planning completes."
+          },
+          {
+            "key": "source_policy",
+            "optional": true,
+            "type": "{ include_urls?: string[] | null, exclude_urls?: string[] | null, include_domains?: string[] | null, exclude_domains?: string[] | null } | null",
+            "description": "Optional URL/domain allow and deny lists applied during planning and execution."
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ frequency?: string | null | null, cron?: string | null | null, timezone?: string | null, next_run_at?: string | null | null } | null"
+          },
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "{ events?: string[] | null, channels?: { type?: string | null, target?: string | null, events?: string[] | null }[] | null } | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ url?: string | null } | null | null"
+          },
+          {
+            "key": "output_schema",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "Optional JSON Schema for structured extraction output."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Monitor lifecycle status."
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Present when `status` is `failed`."
+          },
+          {
+            "key": "last_run",
+            "optional": true,
+            "type": "{ id?: string | null | null, status?: string | null, change_detected?: boolean | null | null, ran_at?: string | null | null } | null | null",
+            "description": "Latest snapshot summary. Included on `GET /v1/monitors/{monitor_id}`."
+          },
+          {
+            "key": "agent",
+            "optional": true,
+            "type": "{ id?: string | null | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp (seconds)."
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp (seconds)."
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total snapshot count. Included on `GET /v1/monitors/{monitor_id}` unless `include_total_count=false`."
+          },
+          {
+            "key": "mermaid_diagram",
+            "optional": true,
+            "type": "string | null",
+            "description": "Mermaid flowchart of the monitor DAG. Included when `include-diagram=true` on get."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.monitors.delete",
+      "shortPath": "monitors.delete",
+      "description": "Delete Monitor on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "monitor_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.monitors.events.list",
+      "shortPath": "monitors.events.list",
+      "description": "List Monitor Events on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from `next_cursor`."
+          },
+          {
+            "key": "count_only",
+            "optional": true,
+            "type": "1 | true",
+            "description": "When true, returns only `{ \"total_count\": N }`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: string | null, run_id?: string | null | null, created?: number | null | null, changed?: boolean | null | null, summary?: string | null | null, snapshot_url?: string | null | null }[] | null, has_more?: boolean | null, next_cursor?: string | null | null, total_count?: number | null } | { total_count?: number | null }"
+      }
+    },
+    {
+      "path": "olostep.api.monitors.get",
+      "shortPath": "monitors.get",
+      "description": "Get Monitor on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include_total_count",
+            "optional": true,
+            "type": "0 | 1 | true | false",
+            "description": "Set to `false` or `0` to omit `total_count`."
+          },
+          {
+            "key": "include-diagram",
+            "optional": true,
+            "type": "1 | true",
+            "description": "When true, includes `mermaid_diagram` for the monitor DAG."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique monitor identifier (`monitor_…`)."
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "Monitoring intent in natural language."
+          },
+          {
+            "key": "tracked",
+            "optional": true,
+            "type": "{ type?: string | null | null, urls?: string[] | null, web_query?: string | null | null } | null",
+            "description": "Resolved targets the monitor tracks after planning completes."
+          },
+          {
+            "key": "source_policy",
+            "optional": true,
+            "type": "{ include_urls?: string[] | null, exclude_urls?: string[] | null, include_domains?: string[] | null, exclude_domains?: string[] | null } | null",
+            "description": "Optional URL/domain allow and deny lists applied during planning and execution."
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ frequency?: string | null | null, cron?: string | null | null, timezone?: string | null, next_run_at?: string | null | null } | null"
+          },
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "{ events?: string[] | null, channels?: { type?: string | null, target?: string | null, events?: string[] | null }[] | null } | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ url?: string | null } | null | null"
+          },
+          {
+            "key": "output_schema",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "Optional JSON Schema for structured extraction output."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Monitor lifecycle status."
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Present when `status` is `failed`."
+          },
+          {
+            "key": "last_run",
+            "optional": true,
+            "type": "{ id?: string | null | null, status?: string | null, change_detected?: boolean | null | null, ran_at?: string | null | null } | null | null",
+            "description": "Latest snapshot summary. Included on `GET /v1/monitors/{monitor_id}`."
+          },
+          {
+            "key": "agent",
+            "optional": true,
+            "type": "{ id?: string | null | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp (seconds)."
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp (seconds)."
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total snapshot count. Included on `GET /v1/monitors/{monitor_id}` unless `include_total_count=false`."
+          },
+          {
+            "key": "mermaid_diagram",
+            "optional": true,
+            "type": "string | null",
+            "description": "Mermaid flowchart of the monitor DAG. Included when `include-diagram=true` on get."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.monitors.getPlanning",
+      "shortPath": "monitors.getPlanning",
+      "description": "Get Monitor Planning.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spec",
+            "optional": true,
+            "type": "{ saved_at?: string | null | null, status?: string | null | null, goal?: string | null | null, reasoning?: string | null | null, constraints?: string | null | null, assumptions?: string | null | null, input?: {} | null | null, output?: {} | null | null, chat_history?: {}[] | null } | null | null"
+          },
+          {
+            "key": "dag",
+            "optional": true,
+            "type": "{ user_query?: string | null | null, query_intent_mode?: string | null | null, query_intent_stream_change_type?: string | null | null, scrape_strategy?: string | null | null, subtasks?: {}[] | null, graph?: {} | null | null, has_unresolved?: boolean | null, unresolved?: {}[] | null, validation?: { is_valid?: boolean | null, attempts?: number | null, history?: {}[] | null } | null | null } | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.monitors.list",
+      "shortPath": "monitors.list",
+      "description": "List Monitors on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "true | false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitors",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, query?: string | null, tracked?: { type?: string | null | null, urls?: string[] | null, web_query?: string | null | null } | null, source_policy?: { include_urls?: string[] | null, exclude_urls?: string[] | null, include_domains?: string[] | null, exclude_domains?: string[] | null } | null, schedule?: { frequency?: string | null | null, cron?: string | null | null, timezone?: string | null, next_run_at?: string | null | null } | null, notification?: { events?: string[] | null, channels?: { type?: string | null, target?: string | null, events?: string[] | null }[] | null } | null, webhook?: { url?: string | null } | null | null, output_schema?: {} | null | null, status?: string | null, error_message?: string | null | null, last_run?: { id?: string | null | null, status?: string | null, change_detected?: boolean | null | null, ran_at?: string | null | null } | null | null, agent?: { id?: string | null | null } | null, metadata?: {} | null, created?: number | null, updated?: number | null, total_count?: number | null, mermaid_diagram?: string | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.monitors.pause",
+      "shortPath": "monitors.pause",
+      "description": "Pause Monitor on the connected Olostep account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique monitor identifier (`monitor_…`)."
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "Monitoring intent in natural language."
+          },
+          {
+            "key": "tracked",
+            "optional": true,
+            "type": "{ type?: string | null | null, urls?: string[] | null, web_query?: string | null | null } | null",
+            "description": "Resolved targets the monitor tracks after planning completes."
+          },
+          {
+            "key": "source_policy",
+            "optional": true,
+            "type": "{ include_urls?: string[] | null, exclude_urls?: string[] | null, include_domains?: string[] | null, exclude_domains?: string[] | null } | null",
+            "description": "Optional URL/domain allow and deny lists applied during planning and execution."
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ frequency?: string | null | null, cron?: string | null | null, timezone?: string | null, next_run_at?: string | null | null } | null"
+          },
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "{ events?: string[] | null, channels?: { type?: string | null, target?: string | null, events?: string[] | null }[] | null } | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ url?: string | null } | null | null"
+          },
+          {
+            "key": "output_schema",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "Optional JSON Schema for structured extraction output."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Monitor lifecycle status."
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Present when `status` is `failed`."
+          },
+          {
+            "key": "last_run",
+            "optional": true,
+            "type": "{ id?: string | null | null, status?: string | null, change_detected?: boolean | null | null, ran_at?: string | null | null } | null | null",
+            "description": "Latest snapshot summary. Included on `GET /v1/monitors/{monitor_id}`."
+          },
+          {
+            "key": "agent",
+            "optional": true,
+            "type": "{ id?: string | null | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp (seconds)."
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp (seconds)."
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total snapshot count. Included on `GET /v1/monitors/{monitor_id}` unless `include_total_count=false`."
+          },
+          {
+            "key": "mermaid_diagram",
+            "optional": true,
+            "type": "string | null",
+            "description": "Mermaid flowchart of the monitor DAG. Included when `include-diagram=true` on get."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.monitors.resume",
+      "shortPath": "monitors.resume",
+      "description": "Resume Monitor on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique monitor identifier (`monitor_…`)."
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "Monitoring intent in natural language."
+          },
+          {
+            "key": "tracked",
+            "optional": true,
+            "type": "{ type?: string | null | null, urls?: string[] | null, web_query?: string | null | null } | null",
+            "description": "Resolved targets the monitor tracks after planning completes."
+          },
+          {
+            "key": "source_policy",
+            "optional": true,
+            "type": "{ include_urls?: string[] | null, exclude_urls?: string[] | null, include_domains?: string[] | null, exclude_domains?: string[] | null } | null",
+            "description": "Optional URL/domain allow and deny lists applied during planning and execution."
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ frequency?: string | null | null, cron?: string | null | null, timezone?: string | null, next_run_at?: string | null | null } | null"
+          },
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "{ events?: string[] | null, channels?: { type?: string | null, target?: string | null, events?: string[] | null }[] | null } | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ url?: string | null } | null | null"
+          },
+          {
+            "key": "output_schema",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "Optional JSON Schema for structured extraction output."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Monitor lifecycle status."
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Present when `status` is `failed`."
+          },
+          {
+            "key": "last_run",
+            "optional": true,
+            "type": "{ id?: string | null | null, status?: string | null, change_detected?: boolean | null | null, ran_at?: string | null | null } | null | null",
+            "description": "Latest snapshot summary. Included on `GET /v1/monitors/{monitor_id}`."
+          },
+          {
+            "key": "agent",
+            "optional": true,
+            "type": "{ id?: string | null | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp (seconds)."
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp (seconds)."
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total snapshot count. Included on `GET /v1/monitors/{monitor_id}` unless `include_total_count=false`."
+          },
+          {
+            "key": "mermaid_diagram",
+            "optional": true,
+            "type": "string | null",
+            "description": "Mermaid flowchart of the monitor DAG. Included when `include-diagram=true` on get."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.monitors.runs.get",
+      "shortPath": "monitors.runs.get",
+      "description": "Get Monitor Run on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "run_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "run_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "log_group",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | null, ts?: number | null, ingestion_ts?: number | null, stream?: string | null, message?: string | null, event?: {} | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.monitors.update",
+      "shortPath": "monitors.update",
+      "description": "Update Monitor on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitor_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string",
+            "description": "Natural-language schedule text. Recreates the internal schedule."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Merged with existing metadata; empty string values delete keys."
+          },
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "{ events?: (changed | first_snapshot)[], channels?: { type: email | slack | sms, target: string, events?: (changed | first_snapshot)[] }[] }"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ url: string } | null",
+            "description": "Pass `null` to remove the webhook."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique monitor identifier (`monitor_…`)."
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "Monitoring intent in natural language."
+          },
+          {
+            "key": "tracked",
+            "optional": true,
+            "type": "{ type?: string | null | null, urls?: string[] | null, web_query?: string | null | null } | null",
+            "description": "Resolved targets the monitor tracks after planning completes."
+          },
+          {
+            "key": "source_policy",
+            "optional": true,
+            "type": "{ include_urls?: string[] | null, exclude_urls?: string[] | null, include_domains?: string[] | null, exclude_domains?: string[] | null } | null",
+            "description": "Optional URL/domain allow and deny lists applied during planning and execution."
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ frequency?: string | null | null, cron?: string | null | null, timezone?: string | null, next_run_at?: string | null | null } | null"
+          },
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "{ events?: string[] | null, channels?: { type?: string | null, target?: string | null, events?: string[] | null }[] | null } | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ url?: string | null } | null | null"
+          },
+          {
+            "key": "output_schema",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "Optional JSON Schema for structured extraction output."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Monitor lifecycle status."
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Present when `status` is `failed`."
+          },
+          {
+            "key": "last_run",
+            "optional": true,
+            "type": "{ id?: string | null | null, status?: string | null, change_detected?: boolean | null | null, ran_at?: string | null | null } | null | null",
+            "description": "Latest snapshot summary. Included on `GET /v1/monitors/{monitor_id}`."
+          },
+          {
+            "key": "agent",
+            "optional": true,
+            "type": "{ id?: string | null | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp (seconds)."
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp (seconds)."
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total snapshot count. Included on `GET /v1/monitors/{monitor_id}` unless `include_total_count=false`."
+          },
+          {
+            "key": "mermaid_diagram",
+            "optional": true,
+            "type": "string | null",
+            "description": "Mermaid flowchart of the monitor DAG. Included when `include-diagram=true` on get."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.pages.get",
+      "shortPath": "pages.get",
+      "description": "Retrieve page content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retrieve_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the page content to retrieve. Available in the response of `/v1/crawls/{crawl_id}/pages`, `/v1/scrapes/{scrape_id}` or `/v1/batches/{batch_id}/items` endpoints"
+          },
+          {
+            "key": "formats",
+            "optional": true,
+            "type": "(html | markdown | json)[]",
+            "description": "Optional array to retrieve only specific formats in production. If not provided, all formats will be returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "html_content",
+            "optional": true,
+            "type": "string | null",
+            "description": "HTML content of the page, if requested and available."
+          },
+          {
+            "key": "markdown_content",
+            "optional": true,
+            "type": "string | null",
+            "description": "Markdown content of the page, if requested and available."
+          },
+          {
+            "key": "json_content",
+            "optional": true,
+            "type": "string | null",
+            "description": "JSON content of the page returned from parsers, if requested and available."
+          },
+          {
+            "key": "html_hosted_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "S3 bucket URL of html. Expires in 7 days."
+          },
+          {
+            "key": "markdown_hosted_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "S3 bucket URL of markdown. Expires in 7 days."
+          },
+          {
+            "key": "json_hosted_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "S3 bucket URL of json. Expires in 7 days."
+          },
+          {
+            "key": "size_exceeded",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If size of content objects exceeds the 6MB limit. If true, use hosted S3 urls to get content."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.schedules.create",
+      "shortPath": "schedules.create",
+      "description": "Create Schedule on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "method",
+            "optional": false,
+            "type": "GET | POST",
+            "description": "HTTP method for the scheduled API call. Must be either GET or POST."
+          },
+          {
+            "key": "endpoint",
+            "optional": false,
+            "type": "string",
+            "description": "The endpoint URL to call when the schedule executes. For POST requests with Olostep endpoints, you can use short form (e.g., 'v1/scrapes', 'v1/batches', 'v1/crawls', 'v1/maps', 'v1/answers') which will be automatically prefixed with 'https://api.olostep.com/'. For other endpoints, provide the full URL."
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{}",
+            "description": "The payload to send with the API call. Can contain any JSON structure you need. For GET requests, this is typically empty. For POST requests, this should contain the data you want to send to the endpoint."
+          },
+          {
+            "key": "cron_expression",
+            "optional": true,
+            "type": "string",
+            "description": "Cron expression in 6 fields format (minute hour day month day-of-week year) for recurring schedules. Required for recurring schedules. Mutually exclusive with execute_at and text."
+          },
+          {
+            "key": "execute_at",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 datetime string for one-time schedule execution. Must be a valid future datetime. Required for one-time schedules. Mutually exclusive with cron_expression."
+          },
+          {
+            "key": "expression_timezone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA timezone identifier (e.g., 'UTC', 'America/New_York', 'Europe/London') for the schedule. Required for recurring schedules, optional for one-time schedules. When using natural language text, this defaults to 'UTC'."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Natural language text to automatically generate a cron expression. The system will convert your text into a valid cron expression. Examples: 'every 3 minutes', 'every day at 10am', 'every Monday at 9am'. Mutually exclusive with cron_expression and execute_at. When used, expression_timezone defaults to 'UTC'."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique schedule identifier"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of schedule: 'recurring' for cron-based schedules, 'onetime' for single execution schedules"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "string | null",
+            "description": "HTTP method for the scheduled call"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null",
+            "description": "The endpoint URL that will be called"
+          },
+          {
+            "key": "cron_expression",
+            "optional": true,
+            "type": "string | null",
+            "description": "Cron expression (only present for recurring schedules)"
+          },
+          {
+            "key": "execute_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Execution datetime (only present for one-time schedules)"
+          },
+          {
+            "key": "expression_timezone",
+            "optional": true,
+            "type": "string | null",
+            "description": "Timezone for the schedule"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601 datetime when the schedule was created"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.schedules.delete",
+      "shortPath": "schedules.delete",
+      "description": "Delete Schedule on the connected Olostep account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedule_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the schedule to be deleted. Must start with 'schedule_'."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Success message"
+          },
+          {
+            "key": "schedule_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the deleted schedule"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.schedules.get",
+      "shortPath": "schedules.get",
+      "description": "Get Schedule on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedule_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the schedule. Must start with 'schedule_'."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ team_id?: string | null, schedule_id?: string | null, type?: string | null, method?: string | null, endpoint?: string | null, payload?: {} | null, cron_expression?: string | null, execute_at?: string | null, expression_timezone?: string | null, text?: string | null, schedule_name?: string | null, schedule_group?: string | null, created_at?: string | null, updated_at?: string | null, state?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.schedules.list",
+      "shortPath": "schedules.list",
+      "description": "List Schedules on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "true | false",
+            "description": "Set to 'true' to include deleted schedules in the response. By default, deleted schedules are filtered out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedules",
+            "optional": true,
+            "type": "{ team_id?: string | null, schedule_id?: string | null, type?: string | null, endpoint?: string | null, payload?: {} | null, cron_expression?: string | null, execute_at?: string | null, expression_timezone?: string | null, text?: string | null, schedule_name?: string | null, schedule_group?: string | null, created_at?: string | null, updated_at?: string | null, state?: string | null, method?: string | null }[] | null",
+            "description": "Array of schedule objects"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of schedules"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.scrapes.create",
+      "shortPath": "scrapes.create",
+      "description": "Initiate a web page scrape.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url_to_scrape",
+            "optional": false,
+            "type": "string",
+            "description": "The URL to start scraping from."
+          },
+          {
+            "key": "wait_before_scraping",
+            "optional": true,
+            "type": "number",
+            "description": "Time to wait in milliseconds before starting the scraping."
+          },
+          {
+            "key": "formats",
+            "optional": true,
+            "type": "(html | markdown | text | json | raw_pdf | screenshot)[]",
+            "description": "Formats in which you want the content."
+          },
+          {
+            "key": "remove_css_selectors",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "({ type: wait, milliseconds: number } | { type: click, selector: string } | { type: fill_input, selector: string, value: string } | { type: scroll, direction: up | down | left | right, amount: number })[]",
+            "description": "Actions to perform on the page before getting the content."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Residential country to load the request from. Supported values are: - US (United States) - CA (Canada) - IT (Italy) - IN (India) - GB (England) - JP (Japan) - MX (Mexico) - AU (Australia) - ID (Indonesia) - UA (UAE) - RU (Russia) - RANDOM Some operations, like scraping Google Search and Google News, support all countries."
+          },
+          {
+            "key": "transformer",
+            "optional": true,
+            "type": "postlight | none",
+            "description": "Specify the HTML transformer to use, if any. Postlight's Mercury Parser library is used to remove ads and other unwanted content from the scraped content."
+          },
+          {
+            "key": "remove_images",
+            "optional": true,
+            "type": "boolean",
+            "description": "Option to remove images from the scraped content. Defaults to false."
+          },
+          {
+            "key": "remove_class_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "List of class names to remove from the content."
+          },
+          {
+            "key": "parser",
+            "optional": true,
+            "type": "{ id: string }",
+            "description": "When defining json as a format, you can use this parameter to specify the parser to use. Parsers are useful to extract structured content from web pages. Olostep has a few parsers built in for most common web pages, and you can also create your own parsers."
+          },
+          {
+            "key": "llm_extract",
+            "optional": true,
+            "type": "{ schema?: {} }"
+          },
+          {
+            "key": "links_on_page",
+            "optional": true,
+            "type": "{ query_to_order_links_by?: string, include_links?: string[], exclude_links?: string[] }",
+            "description": "With this option, you can get all the links present on the page you scrape. Links are always returned as absolute URLs."
+          },
+          {
+            "key": "screen_size",
+            "optional": true,
+            "type": "{ screen_type?: default | mobile | desktop, screen_width?: number, screen_height?: number }",
+            "description": "Configuration for screen size. Preset dimensions are available through screen_type: desktop (1920x1080), mobile (414x896), or default (768x1024)."
+          },
+          {
+            "key": "screenshot",
+            "optional": true,
+            "type": "{ full_page?: boolean }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "User-defined metadata. Not supported yet"
+          },
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in: 10d | 30d | 60d | 90d | 180d | 365d | never }",
+            "description": "Controls how long this scrape's result is retained. When omitted, results are kept for about 7 days. The result, hosted URLs, and GET /v1/scrapes/{scrape_id} stay available for the retention window. See the Storage section in the Scrapes feature docs for details."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Scrape ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"scrape\" for this endpoint."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Created epoch"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null",
+            "description": "User-defined metadata."
+          },
+          {
+            "key": "url_to_scrape",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL that was scraped."
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ html_content?: string | null, markdown_content?: string | null, text_content?: string | null, json_content?: string | null, screenshot_hosted_url?: string | null, html_hosted_url?: string | null, markdown_hosted_url?: string | null, text_hosted_url?: string | null, links_on_page?: string[] | null, page_metadata?: { status_code?: number | null, title?: string | null } | null } | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.scrapes.get",
+      "shortPath": "scrapes.get",
+      "description": "Retrieve scrape result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scrape_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the scrape to be retrieved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Scrape ID"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "The kind of object. \"scrape\" for this endpoint."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Created epoch"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null",
+            "description": "User-defined metadata."
+          },
+          {
+            "key": "url_to_scrape",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL that was scraped."
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ html_content?: string | null, markdown_content?: string | null, json_content?: string | null, screenshot_hosted_url?: string | null, html_hosted_url?: string | null, markdown_hosted_url?: string | null, links_on_page?: string[] | null, page_metadata?: { status_code?: number | null, title?: string | null } | null, size_exceeded?: boolean | null } | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          {
+            "key": "cost_usd",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.searches.create",
+      "shortPath": "searches.create",
+      "description": "Create Search on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: 7d | 10d | 30d | 60d | 90d | 180d | 365d | never }",
+            "description": "Controls how long this search's stored files (its file and any scraped link content) are retained. When omitted, they are kept for 7 days. The value in effect is returned in the response as storage.expires_in. See the Storage section in the feature docs. An invalid value returns 400 with code invalid_storage_expires_in."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "The search query in natural language, in any language. Required unless `category.type` is `people` or `companies`, where `category.parameters` can be sent instead. With `people` or `companies` it is translated into `category.parameters`."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "{ type: any | people | companies, parameters?: { name?: string, job_title?: string, location?: string, years_of_experience?: number, current_employer?: string, size?: number, revenue_usd?: number } }",
+            "description": "What to search. `any` (default) is the web search. `people` and `companies` search professional profiles and companies: send `query` in natural language, `parameters`, or both. `limit`, `include_domains`, `exclude_domains` and `scrape_options` are then ignored. A people or companies search costs 40 credits when it returns at least one result, and 0 otherwise."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of links to return after deduplication."
+          },
+          {
+            "key": "include_domains",
+            "optional": true,
+            "type": "string[]",
+            "description": "Restrict results to these domains. Bare hosts only — leading `http(s)://` and trailing slashes are stripped automatically."
+          },
+          {
+            "key": "exclude_domains",
+            "optional": true,
+            "type": "string[]",
+            "description": "Exclude results from these domains. Bare hosts only — leading `http(s)://` and trailing slashes are stripped automatically."
+          },
+          {
+            "key": "fast_mode",
+            "optional": true,
+            "type": "boolean",
+            "description": "Request a direct, low-latency search using your query verbatim. Default mode performs a broader search pass for wider result coverage."
+          },
+          {
+            "key": "zero_data_retention",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, Olostep does not store the search result: it is returned inline in `result.json_content` and `result.json_hosted_url` is null. Olostep keeps only the search id and creation time, with the query stored as \"[redacted]\". Cannot be combined with `storage`, `scrape_options` or the `Idempotency-Key` header (400). See [Zero data retention](https://docs.olostep.com/features/search#zero-data-retention)."
+          },
+          {
+            "key": "scrape_options",
+            "optional": true,
+            "type": "{ formats?: (html | markdown)[], remove_css_selectors?: string, timeout?: number }",
+            "description": "Optional. When provided, each returned link is also scraped and its content embedded into the response. Per-page scrape credits are billed automatically by the underlying /v1/scrapes endpoint."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: string | null } | null",
+            "description": "Retention applied to this search's stored files."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total credits consumed by this request: 15 base search credits + sum of per-page scrape credits when scrape_options was used."
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ json_content?: string | null | null, json_hosted_url?: string | null | null, links?: { url?: string | null, title?: string | null | null, description?: string | null | null, markdown_content?: string | null | null, html_content?: string | null | null }[] | null, people?: {}[] | null, companies?: {}[] | null, parameters?: { name?: string | null, job_title?: string | null, location?: string | null, years_of_experience?: number | null, current_employer?: string | null, size?: number | null, revenue_usd?: number | null } | null, size_exceeded?: boolean | null, credits_consumed?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "olostep.api.searches.get",
+      "shortPath": "searches.get",
+      "description": "Get Search on the connected Olostep account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the search to be retrieved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ expires_in?: string | null } | null",
+            "description": "Retention applied to this search's stored files."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "The query stored for this search. `\"[redacted]\"` when the search was created with `zero_data_retention`."
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total credits consumed by the original search request (15 base credits + sum of per-page scrape credits, if scrape_options was used)."
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ json_content?: string | null | null, json_hosted_url?: string | null | null, links?: { url?: string | null, title?: string | null | null, description?: string | null | null, markdown_content?: string | null | null, html_content?: string | null | null }[] | null, people?: {}[] | null, companies?: {}[] | null, parameters?: { name?: string | null, job_title?: string | null, location?: string | null, years_of_experience?: number | null, current_employer?: string | null, size?: number | null, revenue_usd?: number | null } | null, size_exceeded?: boolean | null, credits_consumed?: number | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
