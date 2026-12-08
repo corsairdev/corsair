@@ -191,6 +191,22 @@ export function createAnymailFinderOperation<
 			);
 		}
 
+		// A download's rows are objects (json_obj) or lists of cells (json_arr);
+		// the output schema only knows they are a list.
+		if (DOWNLOAD_OPERATIONS.has(id)) {
+			const lists = query.download_as === 'json_arr';
+			const wrong = (parsedOutput.data as unknown[]).findIndex((row) =>
+				lists
+					? !Array.isArray(row)
+					: typeof row !== 'object' || row === null || Array.isArray(row),
+			);
+			if (wrong !== -1) {
+				throw new Error(
+					`Anymail Finder ${id} answered with row ${wrong} that is not ${lists ? 'a list of cells' : 'an object'}`,
+				);
+			}
+		}
+
 		// Inputs and results hold work email addresses, names, job titles and LinkedIn profiles: log only which operation ran.
 		await logEventFromContext(
 			ctx,
@@ -201,6 +217,9 @@ export function createAnymailFinderOperation<
 		return parsedOutput.data as AnymailFinderOperationOutputs[Id];
 	};
 }
+
+/** Rows a bulk search takes (docs/bulk-search: "up to 100,000 rows"). */
+const MAX_BULK_ROWS = 100_000;
 
 /** The column-index fields of bulkSearches.create. */
 const BULK_COLUMNS = [
@@ -229,8 +248,9 @@ export function inputRuleBroken(
 	if (id === 'emails.findPerson') {
 		const has = (name: string) =>
 			typeof input[name] === 'string' && (input[name] as string).trim() !== '';
-		if (has('first_name') !== has('last_name')) {
-			return 'pass first_name and last_name together';
+		// The docs pair the split names "unless full_name is used".
+		if (!has('full_name') && has('first_name') !== has('last_name')) {
+			return 'pass first_name and last_name together (or full_name)';
 		}
 		const named = has('full_name') || has('first_name');
 		const company = has('domain') || has('company_name');
@@ -264,6 +284,10 @@ export function inputRuleBroken(
 			: 'map the columns to search: a company (domain or name), names with a company, a LinkedIn URL, or emails to verify';
 	}
 	const rows = Array.isArray(input.data) ? input.data : [];
+	// The schema allows one more row for a header; without one, every row is data.
+	if (input.has_header === false && rows.length > MAX_BULK_ROWS) {
+		return `a table without a header row can have at most ${MAX_BULK_ROWS.toLocaleString('en-US')} rows`;
+	}
 	const width = Array.isArray(rows[0]) ? rows[0].length : 0;
 	const outside = BULK_COLUMNS.find(
 		(name) => mapped(name) && (input[name] as number) >= width,

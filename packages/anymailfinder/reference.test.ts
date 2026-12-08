@@ -338,6 +338,17 @@ describe('find person', () => {
 		expect(seen).toHaveLength(0);
 	});
 
+	it('takes full_name with a lone first_name (the pairing applies without full_name)', async () => {
+		const seen = respond([200, PERSON]);
+		const input = {
+			full_name: 'John Doe',
+			first_name: 'John',
+			domain: 'microsoft.com',
+		};
+		await api.emails.findPerson(input);
+		expect(only(seen).body).toEqual(input);
+	});
+
 	it('returns a miss as a result with null fields', async () => {
 		const miss = {
 			...PERSON,
@@ -443,6 +454,41 @@ describe('bulk searches', () => {
 			`Invalid input for anymailfinder bulkSearches.create: ${reason}`,
 		);
 		expect(seen).toHaveLength(0);
+	});
+
+	it('refuses a table without a header row past 100,000 rows, with no call', async () => {
+		const seen = respond([200, SEARCH]);
+		const data = Array.from({ length: 100_001 }, () => ['microsoft.com']);
+		await expect(
+			api.bulkSearches.create({
+				data,
+				has_header: false,
+				domain_field_index: 0,
+			}),
+		).rejects.toThrow(
+			'Invalid input for anymailfinder bulkSearches.create: a table without a header row can have at most 100,000 rows',
+		);
+		expect(seen).toHaveLength(0);
+	});
+
+	it('refuses download rows that are not objects (json_obj) or lists of cells (json_arr)', async () => {
+		respond([200, [1, 2]]);
+		await expect(
+			api.bulkSearches.download({ searchId: 'blk_123a4b5c' }),
+		).rejects.toThrow('answered with row 0 that is not an object');
+		jest.restoreAllMocks();
+		respond([200, ROWS]);
+		await expect(
+			api.geoLeads.download({
+				searchId: 'blk_9x8y7z6w',
+				download_as: 'json_arr',
+			}),
+		).rejects.toThrow('answered with row 0 that is not a list of cells');
+		jest.restoreAllMocks();
+		respond([200, []]);
+		await expect(
+			api.bulkSearches.download({ searchId: 'blk_123a4b5c' }),
+		).resolves.toEqual([]);
 	});
 
 	it('downloads JSON objects by default, lists on request, with the row filters', async () => {
@@ -556,6 +602,51 @@ describe('errors', () => {
 			'Anymail Finder 400: Could not verify [REDACTED].',
 		);
 		expect(JSON.stringify(error)).not.toContain('lead.person@microsoft.com');
+	});
+
+	it('scrubs a one-character name and the exact coordinates sent', async () => {
+		respond([
+			400,
+			{ error: 'bad_request', message: 'No person named Q at microsoft.com' },
+		]);
+		const person = await rejection(
+			api.emails.findPerson({ full_name: 'Q', domain: 'microsoft.com' }),
+		);
+		expect(person.message).toBe(
+			'Anymail Finder 400: No person named [REDACTED] at [REDACTED]',
+		);
+		jest.restoreAllMocks();
+		respond([
+			400,
+			{
+				error: 'bad_request',
+				message: 'No places near 40.7127753, -74.0059728',
+			},
+		]);
+		const geo = await rejection(
+			endpointFor(
+				api,
+				'geoLeads.create',
+			)(docs.apiExamples['geoLeads.create']?.args ?? {}),
+		);
+		expect(geo.message).toBe(
+			'Anymail Finder 400: No places near [REDACTED], [REDACTED]',
+		);
+		expect(JSON.stringify(geo)).not.toContain('40.7127753');
+	});
+
+	it('keeps the status when a validation location is not text', async () => {
+		respond([
+			422,
+			{
+				detail: [
+					{ loc: ['body', { toString: 'not a function' }], msg: 'is invalid' },
+				],
+			},
+		]);
+		const error = await rejection(api.account.getCredits({}));
+		expect(error.status).toBe(422);
+		expect(error.message).toBe('Anymail Finder 422: [REDACTED]: is invalid');
 	});
 
 	it('refuses a key a header cannot carry, without quoting it', async () => {
