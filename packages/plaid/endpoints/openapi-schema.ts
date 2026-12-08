@@ -189,6 +189,44 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
+function craProductSchema(
+	mode: SchemaMode,
+	cache: Map<string, z.ZodType>,
+): z.ZodType {
+	const definition = plaidDefinitions.CraReportGetResponseProduct;
+	if (!isRecord(definition) || !Array.isArray(definition.oneOf)) {
+		throw new Error('Missing Plaid consumer report product definitions');
+	}
+	const alternatives = new Map<string, z.ZodType>();
+	for (const member of definition.oneOf) {
+		if (!isRecord(member) || typeof member.$ref !== 'string') continue;
+		const variant = plaidDefinitions[member.$ref];
+		if (!isRecord(variant) || !isRecord(variant.properties)) continue;
+		const product = variant.properties.product;
+		if (!isRecord(product) || !Array.isArray(product.enum)) continue;
+		for (const name of product.enum) {
+			if (typeof name === 'string')
+				alternatives.set(name, schemaFromOpenApi(member, mode, cache));
+		}
+	}
+	return z.preprocess((value, context) => {
+		if (!isRecord(value) || typeof value.product !== 'string') return value;
+		const variant = alternatives.get(value.product);
+		if (variant) {
+			const parsed = variant.safeParse(value);
+			if (!parsed.success) {
+				for (const issue of parsed.error.issues)
+					context.addIssue({
+						code: 'custom',
+						path: issue.path,
+						message: issue.message,
+					});
+			}
+		}
+		return value;
+	}, z.object({ product: z.string().nullish() }).passthrough());
+}
+
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.
 function schemaFromOpenApi(
 	value: unknown,
@@ -215,7 +253,10 @@ function schemaFromOpenApi(
 			// fields) would show as a disabled field.
 			building.add(cacheKey);
 			try {
-				schema = schemaFromOpenApi(plaidDefinitions[reference], mode, cache);
+				schema =
+					reference === 'CraReportGetResponseProduct' && mode === 'response'
+						? craProductSchema(mode, cache)
+						: schemaFromOpenApi(plaidDefinitions[reference], mode, cache);
 			} finally {
 				building.delete(cacheKey);
 			}

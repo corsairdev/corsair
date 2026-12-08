@@ -15,7 +15,7 @@ live('Plaid Sandbox API', () => {
 			options: { environment: 'sandbox' },
 			$getAccountId: async () => 'live-smoke',
 		} as PlaidContext;
-		const response = await createPlaidOperation('institutions.get')(ctx, {
+		const response = await createPlaidOperation('institutions.list')(ctx, {
 			count: 1,
 			offset: 0,
 			country_codes: ['US'],

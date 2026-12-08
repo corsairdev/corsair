@@ -64,8 +64,8 @@ export const PLAID_OPERATION_IDS = [
 	'identityVerification.get',
 	'identityVerification.list',
 	'identityVerification.retry',
-	'institutions.get',
 	'institutions.getById',
+	'institutions.list',
 	'institutions.search',
 	'investments.auth.get',
 	'investments.holdings.get',
@@ -13067,7 +13067,14 @@ export type PlaidOperationInputs = {
 		/** A flag specifying whether you would like Plaid to expose a shareable URL for the verification being retried. If a value for this flag is not specified, the `is_shareable` setting from the original verification attempt will be used. */
 		is_shareable?: boolean | null;
 	};
-	'institutions.get': {
+	'institutions.getById': {
+		/** The ID of the institution to get details about */
+		institution_id: string;
+		/** Specify which country or countries to include institutions from, using the ISO-3166-1 alpha-2 country code standard. In API versions 2019-05-29 and earlier, the `country_codes` parameter is an optional parameter within the `options` object and will default to `[US]` if it is not supplied. */
+		country_codes: Array<PlaidCountryCodeInput>;
+		options?: PlaidInstitutionsGetByIdRequestOptionsInput;
+	};
+	'institutions.list': {
 		/** The total number of Institutions to return. */
 		count: number;
 		/** The number of Institutions to skip. */
@@ -13075,13 +13082,6 @@ export type PlaidOperationInputs = {
 		/** Specify which country or countries to include institutions from, using the ISO-3166-1 alpha-2 country code standard. In API versions 2019-05-29 and earlier, the `country_codes` parameter is an optional parameter within the `options` object and will default to `[US]` if it is not supplied. */
 		country_codes: Array<PlaidCountryCodeInput>;
 		options?: PlaidInstitutionsGetRequestOptionsInput;
-	};
-	'institutions.getById': {
-		/** The ID of the institution to get details about */
-		institution_id: string;
-		/** Specify which country or countries to include institutions from, using the ISO-3166-1 alpha-2 country code standard. In API versions 2019-05-29 and earlier, the `country_codes` parameter is an optional parameter within the `options` object and will default to `[US]` if it is not supplied. */
-		country_codes: Array<PlaidCountryCodeInput>;
-		options?: PlaidInstitutionsGetByIdRequestOptionsInput;
 	};
 	'institutions.search': {
 		/** The search query. Institutions with names matching the query are returned */
@@ -14291,8 +14291,8 @@ export type PlaidOperationOutputs = {
 	'identityVerification.get': PlaidIdentityVerificationGetResponse;
 	'identityVerification.list': PlaidIdentityVerificationListResponse;
 	'identityVerification.retry': PlaidIdentityVerificationRetryResponse;
-	'institutions.get': PlaidInstitutionsGetResponse;
 	'institutions.getById': PlaidInstitutionsGetByIdResponse;
+	'institutions.list': PlaidInstitutionsGetResponse;
 	'institutions.search': PlaidInstitutionsSearchResponse;
 	'investments.auth.get': PlaidInvestmentsAuthGetResponse;
 	'investments.holdings.get': PlaidInvestmentsHoldingsGetResponse;

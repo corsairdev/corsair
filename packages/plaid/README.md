@@ -22,7 +22,7 @@ pnpm add @corsair-dev/plaid
 | `assetReport.pdf.get` | `plaid.api.assetReport.pdf.get` | `read` | Retrieve a PDF Asset Report. |
 | `assetReport.refresh` | `plaid.api.assetReport.refresh` | `destructive` | Refresh an Asset Report. |
 | `assetReport.remove` | `plaid.api.assetReport.remove` | `destructive` | Delete an Asset Report. |
-| `auth.get` | `plaid.api.auth.get` | `read` | Retrieve auth data (POST /auth/get). |
+| `auth.get` | `plaid.api.auth.get` | `destructive` | Retrieve auth data (POST /auth/get). |
 | `auth.verify` | `plaid.api.auth.verify` | `read` | Verify auth data (POST /auth/verify). |
 | `bankTransfer.event.list` | `plaid.api.bankTransfer.event.list` | `read` | List bank transfer events. |
 | `bankTransfer.event.sync` | `plaid.api.bankTransfer.event.sync` | `read` | Sync bank transfer events. |
@@ -61,8 +61,8 @@ pnpm add @corsair-dev/plaid
 | `identityVerification.get` | `plaid.api.identityVerification.get` | `read` | Retrieve Identity Verification. |
 | `identityVerification.list` | `plaid.api.identityVerification.list` | `read` | List Identity Verifications. |
 | `identityVerification.retry` | `plaid.api.identityVerification.retry` | `destructive` | Retry an Identity Verification. |
-| `institutions.get` | `plaid.api.institutions.get` | `read` | Get details of all supported institutions. |
 | `institutions.getById` | `plaid.api.institutions.getById` | `read` | Get details of an institution. |
+| `institutions.list` | `plaid.api.institutions.list` | `read` | Get details of all supported institutions. |
 | `institutions.search` | `plaid.api.institutions.search` | `read` | Search institutions (POST /institutions/search). |
 | `investments.auth.get` | `plaid.api.investments.auth.get` | `read` | Get data needed to authorize an investments transfer. |
 | `investments.holdings.get` | `plaid.api.investments.holdings.get` | `read` | Get Investment holdings. |
@@ -74,11 +74,11 @@ pnpm add @corsair-dev/plaid
 | `item.remove` | `plaid.api.item.remove` | `destructive` | Remove an Item (POST /item/remove). |
 | `item.webhook.update` | `plaid.api.item.webhook.update` | `write` | Update Webhook URL (POST /item/webhook/update). |
 | `liabilities.get` | `plaid.api.liabilities.get` | `read` | Retrieve Liabilities data. |
-| `link.token.create` | `plaid.api.link.token.create` | `write` | Create Link Token (POST /link/token/create). |
-| `link.token.get` | `plaid.api.link.token.get` | `read` | Get Link Token (POST /link/token/get). |
+| `link.token.create` | `plaid.api.link.token.create` | `destructive` | Create Link Token (POST /link/token/create). |
+| `link.token.get` | `plaid.api.link.token.get` | `destructive` | Get Link Token (POST /link/token/get). |
 | `oauth.introspect` | `plaid.api.oauth.introspect` | `read` | Get metadata about an OAuth token. |
 | `oauth.revoke` | `plaid.api.oauth.revoke` | `destructive` | Revoke an OAuth token. |
-| `oauth.token` | `plaid.api.oauth.token` | `read` | Create or refresh an OAuth access token. |
+| `oauth.token` | `plaid.api.oauth.token` | `destructive` | Create or refresh an OAuth access token. |
 | `paymentInitiation.consent.create` | `plaid.api.paymentInitiation.consent.create` | `destructive` | Create payment consent. |
 | `paymentInitiation.consent.get` | `plaid.api.paymentInitiation.consent.get` | `read` | Get payment consent (POST /payment_initiation/consent/get). |
 | `paymentInitiation.consent.revoke` | `plaid.api.paymentInitiation.consent.revoke` | `destructive` | Revoke payment consent. |
@@ -90,11 +90,11 @@ pnpm add @corsair-dev/plaid
 | `paymentInitiation.recipient.create` | `plaid.api.paymentInitiation.recipient.create` | `destructive` | Create payment recipient. |
 | `paymentInitiation.recipient.get` | `plaid.api.paymentInitiation.recipient.get` | `read` | Get payment recipient. |
 | `paymentInitiation.recipient.list` | `plaid.api.paymentInitiation.recipient.list` | `read` | List payment recipients. |
-| `processor.stripeBankAccountToken.create` | `plaid.api.processor.stripeBankAccountToken.create` | `write` | Create Stripe bank account token. |
-| `processor.token.create` | `plaid.api.processor.token.create` | `write` | Create processor token. |
+| `processor.stripeBankAccountToken.create` | `plaid.api.processor.stripeBankAccountToken.create` | `destructive` | Create Stripe bank account token. |
+| `processor.token.create` | `plaid.api.processor.token.create` | `destructive` | Create processor token. |
 | `processor.tokenPermissions.get` | `plaid.api.processor.tokenPermissions.get` | `read` | Get a processor token's product permissions. |
-| `processor.tokenPermissions.set` | `plaid.api.processor.tokenPermissions.set` | `read` | Control a processor's access to products. |
-| `processor.tokenWebhook.update` | `plaid.api.processor.tokenWebhook.update` | `write` | Update a processor token's webhook URL. |
+| `processor.tokenPermissions.set` | `plaid.api.processor.tokenPermissions.set` | `destructive` | Control a processor's access to products. |
+| `processor.tokenWebhook.update` | `plaid.api.processor.tokenWebhook.update` | `destructive` | Update a processor token's webhook URL. |
 | `sandbox.craCashflowUpdates.update` | `plaid.api.sandbox.craCashflowUpdates.update` | `write` | Trigger an update for Cash Flow Updates. |
 | `sandbox.craServicing.simulate` | `plaid.api.sandbox.craServicing.simulate` | `write` | Simulate a CRA Servicing report. |
 | `sandbox.income.fireWebhook` | `plaid.api.sandbox.income.fireWebhook` | `destructive` | Manually fire an Income webhook. |
@@ -102,8 +102,8 @@ pnpm add @corsair-dev/plaid
 | `sandbox.item.resetLogin` | `plaid.api.sandbox.item.resetLogin` | `destructive` | Force a Sandbox Item into an error state. |
 | `sandbox.item.setVerificationStatus` | `plaid.api.sandbox.item.setVerificationStatus` | `read` | Set verification status for Sandbox account. |
 | `sandbox.payment.simulate` | `plaid.api.sandbox.payment.simulate` | `write` | Simulate a payment event in Sandbox. |
-| `sandbox.processorToken.create` | `plaid.api.sandbox.processorToken.create` | `write` | Create a test Item and processor token. |
-| `sandbox.publicToken.create` | `plaid.api.sandbox.publicToken.create` | `write` | Create a test Item (POST /sandbox/public_token/create). |
+| `sandbox.processorToken.create` | `plaid.api.sandbox.processorToken.create` | `destructive` | Create a test Item and processor token. |
+| `sandbox.publicToken.create` | `plaid.api.sandbox.publicToken.create` | `destructive` | Create a test Item (POST /sandbox/public_token/create). |
 | `sandbox.transactions.create` | `plaid.api.sandbox.transactions.create` | `write` | Create sandbox transactions. |
 | `sandbox.transfer.fireWebhook` | `plaid.api.sandbox.transfer.fireWebhook` | `destructive` | Manually fire a Transfer webhook. |
 | `sandbox.transfer.simulate` | `plaid.api.sandbox.transfer.simulate` | `write` | Simulate a transfer event in Sandbox. |
@@ -117,11 +117,11 @@ pnpm add @corsair-dev/plaid
 | `sandbox.transferTestClock.list` | `plaid.api.sandbox.transferTestClock.list` | `read` | List test clocks (POST /sandbox/transfer/test_clock/list). |
 | `sandbox.user.fireWebhook` | `plaid.api.sandbox.user.fireWebhook` | `destructive` | Fire a test user webhook. |
 | `sandbox.user.resetLogin` | `plaid.api.sandbox.user.resetLogin` | `destructive` | Force item(s) for a Sandbox User into an error state. |
-| `session.token.create` | `plaid.api.session.token.create` | `write` | Create a Link token for Layer. |
-| `signal.decision.report` | `plaid.api.signal.decision.report` | `read` | Report whether you initiated an ACH transaction. |
+| `session.token.create` | `plaid.api.session.token.create` | `destructive` | Create a Link token for Layer. |
+| `signal.decision.report` | `plaid.api.signal.decision.report` | `write` | Report whether you initiated an ACH transaction. |
 | `signal.evaluate` | `plaid.api.signal.evaluate` | `read` | Evaluate a planned ACH transaction. |
-| `signal.prepare` | `plaid.api.signal.prepare` | `read` | Opt-in an Item to Signal Transaction Scores. |
-| `signal.return.report` | `plaid.api.signal.return.report` | `read` | Report a return for an ACH transaction. |
+| `signal.prepare` | `plaid.api.signal.prepare` | `write` | Opt-in an Item to Signal Transaction Scores. |
+| `signal.return.report` | `plaid.api.signal.return.report` | `write` | Report a return for an ACH transaction. |
 | `statements.download` | `plaid.api.statements.download` | `read` | Retrieve a single statement. |
 | `statements.list` | `plaid.api.statements.list` | `read` | Retrieve a list of all statements associated with an Item. |
 | `statements.refresh` | `plaid.api.statements.refresh` | `destructive` | Refresh statements data. |
@@ -166,10 +166,10 @@ pnpm add @corsair-dev/plaid
 | `transfer.sweep.list` | `plaid.api.transfer.sweep.list` | `read` | List sweeps (POST /transfer/sweep/list). |
 | `user.create` | `plaid.api.user.create` | `write` | Create user (POST /user/create). |
 | `user.get` | `plaid.api.user.get` | `read` | Retrieve user identity and information. |
-| `user.items.associate` | `plaid.api.user.items.associate` | `read` | Associate Items to a User. |
+| `user.items.associate` | `plaid.api.user.items.associate` | `write` | Associate Items to a User. |
 | `user.items.get` | `plaid.api.user.items.get` | `read` | Get Items associated with a User. |
 | `user.items.remove` | `plaid.api.user.items.remove` | `destructive` | Remove Items from a User. |
-| `user.products.terminate` | `plaid.api.user.products.terminate` | `read` | Terminate products for a user. |
+| `user.products.terminate` | `plaid.api.user.products.terminate` | `destructive` | Terminate products for a user. |
 | `user.transferLimits.get` | `plaid.api.user.transferLimits.get` | `read` | Retrieve a user's transfer limits. |
 | `user.update` | `plaid.api.user.update` | `write` | Update user information. |
 | `userAccount.session.get` | `plaid.api.userAccount.session.get` | `read` | Retrieve User Account. |

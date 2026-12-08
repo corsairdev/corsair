@@ -123,8 +123,8 @@ export const plaidEndpointsNested = {
 		retry: op('identityVerification.retry'),
 	},
 	institutions: {
-		get: op('institutions.get'),
 		getById: op('institutions.getById'),
+		list: op('institutions.list'),
 		search: op('institutions.search'),
 	},
 	investments: {
@@ -511,8 +511,8 @@ export const plaidEndpointSchemas = {
 	'identityVerification.get': plaidSchemaEntry('identityVerification.get'),
 	'identityVerification.list': plaidSchemaEntry('identityVerification.list'),
 	'identityVerification.retry': plaidSchemaEntry('identityVerification.retry'),
-	'institutions.get': plaidSchemaEntry('institutions.get'),
 	'institutions.getById': plaidSchemaEntry('institutions.getById'),
+	'institutions.list': plaidSchemaEntry('institutions.list'),
 	'institutions.search': plaidSchemaEntry('institutions.search'),
 	'investments.auth.get': plaidSchemaEntry('investments.auth.get'),
 	'investments.holdings.get': plaidSchemaEntry('investments.holdings.get'),
@@ -808,7 +808,7 @@ export const plaidEndpointMeta = {
 		description: 'Delete an Asset Report.',
 	},
 	'auth.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Retrieve auth data (POST /auth/get).',
 	},
 	'auth.verify': {
@@ -970,13 +970,13 @@ export const plaidEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Retry an Identity Verification.',
 	},
-	'institutions.get': {
-		riskLevel: 'read',
-		description: 'Get details of all supported institutions.',
-	},
 	'institutions.getById': {
 		riskLevel: 'read',
 		description: 'Get details of an institution.',
+	},
+	'institutions.list': {
+		riskLevel: 'read',
+		description: 'Get details of all supported institutions.',
 	},
 	'institutions.search': {
 		riskLevel: 'read',
@@ -1023,11 +1023,11 @@ export const plaidEndpointMeta = {
 		description: 'Retrieve Liabilities data.',
 	},
 	'link.token.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create Link Token (POST /link/token/create).',
 	},
 	'link.token.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get Link Token (POST /link/token/get).',
 	},
 	'oauth.introspect': {
@@ -1039,7 +1039,7 @@ export const plaidEndpointMeta = {
 		description: 'Revoke an OAuth token.',
 	},
 	'oauth.token': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Create or refresh an OAuth access token.',
 	},
 	'paymentInitiation.consent.create': {
@@ -1087,11 +1087,11 @@ export const plaidEndpointMeta = {
 		description: 'List payment recipients.',
 	},
 	'processor.stripeBankAccountToken.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create Stripe bank account token.',
 	},
 	'processor.token.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create processor token.',
 	},
 	'processor.tokenPermissions.get': {
@@ -1099,11 +1099,11 @@ export const plaidEndpointMeta = {
 		description: "Get a processor token's product permissions.",
 	},
 	'processor.tokenPermissions.set': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: "Control a processor's access to products.",
 	},
 	'processor.tokenWebhook.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: "Update a processor token's webhook URL.",
 	},
 	'sandbox.craCashflowUpdates.update': {
@@ -1135,11 +1135,11 @@ export const plaidEndpointMeta = {
 		description: 'Simulate a payment event in Sandbox.',
 	},
 	'sandbox.processorToken.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a test Item and processor token.',
 	},
 	'sandbox.publicToken.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a test Item (POST /sandbox/public_token/create).',
 	},
 	'sandbox.transactions.create': {
@@ -1196,11 +1196,11 @@ export const plaidEndpointMeta = {
 		description: 'Force item(s) for a Sandbox User into an error state.',
 	},
 	'session.token.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a Link token for Layer.',
 	},
 	'signal.decision.report': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description: 'Report whether you initiated an ACH transaction.',
 	},
 	'signal.evaluate': {
@@ -1208,11 +1208,11 @@ export const plaidEndpointMeta = {
 		description: 'Evaluate a planned ACH transaction.',
 	},
 	'signal.prepare': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description: 'Opt-in an Item to Signal Transaction Scores.',
 	},
 	'signal.return.report': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description: 'Report a return for an ACH transaction.',
 	},
 	'statements.download': {
@@ -1393,7 +1393,7 @@ export const plaidEndpointMeta = {
 		description: 'Retrieve user identity and information.',
 	},
 	'user.items.associate': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description: 'Associate Items to a User.',
 	},
 	'user.items.get': {
@@ -1405,7 +1405,7 @@ export const plaidEndpointMeta = {
 		description: 'Remove Items from a User.',
 	},
 	'user.products.terminate': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Terminate products for a user.',
 	},
 	'user.transferLimits.get': {

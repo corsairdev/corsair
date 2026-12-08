@@ -40,11 +40,17 @@ export async function checkPlaidStoredPairing(
 }
 
 export async function resolvePlaidTarget(
-	ctx: { key: string; options: PlaidAuthOptions; keys?: PlaidStoredKeys },
+	ctx: {
+		key: string;
+		tenantId?: string;
+		options: PlaidAuthOptions;
+		keys?: PlaidStoredKeys;
+	},
 	_host?: string,
 ) {
+	const options = (ctx.tenantId ?? 'default') === 'default' ? ctx.options : {};
 	const environment = environmentOf(
-		ctx.options.environment ?? (await storedEnvironment(ctx.keys)),
+		options.environment ?? (await storedEnvironment(ctx.keys)),
 	);
 	const [client, secret, extra] = ctx.key.split(':');
 	if (!client || !secret || extra !== undefined || /\s/.test(ctx.key)) {

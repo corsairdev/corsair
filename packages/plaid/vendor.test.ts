@@ -1,6 +1,7 @@
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { ApiError } from 'corsair/http';
-import { createPlaidOperation } from './endpoints';
+import { makePlaidRequest } from './client';
+import { createPlaidOperation, getPlaidOutputSchema } from './endpoints';
 import type { PlaidContext } from './index';
 import { matchPlaidTenant, plaidWebhooks } from './webhooks';
 
@@ -129,7 +130,7 @@ it('uses the bound environment and the two Plaid credential headers', async () =
 	fetchMock.mockResolvedValueOnce(
 		json({ institutions: [], total: 0, request_id: '7eH3WnF8Gvvk5JJ' }),
 	);
-	await createPlaidOperation('institutions.get')(
+	await createPlaidOperation('institutions.list')(
 		{ ...ctx, options: { environment: 'production' } },
 		{ count: 10, offset: 0, country_codes: ['US'] },
 	);
@@ -206,4 +207,104 @@ it('verifies a Plaid JWT over the original webhook body and rejects expired or a
 		}),
 	).toMatchObject({ success: false, statusCode: 401 });
 	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('routes an Item delivery through its configured callback when one is present', () => {
+	const callback = 'DVob9duAAIT4wqxB0RDnJp3GG3n6WYSxy';
+	expect(
+		matchPlaidTenant({
+			headers: { 'Plaid-Verification': 'signed-header' },
+			body: {
+				webhook_type: 'TRANSACTIONS',
+				webhook_code: 'SYNC_UPDATES_AVAILABLE',
+				item_id: item,
+			},
+			query: { plaidCallback: callback },
+		}),
+	).toEqual({ linkType: 'plaid_callback_id', externalId: callback });
+});
+
+it('returns Hub-verified Cash Flow and Income events without retrieving a public key', async () => {
+	for (const [webhook_type, webhook_code] of [
+		['CASH_FLOW_UPDATES', 'CASH_FLOW_INSIGHTS_UPDATED'],
+		['INCOME', 'USER_INCOME_VERIFICATION_RISK_SIGNALS'],
+	]) {
+		const payload = {
+			webhook_type,
+			webhook_code,
+			user_id: 'usr_7eH3WnF8Gvvk5JJ',
+		};
+		await expect(
+			plaidWebhooks.events.delivery.handler(
+				{ ...ctx, key: '' },
+				{
+					headers: {},
+					payload,
+					hubVerified: true,
+				},
+			),
+		).resolves.toEqual({ success: true, statusCode: 200, data: payload });
+	}
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('uses the named account environment instead of the default factory environment', async () => {
+	fetchMock.mockResolvedValueOnce(
+		json({ institutions: [], total: 0, request_id: '7eH3WnF8Gvvk5JJ' }),
+	);
+	await createPlaidOperation('institutions.list')(
+		{
+			...ctx,
+			tenantId: 'west',
+			options: { environment: 'production' },
+			keys: { get_environment: async () => 'sandbox' } as PlaidContext['keys'],
+		},
+		{ count: 10, offset: 0, country_codes: ['US'] },
+	);
+	expect(fetchMock).toHaveBeenCalledWith(
+		'https://sandbox.plaid.com/institutions/get',
+		expect.objectContaining({ method: 'POST' }),
+	);
+});
+
+it('checks a known CRA product with its own schema and accepts new product identifiers', () => {
+	const schema = getPlaidOutputSchema('cra.report.get');
+	expect(
+		schema.safeParse({
+			report: { products: [{ product: 'cra_base_report', items: 'invalid' }] },
+		}).success,
+	).toBe(false);
+	expect(
+		schema.safeParse({
+			report: {
+				products: [
+					{ product: 'cra_future_report', items: { status: 'ready' } },
+				],
+			},
+		}).success,
+	).toBe(true);
+});
+
+it('redacts quoted and numeric financial inputs while keeping the Plaid error code', async () => {
+	fetchMock.mockResolvedValueOnce(
+		json(
+			{
+				error_code: 'INVALID_FIELD',
+				error_message: 'Amount 12.34 failed validation',
+				amount: 12.34,
+			},
+			400,
+		),
+	);
+	const result = await makePlaidRequest(ctx, {
+		method: 'POST',
+		path: '/transfer/create',
+		body: { amount: '12.34' },
+	}).catch((error: unknown) => error);
+	expect(result).toBeInstanceOf(ApiError);
+	expect(result).toMatchObject({
+		status: 400,
+		message: 'Plaid 400: INVALID_FIELD Amount [REDACTED] failed validation',
+		body: { error_code: 'INVALID_FIELD', amount: '[REDACTED]' },
+	});
 });

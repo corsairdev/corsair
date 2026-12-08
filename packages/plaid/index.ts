@@ -144,7 +144,7 @@ export function plaid<const T extends PlaidPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: PlaidKeyBuilderContext) => {
-			if (options.key) {
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolvePlaidTarget({ key: options.key, options, keys: ctx.keys });
 				return options.key;
@@ -155,8 +155,16 @@ export function plaid<const T extends PlaidPluginOptions>(
 			if (!storedKey) throw new AuthMissingError('plaid', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkPlaidStoredPairing(options, ctx.keys);
-			await resolvePlaidTarget({ key: storedKey, options, keys: ctx.keys });
+			await checkPlaidStoredPairing(
+				(ctx.tenantId ?? 'default') === 'default' ? options : {},
+				ctx.keys,
+			);
+			await resolvePlaidTarget({
+				key: storedKey,
+				tenantId: ctx.tenantId,
+				options,
+				keys: ctx.keys,
+			});
 			return storedKey;
 		},
 	} satisfies InternalPlaidPlugin;

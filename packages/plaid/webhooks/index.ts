@@ -82,6 +82,13 @@ export function matchPlaidTenant(request: RawWebhookRequest) {
 	if (!verificationHeader(request.headers)) return null;
 	const result = payloadSchema.safeParse(decode(request.body));
 	if (!result.success || !supported(result.data)) return null;
+	const callback = request.query?.plaidCallback;
+	if (
+		typeof callback === 'string' &&
+		/^[A-Za-z0-9_-]{32,128}$/.test(callback)
+	) {
+		return { linkType: 'plaid_callback_id', externalId: callback };
+	}
 	const payload = result.data;
 	for (const linkType of [
 		'item_id',
@@ -93,11 +100,7 @@ export function matchPlaidTenant(request: RawWebhookRequest) {
 		const externalId = payload[linkType];
 		if (externalId) return { linkType, externalId };
 	}
-	const callback = request.query?.plaidCallback;
-	return typeof callback === 'string' &&
-		/^[A-Za-z0-9_-]{32,128}$/.test(callback)
-		? { linkType: 'plaid_callback_id', externalId: callback }
-		: null;
+	return null;
 }
 
 type CacheEntry = { key: KeyObject; expiresAt: number };
@@ -187,7 +190,10 @@ const delivery: CorsairWebhook<PlaidContext, unknown, Payload> = {
 	match: matchPlaidWebhook,
 	handler: async (ctx, request) => {
 		try {
-			if (!(await verifyWebhook(ctx, request))) {
+			if (
+				request.hubVerified !== true &&
+				!(await verifyWebhook(ctx, request))
+			) {
 				return {
 					success: false,
 					statusCode: 401,
@@ -201,7 +207,9 @@ const delivery: CorsairWebhook<PlaidContext, unknown, Payload> = {
 				error: 'Plaid webhook verification key is unavailable',
 			};
 		}
-		const result = payloadSchema.safeParse(decode(request.rawBody));
+		const result = payloadSchema.safeParse(
+			decode(request.rawBody ?? request.payload),
+		);
 		return result.success && supported(result.data)
 			? { success: true, statusCode: 200, data: result.data }
 			: {

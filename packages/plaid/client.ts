@@ -319,7 +319,13 @@ export function plaidErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `Plaid ${status}: ${reason || statusText || 'request failed'}`;
+	const code =
+		textOf(fields.errorCode) ??
+		textOf(fields.error_code) ??
+		textOf(fields.code) ??
+		textOf(fields.errorType) ??
+		(typeof fields.code === 'number' ? String(fields.code) : undefined);
+	const text = `Plaid ${status}: ${[code, reason || statusText].filter(Boolean).join(' ')}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -376,7 +382,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		if (typeof value === 'number' && secret) {
+		if (typeof value === 'number' && Number.isFinite(value)) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
@@ -424,6 +430,11 @@ function escapeRegExp(text: string): string {
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
+	if (
+		typeof value === 'number' &&
+		sent.some((item) => item.text === String(value))
+	)
+		return REDACTED;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
 		let text = value;
