@@ -1,0 +1,2186 @@
+---
+title: "Google Forms API reference"
+sidebarTitle: "API"
+description: "API reference for the Google Forms plugin in Corsair: every `googleforms.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Forms
+
+### batchUpdate
+
+`forms.batchUpdate`
+
+Apply a batch of form changes. A batch can delete questions and other items.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleforms.api.forms.batchUpdate({
+	formId: '18Xgmr4XQb-l0ypfCNGQoHAw2o82foMr8J0HPHdagS6g',
+	body: {
+		requests: [{
+			updateFormInfo: {
+				info: { title: 'Registration' },
+				updateMask: 'title',
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  requests: {
+    updateSettings?: {
+      updateMask: string,
+      settings: {
+        quizSettings?: {
+          isQuiz?: boolean
+        },
+        emailCollectionType?: EMAIL_COLLECTION_TYPE_UNSPECIFIED | DO_NOT_COLLECT | VERIFIED | RESPONDER_INPUT
+      }
+    },
+    moveItem?: {
+      newLocation: {
+        index?: number
+      },
+      originalLocation: {
+        index?: number
+      }
+    },
+    createItem?: {
+      location: {
+        index?: number
+      },
+      item: {
+        description?: string,
+        videoItem?: {
+          caption?: string,
+          video: {
+            youtubeUri: string,
+            properties?: {
+              width?: number,
+              alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+            }
+          }
+        },
+        questionItem?: {
+          question: {
+            required?: boolean,
+            textQuestion?: {
+              paragraph?: boolean
+            },
+            ratingQuestion?: {
+              iconType: RATING_ICON_TYPE_UNSPECIFIED | STAR | HEART | THUMB_UP,
+              ratingScaleLevel: number
+            },
+            rowQuestion?: {
+              title: string
+            },
+            fileUploadQuestion?: {
+              maxFileSize?: string,
+              types?: (FILE_TYPE_UNSPECIFIED | ANY | DOCUMENT | PRESENTATION | SPREADSHEET | DRAWING | PDF | IMAGE | VIDEO | AUDIO)[],
+              folderId: string,
+              maxFiles?: number
+            },
+            dateQuestion?: {
+              includeYear?: boolean,
+              includeTime?: boolean
+            },
+            timeQuestion?: {
+              duration?: boolean
+            },
+            grading?: {
+              generalFeedback?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              pointValue: number,
+              whenWrong?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              whenRight?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              correctAnswers: {
+                answers?: {
+                  value: string
+                }[]
+              }
+            },
+            choiceQuestion?: {
+              type: CHOICE_TYPE_UNSPECIFIED | RADIO | CHECKBOX | DROP_DOWN,
+              options: {
+                goToAction?: GO_TO_ACTION_UNSPECIFIED | NEXT_SECTION | RESTART_FORM | SUBMIT_FORM,
+                value: string,
+                isOther?: boolean,
+                goToSectionId?: string,
+                image?: {
+                  altText?: string,
+                  properties?: {
+                    width?: number,
+                    alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+                  },
+                  sourceUri?: string,
+                  contentUri?: string
+                }
+              }[],
+              shuffle?: boolean
+            },
+            scaleQuestion?: {
+              high: number,
+              highLabel?: string,
+              low: number,
+              lowLabel?: string
+            },
+            questionId?: string
+          },
+          image?: {
+            altText?: string,
+            properties?: {
+              width?: number,
+              alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+            },
+            sourceUri?: string,
+            contentUri?: string
+          }
+        },
+        imageItem?: {
+          image: {
+            altText?: string,
+            properties?: {
+              width?: number,
+              alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+            },
+            sourceUri?: string,
+            contentUri?: string
+          }
+        },
+        pageBreakItem?: {
+        },
+        title?: string,
+        textItem?: {
+        },
+        itemId?: string,
+        questionGroupItem?: {
+          grid?: {
+            columns: {
+              type: CHOICE_TYPE_UNSPECIFIED | RADIO | CHECKBOX | DROP_DOWN,
+              options: {
+                goToAction?: GO_TO_ACTION_UNSPECIFIED | NEXT_SECTION | RESTART_FORM | SUBMIT_FORM,
+                value: string,
+                isOther?: boolean,
+                goToSectionId?: string,
+                image?: {
+                  altText?: string,
+                  properties?: {
+                    width?: number,
+                    alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+                  },
+                  sourceUri?: string,
+                  contentUri?: string
+                }
+              }[],
+              shuffle?: boolean
+            },
+            shuffleQuestions?: boolean
+          },
+          questions: {
+            required?: boolean,
+            textQuestion?: {
+              paragraph?: boolean
+            },
+            ratingQuestion?: {
+              iconType: RATING_ICON_TYPE_UNSPECIFIED | STAR | HEART | THUMB_UP,
+              ratingScaleLevel: number
+            },
+            rowQuestion?: {
+              title: string
+            },
+            fileUploadQuestion?: {
+              maxFileSize?: string,
+              types?: (FILE_TYPE_UNSPECIFIED | ANY | DOCUMENT | PRESENTATION | SPREADSHEET | DRAWING | PDF | IMAGE | VIDEO | AUDIO)[],
+              folderId: string,
+              maxFiles?: number
+            },
+            dateQuestion?: {
+              includeYear?: boolean,
+              includeTime?: boolean
+            },
+            timeQuestion?: {
+              duration?: boolean
+            },
+            grading?: {
+              generalFeedback?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              pointValue: number,
+              whenWrong?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              whenRight?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              correctAnswers: {
+                answers?: {
+                  value: string
+                }[]
+              }
+            },
+            choiceQuestion?: {
+              type: CHOICE_TYPE_UNSPECIFIED | RADIO | CHECKBOX | DROP_DOWN,
+              options: {
+                goToAction?: GO_TO_ACTION_UNSPECIFIED | NEXT_SECTION | RESTART_FORM | SUBMIT_FORM,
+                value: string,
+                isOther?: boolean,
+                goToSectionId?: string,
+                image?: {
+                  altText?: string,
+                  properties?: {
+                    width?: number,
+                    alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+                  },
+                  sourceUri?: string,
+                  contentUri?: string
+                }
+              }[],
+              shuffle?: boolean
+            },
+            scaleQuestion?: {
+              high: number,
+              highLabel?: string,
+              low: number,
+              lowLabel?: string
+            },
+            questionId?: string
+          }[],
+          image?: {
+            altText?: string,
+            properties?: {
+              width?: number,
+              alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+            },
+            sourceUri?: string,
+            contentUri?: string
+          }
+        }
+      }
+    },
+    updateItem?: {
+      item: {
+        description?: string,
+        videoItem?: {
+          caption?: string,
+          video: {
+            youtubeUri: string,
+            properties?: {
+              width?: number,
+              alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+            }
+          }
+        },
+        questionItem?: {
+          question: {
+            required?: boolean,
+            textQuestion?: {
+              paragraph?: boolean
+            },
+            ratingQuestion?: {
+              iconType: RATING_ICON_TYPE_UNSPECIFIED | STAR | HEART | THUMB_UP,
+              ratingScaleLevel: number
+            },
+            rowQuestion?: {
+              title: string
+            },
+            fileUploadQuestion?: {
+              maxFileSize?: string,
+              types?: (FILE_TYPE_UNSPECIFIED | ANY | DOCUMENT | PRESENTATION | SPREADSHEET | DRAWING | PDF | IMAGE | VIDEO | AUDIO)[],
+              folderId: string,
+              maxFiles?: number
+            },
+            dateQuestion?: {
+              includeYear?: boolean,
+              includeTime?: boolean
+            },
+            timeQuestion?: {
+              duration?: boolean
+            },
+            grading?: {
+              generalFeedback?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              pointValue: number,
+              whenWrong?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              whenRight?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              correctAnswers: {
+                answers?: {
+                  value: string
+                }[]
+              }
+            },
+            choiceQuestion?: {
+              type: CHOICE_TYPE_UNSPECIFIED | RADIO | CHECKBOX | DROP_DOWN,
+              options: {
+                goToAction?: GO_TO_ACTION_UNSPECIFIED | NEXT_SECTION | RESTART_FORM | SUBMIT_FORM,
+                value: string,
+                isOther?: boolean,
+                goToSectionId?: string,
+                image?: {
+                  altText?: string,
+                  properties?: {
+                    width?: number,
+                    alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+                  },
+                  sourceUri?: string,
+                  contentUri?: string
+                }
+              }[],
+              shuffle?: boolean
+            },
+            scaleQuestion?: {
+              high: number,
+              highLabel?: string,
+              low: number,
+              lowLabel?: string
+            },
+            questionId?: string
+          },
+          image?: {
+            altText?: string,
+            properties?: {
+              width?: number,
+              alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+            },
+            sourceUri?: string,
+            contentUri?: string
+          }
+        },
+        imageItem?: {
+          image: {
+            altText?: string,
+            properties?: {
+              width?: number,
+              alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+            },
+            sourceUri?: string,
+            contentUri?: string
+          }
+        },
+        pageBreakItem?: {
+        },
+        title?: string,
+        textItem?: {
+        },
+        itemId?: string,
+        questionGroupItem?: {
+          grid?: {
+            columns: {
+              type: CHOICE_TYPE_UNSPECIFIED | RADIO | CHECKBOX | DROP_DOWN,
+              options: {
+                goToAction?: GO_TO_ACTION_UNSPECIFIED | NEXT_SECTION | RESTART_FORM | SUBMIT_FORM,
+                value: string,
+                isOther?: boolean,
+                goToSectionId?: string,
+                image?: {
+                  altText?: string,
+                  properties?: {
+                    width?: number,
+                    alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+                  },
+                  sourceUri?: string,
+                  contentUri?: string
+                }
+              }[],
+              shuffle?: boolean
+            },
+            shuffleQuestions?: boolean
+          },
+          questions: {
+            required?: boolean,
+            textQuestion?: {
+              paragraph?: boolean
+            },
+            ratingQuestion?: {
+              iconType: RATING_ICON_TYPE_UNSPECIFIED | STAR | HEART | THUMB_UP,
+              ratingScaleLevel: number
+            },
+            rowQuestion?: {
+              title: string
+            },
+            fileUploadQuestion?: {
+              maxFileSize?: string,
+              types?: (FILE_TYPE_UNSPECIFIED | ANY | DOCUMENT | PRESENTATION | SPREADSHEET | DRAWING | PDF | IMAGE | VIDEO | AUDIO)[],
+              folderId: string,
+              maxFiles?: number
+            },
+            dateQuestion?: {
+              includeYear?: boolean,
+              includeTime?: boolean
+            },
+            timeQuestion?: {
+              duration?: boolean
+            },
+            grading?: {
+              generalFeedback?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              pointValue: number,
+              whenWrong?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              whenRight?: {
+                text: string,
+                material?: {
+                  video?: {
+                    youtubeUri?: string,
+                    displayText: string
+                  },
+                  link?: {
+                    displayText: string,
+                    uri: string
+                  }
+                }[]
+              },
+              correctAnswers: {
+                answers?: {
+                  value: string
+                }[]
+              }
+            },
+            choiceQuestion?: {
+              type: CHOICE_TYPE_UNSPECIFIED | RADIO | CHECKBOX | DROP_DOWN,
+              options: {
+                goToAction?: GO_TO_ACTION_UNSPECIFIED | NEXT_SECTION | RESTART_FORM | SUBMIT_FORM,
+                value: string,
+                isOther?: boolean,
+                goToSectionId?: string,
+                image?: {
+                  altText?: string,
+                  properties?: {
+                    width?: number,
+                    alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+                  },
+                  sourceUri?: string,
+                  contentUri?: string
+                }
+              }[],
+              shuffle?: boolean
+            },
+            scaleQuestion?: {
+              high: number,
+              highLabel?: string,
+              low: number,
+              lowLabel?: string
+            },
+            questionId?: string
+          }[],
+          image?: {
+            altText?: string,
+            properties?: {
+              width?: number,
+              alignment?: ALIGNMENT_UNSPECIFIED | LEFT | RIGHT | CENTER
+            },
+            sourceUri?: string,
+            contentUri?: string
+          }
+        }
+      },
+      location: {
+        index?: number
+      },
+      updateMask: string
+    },
+    updateFormInfo?: {
+      updateMask: string,
+      info?: {
+        title?: string,
+        description?: string
+      }
+    },
+    deleteItem?: {
+      location: {
+        index?: number
+      }
+    }
+  }[],
+  includeFormInResponse?: boolean,
+  writeControl?: {
+    requiredRevisionId?: string,
+    targetRevisionId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `object \| null` | No | — |
+| `writeControl` | `object \| null` | No | — |
+| `replies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```ts
+{
+  formId?: string | null,
+  settings?: {
+    quizSettings?: {
+      isQuiz?: boolean | null
+    } | null,
+    emailCollectionType?: string | null
+  } | null,
+  publishSettings?: {
+    publishState?: {
+      isAcceptingResponses?: boolean | null,
+      isPublished?: boolean | null
+    } | null
+  } | null,
+  revisionId?: string | null,
+  responderUri?: string | null,
+  items?: (
+    {
+      description?: string | null,
+      videoItem?: {
+        caption?: string | null,
+        video?: {
+          youtubeUri?: string | null,
+          properties?: {
+            width?: number | null,
+            alignment?: string | null
+          } | null
+        } | null
+      } | null,
+      questionItem?: {
+        question?: {
+          required?: boolean | null,
+          textQuestion?: {
+            paragraph?: boolean | null
+          } | null,
+          ratingQuestion?: {
+            iconType?: string | null,
+            ratingScaleLevel?: number | null
+          } | null,
+          rowQuestion?: {
+            title?: string | null
+          } | null,
+          fileUploadQuestion?: {
+            maxFileSize?: string | null,
+            types?: (string | null)[] | null,
+            folderId?: string | null,
+            maxFiles?: number | null
+          } | null,
+          dateQuestion?: {
+            includeYear?: boolean | null,
+            includeTime?: boolean | null
+          } | null,
+          timeQuestion?: {
+            duration?: boolean | null
+          } | null,
+          grading?: {
+            generalFeedback?: {
+              text?: string | null,
+              material?: (
+                {
+                  video?: {
+                    youtubeUri?: string | null,
+                    displayText?: string | null
+                  } | null,
+                  link?: {
+                    displayText?: string | null,
+                    uri?: string | null
+                  } | null
+                } | null
+              )[] | null
+            } | null,
+            pointValue?: number | null,
+            whenWrong?: {
+              text?: string | null,
+              material?: (
+                {
+                  video?: {
+                    youtubeUri?: string | null,
+                    displayText?: string | null
+                  } | null,
+                  link?: {
+                    displayText?: string | null,
+                    uri?: string | null
+                  } | null
+                } | null
+              )[] | null
+            } | null,
+            whenRight?: {
+              text?: string | null,
+              material?: (
+                {
+                  video?: {
+                    youtubeUri?: string | null,
+                    displayText?: string | null
+                  } | null,
+                  link?: {
+                    displayText?: string | null,
+                    uri?: string | null
+                  } | null
+                } | null
+              )[] | null
+            } | null,
+            correctAnswers?: {
+              answers?: (
+                {
+                  value?: string | null
+                } | null
+              )[] | null
+            } | null
+          } | null,
+          choiceQuestion?: {
+            type?: string | null,
+            options?: (
+              {
+                goToAction?: string | null,
+                value?: string | null,
+                isOther?: boolean | null,
+                goToSectionId?: string | null,
+                image?: {
+                  contentUri?: string | null,
+                  altText?: string | null,
+                  properties?: {
+                    width?: number | null,
+                    alignment?: string | null
+                  } | null,
+                  sourceUri?: string | null
+                } | null
+              } | null
+            )[] | null,
+            shuffle?: boolean | null
+          } | null,
+          scaleQuestion?: {
+            high?: number | null,
+            highLabel?: string | null,
+            low?: number | null,
+            lowLabel?: string | null
+          } | null,
+          questionId?: string | null
+        } | null,
+        image?: {
+          contentUri?: string | null,
+          altText?: string | null,
+          properties?: {
+            width?: number | null,
+            alignment?: string | null
+          } | null,
+          sourceUri?: string | null
+        } | null
+      } | null,
+      imageItem?: {
+        image?: {
+          contentUri?: string | null,
+          altText?: string | null,
+          properties?: {
+            width?: number | null,
+            alignment?: string | null
+          } | null,
+          sourceUri?: string | null
+        } | null
+      } | null,
+      pageBreakItem?: {
+      } | null,
+      title?: string | null,
+      textItem?: {
+      } | null,
+      itemId?: string | null,
+      questionGroupItem?: {
+        grid?: {
+          columns?: {
+            type?: string | null,
+            options?: (
+              {
+                goToAction?: string | null,
+                value?: string | null,
+                isOther?: boolean | null,
+                goToSectionId?: string | null,
+                image?: {
+                  contentUri?: string | null,
+                  altText?: string | null,
+                  properties?: {
+                    width?: number | null,
+                    alignment?: string | null
+                  } | null,
+                  sourceUri?: string | null
+                } | null
+              } | null
+            )[] | null,
+            shuffle?: boolean | null
+          } | null,
+          shuffleQuestions?: boolean | null
+        } | null,
+        questions?: (
+          {
+            required?: boolean | null,
+            textQuestion?: {
+              paragraph?: boolean | null
+            } | null,
+            ratingQuestion?: {
+              iconType?: string | null,
+              ratingScaleLevel?: number | null
+            } | null,
+            rowQuestion?: {
+              title?: string | null
+            } | null,
+            fileUploadQuestion?: {
+              maxFileSize?: string | null,
+              types?: (string | null)[] | null,
+              folderId?: string | null,
+              maxFiles?: number | null
+            } | null,
+            dateQuestion?: {
+              includeYear?: boolean | null,
+              includeTime?: boolean | null
+            } | null,
+            timeQuestion?: {
+              duration?: boolean | null
+            } | null,
+            grading?: {
+              generalFeedback?: {
+                text?: string | null,
+                material?: (
+                  {
+                    video?: {
+                      youtubeUri?: string | null,
+                      displayText?: string | null
+                    } | null,
+                    link?: {
+                      displayText?: string | null,
+                      uri?: string | null
+                    } | null
+                  } | null
+                )[] | null
+              } | null,
+              pointValue?: number | null,
+              whenWrong?: {
+                text?: string | null,
+                material?: (
+                  {
+                    video?: {
+                      youtubeUri?: string | null,
+                      displayText?: string | null
+                    } | null,
+                    link?: {
+                      displayText?: string | null,
+                      uri?: string | null
+                    } | null
+                  } | null
+                )[] | null
+              } | null,
+              whenRight?: {
+                text?: string | null,
+                material?: (
+                  {
+                    video?: {
+                      youtubeUri?: string | null,
+                      displayText?: string | null
+                    } | null,
+                    link?: {
+                      displayText?: string | null,
+                      uri?: string | null
+                    } | null
+                  } | null
+                )[] | null
+              } | null,
+              correctAnswers?: {
+                answers?: (
+                  {
+                    value?: string | null
+                  } | null
+                )[] | null
+              } | null
+            } | null,
+            choiceQuestion?: {
+              type?: string | null,
+              options?: (
+                {
+                  goToAction?: string | null,
+                  value?: string | null,
+                  isOther?: boolean | null,
+                  goToSectionId?: string | null,
+                  image?: {
+                    contentUri?: string | null,
+                    altText?: string | null,
+                    properties?: {
+                      width?: number | null,
+                      alignment?: string | null
+                    } | null,
+                    sourceUri?: string | null
+                  } | null
+                } | null
+              )[] | null,
+              shuffle?: boolean | null
+            } | null,
+            scaleQuestion?: {
+              high?: number | null,
+              highLabel?: string | null,
+              low?: number | null,
+              lowLabel?: string | null
+            } | null,
+            questionId?: string | null
+          } | null
+        )[] | null,
+        image?: {
+          contentUri?: string | null,
+          altText?: string | null,
+          properties?: {
+            width?: number | null,
+            alignment?: string | null
+          } | null,
+          sourceUri?: string | null
+        } | null
+      } | null
+    } | null
+  )[] | null,
+  linkedSheetId?: string | null,
+  info?: {
+    title?: string | null,
+    description?: string | null,
+    documentTitle?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="writeControl full type">
+
+```ts
+{
+  requiredRevisionId?: string | null,
+  targetRevisionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replies full type">
+
+```ts
+(
+  {
+    createItem?: {
+      itemId?: string | null,
+      questionId?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`forms.create`
+
+Create an empty form with a title and optional Drive document title.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleforms.api.forms.create({
+	body: {
+		info: { title: 'Event registration', documentTitle: 'Registration form' },
+	},
+	unpublished: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unpublished` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  info: {
+    title: string,
+    documentTitle?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `publishSettings` | `object \| null` | No | — |
+| `revisionId` | `string \| null` | No | — |
+| `responderUri` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `linkedSheetId` | `string \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+  quizSettings?: {
+    isQuiz?: boolean | null
+  } | null,
+  emailCollectionType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishSettings full type">
+
+```ts
+{
+  publishState?: {
+    isAcceptingResponses?: boolean | null,
+    isPublished?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```ts
+(
+  {
+    description?: string | null,
+    videoItem?: {
+      caption?: string | null,
+      video?: {
+        youtubeUri?: string | null,
+        properties?: {
+          width?: number | null,
+          alignment?: string | null
+        } | null
+      } | null
+    } | null,
+    questionItem?: {
+      question?: {
+        required?: boolean | null,
+        textQuestion?: {
+          paragraph?: boolean | null
+        } | null,
+        ratingQuestion?: {
+          iconType?: string | null,
+          ratingScaleLevel?: number | null
+        } | null,
+        rowQuestion?: {
+          title?: string | null
+        } | null,
+        fileUploadQuestion?: {
+          maxFileSize?: string | null,
+          types?: (string | null)[] | null,
+          folderId?: string | null,
+          maxFiles?: number | null
+        } | null,
+        dateQuestion?: {
+          includeYear?: boolean | null,
+          includeTime?: boolean | null
+        } | null,
+        timeQuestion?: {
+          duration?: boolean | null
+        } | null,
+        grading?: {
+          generalFeedback?: {
+            text?: string | null,
+            material?: (
+              {
+                video?: {
+                  youtubeUri?: string | null,
+                  displayText?: string | null
+                } | null,
+                link?: {
+                  displayText?: string | null,
+                  uri?: string | null
+                } | null
+              } | null
+            )[] | null
+          } | null,
+          pointValue?: number | null,
+          whenWrong?: {
+            text?: string | null,
+            material?: (
+              {
+                video?: {
+                  youtubeUri?: string | null,
+                  displayText?: string | null
+                } | null,
+                link?: {
+                  displayText?: string | null,
+                  uri?: string | null
+                } | null
+              } | null
+            )[] | null
+          } | null,
+          whenRight?: {
+            text?: string | null,
+            material?: (
+              {
+                video?: {
+                  youtubeUri?: string | null,
+                  displayText?: string | null
+                } | null,
+                link?: {
+                  displayText?: string | null,
+                  uri?: string | null
+                } | null
+              } | null
+            )[] | null
+          } | null,
+          correctAnswers?: {
+            answers?: (
+              {
+                value?: string | null
+              } | null
+            )[] | null
+          } | null
+        } | null,
+        choiceQuestion?: {
+          type?: string | null,
+          options?: (
+            {
+              goToAction?: string | null,
+              value?: string | null,
+              isOther?: boolean | null,
+              goToSectionId?: string | null,
+              image?: {
+                contentUri?: string | null,
+                altText?: string | null,
+                properties?: {
+                  width?: number | null,
+                  alignment?: string | null
+                } | null,
+                sourceUri?: string | null
+              } | null
+            } | null
+          )[] | null,
+          shuffle?: boolean | null
+        } | null,
+        scaleQuestion?: {
+          high?: number | null,
+          highLabel?: string | null,
+          low?: number | null,
+          lowLabel?: string | null
+        } | null,
+        questionId?: string | null
+      } | null,
+      image?: {
+        contentUri?: string | null,
+        altText?: string | null,
+        properties?: {
+          width?: number | null,
+          alignment?: string | null
+        } | null,
+        sourceUri?: string | null
+      } | null
+    } | null,
+    imageItem?: {
+      image?: {
+        contentUri?: string | null,
+        altText?: string | null,
+        properties?: {
+          width?: number | null,
+          alignment?: string | null
+        } | null,
+        sourceUri?: string | null
+      } | null
+    } | null,
+    pageBreakItem?: {
+    } | null,
+    title?: string | null,
+    textItem?: {
+    } | null,
+    itemId?: string | null,
+    questionGroupItem?: {
+      grid?: {
+        columns?: {
+          type?: string | null,
+          options?: (
+            {
+              goToAction?: string | null,
+              value?: string | null,
+              isOther?: boolean | null,
+              goToSectionId?: string | null,
+              image?: {
+                contentUri?: string | null,
+                altText?: string | null,
+                properties?: {
+                  width?: number | null,
+                  alignment?: string | null
+                } | null,
+                sourceUri?: string | null
+              } | null
+            } | null
+          )[] | null,
+          shuffle?: boolean | null
+        } | null,
+        shuffleQuestions?: boolean | null
+      } | null,
+      questions?: (
+        {
+          required?: boolean | null,
+          textQuestion?: {
+            paragraph?: boolean | null
+          } | null,
+          ratingQuestion?: {
+            iconType?: string | null,
+            ratingScaleLevel?: number | null
+          } | null,
+          rowQuestion?: {
+            title?: string | null
+          } | null,
+          fileUploadQuestion?: {
+            maxFileSize?: string | null,
+            types?: (string | null)[] | null,
+            folderId?: string | null,
+            maxFiles?: number | null
+          } | null,
+          dateQuestion?: {
+            includeYear?: boolean | null,
+            includeTime?: boolean | null
+          } | null,
+          timeQuestion?: {
+            duration?: boolean | null
+          } | null,
+          grading?: {
+            generalFeedback?: {
+              text?: string | null,
+              material?: (
+                {
+                  video?: {
+                    youtubeUri?: string | null,
+                    displayText?: string | null
+                  } | null,
+                  link?: {
+                    displayText?: string | null,
+                    uri?: string | null
+                  } | null
+                } | null
+              )[] | null
+            } | null,
+            pointValue?: number | null,
+            whenWrong?: {
+              text?: string | null,
+              material?: (
+                {
+                  video?: {
+                    youtubeUri?: string | null,
+                    displayText?: string | null
+                  } | null,
+                  link?: {
+                    displayText?: string | null,
+                    uri?: string | null
+                  } | null
+                } | null
+              )[] | null
+            } | null,
+            whenRight?: {
+              text?: string | null,
+              material?: (
+                {
+                  video?: {
+                    youtubeUri?: string | null,
+                    displayText?: string | null
+                  } | null,
+                  link?: {
+                    displayText?: string | null,
+                    uri?: string | null
+                  } | null
+                } | null
+              )[] | null
+            } | null,
+            correctAnswers?: {
+              answers?: (
+                {
+                  value?: string | null
+                } | null
+              )[] | null
+            } | null
+          } | null,
+          choiceQuestion?: {
+            type?: string | null,
+            options?: (
+              {
+                goToAction?: string | null,
+                value?: string | null,
+                isOther?: boolean | null,
+                goToSectionId?: string | null,
+                image?: {
+                  contentUri?: string | null,
+                  altText?: string | null,
+                  properties?: {
+                    width?: number | null,
+                    alignment?: string | null
+                  } | null,
+                  sourceUri?: string | null
+                } | null
+              } | null
+            )[] | null,
+            shuffle?: boolean | null
+          } | null,
+          scaleQuestion?: {
+            high?: number | null,
+            highLabel?: string | null,
+            low?: number | null,
+            lowLabel?: string | null
+          } | null,
+          questionId?: string | null
+        } | null
+      )[] | null,
+      image?: {
+        contentUri?: string | null,
+        altText?: string | null,
+        properties?: {
+          width?: number | null,
+          alignment?: string | null
+        } | null,
+        sourceUri?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```ts
+{
+  title?: string | null,
+  description?: string | null,
+  documentTitle?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`forms.get`
+
+Get a form.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleforms.api.forms.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `publishSettings` | `object \| null` | No | — |
+| `revisionId` | `string \| null` | No | — |
+| `responderUri` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `linkedSheetId` | `string \| null` | No | — |
+| `info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+  quizSettings?: {
+    isQuiz?: boolean | null
+  } | null,
+  emailCollectionType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishSettings full type">
+
+```ts
+{
+  publishState?: {
+    isAcceptingResponses?: boolean | null,
+    isPublished?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```ts
+(
+  {
+    description?: string | null,
+    videoItem?: {
+      caption?: string | null,
+      video?: {
+        youtubeUri?: string | null,
+        properties?: {
+          width?: number | null,
+          alignment?: string | null
+        } | null
+      } | null
+    } | null,
+    questionItem?: {
+      question?: {
+        required?: boolean | null,
+        textQuestion?: {
+          paragraph?: boolean | null
+        } | null,
+        ratingQuestion?: {
+          iconType?: string | null,
+          ratingScaleLevel?: number | null
+        } | null,
+        rowQuestion?: {
+          title?: string | null
+        } | null,
+        fileUploadQuestion?: {
+          maxFileSize?: string | null,
+          types?: (string | null)[] | null,
+          folderId?: string | null,
+          maxFiles?: number | null
+        } | null,
+        dateQuestion?: {
+          includeYear?: boolean | null,
+          includeTime?: boolean | null
+        } | null,
+        timeQuestion?: {
+          duration?: boolean | null
+        } | null,
+        grading?: {
+          generalFeedback?: {
+            text?: string | null,
+            material?: (
+              {
+                video?: {
+                  youtubeUri?: string | null,
+                  displayText?: string | null
+                } | null,
+                link?: {
+                  displayText?: string | null,
+                  uri?: string | null
+                } | null
+              } | null
+            )[] | null
+          } | null,
+          pointValue?: number | null,
+          whenWrong?: {
+            text?: string | null,
+            material?: (
+              {
+                video?: {
+                  youtubeUri?: string | null,
+                  displayText?: string | null
+                } | null,
+                link?: {
+                  displayText?: string | null,
+                  uri?: string | null
+                } | null
+              } | null
+            )[] | null
+          } | null,
+          whenRight?: {
+            text?: string | null,
+            material?: (
+              {
+                video?: {
+                  youtubeUri?: string | null,
+                  displayText?: string | null
+                } | null,
+                link?: {
+                  displayText?: string | null,
+                  uri?: string | null
+                } | null
+              } | null
+            )[] | null
+          } | null,
+          correctAnswers?: {
+            answers?: (
+              {
+                value?: string | null
+              } | null
+            )[] | null
+          } | null
+        } | null,
+        choiceQuestion?: {
+          type?: string | null,
+          options?: (
+            {
+              goToAction?: string | null,
+              value?: string | null,
+              isOther?: boolean | null,
+              goToSectionId?: string | null,
+              image?: {
+                contentUri?: string | null,
+                altText?: string | null,
+                properties?: {
+                  width?: number | null,
+                  alignment?: string | null
+                } | null,
+                sourceUri?: string | null
+              } | null
+            } | null
+          )[] | null,
+          shuffle?: boolean | null
+        } | null,
+        scaleQuestion?: {
+          high?: number | null,
+          highLabel?: string | null,
+          low?: number | null,
+          lowLabel?: string | null
+        } | null,
+        questionId?: string | null
+      } | null,
+      image?: {
+        contentUri?: string | null,
+        altText?: string | null,
+        properties?: {
+          width?: number | null,
+          alignment?: string | null
+        } | null,
+        sourceUri?: string | null
+      } | null
+    } | null,
+    imageItem?: {
+      image?: {
+        contentUri?: string | null,
+        altText?: string | null,
+        properties?: {
+          width?: number | null,
+          alignment?: string | null
+        } | null,
+        sourceUri?: string | null
+      } | null
+    } | null,
+    pageBreakItem?: {
+    } | null,
+    title?: string | null,
+    textItem?: {
+    } | null,
+    itemId?: string | null,
+    questionGroupItem?: {
+      grid?: {
+        columns?: {
+          type?: string | null,
+          options?: (
+            {
+              goToAction?: string | null,
+              value?: string | null,
+              isOther?: boolean | null,
+              goToSectionId?: string | null,
+              image?: {
+                contentUri?: string | null,
+                altText?: string | null,
+                properties?: {
+                  width?: number | null,
+                  alignment?: string | null
+                } | null,
+                sourceUri?: string | null
+              } | null
+            } | null
+          )[] | null,
+          shuffle?: boolean | null
+        } | null,
+        shuffleQuestions?: boolean | null
+      } | null,
+      questions?: (
+        {
+          required?: boolean | null,
+          textQuestion?: {
+            paragraph?: boolean | null
+          } | null,
+          ratingQuestion?: {
+            iconType?: string | null,
+            ratingScaleLevel?: number | null
+          } | null,
+          rowQuestion?: {
+            title?: string | null
+          } | null,
+          fileUploadQuestion?: {
+            maxFileSize?: string | null,
+            types?: (string | null)[] | null,
+            folderId?: string | null,
+            maxFiles?: number | null
+          } | null,
+          dateQuestion?: {
+            includeYear?: boolean | null,
+            includeTime?: boolean | null
+          } | null,
+          timeQuestion?: {
+            duration?: boolean | null
+          } | null,
+          grading?: {
+            generalFeedback?: {
+              text?: string | null,
+              material?: (
+                {
+                  video?: {
+                    youtubeUri?: string | null,
+                    displayText?: string | null
+                  } | null,
+                  link?: {
+                    displayText?: string | null,
+                    uri?: string | null
+                  } | null
+                } | null
+              )[] | null
+            } | null,
+            pointValue?: number | null,
+            whenWrong?: {
+              text?: string | null,
+              material?: (
+                {
+                  video?: {
+                    youtubeUri?: string | null,
+                    displayText?: string | null
+                  } | null,
+                  link?: {
+                    displayText?: string | null,
+                    uri?: string | null
+                  } | null
+                } | null
+              )[] | null
+            } | null,
+            whenRight?: {
+              text?: string | null,
+              material?: (
+                {
+                  video?: {
+                    youtubeUri?: string | null,
+                    displayText?: string | null
+                  } | null,
+                  link?: {
+                    displayText?: string | null,
+                    uri?: string | null
+                  } | null
+                } | null
+              )[] | null
+            } | null,
+            correctAnswers?: {
+              answers?: (
+                {
+                  value?: string | null
+                } | null
+              )[] | null
+            } | null
+          } | null,
+          choiceQuestion?: {
+            type?: string | null,
+            options?: (
+              {
+                goToAction?: string | null,
+                value?: string | null,
+                isOther?: boolean | null,
+                goToSectionId?: string | null,
+                image?: {
+                  contentUri?: string | null,
+                  altText?: string | null,
+                  properties?: {
+                    width?: number | null,
+                    alignment?: string | null
+                  } | null,
+                  sourceUri?: string | null
+                } | null
+              } | null
+            )[] | null,
+            shuffle?: boolean | null
+          } | null,
+          scaleQuestion?: {
+            high?: number | null,
+            highLabel?: string | null,
+            low?: number | null,
+            lowLabel?: string | null
+          } | null,
+          questionId?: string | null
+        } | null
+      )[] | null,
+      image?: {
+        contentUri?: string | null,
+        altText?: string | null,
+        properties?: {
+          width?: number | null,
+          alignment?: string | null
+        } | null,
+        sourceUri?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```ts
+{
+  title?: string | null,
+  description?: string | null,
+  documentTitle?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setPublishSettings
+
+`forms.setPublishSettings`
+
+Publish or unpublish an existing form and control whether it accepts responses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleforms.api.forms.setPublishSettings({
+	formId: '18Xgmr4XQb-l0ypfCNGQoHAw2o82foMr8J0HPHdagS6g',
+	body: {
+		publishSettings: {
+			publishState: { isPublished: true, isAcceptingResponses: true },
+		},
+		updateMask: 'publishState',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  updateMask?: string,
+  publishSettings: {
+    publishState?: {
+      isAcceptingResponses: boolean,
+      isPublished: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publishSettings` | `object \| null` | No | — |
+| `formId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="publishSettings full type">
+
+```ts
+{
+  publishState?: {
+    isAcceptingResponses?: boolean | null,
+    isPublished?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Responses
+
+### get
+
+`responses.get`
+
+Get one response from the form.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleforms.api.responses.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseId` | `string` | Yes | — |
+| `formId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `respondentEmail` | `string \| null` | No | — |
+| `lastSubmittedTime` | `string \| null` | No | — |
+| `totalScore` | `number \| null` | No | — |
+| `answers` | `object \| null` | No | — |
+| `formId` | `string \| null` | No | — |
+| `responseId` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`responses.list`
+
+List a page of form responses, optionally filtered by submission timestamp.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleforms.api.responses.list({
+	formId: '18Xgmr4XQb-l0ypfCNGQoHAw2o82foMr8J0HPHdagS6g',
+	pageSize: 10,
+	pageToken: 'next-page',
+	filter: 'timestamp > 2026-12-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | — |
+| `formId` | `string` | Yes | — |
+| `filter` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```ts
+(
+  {
+    respondentEmail?: string | null,
+    lastSubmittedTime?: string | null,
+    totalScore?: number | null,
+    answers?: {
+    } | null,
+    formId?: string | null,
+    responseId?: string | null,
+    createTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Watches
+
+### create
+
+`watches.create`
+
+Create a seven-day watch for form schema or response changes and send notifications to a Pub/Sub topic.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleforms.api.watches.create({
+	formId: '18Xgmr4XQb-l0ypfCNGQoHAw2o82foMr8J0HPHdagS6g',
+	body: {
+		watchId: '892515d1-a902-444f-a2fe-42b718fe8159',
+		watch: {
+			eventType: 'RESPONSES',
+			target: {
+				topic: { topicName: 'projects/feedback-explorer/topics/form-changes' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  watchId?: string,
+  watch: {
+    target: {
+      topic?: {
+        topicName: string
+      }
+    },
+    eventType: EVENT_TYPE_UNSPECIFIED | SCHEMA | RESPONSES
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `object \| null` | No | — |
+| `expireTime` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `errorType` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```ts
+{
+  topic?: {
+    topicName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`watches.delete`
+
+Delete a watch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleforms.api.watches.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | — |
+| `watchId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`watches.list`
+
+Return a list of the watches owned by the invoking project. The maximum number of watches is two: For each invoker, the limit is one for each event type per form.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleforms.api.watches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="watches full type">
+
+```ts
+(
+  {
+    target?: {
+      topic?: {
+        topicName?: string | null
+      } | null
+    } | null,
+    expireTime?: string | null,
+    id?: string | null,
+    state?: string | null,
+    errorType?: string | null,
+    createTime?: string | null,
+    eventType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### renew
+
+`watches.renew`
+
+Renew an existing watch for seven days. The state of the watch after renewal is `ACTIVE`, and the `expire_time` is seven days from the renewal. Renewing a watch in an error state (e.g. `SUSPENDED`) succeeds if the error is no longer present, but fail otherwise. After a watch has expired, RenewWatch returns `NOT_FOUND`.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleforms.api.watches.renew({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | — |
+| `watchId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `object \| null` | No | — |
+| `expireTime` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `errorType` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```ts
+{
+  topic?: {
+    topicName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
