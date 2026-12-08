@@ -160,8 +160,8 @@ function mediaTypeFor(options: TiingoRequest): string | undefined {
 }
 
 /**
- * Sends one Tiingo call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends a Tiingo call through core's transport and preserves `ApiError` status.
+ * The shipped operations disable 429 retries.
  */
 export async function makeTiingoRequest(
 	ctx: TiingoCallContext,

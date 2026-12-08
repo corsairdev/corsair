@@ -1,8 +1,8 @@
 // Generated from Tiingo's OpenAPI spec (https://www.tiingo.com/documentation/,
 // fetched 2026-12-08); tiingo-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
-// make every field optional and nullable and keep unknown fields, matching how
-// the zod output schemas parse. Regenerate rather than edit.
+// make every declared field optional and nullable. Zod preserves additional
+// response fields at runtime. Regenerate rather than edit.
 
 export type TiingoJsonValue =
 	| null
