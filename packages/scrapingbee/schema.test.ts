@@ -143,6 +143,32 @@ describe('risk levels (R8)', () => {
 		}
 	});
 
+	it('pins the risk level of every operation that is not a read', () => {
+		const levels = Object.fromEntries(
+			scrapingbeeOperations
+				.filter(
+					(o) =>
+						String(
+							scrapingbeeEndpointMeta[
+								o.id as keyof typeof scrapingbeeEndpointMeta
+							].riskLevel,
+						) !== 'read',
+				)
+				.map((o) => [
+					o.id,
+					String(
+						scrapingbeeEndpointMeta[
+							o.id as keyof typeof scrapingbeeEndpointMeta
+						].riskLevel,
+					),
+				]),
+		);
+		expect(levels).toEqual({
+			'web.post': 'destructive',
+			'web.put': 'destructive',
+		});
+	});
+
 	it('gives every operation a description', () => {
 		const missing = ids.filter(
 			(id) =>

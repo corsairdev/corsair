@@ -112,6 +112,7 @@ describe('error handlers', () => {
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
 		const write = scrapingbeeOperations.find(
 			(o) =>
+				o.method !== 'GET' &&
 				scrapingbeeEndpointMeta[o.id as keyof typeof scrapingbeeEndpointMeta]
 					.riskLevel !== 'read',
 		);

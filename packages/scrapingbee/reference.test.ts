@@ -264,7 +264,7 @@ it('reports what Auto-Mode charged and the request id', async () => {
 				'Content-Type': 'text/html',
 				...spb(5, 200, 'https://www.scrapingbee.com/'),
 				'Spb-auto-cost': '5',
-				'Spb-request-id': 'req_01JF8M3Q2W',
+				'Spb-request-id': 'e6ea1568-8fbf-4e11-b4a3-672c1c4dc025',
 			},
 		}),
 	);
@@ -275,7 +275,7 @@ it('reports what Auto-Mode charged and the request id', async () => {
 	expect(result).toMatchObject({
 		cost: 5,
 		autoCost: 5,
-		requestId: 'req_01JF8M3Q2W',
+		requestId: 'e6ea1568-8fbf-4e11-b4a3-672c1c4dc025',
 	});
 	expect(query(seen)).toEqual({
 		url: 'https://www.scrapingbee.com/',
@@ -407,6 +407,132 @@ it('refuses mode and max_cost on a forwarded POST', async () => {
 		// @ts-expect-error: `mode` is not a web.post input.
 		api.web.post({ url: 'https://httpbin.org/anything', mode: 'auto' }),
 	).rejects.toThrow('Invalid input for scrapingbee web.post');
+	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+// https://www.scrapingbee.com/documentation/#forward_headers_pure : false is the default, so a
+// false value still needs forward_headers=true for Spb- headers to reach the page.
+it('still forwards Spb- headers when forward_headers_pure is false', async () => {
+	const seen = respond(
+		Response.json({}, { headers: spb(1, 200, 'https://httpbin.org/anything') }),
+	);
+	await api.web.post({
+		url: 'https://httpbin.org/anything',
+		data: 'KEY_1=VALUE_1',
+		headers: { 'Accept-Language': 'en-US' },
+		forward_headers_pure: false,
+	});
+	expect(query(seen)).toEqual({
+		url: 'https://httpbin.org/anything',
+		forward_headers_pure: 'false',
+		forward_headers: 'true',
+	});
+	expect(only(seen).headers.get('spb-accept-language')).toBe('en-US');
+});
+
+// A Blob lowercases its type, so the content type also goes as its own header:
+// a multipart boundary is case-sensitive.
+it('keeps the case of a multipart boundary in the forwarded content type', async () => {
+	const seen = respond(
+		Response.json({}, { headers: spb(1, 200, 'https://httpbin.org/anything') }),
+	);
+	const body =
+		'--MyBoundary\r\nContent-Disposition: form-data; name="KEY_1"\r\n\r\nVALUE_1\r\n--MyBoundary--\r\n';
+	await api.web.post({
+		url: 'https://httpbin.org/anything',
+		data: body,
+		content_type: 'multipart/form-data; boundary=MyBoundary',
+	});
+	const call = only(seen);
+	expect(call.headers.get('content-type')).toBe(
+		'multipart/form-data; boundary=MyBoundary',
+	);
+	expect(await new Response(call.body).text()).toBe(body);
+});
+
+it('keeps forwarded header values and body text out of an error', async () => {
+	respond(
+		Response.json(
+			{
+				message:
+					'Target refused Bearer target-token-4821 with body account=acme-77&pin=9931',
+			},
+			{ status: 400 },
+		),
+	);
+	const error = await rejection(
+		api.web.post({
+			url: 'https://httpbin.org/anything',
+			data: 'account=acme-77&pin=9931',
+			headers: { Authorization: 'Bearer target-token-4821' },
+		}),
+	);
+	expect(error.status).toBe(400);
+	const shown = `${error.message} ${JSON.stringify(error.body ?? null)}`;
+	expect(shown).toContain('Target refused');
+	expect(shown).not.toContain('target-token-4821');
+	expect(shown).not.toContain('pin=9931');
+});
+
+// fetch refuses a header value with a line break by quoting it in a TypeError.
+it('refuses a forwarded header fetch cannot send, without quoting it', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
+	const error = await rejection(
+		api.web.post({
+			url: 'https://httpbin.org/anything',
+			data: 'KEY_1=VALUE_1',
+			headers: { Authorization: 'Bearer private-token\nsecond-line' },
+		}),
+	);
+	expect(error.message).toContain('nothing was sent');
+	expect(error.message).not.toContain('private-token');
+	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+// "`max_cost` applies only to Auto-Mode" and "Do not combine `mode=auto` with `render_js`,
+// `premium_proxy`, `stealth_proxy` [...]; the API returns `400`." (https://www.scrapingbee.com/llms/html-api.txt)
+it('refuses max_cost without Auto-Mode and Auto-Mode with manual rendering or proxies', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
+	const url = 'https://www.scrapingbee.com/';
+	await expect(api.web.scrape({ url, max_cost: 5 })).rejects.toThrow(
+		"Invalid input for scrapingbee web.scrape: max_cost needs mode 'auto'",
+	);
+	await expect(
+		api.web.scrape({ url, mode: 'auto', render_js: false }),
+	).rejects.toThrow("mode 'auto' picks render_js itself");
+	await expect(
+		api.web.scrape({
+			url,
+			mode: 'auto',
+			premium_proxy: true,
+			stealth_proxy: true,
+		}),
+	).rejects.toThrow("mode 'auto' picks premium_proxy, stealth_proxy itself");
+	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+it('refuses extract_rules that are not JSON before any request', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
+	type Rules = NonNullable<
+		Parameters<typeof api.web.scrape>[0]['extract_rules']
+	>;
+	const rules: Rules = { title: 'h1' };
+	// A cyclic object: only code can build one, JSON input cannot.
+	Reflect.set(rules, 'again', rules);
+	await expect(
+		api.web.scrape({
+			url: 'https://www.scrapingbee.com/',
+			extract_rules: rules,
+		}),
+	).rejects.toThrow(
+		'Invalid input for scrapingbee web.scrape: extract_rules is not JSON',
+	);
 	expect(fetchSpy).not.toHaveBeenCalled();
 });
 

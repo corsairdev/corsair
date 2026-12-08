@@ -119,6 +119,26 @@ export function queryValue(value: unknown, join?: string): unknown {
 	return value;
 }
 
+/**
+ * Auto-Mode rules from the HTML API reference: `max_cost` "applies only to
+ * Auto-Mode", and `mode=auto` with `render_js`, `premium_proxy` or
+ * `stealth_proxy` answers 400. Only web.scrape has these fields.
+ */
+function autoModeConflict(input: Record<string, unknown>): string | undefined {
+	const set = (name: string) =>
+		input[name] !== undefined && input[name] !== null;
+	if (set('max_cost') && input.mode !== 'auto') {
+		return "max_cost needs mode 'auto'";
+	}
+	if (input.mode === 'auto') {
+		const manual = ['render_js', 'premium_proxy', 'stealth_proxy'].filter(set);
+		if (manual.length > 0) {
+			return `mode 'auto' picks ${manual.join(', ')} itself, so leave ${manual.length === 1 ? 'it' : 'them'} out`;
+		}
+	}
+	return undefined;
+}
+
 /** A numeric response header (`Spb-cost`), or null when it is missing or not a number. */
 function headerNumber(value: string | null): number | null {
 	if (value === null || value.trim() === '') return null;
@@ -143,6 +163,12 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 				`Invalid input for scrapingbee ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
 			);
 		}
+		const autoMode = autoModeConflict(
+			parsedInput.data as Record<string, unknown>,
+		);
+		if (autoMode) {
+			throw new Error(`Invalid input for scrapingbee ${id}: ${autoMode}`);
+		}
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
@@ -156,6 +182,8 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 		const headers: Record<string, string> = {};
 		let forwardedBody: string | undefined;
 		let forwardedType: string | undefined;
+		// Forwarded header values and body text, scrubbed from errors like the key.
+		const forwardedValues: string[] = [];
 		for (const field of fields) {
 			const value = valid[field.name];
 			delete valid[field.name];
@@ -167,17 +195,26 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 					break;
 				case 'jsonQuery':
 					// ScrapingBee takes JSON-valued parameters as stringified JSON.
-					query[field.wire] = JSON.stringify(value);
+					try {
+						query[field.wire] = JSON.stringify(value);
+					} catch {
+						// Only code can pass a cyclic object; JSON input cannot.
+						throw new Error(
+							`Invalid input for scrapingbee ${id}: ${field.name} is not JSON`,
+						);
+					}
 					break;
 				case 'forwardHeaders':
 					for (const [name, header] of Object.entries(
 						value as Record<string, string>,
 					)) {
 						headers[`Spb-${name}`] = header;
+						forwardedValues.push(header);
 					}
 					break;
 				case 'bodyText':
 					forwardedBody = String(value);
+					forwardedValues.push(forwardedBody);
 					break;
 				case 'bodyType':
 					forwardedType = String(value);
@@ -186,10 +223,11 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 		}
 
 		// Forwarded headers need forward_headers (or forward_headers_pure) set.
+		// forward_headers_pure: false is the default, so it does not count.
 		if (
 			Object.keys(headers).some((name) => name.startsWith('Spb-')) &&
 			query.forward_headers === undefined &&
-			query.forward_headers_pure === undefined
+			query.forward_headers_pure !== true
 		) {
 			query.forward_headers = true;
 		}
@@ -201,7 +239,10 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 			query,
 			headers,
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			sensitive: [
+				...customerMapKeys(operation.input, parsedInput.data),
+				...forwardedValues,
+			],
 		};
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
@@ -209,10 +250,12 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 			if (value !== undefined) body[wire(name)] = value;
 		}
 		if (forwardedBody !== undefined) {
-			// Sent as a Blob so core forwards the bytes as they are, with their type.
-			request.body = new Blob([forwardedBody], {
-				type: forwardedType ?? 'application/x-www-form-urlencoded',
-			});
+			// Sent as a Blob so the bytes go as they are. The type also goes as its
+			// own header, because a Blob lowercases its type (a multipart boundary
+			// is case-sensitive).
+			const type = forwardedType ?? 'application/x-www-form-urlencoded';
+			request.body = new Blob([forwardedBody], { type });
+			request.headers = { ...request.headers, 'Content-Type': type };
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.

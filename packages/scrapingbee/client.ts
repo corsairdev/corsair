@@ -515,6 +515,35 @@ function retryAfterMs(value: string | null): number | undefined {
 	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
 }
 
+/** An HTTP header name (RFC 9110 token). */
+const HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+
+/** False for a value fetch refuses: NUL, CR, LF or a character above U+00FF. */
+function sendableHeaderValue(value: string): boolean {
+	for (let index = 0; index < value.length; index++) {
+		const code = value.charCodeAt(index);
+		if (code === 0 || code === 10 || code === 13 || code > 255) return false;
+	}
+	return true;
+}
+
+/**
+ * fetch refuses a bad header with a TypeError that quotes the whole value, and
+ * a forwarded header can hold a credential, so check first and name neither
+ * the header nor its value.
+ */
+function assertSendableHeaders(
+	headers: Record<string, string> | undefined,
+): void {
+	for (const [name, value] of Object.entries(headers ?? {})) {
+		if (!HEADER_NAME.test(name) || !sendableHeaderValue(value)) {
+			throw new Error(
+				'scrapingbee: a forwarded header has a name or value HTTP cannot carry (a line break, NUL or a character above U+00FF); nothing was sent',
+			);
+		}
+	}
+}
+
 /** A scraped page as ScrapingBee returned it: the body bytes and the response headers. */
 export type ScrapingbeePage = {
 	bytes: Uint8Array;
@@ -560,6 +589,7 @@ export async function makeScrapingbeePageRequest(
 		options.body instanceof Blob
 			? options.body.type || undefined
 			: mediaTypeFor(options);
+	assertSendableHeaders(options.headers);
 	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(url, {
 			method: options.method,
