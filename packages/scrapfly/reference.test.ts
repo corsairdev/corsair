@@ -565,6 +565,21 @@ it('pages a crawl search with the cursor, resending query and crawl_ids', async 
 	).rejects.toThrow('Invalid input');
 });
 
+// A body of 200,000 distinct words: spreading its redaction parts into push()
+// overflowed the call stack before any request (CodeRabbit round 3).
+it('sends a forwarded body of 200,000 words', async () => {
+	const seen = respond(
+		Response.json(scrapeAnswer(), { headers: cost(1, 978) }),
+	);
+	const body = Array.from({ length: 200_000 }, (_, i) => `w${i}`).join(' ');
+	await api.scrape.post({
+		url: 'https://httpbin.dev/anything',
+		body,
+		content_type: 'text/plain',
+	});
+	await expect(bodyText(only(seen))).resolves.toBe(body);
+});
+
 it('scrubs one forwarded field or header value quoted alone in an error', async () => {
 	respond(
 		Response.json(

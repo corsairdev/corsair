@@ -285,7 +285,9 @@ export function createScrapflyOperation<Id extends ScrapflyOperationId>(
 					// headers[name] values go to the target: caller data, like the body.
 					if (field.wire === 'headers' && typeof value === 'object') {
 						for (const header of Object.values(value)) {
-							forwardedValues.push(...forwardedParts(String(header)));
+							for (const part of forwardedParts(String(header))) {
+								forwardedValues.push(part);
+							}
 						}
 					}
 					break;
@@ -305,7 +307,8 @@ export function createScrapflyOperation<Id extends ScrapflyOperationId>(
 				}
 				case 'bodyText':
 					forwardedBody = String(value);
-					forwardedValues.push(...forwardedParts(forwardedBody));
+					for (const part of forwardedParts(forwardedBody))
+						forwardedValues.push(part);
 					break;
 				case 'queryBodyType':
 					query[field.wire] = String(value);
