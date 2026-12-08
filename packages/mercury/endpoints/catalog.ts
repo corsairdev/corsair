@@ -664,17 +664,17 @@ export const mercuryEndpointMeta = {
 			'List vendors with their IDs. Mercury GET /api/v1/books/vendors.',
 	},
 	'books.updateBill': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Edit a bill (accounts payable). Mercury PATCH /api/v1/books/bill/{billId}.',
 	},
 	'books.updateInvoice': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Edit an invoice (accounts receivable). Mercury PATCH /api/v1/books/invoice/{invoiceId}.',
 	},
 	'books.updateJournalEntries': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update multiple journal entries. Mercury PUT /api/v1/books/journal-entries.',
 	},
@@ -783,7 +783,7 @@ export const mercuryEndpointMeta = {
 			'Delete a customer. Mercury DELETE /api/v1/ar/customers/{customerId}.',
 	},
 	'customers.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a customer. Mercury POST /api/v1/ar/customers/{customerId}.',
 	},

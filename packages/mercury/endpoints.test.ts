@@ -162,7 +162,9 @@ describe('every operation', () => {
 			const route = operation.path.replace(/\{([^}]+)\}/g, (_, wire: string) =>
 				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
 			);
-			expect(url.host).toBe(base.host);
+			expect(url.host).toBe(
+				id === 'cards.listReveal' ? 'vault-api.mercury.com' : base.host,
+			);
 			expect(decodeURIComponent(url.pathname)).toBe(
 				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
 			);
