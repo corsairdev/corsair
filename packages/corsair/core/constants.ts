@@ -406,6 +406,7 @@ export const BaseProviders = [
 	'googlecloud',
 	'googledriveactivity',
 	'googleforms',
+	'googlemerchantcenter',
 	'googlephotos',
 	'googleclassroom',
 	'googlecloudvision',
@@ -1406,6 +1407,7 @@ export const ProviderDisplayNames = {
 	googlecloud: 'Google Cloud',
 	googledriveactivity: 'Google Drive Activity',
 	googleforms: 'Google Forms',
+	googlemerchantcenter: 'Google Merchant Center',
 	googlephotos: 'Google Photos',
 	googleclassroom: 'Google Classroom',
 	googlecloudvision: 'Google Cloud Vision',
@@ -2413,6 +2415,7 @@ export type AllProviders =
 	| 'googlecloud'
 	| 'googledriveactivity'
 	| 'googleforms'
+	| 'googlemerchantcenter'
 	| 'googlephotos'
 	| 'googleclassroom'
 	| 'googlecloudvision'
