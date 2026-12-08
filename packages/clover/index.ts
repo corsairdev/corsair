@@ -143,14 +143,15 @@ export function clover<const T extends CloverPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: CloverKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
 				return (
-					options.webhookSecret ??
-					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ??
+					((isDefaultTenant ? options.webhookSecret?.trim() : undefined) ||
+						(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature()))) ??
 					''
 				);
 			}
-			if (options.key) return options.key;
+			if (isDefaultTenant && options.key) return options.key;
 			if (ctx.authType === 'oauth_2') return oauthKey(ctx);
 			const key = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (!key) throw new AuthMissingError('clover', 'api_key');

@@ -67,21 +67,20 @@ const delivery: CorsairWebhook<CloverContext, Notification, Notification> = {
 	match: (request) =>
 		Boolean(authHeader(request.headers)) && matchCloverWebhook(request),
 	handler: async (ctx, request) => {
-		const secret = ctx.key;
-		const auth = authHeader(request.headers);
-		const supplied = Buffer.from(auth ?? '');
-		const expected = Buffer.from(secret);
-		if (
-			request.hubVerified !== true &&
-			(!secret ||
+		if (request.hubVerified !== true) {
+			const supplied = Buffer.from(authHeader(request.headers) ?? '');
+			const expected = Buffer.from(ctx.key ?? '');
+			if (
+				!expected.length ||
 				supplied.length !== expected.length ||
-				!timingSafeEqual(supplied, expected))
-		) {
-			return {
-				success: false,
-				statusCode: 401,
-				error: 'Invalid Clover Auth Code',
-			};
+				!timingSafeEqual(supplied, expected)
+			) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid Clover Auth Code',
+				};
+			}
 		}
 		const parsed = payload.safeParse(parse(request.rawBody ?? request.payload));
 		return parsed.success

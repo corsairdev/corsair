@@ -13,13 +13,50 @@ const consentHosts = {
 	la: 'www.la.clover.com',
 } as const;
 
-export const cloverAccountFields = ['merchant_id', 'app_id'] as const;
+export const cloverAccountFields = [
+	'merchant_id',
+	'app_id',
+	'api_domain',
+] as const;
 export type CloverAuthOptions = {
 	region?: keyof typeof productionHosts;
 	sandbox?: boolean;
 	webhookSecret?: string;
 };
-export type CloverStoredKeys = object;
+
+const tenantOrigins: Readonly<Partial<Record<string, CloverAuthOptions>>> = {
+	'https://api.clover.com': { region: 'na' },
+	'https://api.eu.clover.com': { region: 'eu' },
+	'https://api.la.clover.com': { region: 'la' },
+	'https://apisandbox.dev.clover.com': { sandbox: true },
+};
+
+export type CloverStoredKeys = {
+	get_api_domain?: () => Promise<string | null | undefined>;
+};
+
+type CloverConnection = {
+	tenantId?: string;
+	options: CloverAuthOptions;
+	keys?: CloverStoredKeys;
+};
+
+export async function resolveCloverConnection(
+	ctx: CloverConnection,
+): Promise<CloverAuthOptions> {
+	if ((ctx.tenantId ?? 'default') === 'default') return ctx.options;
+	const stored = await ctx.keys?.get_api_domain?.().catch((error: unknown) => {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	});
+	const origin = stored?.trim().replace(/\/+$/, '');
+	if (!origin) return {};
+	const connection = tenantOrigins[origin];
+	if (!Object.hasOwn(tenantOrigins, origin) || !connection)
+		throw new Error('Use a documented Clover API origin');
+	return connection;
+}
 
 function platformHost(options: CloverAuthOptions) {
 	return options.sandbox
@@ -27,25 +64,26 @@ function platformHost(options: CloverAuthOptions) {
 		: productionHosts[options.region ?? 'na'];
 }
 
-export function resolveCloverTarget(
-	ctx: { key: string; options: CloverAuthOptions },
+export async function resolveCloverTarget(
+	ctx: CloverConnection & { key: string },
 	host?: string,
 ) {
+	const options = await resolveCloverConnection(ctx);
 	const ecommerce = host === 'scl.clover.com';
 	if (
 		(ecommerce || host === 'api.clover.com') &&
-		ctx.options.region &&
-		ctx.options.region !== 'na'
+		options.region &&
+		options.region !== 'na'
 	) {
 		throw new Error(
 			'Clover Ecommerce and recurring routes in this plugin require a North American merchant',
 		);
 	}
 	const domain = ecommerce
-		? ctx.options.sandbox
+		? options.sandbox
 			? 'scl-sandbox.dev.clover.com'
 			: 'scl.clover.com'
-		: platformHost(ctx.options);
+		: platformHost(options);
 	return {
 		base: `https://${domain}`,
 		headers: {
@@ -177,7 +215,8 @@ export function createCloverOAuthKeyBuilder(options: CloverAuthOptions) {
 				if (!credentials.client_id || !token)
 					throw new AuthMissingError('clover', 'oauth_2');
 				try {
-					const next = await tokenRequest(options, 'refresh', {
+					const connection = await resolveCloverConnection({ ...ctx, options });
+					const next = await tokenRequest(connection, 'refresh', {
 						client_id: credentials.client_id,
 						refresh_token: token,
 					});

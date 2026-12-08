@@ -24,6 +24,16 @@ it('preserves all merchant events in a Clover app delivery', async () => {
 	await expect(
 		cloverWebhooks.events.delivery.handler(ctx, { headers, payload: body }),
 	).resolves.toEqual({ success: true, data: body });
+	const deliveredFromHub = await cloverWebhooks.events.delivery.handler(
+		{} as CloverContext,
+		{
+			hubVerified: true,
+			headers: {},
+			payload: body,
+		},
+	);
+	expect(deliveredFromHub).toMatchObject({ success: true, data: body });
+	expect(deliveredFromHub?.statusCode ?? 200).toBe(200);
 	await expect(
 		cloverWebhooks.events.delivery.handler(ctx, {
 			headers: { 'X-Clover-Auth': 'wrong' },
@@ -41,7 +51,8 @@ it('routes the unsigned verification ping only with an explicit Clover app', asy
 		externalId: 'DRKVJT2ZRRRSC',
 	});
 	await expect(
-		cloverWebhooks.events.verify.handler(ctx, {
+		cloverWebhooks.events.verify.handler({} as CloverContext, {
+			hubVerified: true,
 			payload: body,
 			headers: {},
 			query,
