@@ -36,6 +36,8 @@ import {
 	matchMailgunWebhook,
 } from './webhooks';
 
+export { parseMailgunWebhookBody } from './webhooks';
+
 export type MailgunPluginOptions = MailgunAuthOptions & {
 	authType?: PickAuth<'api_key'>;
 	/** The Mailgun private API key. */

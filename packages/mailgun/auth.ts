@@ -7,7 +7,7 @@ const hosts = {
 	au: 'https://api.au.mailgun.net',
 } as const;
 
-export const mailgunAccountFields = ['region'] as const;
+export const mailgunAccountFields = ['region', 'mailgun_callback_id'] as const;
 export type MailgunAuthOptions = { region?: keyof typeof hosts };
 export type MailgunStoredKeys = {
 	get_region?: () => Promise<string | null | undefined>;

@@ -1235,7 +1235,7 @@ await corsair.mailgun.api.accountWebhooks.webhooks.create({ event_types: 'accept
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `description` | `string` | No | Description for the webhook |
-| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained` | Yes | Event types to subscribe to. Use multiple times to specify multiple event types. Maximum of 3 unique URLs per event type. |
+| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained \| (accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained)[]` | Yes | Event types to subscribe to. Use multiple times to specify multiple event types. Maximum of 3 unique URLs per event type. |
 | `url` | `string` | Yes | URL for webhook to be sent to |
 | `exclude_subaccounts` | `boolean` | No | If true, the webhook applies only to domains on this account and not to domains on its subaccounts |
 
@@ -1304,7 +1304,7 @@ await corsair.mailgun.api.accountWebhooks.webhooks.update({ webhook_id: '507f1f7
 |------|------|----------|-------------|
 | `webhook_id` | `string` | Yes | The webhook ID to update |
 | `description` | `string` | No | Description for the webhook |
-| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained` | Yes | Event types to subscribe to. Use multiple times to specify multiple event types. Maximum of 3 unique URLs per event type. |
+| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained \| (accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained)[]` | Yes | Event types to subscribe to. Use multiple times to specify multiple event types. Maximum of 3 unique URLs per event type. |
 | `url` | `string` | Yes | URL for webhook to be sent to |
 | `exclude_subaccounts` | `boolean` | No | If true, the webhook applies only to domains on this account and not to domains on its subaccounts |
 
@@ -1948,7 +1948,10 @@ Import allowlist (POST /v3/&#123;domain_name&#125;/whitelists/import).
 **Risk:** `write`
 
 ```ts
-await corsair.mailgun.api.allowlist.import.create({ domain_name: 'test.com', file: 'orders.csv' });
+await corsair.mailgun.api.allowlist.import.create({
+	domain_name: 'mg.northwind.test',
+	file: { base64: 'YWRkcmVzcwphZGFAbm9ydGh3aW5kLnRlc3QK', filename: 'allowlist.csv', contentType: 'text/csv' },
+});
 ```
 
 **Input**
@@ -1956,7 +1959,24 @@ await corsair.mailgun.api.allowlist.import.create({ domain_name: 'test.com', fil
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain_name` | `string` | Yes | Domain to update allowlist for |
-| `file` | `string` | Yes | CSV file |
+| `file` | `string \| object \| custom` | Yes | CSV file to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -2031,18 +2051,8 @@ await corsair.mailgun.api.allowlist.whitelists.get({ domain_name: 'test.com', va
 |------|------|----------|-------------|
 | `type` | `string \| null` | No | Type of allowlist |
 | `value` | `string \| null` | No | Domain or address allowlisted |
-| `createdAt` | `object \| null` | No | Timestamp for when the entry was created in RFC822 format |
+| `createdAt` | `string \| null` | No | Timestamp for when the entry was created in RFC822 format |
 | `reason` | `string \| null` | No | User-provided reason for allowlisting |
-
-<AccordionGroup>
-<Accordion title="createdAt full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -2086,8 +2096,7 @@ await corsair.mailgun.api.allowlist.whitelists.list({ domain_name: 'test.com', a
 {
   type?: string | null,
   value?: string | null,
-  createdAt?: {
-  } | null,
+  createdAt?: string | null,
   reason?: string | null
 }[] | null
 ```
@@ -2118,7 +2127,7 @@ await corsair.mailgun.api.allowlist.whitelists.list({ domain_name: 'test.com', a
 
 List statistic v2 (POST /v2/bounce-classification/metrics).
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
 await corsair.mailgun.api.bounceClassification.metrics.create({});
@@ -2128,8 +2137,8 @@ await corsair.mailgun.api.bounceClassification.metrics.create({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `start` | `object` | No | A start timestamp (default: 7 days before current time). Must be in RFC 2822 format: https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#date-format |
-| `end` | `object` | No | An end timestamp (default: current time). Must be in RFC 2822 format: https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#date-format |
+| `start` | `string` | No | A start timestamp (default: 7 days before current time). Must be in RFC 2822 format: https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#date-format |
+| `end` | `string` | No | An end timestamp (default: current time). Must be in RFC 2822 format: https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#date-format |
 | `resolution` | `day \| hour` | No | Resolution of the metrics. |
 | `duration` | `string` | No | A duration in the format of '48h' '60m' '30s'. If duration is provided then it is calculated from the end date and overwrites the start date. |
 | `dimensions` | `(entity-name \| domain.name \| envelope.sending-ip \| account.name \| envelope.i-ip-pool-name \| tags \| tag \| recipient-domain \| group-id \| criticality \| severity \| category \| timestamp)[]` | No | Dimensions. |
@@ -2139,22 +2148,6 @@ await corsair.mailgun.api.bounceClassification.metrics.create({});
 | `pagination` | `object` | No | Attributes used for pagination and sorting. |
 
 <AccordionGroup>
-<Accordion title="start full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="end full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="filter full type">
 
 ```ts
@@ -2272,7 +2265,7 @@ await corsair.mailgun.api.bounces.add({
 		address: 'foo@bar.com',
 		code: '550',
 		error: 'invalid parameters',
-		created_at: {},
+		created_at: 'Tue, 09 Aug 2011 20:50:27 -0000',
 	}],
 });
 ```
@@ -2292,8 +2285,7 @@ await corsair.mailgun.api.bounces.add({
   address: string,
   code: string,
   error: string,
-  created_at: {
-  }
+  created_at: string
 }[]
 ```
 </Accordion>
@@ -2401,17 +2393,7 @@ await corsair.mailgun.api.bounces.get({ domain_name: 'test.com', address: 'foo@b
 | `address` | `string \| null` | No | Email address for the original recipient |
 | `code` | `string \| null` | No | SMTP error code |
 | `error` | `string \| null` | No | SMTP error message |
-| `created_at` | `object \| null` | No | Timestamp for when the Bounce event was received in RFC822 format |
-
-<AccordionGroup>
-<Accordion title="created_at full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
+| `created_at` | `string \| null` | No | Timestamp for when the Bounce event was received in RFC822 format |
 
 
 
@@ -2426,7 +2408,10 @@ Import list of bounces.
 **Risk:** `write`
 
 ```ts
-await corsair.mailgun.api.bounces.import.create({ domain_name: 'test.com', file: 'orders.csv' });
+await corsair.mailgun.api.bounces.import.create({
+	domain_name: 'mg.northwind.test',
+	file: { base64: 'YWRkcmVzcyxjb2RlLGVycm9yCmFkYUBub3J0aHdpbmQudGVzdCw1NTAsTWFpbGJveCB1bmF2YWlsYWJsZQo=', filename: 'bounces.csv', contentType: 'text/csv' },
+});
 ```
 
 **Input**
@@ -2434,7 +2419,24 @@ await corsair.mailgun.api.bounces.import.create({ domain_name: 'test.com', file:
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain_name` | `string` | Yes | Domain to update bounces for |
-| `file` | `string` | Yes | CSV file |
+| `file` | `string \| object \| custom` | Yes | CSV file to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -2491,8 +2493,7 @@ await corsair.mailgun.api.bounces.list({
   address?: string | null,
   code?: string | null,
   error?: string | null,
-  created_at?: {
-  } | null
+  created_at?: string | null
 }[] | null
 ```
 </Accordion>
@@ -2527,10 +2528,7 @@ Add complaints (POST /v3/&#123;domain_name&#125;/complaints).
 ```ts
 await corsair.mailgun.api.complaints.add({
 	domain_name: 'test.com',
-	body: [{
-		address: 'foo@bar.com',
-		created_at: {},
-	}],
+	body: [{ address: 'foo@bar.com', created_at: 'Tue, 09 Aug 2011 20:50:27 -0000' }],
 });
 ```
 
@@ -2547,8 +2545,7 @@ await corsair.mailgun.api.complaints.add({
 ```ts
 {
   address: string,
-  created_at: {
-  }
+  created_at: string
 }[]
 ```
 </Accordion>
@@ -2654,17 +2651,7 @@ await corsair.mailgun.api.complaints.get({ domain_name: 'test.com', address: 'fo
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `address` | `string \| null` | No | Email address for the original recipient |
-| `created_at` | `object \| null` | No | Timestamp for when the Complaint event was received in RFC822 format |
-
-<AccordionGroup>
-<Accordion title="created_at full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
+| `created_at` | `string \| null` | No | Timestamp for when the Complaint event was received in RFC822 format |
 
 
 
@@ -2679,7 +2666,10 @@ Import complaint list.
 **Risk:** `write`
 
 ```ts
-await corsair.mailgun.api.complaints.import.create({ domain_name: 'test.com', file: 'orders.csv' });
+await corsair.mailgun.api.complaints.import.create({
+	domain_name: 'mg.northwind.test',
+	file: { base64: 'YWRkcmVzcwphZGFAbm9ydGh3aW5kLnRlc3QK', filename: 'complaints.csv', contentType: 'text/csv' },
+});
 ```
 
 **Input**
@@ -2687,7 +2677,24 @@ await corsair.mailgun.api.complaints.import.create({ domain_name: 'test.com', fi
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain_name` | `string` | Yes | Domain to update complaints for |
-| `file` | `string` | Yes | CSV file |
+| `file` | `string \| object \| custom` | Yes | CSV file to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -2738,8 +2745,7 @@ await corsair.mailgun.api.complaints.list({ domain_name: 'test.com', address: 'f
 ```ts
 {
   address?: string | null,
-  created_at?: {
-  } | null
+  created_at?: string | null
 }[] | null
 ```
 </Accordion>
@@ -3395,8 +3401,8 @@ await corsair.mailgun.api.domainKeys.list({ page: 'next', limit: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page` | `string` | Yes | Encoded paging information, provided via 'next', 'previous' links |
-| `limit` | `number` | Yes | Limits the number of items returned in a request |
+| `page` | `string` | No | Encoded paging information, provided via 'next', 'previous' links |
+| `limit` | `number` | No | Limits the number of items returned in a request |
 | `signing_domain` | `string` | No | Filter by signing domain |
 | `selector` | `string` | No | Filter by selector |
 
@@ -3842,7 +3848,7 @@ await corsair.mailgun.api.domains.list({ limit: 20, skip: 0 });
 
 Update domain (PUT /v4/domains/&#123;name&#125;).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mailgun.api.domains.update({ name: 'hard bounce rate' });
@@ -4961,19 +4967,9 @@ await corsair.mailgun.api.domainTracking.status.list({ domain: 'mg.northwind.tes
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `object \| null` | No | Status of certificate. Either 'expired' 'processing' 'active' or 'error' |
+| `status` | `string \| null` | No | Status of certificate. Either 'expired' 'processing' 'active' or 'error' |
 | `error` | `string \| null \| null` | No | An error message if an error occurred. Null if there is no error. |
 | `certificate` | `string \| null` | No | The x509 certificate in PEM format. Present only if the certificate status is 'active' 'error' or 'expired' |
-
-<AccordionGroup>
-<Accordion title="status full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -5249,7 +5245,7 @@ await corsair.mailgun.api.domainWebhooks.createMany({ domain: 'mg.northwind.test
 |------|------|----------|-------------|
 | `domain` | `string` | Yes | The domain name to create webhooks for |
 | `url` | `string` | Yes | The webhook URL that will receive POST requests |
-| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained` | Yes | Event types. Use multiple times to specify multiple event types. |
+| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained \| (accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained)[]` | Yes | Event types. Use multiple times to specify multiple event types. |
 
 
 
@@ -5447,7 +5443,7 @@ await corsair.mailgun.api.domainWebhooks.updateMany({ domain: 'mg.northwind.test
 |------|------|----------|-------------|
 | `domain` | `string` | Yes | The domain name to update webhooks for |
 | `url` | `string` | Yes | The webhook URL to update |
-| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained` | Yes | Event types to associate with this URL. Use multiple times to specify multiple event types. This replaces the existing associations. |
+| `event_types` | `accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained \| (accepted \| clicked \| opened \| unsubscribed \| delivered \| permanent_fail \| temporary_fail \| complained)[]` | Yes | Event types to associate with this URL. Use multiple times to specify multiple event types. This replaces the existing associations. |
 
 
 
@@ -5822,7 +5818,7 @@ Remove domain from dynamic IP pools.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailgun.api.dynamicIpPools.dynamicPools.delete({ name: 'hard bounce rate', replacement_ip: '192.0.2.21', replacement_pool_id: '5c1a3e7671d81c04c017d5c7' });
+await corsair.mailgun.api.dynamicIpPools.dynamicPools.delete({ name: 'mg.northwind.test', replacement_ip: '192.0.2.21' });
 ```
 
 **Input**
@@ -5830,8 +5826,8 @@ await corsair.mailgun.api.dynamicIpPools.dynamicPools.delete({ name: 'hard bounc
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Domain name |
-| `replacement_ip` | `string` | Yes | A valid IP address or 'shared'. This field can be specified multiple times if all provided IPs are dedicated. Cannot be provided if providing 'replacement_pool_id' param |
-| `replacement_pool_id` | `string` | Yes | A valid dedicated IP pool ID to assign to the domain. Cannot be provided if providing 'replacement_ip' param |
+| `replacement_ip` | `string \| string[]` | No | A valid IP address or 'shared'. This field can be specified multiple times if all provided IPs are dedicated. Cannot be provided if providing 'replacement_pool_id' param |
+| `replacement_pool_id` | `string` | No | A valid dedicated IP pool ID to assign to the domain. Cannot be provided if providing 'replacement_ip' param |
 
 
 
@@ -5922,7 +5918,12 @@ await corsair.mailgun.api.dynamicIpPools.dynamicPools.update({ pool_name: 'trans
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
 
 
 ---
@@ -6823,7 +6824,13 @@ await corsair.mailgun.api.ipPools.add({ description: 'Production alerts webhook'
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `pool_id` | `string \| null` | No | — |
+
 
 
 ---
@@ -6849,7 +6856,12 @@ await corsair.mailgun.api.ipPools.delegate.delete({ pool_id: '658041ae44842b99ee
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
 
 
 ---
@@ -6875,7 +6887,12 @@ await corsair.mailgun.api.ipPools.delegate.update({ pool_id: '658041ae44842b99ee
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
 
 
 ---
@@ -6902,7 +6919,24 @@ await corsair.mailgun.api.ipPools.delete({ pool_id: '658041ae44842b99ee2eaa1b', 
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allowed full type">
+
+```ts
+{
+  dedicated?: number | null,
+  shared?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -6932,7 +6966,36 @@ await corsair.mailgun.api.ipPools.domains.list({ pool_id: '658041ae44842b99ee2ea
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  linked_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  first?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -6957,7 +7020,29 @@ await corsair.mailgun.api.ipPools.get({ pool_id: '658041ae44842b99ee2eaa1b' });
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```ts
+{
+  description?: string | null,
+  ips?: string[] | null,
+  is_linked?: boolean | null,
+  linked_domains?: string[] | null,
+  name?: string | null,
+  pool_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -6983,7 +7068,12 @@ await corsair.mailgun.api.ipPools.ips.add({ ip: '1.2.3.4', pool_id: '658041ae448
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
 
 
 ---
@@ -7009,7 +7099,12 @@ await corsair.mailgun.api.ipPools.ips.delete({ ip: '1.2.3.4', pool_id: '658041ae
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
 
 
 ---
@@ -7038,7 +7133,12 @@ await corsair.mailgun.api.ipPools.ipsJson.add({
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
 
 
 ---
@@ -7116,7 +7216,12 @@ await corsair.mailgun.api.ipPools.update({ pool_id: '658041ae44842b99ee2eaa1b' }
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
 
 
 ---
@@ -7651,7 +7756,12 @@ await corsair.mailgun.api.ips.requestNew.add({});
 **Input:** _empty object_
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
 
 
 ---
@@ -7671,7 +7781,24 @@ await corsair.mailgun.api.ips.requestNew.list({});
 **Input:** _empty object_
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allowed full type">
+
+```ts
+{
+  dedicated?: number | null,
+  shared?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -7961,6 +8088,7 @@ await corsair.mailgun.api.limits.get({ metric: 'hard_bounce_rate' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `metric` | `string` | Yes | The metric that identifies this limit |
+| `on_behalf_of` | `string` | No | Subaccount ID |
 
 
 
@@ -8277,7 +8405,7 @@ await corsair.mailgun.api.limits.update({ metric: 'hard_bounce_rate', limit: '.9
 
 List logs (POST /v1/analytics/logs).
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
 await corsair.mailgun.api.logs.create({ duration: '1m' });
@@ -8999,7 +9127,10 @@ Bulk upload members to a mailing list (CSV).
 **Risk:** `write`
 
 ```ts
-await corsair.mailgun.api.mailingLists.membersCsv.create({ list_address: 'subscribers@mg.northwind.test' });
+await corsair.mailgun.api.mailingLists.membersCsv.create({
+	list_address: 'subscribers@mg.northwind.test',
+	members: { base64: 'YWRkcmVzcyxuYW1lCmFkYUBub3J0aHdpbmQudGVzdCxBZGEgTG92ZWxhY2UK', filename: 'members.csv', contentType: 'text/csv' },
+});
 ```
 
 **Input**
@@ -9009,7 +9140,24 @@ await corsair.mailgun.api.mailingLists.membersCsv.create({ list_address: 'subscr
 | `list_address` | `string` | Yes | The mailing list's address |
 | `subscribed` | `boolean` | No | — |
 | `upsert` | `boolean` | No | — |
-| `members` | `string` | No | Absolute path to the CSV file |
+| `members` | `string \| object \| custom` | No | CSV file to upload |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -9051,7 +9199,7 @@ Bulk upload members to a mailing list (JSON).
 **Risk:** `write`
 
 ```ts
-await corsair.mailgun.api.mailingLists.membersJson.create({ list_address: 'subscribers@mg.northwind.test', members: 'absolute/path/to/file/members.csv' });
+await corsair.mailgun.api.mailingLists.membersJson.create({ list_address: 'subscribers@mg.northwind.test', members: '["ada@northwind.test"]' });
 ```
 
 **Input**
@@ -9059,8 +9207,23 @@ await corsair.mailgun.api.mailingLists.membersJson.create({ list_address: 'subsc
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `list_address` | `string` | Yes | The mailing list's address |
-| `members` | `string \| any` | Yes | Mailing list recipients in JSON array format. Can be, either, an array of string addresses or an array of ListMemberRequest JSON objects. |
+| `members` | `string \| string[] \| object[]` | Yes | Mailing list recipients in JSON array format. Can be, either, an array of string addresses or an array of ListMemberRequest JSON objects. |
 | `upsert` | `boolean` | No | If true, an existing member will be updated. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```ts
+string | string[] | {
+  name?: string,
+  address?: string,
+  subscribed?: boolean,
+  vars?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -9360,7 +9523,7 @@ await corsair.mailgun.api.messages.send({
 | `html` | `string` | No | Body of the message (HTML version) |
 | `amp-html` | `string` | No | AMP part of the message. Please follow Google guidelines to compose and send AMP emails |
 | `attachment` | `object[]` | No | File attachment. You can post multiple `attachment` values. **Important:** You must use `multipart/form-data` encoding for sending attachments |
-| `inline` | `string \| object \| custom` | No | Attachment with `inline` disposition. Can be used to send inline images (see example). You can post multiple `inline` values |
+| `inline` | `object[]` | No | Attachment with `inline` disposition. Can be used to send inline images (see example). You can post multiple `inline` values |
 | `template` | `string` | No | Name of a template stored via the Templates API to use to render the email body. See [Templates](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-templates) for more information |
 | `t:version` | `string` | No | Render a specific version of the given template instead of the latest version. `template` option must also be provided. |
 | `t:text` | `yes` | No | Generates a plain text version of the template alongside the HTML version when sending templated emails. When set to 'yes', instructs Mailgun to create a text/plain MIME part based on the template content, ensuring compatibility with email clients that don't support HTML or have HTML rendering disabled. This improves email deliverability and accessibility by providing a fallback text version in multipart emails. |
@@ -9408,7 +9571,7 @@ await corsair.mailgun.api.messages.send({
 <Accordion title="inline full type">
 
 ```ts
-string | {
+(string | {
   url: string,
   filename?: string,
   contentType?: string
@@ -9416,7 +9579,7 @@ string | {
   base64: string,
   filename?: string,
   contentType?: string
-} | custom
+} | custom)[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -9582,7 +9745,7 @@ string | {
 
 Query account metrics.
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
 await corsair.mailgun.api.metrics.create({});
@@ -9780,7 +9943,7 @@ await corsair.mailgun.api.metrics.create({});
 
 Query account usage metrics.
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
 await corsair.mailgun.api.metrics.usageMetrics.create({});
@@ -10943,7 +11106,7 @@ await corsair.mailgun.api.subaccounts.subaccountsLimitCustomMonthly.update({ sub
 
 Post query to list account tags or search for single tag.
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
 await corsair.mailgun.api.tagsNew.tags.create({});
@@ -11187,7 +11350,10 @@ Import unsubscribe list.
 **Risk:** `write`
 
 ```ts
-await corsair.mailgun.api.unsubscribe.import.create({ domain_name: 'test.com', file: 'orders.csv' });
+await corsair.mailgun.api.unsubscribe.import.create({
+	domain_name: 'mg.northwind.test',
+	file: { base64: 'YWRkcmVzcyx0YWcKYWRhQG5vcnRod2luZC50ZXN0LG5ld3NsZXR0ZXIK', filename: 'unsubscribes.csv', contentType: 'text/csv' },
+});
 ```
 
 **Input**
@@ -11195,7 +11361,24 @@ await corsair.mailgun.api.unsubscribe.import.create({ domain_name: 'test.com', f
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain_name` | `string` | Yes | Domain to update unsubscribes for |
-| `file` | `string` | Yes | CSV file |
+| `file` | `string \| object \| custom` | Yes | CSV file to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -11223,7 +11406,7 @@ await corsair.mailgun.api.unsubscribe.unsubscribes.add({
 	body: [{
 		address: 'foo@bar.com',
 		tags: ['my-tag-1'],
-		created_at: {},
+		created_at: 'Tue, 09 Aug 2011 20:50:27 -0000',
 	}],
 });
 ```
@@ -11242,8 +11425,7 @@ await corsair.mailgun.api.unsubscribe.unsubscribes.add({
 {
   address: string,
   tags: string[],
-  created_at: {
-  }
+  created_at: string
 }[]
 ```
 </Accordion>
@@ -11350,17 +11532,7 @@ await corsair.mailgun.api.unsubscribe.unsubscribes.get({ domain_name: 'test.com'
 |------|------|----------|-------------|
 | `address` | `string \| null` | No | Email address for the original recipient |
 | `tags` | `string[] \| null` | No | Any tags present on the message the user clicked Unsubscribe on |
-| `created_at` | `object \| null` | No | Timestamp for when the unsubscribe request was received in RFC822 format |
-
-<AccordionGroup>
-<Accordion title="created_at full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
+| `created_at` | `string \| null` | No | Timestamp for when the unsubscribe request was received in RFC822 format |
 
 
 
@@ -11404,8 +11576,7 @@ await corsair.mailgun.api.unsubscribe.unsubscribes.list({ domain_name: 'test.com
 {
   address?: string | null,
   tags?: string[] | null,
-  created_at?: {
-  } | null
+  created_at?: string | null
 }[] | null
 ```
 </Accordion>

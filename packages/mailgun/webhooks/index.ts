@@ -36,6 +36,30 @@ const inbound = signature
 		Boolean(payload.sender || payload.recipient || payload['message-url']),
 	);
 
+/** Decode form posts before handing them to Corsair's JSON webhook entry point. */
+export async function parseMailgunWebhookBody(
+	request: Request,
+): Promise<string | Record<string, string | Blob | Array<string | Blob>>> {
+	const mediaType = request.headers
+		.get('content-type')
+		?.split(';', 1)[0]
+		?.trim()
+		.toLowerCase();
+	if (
+		mediaType !== 'multipart/form-data' &&
+		mediaType !== 'application/x-www-form-urlencoded'
+	) {
+		return request.text();
+	}
+	const form = await request.formData();
+	return Object.fromEntries(
+		[...new Set(form.keys())].map((name) => {
+			const values = form.getAll(name);
+			return [name, values.length === 1 ? (values[0] ?? values) : values];
+		}),
+	);
+}
+
 function decode(payload: unknown): unknown {
 	if (typeof payload !== 'string') return payload;
 	try {
@@ -65,6 +89,11 @@ export function matchMailgunTenant(request: RawWebhookRequest) {
 
 function verified(secret: string, value: z.infer<typeof signature>) {
 	if (!secret) return false;
+	const age = Date.now() - Number(value.timestamp) * 1000;
+	const clockSkew = 5 * 60 * 1000;
+	// Mailgun retries most webhook deliveries for up to eight hours.
+	// https://documentation.mailgun.com/docs/mailgun/user-manual/webhooks/webhook-retries
+	if (age < -clockSkew || age > 8 * 60 * 60 * 1000 + clockSkew) return false;
 	const received = Buffer.from(value.signature, 'hex');
 	const expected = createHmac('sha256', secret)
 		.update(String(value.timestamp))

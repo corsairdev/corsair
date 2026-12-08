@@ -415,7 +415,26 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 		}
 	};
-	visit(request.body, 0, false);
+	const form =
+		request.body instanceof URLSearchParams
+			? request.body
+			: typeof request.body === 'string' &&
+					request.mediaType === 'application/x-www-form-urlencoded'
+				? new URLSearchParams(request.body)
+				: undefined;
+	if (form) {
+		form.forEach((value, name) => {
+			visit(value, 0, SECRET_KEY.test(name));
+			// Route expressions and actions can contain a recipient Mailgun quotes on its own.
+			for (const match of value.matchAll(
+				/[\w.+-]{1,64}@[\w.-]{1,253}\.[a-z]{2,63}/gi,
+			)) {
+				visit(match[0], 0, true);
+			}
+		});
+	} else {
+		visit(request.body, 0, false);
+	}
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	visit(request.headers, 0, true);

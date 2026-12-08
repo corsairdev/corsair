@@ -330,6 +330,14 @@ export function createMailgunOperation<Id extends MailgunOperationId>(
 				'Invalid Mailgun message input: supply from and subject when sending without a template',
 			);
 		}
+		if (
+			id === 'dynamicIpPools.dynamicPools.delete' &&
+			Boolean(valid.replacement_ip) === Boolean(valid.replacement_pool_id)
+		) {
+			throw new Error(
+				'Mailgun requires exactly one replacement IP or replacement pool ID',
+			);
+		}
 
 		const fields = mailgunInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
@@ -359,7 +367,12 @@ export function createMailgunOperation<Id extends MailgunOperationId>(
 					headers[field.header ?? field.wire] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.wire] =
+						id === 'mailingLists.membersJson.create' &&
+						field.name === 'members' &&
+						Array.isArray(value)
+							? JSON.stringify(value)
+							: queryValue(value, field.join);
 					break;
 			}
 		}
@@ -418,11 +431,13 @@ export function createMailgunOperation<Id extends MailgunOperationId>(
 		} else if (operation.request === 'form') {
 			const form = new URLSearchParams();
 			for (const [name, value] of Object.entries(body)) {
-				if (value === null) continue;
-				form.append(
-					name,
-					typeof value === 'object' ? JSON.stringify(value) : String(value),
-				);
+				for (const item of Array.isArray(value) ? value : [value]) {
+					if (item === null) continue;
+					form.append(
+						name,
+						typeof item === 'object' ? JSON.stringify(item) : String(item),
+					);
+				}
 			}
 			request.body = form.toString();
 			request.mediaType = 'application/x-www-form-urlencoded';

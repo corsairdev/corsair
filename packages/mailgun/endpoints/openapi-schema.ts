@@ -284,7 +284,7 @@ function schemaFromOpenApi(
 	}
 
 	let schema: z.ZodType;
-	if (value.format === 'binary') {
+	if (value.format === 'binary' && type !== 'array') {
 		schema = strict ? MailgunFileInputSchema : z.string();
 	} else if ('const' in value) {
 		schema = strict

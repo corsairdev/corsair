@@ -261,6 +261,13 @@ export type MailgunOperationId = (typeof MAILGUN_OPERATION_IDS)[number];
 /** Filter by event severity, if exists. Currently for failed events only. See [Tracking Failures](https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages/#tracking-failures) */
 export type MailgunEventSeverityTypeInput = 'temporary' | 'permanent';
 
+export type MailgunListMemberRequestInput = {
+	name?: string;
+	address?: string;
+	subscribed?: boolean;
+	vars?: Record<string, MailgunJsonValue>;
+};
+
 /** Alert channel type. */
 export type MailgunGithubComMailgunAlertsChannelsChannelInput =
 	| 'email'
@@ -521,10 +528,7 @@ export type MailgunGithubComMailgunBounceClassificationInternalApiPaginationReqI
 		limit?: number;
 	};
 
-export type MailgunGithubComMailgunHolsterV4ClockRFC822TimeInput = Record<
-	string,
-	MailgunJsonValue
->;
+export type MailgunGithubComMailgunHolsterV4ClockRFC822TimeInput = string;
 
 /** Events */
 export type MailgunGithubComMailgunLogsApiPkgApiModelEventInput =
@@ -642,10 +646,7 @@ export type MailgunGithubComMailgunLogsApiPkgApiModelPaginationInput = {
 	limit?: number;
 };
 
-export type MailgunGithubComMailgunMimeRFC822TimeInput = Record<
-	string,
-	MailgunJsonValue
->;
+export type MailgunGithubComMailgunMimeRFC822TimeInput = string;
 
 export type MailgunGithubComMailgunTagsApiPkgApiModelPaginationInput = {
 	/** Colon-separated value indicating column name and sort direction e.g. 'lastseen:desc'. */
@@ -2147,10 +2148,7 @@ export type MailgunGithubComMailgunLogsApiPkgApiModelTemplate = {
 	'is-text'?: boolean | null;
 };
 
-export type MailgunGithubComMailgunMimeRFC822Time = Record<
-	string,
-	MailgunJsonValue
->;
+export type MailgunGithubComMailgunMimeRFC822Time = string;
 
 export type MailgunGithubComMailgunPathfinderHttpapiForward = {
 	urls?: Array<string> | null;
@@ -2388,7 +2386,7 @@ export type MailgunGithubComMailgunTerminatorHttpapiGenerateResponse = {
 
 export type MailgunGithubComMailgunTerminatorHttpapiStatusResponse = {
 	/** Status of certificate. Either 'expired' 'processing' 'active' or 'error' */
-	status?: Record<string, MailgunJsonValue> | null;
+	status?: string | null;
 	/** An error message if an error occurred. Null if there is no error. */
 	error?: string | null;
 	/** The x509 certificate in PEM format. Present only if the certificate status is 'active' 'error' or 'expired' */
@@ -2918,7 +2916,17 @@ export type MailgunOperationInputs = {
 			| 'delivered'
 			| 'permanent_fail'
 			| 'temporary_fail'
-			| 'complained';
+			| 'complained'
+			| Array<
+					| 'accepted'
+					| 'clicked'
+					| 'opened'
+					| 'unsubscribed'
+					| 'delivered'
+					| 'permanent_fail'
+					| 'temporary_fail'
+					| 'complained'
+			  >;
 		/** URL for webhook to be sent to */
 		url: string;
 		/** If true, the webhook applies only to domains on this account and not to domains on its subaccounts */
@@ -2942,7 +2950,17 @@ export type MailgunOperationInputs = {
 			| 'delivered'
 			| 'permanent_fail'
 			| 'temporary_fail'
-			| 'complained';
+			| 'complained'
+			| Array<
+					| 'accepted'
+					| 'clicked'
+					| 'opened'
+					| 'unsubscribed'
+					| 'delivered'
+					| 'permanent_fail'
+					| 'temporary_fail'
+					| 'complained'
+			  >;
 		/** URL for webhook to be sent to */
 		url: string;
 		/** If true, the webhook applies only to domains on this account and not to domains on its subaccounts */
@@ -3017,8 +3035,8 @@ export type MailgunOperationInputs = {
 	'allowlist.import.create': {
 		/** Domain to update allowlist for */
 		domain_name: string;
-		/** CSV file */
-		file: string;
+		/** CSV file to upload */
+		file: FileInput;
 	};
 	'allowlist.whitelists.add': {
 		/** Domain to add the allowlist entry to */
@@ -3089,8 +3107,8 @@ export type MailgunOperationInputs = {
 	'bounces.import.create': {
 		/** Domain to update bounces for */
 		domain_name: string;
-		/** CSV file */
-		file: string;
+		/** CSV file to upload */
+		file: FileInput;
 	};
 	'bounces.list': {
 		/** Domain to retrieve bounces from */
@@ -3126,8 +3144,8 @@ export type MailgunOperationInputs = {
 	'complaints.import.create': {
 		/** Domain to update complaints for */
 		domain_name: string;
-		/** CSV file */
-		file: string;
+		/** CSV file to upload */
+		file: FileInput;
 	};
 	'complaints.list': {
 		/** Domain to retrieve complaints from */
@@ -3240,9 +3258,9 @@ export type MailgunOperationInputs = {
 	};
 	'domainKeys.list': {
 		/** Encoded paging information, provided via 'next', 'previous' links */
-		page: string;
+		page?: string;
 		/** Limits the number of items returned in a request */
-		limit: number;
+		limit?: number;
 		/** Filter by signing domain */
 		signing_domain?: string;
 		/** Filter by selector */
@@ -3450,7 +3468,17 @@ export type MailgunOperationInputs = {
 			| 'delivered'
 			| 'permanent_fail'
 			| 'temporary_fail'
-			| 'complained';
+			| 'complained'
+			| Array<
+					| 'accepted'
+					| 'clicked'
+					| 'opened'
+					| 'unsubscribed'
+					| 'delivered'
+					| 'permanent_fail'
+					| 'temporary_fail'
+					| 'complained'
+			  >;
 	};
 	'domainWebhooks.deleteMany': {
 		/** The domain name to delete webhooks from */
@@ -3476,7 +3504,17 @@ export type MailgunOperationInputs = {
 			| 'delivered'
 			| 'permanent_fail'
 			| 'temporary_fail'
-			| 'complained';
+			| 'complained'
+			| Array<
+					| 'accepted'
+					| 'clicked'
+					| 'opened'
+					| 'unsubscribed'
+					| 'delivered'
+					| 'permanent_fail'
+					| 'temporary_fail'
+					| 'complained'
+			  >;
 	};
 	'domainWebhooks.webhooks.get': {
 		/** Domain name you want webhooks for */
@@ -3636,9 +3674,9 @@ export type MailgunOperationInputs = {
 		/** Domain name */
 		name: string;
 		/** A valid IP address or 'shared'. This field can be specified multiple times if all provided IPs are dedicated. Cannot be provided if providing 'replacement_pool_id' param */
-		replacement_ip: string;
+		replacement_ip?: string | Array<string>;
 		/** A valid dedicated IP pool ID to assign to the domain. Cannot be provided if providing 'replacement_ip' param */
-		replacement_pool_id: string;
+		replacement_pool_id?: string;
 	};
 	'dynamicIpPools.dynamicPools.deleteAll': Record<string, never>;
 	'dynamicIpPools.dynamicPools.list': Record<string, never>;
@@ -4014,6 +4052,8 @@ export type MailgunOperationInputs = {
 	'limits.get': {
 		/** The metric that identifies this limit */
 		metric: string;
+		/** Subaccount ID */
+		on_behalf_of?: string;
 	};
 	'limits.limitsPrimary.create': {
 		/** A list of alert channels to notify. */
@@ -4158,14 +4198,14 @@ export type MailgunOperationInputs = {
 		list_address: string;
 		subscribed?: boolean;
 		upsert?: boolean;
-		/** Absolute path to the CSV file */
-		members?: string;
+		/** CSV file to upload */
+		members?: FileInput;
 	};
 	'mailingLists.membersJson.create': {
 		/** The mailing list's address */
 		list_address: string;
 		/** Mailing list recipients in JSON array format. Can be, either, an array of string addresses or an array of ListMemberRequest JSON objects. */
-		members: string | MailgunJsonValue;
+		members: string | Array<string> | Array<MailgunListMemberRequestInput>;
 		/** If true, an existing member will be updated. Defaults to false. */
 		upsert?: boolean;
 	};
@@ -4225,7 +4265,7 @@ export type MailgunOperationInputs = {
 		/** File attachment. You can post multiple `attachment` values. **Important:** You must use `multipart/form-data` encoding for sending attachments */
 		attachment?: Array<FileInput>;
 		/** Attachment with `inline` disposition. Can be used to send inline images (see example). You can post multiple `inline` values */
-		inline?: FileInput;
+		inline?: Array<FileInput>;
 		/** Name of a template stored via the Templates API to use to render the email body. See [Templates](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-templates) for more information */
 		template?: string;
 		/** Render a specific version of the given template instead of the latest version. `template` option must also be provided. */
@@ -4576,8 +4616,8 @@ export type MailgunOperationInputs = {
 	'unsubscribe.import.create': {
 		/** Domain to update unsubscribes for */
 		domain_name: string;
-		/** CSV file */
-		file: string;
+		/** CSV file to upload */
+		file: FileInput;
 	};
 	'unsubscribe.unsubscribes.add': {
 		/** Domain to add the unsubscribe to */
@@ -4772,7 +4812,9 @@ export type MailgunOperationOutputs = {
 	'dynamicIpPools.dynamicPools.delete': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;
 	'dynamicIpPools.dynamicPools.deleteAll': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;
 	'dynamicIpPools.dynamicPools.list': MailgunGithubComMailgunScaffoldHttpapiResponse;
-	'dynamicIpPools.dynamicPools.update': MailgunString;
+	'dynamicIpPools.dynamicPools.update': {
+		message?: string | null;
+	};
 	'dynamicIpPools.dynamicPoolsAssignable.list': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;
 	'dynamicIpPools.dynamicPoolsEnroll.create': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;
 	'dynamicIpPools.enrollAll': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;
@@ -4797,17 +4839,57 @@ export type MailgunOperationOutputs = {
 	'ipAllowlist.ipWhitelist.delete': MailgunGithubComMailgunCerberusWhitelistV2WhitelistResp;
 	'ipAllowlist.ipWhitelist.list': MailgunGithubComMailgunCerberusWhitelistV2WhitelistResp;
 	'ipAllowlist.ipWhitelist.update': MailgunGithubComMailgunCerberusWhitelistV2WhitelistResp;
-	'ipPools.add': MailgunString;
-	'ipPools.delegate.delete': MailgunString;
-	'ipPools.delegate.update': MailgunString;
-	'ipPools.delete': MailgunString;
-	'ipPools.domains.list': MailgunString;
-	'ipPools.get': MailgunString;
-	'ipPools.ips.add': MailgunString;
-	'ipPools.ips.delete': MailgunString;
-	'ipPools.ipsJson.add': MailgunString;
+	'ipPools.add': {
+		message?: string | null;
+		pool_id?: string | null;
+	};
+	'ipPools.delegate.delete': {
+		message?: string | null;
+	};
+	'ipPools.delegate.update': {
+		message?: string | null;
+	};
+	'ipPools.delete': {
+		allowed?: {
+			dedicated?: number | null;
+			shared?: number | null;
+		} | null;
+	};
+	'ipPools.domains.list': {
+		domains?: Array<{
+			id?: string | null;
+			name?: string | null;
+			linked_at?: string | null;
+		}> | null;
+		paging?: {
+			first?: string | null;
+			next?: string | null;
+		} | null;
+	};
+	'ipPools.get': {
+		details?: {
+			description?: string | null;
+			ips?: Array<string> | null;
+			is_linked?: boolean | null;
+			linked_domains?: Array<string> | null;
+			name?: string | null;
+			pool_id?: string | null;
+		} | null;
+		message?: string | null;
+	};
+	'ipPools.ips.add': {
+		message?: string | null;
+	};
+	'ipPools.ips.delete': {
+		message?: string | null;
+	};
+	'ipPools.ipsJson.add': {
+		message?: string | null;
+	};
 	'ipPools.list': MailgunGithubComMailgunTowerApiIpPoolsListSuccessResponse;
-	'ipPools.update': MailgunString;
+	'ipPools.update': {
+		message?: string | null;
+	};
 	'ips.accountSettings.list': MailgunGithubComMailgunTowerApiAccountDippSpilloverDIPPSpilloverResponseDoc;
 	'ips.accountSettings.update': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;
 	'ips.delete': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;
@@ -4821,8 +4903,15 @@ export type MailgunOperationOutputs = {
 	'ips.ipBand.create': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;
 	'ips.list': MailgunGithubComMailgunTowerApiAccountListIpsDocResponse;
 	'ips.pool.delete': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;
-	'ips.requestNew.add': MailgunString;
-	'ips.requestNew.list': MailgunString;
+	'ips.requestNew.add': {
+		message?: string | null;
+	};
+	'ips.requestNew.list': {
+		allowed?: {
+			dedicated?: number | null;
+			shared?: number | null;
+		} | null;
+	};
 	'ips.subaccounts.update': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;
 	'keys.create': MailgunGithubComMailgunCerberusKeysCreateKeyResp;
 	'keys.delete': MailgunGithubComMailgunScaffoldHttpapiGenericResponse;

@@ -6,7 +6,22 @@ domain: mailgun.com
 description: "Send email and manage Mailgun domains, templates, lists, and delivery settings."
 recommendedAuth: api_key
 overviewNote: |
-  Choose the region that hosts your sending domain. Mailgun uses a separate, account-wide webhook signing key. Register a unique mailgunAccount callback value with the account for webhook routing, and store the signing key as webhook_signature.
+  Choose the region that hosts your sending domain. Mailgun uses a separate, account-wide webhook signing key. Register a 32- to 128-character URL-safe callback ID as `mailgun_callback_id` on the account and put the same value in the `mailgunAccount` webhook URL query parameter. Store the signing key as `webhook_signature`.
+
+  For direct Route posts, parse Mailgun's URL-encoded or multipart body before calling `processWebhook`.
+
+  ```ts
+  import { parseMailgunWebhookBody } from '@corsair-dev/mailgun';
+  import { processWebhook } from 'corsair';
+
+  const callback = new URL(request.url).searchParams.get('mailgunAccount');
+  const result = await processWebhook(
+    corsair,
+    Object.fromEntries(request.headers),
+    await parseMailgunWebhookBody(request),
+    { mailgunAccount: callback ?? undefined },
+  );
+  ```
 factory: {"options": {}, "note": "Store region with each Mailgun account. The default tenant can pass the region and key directly to the plugin."}
 examples:
   read:
@@ -107,7 +122,7 @@ apiExamples:
   allowlist.deleteMany:
     args: {"domain_name": "test.com"}
   allowlist.import.create:
-    args: {"domain_name": "test.com", "file": "orders.csv"}
+    args: {"domain_name": "mg.northwind.test", "file": {"base64": "YWRkcmVzcwphZGFAbm9ydGh3aW5kLnRlc3QK", "filename": "allowlist.csv", "contentType": "text/csv"}}
   allowlist.whitelists.add:
     args: {"domain_name": "test.com", "address": "foo@bar.com"}
   allowlist.whitelists.get:
@@ -117,7 +132,7 @@ apiExamples:
   bounceClassification.metrics.create:
     args: {}
   bounces.add:
-    args: {"domain_name": "test.com", "body": [{"address": "foo@bar.com", "code": "550", "error": "invalid parameters", "created_at": {}}]}
+    args: {"domain_name": "test.com", "body": [{"address": "foo@bar.com", "code": "550", "error": "invalid parameters", "created_at": "Tue, 09 Aug 2011 20:50:27 -0000"}]}
   bounces.delete:
     args: {"domain_name": "test.com", "address": "foo@bar.com"}
   bounces.deleteAll:
@@ -125,11 +140,11 @@ apiExamples:
   bounces.get:
     args: {"domain_name": "test.com", "address": "foo@bar.com"}
   bounces.import.create:
-    args: {"domain_name": "test.com", "file": "orders.csv"}
+    args: {"domain_name": "mg.northwind.test", "file": {"base64": "YWRkcmVzcyxjb2RlLGVycm9yCmFkYUBub3J0aHdpbmQudGVzdCw1NTAsTWFpbGJveCB1bmF2YWlsYWJsZQo=", "filename": "bounces.csv", "contentType": "text/csv"}}
   bounces.list:
     args: {"domain_name": "test.com", "limit": 1, "page": "next", "term": "Northwind"}
   complaints.add:
-    args: {"domain_name": "test.com", "body": [{"address": "foo@bar.com", "created_at": {}}]}
+    args: {"domain_name": "test.com", "body": [{"address": "foo@bar.com", "created_at": "Tue, 09 Aug 2011 20:50:27 -0000"}]}
   complaints.delete:
     args: {"domain_name": "test.com", "address": "foo@bar.com"}
   complaints.deleteAll:
@@ -137,7 +152,7 @@ apiExamples:
   complaints.get:
     args: {"domain_name": "test.com", "address": "foo@bar.com"}
   complaints.import.create:
-    args: {"domain_name": "test.com", "file": "orders.csv"}
+    args: {"domain_name": "mg.northwind.test", "file": {"base64": "YWRkcmVzcwphZGFAbm9ydGh3aW5kLnRlc3QK", "filename": "complaints.csv", "contentType": "text/csv"}}
   complaints.list:
     args: {"domain_name": "test.com", "address": "foo@bar.com", "term": "Northwind"}
   credentials.create:
@@ -257,7 +272,7 @@ apiExamples:
   dynamicIpPools.dynamicPools.add:
     args: {"pool_name": "transactional", "ip": "1.2.3.4"}
   dynamicIpPools.dynamicPools.delete:
-    args: {"name": "hard bounce rate", "replacement_ip": "192.0.2.21", "replacement_pool_id": "5c1a3e7671d81c04c017d5c7"}
+    args: {"name": "mg.northwind.test", "replacement_ip": "192.0.2.21"}
   dynamicIpPools.dynamicPools.deleteAll:
     args: {}
   dynamicIpPools.dynamicPools.list:
@@ -403,9 +418,9 @@ apiExamples:
   mailingLists.members.update:
     args: {"list_address": "subscribers@mg.northwind.test", "member_address": "ada@northwind.test"}
   mailingLists.membersCsv.create:
-    args: {"list_address": "subscribers@mg.northwind.test"}
+    args: {"list_address": "subscribers@mg.northwind.test", "members": {"base64": "YWRkcmVzcyxuYW1lCmFkYUBub3J0aHdpbmQudGVzdCxBZGEgTG92ZWxhY2UK", "filename": "members.csv", "contentType": "text/csv"}}
   mailingLists.membersJson.create:
-    args: {"list_address": "subscribers@mg.northwind.test", "members": "absolute/path/to/file/members.csv"}
+    args: {"list_address": "subscribers@mg.northwind.test", "members": '["ada@northwind.test"]'}
   mailingLists.membersPages.list:
     args: {"list_address": "subscribers@mg.northwind.test"}
   mailingLists.pages.list:
@@ -479,9 +494,9 @@ apiExamples:
   tagsNew.tagsLimits.get:
     args: {}
   unsubscribe.import.create:
-    args: {"domain_name": "test.com", "file": "orders.csv"}
+    args: {"domain_name": "mg.northwind.test", "file": {"base64": "YWRkcmVzcyx0YWcKYWRhQG5vcnRod2luZC50ZXN0LG5ld3NsZXR0ZXIK", "filename": "unsubscribes.csv", "contentType": "text/csv"}}
   unsubscribe.unsubscribes.add:
-    args: {"domain_name": "test.com", "body": [{"address": "foo@bar.com", "tags": ["my-tag-1"], "created_at": {}}]}
+    args: {"domain_name": "test.com", "body": [{"address": "foo@bar.com", "tags": ["my-tag-1"], "created_at": "Tue, 09 Aug 2011 20:50:27 -0000"}]}
   unsubscribe.unsubscribes.delete:
     args: {"domain_name": "test.com", "address": "foo@bar.com"}
   unsubscribe.unsubscribes.deleteAll:

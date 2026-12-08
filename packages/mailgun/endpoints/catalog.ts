@@ -1164,7 +1164,7 @@ export const mailgunEndpointMeta = {
 		description: 'List allowlist records for domain.',
 	},
 	'bounceClassification.metrics.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'List statistic v2 (POST /v2/bounce-classification/metrics).',
 	},
 	'bounces.add': {
@@ -1436,7 +1436,7 @@ export const mailgunEndpointMeta = {
 		description: 'Get domains (GET /v4/domains).',
 	},
 	'domains.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update domain (PUT /v4/domains/{name}).',
 	},
 	'domains.verify': {
@@ -1746,7 +1746,7 @@ export const mailgunEndpointMeta = {
 			'Update a limit for an account given the metric name in the path.',
 	},
 	'logs.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'List logs (POST /v1/analytics/logs).',
 	},
 	'mailingLists.lists.create': {
@@ -1837,11 +1837,11 @@ export const mailgunEndpointMeta = {
 		description: 'Get messages queue status.',
 	},
 	'metrics.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Query account metrics.',
 	},
 	'metrics.usageMetrics.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Query account usage metrics.',
 	},
 	'routes.create': {
@@ -1939,7 +1939,7 @@ export const mailgunEndpointMeta = {
 		description: 'Set a custom sending limit.',
 	},
 	'tagsNew.tags.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Post query to list account tags or search for single tag.',
 	},
 	'tagsNew.tags.delete': {

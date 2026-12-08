@@ -6,7 +6,22 @@ description: "Send email and manage Mailgun domains, templates, lists, and deliv
 
 Use **Mailgun** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Choose the region that hosts your sending domain. Mailgun uses a separate, account-wide webhook signing key. Register a unique mailgunAccount callback value with the account for webhook routing, and store the signing key as webhook_signature.
+Choose the region that hosts your sending domain. Mailgun uses a separate, account-wide webhook signing key. Register a 32- to 128-character URL-safe callback ID as `mailgun_callback_id` on the account and put the same value in the `mailgunAccount` webhook URL query parameter. Store the signing key as `webhook_signature`.
+
+For direct Route posts, parse Mailgun's URL-encoded or multipart body before calling `processWebhook`.
+
+```ts
+import { parseMailgunWebhookBody } from '@corsair-dev/mailgun';
+import { processWebhook } from 'corsair';
+
+const callback = new URL(request.url).searchParams.get('mailgunAccount');
+const result = await processWebhook(
+  corsair,
+  Object.fromEntries(request.headers),
+  await parseMailgunWebhookBody(request),
+  { mailgunAccount: callback ?? undefined },
+);
+```
 
 **What you get:**
 

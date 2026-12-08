@@ -60,7 +60,7 @@ pnpm add @corsair-dev/mailgun
 | `allowlist.whitelists.add` | `mailgun.api.allowlist.whitelists.add` | `write` | Add allowlist record. |
 | `allowlist.whitelists.get` | `mailgun.api.allowlist.whitelists.get` | `read` | Lookup allowlist record. |
 | `allowlist.whitelists.list` | `mailgun.api.allowlist.whitelists.list` | `read` | List allowlist records for domain. |
-| `bounceClassification.metrics.create` | `mailgun.api.bounceClassification.metrics.create` | `write` | List statistic v2 (POST /v2/bounce-classification/metrics). |
+| `bounceClassification.metrics.create` | `mailgun.api.bounceClassification.metrics.create` | `read` | List statistic v2 (POST /v2/bounce-classification/metrics). |
 | `bounces.add` | `mailgun.api.bounces.add` | `write` | Add bounces (POST /v3/{domain_name}/bounces). |
 | `bounces.delete` | `mailgun.api.bounces.delete` | `destructive` | Remove bounce (DELETE /v3/{domain_name}/bounces/{address}). |
 | `bounces.deleteAll` | `mailgun.api.bounces.deleteAll` | `destructive` | Clear all bounces (DELETE /v3/{domain_name}/bounces). |
@@ -82,7 +82,6 @@ pnpm add @corsair-dev/mailgun
 | `customMessageLimit.limitCustomMonthly.delete` | `mailgun.api.customMessageLimit.limitCustomMonthly.delete` | `destructive` | Delete a custom sending limit. |
 | `customMessageLimit.limitCustomMonthly.get` | `mailgun.api.customMessageLimit.limitCustomMonthly.get` | `read` | Get current custom sending limit. |
 | `customMessageLimit.limitCustomMonthly.update` | `mailgun.api.customMessageLimit.limitCustomMonthly.update` | `write` | Set a custom sending limit. |
-| `delegatedDipps.subaccountsIpPools.list` | `mailgun.api.delegatedDipps.subaccountsIpPools.list` | `read` | List DIPPs delegated to subaccounts. |
 | `dkimSecurity.domains.rotate` | `mailgun.api.dkimSecurity.domains.rotate` | `destructive` | Rotate Automatic Sender Security DKIM key for a domain. |
 | `dkimSecurity.domainsRotation.update` | `mailgun.api.dkimSecurity.domainsRotation.update` | `destructive` | Update Automatic Sender Security DKIM key rotation for a domain. |
 | `domainKeys.dkimAuthority.update` | `mailgun.api.domainKeys.dkimAuthority.update` | `write` | Update DKIM authority. |
@@ -97,7 +96,7 @@ pnpm add @corsair-dev/mailgun
 | `domains.delete` | `mailgun.api.domains.delete` | `destructive` | Delete a domain (DELETE /v3/domains/{name}). |
 | `domains.get` | `mailgun.api.domains.get` | `read` | Get domain details (GET /v4/domains/{name}). |
 | `domains.list` | `mailgun.api.domains.list` | `read` | Get domains (GET /v4/domains). |
-| `domains.update` | `mailgun.api.domains.update` | `write` | Update domain (PUT /v4/domains/{name}). |
+| `domains.update` | `mailgun.api.domains.update` | `destructive` | Update domain (PUT /v4/domains/{name}). |
 | `domains.verify` | `mailgun.api.domains.verify` | `write` | Verify Domain (PUT /v4/domains/{name}/verify). |
 | `domainTemplates.copy.update` | `mailgun.api.domainTemplates.copy.update` | `write` | Copy a template (PUT /v3/{domain_name}/templates/{template_name}/copy). |
 | `domainTemplates.rename.update` | `mailgun.api.domainTemplates.rename.update` | `write` | Rename a template (PUT /v3/{domain_name}/templates/{template_name}/rename/{new_template_name}). |
@@ -194,7 +193,7 @@ pnpm add @corsair-dev/mailgun
 | `limits.limitsPrimary.update` | `mailgun.api.limits.limitsPrimary.update` | `write` | Update parent-level limit warning settings for an account. |
 | `limits.list` | `mailgun.api.limits.list` | `read` | List all limits for a given subaccount. |
 | `limits.update` | `mailgun.api.limits.update` | `write` | Update a limit for an account given the metric name in the path. |
-| `logs.create` | `mailgun.api.logs.create` | `write` | List logs (POST /v1/analytics/logs). |
+| `logs.create` | `mailgun.api.logs.create` | `read` | List logs (POST /v1/analytics/logs). |
 | `mailingLists.lists.create` | `mailgun.api.mailingLists.lists.create` | `write` | Create a mailing list. |
 | `mailingLists.lists.delete` | `mailgun.api.mailingLists.lists.delete` | `destructive` | Delete a mailing list. |
 | `mailingLists.lists.get` | `mailgun.api.mailingLists.lists.get` | `read` | Get a mailing list by address. |
@@ -215,8 +214,8 @@ pnpm add @corsair-dev/mailgun
 | `messages.send` | `mailgun.api.messages.send` | `destructive` | Send an email (POST /v3/{domain_name}/messages). |
 | `messages.sendingQueues.list` | `mailgun.api.messages.sendingQueues.list` | `read` | Get messages queue status. |
 | `messages.sendMime` | `mailgun.api.messages.sendMime` | `destructive` | Send an email in MIME format. |
-| `metrics.create` | `mailgun.api.metrics.create` | `write` | Query account metrics. |
-| `metrics.usageMetrics.create` | `mailgun.api.metrics.usageMetrics.create` | `write` | Query account usage metrics. |
+| `metrics.create` | `mailgun.api.metrics.create` | `read` | Query account metrics. |
+| `metrics.usageMetrics.create` | `mailgun.api.metrics.usageMetrics.create` | `read` | Query account usage metrics. |
 | `routes.create` | `mailgun.api.routes.create` | `write` | Create a route (POST /v3/routes). |
 | `routes.delete` | `mailgun.api.routes.delete` | `destructive` | Delete a route (DELETE /v3/routes/{id}). |
 | `routes.get` | `mailgun.api.routes.get` | `read` | Get a route (GET /v3/routes/{id}). |
@@ -239,7 +238,7 @@ pnpm add @corsair-dev/mailgun
 | `subaccounts.subaccountsLimitCustomMonthly.delete` | `mailgun.api.subaccounts.subaccountsLimitCustomMonthly.delete` | `destructive` | Delete a custom sending limit. |
 | `subaccounts.subaccountsLimitCustomMonthly.get` | `mailgun.api.subaccounts.subaccountsLimitCustomMonthly.get` | `read` | Get current custom sending limit. |
 | `subaccounts.subaccountsLimitCustomMonthly.update` | `mailgun.api.subaccounts.subaccountsLimitCustomMonthly.update` | `write` | Set a custom sending limit. |
-| `tagsNew.tags.create` | `mailgun.api.tagsNew.tags.create` | `write` | Post query to list account tags or search for single tag. |
+| `tagsNew.tags.create` | `mailgun.api.tagsNew.tags.create` | `read` | Post query to list account tags or search for single tag. |
 | `tagsNew.tags.delete` | `mailgun.api.tagsNew.tags.delete` | `destructive` | Delete account tag (DELETE /v1/analytics/tags). |
 | `tagsNew.tags.update` | `mailgun.api.tagsNew.tags.update` | `write` | Update account tag (PUT /v1/analytics/tags). |
 | `tagsNew.tagsLimits.get` | `mailgun.api.tagsNew.tagsLimits.get` | `read` | Get account tag limit information. |
