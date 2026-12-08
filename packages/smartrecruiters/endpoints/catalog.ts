@@ -1634,9 +1634,9 @@ export const smartrecruitersEndpointMeta = {
 			"Publishes a default job ad. Publishes default job ad to internal sources and to free job aggregators. It reflects a Publish action available in the SmartRecruiters UI. Note: Internal sources: Career Pages, Job Widget, Facebook App, WordPress Plugin, Posting API depend on a company's payment plan. It publishes the job ad to the career pages and free job aggregators.",
 	},
 	'jobs.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Updates job. Enables you to update job and it's jobAd. This operation requires passing a job id within path and job's new state within body of the PUT request. Ignores all nonexistent job properties and job properties values. However jobAd and all it's properties need to be provided. All jobAd's properties will be removed if not provided. Returns an updated job with jobAd.",
+			"Updates job. Enables you to update job and it's jobAd. This operation requires passing a job id within path and job's new state within body of the PUT request. Ignores all nonexistent job properties and job properties values. However jobAd and all it's properties need to be provided. All jobAd's properties will be removed if not provided. Returns an updated job with jobAd. It replaces the whole job with its job ad: job ad fields left out of the body are removed (use jobs.update to change single fields).",
 	},
 	'jobs.setUnpublishDate': {
 		riskLevel: 'write',
@@ -1649,7 +1649,7 @@ export const smartrecruitersEndpointMeta = {
 	'jobs.update': {
 		riskLevel: 'write',
 		description:
-			'Update a job per JSON Merge Patch specification (RFC 6902). The endpoint ignores all absent job properties.',
+			'Update a job per JSON Patch (RFC 6902). The endpoint ignores all absent job properties.',
 	},
 	'jobs.updateHeadcount': {
 		riskLevel: 'write',

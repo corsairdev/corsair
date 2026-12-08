@@ -13,7 +13,30 @@ SmartRecruiters takes two kinds of credential, both made by an administrator in 
 
 The plugin options apply to the default tenant only; every other tenant uses its stored credential. Lists page with `limit` plus `pageId` (the `nextPageId` of the previous page) or `offset`, depending on the API. SmartRecruiters allows about 10 requests per second per credential (2 per second for publishing and offer documents) and 8 at a time (1 at a time for the candidate list), and answers 429 above that.
 
-Webhooks: create a subscription with `subscriptions.create`, then `subscriptions.activate`. SmartRecruiters POSTs an `X-Hook-Secret` header to the callback URL and expects it back in a 200 response header within 20 seconds; the `subscriptions.activation` webhook returns it in `responseHeaders`. It matches only on a route that names this plugin, since Asana uses the same header. Notifications carry the event in the `event-name` header and only resource ids in the body; SmartRecruiters counts one as delivered only on a 202 answered within 5 seconds. The handlers set `statusCode: 202`, but core's `processWebhook` returns only `{ success: true }` on success, so deliveries are not acknowledged with 202 yet (that needs a core change), and Hub delivery needs Hub support. To check signatures, generate a key per subscription (`subscriptions.generateSecretKey`) and store the keys of all subscriptions as `webhook_signature` (or `webhookSecret`), separated by spaces, commas or new lines: a notification does not say which subscription sent it.
+Webhooks: create a subscription with `subscriptions.create`, then `subscriptions.activate`. SmartRecruiters POSTs an `X-Hook-Secret` header to the callback URL and expects it back in a 200 response header within 20 seconds; the `subscriptions.activation` webhook returns it in `responseHeaders`. It matches only on a route that names this plugin, since Asana uses the same header. Notifications carry the event in the `event-name` header and only resource ids in the body; SmartRecruiters counts one as delivered only on a 202 answered within 5 seconds. The handlers set `statusCode: 202`, but core's `processWebhook` returns only `{ success: true }` on success, so the route below answers 202 itself; Hub delivery needs Hub support. To check signatures, generate a key per subscription (`subscriptions.generateSecretKey`) and store the keys of all subscriptions as `webhook_signature` (or `webhookSecret`), separated by spaces, commas or new lines: a notification does not say which subscription sent it.
+
+Give SmartRecruiters its own callback route. It passes `{ plugin: 'smartrecruiters' }` to `processWebhook` (the activation request carries only `X-Hook-Secret`, which Asana sends too), forwards `responseHeaders`, and answers 202 to a notification (SmartRecruiters counts it as delivered only on a 202) and 200 to the activation:
+
+```ts app/api/webhooks/smartrecruiters/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, keep ?tenantId=… on the callback URL.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query, {
+        plugin: "smartrecruiters",
+    });
+    if (!result.plugin) return new Response(null, { status: 404 });
+    if (result.response?.success === false) {
+        return new Response(null, { status: result.response.statusCode ?? 400 });
+    }
+    const status = result.action === "subscriptions.activation" ? 200 : 202;
+    return new Response(null, { status, headers: result.responseHeaders });
+}
+```
 
 **What you get:**
 

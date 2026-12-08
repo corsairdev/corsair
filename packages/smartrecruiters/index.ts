@@ -183,8 +183,13 @@ export function smartrecruiters<const T extends SmartRecruitersPluginOptions>(
 						tryGetStoredKey(() => ctx.keys?.get_client_secret()),
 					]);
 			if (clientId && clientSecret) {
-				const token = await resolveToken(tenant, { clientId, clientSecret });
-				return `Bearer ${token}`;
+				const credential = { clientId, clientSecret };
+				// A token SmartRecruiters rejects while it still looks fresh (revoked or
+				// rotated): core calls this once after a 401 on a read, which mints a
+				// new token and replaces the cached one. Writes are not replayed.
+				(ctx as unknown as Record<string, unknown>)._refreshAuth = async () =>
+					`Bearer ${await resolveToken(tenant, credential, true)}`;
+				return `Bearer ${await resolveToken(tenant, credential)}`;
 			}
 			// No credential: AuthMissingError makes core ask the tenant to connect.
 			if (explicit) throw new AuthMissingError('smartrecruiters', 'api_key');

@@ -14507,16 +14507,15 @@
       "items": {
         "type": "object",
         "description": "single JSON patch operation",
-        "allOf": [
-          {
-            "$ref": "path"
-          }
-        ],
         "oneOf": [
           {
             "type": "object",
-            "required": ["op", "value"],
+            "required": ["op", "path", "value"],
             "properties": {
+              "path": {
+                "$ref": "jsonPointer",
+                "description": "JSON Pointer to the property the operation changes, such as /title."
+              },
               "op": {
                 "type": "string",
                 "enum": ["add", "replace", "test"]
@@ -14526,8 +14525,12 @@
           },
           {
             "type": "object",
-            "required": ["op", "from"],
+            "required": ["op", "path", "from"],
             "properties": {
+              "path": {
+                "$ref": "jsonPointer",
+                "description": "JSON Pointer to the property the operation changes, such as /title."
+              },
               "op": {
                 "type": "string",
                 "enum": ["move", "copy"]
@@ -14539,8 +14542,12 @@
           },
           {
             "type": "object",
-            "required": ["op"],
+            "required": ["op", "path"],
             "properties": {
+              "path": {
+                "$ref": "jsonPointer",
+                "description": "JSON Pointer to the property the operation changes, such as /title."
+              },
               "op": {
                 "type": "string",
                 "enum": ["remove"]
@@ -20038,14 +20045,6 @@
           "$ref": "test"
         }
       ]
-    },
-    "path": {
-      "required": ["path"],
-      "properties": {
-        "path": {
-          "$ref": "jsonPointer"
-        }
-      }
     },
     "remove": {
       "description": "remove operation. Only a path is specified.",

@@ -746,14 +746,20 @@ export type SmartRecruitersInvitationUpdateExternalInput = {
 
 export type SmartRecruitersJSONPatchInput = Array<
 	| {
+			/** JSON Pointer to the property the operation changes, such as /title. */
+			path: SmartRecruitersJsonPointerInput;
 			op: 'add' | 'replace' | 'test';
 			value: SmartRecruitersJsonValue;
 	  }
 	| {
+			/** JSON Pointer to the property the operation changes, such as /title. */
+			path: SmartRecruitersJsonPointerInput;
 			op: 'move' | 'copy';
 			from: SmartRecruitersJsonPointerInput;
 	  }
 	| {
+			/** JSON Pointer to the property the operation changes, such as /title. */
+			path: SmartRecruitersJsonPointerInput;
 			op: 'remove';
 	  }
 >;

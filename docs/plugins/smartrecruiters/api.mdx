@@ -9559,12 +9559,15 @@ await corsair.smartrecruiters.api.jobProperties.update({
 ```ts
 (
   {
+    path: string,
     op: add | replace | test,
     value: any
   } | {
+    path: string,
     op: move | copy,
     from: string
   } | {
+    path: string,
     op: remove
   }
 )[]
@@ -9690,12 +9693,15 @@ await corsair.smartrecruiters.api.jobProperties.updateValue({
 ```ts
 (
   {
+    path: string,
     op: add | replace | test,
     value: any
   } | {
+    path: string,
     op: move | copy,
     from: string
   } | {
+    path: string,
     op: remove
   }
 )[]
@@ -9808,10 +9814,17 @@ Create a new job. Ignores all nonexistent job properties and job properties valu
 ```ts
 await corsair.smartrecruiters.api.jobs.create({
 	title: 'Senior Backend Engineer',
-	function: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
-	industry: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
-	experienceLevel: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
-	location: { city: 'New York', countryCode: 'us' },
+	refNumber: 'ENG-2041',
+	function: { id: 'information_technology' },
+	industry: { id: 'computer_software' },
+	experienceLevel: { id: 'mid_senior_level' },
+	typeOfEmployment: { id: 'permanent' },
+	location: {
+		city: 'New York',
+		region: 'NY',
+		countryCode: 'us',
+		remote: false,
+	},
 });
 ```
 
@@ -10785,18 +10798,34 @@ await corsair.smartrecruiters.api.jobs.publish({ jobId: '3c6f9a2b-8d1e-4f7a-b5c4
 
 `jobs.replace`
 
-Updates job. Enables you to update job and it's jobAd. This operation requires passing a job id within path and job's new state within body of the PUT request. Ignores all nonexistent job properties and job properties values. However jobAd and all it's properties need to be provided. All jobAd's properties will be removed if not provided. Returns an updated job with jobAd.
+Updates job. Enables you to update job and it's jobAd. This operation requires passing a job id within path and job's new state within body of the PUT request. Ignores all nonexistent job properties and job properties values. However jobAd and all it's properties need to be provided. All jobAd's properties will be removed if not provided. Returns an updated job with jobAd. It replaces the whole job with its job ad: job ad fields left out of the body are removed (use jobs.update to change single fields).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.smartrecruiters.api.jobs.replace({
 	jobId: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f',
 	title: 'Senior Backend Engineer',
-	function: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
-	industry: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
-	experienceLevel: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
-	location: { city: 'New York', countryCode: 'us' },
+	refNumber: 'ENG-2041',
+	function: { id: 'information_technology' },
+	industry: { id: 'computer_software' },
+	experienceLevel: { id: 'mid_senior_level' },
+	typeOfEmployment: { id: 'permanent' },
+	location: {
+		city: 'New York',
+		region: 'NY',
+		countryCode: 'us',
+		remote: false,
+	},
+	jobAd: {
+		language: { code: 'en' },
+		sections: {
+			companyDescription: { title: 'Company Description', text: 'Northwind Labs builds scheduling software for clinics.' },
+			jobDescription: { title: 'Job Description', text: 'Design and run the services behind our booking API.' },
+			qualifications: { title: 'Qualifications', text: 'Five or more years building backend services in Java or Go.' },
+			additionalInformation: { title: 'Additional Information', text: 'Hybrid: three days a week in our New York office.' },
+		},
+	},
 });
 ```
 
@@ -11244,7 +11273,7 @@ await corsair.smartrecruiters.api.jobs.unpublish({ jobId: '3c6f9a2b-8d1e-4f7a-b5
 
 `jobs.update`
 
-Update a job per JSON Merge Patch specification (RFC 6902). The endpoint ignores all absent job properties.
+Update a job per JSON Patch (RFC 6902). The endpoint ignores all absent job properties.
 
 **Risk:** `write`
 
@@ -11268,12 +11297,15 @@ await corsair.smartrecruiters.api.jobs.update({
 ```ts
 (
   {
+    path: string,
     op: add | replace | test,
     value: any
   } | {
+    path: string,
     op: move | copy,
     from: string
   } | {
+    path: string,
     op: remove
   }
 )[]
@@ -17600,4 +17632,3 @@ await corsair.smartrecruiters.api.withdrawalReasons.list({});
 
 
 ---
-

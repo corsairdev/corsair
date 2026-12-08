@@ -68,7 +68,9 @@ async function mint(
 /**
  * Keeps one access token per tenant, minted from that tenant's client
  * credential, and mints a new one 30 seconds before it expires or when the
- * credential changes. Concurrent calls share one exchange.
+ * credential changes. Concurrent calls share one exchange. `force` mints a new
+ * one whatever the cache holds: core asks for it once when SmartRecruiters
+ * rejects a token that still looks fresh (revoked or rotated).
  */
 export function createSmartRecruitersTokenResolver() {
 	const cache = new Map<
@@ -78,9 +80,11 @@ export function createSmartRecruitersTokenResolver() {
 	return async function resolve(
 		tenant: string,
 		credential: SmartRecruitersClientCredential,
+		force = false,
 	): Promise<string> {
 		const cached = cache.get(tenant);
 		if (
+			!force &&
 			cached &&
 			cached.credential.clientId === credential.clientId &&
 			cached.credential.clientSecret === credential.clientSecret

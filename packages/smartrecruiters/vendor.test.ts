@@ -130,7 +130,7 @@ describe('SmartRecruiters API, literal docs examples', () => {
 		]);
 		const operations = [
 			{
-				op: 'add',
+				op: 'add' as const,
 				path: '/properties/-',
 				value: {
 					id: '5ec29396d4a5de40e44b1f5a',
@@ -141,7 +141,7 @@ describe('SmartRecruiters API, literal docs examples', () => {
 		await createSmartRecruitersOperation('jobs.update')(context(), {
 			jobId: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f',
 			operations,
-		} as never);
+		});
 		expect(sent[0]?.method).toBe('PATCH');
 		expect(sent[0]?.url).toBe(
 			`${BASE}/jobs/3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f`,
@@ -150,6 +150,28 @@ describe('SmartRecruiters API, literal docs examples', () => {
 			'application/json-patch+json',
 		);
 		expect(JSON.parse(String(sent[0]?.body))).toEqual(operations);
+	});
+
+	it('needs a path in every JSON Patch operation, and sends a remove with one', async () => {
+		respond([200, { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' }]);
+		await expect(
+			createSmartRecruitersOperation('jobs.update')(context(), {
+				jobId: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f',
+				operations: [{ op: 'remove' }],
+			} as never),
+		).rejects.toThrow('Invalid input for smartrecruiters jobs.update');
+		expect(sent).toHaveLength(0);
+		await createSmartRecruitersOperation('jobs.update')(context(), {
+			jobId: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f',
+			operations: [
+				{ op: 'replace', path: '/title', value: 'Staff Backend Engineer' },
+				{ op: 'remove', path: '/properties/0' },
+			],
+		});
+		expect(JSON.parse(String(sent[0]?.body))).toEqual([
+			{ op: 'replace', path: '/title', value: 'Staff Backend Engineer' },
+			{ op: 'remove', path: '/properties/0' },
+		]);
 	});
 
 	it('reads the next page id from the Link header and sends it back as pageId', async () => {
@@ -330,6 +352,28 @@ describe('SmartRecruiters API, literal docs examples', () => {
 		expect(JSON.stringify((error as ApiError).request)).not.toContain(KEY);
 	});
 
+	it('replaces an email address in the error reason, even one the call never sent', async () => {
+		respond([
+			404,
+			{
+				errors: [
+					{
+						code: 'NOT_FOUND',
+						message: 'No user with email jane.doe@northwindlabs.co',
+					},
+				],
+			},
+		]);
+		const error = await createSmartRecruitersOperation('users.getMe')(
+			context(),
+			{},
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toContain('No user with email [email]');
+		expect((error as ApiError).message).not.toContain('jane.doe');
+		expect(JSON.stringify((error as ApiError).body)).not.toContain('jane.doe');
+	});
+
 	it('drops a number of five digits or more the call sent when an error echoes it, whatever its field name', async () => {
 		respond([
 			400,
@@ -458,6 +502,7 @@ describe('SmartRecruiters API, literal docs examples', () => {
 		).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).statusText).toBe('Not Found');
+		expect((error as ApiError).message).not.toContain('jane.doe');
 		expect(JSON.stringify(error)).not.toContain('jane.doe@acme.co');
 	});
 
@@ -541,6 +586,31 @@ describe('SmartRecruiters OAuth client credential', () => {
 		now += 2000;
 		await expect(build({ keys: stored({}) }, 'endpoint')).resolves.toBe(
 			'Bearer DCRD10-second',
+		);
+		expect(sent).toHaveLength(2);
+	});
+
+	it('mints a new token when core asks after a 401, and keeps it for the next call', async () => {
+		respond(
+			[200, DOCS_TOKEN],
+			[200, { ...DOCS_TOKEN, access_token: 'DCRD10-after-401' }],
+		);
+		const build = keyBuilderOf(
+			smartrecruiters({
+				clientId: DOCS_CLIENT_ID,
+				clientSecret: DOCS_CLIENT_SECRET,
+			}),
+		);
+		// `unknown` because core adds `_refreshAuth` to the context it passes in.
+		const ctx: Record<string, unknown> = { keys: stored({}) };
+		await expect(build(ctx, 'endpoint')).resolves.toBe(
+			`Bearer ${DOCS_TOKEN.access_token}`,
+		);
+		const refresh = ctx._refreshAuth as () => Promise<string>;
+		await expect(refresh()).resolves.toBe('Bearer DCRD10-after-401');
+		expect(sent).toHaveLength(2);
+		await expect(build({ keys: stored({}) }, 'endpoint')).resolves.toBe(
+			'Bearer DCRD10-after-401',
 		);
 		expect(sent).toHaveLength(2);
 	});
