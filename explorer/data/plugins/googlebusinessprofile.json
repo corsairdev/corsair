@@ -1,0 +1,1700 @@
+{
+  "id": "googlebusinessprofile",
+  "displayName": "Google Business Profile",
+  "description": "Manage Business Profile accounts, location information, access, and notification settings.",
+  "npmPackageName": "@corsair-dev/googlebusinessprofile",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 33,
+    "webhooks": 1,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "pubsub_subscription"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "googlebusinessprofile.api.accounts.admins.create",
+      "shortPath": "accounts.admins.create",
+      "description": "Invites the specified user to become an administrator for the specified account. The invitee must accept the invitation in order to be granted access to the account. See AcceptInvitation to programmatically accept an invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ account?: string, admin?: string, role: ADMIN_ROLE_UNSPECIFIED | PRIMARY_OWNER | OWNER | MANAGER | SITE_MANAGER, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pendingInvitation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.accounts.admins.delete",
+      "shortPath": "accounts.admins.delete",
+      "description": "Removes the specified admin from the specified account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.accounts.admins.list",
+      "shortPath": "accounts.admins.list",
+      "description": "Lists the admins for the specified account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountAdmins",
+            "optional": true,
+            "type": "({ account?: string | null, admin?: string | null, pendingInvitation?: boolean | null, role?: string | null, name?: string | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.accounts.admins.patch",
+      "shortPath": "accounts.admins.patch",
+      "description": "Updates the Admin for the specified Account Admin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updateMask",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ account?: string, admin?: string, role: ADMIN_ROLE_UNSPECIFIED | PRIMARY_OWNER | OWNER | MANAGER | SITE_MANAGER, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pendingInvitation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.accounts.create",
+      "shortPath": "accounts.create",
+      "description": "Creates an account with the specified name and type under the given parent. - Personal accounts and Organizations cannot be created. - User Groups cannot be created with a Personal account as primary owner. - Location Groups cannot be created with a primary owner of a Personal account if the Personal account is in an Organization. - Location Groups cannot own Location Groups.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: LOCATION_GROUP | USER_GROUP, accountName: string, primaryOwner: string, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permissionLevel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vettedState",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verificationState",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "primaryOwner",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationInfo",
+            "optional": true,
+            "type": "{ address?: { sublocality?: string | null, regionCode?: string | null, recipients?: (string | null)[] | null, administrativeArea?: string | null, addressLines?: (string | null)[] | null, locality?: string | null, sortingCode?: string | null, languageCode?: string | null, organization?: string | null, revision?: number | null, postalCode?: string | null } | null, registeredDomain?: string | null, phoneNumber?: string | null } | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Gets the specified account. Returns `NOT_FOUND` if the account does not exist or if the caller does not have access rights to it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permissionLevel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vettedState",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verificationState",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "primaryOwner",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationInfo",
+            "optional": true,
+            "type": "{ address?: { sublocality?: string | null, regionCode?: string | null, recipients?: (string | null)[] | null, administrativeArea?: string | null, addressLines?: (string | null)[] | null, locality?: string | null, sortingCode?: string | null, languageCode?: string | null, organization?: string | null, revision?: number | null, postalCode?: string | null } | null, registeredDomain?: string | null, phoneNumber?: string | null } | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "Lists all of the accounts for the authenticated user. This includes all accounts that the user owns, as well as any accounts for which the user has management rights.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentAccount",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "({ permissionLevel?: string | null, type?: string | null, vettedState?: string | null, accountName?: string | null, accountNumber?: string | null, verificationState?: string | null, primaryOwner?: string | null, organizationInfo?: { address?: { sublocality?: string | null, regionCode?: string | null, recipients?: (string | null)[] | null, administrativeArea?: string | null, addressLines?: (string | null)[] | null, locality?: string | null, sortingCode?: string | null, languageCode?: string | null, organization?: string | null, revision?: number | null, postalCode?: string | null } | null, registeredDomain?: string | null, phoneNumber?: string | null } | null, role?: string | null, name?: string | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.accounts.patch",
+      "shortPath": "accounts.patch",
+      "description": "Updates the specified business account. Personal accounts cannot be updated using this method.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "validateOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "updateMask",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type?: ACCOUNT_TYPE_UNSPECIFIED | PERSONAL | LOCATION_GROUP | USER_GROUP | ORGANIZATION, accountName?: string, primaryOwner?: string, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permissionLevel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vettedState",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verificationState",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "primaryOwner",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationInfo",
+            "optional": true,
+            "type": "{ address?: { sublocality?: string | null, regionCode?: string | null, recipients?: (string | null)[] | null, administrativeArea?: string | null, addressLines?: (string | null)[] | null, locality?: string | null, sortingCode?: string | null, languageCode?: string | null, organization?: string | null, revision?: number | null, postalCode?: string | null } | null, registeredDomain?: string | null, phoneNumber?: string | null } | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.attributes.getGoogleUpdated",
+      "shortPath": "attributes.getGoogleUpdated",
+      "description": "Retrieves attributes for a location as they appear live on Google Maps and Search. This consumer-facing view may have been updated by Google or user-generated content and may differ from the merchant's version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "({ valueType?: string | null, uriValues?: ({ uri?: string | null } | null)[] | null, repeatedEnumValue?: { setValues?: (string | null)[] | null, unsetValues?: (string | null)[] | null } | null, name?: string | null, values?: (any | null)[] | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.attributes.list",
+      "shortPath": "attributes.list",
+      "description": "Returns the list of attributes that would be available for a location with the given primary category and country.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "categoryName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "regionCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "showAll",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "languageCode",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attributeMetadata",
+            "optional": true,
+            "type": "({ valueType?: string | null, displayName?: string | null, groupDisplayName?: string | null, deprecated?: boolean | null, parent?: string | null, valueMetadata?: ({ displayName?: string | null, value?: any | null } | null)[] | null, repeatable?: boolean | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.categories.batchGet",
+      "shortPath": "categories.batchGet",
+      "description": "Returns a list of business categories for the provided language and GConcept ids.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "languageCode",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "regionCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "view",
+            "optional": false,
+            "type": "CATEGORY_VIEW_UNSPECIFIED | BASIC | FULL"
+          },
+          {
+            "key": "names",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "({ displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.categories.list",
+      "shortPath": "categories.list",
+      "description": "Returns a list of business categories. Search will match the category name but not the category ID. Search only matches the front of a category name (that is, 'food' may return 'Food Court' but not 'Fast Food Restaurant').",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "view",
+            "optional": false,
+            "type": "CATEGORY_VIEW_UNSPECIFIED | BASIC | FULL"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "languageCode",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "regionCode",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "({ displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null)[] | null"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.chains.get",
+      "shortPath": "chains.get",
+      "description": "Gets the specified chain. Returns `NOT_FOUND` if the chain does not exist.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "websites",
+            "optional": true,
+            "type": "({ uri?: string | null } | null)[] | null"
+          },
+          {
+            "key": "chainNames",
+            "optional": true,
+            "type": "({ displayName?: string | null, languageCode?: string | null } | null)[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locationCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.chains.search",
+      "shortPath": "chains.search",
+      "description": "Searches the chain based on chain name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chainName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chains",
+            "optional": true,
+            "type": "({ websites?: ({ uri?: string | null } | null)[] | null, chainNames?: ({ displayName?: string | null, languageCode?: string | null } | null)[] | null, name?: string | null, locationCount?: number | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.googleLocations.search",
+      "shortPath": "googleLocations.search",
+      "description": "Search all of the possible locations that are a match to the specified request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ pageSize?: number, location?: { storefrontAddress?: { administrativeArea?: string, recipients?: string[], postalCode?: string, sublocality?: string, languageCode?: string, organization?: string, revision?: number, locality?: string, sortingCode?: string, addressLines?: string[], regionCode: string }, relationshipData?: { childrenLocations?: { relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN, placeId: string }[], parentLocation?: { relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN, placeId: string }, parentChain?: string }, storeCode?: string, profile?: { description: string }, regularHours?: { periods: { openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY, closeTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, openTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY }[] }, title: string, adWordsLocationExtensions?: { adPhone: string }, categories?: { additionalCategories?: { name: string }[], primaryCategory: { name: string } }, websiteUri?: string, openInfo?: { status: OPEN_FOR_BUSINESS_UNSPECIFIED | OPEN | CLOSED_PERMANENTLY | CLOSED_TEMPORARILY, openingDate?: { month?: number, year?: number, day?: number } }, latlng?: { longitude?: number, latitude?: number }, serviceArea?: { regionCode?: string, places?: { placeInfos?: { placeName: string, placeId: string }[] }, businessType: BUSINESS_TYPE_UNSPECIFIED | CUSTOMER_LOCATION_ONLY | CUSTOMER_AND_BUSINESS_LOCATION }, phoneNumbers?: { primaryPhone: string, additionalPhones?: string[] }, specialHours?: { specialHourPeriods: { endDate?: { month?: number, year?: number, day?: number }, startDate: { month?: number, year?: number, day?: number }, closeTime?: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, openTime?: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, closed?: boolean }[] }, moreHours?: { periods: { openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY, closeTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, openTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY }[], hoursTypeId: string }[], languageCode?: string, serviceItems?: { price?: { nanos?: number, units?: string, currencyCode?: string }, structuredServiceItem?: { serviceTypeId: string, description?: string }, freeFormServiceItem?: { category: string, label: { languageCode?: string, description?: string, displayName: string } } }[], name?: string, labels?: string[] }, query?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "googleLocations",
+            "optional": true,
+            "type": "({ requestAdminRightsUri?: string | null, name?: string | null, location?: { storefrontAddress?: { administrativeArea?: string | null, recipients?: (string | null)[] | null, postalCode?: string | null, sublocality?: string | null, languageCode?: string | null, organization?: string | null, revision?: number | null, locality?: string | null, sortingCode?: string | null, addressLines?: (string | null)[] | null, regionCode?: string | null } | null, relationshipData?: { childrenLocations?: ({ relationType?: string | null, placeId?: string | null } | null)[] | null, parentLocation?: { relationType?: string | null, placeId?: string | null } | null, parentChain?: string | null } | null, storeCode?: string | null, profile?: { description?: string | null } | null, regularHours?: { periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null } | null, title?: string | null, adWordsLocationExtensions?: { adPhone?: string | null } | null, categories?: { additionalCategories?: ({ displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null)[] | null, primaryCategory?: { displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null } | null, websiteUri?: string | null, openInfo?: { status?: string | null, canReopen?: boolean | null, openingDate?: { month?: number | null, year?: number | null, day?: number | null } | null } | null, latlng?: { longitude?: number | null, latitude?: number | null } | null, serviceArea?: { regionCode?: string | null, places?: { placeInfos?: ({ placeName?: string | null, placeId?: string | null } | null)[] | null } | null, businessType?: string | null } | null, phoneNumbers?: { primaryPhone?: string | null, additionalPhones?: (string | null)[] | null } | null, specialHours?: { specialHourPeriods?: ({ endDate?: { month?: number | null, year?: number | null, day?: number | null } | null, startDate?: { month?: number | null, year?: number | null, day?: number | null } | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closed?: boolean | null } | null)[] | null } | null, moreHours?: ({ periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null, hoursTypeId?: string | null } | null)[] | null, languageCode?: string | null, serviceItems?: ({ price?: { nanos?: number | null, units?: string | null, currencyCode?: string | null } | null, structuredServiceItem?: { serviceTypeId?: string | null, description?: string | null } | null, freeFormServiceItem?: { category?: string | null, label?: { languageCode?: string | null, description?: string | null, displayName?: string | null } | null } | null } | null)[] | null, name?: string | null, metadata?: { placeId?: string | null, mapsUri?: string | null, canHaveFoodMenus?: boolean | null, hasPendingEdits?: boolean | null, duplicateLocation?: string | null, hasVoiceOfMerchant?: boolean | null, isParticularlyPersonalPlace?: boolean | null, hasGoogleUpdated?: boolean | null, canOperateLocalPost?: boolean | null, canHaveBusinessCalls?: boolean | null, canModifyServiceList?: boolean | null, canOperateLodgingData?: boolean | null, newReviewUri?: string | null, canDelete?: boolean | null, canOperateHealthData?: boolean | null } | null, labels?: (string | null)[] | null } | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.invitations.accept",
+      "shortPath": "invitations.accept",
+      "description": "Accepts the specified invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.invitations.decline",
+      "shortPath": "invitations.decline",
+      "description": "Declines the specified invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.invitations.list",
+      "shortPath": "invitations.list",
+      "description": "Lists pending invitations for the specified account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitations",
+            "optional": true,
+            "type": "({ role?: string | null, targetLocation?: { placeId?: string | null, locationName?: string | null, address?: string | null } | null, name?: string | null, targetAccount?: { permissionLevel?: string | null, type?: string | null, vettedState?: string | null, accountName?: string | null, accountNumber?: string | null, verificationState?: string | null, primaryOwner?: string | null, organizationInfo?: { address?: { sublocality?: string | null, regionCode?: string | null, recipients?: (string | null)[] | null, administrativeArea?: string | null, addressLines?: (string | null)[] | null, locality?: string | null, sortingCode?: string | null, languageCode?: string | null, organization?: string | null, revision?: number | null, postalCode?: string | null } | null, registeredDomain?: string | null, phoneNumber?: string | null } | null, role?: string | null, name?: string | null } | null, targetType?: string | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.admins.create",
+      "shortPath": "locations.admins.create",
+      "description": "Invites the specified user to become an administrator for the specified location. The invitee must accept the invitation in order to be granted access to the location. See AcceptInvitation to programmatically accept an invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ account?: string, admin?: string, role: ADMIN_ROLE_UNSPECIFIED | PRIMARY_OWNER | OWNER | MANAGER | SITE_MANAGER, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pendingInvitation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.admins.delete",
+      "shortPath": "locations.admins.delete",
+      "description": "Removes the specified admin as a manager of the specified location.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.admins.list",
+      "shortPath": "locations.admins.list",
+      "description": "Lists all of the admins for the specified location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admins",
+            "optional": true,
+            "type": "({ account?: string | null, admin?: string | null, pendingInvitation?: boolean | null, role?: string | null, name?: string | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.admins.patch",
+      "shortPath": "locations.admins.patch",
+      "description": "Updates the Admin for the specified location. Only the AdminRole of the Admin can be updated.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updateMask",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ account?: string, admin?: string, role: ADMIN_ROLE_UNSPECIFIED | PRIMARY_OWNER | OWNER | MANAGER | SITE_MANAGER, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pendingInvitation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.create",
+      "shortPath": "locations.create",
+      "description": "Creates a new Location that will be owned by the logged in user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "validateOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ storefrontAddress?: { administrativeArea?: string, recipients?: string[], postalCode?: string, sublocality?: string, languageCode?: string, organization?: string, revision?: number, locality?: string, sortingCode?: string, addressLines?: string[], regionCode: string }, relationshipData?: { childrenLocations?: { relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN, placeId: string }[], parentLocation?: { relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN, placeId: string }, parentChain?: string }, storeCode?: string, profile?: { description: string }, regularHours?: { periods: { openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY, closeTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, openTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY }[] }, title: string, adWordsLocationExtensions?: { adPhone: string }, categories?: { additionalCategories?: { name: string }[], primaryCategory: { name: string } }, websiteUri?: string, openInfo?: { status: OPEN_FOR_BUSINESS_UNSPECIFIED | OPEN | CLOSED_PERMANENTLY | CLOSED_TEMPORARILY, openingDate?: { month?: number, year?: number, day?: number } }, latlng?: { longitude?: number, latitude?: number }, serviceArea?: { regionCode?: string, places?: { placeInfos?: { placeName: string, placeId: string }[] }, businessType: BUSINESS_TYPE_UNSPECIFIED | CUSTOMER_LOCATION_ONLY | CUSTOMER_AND_BUSINESS_LOCATION }, phoneNumbers?: { primaryPhone: string, additionalPhones?: string[] }, specialHours?: { specialHourPeriods: { endDate?: { month?: number, year?: number, day?: number }, startDate: { month?: number, year?: number, day?: number }, closeTime?: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, openTime?: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, closed?: boolean }[] }, moreHours?: { periods: { openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY, closeTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, openTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY }[], hoursTypeId: string }[], languageCode?: string, serviceItems?: { price?: { nanos?: number, units?: string, currencyCode?: string }, structuredServiceItem?: { serviceTypeId: string, description?: string }, freeFormServiceItem?: { category: string, label: { languageCode?: string, description?: string, displayName: string } } }[], name?: string, labels?: string[], metadata?: { placeId?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storefrontAddress",
+            "optional": true,
+            "type": "{ administrativeArea?: string | null, recipients?: (string | null)[] | null, postalCode?: string | null, sublocality?: string | null, languageCode?: string | null, organization?: string | null, revision?: number | null, locality?: string | null, sortingCode?: string | null, addressLines?: (string | null)[] | null, regionCode?: string | null } | null"
+          },
+          {
+            "key": "relationshipData",
+            "optional": true,
+            "type": "{ childrenLocations?: ({ relationType?: string | null, placeId?: string | null } | null)[] | null, parentLocation?: { relationType?: string | null, placeId?: string | null } | null, parentChain?: string | null } | null"
+          },
+          {
+            "key": "storeCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ description?: string | null } | null"
+          },
+          {
+            "key": "regularHours",
+            "optional": true,
+            "type": "{ periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null } | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "adWordsLocationExtensions",
+            "optional": true,
+            "type": "{ adPhone?: string | null } | null"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ additionalCategories?: ({ displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null)[] | null, primaryCategory?: { displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null } | null"
+          },
+          {
+            "key": "websiteUri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openInfo",
+            "optional": true,
+            "type": "{ status?: string | null, canReopen?: boolean | null, openingDate?: { month?: number | null, year?: number | null, day?: number | null } | null } | null"
+          },
+          {
+            "key": "latlng",
+            "optional": true,
+            "type": "{ longitude?: number | null, latitude?: number | null } | null"
+          },
+          {
+            "key": "serviceArea",
+            "optional": true,
+            "type": "{ regionCode?: string | null, places?: { placeInfos?: ({ placeName?: string | null, placeId?: string | null } | null)[] | null } | null, businessType?: string | null } | null"
+          },
+          {
+            "key": "phoneNumbers",
+            "optional": true,
+            "type": "{ primaryPhone?: string | null, additionalPhones?: (string | null)[] | null } | null"
+          },
+          {
+            "key": "specialHours",
+            "optional": true,
+            "type": "{ specialHourPeriods?: ({ endDate?: { month?: number | null, year?: number | null, day?: number | null } | null, startDate?: { month?: number | null, year?: number | null, day?: number | null } | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closed?: boolean | null } | null)[] | null } | null"
+          },
+          {
+            "key": "moreHours",
+            "optional": true,
+            "type": "({ periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null, hoursTypeId?: string | null } | null)[] | null"
+          },
+          {
+            "key": "languageCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceItems",
+            "optional": true,
+            "type": "({ price?: { nanos?: number | null, units?: string | null, currencyCode?: string | null } | null, structuredServiceItem?: { serviceTypeId?: string | null, description?: string | null } | null, freeFormServiceItem?: { category?: string | null, label?: { languageCode?: string | null, description?: string | null, displayName?: string | null } | null } | null } | null)[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ placeId?: string | null, mapsUri?: string | null, canHaveFoodMenus?: boolean | null, hasPendingEdits?: boolean | null, duplicateLocation?: string | null, hasVoiceOfMerchant?: boolean | null, isParticularlyPersonalPlace?: boolean | null, hasGoogleUpdated?: boolean | null, canOperateLocalPost?: boolean | null, canHaveBusinessCalls?: boolean | null, canModifyServiceList?: boolean | null, canOperateLodgingData?: boolean | null, newReviewUri?: string | null, canDelete?: boolean | null, canOperateHealthData?: boolean | null } | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.delete",
+      "shortPath": "locations.delete",
+      "description": "Deletes a location. If this location cannot be deleted using the API and it is marked so in the `google.mybusiness.businessinformation.v1.LocationState`, use the [Google Business Profile](https://business.google.com/manage/) website.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.get",
+      "shortPath": "locations.get",
+      "description": "Returns the specified location as last set by the merchant. It may not reflect updates from Google or user-generated content that are live on Google Maps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "readMask",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storefrontAddress",
+            "optional": true,
+            "type": "{ administrativeArea?: string | null, recipients?: (string | null)[] | null, postalCode?: string | null, sublocality?: string | null, languageCode?: string | null, organization?: string | null, revision?: number | null, locality?: string | null, sortingCode?: string | null, addressLines?: (string | null)[] | null, regionCode?: string | null } | null"
+          },
+          {
+            "key": "relationshipData",
+            "optional": true,
+            "type": "{ childrenLocations?: ({ relationType?: string | null, placeId?: string | null } | null)[] | null, parentLocation?: { relationType?: string | null, placeId?: string | null } | null, parentChain?: string | null } | null"
+          },
+          {
+            "key": "storeCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ description?: string | null } | null"
+          },
+          {
+            "key": "regularHours",
+            "optional": true,
+            "type": "{ periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null } | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "adWordsLocationExtensions",
+            "optional": true,
+            "type": "{ adPhone?: string | null } | null"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ additionalCategories?: ({ displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null)[] | null, primaryCategory?: { displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null } | null"
+          },
+          {
+            "key": "websiteUri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openInfo",
+            "optional": true,
+            "type": "{ status?: string | null, canReopen?: boolean | null, openingDate?: { month?: number | null, year?: number | null, day?: number | null } | null } | null"
+          },
+          {
+            "key": "latlng",
+            "optional": true,
+            "type": "{ longitude?: number | null, latitude?: number | null } | null"
+          },
+          {
+            "key": "serviceArea",
+            "optional": true,
+            "type": "{ regionCode?: string | null, places?: { placeInfos?: ({ placeName?: string | null, placeId?: string | null } | null)[] | null } | null, businessType?: string | null } | null"
+          },
+          {
+            "key": "phoneNumbers",
+            "optional": true,
+            "type": "{ primaryPhone?: string | null, additionalPhones?: (string | null)[] | null } | null"
+          },
+          {
+            "key": "specialHours",
+            "optional": true,
+            "type": "{ specialHourPeriods?: ({ endDate?: { month?: number | null, year?: number | null, day?: number | null } | null, startDate?: { month?: number | null, year?: number | null, day?: number | null } | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closed?: boolean | null } | null)[] | null } | null"
+          },
+          {
+            "key": "moreHours",
+            "optional": true,
+            "type": "({ periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null, hoursTypeId?: string | null } | null)[] | null"
+          },
+          {
+            "key": "languageCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceItems",
+            "optional": true,
+            "type": "({ price?: { nanos?: number | null, units?: string | null, currencyCode?: string | null } | null, structuredServiceItem?: { serviceTypeId?: string | null, description?: string | null } | null, freeFormServiceItem?: { category?: string | null, label?: { languageCode?: string | null, description?: string | null, displayName?: string | null } | null } | null } | null)[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ placeId?: string | null, mapsUri?: string | null, canHaveFoodMenus?: boolean | null, hasPendingEdits?: boolean | null, duplicateLocation?: string | null, hasVoiceOfMerchant?: boolean | null, isParticularlyPersonalPlace?: boolean | null, hasGoogleUpdated?: boolean | null, canOperateLocalPost?: boolean | null, canHaveBusinessCalls?: boolean | null, canModifyServiceList?: boolean | null, canOperateLodgingData?: boolean | null, newReviewUri?: string | null, canDelete?: boolean | null, canOperateHealthData?: boolean | null } | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.getAttributes",
+      "shortPath": "locations.getAttributes",
+      "description": "Retrieves attributes for a location as last set by the merchant. It may not reflect updates from Google or user-generated content that are live on Google Maps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "({ valueType?: string | null, uriValues?: ({ uri?: string | null } | null)[] | null, repeatedEnumValue?: { setValues?: (string | null)[] | null, unsetValues?: (string | null)[] | null } | null, name?: string | null, values?: (any | null)[] | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.getGoogleUpdated",
+      "shortPath": "locations.getGoogleUpdated",
+      "description": "Returns the specified location as it appears live on Google Maps and Search. This consumer-facing view may have been updated by Google or user-generated content and may differ from the merchant's version. The returned GoogleUpdatedLocation contains masks that indicate which fields differ from the merchant's information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "readMask",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pendingMask",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "diffMask",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ storefrontAddress?: { administrativeArea?: string | null, recipients?: (string | null)[] | null, postalCode?: string | null, sublocality?: string | null, languageCode?: string | null, organization?: string | null, revision?: number | null, locality?: string | null, sortingCode?: string | null, addressLines?: (string | null)[] | null, regionCode?: string | null } | null, relationshipData?: { childrenLocations?: ({ relationType?: string | null, placeId?: string | null } | null)[] | null, parentLocation?: { relationType?: string | null, placeId?: string | null } | null, parentChain?: string | null } | null, storeCode?: string | null, profile?: { description?: string | null } | null, regularHours?: { periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null } | null, title?: string | null, adWordsLocationExtensions?: { adPhone?: string | null } | null, categories?: { additionalCategories?: ({ displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null)[] | null, primaryCategory?: { displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null } | null, websiteUri?: string | null, openInfo?: { status?: string | null, canReopen?: boolean | null, openingDate?: { month?: number | null, year?: number | null, day?: number | null } | null } | null, latlng?: { longitude?: number | null, latitude?: number | null } | null, serviceArea?: { regionCode?: string | null, places?: { placeInfos?: ({ placeName?: string | null, placeId?: string | null } | null)[] | null } | null, businessType?: string | null } | null, phoneNumbers?: { primaryPhone?: string | null, additionalPhones?: (string | null)[] | null } | null, specialHours?: { specialHourPeriods?: ({ endDate?: { month?: number | null, year?: number | null, day?: number | null } | null, startDate?: { month?: number | null, year?: number | null, day?: number | null } | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closed?: boolean | null } | null)[] | null } | null, moreHours?: ({ periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null, hoursTypeId?: string | null } | null)[] | null, languageCode?: string | null, serviceItems?: ({ price?: { nanos?: number | null, units?: string | null, currencyCode?: string | null } | null, structuredServiceItem?: { serviceTypeId?: string | null, description?: string | null } | null, freeFormServiceItem?: { category?: string | null, label?: { languageCode?: string | null, description?: string | null, displayName?: string | null } | null } | null } | null)[] | null, name?: string | null, metadata?: { placeId?: string | null, mapsUri?: string | null, canHaveFoodMenus?: boolean | null, hasPendingEdits?: boolean | null, duplicateLocation?: string | null, hasVoiceOfMerchant?: boolean | null, isParticularlyPersonalPlace?: boolean | null, hasGoogleUpdated?: boolean | null, canOperateLocalPost?: boolean | null, canHaveBusinessCalls?: boolean | null, canModifyServiceList?: boolean | null, canOperateLodgingData?: boolean | null, newReviewUri?: string | null, canDelete?: boolean | null, canOperateHealthData?: boolean | null } | null, labels?: (string | null)[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "Lists the locations for the specified account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readMask",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "({ storefrontAddress?: { administrativeArea?: string | null, recipients?: (string | null)[] | null, postalCode?: string | null, sublocality?: string | null, languageCode?: string | null, organization?: string | null, revision?: number | null, locality?: string | null, sortingCode?: string | null, addressLines?: (string | null)[] | null, regionCode?: string | null } | null, relationshipData?: { childrenLocations?: ({ relationType?: string | null, placeId?: string | null } | null)[] | null, parentLocation?: { relationType?: string | null, placeId?: string | null } | null, parentChain?: string | null } | null, storeCode?: string | null, profile?: { description?: string | null } | null, regularHours?: { periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null } | null, title?: string | null, adWordsLocationExtensions?: { adPhone?: string | null } | null, categories?: { additionalCategories?: ({ displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null)[] | null, primaryCategory?: { displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null } | null, websiteUri?: string | null, openInfo?: { status?: string | null, canReopen?: boolean | null, openingDate?: { month?: number | null, year?: number | null, day?: number | null } | null } | null, latlng?: { longitude?: number | null, latitude?: number | null } | null, serviceArea?: { regionCode?: string | null, places?: { placeInfos?: ({ placeName?: string | null, placeId?: string | null } | null)[] | null } | null, businessType?: string | null } | null, phoneNumbers?: { primaryPhone?: string | null, additionalPhones?: (string | null)[] | null } | null, specialHours?: { specialHourPeriods?: ({ endDate?: { month?: number | null, year?: number | null, day?: number | null } | null, startDate?: { month?: number | null, year?: number | null, day?: number | null } | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closed?: boolean | null } | null)[] | null } | null, moreHours?: ({ periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null, hoursTypeId?: string | null } | null)[] | null, languageCode?: string | null, serviceItems?: ({ price?: { nanos?: number | null, units?: string | null, currencyCode?: string | null } | null, structuredServiceItem?: { serviceTypeId?: string | null, description?: string | null } | null, freeFormServiceItem?: { category?: string | null, label?: { languageCode?: string | null, description?: string | null, displayName?: string | null } | null } | null } | null)[] | null, name?: string | null, metadata?: { placeId?: string | null, mapsUri?: string | null, canHaveFoodMenus?: boolean | null, hasPendingEdits?: boolean | null, duplicateLocation?: string | null, hasVoiceOfMerchant?: boolean | null, isParticularlyPersonalPlace?: boolean | null, hasGoogleUpdated?: boolean | null, canOperateLocalPost?: boolean | null, canHaveBusinessCalls?: boolean | null, canModifyServiceList?: boolean | null, canOperateLodgingData?: boolean | null, newReviewUri?: string | null, canDelete?: boolean | null, canOperateHealthData?: boolean | null } | null, labels?: (string | null)[] | null } | null)[] | null"
+          },
+          {
+            "key": "totalSize",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.patch",
+      "shortPath": "locations.patch",
+      "description": "Updates the specified location.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updateMask",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "validateOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ storefrontAddress?: { administrativeArea?: string, recipients?: string[], postalCode?: string, sublocality?: string, languageCode?: string, organization?: string, revision?: number, locality?: string, sortingCode?: string, addressLines?: string[], regionCode: string }, relationshipData?: { childrenLocations?: { relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN, placeId: string }[], parentLocation?: { relationType: RELATION_TYPE_UNSPECIFIED | DEPARTMENT_OF | INDEPENDENT_ESTABLISHMENT_IN, placeId: string }, parentChain?: string }, storeCode?: string, profile?: { description: string }, regularHours?: { periods: { openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY, closeTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, openTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY }[] }, title?: string, adWordsLocationExtensions?: { adPhone: string }, categories?: { additionalCategories?: { name: string }[], primaryCategory: { name: string } }, websiteUri?: string, openInfo?: { status: OPEN_FOR_BUSINESS_UNSPECIFIED | OPEN | CLOSED_PERMANENTLY | CLOSED_TEMPORARILY, openingDate?: { month?: number, year?: number, day?: number } }, latlng?: { longitude?: number, latitude?: number }, serviceArea?: { regionCode?: string, places?: { placeInfos?: { placeName: string, placeId: string }[] }, businessType: BUSINESS_TYPE_UNSPECIFIED | CUSTOMER_LOCATION_ONLY | CUSTOMER_AND_BUSINESS_LOCATION }, phoneNumbers?: { primaryPhone: string, additionalPhones?: string[] }, specialHours?: { specialHourPeriods: { endDate?: { month?: number, year?: number, day?: number }, startDate: { month?: number, year?: number, day?: number }, closeTime?: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, openTime?: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, closed?: boolean }[] }, moreHours?: { periods: { openDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY, closeTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, openTime: { seconds?: number, hours?: number, nanos?: number, minutes?: number }, closeDay: DAY_OF_WEEK_UNSPECIFIED | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY }[], hoursTypeId: string }[], languageCode?: string, serviceItems?: { price?: { nanos?: number, units?: string, currencyCode?: string }, structuredServiceItem?: { serviceTypeId: string, description?: string }, freeFormServiceItem?: { category: string, label: { languageCode?: string, description?: string, displayName: string } } }[], name?: string, labels?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storefrontAddress",
+            "optional": true,
+            "type": "{ administrativeArea?: string | null, recipients?: (string | null)[] | null, postalCode?: string | null, sublocality?: string | null, languageCode?: string | null, organization?: string | null, revision?: number | null, locality?: string | null, sortingCode?: string | null, addressLines?: (string | null)[] | null, regionCode?: string | null } | null"
+          },
+          {
+            "key": "relationshipData",
+            "optional": true,
+            "type": "{ childrenLocations?: ({ relationType?: string | null, placeId?: string | null } | null)[] | null, parentLocation?: { relationType?: string | null, placeId?: string | null } | null, parentChain?: string | null } | null"
+          },
+          {
+            "key": "storeCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ description?: string | null } | null"
+          },
+          {
+            "key": "regularHours",
+            "optional": true,
+            "type": "{ periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null } | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "adWordsLocationExtensions",
+            "optional": true,
+            "type": "{ adPhone?: string | null } | null"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ additionalCategories?: ({ displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null)[] | null, primaryCategory?: { displayName?: string | null, moreHoursTypes?: ({ displayName?: string | null, localizedDisplayName?: string | null, hoursTypeId?: string | null } | null)[] | null, name?: string | null, serviceTypes?: ({ serviceTypeId?: string | null, displayName?: string | null } | null)[] | null } | null } | null"
+          },
+          {
+            "key": "websiteUri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openInfo",
+            "optional": true,
+            "type": "{ status?: string | null, canReopen?: boolean | null, openingDate?: { month?: number | null, year?: number | null, day?: number | null } | null } | null"
+          },
+          {
+            "key": "latlng",
+            "optional": true,
+            "type": "{ longitude?: number | null, latitude?: number | null } | null"
+          },
+          {
+            "key": "serviceArea",
+            "optional": true,
+            "type": "{ regionCode?: string | null, places?: { placeInfos?: ({ placeName?: string | null, placeId?: string | null } | null)[] | null } | null, businessType?: string | null } | null"
+          },
+          {
+            "key": "phoneNumbers",
+            "optional": true,
+            "type": "{ primaryPhone?: string | null, additionalPhones?: (string | null)[] | null } | null"
+          },
+          {
+            "key": "specialHours",
+            "optional": true,
+            "type": "{ specialHourPeriods?: ({ endDate?: { month?: number | null, year?: number | null, day?: number | null } | null, startDate?: { month?: number | null, year?: number | null, day?: number | null } | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closed?: boolean | null } | null)[] | null } | null"
+          },
+          {
+            "key": "moreHours",
+            "optional": true,
+            "type": "({ periods?: ({ openDay?: string | null, closeTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, openTime?: { seconds?: number | null, hours?: number | null, nanos?: number | null, minutes?: number | null } | null, closeDay?: string | null } | null)[] | null, hoursTypeId?: string | null } | null)[] | null"
+          },
+          {
+            "key": "languageCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceItems",
+            "optional": true,
+            "type": "({ price?: { nanos?: number | null, units?: string | null, currencyCode?: string | null } | null, structuredServiceItem?: { serviceTypeId?: string | null, description?: string | null } | null, freeFormServiceItem?: { category?: string | null, label?: { languageCode?: string | null, description?: string | null, displayName?: string | null } | null } | null } | null)[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ placeId?: string | null, mapsUri?: string | null, canHaveFoodMenus?: boolean | null, hasPendingEdits?: boolean | null, duplicateLocation?: string | null, hasVoiceOfMerchant?: boolean | null, isParticularlyPersonalPlace?: boolean | null, hasGoogleUpdated?: boolean | null, canOperateLocalPost?: boolean | null, canHaveBusinessCalls?: boolean | null, canModifyServiceList?: boolean | null, canOperateLodgingData?: boolean | null, newReviewUri?: string | null, canDelete?: boolean | null, canOperateHealthData?: boolean | null } | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.transfer",
+      "shortPath": "locations.transfer",
+      "description": "Moves a location from an account that the user owns to another account that the same user administers. The user must be an owner of the account the location is currently associated with and must also be at least a manager of the destination account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ destinationAccount: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.locations.updateAttributes",
+      "shortPath": "locations.updateAttributes",
+      "description": "Update attributes for a given location.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributeMask",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, attributes?: { uriValues?: { uri: string }[], repeatedEnumValue?: { setValues?: string[], unsetValues?: string[] }, name: string, values?: any[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "({ valueType?: string | null, uriValues?: ({ uri?: string | null } | null)[] | null, repeatedEnumValue?: { setValues?: (string | null)[] | null, unsetValues?: (string | null)[] | null } | null, name?: string | null, values?: (any | null)[] | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.notificationSettings.get",
+      "shortPath": "notificationSettings.get",
+      "description": "Returns the pubsub notification settings for the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pubsubTopic",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notificationTypes",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlebusinessprofile.api.notificationSettings.update",
+      "shortPath": "notificationSettings.update",
+      "description": "Sets the pubsub notification setting for the account informing Google which topic to send pubsub notifications for. Use the notification_types field within notification_setting to manipulate the events an account wants to subscribe to. An account will only have one notification setting resource, and only one pubsub topic can be set. To delete the setting, update with an empty notification_types",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updateMask",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ pubsubTopic?: string, notificationTypes?: (NOTIFICATION_TYPE_UNSPECIFIED | GOOGLE_UPDATE | NEW_REVIEW | UPDATED_REVIEW | NEW_CUSTOMER_MEDIA | NEW_QUESTION | UPDATED_QUESTION | NEW_ANSWER | UPDATED_ANSWER | DUPLICATE_LOCATION | LOSS_OF_VOICE_OF_MERCHANT | VOICE_OF_MERCHANT_UPDATED)[], name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pubsubTopic",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notificationTypes",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "googlebusinessprofile.webhooks.notifications.received",
+      "shortPath": "notifications.received",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ data: string, messageId: string, publishTime?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ subscription: string, message: { messageId: string, publishTime?: string | null, data: Record<string, any> } }",
+      "usageExample": "googlebusinessprofile({\n    webhookHooks: {\n        notifications: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

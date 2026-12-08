@@ -1,0 +1,153 @@
+---
+title: "Avoma plugin"
+sidebarTitle: "Overview"
+description: "Manage meetings, recording metadata, notes, calls, scorecards, and webhook subscriptions (54 operations)."
+---
+
+Use **Avoma** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Avoma, an organization admin can create a scoped API key in Settings &gt; Organization &gt; Developer. Pass the complete client-key:client-secret value as the key. The live check lists meeting types.
+
+For direct webhooks, configure an Avoma organization signing secret. Use the provider's custom headers option to include `X-Avoma-Organization-Id` with your Avoma organization identifier, and link that value to the receiving Corsair account as `organization_id`. Store the signing secret as `webhook_signature`. Register the link through the SDK:
+
+```ts
+await setWebhookTenantLink({
+  database,
+  kek,
+  pluginId: 'avoma',
+  tenantId: 'acme',
+  link: { linkType: 'organization_id', externalId: '<avoma-organization-id>' },
+});
+```
+
+A callback URL with `?tenantId=acme` selects the tenant directly. The receiver verifies the raw body and returns the event type, label, and identifiers.
+
+**What you get:**
+
+- 54 typed API operations
+- 4 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/avoma better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/avoma better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/avoma better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/avoma better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { avoma } from '@corsair-dev/avoma';
+
+export const corsair = createCorsair({
+	plugins: [
+		avoma(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Avoma API key before the first call: `pnpm corsair setup --plugin=avoma --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+avoma()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'avoma',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List meeting types**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.avoma.api.meetingTypes.list({});
+```
+
+
+**Create a meeting type**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.avoma.api.meetingTypes.create({ label: 'Customer kickoff', description: 'Planning calls with customers' });
+```
+
+
+See the full list on the [API](/plugins/avoma/api) page.
+
+## Webhooks
+
+This plugin registers **4** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/avoma/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/avoma/api">
+    Every `avoma.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/avoma/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

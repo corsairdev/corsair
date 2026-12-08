@@ -1,0 +1,943 @@
+{
+  "id": "icypeas",
+  "displayName": "Icypeas",
+  "description": "Icypeas searches and verifies email addresses, finds phone numbers, enriches companies and retrieves bulk results (21 operations).",
+  "npmPackageName": "@corsair-dev/icypeas",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 21,
+    "webhooks": 2,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_path"]
+    }
+  ],
+  "api": [
+    {
+      "path": "icypeas.api.account.getSubscription",
+      "shortPath": "account.getSubscription",
+      "description": "Subscription & credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email of the user you want to retrieve the subscription. Rule: has to be an email."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Icypeas user ID"
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Stripe user ID"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status of the user's payment"
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the user's plan"
+          },
+          {
+            "key": "priceId",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the price the user subscribed to"
+          },
+          {
+            "key": "lastInvoiceUrl",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL for the user's last invoice"
+          },
+          {
+            "key": "checkoutSession",
+            "optional": true,
+            "type": "string | null",
+            "description": "Stripe checkout session"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Chosen currency of the user. It is an empty string is the user has never had a plan"
+          },
+          {
+            "key": "quotas",
+            "optional": true,
+            "type": "{ daily?: number | null } | null",
+            "description": "Quotas available in Icypeas"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.bulkJobs.listProgress",
+      "shortPath": "bulkJobs.listProgress",
+      "description": "Bulk search progress.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit of files to fetch. Rule: default value is 10, max value is 50."
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string",
+            "description": "If you want to get a specifc bulk, please use this field with your file id"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "If you want to fetch only bulk searches that are in progress or that are done Rule: has to be either 'in_progress' or 'done'."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "boolean",
+            "description": "If you want to paginate, use this field. true = next page | false = previous page"
+          },
+          {
+            "key": "sorts",
+            "optional": true,
+            "type": "((number | string)[] | { creationDate: number })[]",
+            "description": "Array used to paginate your files, it is this item you need to pass in your requests if you want to paginate further"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "This field lets you know if your request was successful"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ file?: string | null, system?: { createdAt?: string | null, modifiedAt?: string | null } | null, name?: string | null, found?: number | null, done?: number | null, aborted?: number | null, credits-missing?: number | null, in-progress?: number | null, bad-input?: number | null, total?: number | null, finished?: boolean | null, task?: string | null, generationInProgress?: boolean | null, exported?: boolean | null }[] | null",
+            "description": "Array of your files"
+          },
+          {
+            "key": "sorts",
+            "optional": true,
+            "type": "((number | string)[] | { creationDate?: number | null })[] | null",
+            "description": "Array used to paginate your files, it is this item you need to pass in your requests if you want to paginate further"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of bulk searches"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.bulkJobs.start",
+      "shortPath": "bulkJobs.start",
+      "description": "Start a new bulk search from the API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the bulk search you are creating."
+          },
+          {
+            "key": "task",
+            "optional": false,
+            "type": "string",
+            "description": "The type of bulk search you want to do. Rule: has to be either 'domain-search', 'email-search' or 'email-verification'."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "any[][]",
+            "description": "Emails, prospects or domains you want to analyze."
+          },
+          {
+            "key": "custom",
+            "optional": true,
+            "type": "{ webhookUrlItem?: string, webhookUrlBulkDone?: string, externalIds?: any[], includeResultsInWebhook?: boolean }",
+            "description": "Custom object for passing custom webhooks and/or custom ids that will be added to each row"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "This field lets you know if your request was successful"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the bulk search."
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | null",
+            "description": "The new file's id."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.companies.count",
+      "shortPath": "companies.count",
+      "description": "Count matching companies (free).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{}",
+            "description": "The query Rule: should be a valid query (see available fields above)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true means that your search succeeded (no error was raised on our side)"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of companies"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.companies.find",
+      "shortPath": "companies.find",
+      "description": "Fetch matching companies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{}",
+            "description": "The query Rule: should be a valid query (see available fields above)."
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ token: string, size?: number }",
+            "description": "This is optional and used only if you want to retrieve more companies than the first page. Rule: should be a valid pagination object."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true means that your search succeeded (no error was raised on our side)"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of companies"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ token?: string | null, size?: number | null } | null",
+            "description": "This is used if you want to retrieve more companies than the first page."
+          },
+          {
+            "key": "leads",
+            "optional": true,
+            "type": "{ _id?: string | null, name?: string | null, url?: string | null, urn?: string | null, website?: string | null, phone?: string | null, industry?: string | null, foundedYear?: number | null, specialties?: { value?: string | null }[] | null, lid?: string | null, description?: string | null, pictureUrl?: string | null, type?: string | null, address?: string | null, numberOfEmployees?: number | null, headcountRange?: string | null, estimatedRevenuRange?: { estimatedMaxRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, estimatedMinRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null } | null, revenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, employeeGrowth?: { growth?: { percentage?: number | null, timespan?: string | null } | null }[] | null }[] | null",
+            "description": "An array containing the companies information"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.companies.scrape",
+      "shortPath": "companies.scrape",
+      "description": "Scrape one company from Icypeas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The company URL Rule: should be a correctly formatted company profile (e.g. https://www.linkedin.com/company/my-linkedin-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, searchId?: string | null, status?: string | null, result?: { id?: string | null, name?: string | null, url?: string | null, urn?: string | null, website?: string | null, phone?: string | null, slogan?: string | null, industry?: string | null, foundedYear?: number | null, specialties?: { value?: string | null }[] | null, lid?: string | null, description?: string | null, pictureUrl?: string | null, type?: string | null, address?: { streetAddress?: string | null, addressLocality?: string | null, addressRegion?: string | null, postalCode?: string | null, addressCountry?: string | null, addressCountryCode?: string | null } | null, deleted?: boolean | null, numberOfEmployees?: number | null, headcountRange?: string | null, estimatedRevenuRange?: { estimatedMaxRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, estimatedMinRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null } | null, revenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, employeeGrowth?: { growth?: { percentage?: number | null, timespan?: string | null } | null }[] | null } | null } | { success?: boolean | null, searchId?: string | null, status?: string | null, result?: {} | null }"
+      }
+    },
+    {
+      "path": "icypeas.api.companyUrls.find",
+      "shortPath": "companyUrls.find",
+      "description": "Find one company URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyOrDomain",
+            "optional": false,
+            "type": "string",
+            "description": "It should contain either the company name or its domain name (or website)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, searchId?: string | null, status?: string | null, result?: string | null } | { success?: boolean | null, searchId?: string | null, status?: string | null, result?: string | null }"
+      }
+    },
+    {
+      "path": "icypeas.api.emails.reverseLookup",
+      "shortPath": "emails.reverseLookup",
+      "description": "Look up one email from Icypeas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "A professional email address"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, searchId?: string | null, status?: string | null, result?: string | null } | { success?: boolean | null, searchId?: string | null, status?: string | null, result?: string | null }"
+      }
+    },
+    {
+      "path": "icypeas.api.emails.reverseLookupMany",
+      "shortPath": "emails.reverseLookupMany",
+      "description": "Look up to 50 emails.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]",
+            "description": "An array of professional email addresses. Minimum of 2 addresses, maximum of 50 addresses Rule: should be valid email addresses."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true means that your search succeeded (no error was raised on our side)"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ searchId?: string | null, status?: string | null, result?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.emails.search",
+      "shortPath": "emails.search",
+      "description": "Email search from Icypeas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "firstname",
+            "optional": false,
+            "type": "string",
+            "description": "The firstname of the person you want to find. Rule: can be empty if a lastname is set."
+          },
+          {
+            "key": "lastname",
+            "optional": false,
+            "type": "string",
+            "description": "The lastname of the person you want to find. Rule: can be empty if a firstname is set."
+          },
+          {
+            "key": "domainOrCompany",
+            "optional": false,
+            "type": "string",
+            "description": "The domain or the company name of the person you want to find."
+          },
+          {
+            "key": "custom",
+            "optional": true,
+            "type": "{ webhookUrl?: string, externalId?: string }",
+            "description": "Optional settings for this search: a webhook URL and/or your own id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true means that your search has been taken into account"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: string | null, status?: string | null } | null",
+            "description": "Information about your search"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.emails.searchByDomain",
+      "shortPath": "emails.searchByDomain",
+      "description": "Domain search from Icypeas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domainOrCompany",
+            "optional": false,
+            "type": "string",
+            "description": "The domain or the company name you want to scan."
+          },
+          {
+            "key": "custom",
+            "optional": true,
+            "type": "{ webhookUrl?: string, externalId?: string }",
+            "description": "Optional settings for this search: a webhook URL and/or your own id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true means that your search has been taken into account"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: string | null, status?: string | null } | null",
+            "description": "Information about your search"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.emails.verify",
+      "shortPath": "emails.verify",
+      "description": "Email verification from Icypeas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email address you want to verify."
+          },
+          {
+            "key": "custom",
+            "optional": true,
+            "type": "{ webhookUrl?: string, externalId?: string }",
+            "description": "Optional settings for this search: a webhook URL and/or your own id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true means that your search has been taken into account"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: string | null, status?: string | null } | null",
+            "description": "Information about your search"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.people.count",
+      "shortPath": "people.count",
+      "description": "Count matching people (free).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{}",
+            "description": "The query Rule: should be a valid query (see available fields above)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true means that your search succeeded (no error was raised on our side)"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of people"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.people.find",
+      "shortPath": "people.find",
+      "description": "Fetch matching people.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{}",
+            "description": "The query Rule: should be a valid query (see available fields above)."
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ token: string, size?: number }",
+            "description": "This is optional and used only if you want to retrieve more people than the first page. Rule: should be a valid pagination object."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true means that your search succeeded (no error was raised on our side)"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of people"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ token?: string | null, size?: number | null } | null",
+            "description": "This is used if you want to retrieve more people than the first page."
+          },
+          {
+            "key": "leads",
+            "optional": true,
+            "type": "{ firstname?: string | null, lastname?: string | null, headline?: string | null, description?: string | null, profileUrl?: string | null, lastJobTitle?: string | null, lastJobDescription?: string | null, lastJobStartDate?: string | null, address?: string | null, lastCompanyName?: string | null, lastCompanyUrn?: string | null, lastCompanyUrl?: string | null, lastCompanyWebsite?: string | null, lastCompanyDescription?: string | null, lastCompanySize?: number | null, lastCompanyIndustry?: string | null, lastCompanyAddress?: string | null }[] | null",
+            "description": "An array containing the people information"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.phones.search",
+      "shortPath": "phones.search",
+      "description": "Find the phone number of one person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The email address of the person. Rule: send either email or profileUrl, not both."
+          },
+          {
+            "key": "profileUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The profile URL of the person. Rule: send either email or profileUrl, not both. Must be a user profile URL (e.g. https://www.linkedin.com/in/jane-doe)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, status?: string | null, phones?: any[] | null, searchId?: string | null } | { success?: boolean | null, status?: string | null, phones?: any[] | null, searchId?: string | null } | { success?: boolean | null, status?: string | null, phones?: any[] | null, searchId?: string | null }"
+      }
+    },
+    {
+      "path": "icypeas.api.phones.searchMany",
+      "shortPath": "phones.searchMany",
+      "description": "Find the phone numbers of up to 50 people.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "phone-search",
+            "description": "The kind of search to run. Today, phone-search is the only value. Rule: phone-search."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]",
+            "description": "The people to search. Emails and profile URLs can be mixed in the same request. Rule: 1 to 50 items. Each item is an email address or a user profile URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, data: { status?: string | null, phones?: any[] | null, searchId?: string | null }[] } | { success: false, data: any[] }"
+      }
+    },
+    {
+      "path": "icypeas.api.profiles.scrape",
+      "shortPath": "profiles.scrape",
+      "description": "Scrape one profile from Icypeas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The profile URL Rule: should be a correctly formatted user profile (e.g. https://www.linkedin.com/in/my-linkedin-id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, searchId?: string | null, status?: string | null, result?: { id?: string | null, firstname?: string | null, lastname?: string | null, numOfConnections?: number | null, headline?: string | null, url?: string | null, ContactInfo?: { phoneNumber?: string | null, linkedinEmail?: string | null } | null, skills?: { value?: string | null }[] | null, languages?: { value?: string | null, norm?: string | null }[] | null, lid?: string | null, linkedinEmail?: string | null, description?: string | null, address?: { streetAddress?: string | null, addressLocality?: string | null, addressRegion?: string | null, postalCode?: string | null, addressCountry?: string | null, addressCountryCode?: string | null } | null, educations?: { fieldsOfStudy?: { value?: string | null }[] | null, urn?: string | null, name?: string | null, degree?: string | null, startDate?: string | null, endDate?: string | null, schoolInformation?: string | null }[] | null, worksFor?: { name?: string | null, location?: string | null, lid?: string | null, urn?: string | null, startDate?: string | null, endDate?: string | null, description?: string | null, jobTitle?: string | null, company?: { _id?: string | null, name?: string | null, url?: string | null, urn?: string | null, website?: string | null, phone?: string | null, slogan?: string | null, industry?: string | null, foundedYear?: number | null, specialties?: { value?: string | null }[] | null, lid?: string | null, description?: string | null, pictureUrl?: string | null, type?: string | null, address?: { streetAddress?: string | null, addressLocality?: string | null, addressRegion?: string | null, postalCode?: string | null, addressCountry?: string | null, addressCountryCode?: string | null } | null, deleted?: boolean | null, numberOfEmployees?: number | null, headcountRange?: string | null, estimatedRevenuRange?: { estimatedMaxRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, estimatedMinRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null } | null, revenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, employeeGrowth?: { growth?: { percentage?: number | null, timespan?: string | null } | null }[] | null } | null }[] | null, alumniOf?: { name?: string | null, location?: string | null, lid?: string | null, urn?: string | null, startDate?: string | null, endDate?: string | null, description?: string | null, jobTitle?: string | null, company?: { _id?: string | null, name?: string | null, url?: string | null, urn?: string | null, website?: string | null, phone?: string | null, slogan?: string | null, industry?: string | null, foundedYear?: number | null, specialties?: { value?: string | null }[] | null, lid?: string | null, description?: string | null, pictureUrl?: string | null, type?: string | null, address?: { streetAddress?: string | null, addressLocality?: string | null, addressRegion?: string | null, postalCode?: string | null, addressCountry?: string | null, addressCountryCode?: string | null } | null, deleted?: boolean | null, numberOfEmployees?: number | null, headcountRange?: string | null, estimatedRevenuRange?: { estimatedMaxRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, estimatedMinRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null } | null, revenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, employeeGrowth?: { growth?: { percentage?: number | null, timespan?: string | null } | null }[] | null } | null }[] | null, volunteeringExperiences?: { name?: string | null, location?: string | null, lid?: string | null, urn?: string | null, startDate?: string | null, endDate?: string | null, description?: string | null, jobTitle?: string | null, company?: { _id?: string | null, name?: string | null, url?: string | null, urn?: string | null, website?: string | null, phone?: string | null, slogan?: string | null, industry?: string | null, foundedYear?: number | null, specialties?: { value?: string | null }[] | null, lid?: string | null, description?: string | null, pictureUrl?: string | null, type?: string | null, address?: { streetAddress?: string | null, addressLocality?: string | null, addressRegion?: string | null, postalCode?: string | null, addressCountry?: string | null, addressCountryCode?: string | null } | null, deleted?: boolean | null, numberOfEmployees?: number | null, headcountRange?: string | null, estimatedRevenuRange?: { estimatedMaxRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, estimatedMinRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null } | null, revenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, employeeGrowth?: { growth?: { percentage?: number | null, timespan?: string | null } | null }[] | null } | null }[] | null, openProfile?: boolean | null, deleted?: boolean | null } | null } | { success?: boolean | null, searchId?: string | null, status?: string | null, result?: {} | null }"
+      }
+    },
+    {
+      "path": "icypeas.api.profileUrls.find",
+      "shortPath": "profileUrls.find",
+      "description": "Find one profile URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "firstname",
+            "optional": false,
+            "type": "string",
+            "description": "First name of your prospect"
+          },
+          {
+            "key": "lastname",
+            "optional": false,
+            "type": "string",
+            "description": "Last name of your prospect"
+          },
+          {
+            "key": "companyOrDomain",
+            "optional": true,
+            "type": "string",
+            "description": "It should contain either the company name or its domain name (or website) Rule: Can be empty if jobTitle is given."
+          },
+          {
+            "key": "jobTitle",
+            "optional": true,
+            "type": "string",
+            "description": "It should contain the job title of your prospect Rule: Can be empty if companyOrDomain is given."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, searchId?: string | null, status?: string | null, result?: string | null } | { success?: boolean | null, searchId?: string | null, status?: string | null, result?: string | null }"
+      }
+    },
+    {
+      "path": "icypeas.api.results.list",
+      "shortPath": "results.list",
+      "description": "Get results from single or bulk searches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string",
+            "description": "Type of searches ('bulk' for bulk searches, 'single' for single searches) Rule: single or bulk."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "The _id of the item you want to fetch Rule: existing id."
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string",
+            "description": "The file id for your bulk. Useful when you want to retrieve only the searches for a given bulk Rule: has to be a valid fileId."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to fetch Rule: default value is 10, max value is 100."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "boolean",
+            "description": "If you want to paginate, use this field. true = next page | false = previous page"
+          },
+          {
+            "key": "sorts",
+            "optional": true,
+            "type": "(number | string)[][]",
+            "description": "Array used to paginate your files, it is this item you need to pass to your requests to fetch the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "This field lets you know if your request was successful"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ name?: string | null, user?: string | null, file?: string | null, results?: { firstname?: string | null, lastname?: string | null, fullname?: string | null, emails?: { email?: string | null, certainty?: string | null, mxProvider?: string | null, mxRecords?: string[] | null }[] | null, phones?: any[] | null, saasServices?: any[] | null } | null, order?: number | null, status?: string | null, system?: { createdAt?: string | null, modifiedAt?: string | null } | null, userData?: { webhookUrl?: string | null, externalId?: string | null } | null, _id?: string | null }[] | null",
+            "description": "Array of results"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of results"
+          },
+          {
+            "key": "sorts",
+            "optional": true,
+            "type": "(number | string)[][] | null",
+            "description": "Array used to paginate your files, it is this item you need to pass to your requests to fetch the next page"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.scrapes.lookupMany",
+      "shortPath": "scrapes.lookupMany",
+      "description": "Scrape up to 50 companies / Scrape up to 50 profiles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "company | profile",
+            "description": "Whether to scrape company pages or user profiles."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[] | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true means that your search succeeded (no error was raised on our side)"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ searchId?: string | null, status?: string | null, result?: { id?: string | null, name?: string | null, url?: string | null, urn?: string | null, website?: string | null, phone?: string | null, slogan?: string | null, industry?: string | null, foundedYear?: number | null, specialties?: { value?: string | null }[] | null, lid?: string | null, description?: string | null, pictureUrl?: string | null, type?: string | null, address?: { streetAddress?: string | null, addressLocality?: string | null, addressRegion?: string | null, postalCode?: string | null, addressCountry?: string | null, addressCountryCode?: string | null } | null, deleted?: boolean | null, numberOfEmployees?: number | null, headcountRange?: string | null, estimatedRevenuRange?: { estimatedMaxRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, estimatedMinRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null } | null, revenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, employeeGrowth?: { growth?: { percentage?: number | null, timespan?: string | null } | null }[] | null } | { id?: string | null, firstname?: string | null, lastname?: string | null, numOfConnections?: number | null, headline?: string | null, url?: string | null, ContactInfo?: { phoneNumber?: string | null, linkedinEmail?: string | null } | null, skills?: { value?: string | null }[] | null, languages?: { value?: string | null, norm?: string | null }[] | null, lid?: string | null, linkedinEmail?: string | null, description?: string | null, address?: { streetAddress?: string | null, addressLocality?: string | null, addressRegion?: string | null, postalCode?: string | null, addressCountry?: string | null, addressCountryCode?: string | null } | null, educations?: { fieldsOfStudy?: { value?: string | null }[] | null, urn?: string | null, name?: string | null, degree?: string | null, startDate?: string | null, endDate?: string | null, schoolInformation?: string | null }[] | null, worksFor?: { name?: string | null, location?: string | null, lid?: string | null, urn?: string | null, startDate?: string | null, endDate?: string | null, description?: string | null, jobTitle?: string | null, company?: { _id?: string | null, name?: string | null, url?: string | null, urn?: string | null, website?: string | null, phone?: string | null, slogan?: string | null, industry?: string | null, foundedYear?: number | null, specialties?: { value?: string | null }[] | null, lid?: string | null, description?: string | null, pictureUrl?: string | null, type?: string | null, address?: { streetAddress?: string | null, addressLocality?: string | null, addressRegion?: string | null, postalCode?: string | null, addressCountry?: string | null, addressCountryCode?: string | null } | null, deleted?: boolean | null, numberOfEmployees?: number | null, headcountRange?: string | null, estimatedRevenuRange?: { estimatedMaxRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, estimatedMinRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null } | null, revenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, employeeGrowth?: { growth?: { percentage?: number | null, timespan?: string | null } | null }[] | null } | null }[] | null, alumniOf?: { name?: string | null, location?: string | null, lid?: string | null, urn?: string | null, startDate?: string | null, endDate?: string | null, description?: string | null, jobTitle?: string | null, company?: { _id?: string | null, name?: string | null, url?: string | null, urn?: string | null, website?: string | null, phone?: string | null, slogan?: string | null, industry?: string | null, foundedYear?: number | null, specialties?: { value?: string | null }[] | null, lid?: string | null, description?: string | null, pictureUrl?: string | null, type?: string | null, address?: { streetAddress?: string | null, addressLocality?: string | null, addressRegion?: string | null, postalCode?: string | null, addressCountry?: string | null, addressCountryCode?: string | null } | null, deleted?: boolean | null, numberOfEmployees?: number | null, headcountRange?: string | null, estimatedRevenuRange?: { estimatedMaxRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, estimatedMinRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null } | null, revenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, employeeGrowth?: { growth?: { percentage?: number | null, timespan?: string | null } | null }[] | null } | null }[] | null, volunteeringExperiences?: { name?: string | null, location?: string | null, lid?: string | null, urn?: string | null, startDate?: string | null, endDate?: string | null, description?: string | null, jobTitle?: string | null, company?: { _id?: string | null, name?: string | null, url?: string | null, urn?: string | null, website?: string | null, phone?: string | null, slogan?: string | null, industry?: string | null, foundedYear?: number | null, specialties?: { value?: string | null }[] | null, lid?: string | null, description?: string | null, pictureUrl?: string | null, type?: string | null, address?: { streetAddress?: string | null, addressLocality?: string | null, addressRegion?: string | null, postalCode?: string | null, addressCountry?: string | null, addressCountryCode?: string | null } | null, deleted?: boolean | null, numberOfEmployees?: number | null, headcountRange?: string | null, estimatedRevenuRange?: { estimatedMaxRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, estimatedMinRevenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null } | null, revenue?: { amount?: number | null, unit?: string | null, currency?: string | null } | null, employeeGrowth?: { growth?: { percentage?: number | null, timespan?: string | null } | null }[] | null } | null }[] | null, openProfile?: boolean | null, deleted?: boolean | null } | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icypeas.api.urls.findMany",
+      "shortPath": "urls.findMany",
+      "description": "Find up to 50 company URLs / Find up to 50 profile URLs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "inline",
+        "type": "{ type: company, data: { companyOrDomain: string }[] } | { type: profile, data: { firstname: string, lastname: string, companyOrDomain?: string, jobTitle?: string }[] }"
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true means that your search succeeded (no error was raised on our side)"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ searchId?: string | null, status?: string | null, result?: string | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "icypeas.webhooks.bulkJob.completed",
+      "shortPath": "bulkJob.completed",
+      "description": "All rows in a bulk search were processed",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signature",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ file: string, total: number, done: number }"
+          }
+        ]
+      },
+      "responseType": "{ signature: string, timestamp: string, data: { file: string, total: number, done: number } }",
+      "usageExample": "icypeas({\n    webhookHooks: {\n        bulkJob: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "icypeas.webhooks.search.processed",
+      "shortPath": "search.processed",
+      "description": "A search item was processed",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signature",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ _id: string, status: string, user?: string }"
+          }
+        ]
+      },
+      "responseType": "{ signature: string, timestamp: string, data: { _id: string, status: string, user?: string } }",
+      "usageExample": "icypeas({\n    webhookHooks: {\n        search: {\n            processed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
