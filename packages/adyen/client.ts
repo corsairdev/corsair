@@ -324,7 +324,7 @@ export function adyenErrorMessage(
 		textOf(fields.code) ??
 		textOf(fields.errorType) ??
 		(typeof fields.code === 'number' ? String(fields.code) : undefined);
-	const text = `Adyen ${status}: ${[code, reason || statusText].filter(Boolean).join(' ')}`;
+	const text = `Adyen ${status}: ${[code, reason || statusText].filter(Boolean).join(' ') || 'No error detail returned'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -381,7 +381,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		if (typeof value === 'number' && secret) {
+		if (typeof value === 'number' && Number.isFinite(value)) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
@@ -429,6 +429,11 @@ function escapeRegExp(text: string): string {
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
+	if (
+		typeof value === 'number' &&
+		sent.some((item) => item.text === String(value))
+	)
+		return REDACTED;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
 		let text = value;
@@ -537,6 +542,7 @@ export type AdyenHeaderPage = {
 	body: unknown;
 	/** The header's value as sent, or null when the response had none. */
 	header: string | null;
+	status: number;
 };
 
 /** The longest backoff when a 429 has no Retry-After, as in core. */
@@ -610,7 +616,7 @@ export async function makeAdyenHeaderPagedRequest(
 export async function makeAdyenHeaderRequest(
 	ctx: AdyenCallContext,
 	options: AdyenRequest,
-	header: string,
+	header?: string,
 ): Promise<AdyenHeaderPage> {
 	if (!ctx.key) {
 		throw new AuthMissingError('adyen', 'api_key');
@@ -715,6 +721,10 @@ export async function makeAdyenHeaderRequest(
 				throw new Error('Adyen answered with a body that is not JSON');
 			}
 		}
-		return { body, header: response.headers.get(header) };
+		return {
+			body,
+			status: response.status,
+			header: header ? response.headers.get(header) : null,
+		};
 	}
 }

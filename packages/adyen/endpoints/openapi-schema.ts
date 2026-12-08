@@ -189,6 +189,40 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
+function checkoutActionSchema(
+	members: unknown[],
+	mode: SchemaMode,
+	cache: Map<string, z.ZodType>,
+) {
+	const actions = new Map<string, z.ZodType>();
+	for (const member of members) {
+		if (!isRecord(member) || typeof member.$ref !== 'string') continue;
+		const definition = adyenDefinitions[member.$ref];
+		if (!isRecord(definition) || !isRecord(definition.properties)) continue;
+		const type = definition.properties.type;
+		if (!isRecord(type) || !Array.isArray(type.enum)) continue;
+		for (const entry of type.enum) {
+			if (typeof entry === 'string')
+				actions.set(entry, schemaFromOpenApi(member, mode, cache));
+		}
+	}
+	return z.preprocess((value, context) => {
+		if (!isRecord(value) || typeof value.type !== 'string') return value;
+		const action = actions.get(value.type);
+		const result = action?.safeParse(value);
+		if (result && !result.success) {
+			for (const issue of result.error.issues) {
+				context.addIssue({
+					code: 'custom',
+					path: issue.path,
+					message: issue.message,
+				});
+			}
+		}
+		return value;
+	}, z.object({ type: z.string().nullish() }).passthrough());
+}
+
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.
 function schemaFromOpenApi(
 	value: unknown,
@@ -252,9 +286,20 @@ function schemaFromOpenApi(
 		if (!Array.isArray(list)) continue;
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
-		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
-		);
+		const actionMembers =
+			mode === 'response' &&
+			members.length > 0 &&
+			members.every(
+				(member) =>
+					isRecord(member) &&
+					typeof member.$ref === 'string' &&
+					/^CheckoutCheckout.*Action$/.test(member.$ref),
+			);
+		const schema = actionMembers
+			? checkoutActionSchema(members, mode, cache)
+			: unionOf(
+					members.map((member) => schemaFromOpenApi(member, mode, cache)),
+				);
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);
 	}

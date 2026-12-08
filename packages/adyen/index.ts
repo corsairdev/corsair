@@ -23,6 +23,7 @@ import {
 	adyenEndpointsNested,
 	adyenEndpointMeta as generatedEndpointMeta,
 } from './endpoints/catalog';
+import { adyenOperations } from './endpoints/manifest';
 import type {
 	AdyenEndpointInputs,
 	AdyenEndpointOutputs,
@@ -155,9 +156,15 @@ export function adyen<const T extends AdyenPluginOptions>(
 				}
 				return secret;
 			}
+			const host = adyenOperations.find(
+				(op) => op.id === ctx.meteredOperationId,
+			)?.host;
 			if ((ctx.tenantId ?? 'default') === 'default' && options.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
-				await resolveAdyenTarget({ key: options.key, options, keys: ctx.keys });
+				await resolveAdyenTarget(
+					{ key: options.key, options, keys: ctx.keys },
+					host,
+				);
 				return options.key;
 			}
 
@@ -170,12 +177,10 @@ export function adyen<const T extends AdyenPluginOptions>(
 				(ctx.tenantId ?? 'default') === 'default' ? options : {},
 				ctx.keys,
 			);
-			await resolveAdyenTarget({
-				key: storedKey,
-				tenantId: ctx.tenantId,
-				options,
-				keys: ctx.keys,
-			});
+			await resolveAdyenTarget(
+				{ key: storedKey, tenantId: ctx.tenantId, options, keys: ctx.keys },
+				host,
+			);
 			return storedKey;
 		},
 	} satisfies InternalAdyenPlugin;

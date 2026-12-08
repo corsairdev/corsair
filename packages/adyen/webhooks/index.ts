@@ -8,6 +8,7 @@ const standardCodes = new Set<string>(adyenEvents.standard);
 const managementCodes = new Set<string>([
 	...adyenEvents.management,
 	...adyenEvents.tokenization,
+	...adyenEvents.notices,
 ]);
 const itemSchema = z
 	.object({
@@ -123,6 +124,13 @@ export function matchAdyenTenant(request: RawWebhookRequest) {
 		};
 	const typed = typedManagement.safeParse(management.data);
 	if (!typed.success) return null;
+	const callback = request.query?.adyenAccount;
+	if (
+		typeof callback === 'string' &&
+		/^[A-Za-z0-9_-]{32,128}$/.test(callback)
+	) {
+		return { linkType: 'adyen_callback_id', externalId: callback };
+	}
 	for (const key of [
 		'merchantId',
 		'merchantAccount',
@@ -143,8 +151,6 @@ export function matchAdyenTenant(request: RawWebhookRequest) {
 	return null;
 }
 
-const escapeField = (value: string | number | boolean) =>
-	String(value).replace(/\\/g, '\\\\').replace(/:/g, '\\:');
 function standardSource(item: Item) {
 	return [
 		item.pspReference,
@@ -156,7 +162,7 @@ function standardSource(item: Item) {
 		item.eventCode,
 		item.success,
 	]
-		.map(escapeField)
+		.map(String)
 		.join(':');
 }
 function valid(secret: string, payload: string, signature: string | undefined) {

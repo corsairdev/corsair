@@ -6,8 +6,8 @@ domain: adyen.com
 description: "Use Adyen Checkout and Management to manage payment flows, merchants, terminals, API credentials and webhook configurations."
 recommendedAuth: api_key
 overviewNote: |
-  Use a Test Customer Area API key for sandbox requests. Use a Live Customer Area key in Live. Live Checkout requires the company-specific URL prefix. Webhook signing keys are configured separately in Adyen.
-factory: {"options": {}, "note": "Store environment and checkout_live_prefix on each connected account. Use the prefix assigned in the Live Customer Area for Live Checkout. For the default tenant, you can pass environment, checkoutLivePrefix and the matching key directly to the plugin."}
+  Use a Test Customer Area API key for sandbox requests. Use a Live Customer Area key in Live. Live Checkout requires the company-specific URL prefix. Webhook signing keys are configured separately in Adyen. Register a unique adyenAccount callback value for ACH notice-of-change webhooks, which have no merchant ID in the envelope.
+factory: {"options": {}, "note": "Store environment and checkout_live_prefix on each connected account. Use the prefix assigned in the Live Customer Area for Live Checkout. For the default tenant, you can pass environment, checkoutLivePrefix and the matching key directly to the plugin. Set a named Live account with `pnpm corsair setup --plugin=adyen --tenant=acme api_key='<live-key>' environment=live checkout_live_prefix='<company-prefix>'`. Store the Customer Area webhook HMAC key as webhook_signature for direct verification."}
 examples:
   read:
     path: companies.list
@@ -93,7 +93,7 @@ apiExamples:
   companies.terminalLogos.get:
     args: {"companyId": "YOUR_COMPANY_ACCOUNT", "model": "AMS1"}
   companies.terminalLogos.update:
-    args: {"companyId": "YOUR_COMPANY_ACCOUNT", "model": "AMS1"}
+    args: {"data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNCIgZmlsbD0iIzE1NjU0MyIvPjwvc3ZnPg==", "companyId": "TestCompany", "model": "S1F2"}
   companies.terminalModels.list:
     args: {"companyId": "YOUR_COMPANY_ACCOUNT"}
   companies.terminalOrders.create:
@@ -133,7 +133,7 @@ apiExamples:
   companies.terminalThemesUnapply.create:
     args: {"companyId": "YOUR_COMPANY_ACCOUNT"}
   companies.users.create:
-    args: {"companyId": "YOUR_COMPANY_ACCOUNT", "email": "john.smith@example.com", "name": {"firstName": "Jane", "lastName": "Doe"}, "username": "YOUR_USERNAME"}
+    args: {"companyId": "TestCompany", "email": "ada@northwind.test", "username": "ada@northwind.test", "name": {"firstName": "Ada", "lastName": "Lovelace"}}
   companies.users.get:
     args: {"companyId": "YOUR_COMPANY_ACCOUNT", "userId": "S2-8WWKTTXV8J3QK7CW"}
   companies.users.list:
@@ -141,7 +141,7 @@ apiExamples:
   companies.users.update:
     args: {"companyId": "YOUR_COMPANY_ACCOUNT", "userId": "S2-8WWKTTXV8J3QK7CW"}
   companies.webhooks.create:
-    args: {"companyId": "YOUR_COMPANY_ACCOUNT", "active": true, "communicationFormat": "http", "filterMerchantAccountType": "allAccounts", "filterMerchantAccounts": ["TestMerchant"], "type": "https://docs.adyen.com/errors/invalid-request", "url": "https://cdn.adyen.com/external/TestCompany/themeAssets/abc123.png?token=****************"}
+    args: {"companyId": "YOUR_COMPANY_ACCOUNT", "active": true, "communicationFormat": "json", "filterMerchantAccountType": "allAccounts", "filterMerchantAccounts": ["TestMerchant"], "type": "standard", "url": "https://portal.northwind.test/adyen/events"}
   companies.webhooks.delete:
     args: {"companyId": "YOUR_COMPANY_ACCOUNT", "webhookId": "S2-369QTXPNT6PZDCQB"}
   companies.webhooks.generateHmac:
@@ -255,7 +255,7 @@ apiExamples:
   merchants.storesTerminalLogos.get:
     args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID", "reference": "shopper-reference-ekvL83", "model": "AMS1"}
   merchants.storesTerminalLogos.update:
-    args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID", "reference": "shopper-reference-ekvL83", "model": "AMS1"}
+    args: {"data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNCIgZmlsbD0iIzE1NjU0MyIvPjwvc3ZnPg==", "merchantId": "TestMerchant", "reference": "northwind-store", "model": "S1F2"}
   merchants.storesTerminalSettings.get:
     args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID", "reference": "shopper-reference-ekvL83"}
   merchants.storesTerminalSettings.update:
@@ -263,7 +263,7 @@ apiExamples:
   merchants.terminalLogos.get:
     args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID", "model": "AMS1"}
   merchants.terminalLogos.update:
-    args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID", "model": "AMS1"}
+    args: {"data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNCIgZmlsbD0iIzE1NjU0MyIvPjwvc3ZnPg==", "merchantId": "TestMerchant", "model": "S1F2"}
   merchants.terminalModels.list:
     args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID"}
   merchants.terminalOrders.create:
@@ -303,7 +303,7 @@ apiExamples:
   merchants.terminalThemesUnapply.create:
     args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID"}
   merchants.users.create:
-    args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID", "email": "john.smith@example.com", "name": {"firstName": "Jane", "lastName": "Doe"}, "username": "YOUR_USERNAME"}
+    args: {"merchantId": "TestMerchant", "email": "ada@northwind.test", "username": "ada@northwind.test", "name": {"firstName": "Ada", "lastName": "Lovelace"}}
   merchants.users.get:
     args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID", "userId": "S2-8WWKTTXV8J3QK7CW"}
   merchants.users.list:
@@ -311,7 +311,7 @@ apiExamples:
   merchants.users.update:
     args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID", "userId": "S2-8WWKTTXV8J3QK7CW"}
   merchants.webhooks.create:
-    args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID", "active": true, "communicationFormat": "http", "type": "https://docs.adyen.com/errors/invalid-request", "url": "https://cdn.adyen.com/external/TestCompany/themeAssets/abc123.png?token=****************"}
+    args: {"merchantId": "TestMerchant", "type": "standard", "url": "https://portal.northwind.test/adyen/events", "active": true, "communicationFormat": "json"}
   merchants.webhooks.delete:
     args: {"merchantId": "YOUR_MERCHANT_ACCOUNT_ID", "webhookId": "S2-369QTXPNT6PZDCQB"}
   merchants.webhooks.generateHmac:
@@ -377,7 +377,7 @@ apiExamples:
   stores.terminalLogos.get:
     args: {"storeId": "YOUR_STORE_ID", "model": "AMS1"}
   stores.terminalLogos.update:
-    args: {"storeId": "YOUR_STORE_ID", "model": "AMS1"}
+    args: {"data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNCIgZmlsbD0iIzE1NjU0MyIvPjwvc3ZnPg==", "storeId": "ST3227C223222B5BPCMFXD2XG", "model": "S1F2"}
   stores.terminalSettings.get:
     args: {"storeId": "YOUR_STORE_ID"}
   stores.terminalSettings.update:
@@ -397,7 +397,7 @@ apiExamples:
   terminals.terminalLogos.get:
     args: {"terminalId": "S1F2-000150183300034"}
   terminals.terminalLogos.update:
-    args: {"terminalId": "S1F2-000150183300034"}
+    args: {"data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNCIgZmlsbD0iIzE1NjU0MyIvPjwvc3ZnPg==", "terminalId": "S1F2-000150183300034"}
   terminals.terminalSettings.get:
     args: {"terminalId": "S1F2-000150183300034"}
   terminals.terminalSettings.update:

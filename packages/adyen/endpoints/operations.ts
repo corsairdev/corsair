@@ -489,17 +489,20 @@ export function createAdyenOperation<Id extends AdyenOperationId>(
 				[paging.items]: page.body,
 				nextCursor: nextCursorFrom(id, paging.header, page.header),
 			};
+		} else if (operation.emptyOk) {
+			const answer = await makeAdyenHeaderRequest(ctx, request);
+			if (answer.status === 204) response = { success: true };
+			else if (answer.body === undefined)
+				throw new Error(`Adyen ${id} returned an empty JSON response`);
+			else response = answer.body;
 		} else {
-			let result = await makeAdyenRequest(ctx, request);
+			const result = await makeAdyenRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Adyen answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
 				throw new Error(`Adyen ${id} answered with an HTML page, not JSON`);
 			}
-			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
-			}
-			response = result === EMPTY ? { success: true } : result;
+			response = result;
 		}
 
 		// The output schema is built from the documented response; a body that

@@ -36,7 +36,11 @@ export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) => {
 			const code = status(error);
-			if (code !== undefined) return code === 429;
+			if (code !== undefined)
+				return (
+					code === 429 ||
+					(code === 500 && text(error).includes('too many requests'))
+				);
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},

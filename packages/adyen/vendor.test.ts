@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { ApiError } from 'corsair/http';
-import { createAdyenOperation } from './endpoints';
+import { createAdyenOperation, getAdyenOutputSchema } from './endpoints';
 import type { AdyenContext } from './index';
 import { adyenWebhooks, matchAdyenTenant } from './webhooks';
 import { publishedFixture } from './webhooks/published-fixture';
@@ -242,4 +242,115 @@ it('accepts both webhook formats after Hub verification without a signing key', 
 		statusCode: 200,
 		data: management,
 	});
+});
+
+it('checks known Checkout action types against the matching branch', () => {
+	const schema = getAdyenOutputSchema('payments.create');
+	expect(
+		schema.safeParse({ action: { type: 'qrCode', qrCodeData: 123 } }).success,
+	).toBe(false);
+	expect(
+		schema.safeParse({
+			action: {
+				type: 'qrCode',
+				qrCodeData: 'https://checkout.northwind.test/order-78214',
+			},
+		}).success,
+	).toBe(true);
+	expect(
+		schema.safeParse({ action: { type: 'futureAction', data: 'next' } })
+			.success,
+	).toBe(true);
+});
+
+it('rejects a bodyless 200 from the API key endpoint and accepts 204', async () => {
+	const generate = createAdyenOperation(
+		'merchants.apiCredentials.generateApiKey',
+	);
+	const args = {
+		merchantId: 'TestMerchant',
+		apiCredentialId: 'S2-529QK7CWW36WCQ9D',
+	};
+	mockFetch
+		.mockResolvedValueOnce(
+			new Response(' ', {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await expect(generate(ctx, args)).rejects.toThrow(/empty JSON response/);
+	await expect(generate(ctx, args)).resolves.toEqual({ success: true });
+});
+
+it('signs Standard webhook fields without escaping a merchant reference', async () => {
+	const payload = structuredClone(publishedFixture.body);
+	const entry = payload.notificationItems[0]?.NotificationRequestItem;
+	if (!entry) throw new Error('Expected the published Standard fixture');
+	entry.merchantReference = 'order:78214';
+	const signedData = [
+		entry.pspReference,
+		'',
+		entry.merchantAccountCode,
+		entry.merchantReference,
+		entry.amount.value,
+		entry.amount.currency,
+		entry.eventCode,
+		entry.success,
+	].join(':');
+	entry.additionalData.hmacSignature = createHmac(
+		'sha256',
+		Buffer.from(publishedFixture.key, 'hex'),
+	)
+		.update(signedData)
+		.digest('base64');
+	await expect(
+		adyenWebhooks.notifications.standard.handler(
+			{ ...ctx, key: publishedFixture.key },
+			{
+				headers: {},
+				payload,
+			},
+		),
+	).resolves.toMatchObject({ success: true, statusCode: 202 });
+});
+
+it('routes signed ACH notice of change envelopes through the registered callback', async () => {
+	const payload = {
+		type: 'ACH_NOTIFICATION_OF_CHANGE',
+		environment: 'test',
+		data: {
+			pspReference: 'QB7BX9MZ20F5RBD2',
+			shopperReference: 'northwind-customer',
+		},
+	};
+	const rawBody = JSON.stringify(payload);
+	const signature = createHmac(
+		'sha256',
+		Buffer.from(publishedFixture.key, 'hex'),
+	)
+		.update(rawBody)
+		.digest('base64');
+	const headers = { HmacSignature: signature, Protocol: 'HmacSHA256' };
+	const callback = 'DVob9duAAIT4wqxB0RDnJp3GG3n6WYSxy';
+	expect(
+		matchAdyenTenant({
+			headers,
+			body: rawBody,
+			query: { adyenAccount: callback },
+		}),
+	).toEqual({
+		linkType: 'adyen_callback_id',
+		externalId: callback,
+	});
+	await expect(
+		adyenWebhooks.notifications.management.handler(
+			{ ...ctx, key: publishedFixture.key },
+			{
+				headers,
+				rawBody,
+				payload,
+			},
+		),
+	).resolves.toMatchObject({ success: true, statusCode: 202, data: payload });
 });

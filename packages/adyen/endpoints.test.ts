@@ -203,6 +203,22 @@ describe('every operation', () => {
 			}
 			if (operation.request === 'multipart') {
 				expect(calls[0]?.body).toBeInstanceOf(FormData);
+				const form = calls[0]?.body as FormData;
+				for (const [name, prop] of Object.entries(properties)) {
+					if (resolveSchema(prop).format !== 'binary') continue;
+					const expected = args[name] as
+						| { base64?: string; contentType?: string }
+						| undefined;
+					if (!expected?.base64) continue;
+					const part = form.get(
+						(prop['x-corsair-name'] as string | undefined) ?? name,
+					);
+					expect(part).toBeInstanceOf(File);
+					expect((part as File).type).toBe(expected.contentType);
+					expect(
+						Buffer.from(await (part as File).arrayBuffer()).toString('base64'),
+					).toBe(expected.base64);
+				}
 			}
 			// Every query field of the example reaches the URL.
 			for (const [name, value] of Object.entries(args)) {

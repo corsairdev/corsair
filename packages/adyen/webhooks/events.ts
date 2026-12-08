@@ -1,6 +1,5 @@
 export const adyenEvents = {
 	standard: [
-		'ACH_NOTIFICATION_OF_CHANGE',
 		'AUTHORISATION',
 		'AUTHORISATION_ADJUSTMENT',
 		'AUTORESCUE',
@@ -11,7 +10,6 @@ export const adyenEvents = {
 		'CAPTURE_FAILED',
 		'CHARGEBACK',
 		'CHARGEBACK_REVERSED',
-		'DIRECT_DEBIT_NOTICE_OF_CHANGE_NOTIFICATION',
 		'DISPUTE_DEFENSE_PERIOD_ENDED',
 		'DISPUTE_OPENED_WITH_CHARGEBACK',
 		'EXPIRE',
@@ -52,6 +50,10 @@ export const adyenEvents = {
 		'SETTLED_REVERSED',
 		'TECHNICAL_CANCEL',
 		'VOID_PENDING_REFUND',
+	],
+	notices: [
+		'ACH_NOTIFICATION_OF_CHANGE',
+		'DIRECT_DEBIT_NOTICE_OF_CHANGE_NOTIFICATION',
 	],
 	management: [
 		'merchant.created',

@@ -970,7 +970,7 @@ export const adyenEndpointMeta = {
 		description: 'Get a list of merchant accounts.',
 	},
 	'companies.nonprofits.create': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Get a list of nonprofits.',
 	},
 	'companies.shippingLocations.create': {
@@ -1035,7 +1035,7 @@ export const adyenEndpointMeta = {
 		description: 'Get terminal settings.',
 	},
 	'companies.terminalSettings.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update terminal settings.',
 	},
 	'companies.terminalThemes.create': {
@@ -1332,7 +1332,7 @@ export const adyenEndpointMeta = {
 		description: 'Get a list of stores.',
 	},
 	'merchants.stores.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a store (PATCH /v3/merchants/{merchantId}/stores/{storeId}).',
 	},
@@ -1349,7 +1349,7 @@ export const adyenEndpointMeta = {
 		description: 'Get terminal settings.',
 	},
 	'merchants.storesTerminalSettings.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update terminal settings.',
 	},
 	'merchants.terminalLogos.get': {
@@ -1397,7 +1397,7 @@ export const adyenEndpointMeta = {
 		description: 'Get terminal settings.',
 	},
 	'merchants.terminalSettings.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update terminal settings.',
 	},
 	'merchants.terminalThemes.create': {
@@ -1510,7 +1510,7 @@ export const adyenEndpointMeta = {
 		description: 'Get a payment link (GET /v72/paymentLinks/{linkId}).',
 	},
 	'paymentLinks.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update the status of a payment link.',
 	},
 	'paymentMethods.balance.create': {
@@ -1607,7 +1607,7 @@ export const adyenEndpointMeta = {
 		description: 'Get terminal settings.',
 	},
 	'stores.terminalSettings.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update terminal settings.',
 	},
 	'stores.terminalThemesApply.create': {
@@ -1619,7 +1619,7 @@ export const adyenEndpointMeta = {
 		description: 'Unapply a terminal theme.',
 	},
 	'stores.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a store (PATCH /v3/stores/{storeId}).',
 	},
 	'terminals.list': {
@@ -1649,7 +1649,7 @@ export const adyenEndpointMeta = {
 		description: 'Get terminal settings.',
 	},
 	'terminals.terminalSettings.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update terminal settings.',
 	},
 	'terminals.terminalThemesApply.create': {
