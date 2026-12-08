@@ -1,0 +1,5344 @@
+---
+title: "SignNow webhooks"
+sidebarTitle: "Webhooks"
+description: "SignNow incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The SignNow plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/signnow/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `documentComplete` (`documentComplete`)
+- `documentDelete` (`documentDelete`)
+- `documentFieldinviteAuthenticationFailed` (`documentFieldinviteAuthenticationFailed`)
+- `documentFieldinviteConsentAgreed` (`documentFieldinviteConsentAgreed`)
+- `documentFieldinviteConsentDeclined` (`documentFieldinviteConsentDeclined`)
+- `documentFieldinviteConsentWithdrawn` (`documentFieldinviteConsentWithdrawn`)
+- `documentFieldinviteCreate` (`documentFieldinviteCreate`)
+- `documentFieldinviteDecline` (`documentFieldinviteDecline`)
+- `documentFieldinviteDelete` (`documentFieldinviteDelete`)
+- `documentFieldinviteEmailDeliveryFailed` (`documentFieldinviteEmailDeliveryFailed`)
+- `documentFieldinviteReassign` (`documentFieldinviteReassign`)
+- `documentFieldinviteReplace` (`documentFieldinviteReplace`)
+- `documentFieldinviteResend` (`documentFieldinviteResend`)
+- `documentFieldinviteSent` (`documentFieldinviteSent`)
+- `documentFieldinviteSigned` (`documentFieldinviteSigned`)
+- `documentFreeformCancel` (`documentFreeformCancel`)
+- `documentFreeformCreate` (`documentFreeformCreate`)
+- `documentFreeformResend` (`documentFreeformResend`)
+- `documentFreeformSigned` (`documentFreeformSigned`)
+- `documentGroupComplete` (`documentGroupComplete`)
+- `documentGroupCopy` (`documentGroupCopy`)
+- `documentGroupDelete` (`documentGroupDelete`)
+- `documentGroupFreeformCancel` (`documentGroupFreeformCancel`)
+- `documentGroupFreeformCreate` (`documentGroupFreeformCreate`)
+- `documentGroupFreeformResend` (`documentGroupFreeformResend`)
+- `documentGroupFreeformSigned` (`documentGroupFreeformSigned`)
+- `documentGroupInviteAuthenticationFailed` (`documentGroupInviteAuthenticationFailed`)
+- `documentGroupInviteCancel` (`documentGroupInviteCancel`)
+- `documentGroupInviteConsentAgreed` (`documentGroupInviteConsentAgreed`)
+- `documentGroupInviteConsentDeclined` (`documentGroupInviteConsentDeclined`)
+- `documentGroupInviteConsentWithdrawn` (`documentGroupInviteConsentWithdrawn`)
+- `documentGroupInviteCreate` (`documentGroupInviteCreate`)
+- `documentGroupInviteDeclined` (`documentGroupInviteDeclined`)
+- `documentGroupInviteEmailDeliveryFailed` (`documentGroupInviteEmailDeliveryFailed`)
+- `documentGroupInviteReassign` (`documentGroupInviteReassign`)
+- `documentGroupInviteResend` (`documentGroupInviteResend`)
+- `documentGroupInviteSent` (`documentGroupInviteSent`)
+- `documentGroupInviteSigned` (`documentGroupInviteSigned`)
+- `documentGroupInviteSignerComplete` (`documentGroupInviteSignerComplete`)
+- `documentGroupInviteUpdate` (`documentGroupInviteUpdate`)
+- `documentGroupOpen` (`documentGroupOpen`)
+- `documentGroupSmsOptout` (`documentGroupSmsOptout`)
+- `documentGroupUpdate` (`documentGroupUpdate`)
+- `documentOpen` (`documentOpen`)
+- `documentSmsOptout` (`documentSmsOptout`)
+- `documentUpdate` (`documentUpdate`)
+- `templateCopy` (`templateCopy`)
+- `userDocumentComplete` (`userDocumentComplete`)
+- `userDocumentCreate` (`userDocumentCreate`)
+- `userDocumentDelete` (`userDocumentDelete`)
+- `userDocumentFieldinviteAuthenticationFailed` (`userDocumentFieldinviteAuthenticationFailed`)
+- `userDocumentFieldinviteConsentAgreed` (`userDocumentFieldinviteConsentAgreed`)
+- `userDocumentFieldinviteConsentDeclined` (`userDocumentFieldinviteConsentDeclined`)
+- `userDocumentFieldinviteConsentWithdrawn` (`userDocumentFieldinviteConsentWithdrawn`)
+- `userDocumentFieldinviteCreate` (`userDocumentFieldinviteCreate`)
+- `userDocumentFieldinviteDecline` (`userDocumentFieldinviteDecline`)
+- `userDocumentFieldinviteDelete` (`userDocumentFieldinviteDelete`)
+- `userDocumentFieldinviteEmailDeliveryFailed` (`userDocumentFieldinviteEmailDeliveryFailed`)
+- `userDocumentFieldinviteReassign` (`userDocumentFieldinviteReassign`)
+- `userDocumentFieldinviteReplace` (`userDocumentFieldinviteReplace`)
+- `userDocumentFieldinviteResend` (`userDocumentFieldinviteResend`)
+- `userDocumentFieldinviteSent` (`userDocumentFieldinviteSent`)
+- `userDocumentFieldinviteSigned` (`userDocumentFieldinviteSigned`)
+- `userDocumentFreeformCancel` (`userDocumentFreeformCancel`)
+- `userDocumentFreeformCreate` (`userDocumentFreeformCreate`)
+- `userDocumentFreeformResend` (`userDocumentFreeformResend`)
+- `userDocumentFreeformSigned` (`userDocumentFreeformSigned`)
+- `userDocumentGenerated` (`userDocumentGenerated`)
+- `userDocumentGroupComplete` (`userDocumentGroupComplete`)
+- `userDocumentGroupCopy` (`userDocumentGroupCopy`)
+- `userDocumentGroupCreate` (`userDocumentGroupCreate`)
+- `userDocumentGroupDelete` (`userDocumentGroupDelete`)
+- `userDocumentGroupFreeformCancel` (`userDocumentGroupFreeformCancel`)
+- `userDocumentGroupFreeformCreate` (`userDocumentGroupFreeformCreate`)
+- `userDocumentGroupFreeformResend` (`userDocumentGroupFreeformResend`)
+- `userDocumentGroupFreeformSigned` (`userDocumentGroupFreeformSigned`)
+- `userDocumentGroupGenerated` (`userDocumentGroupGenerated`)
+- `userDocumentGroupInviteAuthenticationFailed` (`userDocumentGroupInviteAuthenticationFailed`)
+- `userDocumentGroupInviteCancel` (`userDocumentGroupInviteCancel`)
+- `userDocumentGroupInviteConsentAgreed` (`userDocumentGroupInviteConsentAgreed`)
+- `userDocumentGroupInviteConsentDeclined` (`userDocumentGroupInviteConsentDeclined`)
+- `userDocumentGroupInviteConsentWithdrawn` (`userDocumentGroupInviteConsentWithdrawn`)
+- `userDocumentGroupInviteCreate` (`userDocumentGroupInviteCreate`)
+- `userDocumentGroupInviteDeclined` (`userDocumentGroupInviteDeclined`)
+- `userDocumentGroupInviteEmailDeliveryFailed` (`userDocumentGroupInviteEmailDeliveryFailed`)
+- `userDocumentGroupInviteExpired` (`userDocumentGroupInviteExpired`)
+- `userDocumentGroupInviteReassign` (`userDocumentGroupInviteReassign`)
+- `userDocumentGroupInviteResend` (`userDocumentGroupInviteResend`)
+- `userDocumentGroupInviteSent` (`userDocumentGroupInviteSent`)
+- `userDocumentGroupInviteSigned` (`userDocumentGroupInviteSigned`)
+- `userDocumentGroupInviteSignerComplete` (`userDocumentGroupInviteSignerComplete`)
+- `userDocumentGroupInviteUpdate` (`userDocumentGroupInviteUpdate`)
+- `userDocumentGroupOpen` (`userDocumentGroupOpen`)
+- `userDocumentGroupSmsOptout` (`userDocumentGroupSmsOptout`)
+- `userDocumentGroupUpdate` (`userDocumentGroupUpdate`)
+- `userDocumentOpen` (`userDocumentOpen`)
+- `userDocumentSmsOptout` (`userDocumentSmsOptout`)
+- `userDocumentUpdate` (`userDocumentUpdate`)
+- `userInviteExpired` (`userInviteExpired`)
+- `userTemplateCopy` (`userTemplateCopy`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Document Complete
+
+### Document Complete
+
+`documentComplete`
+
+SignNow document.complete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.complete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentComplete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Delete
+
+### Document Delete
+
+`documentDelete`
+
+SignNow document.delete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.delete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentDelete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Authentication Failed
+
+### Document Fieldinvite Authentication Failed
+
+`documentFieldinviteAuthenticationFailed`
+
+SignNow document.fieldinvite.authentication.failed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.authentication.failed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteAuthenticationFailed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Consent Agreed
+
+### Document Fieldinvite Consent Agreed
+
+`documentFieldinviteConsentAgreed`
+
+SignNow document.fieldinvite.consent.agreed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.consent.agreed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteConsentAgreed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Consent Declined
+
+### Document Fieldinvite Consent Declined
+
+`documentFieldinviteConsentDeclined`
+
+SignNow document.fieldinvite.consent.declined events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.consent.declined,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteConsentDeclined: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Consent Withdrawn
+
+### Document Fieldinvite Consent Withdrawn
+
+`documentFieldinviteConsentWithdrawn`
+
+SignNow document.fieldinvite.consent.withdrawn events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.consent.withdrawn,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteConsentWithdrawn: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Create
+
+### Document Fieldinvite Create
+
+`documentFieldinviteCreate`
+
+SignNow document.fieldinvite.create events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.create,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Decline
+
+### Document Fieldinvite Decline
+
+`documentFieldinviteDecline`
+
+SignNow document.fieldinvite.decline events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.decline,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteDecline: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Delete
+
+### Document Fieldinvite Delete
+
+`documentFieldinviteDelete`
+
+SignNow document.fieldinvite.delete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.delete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteDelete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Email Delivery Failed
+
+### Document Fieldinvite Email Delivery Failed
+
+`documentFieldinviteEmailDeliveryFailed`
+
+SignNow document.fieldinvite.email.delivery.failed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.email.delivery.failed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteEmailDeliveryFailed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Reassign
+
+### Document Fieldinvite Reassign
+
+`documentFieldinviteReassign`
+
+SignNow document.fieldinvite.reassign events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.reassign,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteReassign: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Replace
+
+### Document Fieldinvite Replace
+
+`documentFieldinviteReplace`
+
+SignNow document.fieldinvite.replace events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.replace,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteReplace: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Resend
+
+### Document Fieldinvite Resend
+
+`documentFieldinviteResend`
+
+SignNow document.fieldinvite.resend events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.resend,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteResend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Sent
+
+### Document Fieldinvite Sent
+
+`documentFieldinviteSent`
+
+SignNow document.fieldinvite.sent events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.sent,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteSent: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Fieldinvite Signed
+
+### Document Fieldinvite Signed
+
+`documentFieldinviteSigned`
+
+SignNow document.fieldinvite.signed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.fieldinvite.signed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFieldinviteSigned: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Freeform Cancel
+
+### Document Freeform Cancel
+
+`documentFreeformCancel`
+
+SignNow document.freeform.cancel events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.freeform.cancel,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFreeformCancel: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Freeform Create
+
+### Document Freeform Create
+
+`documentFreeformCreate`
+
+SignNow document.freeform.create events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.freeform.create,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFreeformCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Freeform Resend
+
+### Document Freeform Resend
+
+`documentFreeformResend`
+
+SignNow document.freeform.resend events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.freeform.resend,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFreeformResend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Freeform Signed
+
+### Document Freeform Signed
+
+`documentFreeformSigned`
+
+SignNow document.freeform.signed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.freeform.signed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentFreeformSigned: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Complete
+
+### Document Group Complete
+
+`documentGroupComplete`
+
+SignNow document_group.complete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.complete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupComplete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Copy
+
+### Document Group Copy
+
+`documentGroupCopy`
+
+SignNow document_group.copy events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.copy,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupCopy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Delete
+
+### Document Group Delete
+
+`documentGroupDelete`
+
+SignNow document_group.delete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.delete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupDelete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Freeform Cancel
+
+### Document Group Freeform Cancel
+
+`documentGroupFreeformCancel`
+
+SignNow document_group.freeform.cancel events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.freeform.cancel,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupFreeformCancel: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Freeform Create
+
+### Document Group Freeform Create
+
+`documentGroupFreeformCreate`
+
+SignNow document_group.freeform.create events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.freeform.create,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupFreeformCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Freeform Resend
+
+### Document Group Freeform Resend
+
+`documentGroupFreeformResend`
+
+SignNow document_group.freeform.resend events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.freeform.resend,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupFreeformResend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Freeform Signed
+
+### Document Group Freeform Signed
+
+`documentGroupFreeformSigned`
+
+SignNow document_group.freeform.signed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.freeform.signed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupFreeformSigned: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Authentication Failed
+
+### Document Group Invite Authentication Failed
+
+`documentGroupInviteAuthenticationFailed`
+
+SignNow document_group.invite.authentication.failed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.authentication.failed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteAuthenticationFailed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Cancel
+
+### Document Group Invite Cancel
+
+`documentGroupInviteCancel`
+
+SignNow document_group.invite.cancel events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.cancel,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteCancel: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Consent Agreed
+
+### Document Group Invite Consent Agreed
+
+`documentGroupInviteConsentAgreed`
+
+SignNow document_group.invite.consent.agreed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.consent.agreed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteConsentAgreed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Consent Declined
+
+### Document Group Invite Consent Declined
+
+`documentGroupInviteConsentDeclined`
+
+SignNow document_group.invite.consent.declined events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.consent.declined,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteConsentDeclined: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Consent Withdrawn
+
+### Document Group Invite Consent Withdrawn
+
+`documentGroupInviteConsentWithdrawn`
+
+SignNow document_group.invite.consent.withdrawn events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.consent.withdrawn,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteConsentWithdrawn: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Create
+
+### Document Group Invite Create
+
+`documentGroupInviteCreate`
+
+SignNow document_group.invite.create events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.create,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Declined
+
+### Document Group Invite Declined
+
+`documentGroupInviteDeclined`
+
+SignNow document_group.invite.declined events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.declined,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteDeclined: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Email Delivery Failed
+
+### Document Group Invite Email Delivery Failed
+
+`documentGroupInviteEmailDeliveryFailed`
+
+SignNow document_group.invite.email.delivery.failed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.email.delivery.failed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteEmailDeliveryFailed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Reassign
+
+### Document Group Invite Reassign
+
+`documentGroupInviteReassign`
+
+SignNow document_group.invite.reassign events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.reassign,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteReassign: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Resend
+
+### Document Group Invite Resend
+
+`documentGroupInviteResend`
+
+SignNow document_group.invite.resend events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.resend,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteResend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Sent
+
+### Document Group Invite Sent
+
+`documentGroupInviteSent`
+
+SignNow document_group.invite.sent events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.sent,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteSent: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Signed
+
+### Document Group Invite Signed
+
+`documentGroupInviteSigned`
+
+SignNow document_group.invite.signed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.signed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteSigned: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Signer Complete
+
+### Document Group Invite Signer Complete
+
+`documentGroupInviteSignerComplete`
+
+SignNow document_group.invite.signer.complete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.signer.complete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteSignerComplete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Invite Update
+
+### Document Group Invite Update
+
+`documentGroupInviteUpdate`
+
+SignNow document_group.invite.update events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.invite.update,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupInviteUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Open
+
+### Document Group Open
+
+`documentGroupOpen`
+
+SignNow document_group.open events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.open,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupOpen: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Sms Optout
+
+### Document Group Sms Optout
+
+`documentGroupSmsOptout`
+
+SignNow document_group.sms_optout events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.sms_optout,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupSmsOptout: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Group Update
+
+### Document Group Update
+
+`documentGroupUpdate`
+
+SignNow document_group.update events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document_group.update,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentGroupUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Open
+
+### Document Open
+
+`documentOpen`
+
+SignNow document.open events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.open,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentOpen: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Sms Optout
+
+### Document Sms Optout
+
+`documentSmsOptout`
+
+SignNow document.sms_optout events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.sms_optout,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentSmsOptout: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Document Update
+
+### Document Update
+
+`documentUpdate`
+
+SignNow document.update events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: document.update,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        documentUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Template Copy
+
+### Template Copy
+
+`templateCopy`
+
+SignNow template.copy events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: template.copy,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        templateCopy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Complete
+
+### User Document Complete
+
+`userDocumentComplete`
+
+SignNow user.document.complete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.complete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentComplete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Create
+
+### User Document Create
+
+`userDocumentCreate`
+
+SignNow user.document.create events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.create,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Delete
+
+### User Document Delete
+
+`userDocumentDelete`
+
+SignNow user.document.delete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.delete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentDelete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Authentication Failed
+
+### User Document Fieldinvite Authentication Failed
+
+`userDocumentFieldinviteAuthenticationFailed`
+
+SignNow user.document.fieldinvite.authentication.failed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.authentication.failed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteAuthenticationFailed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Consent Agreed
+
+### User Document Fieldinvite Consent Agreed
+
+`userDocumentFieldinviteConsentAgreed`
+
+SignNow user.document.fieldinvite.consent.agreed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.consent.agreed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteConsentAgreed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Consent Declined
+
+### User Document Fieldinvite Consent Declined
+
+`userDocumentFieldinviteConsentDeclined`
+
+SignNow user.document.fieldinvite.consent.declined events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.consent.declined,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteConsentDeclined: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Consent Withdrawn
+
+### User Document Fieldinvite Consent Withdrawn
+
+`userDocumentFieldinviteConsentWithdrawn`
+
+SignNow user.document.fieldinvite.consent.withdrawn events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.consent.withdrawn,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteConsentWithdrawn: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Create
+
+### User Document Fieldinvite Create
+
+`userDocumentFieldinviteCreate`
+
+SignNow user.document.fieldinvite.create events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.create,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Decline
+
+### User Document Fieldinvite Decline
+
+`userDocumentFieldinviteDecline`
+
+SignNow user.document.fieldinvite.decline events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.decline,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteDecline: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Delete
+
+### User Document Fieldinvite Delete
+
+`userDocumentFieldinviteDelete`
+
+SignNow user.document.fieldinvite.delete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.delete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteDelete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Email Delivery Failed
+
+### User Document Fieldinvite Email Delivery Failed
+
+`userDocumentFieldinviteEmailDeliveryFailed`
+
+SignNow user.document.fieldinvite.email.delivery.failed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.email.delivery.failed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteEmailDeliveryFailed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Reassign
+
+### User Document Fieldinvite Reassign
+
+`userDocumentFieldinviteReassign`
+
+SignNow user.document.fieldinvite.reassign events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.reassign,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteReassign: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Replace
+
+### User Document Fieldinvite Replace
+
+`userDocumentFieldinviteReplace`
+
+SignNow user.document.fieldinvite.replace events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.replace,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteReplace: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Resend
+
+### User Document Fieldinvite Resend
+
+`userDocumentFieldinviteResend`
+
+SignNow user.document.fieldinvite.resend events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.resend,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteResend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Sent
+
+### User Document Fieldinvite Sent
+
+`userDocumentFieldinviteSent`
+
+SignNow user.document.fieldinvite.sent events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.sent,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteSent: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Fieldinvite Signed
+
+### User Document Fieldinvite Signed
+
+`userDocumentFieldinviteSigned`
+
+SignNow user.document.fieldinvite.signed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.fieldinvite.signed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFieldinviteSigned: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Freeform Cancel
+
+### User Document Freeform Cancel
+
+`userDocumentFreeformCancel`
+
+SignNow user.document.freeform.cancel events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.freeform.cancel,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFreeformCancel: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Freeform Create
+
+### User Document Freeform Create
+
+`userDocumentFreeformCreate`
+
+SignNow user.document.freeform.create events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.freeform.create,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFreeformCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Freeform Resend
+
+### User Document Freeform Resend
+
+`userDocumentFreeformResend`
+
+SignNow user.document.freeform.resend events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.freeform.resend,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFreeformResend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Freeform Signed
+
+### User Document Freeform Signed
+
+`userDocumentFreeformSigned`
+
+SignNow user.document.freeform.signed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.freeform.signed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentFreeformSigned: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Generated
+
+### User Document Generated
+
+`userDocumentGenerated`
+
+SignNow user.document.generated events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.generated,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGenerated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Complete
+
+### User Document Group Complete
+
+`userDocumentGroupComplete`
+
+SignNow user.document_group.complete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.complete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupComplete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Copy
+
+### User Document Group Copy
+
+`userDocumentGroupCopy`
+
+SignNow user.document_group.copy events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.copy,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupCopy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Create
+
+### User Document Group Create
+
+`userDocumentGroupCreate`
+
+SignNow user.document_group.create events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.create,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Delete
+
+### User Document Group Delete
+
+`userDocumentGroupDelete`
+
+SignNow user.document_group.delete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.delete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupDelete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Freeform Cancel
+
+### User Document Group Freeform Cancel
+
+`userDocumentGroupFreeformCancel`
+
+SignNow user.document_group.freeform.cancel events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.freeform.cancel,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupFreeformCancel: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Freeform Create
+
+### User Document Group Freeform Create
+
+`userDocumentGroupFreeformCreate`
+
+SignNow user.document_group.freeform.create events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.freeform.create,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupFreeformCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Freeform Resend
+
+### User Document Group Freeform Resend
+
+`userDocumentGroupFreeformResend`
+
+SignNow user.document_group.freeform.resend events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.freeform.resend,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupFreeformResend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Freeform Signed
+
+### User Document Group Freeform Signed
+
+`userDocumentGroupFreeformSigned`
+
+SignNow user.document_group.freeform.signed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.freeform.signed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupFreeformSigned: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Generated
+
+### User Document Group Generated
+
+`userDocumentGroupGenerated`
+
+SignNow user.document_group.generated events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.generated,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupGenerated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Authentication Failed
+
+### User Document Group Invite Authentication Failed
+
+`userDocumentGroupInviteAuthenticationFailed`
+
+SignNow user.document_group.invite.authentication.failed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.authentication.failed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteAuthenticationFailed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Cancel
+
+### User Document Group Invite Cancel
+
+`userDocumentGroupInviteCancel`
+
+SignNow user.document_group.invite.cancel events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.cancel,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteCancel: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Consent Agreed
+
+### User Document Group Invite Consent Agreed
+
+`userDocumentGroupInviteConsentAgreed`
+
+SignNow user.document_group.invite.consent.agreed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.consent.agreed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteConsentAgreed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Consent Declined
+
+### User Document Group Invite Consent Declined
+
+`userDocumentGroupInviteConsentDeclined`
+
+SignNow user.document_group.invite.consent.declined events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.consent.declined,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteConsentDeclined: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Consent Withdrawn
+
+### User Document Group Invite Consent Withdrawn
+
+`userDocumentGroupInviteConsentWithdrawn`
+
+SignNow user.document_group.invite.consent.withdrawn events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.consent.withdrawn,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteConsentWithdrawn: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Create
+
+### User Document Group Invite Create
+
+`userDocumentGroupInviteCreate`
+
+SignNow user.document_group.invite.create events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.create,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Declined
+
+### User Document Group Invite Declined
+
+`userDocumentGroupInviteDeclined`
+
+SignNow user.document_group.invite.declined events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.declined,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteDeclined: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Email Delivery Failed
+
+### User Document Group Invite Email Delivery Failed
+
+`userDocumentGroupInviteEmailDeliveryFailed`
+
+SignNow user.document_group.invite.email.delivery.failed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.email.delivery.failed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteEmailDeliveryFailed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Expired
+
+### User Document Group Invite Expired
+
+`userDocumentGroupInviteExpired`
+
+SignNow user.document_group.invite.expired events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.expired,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteExpired: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Reassign
+
+### User Document Group Invite Reassign
+
+`userDocumentGroupInviteReassign`
+
+SignNow user.document_group.invite.reassign events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.reassign,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteReassign: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Resend
+
+### User Document Group Invite Resend
+
+`userDocumentGroupInviteResend`
+
+SignNow user.document_group.invite.resend events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.resend,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteResend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Sent
+
+### User Document Group Invite Sent
+
+`userDocumentGroupInviteSent`
+
+SignNow user.document_group.invite.sent events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.sent,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteSent: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Signed
+
+### User Document Group Invite Signed
+
+`userDocumentGroupInviteSigned`
+
+SignNow user.document_group.invite.signed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.signed,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteSigned: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Signer Complete
+
+### User Document Group Invite Signer Complete
+
+`userDocumentGroupInviteSignerComplete`
+
+SignNow user.document_group.invite.signer.complete events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.signer.complete,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteSignerComplete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Invite Update
+
+### User Document Group Invite Update
+
+`userDocumentGroupInviteUpdate`
+
+SignNow user.document_group.invite.update events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.invite.update,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupInviteUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Open
+
+### User Document Group Open
+
+`userDocumentGroupOpen`
+
+SignNow user.document_group.open events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.open,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupOpen: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Sms Optout
+
+### User Document Group Sms Optout
+
+`userDocumentGroupSmsOptout`
+
+SignNow user.document_group.sms_optout events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.sms_optout,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupSmsOptout: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Group Update
+
+### User Document Group Update
+
+`userDocumentGroupUpdate`
+
+SignNow user.document_group.update events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document_group.update,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentGroupUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Open
+
+### User Document Open
+
+`userDocumentOpen`
+
+SignNow user.document.open events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.open,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentOpen: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Sms Optout
+
+### User Document Sms Optout
+
+`userDocumentSmsOptout`
+
+SignNow user.document.sms_optout events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.sms_optout,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentSmsOptout: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Document Update
+
+### User Document Update
+
+`userDocumentUpdate`
+
+SignNow user.document.update events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.document.update,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userDocumentUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Invite Expired
+
+### User Invite Expired
+
+`userInviteExpired`
+
+SignNow user.invite.expired events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.invite.expired,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userInviteExpired: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Template Copy
+
+### User Template Copy
+
+`userTemplateCopy`
+
+SignNow user.template.copy events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  event: user.template.copy,
+  timestamp?: number | null,
+  environment?: string | null,
+  callback_url?: string | null,
+  access_token?: string | null,
+  initiator_id?: string | null,
+  metadata?: Record<string, any> | [] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signnow({
+    webhookHooks: {
+        userTemplateCopy: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
