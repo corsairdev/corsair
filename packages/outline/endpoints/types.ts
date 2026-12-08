@@ -358,9 +358,9 @@ export type OutlineUserRoleInput = z.infer<typeof OutlineUserRoleInputSchema>;
 
 export const OutlineInviteInputSchema = z
 	.object({
-		name: z.string().optional(),
-		email: z.string().optional(),
-		role: OutlineUserRoleInputSchema.optional(),
+		name: z.string(),
+		email: z.email(),
+		role: OutlineUserRoleInputSchema,
 	})
 	.strict();
 export type OutlineInviteInput = z.infer<typeof OutlineInviteInputSchema>;
@@ -589,6 +589,7 @@ export const OutlineApiKeyOutputSchema = z.object({
 export type OutlineApiKeyOutput = z.infer<typeof OutlineApiKeyOutputSchema>;
 
 export const OutlineAttachmentOutputSchema = z.object({
+	id: z.uuid().optional(),
 	contentType: z.string().optional(),
 	size: z.string().optional(),
 	name: z.string().optional(),
@@ -680,7 +681,7 @@ export const OutlineCollectionOutputSchema = z.object({
 	icon: z.string().nullable().optional(),
 	ownerId: z.uuid().nullable().optional(),
 	ownerIds: z.array(z.uuid()).optional(),
-	permission: OutlinePermissionOutputSchema.optional(),
+	permission: OutlinePermissionOutputSchema.nullish(),
 	templateManagement: OutlinePermissionOutputSchema.optional(),
 	sharing: z.boolean().optional(),
 	commenting: z.boolean().nullable().optional(),
@@ -1989,8 +1990,8 @@ export const OutlineEndpointInputSchemas = {
 			sort: z.string().optional(),
 			direction: z.enum(['ASC', 'DESC']).optional(),
 			userId: z.uuid().optional(),
-			externalId: z.uuid().optional(),
-			query: z.uuid().optional(),
+			externalId: z.string().optional(),
+			query: z.string().optional(),
 		})
 		.strict(),
 	groupsCreate: z
@@ -2161,7 +2162,7 @@ export const OutlineEndpointInputSchemas = {
 			limit: z.number().optional(),
 			sort: z.string().optional(),
 			direction: z.enum(['ASC', 'DESC']).optional(),
-			documentId: z.uuid().optional(),
+			documentId: z.uuid(),
 		})
 		.strict(),
 	revisionsUpdate: z
@@ -3145,10 +3146,12 @@ export const OutlineEndpointOutputSchemas = {
 		pagination: OutlinePaginationOutputSchema.optional(),
 		policies: z.array(OutlinePolicyOutputSchema).optional(),
 	}),
-	subscriptionsInfo: z.object({
-		data: OutlineSubscriptionOutputSchema.optional(),
-		policies: z.array(OutlinePolicyOutputSchema).optional(),
-	}),
+	subscriptionsInfo: z
+		.object({
+			data: OutlineSubscriptionOutputSchema.optional(),
+			policies: z.array(OutlinePolicyOutputSchema).optional(),
+		})
+		.optional(),
 	subscriptionsCreate: z.object({
 		data: OutlineSubscriptionOutputSchema.optional(),
 		policies: z.array(OutlinePolicyOutputSchema).optional(),

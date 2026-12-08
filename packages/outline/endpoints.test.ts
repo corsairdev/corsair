@@ -4862,8 +4862,9 @@ describe('revisions.info', () => {
 
 describe('revisions.list', () => {
 	it('calls POST /revisions.list and returns schema-checked data without logging payloads', async () => {
-		const input: Parameters<typeof outlineEndpointsNested.revisions.list>[1] =
-			{};
+		const input: Parameters<typeof outlineEndpointsNested.revisions.list>[1] = {
+			documentId: '00000000-0000-4000-8000-000000000001',
+		};
 		const output = {};
 		mockedRequest.mockResolvedValue(output);
 		const result = await outlineEndpointsNested.revisions.list(ctx, input);
@@ -4888,8 +4889,9 @@ describe('revisions.list', () => {
 		);
 	});
 	it('rejects undocumented request properties before network I/O', async () => {
-		const input: Parameters<typeof outlineEndpointsNested.revisions.list>[1] =
-			{};
+		const input: Parameters<typeof outlineEndpointsNested.revisions.list>[1] = {
+			documentId: '00000000-0000-4000-8000-000000000001',
+		};
 		Object.defineProperty(input, 'undocumentedField', {
 			value: true,
 			enumerable: true,
@@ -6013,7 +6015,9 @@ describe('userMemberships.update', () => {
 describe('users.invite', () => {
 	it('calls POST /users.invite and returns schema-checked data without logging payloads', async () => {
 		const input: Parameters<typeof outlineEndpointsNested.users.invite>[1] = {
-			invites: [{}],
+			invites: [
+				{ name: 'Reviewer', email: 'reviewer@example.com', role: 'member' },
+			],
 		};
 		const output = {};
 		mockedRequest.mockResolvedValue(output);
@@ -6040,7 +6044,9 @@ describe('users.invite', () => {
 	});
 	it('rejects undocumented request properties before network I/O', async () => {
 		const input: Parameters<typeof outlineEndpointsNested.users.invite>[1] = {
-			invites: [{}],
+			invites: [
+				{ name: 'Reviewer', email: 'reviewer@example.com', role: 'member' },
+			],
 		};
 		Object.defineProperty(input, 'undocumentedField', {
 			value: true,

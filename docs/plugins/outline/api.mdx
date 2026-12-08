@@ -576,6 +576,7 @@ Responses may include temporary signed upload URLs and credentials. Treat them a
   url?: string,
   headers?: Record<string, JsonValue>,
   attachment?: {
+    id?: string,
     contentType?: string,
     size?: string,
     name?: string,
@@ -625,6 +626,7 @@ await corsair.outline.api.attachments.createFromUrl({ url: 'https://example.com/
 
 ```ts
 {
+  id?: string,
   contentType?: string,
   size?: string,
   name?: string,
@@ -708,6 +710,7 @@ await corsair.outline.api.attachments.list({});
 
 ```ts
 {
+  id?: string,
   contentType?: string,
   size?: string,
   name?: string,
@@ -1030,7 +1033,7 @@ await corsair.outline.api.collections.archive({ id: '00000000-0000-4000-8000-000
   icon?: string | null,
   ownerId?: string | null,
   ownerIds?: string[],
-  permission?: read | read_write,
+  permission?: read | read_write | null,
   templateManagement?: read | read_write,
   sharing?: boolean,
   commenting?: boolean | null,
@@ -1134,7 +1137,7 @@ Only one of `description` or ProseMirror `data` may be provided.
   icon?: string | null,
   ownerId?: string | null,
   ownerIds?: string[],
-  permission?: read | read_write,
+  permission?: read | read_write | null,
   templateManagement?: read | read_write,
   sharing?: boolean,
   commenting?: boolean | null,
@@ -1307,7 +1310,7 @@ The collection is returned before its published document copy necessarily finish
   icon?: string | null,
   ownerId?: string | null,
   ownerIds?: string[],
-  permission?: read | read_write,
+  permission?: read | read_write | null,
   templateManagement?: read | read_write,
   sharing?: boolean,
   commenting?: boolean | null,
@@ -1693,7 +1696,7 @@ await corsair.outline.api.collections.info({ id: '00000000-0000-4000-8000-000000
   icon?: string | null,
   ownerId?: string | null,
   ownerIds?: string[],
-  permission?: read | read_write,
+  permission?: read | read_write | null,
   templateManagement?: read | read_write,
   sharing?: boolean,
   commenting?: boolean | null,
@@ -1815,7 +1818,7 @@ Structured `filters` cannot be combined with the deprecated `query` or `statusFi
   icon?: string | null,
   ownerId?: string | null,
   ownerIds?: string[],
-  permission?: read | read_write,
+  permission?: read | read_write | null,
   templateManagement?: read | read_write,
   sharing?: boolean,
   commenting?: boolean | null,
@@ -2105,7 +2108,7 @@ await corsair.outline.api.collections.restore({ id: '00000000-0000-4000-8000-000
   icon?: string | null,
   ownerId?: string | null,
   ownerIds?: string[],
-  permission?: read | read_write,
+  permission?: read | read_write | null,
   templateManagement?: read | read_write,
   sharing?: boolean,
   commenting?: boolean | null,
@@ -2211,7 +2214,7 @@ Only one of `description` or ProseMirror `data` may be provided.
   icon?: string | null,
   ownerId?: string | null,
   ownerIds?: string[],
-  permission?: read | read_write,
+  permission?: read | read_write | null,
   templateManagement?: read | read_write,
   sharing?: boolean,
   commenting?: boolean | null,
@@ -5335,7 +5338,7 @@ await corsair.outline.api.documents.move({ id: 'example' });
     icon?: string | null,
     ownerId?: string | null,
     ownerIds?: string[],
-    permission?: read | read_write,
+    permission?: read | read_write | null,
     templateManagement?: read | read_write,
     sharing?: boolean,
     commenting?: boolean | null,
@@ -8991,7 +8994,7 @@ List all revisions
 **Risk:** `read`
 
 ```ts
-await corsair.outline.api.revisions.list({});
+await corsair.outline.api.revisions.list({ documentId: '00000000-0000-4000-8000-000000000001' });
 ```
 
 **Input**
@@ -9002,7 +9005,7 @@ await corsair.outline.api.revisions.list({});
 | `limit` | `number` | No | — |
 | `sort` | `string` | No | — |
 | `direction` | `ASC \| DESC` | No | — |
-| `documentId` | `string` | No | — |
+| `documentId` | `string` | Yes | — |
 
 
 
@@ -11132,7 +11135,7 @@ Invite users
 
 ```ts
 await corsair.outline.api.users.invite({
-	invites: [{}],
+	invites: [{ name: 'Reviewer', email: 'reviewer@example.com', role: 'member' }],
 });
 ```
 
@@ -11148,9 +11151,9 @@ await corsair.outline.api.users.invite({
 
 ```ts
 {
-  name?: string,
-  email?: string,
-  role?: admin | member | viewer | guest
+  name: string,
+  email: string,
+  role: admin | member | viewer | guest
 }[]
 ```
 </Accordion>

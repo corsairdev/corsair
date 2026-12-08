@@ -132,7 +132,7 @@ const inputExamples = {
 	fileOperationsList: { type: 'export' },
 	groupMembershipsList: {},
 	groupsInfo: { id: '00000000-0000-4000-8000-000000000001' },
-	groupsList: {},
+	groupsList: { query: 'Engineering', externalId: 'engineering-emea' },
 	groupsCreate: { name: 'example' },
 	groupsUpdate: { id: '00000000-0000-4000-8000-000000000001', name: 'example' },
 	groupsDelete: { id: '00000000-0000-4000-8000-000000000001' },
@@ -167,7 +167,7 @@ const inputExamples = {
 	pinsDelete: { id: '00000000-0000-4000-8000-000000000001' },
 	reactionsList: { commentId: '00000000-0000-4000-8000-000000000001' },
 	revisionsInfo: { id: '00000000-0000-4000-8000-000000000001' },
-	revisionsList: {},
+	revisionsList: { documentId: '00000000-0000-4000-8000-000000000001' },
 	revisionsUpdate: {
 		id: '00000000-0000-4000-8000-000000000001',
 		name: 'example',
@@ -211,7 +211,11 @@ const inputExamples = {
 		id: '00000000-0000-4000-8000-000000000001',
 		index: 'example',
 	},
-	usersInvite: { invites: [{}] },
+	usersInvite: {
+		invites: [
+			{ name: 'Reviewer', email: 'reviewer@example.com', role: 'member' },
+		],
+	},
 	usersInfo: { id: '00000000-0000-4000-8000-000000000001' },
 	usersList: {},
 	usersUpdate: {},
@@ -269,6 +273,7 @@ const outputExamples = {
 		data: {
 			maxUploadSize: 1,
 			attachment: {
+				id: '00000000-0000-4000-8000-000000000001',
 				url: '/api/attachments.redirect?id=00000000-0000-4000-8000-000000000001',
 			},
 		},
@@ -3448,6 +3453,15 @@ describe('Outline request and response schemas', () => {
 					OutlineEndpointOutputSchemas.revisionsInfo.safeParse(invalid).success,
 				).toBe(false);
 		});
+	});
+	it('accepts an empty subscription response and rejects an incomplete invitation', () => {
+		expect(
+			OutlineEndpointOutputSchemas.subscriptionsInfo.parse(undefined),
+		).toBeUndefined();
+		expect(
+			OutlineEndpointInputSchemas.usersInvite.safeParse({ invites: [{}] })
+				.success,
+		).toBe(false);
 	});
 	describe('revisions.list', () => {
 		it('validates the documented input and rejects unknown top-level fields', () => {
