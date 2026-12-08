@@ -21,8 +21,15 @@ Creates a reusable audience in a project: a set of filters on user properties (u
 ```ts
 await corsair.devcycle.api.audiences.create({
 	project: 'checkout-web',
+	name: 'Beta testers',
+	key: 'beta-testers',
 	filters: {
-		filters: [{ type: 'all' }],
+		filters: [{
+			type: 'user',
+			subType: 'email',
+			comparator: 'contain',
+			values: ['@devcycle.com'],
+		}],
 		operator: 'and',
 	},
 });
@@ -64,8 +71,7 @@ await corsair.devcycle.api.audiences.create({
     comparator: = | != |
   > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
     comparator: = | != |
-  > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: {
-  }, type: user, subType: customData})[],
+  > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData})[],
   operator: and | or
 }
 ```
@@ -124,8 +130,7 @@ await corsair.devcycle.api.audiences.create({
       comparator?: string | null,
       dataKey?: string | null,
       dataKeyType?: string | null,
-      values?: {
-      } | null,
+      values?: (string | number | boolean)[] | null,
       type?: string | null,
       subType?: string | null
     }
@@ -242,8 +247,7 @@ await corsair.devcycle.api.audiences.get({ key: 'new-checkout-flow', project: 'c
       comparator?: string | null,
       dataKey?: string | null,
       dataKeyType?: string | null,
-      values?: {
-      } | null,
+      values?: (string | number | boolean)[] | null,
       type?: string | null,
       subType?: string | null
     }
@@ -371,8 +375,7 @@ await corsair.devcycle.api.audiences.list({ project: 'checkout-web' });
         comparator?: string | null,
         dataKey?: string | null,
         dataKeyType?: string | null,
-        values?: {
-        } | null,
+        values?: (string | number | boolean)[] | null,
         type?: string | null,
         subType?: string | null
       }
@@ -455,7 +458,7 @@ await corsair.devcycle.api.audiences.patchFilters({
 
 `audiences.update`
 
-Updates an audience's name, key, description, filters or tags by key or ID. Features that target the audience serve by the new filters at once.
+Updates an audience's name, description, filters or tags by key or ID (key), and renames it with newKey. To rename, pass the audience's ID as key: by key, DevCycle answers 404 to a rename and changes nothing (live 2026-12-08). Features that target the audience serve by the new filters at once.
 
 **Risk:** `destructive`
 
@@ -470,6 +473,7 @@ await corsair.devcycle.api.audiences.update({ key: 'new-checkout-flow', project:
 | `key` | `string` | Yes | A Audience key or ID |
 | `project` | `string` | Yes | A Project key or ID |
 | `name` | `string` | No | Audience display name, must be set for project-level audiences. |
+| `newKey` | `string` | No | A new key for the audience (renames it); key names the audience to update. |
 | `description` | `string` | No | Audience description. |
 | `filters` | `object` | No | Audience filters, describing logic for segmenting users |
 | `tags` | `string[]` | No | Tags to organize project-level audiences on the dashboard |
@@ -499,8 +503,7 @@ await corsair.devcycle.api.audiences.update({ key: 'new-checkout-flow', project:
     comparator: = | != |
   > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
     comparator: = | != |
-  > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: {
-  }, type: user, subType: customData})[],
+  > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData})[],
   operator: and | or
 }
 ```
@@ -559,8 +562,7 @@ await corsair.devcycle.api.audiences.update({ key: 'new-checkout-flow', project:
       comparator?: string | null,
       dataKey?: string | null,
       dataKeyType?: string | null,
-      values?: {
-      } | null,
+      values?: (string | number | boolean)[] | null,
       type?: string | null,
       subType?: string | null
     }
@@ -1363,7 +1365,7 @@ await corsair.devcycle.api.customProperties.list({ project: 'checkout-web' });
 
 `customProperties.update`
 
-Updates a custom property's name, key, propertyKey, type or schema by key or ID.
+Updates a custom property's name, propertyKey, type or schema by key or ID (key), and renames it with newKey.
 
 **Risk:** `write`
 
@@ -1378,6 +1380,7 @@ await corsair.devcycle.api.customProperties.update({ key: 'new-checkout-flow', p
 | `key` | `string` | Yes | A Custom Property key or ID |
 | `project` | `string` | Yes | A Project key or ID |
 | `name` | `string` | No | Display name for Custom Property. |
+| `newKey` | `string` | No | A new key for the custom property (renames it); key names the custom property to update. |
 | `propertyKey` | `string` | No | Custom Property key, must be unique by Project. Only to be used by the SDKs to reference the Custom Property.. |
 | `type` | `String \| Boolean \| Number` | No | Type of the Custom Propety. Must be one of: "Boolean", "Number" or "String" |
 | `schema` | `object` | No | Schema definition for the custom property. |
@@ -1983,7 +1986,7 @@ await corsair.devcycle.api.environments.sdkKeys.invalidate({ key: 'new-checkout-
 
 `environments.update`
 
-Updates an environment's name, key, description, color, type or settings by key or ID, and returns it with its SDK keys (server keys are secrets). Changing a protected environment's type needs Publisher permission.
+Updates an environment's name, description, color, type or settings by key or ID (key), renames it with newKey, and returns it with its SDK keys (server keys are secrets). Changing a protected environment's type needs Publisher permission.
 
 **Risk:** `destructive`
 
@@ -1998,6 +2001,7 @@ await corsair.devcycle.api.environments.update({ key: 'new-checkout-flow', proje
 | `key` | `string` | Yes | A Environment key or ID |
 | `project` | `string` | Yes | A Project key or ID |
 | `name` | `string` | No | A unique display name |
+| `newKey` | `string` | No | A new key for the environment (renames it); key names the environment to update. |
 | `description` | `string` | No | Environment description. |
 | `color` | `string` | No | Environment display color, used to highlight different environments on the dashboard. Must use Hex color code. |
 | `type` | `development \| staging \| production \| disaster_recovery` | No | The environment type |
@@ -2292,8 +2296,7 @@ await corsair.devcycle.api.featureConfigurations.list({ feature: 'new-checkout-f
             comparator?: string | null,
             dataKey?: string | null,
             dataKeyType?: string | null,
-            values?: {
-            } | null,
+            values?: (string | number | boolean)[] | null,
             type?: string | null,
             subType?: string | null
           } | {
@@ -2397,8 +2400,7 @@ await corsair.devcycle.api.featureConfigurations.update({ environment: 'producti
         comparator: = | != |
       > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
         comparator: = | != |
-      > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: {
-      }, type: user, subType: customData} | {
+      > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData} | {
         type: audienceMatch,
         comparator?: = | !=,
         _audiences?: string[]
@@ -2464,8 +2466,7 @@ await corsair.devcycle.api.featureConfigurations.update({ environment: 'producti
           comparator?: string | null,
           dataKey?: string | null,
           dataKeyType?: string | null,
-          values?: {
-          } | null,
+          values?: (string | number | boolean)[] | null,
           type?: string | null,
           subType?: string | null
         } | {
@@ -2557,7 +2558,7 @@ await corsair.devcycle.api.features.auditLog.list({ feature: 'new-checkout-flow'
 
 Creates a feature in a project with its variables, variations and a configuration (status and targeting rules) per environment key, and returns it. type is release, experiment, permission or ops. An environment configured as active with targets serves the feature to SDKs at once.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.devcycle.api.features.create({
@@ -2631,8 +2632,7 @@ Record<string, {
           comparator: = | != |
         > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
           comparator: = | != |
-        > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: {
-        }, type: user, subType: customData} | {
+        > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData} | {
           type: audienceMatch,
           comparator?: = | !=,
           _audiences?: string[]
@@ -2851,8 +2851,7 @@ Record<string, {
             comparator?: string | null,
             dataKey?: string | null,
             dataKeyType?: string | null,
-            values?: {
-            } | null,
+            values?: (string | number | boolean)[] | null,
             type?: string | null,
             subType?: string | null
           } | {
@@ -2949,7 +2948,7 @@ Record<string, {
 
 Creates several features in one call: features is a list of feature definitions (name and key required, as in features.create). DevCycle answers 201 even when some fail: each item of the answer is the created feature or, for a refused one, its error: name and message (ConflictException for a key already in use; ValidationError, with errors by field, for a missing or bad field). DevCycle has no v2 route for this.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.devcycle.api.features.createMultiple({
@@ -3015,8 +3014,7 @@ await corsair.devcycle.api.features.createMultiple({
             comparator: = | != |
           > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
             comparator: = | != |
-          > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: {
-          }, type: user, subType: customData} | {
+          > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData} | {
             type: audienceMatch,
             comparator?: = | !=,
             _audiences?: string[]
@@ -3180,8 +3178,7 @@ await corsair.devcycle.api.features.createMultiple({
                 comparator?: string | null,
                 dataKey?: string | null,
                 dataKeyType?: string | null,
-                values?: {
-                } | null,
+                values?: (string | number | boolean)[] | null,
                 type?: string | null,
                 subType?: string | null
               } | {
@@ -3234,12 +3231,17 @@ await corsair.devcycle.api.features.createMultiple({
       }[] | null,
       markdown?: string | null
     } | null
+  }& {
+    _id: string,
+    key: string
   } | {
     name?: string | null,
     message?: string | null,
     _message?: string | null,
     errors?: {
     } | null
+  }& {
+    message: string
   }
 )[]
 ```
@@ -3446,8 +3448,7 @@ await corsair.devcycle.api.features.get({ feature: 'new-checkout-flow', project:
             comparator?: string | null,
             dataKey?: string | null,
             dataKeyType?: string | null,
-            values?: {
-            } | null,
+            values?: (string | number | boolean)[] | null,
             type?: string | null,
             subType?: string | null
           } | {
@@ -3933,8 +3934,7 @@ await corsair.devcycle.api.features.list({ project: 'checkout-web' });
               comparator?: string | null,
               dataKey?: string | null,
               dataKeyType?: string | null,
-              values?: {
-              } | null,
+              values?: (string | number | boolean)[] | null,
               type?: string | null,
               subType?: string | null
             } | {
@@ -4125,8 +4125,7 @@ Record<string, {
           comparator: = | != |
         > |>= | < | <= | exist | !exist, values?: string[], type: user, subType: appVersion} | {
           comparator: = | != |
-        > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: {
-        }, type: user, subType: customData} | {
+        > |>= | < | <= | exist | !exist | contain | !contain | startWith | !startWith | endWith | !endWith, dataKey: string, dataKeyType: String | Boolean | Number, values?: (string | number | boolean)[], type: user, subType: customData} | {
           type: audienceMatch,
           comparator?: = | !=,
           _audiences?: string[]
@@ -4368,8 +4367,7 @@ Record<string, {
             comparator?: string | null,
             dataKey?: string | null,
             dataKeyType?: string | null,
-            values?: {
-            } | null,
+            values?: (string | number | boolean)[] | null,
             type?: string | null,
             subType?: string | null
           } | {
@@ -4869,8 +4867,7 @@ await corsair.devcycle.api.features.updateStatus({ feature: 'new-checkout-flow',
             comparator?: string | null,
             dataKey?: string | null,
             dataKeyType?: string | null,
-            values?: {
-            } | null,
+            values?: (string | number | boolean)[] | null,
             type?: string | null,
             subType?: string | null
           } | {
@@ -5222,8 +5219,7 @@ await corsair.devcycle.api.metricAssociations.create({ project: 'checkout-web', 
               comparator?: string | null,
               dataKey?: string | null,
               dataKeyType?: string | null,
-              values?: {
-              } | null,
+              values?: (string | number | boolean)[] | null,
               type?: string | null,
               subType?: string | null
             } | {
@@ -5468,8 +5464,7 @@ await corsair.devcycle.api.metricAssociations.list({ project: 'checkout-web' });
                 comparator?: string | null,
                 dataKey?: string | null,
                 dataKeyType?: string | null,
-                values?: {
-                } | null,
+                values?: (string | number | boolean)[] | null,
                 type?: string | null,
                 subType?: string | null
               } | {
@@ -5875,7 +5870,7 @@ await corsair.devcycle.api.metrics.testResults({
 
 `metrics.update`
 
-Updates a metric's name, key, description, event, dimension or optimize direction by key or ID.
+Updates a metric's name, description, event, dimension or optimize direction by key or ID (key), and renames it with newKey.
 
 **Risk:** `write`
 
@@ -5890,6 +5885,7 @@ await corsair.devcycle.api.metrics.update({ key: 'new-checkout-flow', project: '
 | `key` | `string` | Yes | — |
 | `project` | `string` | Yes | A Project key or ID |
 | `name` | `string` | No | Name of the Metric |
+| `newKey` | `string` | No | A new key for the metric (renames it); key names the metric to update. |
 | `description` | `string` | No | Metric description. |
 | `event` | `string` | No | Event associated with metric |
 | `dimension` | `COUNT_PER_UNIQUE_USER \| COUNT_PER_VARIABLE_EVALUATION \| SUM_PER_UNIQUE_USER \| AVERAGE_PER_UNIQUE_USER \| TOTAL_AVERAGE \| TOTAL_SUM` | No | Metric dimension |
@@ -6747,7 +6743,7 @@ await corsair.devcycle.api.projects.settings.update({
 
 `projects.update`
 
-Updates a project's name, key, description, color or settings by key or ID, and returns the project. Some settings need more than Publisher permission; protected ones go through projects.protectedSettings.update.
+Updates a project's name, description, color or settings by key or ID (key), renames it with newKey, and returns the project. Some settings need more than Publisher permission; protected ones go through projects.protectedSettings.update.
 
 **Risk:** `write`
 
@@ -6766,6 +6762,7 @@ await corsair.devcycle.api.projects.update({
 |------|------|----------|-------------|
 | `key` | `string` | Yes | A Project key or ID |
 | `name` | `string` | No | Project name |
+| `newKey` | `string` | No | A new key for the project (renames it); key names the project to update. |
 | `description` | `string` | No | A description of the Project |
 | `color` | `string` | No | Project display color, used to highlight different projects on the dashboard. Must use Hex color code. |
 | `settings` | `object` | No | — |
@@ -7172,7 +7169,7 @@ await corsair.devcycle.api.variables.list({ project: 'checkout-web' });
 
 `variables.update`
 
-Updates a variable's name, description, key, type, validation schema, persistence or tags by key or ID.
+Updates a variable's name, description, type, validation schema, persistence or tags by key or ID (key), and renames it with newKey.
 
 **Risk:** `write`
 
@@ -7188,6 +7185,7 @@ await corsair.devcycle.api.variables.update({ key: 'new-checkout-flow', project:
 | `project` | `string` | Yes | A Project key or ID |
 | `name` | `string` | No | Variable name |
 | `description` | `string` | No | A description of the Variable |
+| `newKey` | `string` | No | A new key for the variable (renames it); key names the variable to update. |
 | `type` | `String \| Boolean \| Number \| JSON` | No | The type of Variable. Must be one of [String \| Boolean \| Number \| JSON] |
 | `validationSchema` | `object` | No | Validation schema for variable values |
 | `persistent` | `boolean` | No | Boolean indicating if the variable is intended to be long-lived within a feature |
@@ -7507,8 +7505,7 @@ Record<string, string | number | boolean | any[] | {
             comparator?: string | null,
             dataKey?: string | null,
             dataKeyType?: string | null,
-            values?: {
-            } | null,
+            values?: (string | number | boolean)[] | null,
             type?: string | null,
             subType?: string | null
           } | {
@@ -7689,7 +7686,7 @@ await corsair.devcycle.api.variations.list({ feature: 'new-checkout-flow', proje
 
 `variations.update`
 
-Updates a variation's key, name or variable values by key or ID, and returns the feature. Users bucketed into the variation get the new values at once.
+Updates a variation's name or variable values by key or ID (key), renames it with newKey, and returns the feature. Users bucketed into the variation get the new values at once. A completed feature refuses variation changes (400); features.updateStaticConfiguration changes what it serves.
 
 **Risk:** `destructive`
 
@@ -7704,6 +7701,7 @@ await corsair.devcycle.api.variations.update({ key: 'new-checkout-flow', feature
 | `key` | `string` | Yes | A Feature key or ID |
 | `feature` | `string` | Yes | A Feature key or ID |
 | `project` | `string` | Yes | A Project key or ID |
+| `newKey` | `string` | No | A new key for the variation (renames it); key names the variation to update. |
 | `name` | `string` | No | Variation display name. |
 | `variables` | `object` | No | A key-value map of variables to their value for this variation |
 | `_id` | `string` | No | — |
@@ -7864,8 +7862,7 @@ Record<string, string | number | boolean | any[] | {
             comparator?: string | null,
             dataKey?: string | null,
             dataKeyType?: string | null,
-            values?: {
-            } | null,
+            values?: (string | number | boolean)[] | null,
             type?: string | null,
             subType?: string | null
           } | {

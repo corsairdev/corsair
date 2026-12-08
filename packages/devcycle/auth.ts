@@ -1,4 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
 /** DevCycle accounts store nothing beside their API client credentials. */
@@ -20,6 +21,13 @@ const AUDIENCE = 'https://api.devcycle.com/';
 /** Tokens last 24 hours (expires_in 86400, live 2026-12-08); renew a minute early. */
 const RENEW_BEFORE_MS = 60_000;
 const MAX_CACHED = 256;
+/**
+ * A 429 from the token endpoint is retried twice, after its Retry-After (or
+ * 1 then 2 seconds). A longer Retry-After is not waited out: the 429 comes
+ * back with it, so the rate-limit handler sees it.
+ */
+const TOKEN_RETRIES = 2;
+const MAX_TOKEN_WAIT_MS = 10_000;
 
 const tokenAnswer = z.object({
 	access_token: z.string().min(1),
@@ -53,9 +61,43 @@ export function devcycleCredentials(key: string) {
 	};
 }
 
+/** Retry-After in milliseconds (seconds or an HTTP date). */
+function retryAfterMs(value: string | null): number | undefined {
+	if (!value) return undefined;
+	if (/^\d+$/.test(value.trim())) return Number(value.trim()) * 1000;
+	const at = Date.parse(value);
+	return Number.isFinite(at) ? Math.max(at - Date.now(), 0) : undefined;
+}
+
 async function mint(key: string): Promise<Token> {
+	for (let attempt = 0; ; attempt++) {
+		const response = await exchange(key);
+		if (response.status !== 429) return readToken(response);
+		await response.body?.cancel().catch(() => undefined);
+		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
+		const wait = retryAfter ?? 1000 * 2 ** attempt;
+		if (attempt < TOKEN_RETRIES && wait <= MAX_TOKEN_WAIT_MS) {
+			await new Promise((resolve) => setTimeout(resolve, wait));
+			continue;
+		}
+		throw new ApiError(
+			{ method: 'POST', url: TOKEN_URL },
+			{
+				ok: false,
+				status: 429,
+				statusText: response.statusText,
+				url: TOKEN_URL,
+				body: undefined,
+			},
+			'DevCycle token exchange is rate limited',
+			{ retryAfter },
+		);
+	}
+}
+
+async function exchange(key: string): Promise<Response> {
 	const { clientId, clientSecret } = devcycleCredentials(key);
-	const response = await fetch(TOKEN_URL, {
+	return fetch(TOKEN_URL, {
 		method: 'POST',
 		headers: {
 			'content-type': 'application/x-www-form-urlencoded',
@@ -72,6 +114,9 @@ async function mint(key: string): Promise<Token> {
 	}).catch(() => {
 		throw new Error('Could not reach the DevCycle token endpoint');
 	});
+}
+
+async function readToken(response: Response): Promise<Token> {
 	if (!response.ok) {
 		await response.body?.cancel().catch(() => undefined);
 		// Auth0 answers 401 access_denied for an unknown client or a wrong
@@ -107,8 +152,10 @@ export async function devcycleAccessToken(key: string): Promise<string> {
 	for (;;) {
 		const cached = tokens.get(key);
 		if (cached) {
-			const token = await cached.catch(() => undefined);
-			if (token && token.expiresAt - RENEW_BEFORE_MS > Date.now()) {
+			// A failed exchange fails every call that shares it; its owner
+			// removes the entry, so a later call tries again.
+			const token = await cached;
+			if (token.expiresAt - RENEW_BEFORE_MS > Date.now()) {
 				return token.accessToken;
 			}
 			// Another call already replaced the entry: use that one.
@@ -159,9 +206,3 @@ export async function resolveDevCycleTarget(
 		secrets: [ctx.key, clientId, clientSecret, token],
 	};
 }
-
-/** DevCycle has one host, so a stored key can never be sent elsewhere. */
-export function checkDevCycleStoredPairing(
-	_options: DevCycleAuthOptions,
-	_keys?: DevCycleStoredKeys,
-) {}

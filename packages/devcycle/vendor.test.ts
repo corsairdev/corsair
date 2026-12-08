@@ -1,5 +1,10 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { devcycleEndpointMeta } from './endpoints/catalog';
+import {
+	devcycleInputSchemas,
+	devcycleOutputSchemas,
+} from './endpoints/openapi-schema';
 import { errorHandlers } from './error-handlers';
 import type { DevCycleContext, DevCycleKeyBuilderContext } from './index';
 import {
@@ -279,6 +284,117 @@ it('changes the stale-feature email through the Publisher settings route', async
 	});
 });
 
+it('renames a project with newKey: the path key names the project, the body key is the new one', async () => {
+	const fetch = mockDevCycle([
+		() =>
+			Response.json({
+				_id: '61450f3daec96f5cf4a49946',
+				name: 'Checkout v2',
+				key: 'checkout-v2',
+				createdAt: '2026-12-08T17:52:15.894Z',
+				updatedAt: '2026-12-08T18:30:00.000Z',
+			}),
+	]);
+	await createDevCycleOperation('projects.update')(ctx(), {
+		key: 'checkout-web',
+		newKey: 'checkout-v2',
+		name: 'Checkout v2',
+	});
+	const call = apiCalls(fetch)[0];
+	expect(call?.[0]).toBe('https://api.devcycle.com/v1/projects/checkout-web');
+	expect(JSON.parse(String((call?.[1] as RequestInit).body))).toEqual({
+		key: 'checkout-v2',
+		name: 'Checkout v2',
+	});
+});
+
+it('offers newKey on every update route whose body takes a new key beside the path key', () => {
+	for (const id of [
+		'projects.update',
+		'environments.update',
+		'audiences.update',
+		'variables.update',
+		'variations.update',
+		'customProperties.update',
+		'metrics.update',
+	]) {
+		const shape = (
+			devcycleInputSchemas[id] as unknown as { shape?: Record<string, unknown> }
+		).shape;
+		expect([id, shape && 'newKey' in shape]).toEqual([id, true]);
+	}
+});
+
+it('refuses Publisher settings DevCycle does not take on that route, before any request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	for (const settings of [
+		{ staleness: { enabled: true } },
+		{ optIn: { enabled: true } },
+	]) {
+		await expect(
+			createDevCycleOperation('projects.settings.update')(ctx(), {
+				key: 'checkout-web',
+				settings,
+			} as never),
+		).rejects.toThrow();
+	}
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('takes a list of values in a customData audience filter (DevCycle documents [0])', () => {
+	const audience = (values: unknown) => ({
+		project: 'checkout-web',
+		name: 'Paid plans',
+		key: 'paid-plans',
+		filters: {
+			operator: 'and',
+			filters: [
+				{
+					type: 'user',
+					subType: 'customData',
+					dataKey: 'plan',
+					dataKeyType: 'Number',
+					comparator: '=',
+					values,
+				},
+			],
+		},
+	});
+	const schema = devcycleInputSchemas['audiences.create'];
+	expect(schema?.safeParse(audience([0, 2])).success).toBe(true);
+	expect(schema?.safeParse(audience({ plan: 0 })).success).toBe(false);
+});
+
+it('tells created features from refusals in the bulk-create answer, and refuses an item that is neither', () => {
+	const schema = devcycleOutputSchemas['features.createMultiple'];
+	expect(
+		schema?.safeParse([
+			{
+				_id: '6745b2f1c3a8e90012d4f7a3',
+				key: 'saved-cards',
+				name: 'Saved cards',
+			},
+			{
+				name: 'ConflictException',
+				message: "Duplicate feature key 'new-checkout-flow'",
+			},
+		]).success,
+	).toBe(true);
+	expect(schema?.safeParse([{ name: 'Saved cards', key: 123 }]).success).toBe(
+		false,
+	);
+	expect(schema?.safeParse([{ name: 'ConflictException' }]).success).toBe(
+		false,
+	);
+});
+
+it('rates feature creation destructive: active targeting in configurations serves at once', () => {
+	expect(devcycleEndpointMeta['features.create'].riskLevel).toBe('destructive');
+	expect(devcycleEndpointMeta['features.createMultiple'].riskLevel).toBe(
+		'destructive',
+	);
+});
+
 describe('client credentials', () => {
 	it('exchanges the client ID and secret for a token and sends it as Bearer', async () => {
 		const fetch = mockDevCycle([
@@ -369,6 +485,78 @@ describe('client credentials', () => {
 		expect(outcome).toBeInstanceOf(AuthMissingError);
 		expect(String((outcome as Error).message)).not.toContain(CLIENT_SECRET);
 		expect(apiCalls(fetch)).toHaveLength(0);
+	});
+
+	it('gives every call waiting on one exchange its failure, and the next call tries again', async () => {
+		let exchanges = 0;
+		const fetch = mockDevCycle([() => Response.json([])], () =>
+			++exchanges === 1
+				? new Response('Service Unavailable', { status: 503 })
+				: tokenAnswer(),
+		);
+		const outcomes = await Promise.allSettled(
+			[1, 2, 3].map(() => createDevCycleOperation('projects.list')(ctx(), {})),
+		);
+		expect(outcomes.map((outcome) => outcome.status)).toEqual([
+			'rejected',
+			'rejected',
+			'rejected',
+		]);
+		// One exchange for the three calls; the waiters don't start their own.
+		expect(tokenCalls(fetch)).toHaveLength(1);
+		await createDevCycleOperation('projects.list')(ctx(), {});
+		expect(tokenCalls(fetch)).toHaveLength(2);
+	});
+
+	it('retries a rate-limited token exchange after its Retry-After', async () => {
+		let exchanges = 0;
+		const fetch = mockDevCycle([() => Response.json([])], () =>
+			++exchanges === 1
+				? new Response('Too Many Requests', {
+						status: 429,
+						headers: { 'Retry-After': '0' },
+					})
+				: tokenAnswer(),
+		);
+		await createDevCycleOperation('projects.list')(ctx(), {});
+		expect(tokenCalls(fetch)).toHaveLength(2);
+		expect(apiCalls(fetch)).toHaveLength(1);
+	});
+
+	it('keeps a token-endpoint 429 as a rate-limit error with its Retry-After once two retries are spent', async () => {
+		const fetch = mockDevCycle(
+			[],
+			() =>
+				new Response('Too Many Requests', {
+					status: 429,
+					headers: { 'Retry-After': '0' },
+				}),
+		);
+		const outcome = await createDevCycleOperation('projects.list')(
+			ctx(),
+			{},
+		).catch((error: unknown) => error);
+		expect(outcome).toBeInstanceOf(ApiError);
+		expect(outcome).toMatchObject({ status: 429, retryAfter: 0 });
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(outcome as Error)).toBe(true);
+		expect(String((outcome as Error).message)).not.toContain(CLIENT_SECRET);
+		expect(tokenCalls(fetch)).toHaveLength(3);
+		expect(apiCalls(fetch)).toHaveLength(0);
+	});
+
+	it('does not wait out a long Retry-After from the token endpoint: the 429 comes back with it', async () => {
+		const fetch = mockDevCycle(
+			[],
+			() =>
+				new Response('Too Many Requests', {
+					status: 429,
+					headers: { 'Retry-After': '120' },
+				}),
+		);
+		await expect(
+			createDevCycleOperation('projects.list')(ctx(), {}),
+		).rejects.toMatchObject({ status: 429, retryAfter: 120_000 });
+		expect(tokenCalls(fetch)).toHaveLength(1);
 	});
 
 	it('refuses a key that is not "client_id:client_secret" before any request', async () => {

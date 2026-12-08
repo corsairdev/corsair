@@ -299,7 +299,7 @@ export const devcycleEndpointMeta = {
 	'audiences.update': {
 		riskLevel: 'destructive',
 		description:
-			"Updates an audience's name, key, description, filters or tags by key or ID. Features that target the audience serve by the new filters at once.",
+			"Updates an audience's name, description, filters or tags by key or ID (key), and renames it with newKey. To rename, pass the audience's ID as key: by key, DevCycle answers 404 to a rename and changes nothing (live 2026-12-08). Features that target the audience serve by the new filters at once.",
 	},
 	'changeRequests.apply': {
 		riskLevel: 'destructive',
@@ -369,7 +369,7 @@ export const devcycleEndpointMeta = {
 	'customProperties.update': {
 		riskLevel: 'write',
 		description:
-			"Updates a custom property's name, key, propertyKey, type or schema by key or ID.",
+			"Updates a custom property's name, propertyKey, type or schema by key or ID (key), and renames it with newKey.",
 	},
 	'dynatrace.deleteEnvironment': {
 		riskLevel: 'destructive',
@@ -421,7 +421,7 @@ export const devcycleEndpointMeta = {
 	'environments.update': {
 		riskLevel: 'destructive',
 		description:
-			"Updates an environment's name, key, description, color, type or settings by key or ID, and returns it with its SDK keys (server keys are secrets). Changing a protected environment's type needs Publisher permission.",
+			"Updates an environment's name, description, color, type or settings by key or ID (key), renames it with newKey, and returns it with its SDK keys (server keys are secrets). Changing a protected environment's type needs Publisher permission.",
 	},
 	'evaluations.featureTotals': {
 		riskLevel: 'read',
@@ -454,12 +454,12 @@ export const devcycleEndpointMeta = {
 			"Lists a feature's audit log: who changed what and when, filterable by environment, user (a0_user) and date range. Audit logging is a Business plan feature. Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.",
 	},
 	'features.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates a feature in a project with its variables, variations and a configuration (status and targeting rules) per environment key, and returns it. type is release, experiment, permission or ops. An environment configured as active with targets serves the feature to SDKs at once.',
 	},
 	'features.createMultiple': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates several features in one call: features is a list of feature definitions (name and key required, as in features.create). DevCycle answers 201 even when some fail: each item of the answer is the created feature or, for a refused one, its error: name and message (ConflictException for a key already in use; ValidationError, with errors by field, for a missing or bad field). DevCycle has no v2 route for this.',
 	},
@@ -594,7 +594,7 @@ export const devcycleEndpointMeta = {
 	'metrics.update': {
 		riskLevel: 'write',
 		description:
-			"Updates a metric's name, key, description, event, dimension or optimize direction by key or ID.",
+			"Updates a metric's name, description, event, dimension or optimize direction by key or ID (key), and renames it with newKey.",
 	},
 	'overrides.listForFeature': {
 		riskLevel: 'read',
@@ -635,7 +635,7 @@ export const devcycleEndpointMeta = {
 	'projects.update': {
 		riskLevel: 'write',
 		description:
-			"Updates a project's name, key, description, color or settings by key or ID, and returns the project. Some settings need more than Publisher permission; protected ones go through projects.protectedSettings.update.",
+			"Updates a project's name, description, color or settings by key or ID (key), renames it with newKey, and returns the project. Some settings need more than Publisher permission; protected ones go through projects.protectedSettings.update.",
 	},
 	'variables.create': {
 		riskLevel: 'write',
@@ -661,7 +661,7 @@ export const devcycleEndpointMeta = {
 	'variables.update': {
 		riskLevel: 'write',
 		description:
-			"Updates a variable's name, description, key, type, validation schema, persistence or tags by key or ID.",
+			"Updates a variable's name, description, type, validation schema, persistence or tags by key or ID (key), and renames it with newKey.",
 	},
 	'variables.updateStatus': {
 		riskLevel: 'write',
@@ -686,7 +686,7 @@ export const devcycleEndpointMeta = {
 	'variations.update': {
 		riskLevel: 'destructive',
 		description:
-			"Updates a variation's key, name or variable values by key or ID, and returns the feature. Users bucketed into the variation get the new values at once.",
+			"Updates a variation's name or variable values by key or ID (key), renames it with newKey, and returns the feature. Users bucketed into the variation get the new values at once. A completed feature refuses variation changes (400); features.updateStaticConfiguration changes what it serves.",
 	},
 	'webhooks.create': {
 		riskLevel: 'destructive',

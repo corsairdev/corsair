@@ -476,8 +476,40 @@ export function getDevCycleInputSchema(
 	return schema;
 }
 
+/**
+ * features.createMultiple answers 201 with one item per definition: the created
+ * feature, or DevCycle's error for a refused one (live 2026-12-08). Response
+ * parsing leaves every field optional, which would let a malformed item pass
+ * as a refusal, so each branch also needs the fields that tell them apart: a
+ * created feature's string `_id` and `key`, a refusal's string `message`.
+ */
+function bulkFeatureOutput(operation: DevCycleOperationDefinition): z.ZodType {
+	const items =
+		isRecord(operation.output) && isRecord(operation.output.items)
+			? operation.output.items
+			: undefined;
+	const [created, refused] = Array.isArray(items?.anyOf) ? items.anyOf : [];
+	if (!created || !refused) {
+		throw new Error('DevCycle bulk feature schema is unavailable');
+	}
+	return z.array(
+		z.union([
+			z.intersection(
+				schemaFromOpenApi(created, 'response', definitionCache),
+				z.object({ _id: z.string(), key: z.string() }).passthrough(),
+			),
+			z.intersection(
+				schemaFromOpenApi(refused, 'response', definitionCache),
+				z.object({ message: z.string() }).passthrough(),
+			),
+		]),
+	);
+}
+
 function buildOutputSchema(operation: DevCycleOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return DevCycleEmptyResponseSchema;
+	if (operation.id === 'features.createMultiple')
+		return bulkFeatureOutput(operation);
 	// The top-level response stays non-null: a null or empty body is malformed.
 	const schema = schemaFromOpenApi(
 		operation.output,
@@ -618,14 +650,20 @@ export function customerMapKeys(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+			for (const found of customerMapKeys(
+				declared.properties[key],
+				inner,
+				depth + 1,
+			))
+				keys.push(found);
 			continue;
 		}
 		keys.push(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		for (const found of customerMapKeys(map, inner, depth + 1))
+			keys.push(found);
 	}
 	return keys;
 }

@@ -472,8 +472,8 @@ export type DevCycleUserCustomFilterInput = {
 	dataKey: string;
 	/** Data Key Type used for custom data */
 	dataKeyType: 'String' | 'Boolean' | 'Number';
-	/** An array of values is required for all filters except when the comparator is 'exist' or '!exist' */
-	values?: Record<string, DevCycleJsonValue>;
+	/** The values to compare with; required for every comparator except 'exist' and '!exist'. */
+	values?: Array<string | number | boolean>;
 	/** Filter type of this audience */
 	type: 'user';
 	/** Sub type of this filter */
@@ -1259,8 +1259,8 @@ export type DevCycleUserCustomFilter = {
 	dataKey?: string | null;
 	/** Data Key Type used for custom data */
 	dataKeyType?: string | null;
-	/** An array of values is required for all filters except when the comparator is 'exist' or '!exist' */
-	values?: Record<string, DevCycleJsonValue> | null;
+	/** The values to compare with; required for every comparator except 'exist' and '!exist'. */
+	values?: Array<string | number | boolean> | null;
 	/** Filter type of this audience */
 	type?: string | null;
 	/** Sub type of this filter */
@@ -1458,6 +1458,8 @@ export type DevCycleOperationInputs = {
 		project: string;
 		/** Audience display name, must be set for project-level audiences. */
 		name?: string;
+		/** A new key for the audience (renames it); key names the audience to update. */
+		newKey?: string;
 		/** Audience description. */
 		description?: string;
 		/** Audience filters, describing logic for segmenting users */
@@ -1591,6 +1593,8 @@ export type DevCycleOperationInputs = {
 		project: string;
 		/** Display name for Custom Property. */
 		name?: string;
+		/** A new key for the custom property (renames it); key names the custom property to update. */
+		newKey?: string;
 		/** Custom Property key, must be unique by Project. Only to be used by the SDKs to reference the Custom Property.. */
 		propertyKey?: string;
 		/** Type of the Custom Propety. Must be one of: "Boolean", "Number" or "String" */
@@ -1669,6 +1673,8 @@ export type DevCycleOperationInputs = {
 		project: string;
 		/** A unique display name */
 		name?: string;
+		/** A new key for the environment (renames it); key names the environment to update. */
+		newKey?: string;
 		/** Environment description. */
 		description?: string;
 		/** Environment display color, used to highlight different environments on the dashboard. Must use Hex color code. */
@@ -2042,6 +2048,8 @@ export type DevCycleOperationInputs = {
 		project: string;
 		/** Name of the Metric */
 		name?: string;
+		/** A new key for the metric (renames it); key names the metric to update. */
+		newKey?: string;
 		/** Metric description. */
 		description?: string;
 		/** Event associated with metric */
@@ -2114,6 +2122,8 @@ export type DevCycleOperationInputs = {
 		key: string;
 		/** Project name */
 		name?: string;
+		/** A new key for the project (renames it); key names the project to update. */
+		newKey?: string;
 		/** A description of the Project */
 		description?: string;
 		/** Project display color, used to highlight different projects on the dashboard. Must use Hex color code. */
@@ -2171,6 +2181,8 @@ export type DevCycleOperationInputs = {
 		name?: string;
 		/** A description of the Variable */
 		description?: string;
+		/** A new key for the variable (renames it); key names the variable to update. */
+		newKey?: string;
 		/** The type of Variable. Must be one of [String | Boolean | Number | JSON] */
 		type?: 'String' | 'Boolean' | 'Number' | 'JSON';
 		/** Validation schema for variable values */
@@ -2228,6 +2240,8 @@ export type DevCycleOperationInputs = {
 		feature: string;
 		/** A Project key or ID */
 		project: string;
+		/** A new key for the variation (renames it); key names the variation to update. */
+		newKey?: string;
 		/** Variation display name. */
 		name?: string;
 		/** A key-value map of variables to their value for this variation */
