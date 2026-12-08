@@ -1355,7 +1355,24 @@ Set multiple Employees' Agreed Hours. Set one Agreed Hour for multiple Employees
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.agreedHours.updateMany({});
+await corsair.deputy.api.agreedHours.updateMany({
+	employeeIds: [7],
+	agreedHour: {
+		workPeriod: {
+			cycle: 'WEEKLY',
+			dayOfWeek: 'SUNDAY',
+			startDate: '2026-12-08',
+			startCycleDate: '2026-12-08',
+			endCycleDate: '2026-12-14',
+			endDate: '2026-12-14',
+			baselineDate: '2026-12-08',
+			baselineComment: 'Covering the Saturday close.',
+		},
+		status: 'PENDING',
+		statusDate: '2026-12-08',
+		comment: 'Covering the Saturday close.',
+	},
+});
 ```
 
 **Input**
@@ -1489,7 +1506,17 @@ Batch save area rate for multiple employees. It sets pay rates by area (baseRate
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.areaRates.batchSave({});
+await corsair.deputy.api.areaRates.batchSave({
+	requests: [{
+		employeeId: 7,
+		areaRate: {
+			areaId: 3,
+			baseRate: 27.5,
+			contractId: '2',
+			levelId: '4',
+		},
+	}],
+});
 ```
 
 **Input**
@@ -2476,7 +2503,7 @@ Update business general details.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.business.updateDetails({});
+await corsair.deputy.api.business.updateDetails({ name: 'Northwind Cafe' });
 ```
 
 **Input**
@@ -2808,7 +2835,14 @@ Batch save contract configs.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.compliance.batchSaveContractConfigs({});
+await corsair.deputy.api.compliance.batchSaveContractConfigs({
+	configs: [{
+		id: 5401,
+		contractId: 2,
+		category: 'CONTRACT_CONFIG_CATEGORY_GLOBAL_SETTINGS',
+		status: 'CONTRACT_CONFIG_STATUS_INACTIVE',
+	}],
+});
 ```
 
 **Input**
@@ -2856,7 +2890,10 @@ Batch save pay rules. It changes pay rules, which decide what employees are paid
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.compliance.batchSavePayRules({});
+await corsair.deputy.api.compliance.batchSavePayRules({
+	contractId: 2,
+	payRules: [{ id: 21, remunerationBy: 'REMUNERATION_BY_BASE', remunerationType: 'REMUNERATION_TYPE_HOURLY' }],
+});
 ```
 
 **Input**
@@ -3263,7 +3300,7 @@ Import contract JSON.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.compliance.importContractJson({});
+await corsair.deputy.api.compliance.importContractJson({ data: '{"name": "Cafe Award 2026", "country": "AU", "payRules": []}' });
 ```
 
 **Input**
@@ -3641,7 +3678,10 @@ Save contract pay rule order. The order decides which pay rule applies, and so w
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.compliance.saveContractPayRuleOrder({});
+await corsair.deputy.api.compliance.saveContractPayRuleOrder({
+	contractId: 2,
+	payRuleIds: [21, 22],
+});
 ```
 
 **Input**
@@ -3838,7 +3878,7 @@ Update contract JSON.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.compliance.updateContractJson({});
+await corsair.deputy.api.compliance.updateContractJson({ data: '{"id": 2, "name": "Cafe Award 2026"}' });
 ```
 
 **Input**
@@ -3868,7 +3908,9 @@ Update employee rates. It changes employees' pay rates.
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.compliance.updateEmployeeRates({});
+await corsair.deputy.api.compliance.updateEmployeeRates({
+	data: [{ contractId: 2, areaId: 3, rate: 27.5 }],
+});
 ```
 
 **Input**
@@ -4025,7 +4067,10 @@ Create or update several contract levels in one call. It sets pay levels (baseRa
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.contractLevels.saveMany({});
+await corsair.deputy.api.contractLevels.saveMany({
+	contractId: 2,
+	levels: [{ id: 4, baseRate: 27.5 }],
+});
 ```
 
 **Input**
@@ -4236,7 +4281,9 @@ Copy an existing workbook.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.embeddedReports.copyWorkbook({});
+await corsair.deputy.api.embeddedReports.copyWorkbook({
+	data: { workbookId: '3f1c9a7e-5b2d-4e8f-9a61-0c7d2e4b8f13', name: 'Weekly labour cost (copy)' },
+});
 ```
 
 **Input**
@@ -4292,7 +4339,9 @@ Create a new workbook.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.embeddedReports.createWorkbook({});
+await corsair.deputy.api.embeddedReports.createWorkbook({
+	data: { name: 'Weekly labour cost', description: 'Wages against sales by area.' },
+});
 ```
 
 **Input**
@@ -4378,7 +4427,9 @@ Generate embed URL for a given workbook. It returns a signed URL that opens the 
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.embeddedReports.generateEmbedUrl({});
+await corsair.deputy.api.embeddedReports.generateEmbedUrl({
+	data: { workbookId: '3f1c9a7e-5b2d-4e8f-9a61-0c7d2e4b8f13', workbookUrlId: 'WeeklyLabourCost' },
+});
 ```
 
 **Input**
@@ -4787,7 +4838,9 @@ Rename home folder workbook.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.embeddedReports.renameWorkbook({});
+await corsair.deputy.api.embeddedReports.renameWorkbook({
+	data: { workbookId: '3f1c9a7e-5b2d-4e8f-9a61-0c7d2e4b8f13', name: 'Labour cost by week' },
+});
 ```
 
 **Input**
@@ -4829,7 +4882,12 @@ Create or update grants to the workbook. It shares the report workbook with the 
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.embeddedReports.shareWorkbook({});
+await corsair.deputy.api.embeddedReports.shareWorkbook({
+	data: {
+		workbookId: '3f1c9a7e-5b2d-4e8f-9a61-0c7d2e4b8f13',
+		userGrantRequestData: [{ userUuid: 'b7e4c2a1-6d3f-4a8e-9c15-2f0e7d9a4b61', workbookPermission: 'view' }],
+	},
+});
 ```
 
 **Input**
@@ -6015,7 +6073,14 @@ Create a bunch of employee setups. The answer includes each employee's kiosk sig
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.employees.createMany({});
+await corsair.deputy.api.employees.createMany({
+	data: [{
+		firstName: 'Jamie',
+		lastName: 'Patel',
+		displayName: 'Jamie Patel',
+		primaryLocation: { id: '1' },
+	}],
+});
 ```
 
 **Input**
@@ -7024,7 +7089,7 @@ Retrieve list of employees. The answer includes each employee's kiosk sign-in PI
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.employees.list({});
+await corsair.deputy.api.employees.list({ archived: false, limit: 50 });
 ```
 
 **Input**
@@ -8047,7 +8112,10 @@ Patch an employee setup. The answer includes each employee's kiosk sign-in PIN (
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.employees.updateMany({});
+await corsair.deputy.api.employees.updateMany({
+	data: [{ id: '7', displayName: 'Jamie P.' }],
+	patchMask: 'displayName',
+});
 ```
 
 **Input**
@@ -9412,7 +9480,12 @@ Upload a file to Deputy (for example a document to attach to a record); the answ
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.files.upload({});
+await corsair.deputy.api.files.upload({
+	type: 'image/png',
+	name: 'till-receipt.png',
+	size: 48213,
+	data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+});
 ```
 
 **Input**
@@ -10528,7 +10601,10 @@ Update the account's leave configuration (only the fields sent change).
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.leave.config.update({});
+await corsair.deputy.api.leave.config.update({
+	config: { leaveManagementEnabled: true },
+	updateMask: 'leaveManagementEnabled',
+});
 ```
 
 **Input**
@@ -12040,7 +12116,11 @@ Delete metric values (sales or other forecast data) that match the body.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.metrics.delete({});
+await corsair.deputy.api.metrics.delete({
+	start: '2026-12-08',
+	end: '2026-12-14',
+	areas: [3],
+});
 ```
 
 **Input**
@@ -12211,7 +12291,14 @@ Create or update metric values (sales or other forecast data) by location, type 
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.metrics.upsert({});
+await corsair.deputy.api.metrics.upsert({
+	data: [{
+		employee: 7,
+		area: 3,
+		state: 'ACTUAL',
+		location: 1,
+	}],
+});
 ```
 
 **Input**
@@ -12286,7 +12373,14 @@ Upsert metrics asynchronously.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.metrics.upsertMany({});
+await corsair.deputy.api.metrics.upsertMany({
+	data: [{
+		employee: 7,
+		area: 3,
+		state: 'ACTUAL',
+		location: 1,
+	}],
+});
 ```
 
 **Input**
@@ -13367,7 +13461,9 @@ Cancel Pay Comparison reports. Cancels one or more reports while they are in the
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.payComparison.cancelReports({});
+await corsair.deputy.api.payComparison.cancelReports({
+	reportIds: ['5'],
+});
 ```
 
 **Input**
@@ -13398,7 +13494,9 @@ Delete Pay Comparison reports.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.payComparison.deleteReports({});
+await corsair.deputy.api.payComparison.deleteReports({
+	reportIds: ['5'],
+});
 ```
 
 **Input**
@@ -13614,7 +13712,11 @@ Resubmit Pay Comparison reports.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.payComparison.resubmitReports({});
+await corsair.deputy.api.payComparison.resubmitReports({
+	reportIds: ['5'],
+	startDate: '2026-12-08',
+	endDate: '2026-12-14',
+});
 ```
 
 **Input**
@@ -13695,7 +13797,13 @@ Submit a Pay Comparison report. Use this endpoint to submit a new pay comparison
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.payComparison.submitReport({});
+await corsair.deputy.api.payComparison.submitReport({
+	name: 'December award check',
+	creatorEmail: 'jamie.patel@northwindcafe.example',
+	start: '2026-12-01',
+	end: '2026-12-14',
+	comparisonContractId: 2,
+});
 ```
 
 **Input**
@@ -62011,7 +62119,17 @@ Batch create or update shifts. Creates or updates multiple shifts in a single re
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.scheduleAgent.upsertShifts({});
+await corsair.deputy.api.scheduleAgent.upsertShifts({
+	items: [{
+		id: 5401,
+		areaId: 3,
+		date: '2026-12-08',
+		start: '2026-12-08T09:00:00Z',
+		end: '2026-12-08T17:00:00Z',
+		employeeId: 7,
+		note: 'Covering the Saturday close.',
+	}],
+});
 ```
 
 **Input**
@@ -62175,7 +62293,9 @@ bulk delete templates.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.scheduleTemplates.deleteMany({});
+await corsair.deputy.api.scheduleTemplates.deleteMany({
+	templateIds: [14],
+});
 ```
 
 **Input**
@@ -62219,7 +62339,14 @@ Load a schedule template into a week: creates its shifts.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.scheduleTemplates.load({});
+await corsair.deputy.api.scheduleTemplates.load({
+	templateIds: [14],
+	viewType: 'DAILY',
+	locationIds: [1],
+	targetDate: '2026-12-08',
+	areaIds: [3],
+	employeeIds: [7],
+});
 ```
 
 **Input**
@@ -62335,7 +62462,10 @@ Approve. It gives the open shift to the bidding employee, who is notified.
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.shifts.approveBids({});
+await corsair.deputy.api.shifts.approveBids({
+	shifts: [1201],
+	employee: 7,
+});
 ```
 
 **Input**
@@ -62555,7 +62685,12 @@ Auto-build shifts (Asynchronous). Automatically builds shifts based on historica
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.shifts.autoBuild({});
+await corsair.deputy.api.shifts.autoBuild({
+	startDate: '2026-12-08',
+	endDate: '2026-12-14',
+	areaIds: [3],
+	weeksOfHistory: 4,
+});
 ```
 
 **Input**
@@ -62602,7 +62737,10 @@ Auto-fill shifts (Asynchronous). Automatically assigns employees to open shifts 
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.shifts.autoFill({});
+await corsair.deputy.api.shifts.autoFill({
+	shiftIds: [1201],
+	employeeIds: [7],
+});
 ```
 
 **Input**
@@ -62651,7 +62789,11 @@ Cancel a shift offer. Cancels a shift offer. This is a synchronous API that retu
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.shifts.cancelOffers({});
+await corsair.deputy.api.shifts.cancelOffers({
+	shiftIds: [1201],
+	employeeIds: [7],
+	role: 'EMPLOYEE',
+});
 ```
 
 **Input**
@@ -62980,7 +63122,11 @@ Confirm shift swaps. Confirms and executes shift swaps between source and target
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.shifts.confirmSwap({});
+await corsair.deputy.api.shifts.confirmSwap({
+	sourceShiftIds: [1201],
+	targetShiftIds: [1202],
+	role: 'EMPLOYEE',
+});
 ```
 
 **Input**
@@ -63208,7 +63354,14 @@ Copy shifts (asynchronous). Copies shifts to new target dates. Supports two patt
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.shifts.copy({});
+await corsair.deputy.api.shifts.copy({
+	startDate: '2026-12-08',
+	endDate: '2026-12-14',
+	areas: [3],
+	targetDates: ['2026-12-08'],
+	viewType: 'DAILY',
+	shiftIds: [1201],
+});
 ```
 
 **Input**
@@ -63586,7 +63739,15 @@ Create a bulk consents.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.shifts.createConsents({});
+await corsair.deputy.api.shifts.createConsents({
+	consents: [{
+		id: '5401',
+		recordType: 'SHIFT',
+		employeeId: 7,
+		status: 'PENDING',
+		metadata: { comment: 'Covering the Saturday close.' },
+	}],
+});
 ```
 
 **Input**
@@ -63663,7 +63824,11 @@ decline a shift. It declines the employees' bids for the open shift; they are no
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.shifts.declineBids({});
+await corsair.deputy.api.shifts.declineBids({
+	shifts: [1201],
+	employee: 7,
+	status: 'DECLINED',
+});
 ```
 
 **Input**
@@ -63893,7 +64058,11 @@ Decline shift swaps. Declines shift swap requests. Cancels pending swap requests
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.shifts.declineSwap({});
+await corsair.deputy.api.shifts.declineSwap({
+	sourceShiftIds: [1201],
+	targetShiftIds: [1202],
+	message: 'I can\'t swap that week.',
+});
 ```
 
 **Input**
@@ -64162,7 +64331,12 @@ Delete the shifts that match the filters in the body (locations, areas, date ran
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.shifts.deleteMatching({});
+await corsair.deputy.api.shifts.deleteMatching({
+	id: 5401,
+	override: {
+		compliance: { reason: 'Covering the Saturday close.', type: 'ALL' },
+	},
+});
 ```
 
 **Input**
@@ -65516,7 +65690,26 @@ Link shifts. Links two shifts together. This is a synchronous API that returns t
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.shifts.link({});
+await corsair.deputy.api.shifts.link({
+	sourceShiftIds: [1201],
+	override: {
+		compliance: { reason: 'Covering the Saturday close.', type: 'ALL' },
+	},
+	newShift: {
+		start: '2026-12-08T09:00:00Z',
+		end: '2026-12-08T17:00:00Z',
+		mealbreakSlots: [{
+			slotType: 'BREAK',
+			start: 1796720400,
+			end: 1796749200,
+			state: 'NOT_START',
+			type: 'MEAL_BREAK',
+		}],
+		area: 3,
+		employee: 7,
+		note: 'Covering the Saturday close.',
+	},
+});
 ```
 
 **Input**
@@ -67678,7 +67871,11 @@ Notify about a shift offer. Notifies about a shift offer. This is a synchronous 
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.shifts.notifyOffers({});
+await corsair.deputy.api.shifts.notifyOffers({
+	shiftIds: [1201],
+	employeeIds: [7, 9],
+	message: 'Can anyone cover the Saturday close?',
+});
 ```
 
 **Input**
@@ -67909,7 +68106,12 @@ Bulk patch shifts (asynchronous). Partially updates multiple shifts in bulk usin
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.shifts.patchMany({});
+await corsair.deputy.api.shifts.patchMany({
+	data: {
+		shiftIds: [1201],
+		employee: 7,
+	},
+});
 ```
 
 **Input**
@@ -68028,7 +68230,12 @@ Publish shifts (asynchronous). Publishes shifts to make them visible to employee
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.shifts.publish({});
+await corsair.deputy.api.shifts.publish({
+	shiftIds: [1201],
+	notificationMode: 'PUBLISH_NOTIFICATION_NONE',
+	start: '2026-12-08',
+	end: '2026-12-14',
+});
 ```
 
 **Input**
@@ -68344,7 +68551,9 @@ Resave shifts (Asynchronous). Resaves shifts. This is a asynchronous API that re
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.shifts.resave({});
+await corsair.deputy.api.shifts.resave({
+	shifts: [{ id: 1201 }],
+});
 ```
 
 **Input**
@@ -68691,7 +68900,21 @@ Split a shift into multiple shifts. A shift saved with isPublished true is publi
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.shifts.split({});
+await corsair.deputy.api.shifts.split({
+	sourceShiftId: 1201,
+	override: {
+		compliance: { reason: 'Covering the Saturday close.', type: 'ALL' },
+	},
+	newShifts: [{
+		shift: {
+			start: '2026-12-08T09:00:00Z',
+			end: '2026-12-08T17:00:00Z',
+			area: 3,
+			employee: 7,
+			note: 'Covering the Saturday close.',
+		},
+	}],
+});
 ```
 
 **Input**
@@ -69526,7 +69749,11 @@ Bulk update shifts (asynchronous). Updates multiple shifts in bulk with field-le
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.shifts.updateMany({});
+await corsair.deputy.api.shifts.updateMany({
+	fieldMasks: ['AREA', 'COMMENT'],
+	fields: { area: 3, comment: 'Moved to the front counter.' },
+	shifts: [{ id: 1201 }, { id: 1202 }],
+});
 ```
 
 **Input**
@@ -69830,7 +70057,17 @@ Bulk create or update shifts (asynchronous). Creates or updates multiple shifts 
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.shifts.upsertMany({});
+await corsair.deputy.api.shifts.upsertMany({
+	items: [{
+		shift: {
+			id: 1201,
+			start: '2026-12-08T09:00:00Z',
+			end: '2026-12-08T17:00:00Z',
+			mealbreakDuration: 30,
+			area: 3,
+		},
+	}],
+});
 ```
 
 **Input**
@@ -70519,7 +70756,7 @@ Update. It changes the account's paid add-ons, which changes what Deputy bills.
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.subscription.updateAddOns({});
+await corsair.deputy.api.subscription.updateAddOns({ productIdentifier: 'deputy-hr', isTrial: true });
 ```
 
 **Input**
@@ -72019,7 +72256,15 @@ Batch Approve for Timesheet (time and pay). Approve time and pay for one or more
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.timesheetApproval.approveMany({});
+await corsair.deputy.api.timesheetApproval.approveMany({
+	query: {
+		dateFrom: '2026-12-08',
+		dateTo: '2026-12-14',
+		operationalUnitIds: [3],
+		approvalStatus: 'ANY',
+		employeeIds: [7],
+	},
+});
 ```
 
 **Input**
@@ -72506,9 +72751,9 @@ await corsair.deputy.api.timesheetApproval.approveSync({ id: 1 });
 
 `timesheetApproval.approveTime`
 
-Approve Time for Timesheet. Time-approve a Timesheet (async).
+Approve Time for Timesheet. Time-approve a Timesheet (async). Approved time moves on to pay approval and the payroll export.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deputy.api.timesheetApproval.approveTime({ id: 1 });
@@ -72607,7 +72852,15 @@ Batch Approve Time for Timesheet. Time-approve one or more Timesheet (async). Qu
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.timesheetApproval.approveTimeMany({});
+await corsair.deputy.api.timesheetApproval.approveTimeMany({
+	query: {
+		dateFrom: '2026-12-08',
+		dateTo: '2026-12-14',
+		operationalUnitIds: [3],
+		approvalStatus: 'ANY',
+		employeeIds: [7],
+	},
+});
 ```
 
 **Input**
@@ -72667,9 +72920,9 @@ await corsair.deputy.api.timesheetApproval.approveTimeMany({});
 
 `timesheetApproval.approveTimeRoster`
 
-Approve Time for Roster. Time-approve a Roster (async).
+Approve Time for Roster. Time-approve a Roster (async). Approved time moves on to pay approval and the payroll export.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deputy.api.timesheetApproval.approveTimeRoster({ id: 1 });
@@ -72763,9 +73016,9 @@ await corsair.deputy.api.timesheetApproval.approveTimeRoster({ id: 1 });
 
 `timesheetApproval.approveTimeRosterSync`
 
-Approve Time for Roster Sync. Time-approve a Roster (sync).
+Approve Time for Roster Sync. Time-approve a Roster (sync). Approved time moves on to pay approval and the payroll export.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deputy.api.timesheetApproval.approveTimeRosterSync({ id: 1 });
@@ -72909,9 +73162,9 @@ await corsair.deputy.api.timesheetApproval.approveTimeRosterSync({ id: 1 });
 
 `timesheetApproval.approveTimeSync`
 
-Approve Time for Timesheet Sync. Time-approve a Timesheet (sync).
+Approve Time for Timesheet Sync. Time-approve a Timesheet (sync). Approved time moves on to pay approval and the payroll export.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deputy.api.timesheetApproval.approveTimeSync({ id: 1 });
@@ -73296,7 +73549,15 @@ Batch Discard Timesheets. Discard timesheets.
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.timesheetApproval.discardMany({});
+await corsair.deputy.api.timesheetApproval.discardMany({
+	query: {
+		dateFrom: '2026-12-08',
+		dateTo: '2026-12-14',
+		operationalUnitIds: [3],
+		approvalStatus: 'ANY',
+		employeeIds: [7],
+	},
+});
 ```
 
 **Input**
@@ -74045,9 +74306,9 @@ await corsair.deputy.api.timesheetApproval.listQuestions({ timesheetId: 1 });
 
 `timesheetApproval.markPaid`
 
-Mark as paid. Mark a single timesheet as paid.
+Mark as paid. Mark a single timesheet as paid. Deputy then reports it as paid; markUnpaid reverses it.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deputy.api.timesheetApproval.markPaid({ id: 1 });
@@ -74096,7 +74357,12 @@ Batch mark as paid. Mark multiple timesheets as paid. It marks the pay cycles' t
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.timesheetApproval.markPaidMany({});
+await corsair.deputy.api.timesheetApproval.markPaidMany({
+	ids: [5401],
+	startDate: '2026-12-08',
+	endDate: '2026-12-14',
+	payCycleIds: [88],
+});
 ```
 
 **Input**
@@ -74138,9 +74404,9 @@ await corsair.deputy.api.timesheetApproval.markPaidMany({});
 
 `timesheetApproval.markUnpaid`
 
-Mark as unpaid. Mark a single timesheet as unpaid.
+Mark as unpaid. Mark a single timesheet as unpaid. Deputy then reports it as unpaid, so it can be exported to payroll again.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deputy.api.timesheetApproval.markUnpaid({ id: 1 });
@@ -74189,7 +74455,12 @@ Batch mark as unpaid. Mark multiple timesheets as unpaid. It marks the pay cycle
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.timesheetApproval.markUnpaidMany({});
+await corsair.deputy.api.timesheetApproval.markUnpaidMany({
+	ids: [5401],
+	startDate: '2026-12-08',
+	endDate: '2026-12-14',
+	payCycleIds: [88],
+});
 ```
 
 **Input**
@@ -74492,9 +74763,9 @@ await corsair.deputy.api.timesheetApproval.suggestRounding({ id: 1 });
 
 `timesheetApproval.unapprovePay`
 
-Unapprove Pay for Timesheet. Unapprove Pay for a timesheet, leaving it in Time Approved state.
+Unapprove Pay for Timesheet. Unapprove Pay for a timesheet, leaving it in Time Approved state. The timesheet leaves the payroll export until its pay is approved again.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deputy.api.timesheetApproval.unapprovePay({ id: 1 });
@@ -74541,7 +74812,15 @@ Batch Unapprove Pay for Timesheets. Unapprove pay for timesheets, leaving them i
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.timesheetApproval.unapprovePayMany({});
+await corsair.deputy.api.timesheetApproval.unapprovePayMany({
+	query: {
+		dateFrom: '2026-12-08',
+		dateTo: '2026-12-14',
+		operationalUnitIds: [3],
+		approvalStatus: 'ANY',
+		employeeIds: [7],
+	},
+});
 ```
 
 **Input**
@@ -74601,9 +74880,9 @@ await corsair.deputy.api.timesheetApproval.unapprovePayMany({});
 
 `timesheetApproval.unapproveTime`
 
-Un-Approve Timesheet. Un-approve a Timesheet.
+Un-Approve Timesheet. Un-approve a Timesheet. The timesheet leaves pay approval and the payroll export until its time is approved again.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deputy.api.timesheetApproval.unapproveTime({ id: 1 });
@@ -74650,7 +74929,15 @@ Batch Unapprove for Timesheets. Unapprove pay and time for timesheets. It withdr
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.timesheetApproval.unapproveTimeMany({});
+await corsair.deputy.api.timesheetApproval.unapproveTimeMany({
+	query: {
+		dateFrom: '2026-12-08',
+		dateTo: '2026-12-14',
+		operationalUnitIds: [3],
+		approvalStatus: 'ANY',
+		employeeIds: [7],
+	},
+});
 ```
 
 **Input**
@@ -75407,7 +75694,10 @@ Refresh the pay center filter options.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.timesheetExport.refreshPayCenterFilters({});
+await corsair.deputy.api.timesheetExport.refreshPayCenterFilters({
+	payCalendar: { id: 5401, startDate: '2026-12-08', endDate: '2026-12-14' },
+	dateRange: { startDate: '2026-12-08', endDate: '2026-12-14' },
+});
 ```
 
 **Input**
@@ -75955,7 +76245,12 @@ Export timesheets that match the body to payroll; the answer carries the export 
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.timesheets.export({});
+await corsair.deputy.api.timesheets.export({
+	locationId: 1,
+	start: '2026-12-01',
+	end: '2026-12-14',
+	markAsPaid: false,
+});
 ```
 
 **Input**
@@ -76435,7 +76730,7 @@ Pause or unpause running timesheets (start or end a break).
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.timesheets.pause({});
+await corsair.deputy.api.timesheets.pause({ employeeId: 7, breakAction: 'M' });
 ```
 
 **Input**
@@ -76557,7 +76852,7 @@ Start a timesheet (clock an employee on) at a location and area.
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.timesheets.start({});
+await corsair.deputy.api.timesheets.start({ employeeId: 7, areaId: 3, employeeComment: 'Opening the cafe.' });
 ```
 
 **Input**
@@ -76866,7 +77161,11 @@ Trigger webhooks for specific entities. Deputy sends the records to every webhoo
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.webhooks.trigger({});
+await corsair.deputy.api.webhooks.trigger({
+	webhookTopic: 'Timesheet.Insert',
+	entityIds: ['5401'],
+	reason: 'Resend after the payroll outage.',
+});
 ```
 
 **Input**
@@ -76928,7 +77227,14 @@ Trigger multiple webhook requests in bulk. Deputy sends the records to every web
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.webhooks.triggerBulk({});
+await corsair.deputy.api.webhooks.triggerBulk({
+	requests: [{
+		webhookTopic: 'Timesheet.Insert',
+		entityIds: ['5401'],
+		reason: 'Resend after the payroll outage.',
+	}],
+	maxConcurrent: 4,
+});
 ```
 
 **Input**
@@ -76983,4 +77289,3 @@ await corsair.deputy.api.webhooks.triggerBulk({});
 
 
 ---
-

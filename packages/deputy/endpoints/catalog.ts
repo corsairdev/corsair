@@ -9605,9 +9605,9 @@ export const deputyEndpointMeta = {
 			"Approve Timesheet Sync (Pay and Time). Approve a Timesheet. Can specify overrides for pay returns. Sync version of approveTimesheet. It approves the timesheet's time and pay, which sends it to payroll.",
 	},
 	'timesheetApproval.approveTime': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Approve Time for Timesheet. Time-approve a Timesheet (async).',
+			'Approve Time for Timesheet. Time-approve a Timesheet (async). Approved time moves on to pay approval and the payroll export.',
 	},
 	'timesheetApproval.approveTimeMany': {
 		riskLevel: 'destructive',
@@ -9615,17 +9615,19 @@ export const deputyEndpointMeta = {
 			"Batch Approve Time for Timesheet. Time-approve one or more Timesheet (async). Query works as sql AND condition for all the query options. It approves the timesheets' time.",
 	},
 	'timesheetApproval.approveTimeRoster': {
-		riskLevel: 'write',
-		description: 'Approve Time for Roster. Time-approve a Roster (async).',
+		riskLevel: 'destructive',
+		description:
+			'Approve Time for Roster. Time-approve a Roster (async). Approved time moves on to pay approval and the payroll export.',
 	},
 	'timesheetApproval.approveTimeRosterSync': {
-		riskLevel: 'write',
-		description: 'Approve Time for Roster Sync. Time-approve a Roster (sync).',
+		riskLevel: 'destructive',
+		description:
+			'Approve Time for Roster Sync. Time-approve a Roster (sync). Approved time moves on to pay approval and the payroll export.',
 	},
 	'timesheetApproval.approveTimeSync': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Approve Time for Timesheet Sync. Time-approve a Timesheet (sync).',
+			'Approve Time for Timesheet Sync. Time-approve a Timesheet (sync). Approved time moves on to pay approval and the payroll export.',
 	},
 	'timesheetApproval.cancelDisputeAttestation': {
 		riskLevel: 'write',
@@ -9702,8 +9704,9 @@ export const deputyEndpointMeta = {
 			'Get Timesheet Questions. List all timesheet questions which are visible for this timesheet. Optionally override the timesheet properties.',
 	},
 	'timesheetApproval.markPaid': {
-		riskLevel: 'write',
-		description: 'Mark as paid. Mark a single timesheet as paid.',
+		riskLevel: 'destructive',
+		description:
+			'Mark as paid. Mark a single timesheet as paid. Deputy then reports it as paid; markUnpaid reverses it.',
 	},
 	'timesheetApproval.markPaidMany': {
 		riskLevel: 'destructive',
@@ -9711,8 +9714,9 @@ export const deputyEndpointMeta = {
 			"Batch mark as paid. Mark multiple timesheets as paid. It marks the pay cycles' timesheets paid.",
 	},
 	'timesheetApproval.markUnpaid': {
-		riskLevel: 'write',
-		description: 'Mark as unpaid. Mark a single timesheet as unpaid.',
+		riskLevel: 'destructive',
+		description:
+			'Mark as unpaid. Mark a single timesheet as unpaid. Deputy then reports it as unpaid, so it can be exported to payroll again.',
 	},
 	'timesheetApproval.markUnpaidMany': {
 		riskLevel: 'destructive',
@@ -9738,9 +9742,9 @@ export const deputyEndpointMeta = {
 			"Suggest Timesheet Rounding. Suggests a timesheet rounding based on the timesheet's start, end times and mealbreak.",
 	},
 	'timesheetApproval.unapprovePay': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Unapprove Pay for Timesheet. Unapprove Pay for a timesheet, leaving it in Time Approved state.',
+			'Unapprove Pay for Timesheet. Unapprove Pay for a timesheet, leaving it in Time Approved state. The timesheet leaves the payroll export until its pay is approved again.',
 	},
 	'timesheetApproval.unapprovePayMany': {
 		riskLevel: 'destructive',
@@ -9748,8 +9752,9 @@ export const deputyEndpointMeta = {
 			'Batch Unapprove Pay for Timesheets. Unapprove pay for timesheets, leaving them in Time Approved state. It withdraws the pay approval of the timesheets.',
 	},
 	'timesheetApproval.unapproveTime': {
-		riskLevel: 'write',
-		description: 'Un-Approve Timesheet. Un-approve a Timesheet.',
+		riskLevel: 'destructive',
+		description:
+			'Un-Approve Timesheet. Un-approve a Timesheet. The timesheet leaves pay approval and the payroll export until its time is approved again.',
 	},
 	'timesheetApproval.unapproveTimeMany': {
 		riskLevel: 'destructive',
