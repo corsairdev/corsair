@@ -1,0 +1,157 @@
+---
+title: "Kick plugin"
+sidebarTitle: "Overview"
+description: "Manage Kick channels, rewards, chat, livestreams, and event subscriptions with 28 operations."
+---
+
+Use **Kick** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Register a developer app in Kick and enable two-factor authentication on your account. OAuth uses an authorization code with PKCE for broadcaster operations. The client-credentials grant supports app reads and eligible event subscriptions. Use the advertised scopes for the actions you authorize.
+
+Category and livestream lists use the v2 cursor routes. Keep the filters unchanged and pass the returned cursor to read another page. Configure a public webhook URL in your Kick application, subscribe to events, and store the broadcaster user ID as the connection's `kick_broadcaster_id` tenant link. Kick signs each event using its rotating public key.
+
+**What you get:**
+
+- 28 typed API operations
+- 10 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/kick better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/kick better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/kick better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/kick better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { kick } from '@corsair-dev/kick';
+
+export const corsair = createCorsair({
+	plugins: [
+		kick(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Kick OAuth app.
+
+```ts
+kick()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="API Key">
+
+Store the Kick API key before the first call: `pnpm corsair setup --plugin=kick --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+kick({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'kick',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find the Just Chatting category**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.kick.api.categories.list({
+	limit: 20,
+	name: ['Just Chatting'],
+});
+```
+
+
+**Send a channel chat message**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.kick.api.chat.send({ content: 'Hello from the channel!', type: 'user', broadcaster_user_id: 114 });
+```
+
+
+See the full list on the [API](/plugins/kick/api) page.
+
+## Webhooks
+
+This plugin registers **10** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/kick/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/kick/api">
+    Every `kick.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/kick/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
