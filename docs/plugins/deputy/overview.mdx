@@ -1,0 +1,142 @@
+---
+title: "Deputy plugin"
+sidebarTitle: "Overview"
+description: "Search and manage Deputy employees, rosters and shifts, timesheets and their approval, leave, agreed hours, pay rules, locations and webhooks (1273 operations)."
+---
+
+Use **Deputy** through Corsair: one client, typed API calls.
+
+Deputy serves each account from its own host, such as `https://acme.na.deputy.com` (the install name, then the region: `au`, `uk` or `na`; some older accounts have no region). Every call takes a token as a Bearer token. An administrator makes a **permanent token** at `https://<install>.<geo>.deputy.com/exec/devapp/oauth_clients`; it acts as that user. Store the token as `api_key` and the host as `host`, for example `pnpm corsair setup --plugin=deputy --tenant=acme api_key=<token> host=acme.na.deputy.com`, and the plugin reads them together. For a single account you can pass `key` and `host` in the plugin options instead; the options apply to the default tenant only, and a stored host that differs from the `host` option is refused.
+
+The plugin covers three parts of the API:
+
+- the **Resource API** (`resource.<object>.*`): one group per Deputy object (Employee, Roster, Timesheet, Leave, OperationalUnit and 63 more) with list, get, create, update, delete, search, field info, history and comments. `search` takes Deputy's query body: `search` clauses (`{"s1": {"field": "Id", "data": 1, "type": "eq"}}`), `sort`, `start` and `max` (500 at most).
+- the **V2 API**: employees, shifts, timesheets and timesheet approval, leave, agreed hours, pay calendars, compliance (contracts and pay rules), locations, areas, reports and more.
+- the V1 routes Deputy's guides document: clocking on and off (`supervise.timesheets.*`), employee lifecycle (`supervise.employees.*`) and the token user's own records (`my.*`).
+
+Deputy documents no rate limit; one answer holds at most 500 records. Deputy webhooks are not wired in: Deputy signs deliveries (X-Deputy-Secret) only on Enterprise accounts. The `resource.webhook.*` operations still create and manage webhooks.
+
+**What you get:**
+
+- 1273 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/deputy better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/deputy better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/deputy better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/deputy better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { deputy } from '@corsair-dev/deputy';
+
+export const corsair = createCorsair({
+	plugins: [
+		deputy(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Deputy API key before the first call: `pnpm corsair setup --plugin=deputy --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+deputy()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'deputy',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find active employees**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.deputy.api.resource.employee.search({
+	search: {
+		s1: { field: 'Active', data: true, type: 'eq' },
+	},
+	max: 50,
+});
+```
+
+
+**Clock an employee on**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.deputy.api.supervise.timesheets.start({ intEmployeeId: 1, intOpunitId: 3 });
+```
+
+
+See the full list on the [API](/plugins/deputy/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/deputy/api">
+    Every `deputy.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

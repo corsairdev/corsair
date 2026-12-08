@@ -262,6 +262,7 @@ export const BaseProviders = [
 	'defillama',
 	'demio',
 	'deployhq',
+	'deputy',
 	'desktime',
 	'devinmcp',
 	'dialpad',
@@ -1280,6 +1281,7 @@ export const ProviderDisplayNames = {
 	defillama: 'DefiLlama',
 	demio: 'Demio',
 	deployhq: 'DeployHQ',
+	deputy: 'Deputy',
 	desktime: 'DeskTime',
 	devinmcp: 'Devin MCP',
 	dialpad: 'Dialpad',
@@ -2305,6 +2307,7 @@ export type AllProviders =
 	| 'defillama'
 	| 'demio'
 	| 'deployhq'
+	| 'deputy'
 	| 'desktime'
 	| 'devinmcp'
 	| 'dialpad'

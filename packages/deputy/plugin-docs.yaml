@@ -1,0 +1,2573 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Deputy's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Deputy
+domain: deputy.com
+description: "Search and manage Deputy employees, rosters and shifts, timesheets and their approval, leave, agreed hours, pay rules, locations and webhooks (1273 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Deputy serves each account from its own host, such as `https://acme.na.deputy.com` (the install name, then the region: `au`, `uk` or `na`; some older accounts have no region). Every call takes a token as a Bearer token. An administrator makes a **permanent token** at `https://<install>.<geo>.deputy.com/exec/devapp/oauth_clients`; it acts as that user. Store the token as `api_key` and the host as `host`, for example `pnpm corsair setup --plugin=deputy --tenant=acme api_key=<token> host=acme.na.deputy.com`, and the plugin reads them together. For a single account you can pass `key` and `host` in the plugin options instead; the options apply to the default tenant only, and a stored host that differs from the `host` option is refused.
+
+  The plugin covers three parts of the API:
+
+  - the **Resource API** (`resource.<object>.*`): one group per Deputy object (Employee, Roster, Timesheet, Leave, OperationalUnit and 63 more) with list, get, create, update, delete, search, field info, history and comments. `search` takes Deputy's query body: `search` clauses (`{"s1": {"field": "Id", "data": 1, "type": "eq"}}`), `sort`, `start` and `max` (500 at most).
+  - the **V2 API**: employees, shifts, timesheets and timesheet approval, leave, agreed hours, pay calendars, compliance (contracts and pay rules), locations, areas, reports and more.
+  - the V1 routes Deputy's guides document: clocking on and off (`supervise.timesheets.*`), employee lifecycle (`supervise.employees.*`) and the token user's own records (`my.*`).
+
+  Deputy documents no rate limit; one answer holds at most 500 records. Deputy webhooks are not wired in: Deputy signs deliveries (X-Deputy-Secret) only on Enterprise accounts. The `resource.webhook.*` operations still create and manage webhooks.
+examples:
+  read:
+    path: resource.employee.search
+    title: Find active employees
+    args: {"search": {"s1": {"field": "Active", "data": true, "type": "eq"}}, "max": 50}
+  write:
+    path: supervise.timesheets.start
+    title: Clock an employee on
+    args: {"intEmployeeId": 1, "intOpunitId": 3}
+apiExamples:
+  accessRoles.create:
+    args: {}
+  accessRoles.delete:
+    args: {"roleId": 1}
+  accessRoles.get:
+    args: {"roleId": "1"}
+  accessRoles.getPrivilegeHierarchy:
+    args: {}
+  accessRoles.list:
+    args: {}
+  accessRoles.listEmployees:
+    args: {"roleId": "1"}
+  accessRoles.listHistory:
+    args: {"roleId": 1}
+  accessRoles.update:
+    args: {"roleId": 1}
+  accountStats.getPayCalendarCoverage:
+    args: {}
+  accountStats.getPayRateCoverage:
+    args: {}
+  agreedHours.archiveVersion:
+    args: {"employeeId": "1", "version": "1"}
+  agreedHours.consent:
+    args: {"employeeId": "1", "version": "1"}
+  agreedHours.delete:
+    args: {"employeeId": "1", "version": "1"}
+  agreedHours.diffVersions:
+    args: {"employeeId": "1", "baseVersion": "1", "targetVersion": "2"}
+  agreedHours.get:
+    args: {"employeeId": "1"}
+  agreedHours.getConfiguration:
+    args: {"employeeId": "1"}
+  agreedHours.getConsentRecords:
+    args: {"recordId": "15"}
+  agreedHours.getCurrent:
+    args: {"employeeId": "1"}
+  agreedHours.getVersion:
+    args: {"employeeId": "1", "version": "1"}
+  agreedHours.listCommonAreas:
+    args: {}
+  agreedHours.notify:
+    args: {"employeeId": "1", "version": "1"}
+  agreedHours.set:
+    args: {"employeeId": "1"}
+  agreedHours.updateMany:
+    args: {}
+  aiAssistant.getSettings:
+    args: {}
+  areaRates.batchSave:
+    args: {}
+  areaRates.get:
+    args: {"employeeId": 1}
+  areas.create:
+    args: {}
+  areas.delete:
+    args: {"id": "1"}
+  areas.get:
+    args: {"id": "1"}
+  areas.list:
+    args: {}
+  areas.listByEmployee:
+    args: {"employeeId": "1"}
+  areas.listInUse:
+    args: {}
+  areas.listTrainedEmployees:
+    args: {}
+  areas.update:
+    args: {"id": "1"}
+  availability.delete:
+    args: {"id": 1}
+  availability.get:
+    args: {"id": 1}
+  availability.list:
+    args: {}
+  business.getDetails:
+    args: {}
+  business.updateDetails:
+    args: {}
+  businessSettings.get:
+    args: {}
+  businessSettings.getTemplate:
+    args: {"group": "timesheet", "embedChannel": "web"}
+  businessSettings.listRoleIdsWithTwoFactor:
+    args: {}
+  businessSettings.listVisibleEmployeeRoles:
+    args: {}
+  businessSettings.listVisibleEmployeeRolesWithAdvisor:
+    args: {}
+  chat.getEmployeesShiftStatus:
+    args: {}
+  compliance.associateLeaveRules:
+    args: {"contractId": 1}
+  compliance.batchSaveContractConfigs:
+    args: {}
+  compliance.batchSavePayRules:
+    args: {}
+  compliance.deletePayRule:
+    args: {"id": 1}
+  compliance.exportContractJson:
+    args: {}
+  compliance.getContract:
+    args: {"id": 1}
+  compliance.getPayPolicyLatestVersion:
+    args: {"ppId": "7"}
+  compliance.importContractJson:
+    args: {}
+  compliance.listAwards:
+    args: {}
+  compliance.listCalculationTypes:
+    args: {"country": "US"}
+  compliance.listContractEmployees:
+    args: {"id": 1}
+  compliance.listContracts:
+    args: {}
+  compliance.listEmployeeRates:
+    args: {}
+  compliance.listLeaveRules:
+    args: {}
+  compliance.listPayPolicies:
+    args: {"country": "US"}
+  compliance.saveContractPayRuleOrder:
+    args: {}
+  compliance.unassociateLeaveRule:
+    args: {"contractId": 1, "leaveRuleId": 1}
+  compliance.unassociatePayRule:
+    args: {"contractId": 1, "payRuleId": 1}
+  compliance.updateContract:
+    args: {"id": 1}
+  compliance.updateContractJson:
+    args: {}
+  compliance.updateEmployeeRates:
+    args: {}
+  contractLevels.get:
+    args: {"id": 1}
+  contractLevels.listEmployees:
+    args: {"id": 1}
+  contractLevels.saveMany:
+    args: {}
+  contractLevels.update:
+    args: {"id": 1}
+  customFields.list:
+    args: {}
+  customFields.listByRecordType:
+    args: {}
+  embeddedReports.copyWorkbook:
+    args: {}
+  embeddedReports.createWorkbook:
+    args: {}
+  embeddedReports.deleteWorkbook:
+    args: {"id": "1"}
+  embeddedReports.generateEmbedUrl:
+    args: {}
+  embeddedReports.list:
+    args: {}
+  embeddedReports.listClassicReports:
+    args: {}
+  embeddedReports.listHomeFolderWorkbooks:
+    args: {}
+  embeddedReports.listSharedWith:
+    args: {"id": "1"}
+  embeddedReports.listSharedWithMe:
+    args: {}
+  embeddedReports.listUsersByPermission:
+    args: {}
+  embeddedReports.removeSharedAccess:
+    args: {"id": "1"}
+  embeddedReports.renameWorkbook:
+    args: {}
+  embeddedReports.shareWorkbook:
+    args: {}
+  employeeAgreements.delete:
+    args: {"id": "1"}
+  employeeAgreements.get:
+    args: {"id": "1"}
+  employeeAgreements.list:
+    args: {}
+  employeeOnboarding.countRemainingPromoUsages:
+    args: {}
+  employeeOnboarding.listStatus:
+    args: {}
+  employeeOnboarding.listUpdatedBetween:
+    args: {}
+  employeeProfiles.get:
+    args: {"id": "1"}
+  employeeProfiles.list:
+    args: {}
+  employeeProfiles.listByIds:
+    args: {}
+  employeeProfiles.listHistory:
+    args: {"employeeId": 1}
+  employeeSentiment.getLocationSummary:
+    args: {"start": "2026-04-06", "end": "2026-04-12", "locationId": 1}
+  employeeSentiment.getLocationWeeklySummary:
+    args: {"start": "2026-04-06", "end": "2026-04-12", "locationId": 1}
+  employeeSentiment.getSettings:
+    args: {}
+  employeeSentiment.getSummary:
+    args: {"start": "2026-04-06", "end": "2026-04-12"}
+  employeeSentiment.getWeeklySummary:
+    args: {"start": "2026-04-06", "end": "2026-04-12"}
+  employees.create:
+    args: {}
+  employees.createMany:
+    args: {}
+  employees.get:
+    args: {"id": "1"}
+  employees.getStandardDayHours:
+    args: {"employeeId": "1"}
+  employees.list:
+    args: {}
+  employees.listPreferences:
+    args: {"id": "1"}
+  employees.update:
+    args: {"id": "1"}
+  employees.updateMany:
+    args: {}
+  employees.validateEmails:
+    args: {}
+  employmentConditions.get:
+    args: {"id": "1"}
+  employmentConditions.list:
+    args: {}
+  employmentContracts.create:
+    args: {}
+  employmentContracts.delete:
+    args: {"id": "1"}
+  employmentContracts.get:
+    args: {"id": "1"}
+  employmentContracts.list:
+    args: {}
+  employmentContracts.update:
+    args: {"id": "1"}
+  files.upload:
+    args: {}
+  hr.performOnboardingAction:
+    args: {"employeeId": 1, "actionName": "start"}
+  laborModelRules.copy:
+    args: {"locationId": 1}
+  laborModelRules.create:
+    args: {"locationId": 1}
+  laborModelRules.delete:
+    args: {"locationId": 1, "laborModelId": "12"}
+  laborModelRules.deleteMany:
+    args: {"locationId": 1}
+  laborModelRules.list:
+    args: {"locationId": 1}
+  laborModelRules.listPendingJobs:
+    args: {"locationId": 1}
+  laborModelRules.run:
+    args: {"locationId": 1}
+  laborModelRules.update:
+    args: {"locationId": 1, "laborModelId": "12"}
+  leave.absences.validate:
+    args: {}
+  leave.accruals.previewAgreedHoursRecalculation:
+    args: {}
+  leave.auditLog.list:
+    args: {"employeeId": 1, "policyId": "7"}
+  leave.balances.create:
+    args: {}
+  leave.balances.get:
+    args: {"employeeId": 1, "leaveRuleId": 1}
+  leave.balances.listForEmployee:
+    args: {"employeeId": 1}
+  leave.concurrentCap.get:
+    args: {}
+  leave.config.get:
+    args: {}
+  leave.config.update:
+    args: {}
+  leave.entitlements.listEmployeesForRule:
+    args: {"leaveRuleId": 1}
+  leave.entitlements.listForEmployee:
+    args: {"employeeId": 1}
+  leave.locationSettings.get:
+    args: {"locationId": 1}
+  leave.nonWorkingDays.list:
+    args: {"locationId": "1", "employeeId": "1"}
+  leave.payRules.countOvertime:
+    args: {"leaveRuleId": 1}
+  leave.requests.create:
+    args: {}
+  leave.requests.delete:
+    args: {"id": "1"}
+  leave.requests.get:
+    args: {"id": "1"}
+  leave.requests.list:
+    args: {}
+  leave.requests.listUpcoming:
+    args: {}
+  leave.requests.update:
+    args: {"id": "1"}
+  leave.requests.updateExternalId:
+    args: {"id": "1"}
+  leave.rules.listToil:
+    args: {}
+  locations.fetchSettingValues:
+    args: {}
+  locations.fetchSettings:
+    args: {}
+  locations.get:
+    args: {"id": "1"}
+  locations.list:
+    args: {}
+  locations.unarchive:
+    args: {"id": 1}
+  locations.updateAddress:
+    args: {"id": "1"}
+  locations.updateBusinessNumber:
+    args: {"id": "1"}
+  me.getIncomingShiftOffer:
+    args: {"shiftId": 1}
+  me.listAlsoWorking:
+    args: {"startDate": "2026-04-06", "endDate": "2026-04-12"}
+  me.listPendingSwaps:
+    args: {"start": "2026-04-06"}
+  metrics.delete:
+    args: {}
+  metrics.download:
+    args: {"startYMD": "20260406", "endYMD": "20260412"}
+  metrics.getBudgetStatus:
+    args: {}
+  metrics.getRaw:
+    args: {"types": "Sales"}
+  metrics.upsert:
+    args: {}
+  metrics.upsertMany:
+    args: {}
+  my.leave.list:
+    args: {}
+  my.locations.get:
+    args: {"id": 1}
+  my.locations.list:
+    args: {}
+  my.rosters.listUpcoming:
+    args: {}
+  my.tasks.list:
+    args: {}
+  my.timesheets.list:
+    args: {}
+  my.unavailability.list:
+    args: {}
+  payCalendars.assignEmployees:
+    args: {"id": "1"}
+  payCalendars.create:
+    args: {}
+  payCalendars.deactivate:
+    args: {"id": "1"}
+  payCalendars.get:
+    args: {"id": "1"}
+  payCalendars.list:
+    args: {}
+  payCalendars.listEmployees:
+    args: {"id": "1"}
+  payCalendars.listPayPeriods:
+    args: {"id": "1", "minStartDate": "2026-04-01", "maxStartDate": "2026-06-30"}
+  payCalendars.searchEmployees:
+    args: {}
+  payCalendars.update:
+    args: {"id": "1"}
+  payComparison.cancelReports:
+    args: {}
+  payComparison.deleteReports:
+    args: {}
+  payComparison.downloadReport:
+    args: {}
+  payComparison.listEmployees:
+    args: {}
+  payComparison.listReports:
+    args: {}
+  payComparison.resubmitReports:
+    args: {}
+  payComparison.submitReport:
+    args: {}
+  payroll.listAwardsLibrary:
+    args: {}
+  payrollExportTemplates.create:
+    args: {}
+  payrollExportTemplates.delete:
+    args: {"id": "1"}
+  payrollExportTemplates.get:
+    args: {"id": "1"}
+  payrollExportTemplates.list:
+    args: {}
+  payrollExportTemplates.update:
+    args: {"id": "1"}
+  people.listCompanies:
+    args: {}
+  people.listContracts:
+    args: {}
+  permissions.list:
+    args: {}
+  permissions.listEmployeesWithPrivilege:
+    args: {"privilegeName": "SuperviseTimesheet"}
+  permissions.listUsersWithPrivilege:
+    args: {"privilegeName": "SuperviseTimesheet"}
+  reactions.create:
+    args: {}
+  reactions.delete:
+    args: {"id": 1}
+  reports.create:
+    args: {}
+  reports.exportScheduleVariance:
+    args: {}
+  reports.getUrl:
+    args: {"reportType": "UNDEFINED_REPORT_TYPE", "id": "1"}
+  reports.list:
+    args: {"reportType": "UNDEFINED_REPORT_TYPE"}
+  resource.address.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.address.bulkUpsert:
+    args: {"records": [{}]}
+  resource.address.create:
+    args: {}
+  resource.address.createOrReplace:
+    args: {}
+  resource.address.delete:
+    args: {"id": 1}
+  resource.address.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.address.get:
+    args: {"id": 1}
+  resource.address.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.address.getFieldInfo:
+    args: {}
+  resource.address.list:
+    args: {}
+  resource.address.listComments:
+    args: {"id": 1}
+  resource.address.listHistory:
+    args: {"id": 1}
+  resource.address.predict:
+    args: {}
+  resource.address.replace:
+    args: {"id": 1}
+  resource.address.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.address.update:
+    args: {"id": 1}
+  resource.category.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.category.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.category.get:
+    args: {"id": 1}
+  resource.category.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.category.getFieldInfo:
+    args: {}
+  resource.category.list:
+    args: {}
+  resource.category.listComments:
+    args: {"id": 1}
+  resource.category.listHistory:
+    args: {"id": 1}
+  resource.category.predict:
+    args: {}
+  resource.category.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.comment.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.comment.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.comment.get:
+    args: {"id": 1}
+  resource.comment.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.comment.getFieldInfo:
+    args: {}
+  resource.comment.list:
+    args: {}
+  resource.comment.listComments:
+    args: {"id": 1}
+  resource.comment.listHistory:
+    args: {"id": 1}
+  resource.comment.predict:
+    args: {}
+  resource.comment.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.company.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.company.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.company.get:
+    args: {"id": 1}
+  resource.company.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.company.getFieldInfo:
+    args: {}
+  resource.company.list:
+    args: {}
+  resource.company.listComments:
+    args: {"id": 1}
+  resource.company.listHistory:
+    args: {"id": 1}
+  resource.company.predict:
+    args: {}
+  resource.company.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.companyPeriod.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.companyPeriod.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.companyPeriod.get:
+    args: {"id": 1}
+  resource.companyPeriod.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.companyPeriod.getFieldInfo:
+    args: {}
+  resource.companyPeriod.list:
+    args: {}
+  resource.companyPeriod.listComments:
+    args: {"id": 1}
+  resource.companyPeriod.listHistory:
+    args: {"id": 1}
+  resource.companyPeriod.predict:
+    args: {}
+  resource.companyPeriod.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.contact.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.contact.bulkUpsert:
+    args: {"records": [{}]}
+  resource.contact.create:
+    args: {}
+  resource.contact.createOrReplace:
+    args: {}
+  resource.contact.delete:
+    args: {"id": 1}
+  resource.contact.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.contact.get:
+    args: {"id": 1}
+  resource.contact.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.contact.getFieldInfo:
+    args: {}
+  resource.contact.list:
+    args: {}
+  resource.contact.listComments:
+    args: {"id": 1}
+  resource.contact.listHistory:
+    args: {"id": 1}
+  resource.contact.predict:
+    args: {}
+  resource.contact.replace:
+    args: {"id": 1}
+  resource.contact.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.contact.update:
+    args: {"id": 1}
+  resource.country.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.country.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.country.get:
+    args: {"id": 1}
+  resource.country.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.country.getFieldInfo:
+    args: {}
+  resource.country.list:
+    args: {}
+  resource.country.listComments:
+    args: {"id": 1}
+  resource.country.listHistory:
+    args: {"id": 1}
+  resource.country.predict:
+    args: {}
+  resource.country.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.customAppData.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.customAppData.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.customAppData.get:
+    args: {"id": 1}
+  resource.customAppData.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.customAppData.getFieldInfo:
+    args: {}
+  resource.customAppData.list:
+    args: {}
+  resource.customAppData.listComments:
+    args: {"id": 1}
+  resource.customAppData.listHistory:
+    args: {"id": 1}
+  resource.customAppData.predict:
+    args: {}
+  resource.customAppData.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.customField.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.customField.bulkUpsert:
+    args: {"records": [{}]}
+  resource.customField.create:
+    args: {"System": "Deputy", "Name": "Front of house", "ApiName": "shift_rating", "DeputyField": "Employee", "Type": 1}
+  resource.customField.createOrReplace:
+    args: {"System": "Deputy", "Name": "Front of house", "ApiName": "shift_rating", "DeputyField": "Employee", "Type": 1}
+  resource.customField.delete:
+    args: {"id": 1}
+  resource.customField.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.customField.get:
+    args: {"id": 1}
+  resource.customField.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.customField.getFieldInfo:
+    args: {}
+  resource.customField.list:
+    args: {}
+  resource.customField.listComments:
+    args: {"id": 1}
+  resource.customField.listHistory:
+    args: {"id": 1}
+  resource.customField.predict:
+    args: {}
+  resource.customField.replace:
+    args: {"id": 1}
+  resource.customField.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.customField.update:
+    args: {"id": 1}
+  resource.customFieldData.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.customFieldData.bulkUpsert:
+    args: {"records": [{}]}
+  resource.customFieldData.create:
+    args: {"System": "Deputy"}
+  resource.customFieldData.createOrReplace:
+    args: {"System": "Deputy"}
+  resource.customFieldData.delete:
+    args: {"id": 1}
+  resource.customFieldData.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.customFieldData.get:
+    args: {"id": 1}
+  resource.customFieldData.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.customFieldData.getFieldInfo:
+    args: {}
+  resource.customFieldData.list:
+    args: {}
+  resource.customFieldData.listComments:
+    args: {"id": 1}
+  resource.customFieldData.listHistory:
+    args: {"id": 1}
+  resource.customFieldData.predict:
+    args: {}
+  resource.customFieldData.replace:
+    args: {"id": 1}
+  resource.customFieldData.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.customFieldData.update:
+    args: {"id": 1}
+  resource.employee.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employee.bulkUpsert:
+    args: {"records": [{}]}
+  resource.employee.create:
+    args: {"Company": 1, "FirstName": "Jane", "LastName": "Doe", "DisplayName": "Jane Doe", "Contact": 1, "Active": true, "Role": 1, "AllowAppraisal": true}
+  resource.employee.createOrReplace:
+    args: {"Company": 1, "FirstName": "Jane", "LastName": "Doe", "DisplayName": "Jane Doe", "Contact": 1, "Active": true, "Role": 1, "AllowAppraisal": true}
+  resource.employee.delete:
+    args: {"id": 1}
+  resource.employee.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employee.get:
+    args: {"id": 1}
+  resource.employee.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employee.getFieldInfo:
+    args: {}
+  resource.employee.list:
+    args: {}
+  resource.employee.listComments:
+    args: {"id": 1}
+  resource.employee.listHistory:
+    args: {"id": 1}
+  resource.employee.predict:
+    args: {}
+  resource.employee.replace:
+    args: {"id": 1}
+  resource.employee.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employee.update:
+    args: {"id": 1}
+  resource.employeeAgreement.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeeAgreement.bulkUpsert:
+    args: {"records": [{}]}
+  resource.employeeAgreement.create:
+    args: {"EmployeeId": 1, "PayPoint": 1, "EmpType": 1, "Active": true, "StartDate": "2026-04-09T10:00:00Z", "PayPeriod": 1}
+  resource.employeeAgreement.createOrReplace:
+    args: {"EmployeeId": 1, "PayPoint": 1, "EmpType": 1, "Active": true, "StartDate": "2026-04-09T10:00:00Z", "PayPeriod": 1}
+  resource.employeeAgreement.delete:
+    args: {"id": 1}
+  resource.employeeAgreement.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeeAgreement.get:
+    args: {"id": 1}
+  resource.employeeAgreement.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeeAgreement.getFieldInfo:
+    args: {}
+  resource.employeeAgreement.list:
+    args: {}
+  resource.employeeAgreement.listComments:
+    args: {"id": 1}
+  resource.employeeAgreement.listHistory:
+    args: {"id": 1}
+  resource.employeeAgreement.predict:
+    args: {}
+  resource.employeeAgreement.replace:
+    args: {"id": 1}
+  resource.employeeAgreement.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeeAgreement.update:
+    args: {"id": 1}
+  resource.employeeAgreementAreaRate.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeeAgreementAreaRate.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeeAgreementAreaRate.get:
+    args: {"id": 1}
+  resource.employeeAgreementAreaRate.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeeAgreementAreaRate.getFieldInfo:
+    args: {}
+  resource.employeeAgreementAreaRate.list:
+    args: {}
+  resource.employeeAgreementAreaRate.listComments:
+    args: {"id": 1}
+  resource.employeeAgreementAreaRate.listHistory:
+    args: {"id": 1}
+  resource.employeeAgreementAreaRate.predict:
+    args: {}
+  resource.employeeAgreementAreaRate.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeeAgreementHistory.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeeAgreementHistory.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeeAgreementHistory.get:
+    args: {"id": 1}
+  resource.employeeAgreementHistory.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeeAgreementHistory.getFieldInfo:
+    args: {}
+  resource.employeeAgreementHistory.list:
+    args: {}
+  resource.employeeAgreementHistory.listComments:
+    args: {"id": 1}
+  resource.employeeAgreementHistory.listHistory:
+    args: {"id": 1}
+  resource.employeeAgreementHistory.predict:
+    args: {}
+  resource.employeeAgreementHistory.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeeAppraisal.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeeAppraisal.bulkUpsert:
+    args: {"records": [{}]}
+  resource.employeeAppraisal.create:
+    args: {"Employee": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "Mark01": 1, "Mark02": 1, "Mark03": 1, "Mark04": 1, "Mark05": 1}
+  resource.employeeAppraisal.createOrReplace:
+    args: {"Employee": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "Mark01": 1, "Mark02": 1, "Mark03": 1, "Mark04": 1, "Mark05": 1}
+  resource.employeeAppraisal.delete:
+    args: {"id": 1}
+  resource.employeeAppraisal.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeeAppraisal.get:
+    args: {"id": 1}
+  resource.employeeAppraisal.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeeAppraisal.getFieldInfo:
+    args: {}
+  resource.employeeAppraisal.list:
+    args: {}
+  resource.employeeAppraisal.listComments:
+    args: {"id": 1}
+  resource.employeeAppraisal.listHistory:
+    args: {"id": 1}
+  resource.employeeAppraisal.predict:
+    args: {}
+  resource.employeeAppraisal.replace:
+    args: {"id": 1}
+  resource.employeeAppraisal.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeeAppraisal.update:
+    args: {"id": 1}
+  resource.employeeAvailability.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeeAvailability.bulkUpsert:
+    args: {"records": [{}]}
+  resource.employeeAvailability.create:
+    args: {"Employee": 1, "Type": 1, "Schedule": 1}
+  resource.employeeAvailability.createOrReplace:
+    args: {"Employee": 1, "Type": 1, "Schedule": 1}
+  resource.employeeAvailability.delete:
+    args: {"id": 1}
+  resource.employeeAvailability.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeeAvailability.get:
+    args: {"id": 1}
+  resource.employeeAvailability.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeeAvailability.getFieldInfo:
+    args: {}
+  resource.employeeAvailability.list:
+    args: {}
+  resource.employeeAvailability.listComments:
+    args: {"id": 1}
+  resource.employeeAvailability.listHistory:
+    args: {"id": 1}
+  resource.employeeAvailability.predict:
+    args: {}
+  resource.employeeAvailability.replace:
+    args: {"id": 1}
+  resource.employeeAvailability.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeeAvailability.update:
+    args: {"id": 1}
+  resource.employeeContractedHours.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeeContractedHours.bulkUpsert:
+    args: {"records": [{}]}
+  resource.employeeContractedHours.create:
+    args: {"EmployeeId": 1, "StartDate": "2026-04-09T10:00:00Z", "IsTemplate": true}
+  resource.employeeContractedHours.createOrReplace:
+    args: {"EmployeeId": 1, "StartDate": "2026-04-09T10:00:00Z", "IsTemplate": true}
+  resource.employeeContractedHours.delete:
+    args: {"id": 1}
+  resource.employeeContractedHours.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeeContractedHours.get:
+    args: {"id": 1}
+  resource.employeeContractedHours.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeeContractedHours.getFieldInfo:
+    args: {}
+  resource.employeeContractedHours.list:
+    args: {}
+  resource.employeeContractedHours.listComments:
+    args: {"id": 1}
+  resource.employeeContractedHours.listHistory:
+    args: {"id": 1}
+  resource.employeeContractedHours.predict:
+    args: {}
+  resource.employeeContractedHours.replace:
+    args: {"id": 1}
+  resource.employeeContractedHours.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeeContractedHours.update:
+    args: {"id": 1}
+  resource.employeeContractedHoursShift.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeeContractedHoursShift.bulkUpsert:
+    args: {"records": [{}]}
+  resource.employeeContractedHoursShift.create:
+    args: {"EmployeeContractedHoursId": 1, "CompanyId": 1, "DayOfWeek": 1, "SortOrder": 1, "StartTime": "2026-04-09T10:00:00Z", "EndTime": "2026-04-09T10:00:00Z"}
+  resource.employeeContractedHoursShift.createOrReplace:
+    args: {"EmployeeContractedHoursId": 1, "CompanyId": 1, "DayOfWeek": 1, "SortOrder": 1, "StartTime": "2026-04-09T10:00:00Z", "EndTime": "2026-04-09T10:00:00Z"}
+  resource.employeeContractedHoursShift.delete:
+    args: {"id": 1}
+  resource.employeeContractedHoursShift.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeeContractedHoursShift.get:
+    args: {"id": 1}
+  resource.employeeContractedHoursShift.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeeContractedHoursShift.getFieldInfo:
+    args: {}
+  resource.employeeContractedHoursShift.list:
+    args: {}
+  resource.employeeContractedHoursShift.listComments:
+    args: {"id": 1}
+  resource.employeeContractedHoursShift.listHistory:
+    args: {"id": 1}
+  resource.employeeContractedHoursShift.predict:
+    args: {}
+  resource.employeeContractedHoursShift.replace:
+    args: {"id": 1}
+  resource.employeeContractedHoursShift.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeeContractedHoursShift.update:
+    args: {"id": 1}
+  resource.employeeHistory.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeeHistory.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeeHistory.get:
+    args: {"id": 1}
+  resource.employeeHistory.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeeHistory.getFieldInfo:
+    args: {}
+  resource.employeeHistory.list:
+    args: {}
+  resource.employeeHistory.listComments:
+    args: {"id": 1}
+  resource.employeeHistory.listHistory:
+    args: {"id": 1}
+  resource.employeeHistory.predict:
+    args: {}
+  resource.employeeHistory.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeePaycycle.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeePaycycle.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeePaycycle.get:
+    args: {"id": 1}
+  resource.employeePaycycle.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeePaycycle.getFieldInfo:
+    args: {}
+  resource.employeePaycycle.list:
+    args: {}
+  resource.employeePaycycle.listComments:
+    args: {"id": 1}
+  resource.employeePaycycle.listHistory:
+    args: {"id": 1}
+  resource.employeePaycycle.predict:
+    args: {}
+  resource.employeePaycycle.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeePaycycleReturn.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeePaycycleReturn.bulkUpsert:
+    args: {"records": [{}]}
+  resource.employeePaycycleReturn.create:
+    args: {"PaycycleId": 1, "PayRule": 1, "Approved": true}
+  resource.employeePaycycleReturn.createOrReplace:
+    args: {"PaycycleId": 1, "PayRule": 1, "Approved": true}
+  resource.employeePaycycleReturn.delete:
+    args: {"id": 1}
+  resource.employeePaycycleReturn.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeePaycycleReturn.get:
+    args: {"id": 1}
+  resource.employeePaycycleReturn.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeePaycycleReturn.getFieldInfo:
+    args: {}
+  resource.employeePaycycleReturn.list:
+    args: {}
+  resource.employeePaycycleReturn.listComments:
+    args: {"id": 1}
+  resource.employeePaycycleReturn.listHistory:
+    args: {"id": 1}
+  resource.employeePaycycleReturn.predict:
+    args: {}
+  resource.employeePaycycleReturn.replace:
+    args: {"id": 1}
+  resource.employeePaycycleReturn.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeePaycycleReturn.update:
+    args: {"id": 1}
+  resource.employeeRole.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeeRole.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeeRole.get:
+    args: {"id": 1}
+  resource.employeeRole.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeeRole.getFieldInfo:
+    args: {}
+  resource.employeeRole.list:
+    args: {}
+  resource.employeeRole.listComments:
+    args: {"id": 1}
+  resource.employeeRole.listHistory:
+    args: {"id": 1}
+  resource.employeeRole.predict:
+    args: {}
+  resource.employeeRole.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeeSalaryOpunitCosting.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeeSalaryOpunitCosting.bulkUpsert:
+    args: {"records": [{}]}
+  resource.employeeSalaryOpunitCosting.create:
+    args: {"Employee": 1, "EmployeeAgreement": 1, "AgreementHistory": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "OpUnit": 1, "Cost": 1, "Final": true}
+  resource.employeeSalaryOpunitCosting.createOrReplace:
+    args: {"Employee": 1, "EmployeeAgreement": 1, "AgreementHistory": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "OpUnit": 1, "Cost": 1, "Final": true}
+  resource.employeeSalaryOpunitCosting.delete:
+    args: {"id": 1}
+  resource.employeeSalaryOpunitCosting.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeeSalaryOpunitCosting.get:
+    args: {"id": 1}
+  resource.employeeSalaryOpunitCosting.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeeSalaryOpunitCosting.getFieldInfo:
+    args: {}
+  resource.employeeSalaryOpunitCosting.list:
+    args: {}
+  resource.employeeSalaryOpunitCosting.listComments:
+    args: {"id": 1}
+  resource.employeeSalaryOpunitCosting.listHistory:
+    args: {"id": 1}
+  resource.employeeSalaryOpunitCosting.predict:
+    args: {}
+  resource.employeeSalaryOpunitCosting.replace:
+    args: {"id": 1}
+  resource.employeeSalaryOpunitCosting.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeeSalaryOpunitCosting.update:
+    args: {"id": 1}
+  resource.employeeWorkplace.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employeeWorkplace.bulkUpsert:
+    args: {"records": [{}]}
+  resource.employeeWorkplace.create:
+    args: {"EmployeeId": 1, "Company": 1, "SortOrder": 1}
+  resource.employeeWorkplace.createOrReplace:
+    args: {"EmployeeId": 1, "Company": 1, "SortOrder": 1}
+  resource.employeeWorkplace.delete:
+    args: {"id": 1}
+  resource.employeeWorkplace.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employeeWorkplace.get:
+    args: {"id": 1}
+  resource.employeeWorkplace.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employeeWorkplace.getFieldInfo:
+    args: {}
+  resource.employeeWorkplace.list:
+    args: {}
+  resource.employeeWorkplace.listComments:
+    args: {"id": 1}
+  resource.employeeWorkplace.listHistory:
+    args: {"id": 1}
+  resource.employeeWorkplace.predict:
+    args: {}
+  resource.employeeWorkplace.replace:
+    args: {"id": 1}
+  resource.employeeWorkplace.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employeeWorkplace.update:
+    args: {"id": 1}
+  resource.employmentCondition.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employmentCondition.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employmentCondition.get:
+    args: {"id": 1}
+  resource.employmentCondition.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employmentCondition.getFieldInfo:
+    args: {}
+  resource.employmentCondition.list:
+    args: {}
+  resource.employmentCondition.listComments:
+    args: {"id": 1}
+  resource.employmentCondition.listHistory:
+    args: {"id": 1}
+  resource.employmentCondition.predict:
+    args: {}
+  resource.employmentCondition.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employmentContract.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employmentContract.bulkUpsert:
+    args: {"records": [{}]}
+  resource.employmentContract.create:
+    args: {"Name": "Front of house", "EmploymentBasis": 1, "EmploymentCategory": 1, "EmploymentStatus": 1, "BasePayRule": 1, "PeriodType": 1}
+  resource.employmentContract.createOrReplace:
+    args: {"Name": "Front of house", "EmploymentBasis": 1, "EmploymentCategory": 1, "EmploymentStatus": 1, "BasePayRule": 1, "PeriodType": 1}
+  resource.employmentContract.delete:
+    args: {"id": 1}
+  resource.employmentContract.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employmentContract.get:
+    args: {"id": 1}
+  resource.employmentContract.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employmentContract.getFieldInfo:
+    args: {}
+  resource.employmentContract.list:
+    args: {}
+  resource.employmentContract.listComments:
+    args: {"id": 1}
+  resource.employmentContract.listHistory:
+    args: {"id": 1}
+  resource.employmentContract.predict:
+    args: {}
+  resource.employmentContract.replace:
+    args: {"id": 1}
+  resource.employmentContract.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employmentContract.update:
+    args: {"id": 1}
+  resource.employmentContractConfig.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employmentContractConfig.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employmentContractConfig.get:
+    args: {"id": 1}
+  resource.employmentContractConfig.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employmentContractConfig.getFieldInfo:
+    args: {}
+  resource.employmentContractConfig.list:
+    args: {}
+  resource.employmentContractConfig.listComments:
+    args: {"id": 1}
+  resource.employmentContractConfig.listHistory:
+    args: {"id": 1}
+  resource.employmentContractConfig.predict:
+    args: {}
+  resource.employmentContractConfig.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employmentContractLeaveRules.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.employmentContractLeaveRules.bulkUpsert:
+    args: {"records": [{}]}
+  resource.employmentContractLeaveRules.create:
+    args: {"ContractId": 1, "LeaveRuleId": 1}
+  resource.employmentContractLeaveRules.createOrReplace:
+    args: {"ContractId": 1, "LeaveRuleId": 1}
+  resource.employmentContractLeaveRules.delete:
+    args: {"id": 1}
+  resource.employmentContractLeaveRules.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.employmentContractLeaveRules.get:
+    args: {"id": 1}
+  resource.employmentContractLeaveRules.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.employmentContractLeaveRules.getFieldInfo:
+    args: {}
+  resource.employmentContractLeaveRules.list:
+    args: {}
+  resource.employmentContractLeaveRules.listComments:
+    args: {"id": 1}
+  resource.employmentContractLeaveRules.listHistory:
+    args: {"id": 1}
+  resource.employmentContractLeaveRules.predict:
+    args: {}
+  resource.employmentContractLeaveRules.replace:
+    args: {"id": 1}
+  resource.employmentContractLeaveRules.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.employmentContractLeaveRules.update:
+    args: {"id": 1}
+  resource.event.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.event.bulkUpsert:
+    args: {"records": [{}]}
+  resource.event.create:
+    args: {"Schedule": 1, "ShowOnRoster": true}
+  resource.event.createOrReplace:
+    args: {"Schedule": 1, "ShowOnRoster": true}
+  resource.event.delete:
+    args: {"id": 1}
+  resource.event.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.event.get:
+    args: {"id": 1}
+  resource.event.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.event.getFieldInfo:
+    args: {}
+  resource.event.list:
+    args: {}
+  resource.event.listComments:
+    args: {"id": 1}
+  resource.event.listHistory:
+    args: {"id": 1}
+  resource.event.predict:
+    args: {}
+  resource.event.replace:
+    args: {"id": 1}
+  resource.event.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.event.update:
+    args: {"id": 1}
+  resource.geo.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.geo.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.geo.get:
+    args: {"id": 1}
+  resource.geo.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.geo.getFieldInfo:
+    args: {}
+  resource.geo.list:
+    args: {}
+  resource.geo.listComments:
+    args: {"id": 1}
+  resource.geo.listHistory:
+    args: {"id": 1}
+  resource.geo.predict:
+    args: {}
+  resource.geo.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.journal.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.journal.bulkUpsert:
+    args: {"records": [{}]}
+  resource.journal.create:
+    args: {"Date": "2026-04-09T10:00:00Z", "Comment": "Covering the morning shift for Sam."}
+  resource.journal.createOrReplace:
+    args: {"Date": "2026-04-09T10:00:00Z", "Comment": "Covering the morning shift for Sam."}
+  resource.journal.delete:
+    args: {"id": 1}
+  resource.journal.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.journal.get:
+    args: {"id": 1}
+  resource.journal.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.journal.getFieldInfo:
+    args: {}
+  resource.journal.list:
+    args: {}
+  resource.journal.listComments:
+    args: {"id": 1}
+  resource.journal.listHistory:
+    args: {"id": 1}
+  resource.journal.predict:
+    args: {}
+  resource.journal.replace:
+    args: {"id": 1}
+  resource.journal.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.journal.update:
+    args: {"id": 1}
+  resource.kiosk.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.kiosk.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.kiosk.get:
+    args: {"id": 1}
+  resource.kiosk.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.kiosk.getFieldInfo:
+    args: {}
+  resource.kiosk.list:
+    args: {}
+  resource.kiosk.listComments:
+    args: {"id": 1}
+  resource.kiosk.listHistory:
+    args: {"id": 1}
+  resource.kiosk.predict:
+    args: {}
+  resource.kiosk.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.leave.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.leave.bulkUpsert:
+    args: {"records": [{}]}
+  resource.leave.create:
+    args: {"Employee": 1, "EmployeeHistory": 1, "Company": 1, "Start": 1, "End": 1, "Status": 1, "AllDay": true}
+  resource.leave.createOrReplace:
+    args: {"Employee": 1, "EmployeeHistory": 1, "Company": 1, "Start": 1, "End": 1, "Status": 1, "AllDay": true}
+  resource.leave.delete:
+    args: {"id": 1}
+  resource.leave.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.leave.get:
+    args: {"id": 1}
+  resource.leave.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.leave.getFieldInfo:
+    args: {}
+  resource.leave.list:
+    args: {}
+  resource.leave.listComments:
+    args: {"id": 1}
+  resource.leave.listHistory:
+    args: {"id": 1}
+  resource.leave.predict:
+    args: {}
+  resource.leave.replace:
+    args: {"id": 1}
+  resource.leave.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.leave.update:
+    args: {"id": 1}
+  resource.leaveAccrual.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.leaveAccrual.bulkUpsert:
+    args: {"records": [{}]}
+  resource.leaveAccrual.create:
+    args: {"Employee": 1, "TransactionDate": "2026-04-09T10:00:00Z", "Type": 1, "LeaveRule": 1, "Hours": 1, "Days": 1}
+  resource.leaveAccrual.createOrReplace:
+    args: {"Employee": 1, "TransactionDate": "2026-04-09T10:00:00Z", "Type": 1, "LeaveRule": 1, "Hours": 1, "Days": 1}
+  resource.leaveAccrual.delete:
+    args: {"id": 1}
+  resource.leaveAccrual.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.leaveAccrual.get:
+    args: {"id": 1}
+  resource.leaveAccrual.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.leaveAccrual.getFieldInfo:
+    args: {}
+  resource.leaveAccrual.list:
+    args: {}
+  resource.leaveAccrual.listComments:
+    args: {"id": 1}
+  resource.leaveAccrual.listHistory:
+    args: {"id": 1}
+  resource.leaveAccrual.predict:
+    args: {}
+  resource.leaveAccrual.replace:
+    args: {"id": 1}
+  resource.leaveAccrual.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.leaveAccrual.update:
+    args: {"id": 1}
+  resource.leavePayLine.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.leavePayLine.bulkUpsert:
+    args: {"records": [{}]}
+  resource.leavePayLine.create:
+    args: {"LeaveId": 1, "Date": "2026-04-09T10:00:00Z", "Hours": "7.6", "Comment": "Covering the morning shift for Sam."}
+  resource.leavePayLine.createOrReplace:
+    args: {"LeaveId": 1, "Date": "2026-04-09T10:00:00Z", "Hours": "7.6", "Comment": "Covering the morning shift for Sam."}
+  resource.leavePayLine.delete:
+    args: {"id": 1}
+  resource.leavePayLine.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.leavePayLine.get:
+    args: {"id": 1}
+  resource.leavePayLine.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.leavePayLine.getFieldInfo:
+    args: {}
+  resource.leavePayLine.list:
+    args: {}
+  resource.leavePayLine.listComments:
+    args: {"id": 1}
+  resource.leavePayLine.listHistory:
+    args: {"id": 1}
+  resource.leavePayLine.predict:
+    args: {}
+  resource.leavePayLine.replace:
+    args: {"id": 1}
+  resource.leavePayLine.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.leavePayLine.update:
+    args: {"id": 1}
+  resource.leaveRules.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.leaveRules.bulkUpsert:
+    args: {"records": [{}]}
+  resource.leaveRules.create:
+    args: {"Name": "Front of house", "Type": "Default"}
+  resource.leaveRules.createOrReplace:
+    args: {"Name": "Front of house", "Type": "Default"}
+  resource.leaveRules.delete:
+    args: {"id": 1}
+  resource.leaveRules.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.leaveRules.get:
+    args: {"id": 1}
+  resource.leaveRules.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.leaveRules.getFieldInfo:
+    args: {}
+  resource.leaveRules.list:
+    args: {}
+  resource.leaveRules.listComments:
+    args: {"id": 1}
+  resource.leaveRules.listHistory:
+    args: {"id": 1}
+  resource.leaveRules.predict:
+    args: {}
+  resource.leaveRules.replace:
+    args: {"id": 1}
+  resource.leaveRules.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.leaveRules.update:
+    args: {"id": 1}
+  resource.memo.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.memo.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.memo.get:
+    args: {"id": 1}
+  resource.memo.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.memo.getFieldInfo:
+    args: {}
+  resource.memo.list:
+    args: {}
+  resource.memo.listComments:
+    args: {"id": 1}
+  resource.memo.listHistory:
+    args: {"id": 1}
+  resource.memo.predict:
+    args: {}
+  resource.memo.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.operationalUnit.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.operationalUnit.bulkUpsert:
+    args: {"records": [{}]}
+  resource.operationalUnit.create:
+    args: {"Company": 1, "OperationalUnitName": "Front of house", "ShowOnRoster": true}
+  resource.operationalUnit.createOrReplace:
+    args: {"Company": 1, "OperationalUnitName": "Front of house", "ShowOnRoster": true}
+  resource.operationalUnit.delete:
+    args: {"id": 1}
+  resource.operationalUnit.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.operationalUnit.get:
+    args: {"id": 1}
+  resource.operationalUnit.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.operationalUnit.getFieldInfo:
+    args: {}
+  resource.operationalUnit.list:
+    args: {}
+  resource.operationalUnit.listComments:
+    args: {"id": 1}
+  resource.operationalUnit.listHistory:
+    args: {"id": 1}
+  resource.operationalUnit.predict:
+    args: {}
+  resource.operationalUnit.replace:
+    args: {"id": 1}
+  resource.operationalUnit.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.operationalUnit.update:
+    args: {"id": 1}
+  resource.payPeriod.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.payPeriod.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.payPeriod.get:
+    args: {"id": 1}
+  resource.payPeriod.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.payPeriod.getFieldInfo:
+    args: {}
+  resource.payPeriod.list:
+    args: {}
+  resource.payPeriod.listComments:
+    args: {"id": 1}
+  resource.payPeriod.listHistory:
+    args: {"id": 1}
+  resource.payPeriod.predict:
+    args: {}
+  resource.payPeriod.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.payRules.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.payRules.bulkUpsert:
+    args: {"records": [{}]}
+  resource.payRules.create:
+    args: {"PayTitle": "Base rate", "RemunerationType": 1, "RemunerationBy": 1, "IsExported": true}
+  resource.payRules.createOrReplace:
+    args: {"PayTitle": "Base rate", "RemunerationType": 1, "RemunerationBy": 1, "IsExported": true}
+  resource.payRules.delete:
+    args: {"id": 1}
+  resource.payRules.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.payRules.get:
+    args: {"id": 1}
+  resource.payRules.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.payRules.getFieldInfo:
+    args: {}
+  resource.payRules.list:
+    args: {}
+  resource.payRules.listComments:
+    args: {"id": 1}
+  resource.payRules.listHistory:
+    args: {"id": 1}
+  resource.payRules.predict:
+    args: {}
+  resource.payRules.replace:
+    args: {"id": 1}
+  resource.payRules.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.payRules.update:
+    args: {"id": 1}
+  resource.publicHoliday.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.publicHoliday.bulkUpsert:
+    args: {"records": [{}]}
+  resource.publicHoliday.create:
+    args: {"Title": "Weekend roster changes", "Schedule": 1}
+  resource.publicHoliday.createOrReplace:
+    args: {"Title": "Weekend roster changes", "Schedule": 1}
+  resource.publicHoliday.delete:
+    args: {"id": 1}
+  resource.publicHoliday.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.publicHoliday.get:
+    args: {"id": 1}
+  resource.publicHoliday.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.publicHoliday.getFieldInfo:
+    args: {}
+  resource.publicHoliday.list:
+    args: {}
+  resource.publicHoliday.listComments:
+    args: {"id": 1}
+  resource.publicHoliday.listHistory:
+    args: {"id": 1}
+  resource.publicHoliday.predict:
+    args: {}
+  resource.publicHoliday.replace:
+    args: {"id": 1}
+  resource.publicHoliday.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.publicHoliday.update:
+    args: {"id": 1}
+  resource.roster.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.roster.bulkUpsert:
+    args: {"records": [{}]}
+  resource.roster.create:
+    args: {"StartTime": 1, "EndTime": 1}
+  resource.roster.createOrReplace:
+    args: {"StartTime": 1, "EndTime": 1}
+  resource.roster.delete:
+    args: {"id": 1}
+  resource.roster.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.roster.get:
+    args: {"id": 1}
+  resource.roster.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.roster.getFieldInfo:
+    args: {}
+  resource.roster.list:
+    args: {}
+  resource.roster.listComments:
+    args: {"id": 1}
+  resource.roster.listHistory:
+    args: {"id": 1}
+  resource.roster.predict:
+    args: {}
+  resource.roster.replace:
+    args: {"id": 1}
+  resource.roster.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.roster.update:
+    args: {"id": 1}
+  resource.rosterOpen.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.rosterOpen.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.rosterOpen.get:
+    args: {"id": 1}
+  resource.rosterOpen.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.rosterOpen.getFieldInfo:
+    args: {}
+  resource.rosterOpen.list:
+    args: {}
+  resource.rosterOpen.listComments:
+    args: {"id": 1}
+  resource.rosterOpen.listHistory:
+    args: {"id": 1}
+  resource.rosterOpen.predict:
+    args: {}
+  resource.rosterOpen.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.rosterSwap.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.rosterSwap.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.rosterSwap.get:
+    args: {"id": 1}
+  resource.rosterSwap.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.rosterSwap.getFieldInfo:
+    args: {}
+  resource.rosterSwap.list:
+    args: {}
+  resource.rosterSwap.listComments:
+    args: {"id": 1}
+  resource.rosterSwap.listHistory:
+    args: {"id": 1}
+  resource.rosterSwap.predict:
+    args: {}
+  resource.rosterSwap.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.rosterTemplate.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.rosterTemplate.bulkUpsert:
+    args: {"records": [{}]}
+  resource.rosterTemplate.create:
+    args: {"Name": "Front of house", "Company": 1, "Type": 1, "Shifts": "morning", "TotalCount": 1, "StartFrom": "2026-04-09T10:00:00Z", "EndTo": "2026-04-09T10:00:00Z"}
+  resource.rosterTemplate.createOrReplace:
+    args: {"Name": "Front of house", "Company": 1, "Type": 1, "Shifts": "morning", "TotalCount": 1, "StartFrom": "2026-04-09T10:00:00Z", "EndTo": "2026-04-09T10:00:00Z"}
+  resource.rosterTemplate.delete:
+    args: {"id": 1}
+  resource.rosterTemplate.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.rosterTemplate.get:
+    args: {"id": 1}
+  resource.rosterTemplate.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.rosterTemplate.getFieldInfo:
+    args: {}
+  resource.rosterTemplate.list:
+    args: {}
+  resource.rosterTemplate.listComments:
+    args: {"id": 1}
+  resource.rosterTemplate.listHistory:
+    args: {"id": 1}
+  resource.rosterTemplate.predict:
+    args: {}
+  resource.rosterTemplate.replace:
+    args: {"id": 1}
+  resource.rosterTemplate.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.rosterTemplate.update:
+    args: {"id": 1}
+  resource.salesData.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.salesData.bulkUpsert:
+    args: {"records": [{}]}
+  resource.salesData.create:
+    args: {"OperationalUnit": 1, "SalesRef": "POS-2026-04-09"}
+  resource.salesData.createOrReplace:
+    args: {"OperationalUnit": 1, "SalesRef": "POS-2026-04-09"}
+  resource.salesData.delete:
+    args: {"id": 1}
+  resource.salesData.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.salesData.get:
+    args: {"id": 1}
+  resource.salesData.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.salesData.getFieldInfo:
+    args: {}
+  resource.salesData.list:
+    args: {}
+  resource.salesData.listComments:
+    args: {"id": 1}
+  resource.salesData.listHistory:
+    args: {"id": 1}
+  resource.salesData.predict:
+    args: {}
+  resource.salesData.replace:
+    args: {"id": 1}
+  resource.salesData.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.salesData.update:
+    args: {"id": 1}
+  resource.schedule.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.schedule.bulkUpsert:
+    args: {"records": [{}]}
+  resource.schedule.create:
+    args: {"Name": "Front of house", "StartDate": "2026-04-09T10:00:00Z", "StartTime": "2026-04-09T10:00:00Z", "EndTime": "2026-04-09T10:00:00Z"}
+  resource.schedule.createOrReplace:
+    args: {"Name": "Front of house", "StartDate": "2026-04-09T10:00:00Z", "StartTime": "2026-04-09T10:00:00Z", "EndTime": "2026-04-09T10:00:00Z"}
+  resource.schedule.delete:
+    args: {"id": 1}
+  resource.schedule.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.schedule.get:
+    args: {"id": 1}
+  resource.schedule.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.schedule.getFieldInfo:
+    args: {}
+  resource.schedule.list:
+    args: {}
+  resource.schedule.listComments:
+    args: {"id": 1}
+  resource.schedule.listHistory:
+    args: {"id": 1}
+  resource.schedule.predict:
+    args: {}
+  resource.schedule.replace:
+    args: {"id": 1}
+  resource.schedule.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.schedule.update:
+    args: {"id": 1}
+  resource.session.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.session.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.session.get:
+    args: {"id": 1}
+  resource.session.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.session.getFieldInfo:
+    args: {}
+  resource.session.list:
+    args: {}
+  resource.session.listComments:
+    args: {"id": 1}
+  resource.session.listHistory:
+    args: {"id": 1}
+  resource.session.predict:
+    args: {}
+  resource.session.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.shiftTemplate.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.shiftTemplate.bulkUpsert:
+    args: {"records": [{}]}
+  resource.shiftTemplate.create:
+    args: {"Name": "Front of house", "Schedule": 1, "Active": true, "AutoCommitBreak": true, "BlockEarlyBreakEnd": true, "BlockEarlyBreakStart": true}
+  resource.shiftTemplate.createOrReplace:
+    args: {"Name": "Front of house", "Schedule": 1, "Active": true, "AutoCommitBreak": true, "BlockEarlyBreakEnd": true, "BlockEarlyBreakStart": true}
+  resource.shiftTemplate.delete:
+    args: {"id": 1}
+  resource.shiftTemplate.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.shiftTemplate.get:
+    args: {"id": 1}
+  resource.shiftTemplate.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.shiftTemplate.getFieldInfo:
+    args: {}
+  resource.shiftTemplate.list:
+    args: {}
+  resource.shiftTemplate.listComments:
+    args: {"id": 1}
+  resource.shiftTemplate.listHistory:
+    args: {"id": 1}
+  resource.shiftTemplate.predict:
+    args: {}
+  resource.shiftTemplate.replace:
+    args: {"id": 1}
+  resource.shiftTemplate.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.shiftTemplate.update:
+    args: {"id": 1}
+  resource.smsLog.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.smsLog.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.smsLog.get:
+    args: {"id": 1}
+  resource.smsLog.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.smsLog.getFieldInfo:
+    args: {}
+  resource.smsLog.list:
+    args: {}
+  resource.smsLog.listComments:
+    args: {"id": 1}
+  resource.smsLog.listHistory:
+    args: {"id": 1}
+  resource.smsLog.predict:
+    args: {}
+  resource.smsLog.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.state.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.state.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.state.get:
+    args: {"id": 1}
+  resource.state.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.state.getFieldInfo:
+    args: {}
+  resource.state.list:
+    args: {}
+  resource.state.listComments:
+    args: {"id": 1}
+  resource.state.listHistory:
+    args: {"id": 1}
+  resource.state.predict:
+    args: {}
+  resource.state.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.stressProfile.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.stressProfile.bulkUpsert:
+    args: {"records": [{}]}
+  resource.stressProfile.create:
+    args: {"Name": "Front of house", "MaxHoursPerShift": 1}
+  resource.stressProfile.createOrReplace:
+    args: {"Name": "Front of house", "MaxHoursPerShift": 1}
+  resource.stressProfile.delete:
+    args: {"id": 1}
+  resource.stressProfile.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.stressProfile.get:
+    args: {"id": 1}
+  resource.stressProfile.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.stressProfile.getFieldInfo:
+    args: {}
+  resource.stressProfile.list:
+    args: {}
+  resource.stressProfile.listComments:
+    args: {"id": 1}
+  resource.stressProfile.listHistory:
+    args: {"id": 1}
+  resource.stressProfile.predict:
+    args: {}
+  resource.stressProfile.replace:
+    args: {"id": 1}
+  resource.stressProfile.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.stressProfile.update:
+    args: {"id": 1}
+  resource.systemUsageBalance.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.systemUsageBalance.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.systemUsageBalance.get:
+    args: {"id": 1}
+  resource.systemUsageBalance.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.systemUsageBalance.getFieldInfo:
+    args: {}
+  resource.systemUsageBalance.list:
+    args: {}
+  resource.systemUsageBalance.listComments:
+    args: {"id": 1}
+  resource.systemUsageBalance.listHistory:
+    args: {"id": 1}
+  resource.systemUsageBalance.predict:
+    args: {}
+  resource.systemUsageBalance.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.systemUsageTracking.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.systemUsageTracking.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.systemUsageTracking.get:
+    args: {"id": 1}
+  resource.systemUsageTracking.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.systemUsageTracking.getFieldInfo:
+    args: {}
+  resource.systemUsageTracking.list:
+    args: {}
+  resource.systemUsageTracking.listComments:
+    args: {"id": 1}
+  resource.systemUsageTracking.listHistory:
+    args: {"id": 1}
+  resource.systemUsageTracking.predict:
+    args: {}
+  resource.systemUsageTracking.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.task.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.task.bulkUpsert:
+    args: {"records": [{}]}
+  resource.task.create:
+    args: {"TaskSetupId": 1, "OpUnitId": 1, "GroupId": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "SortOrder": 1, "Question": "Did you take your full meal break?", "UserEntry": 1}
+  resource.task.createOrReplace:
+    args: {"TaskSetupId": 1, "OpUnitId": 1, "GroupId": 1, "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "SortOrder": 1, "Question": "Did you take your full meal break?", "UserEntry": 1}
+  resource.task.delete:
+    args: {"id": 1}
+  resource.task.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.task.get:
+    args: {"id": 1}
+  resource.task.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.task.getFieldInfo:
+    args: {}
+  resource.task.list:
+    args: {}
+  resource.task.listComments:
+    args: {"id": 1}
+  resource.task.listHistory:
+    args: {"id": 1}
+  resource.task.predict:
+    args: {}
+  resource.task.replace:
+    args: {"id": 1}
+  resource.task.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.task.update:
+    args: {"id": 1}
+  resource.taskGroup.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.taskGroup.bulkUpsert:
+    args: {"records": [{}]}
+  resource.taskGroup.create:
+    args: {"GroupSetupId": 1, "Key": "roster_view", "Name": "Front of house", "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "OpUnitId": 1, "SortOrder": 1}
+  resource.taskGroup.createOrReplace:
+    args: {"GroupSetupId": 1, "Key": "roster_view", "Name": "Front of house", "DayTimestamp": 1, "Date": "2026-04-09T10:00:00Z", "OpUnitId": 1, "SortOrder": 1}
+  resource.taskGroup.delete:
+    args: {"id": 1}
+  resource.taskGroup.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.taskGroup.get:
+    args: {"id": 1}
+  resource.taskGroup.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.taskGroup.getFieldInfo:
+    args: {}
+  resource.taskGroup.list:
+    args: {}
+  resource.taskGroup.listComments:
+    args: {"id": 1}
+  resource.taskGroup.listHistory:
+    args: {"id": 1}
+  resource.taskGroup.predict:
+    args: {}
+  resource.taskGroup.replace:
+    args: {"id": 1}
+  resource.taskGroup.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.taskGroup.update:
+    args: {"id": 1}
+  resource.taskGroupSetup.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.taskGroupSetup.bulkUpsert:
+    args: {"records": [{}]}
+  resource.taskGroupSetup.create:
+    args: {"Key": "roster_view", "Name": "Front of house", "Active": true}
+  resource.taskGroupSetup.createOrReplace:
+    args: {"Key": "roster_view", "Name": "Front of house", "Active": true}
+  resource.taskGroupSetup.delete:
+    args: {"id": 1}
+  resource.taskGroupSetup.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.taskGroupSetup.get:
+    args: {"id": 1}
+  resource.taskGroupSetup.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.taskGroupSetup.getFieldInfo:
+    args: {}
+  resource.taskGroupSetup.list:
+    args: {}
+  resource.taskGroupSetup.listComments:
+    args: {"id": 1}
+  resource.taskGroupSetup.listHistory:
+    args: {"id": 1}
+  resource.taskGroupSetup.predict:
+    args: {}
+  resource.taskGroupSetup.replace:
+    args: {"id": 1}
+  resource.taskGroupSetup.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.taskGroupSetup.update:
+    args: {"id": 1}
+  resource.taskOpunitConfig.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.taskOpunitConfig.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.taskOpunitConfig.get:
+    args: {"id": 1}
+  resource.taskOpunitConfig.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.taskOpunitConfig.getFieldInfo:
+    args: {}
+  resource.taskOpunitConfig.list:
+    args: {}
+  resource.taskOpunitConfig.listComments:
+    args: {"id": 1}
+  resource.taskOpunitConfig.listHistory:
+    args: {"id": 1}
+  resource.taskOpunitConfig.predict:
+    args: {}
+  resource.taskOpunitConfig.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.taskSetup.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.taskSetup.bulkUpsert:
+    args: {"records": [{}]}
+  resource.taskSetup.create:
+    args: {"GroupId": 1, "Type": 1, "Parent": 1, "Question": "Did you take your full meal break?", "OnYes": "Yes", "OnNo": "No", "RenderFunc": "text", "SupercedePrev": true}
+  resource.taskSetup.createOrReplace:
+    args: {"GroupId": 1, "Type": 1, "Parent": 1, "Question": "Did you take your full meal break?", "OnYes": "Yes", "OnNo": "No", "RenderFunc": "text", "SupercedePrev": true}
+  resource.taskSetup.delete:
+    args: {"id": 1}
+  resource.taskSetup.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.taskSetup.get:
+    args: {"id": 1}
+  resource.taskSetup.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.taskSetup.getFieldInfo:
+    args: {}
+  resource.taskSetup.list:
+    args: {}
+  resource.taskSetup.listComments:
+    args: {"id": 1}
+  resource.taskSetup.listHistory:
+    args: {"id": 1}
+  resource.taskSetup.predict:
+    args: {}
+  resource.taskSetup.replace:
+    args: {"id": 1}
+  resource.taskSetup.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.taskSetup.update:
+    args: {"id": 1}
+  resource.team.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.team.bulkUpsert:
+    args: {"records": [{}]}
+  resource.team.create:
+    args: {"LeaderEmployee": 1, "Name": "Front of house"}
+  resource.team.createOrReplace:
+    args: {"LeaderEmployee": 1, "Name": "Front of house"}
+  resource.team.delete:
+    args: {"id": 1}
+  resource.team.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.team.get:
+    args: {"id": 1}
+  resource.team.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.team.getFieldInfo:
+    args: {}
+  resource.team.list:
+    args: {}
+  resource.team.listComments:
+    args: {"id": 1}
+  resource.team.listHistory:
+    args: {"id": 1}
+  resource.team.predict:
+    args: {}
+  resource.team.replace:
+    args: {"id": 1}
+  resource.team.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.team.update:
+    args: {"id": 1}
+  resource.timesheet.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.timesheet.bulkUpsert:
+    args: {"records": [{}]}
+  resource.timesheet.create:
+    args: {"Employee": 1, "StartTime": 1, "Mealbreak": "2026-04-09T10:00:00Z", "TotalTime": 1, "TotalTimeInv": 1, "Disputed": true, "TimeApproved": true, "ValidationFlag": 1, "Invoiced": true, "PayRuleApproved": true, "PayStaged": true, "PaycycleId": 1, "ReviewState": 1}
+  resource.timesheet.createOrReplace:
+    args: {"Employee": 1, "StartTime": 1, "Mealbreak": "2026-04-09T10:00:00Z", "TotalTime": 1, "TotalTimeInv": 1, "Disputed": true, "TimeApproved": true, "ValidationFlag": 1, "Invoiced": true, "PayRuleApproved": true, "PayStaged": true, "PaycycleId": 1, "ReviewState": 1}
+  resource.timesheet.delete:
+    args: {"id": 1}
+  resource.timesheet.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.timesheet.get:
+    args: {"id": 1}
+  resource.timesheet.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.timesheet.getFieldInfo:
+    args: {}
+  resource.timesheet.list:
+    args: {}
+  resource.timesheet.listComments:
+    args: {"id": 1}
+  resource.timesheet.listHistory:
+    args: {"id": 1}
+  resource.timesheet.predict:
+    args: {}
+  resource.timesheet.replace:
+    args: {"id": 1}
+  resource.timesheet.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.timesheet.update:
+    args: {"id": 1}
+  resource.timesheetExport.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.timesheetExport.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.timesheetExport.get:
+    args: {"id": 1}
+  resource.timesheetExport.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.timesheetExport.getFieldInfo:
+    args: {}
+  resource.timesheetExport.list:
+    args: {}
+  resource.timesheetExport.listComments:
+    args: {"id": 1}
+  resource.timesheetExport.listHistory:
+    args: {"id": 1}
+  resource.timesheetExport.predict:
+    args: {}
+  resource.timesheetExport.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.timesheetPayForecast.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.timesheetPayForecast.bulkUpsert:
+    args: {"records": [{}]}
+  resource.timesheetPayForecast.create:
+    args: {"Timesheet": 1, "PayRule": 1}
+  resource.timesheetPayForecast.createOrReplace:
+    args: {"Timesheet": 1, "PayRule": 1}
+  resource.timesheetPayForecast.delete:
+    args: {"id": 1}
+  resource.timesheetPayForecast.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.timesheetPayForecast.get:
+    args: {"id": 1}
+  resource.timesheetPayForecast.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.timesheetPayForecast.getFieldInfo:
+    args: {}
+  resource.timesheetPayForecast.list:
+    args: {}
+  resource.timesheetPayForecast.listComments:
+    args: {"id": 1}
+  resource.timesheetPayForecast.listHistory:
+    args: {"id": 1}
+  resource.timesheetPayForecast.predict:
+    args: {}
+  resource.timesheetPayForecast.replace:
+    args: {"id": 1}
+  resource.timesheetPayForecast.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.timesheetPayForecast.update:
+    args: {"id": 1}
+  resource.timesheetPayReturn.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.timesheetPayReturn.bulkUpsert:
+    args: {"records": [{}]}
+  resource.timesheetPayReturn.create:
+    args: {"Timesheet": 1, "PayRule": 1}
+  resource.timesheetPayReturn.createOrReplace:
+    args: {"Timesheet": 1, "PayRule": 1}
+  resource.timesheetPayReturn.delete:
+    args: {"id": 1}
+  resource.timesheetPayReturn.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.timesheetPayReturn.get:
+    args: {"id": 1}
+  resource.timesheetPayReturn.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.timesheetPayReturn.getFieldInfo:
+    args: {}
+  resource.timesheetPayReturn.list:
+    args: {}
+  resource.timesheetPayReturn.listComments:
+    args: {"id": 1}
+  resource.timesheetPayReturn.listHistory:
+    args: {"id": 1}
+  resource.timesheetPayReturn.predict:
+    args: {}
+  resource.timesheetPayReturn.replace:
+    args: {"id": 1}
+  resource.timesheetPayReturn.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.timesheetPayReturn.update:
+    args: {"id": 1}
+  resource.timesheetPayReturnDetail.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.timesheetPayReturnDetail.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.timesheetPayReturnDetail.get:
+    args: {"id": 1}
+  resource.timesheetPayReturnDetail.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.timesheetPayReturnDetail.getFieldInfo:
+    args: {}
+  resource.timesheetPayReturnDetail.list:
+    args: {}
+  resource.timesheetPayReturnDetail.listComments:
+    args: {"id": 1}
+  resource.timesheetPayReturnDetail.listHistory:
+    args: {"id": 1}
+  resource.timesheetPayReturnDetail.predict:
+    args: {}
+  resource.timesheetPayReturnDetail.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.trainingModule.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.trainingModule.bulkUpsert:
+    args: {"records": [{}]}
+  resource.trainingModule.create:
+    args: {"Title": "Weekend roster changes", "Provider": "xero", "TimeRequiredDays": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.trainingModule.createOrReplace:
+    args: {"Title": "Weekend roster changes", "Provider": "xero", "TimeRequiredDays": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.trainingModule.delete:
+    args: {"id": 1}
+  resource.trainingModule.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.trainingModule.get:
+    args: {"id": 1}
+  resource.trainingModule.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.trainingModule.getFieldInfo:
+    args: {}
+  resource.trainingModule.list:
+    args: {}
+  resource.trainingModule.listComments:
+    args: {"id": 1}
+  resource.trainingModule.listHistory:
+    args: {"id": 1}
+  resource.trainingModule.predict:
+    args: {}
+  resource.trainingModule.replace:
+    args: {"id": 1}
+  resource.trainingModule.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.trainingModule.update:
+    args: {"id": 1}
+  resource.trainingRecord.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.trainingRecord.bulkUpsert:
+    args: {"records": [{}]}
+  resource.trainingRecord.create:
+    args: {"Employee": 1, "Module": 1, "TrainingDate": "2026-04-09T10:00:00Z", "Active": true}
+  resource.trainingRecord.createOrReplace:
+    args: {"Employee": 1, "Module": 1, "TrainingDate": "2026-04-09T10:00:00Z", "Active": true}
+  resource.trainingRecord.delete:
+    args: {"id": 1}
+  resource.trainingRecord.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.trainingRecord.get:
+    args: {"id": 1}
+  resource.trainingRecord.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.trainingRecord.getFieldInfo:
+    args: {}
+  resource.trainingRecord.list:
+    args: {}
+  resource.trainingRecord.listComments:
+    args: {"id": 1}
+  resource.trainingRecord.listHistory:
+    args: {"id": 1}
+  resource.trainingRecord.predict:
+    args: {}
+  resource.trainingRecord.replace:
+    args: {"id": 1}
+  resource.trainingRecord.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.trainingRecord.update:
+    args: {"id": 1}
+  resource.webhook.addComment:
+    args: {"id": 1, "Comment": "Covering the morning shift for Sam."}
+  resource.webhook.bulkUpsert:
+    args: {"records": [{}]}
+  resource.webhook.create:
+    args: {"Topic": "Timesheet.Insert", "Address": "123 George St, Sydney NSW 2000", "Type": "Default", "Enabled": true}
+  resource.webhook.createOrReplace:
+    args: {"Topic": "Timesheet.Insert", "Address": "123 George St, Sydney NSW 2000", "Type": "Default", "Enabled": true}
+  resource.webhook.delete:
+    args: {"id": 1}
+  resource.webhook.deleteComment:
+    args: {"id": 1, "commentId": 1}
+  resource.webhook.get:
+    args: {"id": 1}
+  resource.webhook.getAsOf:
+    args: {"id": 1, "timestamp": 1}
+  resource.webhook.getFieldInfo:
+    args: {}
+  resource.webhook.list:
+    args: {}
+  resource.webhook.listComments:
+    args: {"id": 1}
+  resource.webhook.listHistory:
+    args: {"id": 1}
+  resource.webhook.predict:
+    args: {}
+  resource.webhook.replace:
+    args: {"id": 1}
+  resource.webhook.search:
+    args: {"search": {"s1": {"field": "Id", "data": 1, "type": "ge"}}, "max": 100}
+  resource.webhook.update:
+    args: {"id": 1}
+  schedule.getFilters:
+    args: {}
+  scheduleAgent.listLate:
+    args: {"startDate": "2026-04-06"}
+  scheduleAgent.upsertShifts:
+    args: {}
+  scheduleTemplates.create:
+    args: {}
+  scheduleTemplates.deleteMany:
+    args: {}
+  scheduleTemplates.load:
+    args: {}
+  sessions.listHistory:
+    args: {"startTime": "2026-04-06T00:00:00Z", "endTime": "2026-04-12T23:59:59Z"}
+  shifts.approveBids:
+    args: {}
+  shifts.autoBuild:
+    args: {}
+  shifts.autoFill:
+    args: {}
+  shifts.cancelOffers:
+    args: {}
+  shifts.checkConsent:
+    args: {}
+  shifts.confirmSwap:
+    args: {}
+  shifts.copy:
+    args: {}
+  shifts.create:
+    args: {}
+  shifts.createConsents:
+    args: {}
+  shifts.declineBids:
+    args: {}
+  shifts.declineSwap:
+    args: {}
+  shifts.delete:
+    args: {"id": 1}
+  shifts.deleteMatching:
+    args: {}
+  shifts.deleteOpenInvitations:
+    args: {"id": 1}
+  shifts.get:
+    args: {"id": 1}
+  shifts.getBidsStatusCounts:
+    args: {"id": 1}
+  shifts.getCopyStatus:
+    args: {"jobId": "6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f"}
+  shifts.getDefaults:
+    args: {}
+  shifts.getManyDefaults:
+    args: {}
+  shifts.getOpenStatusCounts:
+    args: {"id": 1}
+  shifts.getPendingSwap:
+    args: {"shiftId": 1}
+  shifts.getPermissions:
+    args: {"id": 1}
+  shifts.getPublishStatus:
+    args: {"jobId": "6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f"}
+  shifts.link:
+    args: {}
+  shifts.list:
+    args: {"employee": "1"}
+  shifts.listAggregated:
+    args: {"employee": "1"}
+  shifts.listHistory:
+    args: {"id": 1}
+  shifts.listLog:
+    args: {"id": 1}
+  shifts.listOpen:
+    args: {}
+  shifts.listOpenInvitations:
+    args: {"id": 1}
+  shifts.listOpenPendingApproval:
+    args: {}
+  shifts.listRosters:
+    args: {}
+  shifts.listSwapsPendingApproval:
+    args: {}
+  shifts.notifyOffers:
+    args: {}
+  shifts.patchMany:
+    args: {}
+  shifts.previewPublish:
+    args: {}
+  shifts.publish:
+    args: {}
+  shifts.recommendSwap:
+    args: {}
+  shifts.resave:
+    args: {}
+  shifts.resumePublish:
+    args: {"jobId": "6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f"}
+  shifts.searchMine:
+    args: {}
+  shifts.split:
+    args: {}
+  shifts.suggestEmployees:
+    args: {}
+  shifts.update:
+    args: {"id": 1}
+  shifts.updateMany:
+    args: {}
+  shifts.updateOpenShiftStatus:
+    args: {"id": 1}
+  shifts.upsertMany:
+    args: {}
+  shifts.validate:
+    args: {}
+  subscription.get:
+    args: {}
+  subscription.listAddOns:
+    args: {}
+  subscription.updateAddOns:
+    args: {}
+  supervise.employees.addLocation:
+    args: {"employeeId": 1, "locationId": 1, "intAgreementId": 1, "blnSetPrimary": false}
+  supervise.employees.delete:
+    args: {"employeeId": 1}
+  supervise.employees.get:
+    args: {"employeeId": 1}
+  supervise.employees.getShiftInfo:
+    args: {"employeeId": "1"}
+  supervise.employees.invite:
+    args: {"employeeId": 1}
+  supervise.employees.list:
+    args: {}
+  supervise.employees.reactivate:
+    args: {"employeeId": 1}
+  supervise.employees.removeLocation:
+    args: {"employeeId": 1, "locationId": 1}
+  supervise.employees.setAwardFromLibrary:
+    args: {"employeeId": 1, "strCountryCode": "au", "strAwardCode": "casual-2021-11-01-aea-2"}
+  supervise.employees.terminate:
+    args: {"employeeId": 1}
+  supervise.employees.update:
+    args: {"employeeId": 1, "Phone": "0212345678"}
+  supervise.leave.listForEmployee:
+    args: {"employeeId": "1"}
+  supervise.rosters.getRecommendations:
+    args: {"rosterId": 1}
+  supervise.rosters.listRecent:
+    args: {}
+  supervise.timesheets.end:
+    args: {"intTimesheetId": 65, "intMealbreakMinute": 0}
+  supervise.timesheets.getDetails:
+    args: {"timesheetId": 1}
+  supervise.timesheets.pause:
+    args: {"intTimesheetId": 65, "intMealbreakMinute": 0}
+  supervise.timesheets.start:
+    args: {"intOpunitId": 1, "intEmployeeId": 1}
+  supervise.unavailability.listForEmployee:
+    args: {"employeeId": "1"}
+  time.get:
+    args: {}
+  time.getForLocation:
+    args: {"locationId": 1}
+  timesheetApproval.addComment:
+    args: {"parent": 1}
+  timesheetApproval.approve:
+    args: {"id": 1}
+  timesheetApproval.approveMany:
+    args: {}
+  timesheetApproval.approveRoster:
+    args: {"id": 1}
+  timesheetApproval.approveRosterSync:
+    args: {"id": 1}
+  timesheetApproval.approveSync:
+    args: {"id": 1}
+  timesheetApproval.approveTime:
+    args: {"id": 1}
+  timesheetApproval.approveTimeMany:
+    args: {}
+  timesheetApproval.approveTimeRoster:
+    args: {"id": 1}
+  timesheetApproval.approveTimeRosterSync:
+    args: {"id": 1}
+  timesheetApproval.approveTimeSync:
+    args: {"id": 1}
+  timesheetApproval.cancelDisputeAttestation:
+    args: {"id": 1}
+  timesheetApproval.confirmAttestation:
+    args: {"id": 1}
+  timesheetApproval.create:
+    args: {}
+  timesheetApproval.discard:
+    args: {"id": 1}
+  timesheetApproval.discardMany:
+    args: {}
+  timesheetApproval.discardRoster:
+    args: {"id": 1}
+  timesheetApproval.disputeAttestation:
+    args: {"id": 1}
+  timesheetApproval.endShift:
+    args: {"id": 1}
+  timesheetApproval.forecastMany:
+    args: {}
+  timesheetApproval.getApplicableRangeSummary:
+    args: {"id": 1}
+  timesheetApproval.getConfig:
+    args: {}
+  timesheetApproval.getPayReturnRates:
+    args: {"id": 1}
+  timesheetApproval.getPaySuggestion:
+    args: {"id": 1}
+  timesheetApproval.getRoster:
+    args: {"rosterId": 1}
+  timesheetApproval.listEmployeesByStatus:
+    args: {}
+  timesheetApproval.listQuestions:
+    args: {"timesheetId": 1}
+  timesheetApproval.markPaid:
+    args: {"id": 1}
+  timesheetApproval.markPaidMany:
+    args: {}
+  timesheetApproval.markUnpaid:
+    args: {"id": 1}
+  timesheetApproval.markUnpaidMany:
+    args: {}
+  timesheetApproval.reapprove:
+    args: {"id": 1}
+  timesheetApproval.reinstate:
+    args: {"id": 1}
+  timesheetApproval.resolveDisputedAttestation:
+    args: {"id": 1}
+  timesheetApproval.suggestRounding:
+    args: {"id": 1}
+  timesheetApproval.unapprovePay:
+    args: {"id": 1}
+  timesheetApproval.unapprovePayMany:
+    args: {}
+  timesheetApproval.unapproveTime:
+    args: {"id": 1}
+  timesheetApproval.unapproveTimeMany:
+    args: {}
+  timesheetApproval.update:
+    args: {"id": 1}
+  timesheetApproval.validateCreate:
+    args: {}
+  timesheetApproval.validateUpdate:
+    args: {"id": 1}
+  timesheetExport.getConfig:
+    args: {}
+  timesheetExport.getFeatureStatus:
+    args: {}
+  timesheetExport.getRateSummary:
+    args: {}
+  timesheetExport.getSummary:
+    args: {}
+  timesheetExport.listPayPeriodFilters:
+    args: {}
+  timesheetExport.refreshEmployeeFilters:
+    args: {}
+  timesheetExport.refreshLocationFilters:
+    args: {}
+  timesheetExport.refreshPayCenterFilters:
+    args: {}
+  timesheets.autoEnd:
+    args: {"id": "1"}
+  timesheets.create:
+    args: {}
+  timesheets.delete:
+    args: {"id": "1"}
+  timesheets.end:
+    args: {"id": "1"}
+  timesheets.export:
+    args: {}
+  timesheets.get:
+    args: {"id": "1"}
+  timesheets.list:
+    args: {}
+  timesheets.listForExport:
+    args: {"exportId": "41"}
+  timesheets.pause:
+    args: {}
+  timesheets.start:
+    args: {}
+  timesheets.update:
+    args: {"id": "1"}
+  weather.getLocationDaily:
+    args: {"locationId": 1, "fromDate": "2026-04-06", "toDate": "2026-04-12", "unit": "DEFAULT_UNIT"}
+  webhooks.trigger:
+    args: {}
+  webhooks.triggerBulk:
+    args: {}
