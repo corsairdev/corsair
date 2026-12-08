@@ -29,7 +29,7 @@ export type MicrosoftBookingsPluginOptions = {
 	/** Optional access token for a short-lived run. */
 	key?: string;
 	/**
-	 * Override the API base for a trusted proxy or environment.
+	 * Use a trusted API proxy for the default tenant.
 	 */
 	baseUrl?: string;
 	hooks?: InternalMicrosoftBookingsPlugin['hooks'];
@@ -141,7 +141,8 @@ export function microsoftbookings<
 		})(),
 		keyBuilder: async (ctx: MicrosoftBookingsKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
+				return options.key;
 
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {

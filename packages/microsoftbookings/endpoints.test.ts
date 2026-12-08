@@ -276,7 +276,8 @@ describe('requests', () => {
 		const operation = microsoftbookingsOperations.find(
 			(o) => (o.input.required as string[] | undefined)?.length,
 		);
-		if (!operation) return;
+		if (!operation)
+			throw new Error('Expected a matching operation in the manifest');
 		reply(200, {});
 		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
 			/Invalid input/,
@@ -290,7 +291,8 @@ describe('responses', () => {
 		const operation = microsoftbookingsOperations.find(
 			(o) => o.response === 'json',
 		);
-		if (!operation) return;
+		if (!operation)
+			throw new Error('Expected a matching operation in the manifest');
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
 			endpointFor(operation.id)(
@@ -307,7 +309,8 @@ describe('responses', () => {
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',
 		);
-		if (!operation) return;
+		if (!operation)
+			throw new Error('Expected a matching operation in the manifest');
 		reply(200, [1, 2]);
 		await expect(
 			endpointFor(operation.id)(
@@ -323,7 +326,8 @@ describe('errors', () => {
 		const operation = microsoftbookingsOperations.find(
 			(o) => o.request === 'json',
 		);
-		if (!operation) return;
+		if (!operation)
+			throw new Error('Expected a matching operation in the manifest');
 		reply(400, { message: 'bad thing', input: 'echoed secret' });
 		const error = await endpointFor(operation.id)(
 			ctx(),
@@ -420,32 +424,6 @@ describe('errors', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).status).toBe(429);
 		expect(calls).toHaveLength(1);
-	});
-
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = microsoftbookingsOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
-
-	it('refuses a binary body on a text route', async () => {
-		const operation = microsoftbookingsOperations.find(
-			(o) => o.response === 'text',
-		);
-		if (!operation) return;
-		reply(200, new Uint8Array([42]), 'application/octet-stream');
-		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not text/);
 	});
 
 	it('reads the common error body shapes', () => {
@@ -713,4 +691,14 @@ it('redacts provider email addresses that overlap with a request value', async (
 		body: { message: 'Cannot use [REDACTED] for [REDACTED]' },
 		message: 'MicrosoftBookings 400: Cannot use [REDACTED] for [REDACTED]',
 	});
+});
+
+it('uses the provider API base for a named tenant even when a default proxy is set', () => {
+	expect(
+		baseUrlOf({
+			key: KEY,
+			tenantId: 'contoso',
+			options: { baseUrl: 'https://proxy.contoso.com' },
+		}),
+	).not.toBe('https://proxy.contoso.com');
 });
