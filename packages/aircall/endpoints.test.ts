@@ -458,3 +458,40 @@ it('rejects invalid JSON and a malformed call collection', async () => {
 		'documented schema',
 	);
 });
+
+it('rejects object tags and sends integer tag IDs', async () => {
+	await expect(
+		endpointFor('calls.search')(ctx(), { tags: [{ id: 7 }] }),
+	).rejects.toThrow('tags');
+	expect(calls).toHaveLength(0);
+	reply(200, { calls: [] });
+	await endpointFor('calls.search')(ctx(), { tags: [7, 8] });
+	expect(new URL(calls[0]?.url ?? '').searchParams.getAll('tags')).toEqual([
+		'7',
+		'8',
+	]);
+});
+
+it('returns the documented short URL fields on an expanded call', async () => {
+	const call = {
+		id: 812,
+		recording_short_url: 'https://example.test/r',
+		voicemail_short_url: null,
+	};
+	reply(200, { call });
+	await expect(
+		endpointFor('calls.get')(ctx(), { id: 812, fetch_short_urls: true }),
+	).resolves.toEqual({ call });
+});
+
+it.each([200, 204])(
+	'accepts a bodyless %s response after deleting a team',
+	async (status) => {
+		reply(status, undefined);
+		await expect(
+			endpointFor('teams.delete')(ctx(), { id: 679 }),
+		).resolves.toEqual({ success: true });
+		expect(calls[0]?.method).toBe('DELETE');
+		expect(new URL(calls[0]?.url ?? '').pathname).toBe('/v1/teams/679');
+	},
+);

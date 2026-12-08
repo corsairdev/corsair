@@ -1,8 +1,8 @@
 // Generated from the Aircall API reference (https://developers.aircall.io/api-references,
 // fetched 2026-12-08); aircall-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
-// make every field optional and nullable and keep unknown fields, matching how
-// the zod output schemas parse. Regenerate rather than edit.
+// make every declared field optional and nullable. Zod preserves additional
+// response fields at runtime. Regenerate rather than edit.
 
 export type AircallJsonValue =
 	| null
@@ -201,7 +201,7 @@ export type AircallOperationInputs = {
 		/** The calling or receiving phone number of Calls. */
 		phone_number?: string;
 		/** Array of Tags IDs. Implemented as an AND condition: Aircall will search for Calls matching all the tags present in this array. */
-		tags?: Array<AircallJsonValue>;
+		tags?: Array<number>;
 		/** When set to true , adds contacts details in response. */
 		fetch_contact?: boolean;
 		/** When set to true , adds short urls in response. */
@@ -794,6 +794,8 @@ export type AircallOperationOutputs = {
 					destination?: string | null;
 				} | null;
 			}> | null;
+			recording_short_url?: string | null;
+			voicemail_short_url?: string | null;
 		} | null;
 	};
 	'calls.getActionItems': AircallJsonValue;
@@ -1042,6 +1044,8 @@ export type AircallOperationOutputs = {
 					destination?: string | null;
 				} | null;
 			}> | null;
+			recording_short_url?: string | null;
+			voicemail_short_url?: string | null;
 		}> | null;
 	};
 	'calls.pauseRecording': {
@@ -1163,6 +1167,8 @@ export type AircallOperationOutputs = {
 					destination?: string | null;
 				} | null;
 			}> | null;
+			recording_short_url?: string | null;
+			voicemail_short_url?: string | null;
 		}> | null;
 	};
 	'calls.sendInsightCards': AircallJsonValue;
@@ -1704,7 +1710,10 @@ export type AircallOperationOutputs = {
 			users?: Array<AircallJsonValue> | null;
 		} | null;
 	};
-	'teams.delete': AircallJsonValue;
+	'teams.delete': {
+		/** Aircall accepted the call; it answered with no body. */
+		success: true;
+	};
 	'teams.get': {
 		team?: {
 			id?: number | null;
