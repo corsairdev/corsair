@@ -1,0 +1,3878 @@
+---
+title: "Crisp webhooks"
+sidebarTitle: "Webhooks"
+description: "Crisp incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Crisp plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/crisp/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `browsingRequestInitiated` (`browsingRequestInitiated`)
+- `browsingRequestRejected` (`browsingRequestRejected`)
+- `bucketUrlAvatarGenerated` (`bucketUrlAvatarGenerated`)
+- `bucketUrlCampaignGenerated` (`bucketUrlCampaignGenerated`)
+- `bucketUrlHelpdeskGenerated` (`bucketUrlHelpdeskGenerated`)
+- `bucketUrlProcessingGenerated` (`bucketUrlProcessingGenerated`)
+- `bucketUrlStatusGenerated` (`bucketUrlStatusGenerated`)
+- `bucketUrlUploadGenerated` (`bucketUrlUploadGenerated`)
+- `bucketUrlWebsiteGenerated` (`bucketUrlWebsiteGenerated`)
+- `callRequestInitiated` (`callRequestInitiated`)
+- `callRequestRejected` (`callRequestRejected`)
+- `emailSubscribe` (`emailSubscribe`)
+- `emailTrackView` (`emailTrackView`)
+- `identityVerifyRequest` (`identityVerifyRequest`)
+- `messageAcknowledgeDelivered` (`messageAcknowledgeDelivered`)
+- `messageAcknowledgeIgnored` (`messageAcknowledgeIgnored`)
+- `messageAcknowledgeReadReceived` (`messageAcknowledgeReadReceived`)
+- `messageAcknowledgeReadSend` (`messageAcknowledgeReadSend`)
+- `messageAcknowledgeUnreadSend` (`messageAcknowledgeUnreadSend`)
+- `messageComposeReceive` (`messageComposeReceive`)
+- `messageComposeSend` (`messageComposeSend`)
+- `messageNotifyUnreadReceived` (`messageNotifyUnreadReceived`)
+- `messageNotifyUnreadSend` (`messageNotifyUnreadSend`)
+- `messageReceived` (`messageReceived`)
+- `messageRemoved` (`messageRemoved`)
+- `messageSend` (`messageSend`)
+- `messageUpdated` (`messageUpdated`)
+- `peopleBindSession` (`peopleBindSession`)
+- `peopleProfileCreated` (`peopleProfileCreated`)
+- `peopleProfileRemoved` (`peopleProfileRemoved`)
+- `peopleProfileUpdated` (`peopleProfileUpdated`)
+- `peopleSyncProfile` (`peopleSyncProfile`)
+- `planSubscriptionUpdated` (`planSubscriptionUpdated`)
+- `pluginChannel` (`pluginChannel`)
+- `pluginEvent` (`pluginEvent`)
+- `pluginSettingsSaved` (`pluginSettingsSaved`)
+- `pluginSubscriptionUpdated` (`pluginSubscriptionUpdated`)
+- `sessionError` (`sessionError`)
+- `sessionRemoved` (`sessionRemoved`)
+- `sessionRequestInitiated` (`sessionRequestInitiated`)
+- `sessionSetAddress` (`sessionSetAddress`)
+- `sessionSetAvatar` (`sessionSetAvatar`)
+- `sessionSetBlock` (`sessionSetBlock`)
+- `sessionSetClosed` (`sessionSetClosed`)
+- `sessionSetData` (`sessionSetData`)
+- `sessionSetEmail` (`sessionSetEmail`)
+- `sessionSetInbox` (`sessionSetInbox`)
+- `sessionSetLock` (`sessionSetLock`)
+- `sessionSetMentions` (`sessionSetMentions`)
+- `sessionSetNickname` (`sessionSetNickname`)
+- `sessionSetOpened` (`sessionSetOpened`)
+- `sessionSetOrigin` (`sessionSetOrigin`)
+- `sessionSetParticipants` (`sessionSetParticipants`)
+- `sessionSetPhone` (`sessionSetPhone`)
+- `sessionSetRouting` (`sessionSetRouting`)
+- `sessionSetSegments` (`sessionSetSegments`)
+- `sessionSetState` (`sessionSetState`)
+- `sessionSetSubject` (`sessionSetSubject`)
+- `sessionSyncCapabilities` (`sessionSyncCapabilities`)
+- `sessionSyncEvents` (`sessionSyncEvents`)
+- `sessionSyncGeolocation` (`sessionSyncGeolocation`)
+- `sessionSyncLocales` (`sessionSyncLocales`)
+- `sessionSyncNetwork` (`sessionSyncNetwork`)
+- `sessionSyncPages` (`sessionSyncPages`)
+- `sessionSyncRating` (`sessionSyncRating`)
+- `sessionSyncSystem` (`sessionSyncSystem`)
+- `sessionSyncTimezone` (`sessionSyncTimezone`)
+- `sessionSyncTopic` (`sessionSyncTopic`)
+- `sessionUpdateAvailability` (`sessionUpdateAvailability`)
+- `sessionUpdateVerify` (`sessionUpdateVerify`)
+- `websiteUpdateOperatorsAvailability` (`websiteUpdateOperatorsAvailability`)
+- `websiteUpdateVisitorsCount` (`websiteUpdateVisitorsCount`)
+- `websiteUsersAvailable` (`websiteUsersAvailable`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Browsing Request Initiated
+
+### Browsing Request Initiated
+
+`browsingRequestInitiated`
+
+Crisp browsing:request:initiated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `browsing:request:initiated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  browsing_id?: string | null,
+  browsing_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        browsingRequestInitiated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Browsing Request Rejected
+
+### Browsing Request Rejected
+
+`browsingRequestRejected`
+
+Crisp browsing:request:rejected delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `browsing:request:rejected` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        browsingRequestRejected: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Bucket Url Avatar Generated
+
+### Bucket Url Avatar Generated
+
+`bucketUrlAvatarGenerated`
+
+Crisp bucket:url:avatar:generated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `bucket:url:avatar:generated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  from?: string | null,
+  id?: string | null,
+  identifier?: string | null,
+  resource?: Record<string, any> | null,
+  policy?: Record<string, any> | null,
+  type?: string | null,
+  url?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        bucketUrlAvatarGenerated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Bucket Url Campaign Generated
+
+### Bucket Url Campaign Generated
+
+`bucketUrlCampaignGenerated`
+
+Crisp bucket:url:campaign:generated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `bucket:url:campaign:generated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  from?: string | null,
+  id?: string | null,
+  identifier?: string | null,
+  resource?: Record<string, any> | null,
+  policy?: Record<string, any> | null,
+  type?: string | null,
+  url?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        bucketUrlCampaignGenerated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Bucket Url Helpdesk Generated
+
+### Bucket Url Helpdesk Generated
+
+`bucketUrlHelpdeskGenerated`
+
+Crisp bucket:url:helpdesk:generated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `bucket:url:helpdesk:generated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  from?: string | null,
+  id?: string | null,
+  identifier?: string | null,
+  resource?: Record<string, any> | null,
+  policy?: Record<string, any> | null,
+  type?: string | null,
+  url?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        bucketUrlHelpdeskGenerated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Bucket Url Processing Generated
+
+### Bucket Url Processing Generated
+
+`bucketUrlProcessingGenerated`
+
+Crisp bucket:url:processing:generated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `bucket:url:processing:generated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  from?: string | null,
+  id?: string | null,
+  identifier?: string | null,
+  resource?: Record<string, any> | null,
+  policy?: Record<string, any> | null,
+  type?: string | null,
+  url?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        bucketUrlProcessingGenerated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Bucket Url Status Generated
+
+### Bucket Url Status Generated
+
+`bucketUrlStatusGenerated`
+
+Crisp bucket:url:status:generated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `bucket:url:status:generated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  from?: string | null,
+  id?: string | null,
+  identifier?: string | null,
+  resource?: Record<string, any> | null,
+  policy?: Record<string, any> | null,
+  type?: string | null,
+  url?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        bucketUrlStatusGenerated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Bucket Url Upload Generated
+
+### Bucket Url Upload Generated
+
+`bucketUrlUploadGenerated`
+
+Crisp bucket:url:upload:generated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `bucket:url:upload:generated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  from?: string | null,
+  id?: string | null,
+  identifier?: string | null,
+  resource?: Record<string, any> | null,
+  policy?: Record<string, any> | null,
+  type?: string | null,
+  url?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        bucketUrlUploadGenerated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Bucket Url Website Generated
+
+### Bucket Url Website Generated
+
+`bucketUrlWebsiteGenerated`
+
+Crisp bucket:url:website:generated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `bucket:url:website:generated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  from?: string | null,
+  id?: string | null,
+  identifier?: string | null,
+  resource?: Record<string, any> | null,
+  policy?: Record<string, any> | null,
+  type?: string | null,
+  url?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        bucketUrlWebsiteGenerated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Call Request Initiated
+
+### Call Request Initiated
+
+`callRequestInitiated`
+
+Crisp call:request:initiated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `call:request:initiated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  call_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        callRequestInitiated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Call Request Rejected
+
+### Call Request Rejected
+
+`callRequestRejected`
+
+Crisp call:request:rejected delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `call:request:rejected` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  call_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        callRequestRejected: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Email Subscribe
+
+### Email Subscribe
+
+`emailSubscribe`
+
+Crisp email:subscribe delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `email:subscribe` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  email?: string | null,
+  subscribed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        emailSubscribe: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Email Track View
+
+### Email Track View
+
+`emailTrackView`
+
+Crisp email:track:view delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `email:track:view` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  type?: string | null,
+  identifier?: string | null,
+  mode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        emailTrackView: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Identity Verify Request
+
+### Identity Verify Request
+
+`identityVerifyRequest`
+
+Crisp identity:verify:request delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `identity:verify:request` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  plugin_id?: string | null,
+  session_id?: string | null,
+  target?: string | null,
+  code?: string | null,
+  confirm_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        identityVerifyRequest: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Acknowledge Delivered
+
+### Message Acknowledge Delivered
+
+`messageAcknowledgeDelivered`
+
+Crisp message:acknowledge:delivered delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:acknowledge:delivered` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  origin?: string | null,
+  fingerprints?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageAcknowledgeDelivered: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Acknowledge Ignored
+
+### Message Acknowledge Ignored
+
+`messageAcknowledgeIgnored`
+
+Crisp message:acknowledge:ignored delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:acknowledge:ignored` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  origin?: string | null,
+  fingerprints?: any[] | null,
+  details?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageAcknowledgeIgnored: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Acknowledge Read Received
+
+### Message Acknowledge Read Received
+
+`messageAcknowledgeReadReceived`
+
+Crisp message:acknowledge:read:received delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:acknowledge:read:received` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  origin?: string | null,
+  fingerprints?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageAcknowledgeReadReceived: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Acknowledge Read Send
+
+### Message Acknowledge Read Send
+
+`messageAcknowledgeReadSend`
+
+Crisp message:acknowledge:read:send delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:acknowledge:read:send` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  origin?: string | null,
+  fingerprints?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageAcknowledgeReadSend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Acknowledge Unread Send
+
+### Message Acknowledge Unread Send
+
+`messageAcknowledgeUnreadSend`
+
+Crisp message:acknowledge:unread:send delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:acknowledge:unread:send` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  fingerprints?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageAcknowledgeUnreadSend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Compose Receive
+
+### Message Compose Receive
+
+`messageComposeReceive`
+
+Crisp message:compose:receive delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:compose:receive` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  excerpt?: string | null,
+  timestamp?: number | null,
+  type?: string | null,
+  user?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageComposeReceive: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Compose Send
+
+### Message Compose Send
+
+`messageComposeSend`
+
+Crisp message:compose:send delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:compose:send` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  excerpt?: string | null,
+  timestamp?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageComposeSend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Notify Unread Received
+
+### Message Notify Unread Received
+
+`messageNotifyUnreadReceived`
+
+Crisp message:notify:unread:received delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:notify:unread:received` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageNotifyUnreadReceived: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Notify Unread Send
+
+### Message Notify Unread Send
+
+`messageNotifyUnreadSend`
+
+Crisp message:notify:unread:send delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:notify:unread:send` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageNotifyUnreadSend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Received
+
+### Message Received
+
+`messageReceived`
+
+Crisp message:received delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:received` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  type?: string | null,
+  from?: string | null,
+  origin?: string | null,
+  content?: string | Record<string, any> | null,
+  fingerprint?: number | null,
+  user?: Record<string, any> | null,
+  mentions?: any[] | null,
+  timestamp?: number | null,
+  stamped?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageReceived: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Removed
+
+### Message Removed
+
+`messageRemoved`
+
+Crisp message:removed delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:removed` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  fingerprint?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageRemoved: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Send
+
+### Message Send
+
+`messageSend`
+
+Crisp message:send delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:send` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  type?: string | null,
+  origin?: string | null,
+  content?: string | Record<string, any> | null,
+  timestamp?: number | null,
+  fingerprint?: number | null,
+  from?: string | null,
+  user?: Record<string, any> | null,
+  stamped?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageSend: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message Updated
+
+### Message Updated
+
+`messageUpdated`
+
+Crisp message:updated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message:updated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  fingerprint?: number | null,
+  content?: string | Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        messageUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## People Bind Session
+
+### People Bind Session
+
+`peopleBindSession`
+
+Crisp people:bind:session delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `people:bind:session` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  people_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        peopleBindSession: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## People Profile Created
+
+### People Profile Created
+
+`peopleProfileCreated`
+
+Crisp people:profile:created delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `people:profile:created` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  people_id?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        peopleProfileCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## People Profile Removed
+
+### People Profile Removed
+
+`peopleProfileRemoved`
+
+Crisp people:profile:removed delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `people:profile:removed` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  people_id?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        peopleProfileRemoved: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## People Profile Updated
+
+### People Profile Updated
+
+`peopleProfileUpdated`
+
+Crisp people:profile:updated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `people:profile:updated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  people_id?: string | null,
+  email?: string | null,
+  update?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        peopleProfileUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## People Sync Profile
+
+### People Sync Profile
+
+`peopleSyncProfile`
+
+Crisp people:sync:profile delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `people:sync:profile` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  people_id?: string | null,
+  identity?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        peopleSyncProfile: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Plan Subscription Updated
+
+### Plan Subscription Updated
+
+`planSubscriptionUpdated`
+
+Crisp plan:subscription:updated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `plan:subscription:updated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  plan?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        planSubscriptionUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Plugin Channel
+
+### Plugin Channel
+
+`pluginChannel`
+
+Crisp plugin:channel delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `plugin:channel` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  plugin_id?: string | null,
+  identifier?: string | null,
+  namespace?: string | null,
+  payload?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        pluginChannel: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Plugin Event
+
+### Plugin Event
+
+`pluginEvent`
+
+Crisp plugin:event delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `plugin:event` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  plugin_id?: string | null,
+  urn?: string | null,
+  name?: string | null,
+  data?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        pluginEvent: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Plugin Settings Saved
+
+### Plugin Settings Saved
+
+`pluginSettingsSaved`
+
+Crisp plugin:settings:saved delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `plugin:settings:saved` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  plugin_id?: string | null,
+  settings?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        pluginSettingsSaved: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Plugin Subscription Updated
+
+### Plugin Subscription Updated
+
+`pluginSubscriptionUpdated`
+
+Crisp plugin:subscription:updated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `plugin:subscription:updated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  plugin_id?: string | null,
+  bound?: boolean | null,
+  target?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        pluginSubscriptionUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Error
+
+### Session Error
+
+`sessionError`
+
+Crisp session:error delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:error` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  session_id?: string | null,
+  website_id?: string | null,
+  inbox_id?: any | null,
+  type?: string | null,
+  value?: string | null,
+  previous_value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionError: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Removed
+
+### Session Removed
+
+`sessionRemoved`
+
+Crisp session:removed delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:removed` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionRemoved: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Request Initiated
+
+### Session Request Initiated
+
+`sessionRequestInitiated`
+
+Crisp session:request:initiated delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:request:initiated` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionRequestInitiated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Address
+
+### Session Set Address
+
+`sessionSetAddress`
+
+Crisp session:set_address delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_address` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  address?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetAddress: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Avatar
+
+### Session Set Avatar
+
+`sessionSetAvatar`
+
+Crisp session:set_avatar delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_avatar` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  avatar?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetAvatar: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Block
+
+### Session Set Block
+
+`sessionSetBlock`
+
+Crisp session:set_block delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_block` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  is_blocked?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetBlock: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Closed
+
+### Session Set Closed
+
+`sessionSetClosed`
+
+Crisp session:set_closed delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_closed` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  operator?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetClosed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Data
+
+### Session Set Data
+
+`sessionSetData`
+
+Crisp session:set_data delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_data` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  data?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetData: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Email
+
+### Session Set Email
+
+`sessionSetEmail`
+
+Crisp session:set_email delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_email` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  session_id?: string | null,
+  website_id?: string | null,
+  inbox_id?: any | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetEmail: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Inbox
+
+### Session Set Inbox
+
+`sessionSetInbox`
+
+Crisp session:set_inbox delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_inbox` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: string | null,
+  previous_inbox_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetInbox: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Lock
+
+### Session Set Lock
+
+`sessionSetLock`
+
+Crisp session:set_lock delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_lock` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  is_locked?: boolean | null,
+  locks_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetLock: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Mentions
+
+### Session Set Mentions
+
+`sessionSetMentions`
+
+Crisp session:set_mentions delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_mentions` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  mentions?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetMentions: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Nickname
+
+### Session Set Nickname
+
+`sessionSetNickname`
+
+Crisp session:set_nickname delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_nickname` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  nickname?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetNickname: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Opened
+
+### Session Set Opened
+
+`sessionSetOpened`
+
+Crisp session:set_opened delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_opened` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  operator?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetOpened: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Origin
+
+### Session Set Origin
+
+`sessionSetOrigin`
+
+Crisp session:set_origin delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_origin` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  origin?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetOrigin: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Participants
+
+### Session Set Participants
+
+`sessionSetParticipants`
+
+Crisp session:set_participants delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_participants` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  participants?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetParticipants: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Phone
+
+### Session Set Phone
+
+`sessionSetPhone`
+
+Crisp session:set_phone delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_phone` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetPhone: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Routing
+
+### Session Set Routing
+
+`sessionSetRouting`
+
+Crisp session:set_routing delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_routing` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  routing_id?: string | null,
+  previous_routing_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetRouting: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Segments
+
+### Session Set Segments
+
+`sessionSetSegments`
+
+Crisp session:set_segments delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_segments` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  segments?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetSegments: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set State
+
+### Session Set State
+
+`sessionSetState`
+
+Crisp session:set_state delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_state` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetState: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Set Subject
+
+### Session Set Subject
+
+`sessionSetSubject`
+
+Crisp session:set_subject delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:set_subject` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  subject?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSetSubject: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Sync Capabilities
+
+### Session Sync Capabilities
+
+`sessionSyncCapabilities`
+
+Crisp session:sync:capabilities delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:sync:capabilities` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  capabilities?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSyncCapabilities: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Sync Events
+
+### Session Sync Events
+
+`sessionSyncEvents`
+
+Crisp session:sync:events delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:sync:events` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  events?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSyncEvents: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Sync Geolocation
+
+### Session Sync Geolocation
+
+`sessionSyncGeolocation`
+
+Crisp session:sync:geolocation delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:sync:geolocation` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  geolocation?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSyncGeolocation: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Sync Locales
+
+### Session Sync Locales
+
+`sessionSyncLocales`
+
+Crisp session:sync:locales delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:sync:locales` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  locales?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSyncLocales: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Sync Network
+
+### Session Sync Network
+
+`sessionSyncNetwork`
+
+Crisp session:sync:network delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:sync:network` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  network?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSyncNetwork: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Sync Pages
+
+### Session Sync Pages
+
+`sessionSyncPages`
+
+Crisp session:sync:pages delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:sync:pages` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSyncPages: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Sync Rating
+
+### Session Sync Rating
+
+`sessionSyncRating`
+
+Crisp session:sync:rating delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:sync:rating` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  rating?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSyncRating: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Sync System
+
+### Session Sync System
+
+`sessionSyncSystem`
+
+Crisp session:sync:system delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:sync:system` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  system?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSyncSystem: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Sync Timezone
+
+### Session Sync Timezone
+
+`sessionSyncTimezone`
+
+Crisp session:sync:timezone delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:sync:timezone` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  timezone?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSyncTimezone: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Sync Topic
+
+### Session Sync Topic
+
+`sessionSyncTopic`
+
+Crisp session:sync:topic delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:sync:topic` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  topic?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionSyncTopic: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Update Availability
+
+### Session Update Availability
+
+`sessionUpdateAvailability`
+
+Crisp session:update_availability delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:update_availability` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  availability?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionUpdateAvailability: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Session Update Verify
+
+### Session Update Verify
+
+`sessionUpdateVerify`
+
+Crisp session:update_verify delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `session:update_verify` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  session_id?: string | null,
+  inbox_id?: any | null,
+  is_verified?: boolean | null,
+  verifications?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        sessionUpdateVerify: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Website Update Operators Availability
+
+### Website Update Operators Availability
+
+`websiteUpdateOperatorsAvailability`
+
+Crisp website:update_operators_availability delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `website:update_operators_availability` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  user_id?: string | null,
+  availability?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        websiteUpdateOperatorsAvailability: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Website Update Visitors Count
+
+### Website Update Visitors Count
+
+`websiteUpdateVisitorsCount`
+
+Crisp website:update_visitors_count delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `website:update_visitors_count` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  visitors_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        websiteUpdateVisitorsCount: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Website Users Available
+
+### Website Users Available
+
+`websiteUsersAvailable`
+
+Crisp website:users:available delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `website:users:available` | Yes | — |
+| `website_id` | `string` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  website_id?: string | null,
+  available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+crisp({
+    webhookHooks: {
+        websiteUsersAvailable: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
