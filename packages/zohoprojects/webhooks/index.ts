@@ -61,7 +61,7 @@ function makeWebhook<const Resource extends 'project' | 'task' | 'issue'>(
 			).success,
 		handler: async (ctx, request: WebhookRequest<Event>) => {
 			if (
-				!request.hubVerified &&
+				request.hubVerified !== true &&
 				!verifyZohoProjectsSignature(request, ctx.key)
 			) {
 				return {

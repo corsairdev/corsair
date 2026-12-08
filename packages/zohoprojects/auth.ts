@@ -62,22 +62,35 @@ export type ZohoProjectsApiDomainKeys = {
 
 /**
  * The data center for a call: the one named by the `api_domain` stored with
- * the account (the token's own data center), else the `region` option, else
+ * the account (the token's own data center), else the default tenant's `region` option, else
  * US. A stored value that is blank or not a Zoho API host is ignored; a read
  * that fails throws.
  */
 export async function resolveZohoProjectsRegion(ctx: {
+	tenantId?: string;
 	options: { region?: ZohoProjectsRegion };
 	keys?: ZohoProjectsApiDomainKeys;
 }): Promise<ZohoProjectsRegion | undefined> {
 	// A read that fails throws: falling back would send this call to another
 	// data center than a read that worked elsewhere in the same operation.
-	const stored = await ctx.keys?.get_api_domain?.();
+	const stored = await ctx.keys?.get_api_domain?.().catch((error: unknown) => {
+		if (
+			error instanceof Error &&
+			/^No DEK found for (?:account|integration)\b/i.test(error.message)
+		)
+			return undefined;
+		throw error;
+	});
 	const fromStored =
 		typeof stored === 'string'
 			? zohoprojectsRegionFromApiDomain(stored)
 			: undefined;
-	return fromStored ?? ctx.options.region;
+	return (
+		fromStored ??
+		(ctx.tenantId === undefined || ctx.tenantId === 'default'
+			? ctx.options.region
+			: undefined)
+	);
 }
 
 export type ZohoProjectsRegion = keyof typeof REGION_DOMAIN;
