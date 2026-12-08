@@ -60,7 +60,7 @@ pnpm add @corsair-dev/planetscale
 | `branches.list` | `planetscale.api.branches.list` | `read` | List branches (GET /organizations/{organization}/databases/{database}/branches). |
 | `branches.promoteBranch` | `planetscale.api.branches.promoteBranch` | `destructive` | Promote a branch (POST /organizations/{organization}/databases/{database}/branches/{branch}/promote). |
 | `branches.updateBranch` | `planetscale.api.branches.updateBranch` | `write` | Update a branch (PATCH /organizations/{organization}/databases/{database}/branches/{branch}). |
-| `branches.updateBranchClusterConfig` | `planetscale.api.branches.updateBranchClusterConfig` | `write` | Change a branch cluster configuration. |
+| `branches.updateBranchClusterConfig` | `planetscale.api.branches.updateBranchClusterConfig` | `destructive` | Change a branch cluster configuration. |
 | `branches.updateSafeMigrations` | `planetscale.api.branches.updateSafeMigrations` | `destructive` | Update safe migrations for a branch. |
 | `branchLogSignatures.create` | `planetscale.api.branchLogSignatures.create` | `write` | Create a log signature. |
 | `branchMaintenances.runBranchMaintenance` | `planetscale.api.branchMaintenances.runBranchMaintenance` | `write` | Run maintenance for a Postgres branch. |
@@ -92,12 +92,12 @@ pnpm add @corsair-dev/planetscale
 | `databaseSleeps.wakeDatabase` | `planetscale.api.databaseSleeps.wakeDatabase` | `write` | Wake a database (POST /organizations/{organization}/databases/{database}/wake). |
 | `dataTopology.get` | `planetscale.api.dataTopology.get` | `read` | Get the data topology for a Neki branch. |
 | `dataTopology.update` | `planetscale.api.dataTopology.update` | `write` | Set the data topology for a Neki branch. |
-| `dedicatedReadReplicas.create` | `planetscale.api.dedicatedReadReplicas.create` | `write` | Create a dedicated read replica. |
+| `dedicatedReadReplicas.create` | `planetscale.api.dedicatedReadReplicas.create` | `destructive` | Create a dedicated read replica. |
 | `dedicatedReadReplicas.delete` | `planetscale.api.dedicatedReadReplicas.delete` | `destructive` | Delete a dedicated read replica. |
-| `dedicatedReadReplicas.detachDedicatedReadReplica` | `planetscale.api.dedicatedReadReplicas.detachDedicatedReadReplica` | `write` | Detach a dedicated read replica. |
+| `dedicatedReadReplicas.detachDedicatedReadReplica` | `planetscale.api.dedicatedReadReplicas.detachDedicatedReadReplica` | `destructive` | Detach a dedicated read replica. |
 | `dedicatedReadReplicas.get` | `planetscale.api.dedicatedReadReplicas.get` | `read` | Get a dedicated read replica. |
 | `dedicatedReadReplicas.list` | `planetscale.api.dedicatedReadReplicas.list` | `read` | List dedicated read replicas. |
-| `dedicatedReadReplicas.update` | `planetscale.api.dedicatedReadReplicas.update` | `write` | Update a dedicated read replica. |
+| `dedicatedReadReplicas.update` | `planetscale.api.dedicatedReadReplicas.update` | `destructive` | Update a dedicated read replica. |
 | `deployRequests.cancelDeployRequest` | `planetscale.api.deployRequests.cancelDeployRequest` | `destructive` | Cancel a queued deploy request. |
 | `deployRequests.checkDeployRequestStorage` | `planetscale.api.deployRequests.checkDeployRequestStorage` | `read` | Check deploy request storage. |
 | `deployRequests.closeDeployRequest` | `planetscale.api.deployRequests.closeDeployRequest` | `destructive` | Close a deploy request. |
@@ -190,43 +190,43 @@ pnpm add @corsair-dev/planetscale
 | `nekiAdmins.list` | `planetscale.api.nekiAdmins.list` | `read` | List admin size SKUs for a Neki branch. |
 | `nekiAdmins.update` | `planetscale.api.nekiAdmins.update` | `write` | Update the admin for a Neki branch. |
 | `nekiDefaultShardConfigurationProfiles.get` | `planetscale.api.nekiDefaultShardConfigurationProfiles.get` | `read` | Get the default configuration profile for a Neki branch. |
-| `nekiDefaultShardConfigurationProfiles.setDefaultShardConfigurationProfile` | `planetscale.api.nekiDefaultShardConfigurationProfiles.setDefaultShardConfigurationProfile` | `write` | Set the default configuration profile for a Neki branch. |
+| `nekiDefaultShardConfigurationProfiles.setDefaultShardConfigurationProfile` | `planetscale.api.nekiDefaultShardConfigurationProfiles.setDefaultShardConfigurationProfile` | `destructive` | Set the default configuration profile for a Neki branch. |
 | `nekiRouterChangeRequests.cancelRouterChangeRequest` | `planetscale.api.nekiRouterChangeRequests.cancelRouterChangeRequest` | `destructive` | Cancel a change request for a Neki router. |
 | `nekiRouterChangeRequests.get` | `planetscale.api.nekiRouterChangeRequests.get` | `read` | Get a change request for a Neki router. |
 | `nekiRouterChangeRequests.list` | `planetscale.api.nekiRouterChangeRequests.list` | `read` | List change requests for a Neki router. |
 | `nekiRouterParameters.list` | `planetscale.api.nekiRouterParameters.list` | `read` | List parameters for a Neki router. |
-| `nekiRouters.create` | `planetscale.api.nekiRouters.create` | `write` | Create a router for a Neki branch. |
+| `nekiRouters.create` | `planetscale.api.nekiRouters.create` | `destructive` | Create a router for a Neki branch. |
 | `nekiRouters.delete` | `planetscale.api.nekiRouters.delete` | `destructive` | Delete a router from a Neki branch. |
 | `nekiRouters.get` | `planetscale.api.nekiRouters.get` | `read` | Get a router for a Neki branch. |
 | `nekiRouters.listRouters` | `planetscale.api.nekiRouters.listRouters` | `read` | List routers for a Neki branch. |
 | `nekiRouters.listRouterSizeSkus` | `planetscale.api.nekiRouters.listRouterSizeSkus` | `read` | List router size SKUs for a Neki branch. |
-| `nekiRouters.update` | `planetscale.api.nekiRouters.update` | `write` | Update a router for a Neki branch. |
+| `nekiRouters.update` | `planetscale.api.nekiRouters.update` | `destructive` | Update a router for a Neki branch. |
 | `nekiShardConfigurationProfileChangeRequests.cancelShardConfigurationProfileChangeRequest` | `planetscale.api.nekiShardConfigurationProfileChangeRequests.cancelShardConfigurationProfileChangeRequest` | `destructive` | Cancel a change request for a Neki configuration profile. |
 | `nekiShardConfigurationProfileChangeRequests.get` | `planetscale.api.nekiShardConfigurationProfileChangeRequests.get` | `read` | Get a change request for a Neki configuration profile. |
 | `nekiShardConfigurationProfileChangeRequests.list` | `planetscale.api.nekiShardConfigurationProfileChangeRequests.list` | `read` | List change requests for a Neki configuration profile. |
 | `nekiShardConfigurationProfileExtensions.list` | `planetscale.api.nekiShardConfigurationProfileExtensions.list` | `read` | List extensions for a Neki configuration profile. |
 | `nekiShardConfigurationProfileParameters.list` | `planetscale.api.nekiShardConfigurationProfileParameters.list` | `read` | List parameters for a Neki configuration profile. |
-| `nekiShardConfigurationProfiles.create` | `planetscale.api.nekiShardConfigurationProfiles.create` | `write` | Create a configuration profile for a Neki branch. |
+| `nekiShardConfigurationProfiles.create` | `planetscale.api.nekiShardConfigurationProfiles.create` | `destructive` | Create a configuration profile for a Neki branch. |
 | `nekiShardConfigurationProfiles.delete` | `planetscale.api.nekiShardConfigurationProfiles.delete` | `destructive` | Delete a configuration profile for a Neki branch. |
-| `nekiShardConfigurationProfiles.duplicateShardConfigurationProfile` | `planetscale.api.nekiShardConfigurationProfiles.duplicateShardConfigurationProfile` | `write` | Duplicate a configuration profile for a Neki branch. |
+| `nekiShardConfigurationProfiles.duplicateShardConfigurationProfile` | `planetscale.api.nekiShardConfigurationProfiles.duplicateShardConfigurationProfile` | `destructive` | Duplicate a configuration profile for a Neki branch. |
 | `nekiShardConfigurationProfiles.get` | `planetscale.api.nekiShardConfigurationProfiles.get` | `read` | Get a configuration profile for a Neki branch. |
 | `nekiShardConfigurationProfiles.list` | `planetscale.api.nekiShardConfigurationProfiles.list` | `read` | List configuration profiles for a Neki branch. |
-| `nekiShardConfigurationProfiles.runShardConfigurationProfileMaintenance` | `planetscale.api.nekiShardConfigurationProfiles.runShardConfigurationProfileMaintenance` | `write` | Run maintenance for a Neki configuration profile. |
-| `nekiShardConfigurationProfiles.runShardConfigurationProfilesMaintenance` | `planetscale.api.nekiShardConfigurationProfiles.runShardConfigurationProfilesMaintenance` | `write` | Run maintenance for selected Neki configuration profiles. |
-| `nekiShardConfigurationProfiles.update` | `planetscale.api.nekiShardConfigurationProfiles.update` | `write` | Update a configuration profile for a Neki branch. |
-| `nekiShardConfigurationProfileShards.assignShardConfigurationProfileShards` | `planetscale.api.nekiShardConfigurationProfileShards.assignShardConfigurationProfileShards` | `write` | Assign shards to a Neki configuration profile. |
-| `nekiShardConfigurationProfileShards.bulkCreateShardConfigurationProfileShards` | `planetscale.api.nekiShardConfigurationProfileShards.bulkCreateShardConfigurationProfileShards` | `write` | Add shards to a Neki configuration profile. |
-| `nekiShardConfigurationProfileShards.create` | `planetscale.api.nekiShardConfigurationProfileShards.create` | `write` | Add a shard to a Neki configuration profile. |
+| `nekiShardConfigurationProfiles.runShardConfigurationProfileMaintenance` | `planetscale.api.nekiShardConfigurationProfiles.runShardConfigurationProfileMaintenance` | `destructive` | Run maintenance for a Neki configuration profile. |
+| `nekiShardConfigurationProfiles.runShardConfigurationProfilesMaintenance` | `planetscale.api.nekiShardConfigurationProfiles.runShardConfigurationProfilesMaintenance` | `destructive` | Run maintenance for selected Neki configuration profiles. |
+| `nekiShardConfigurationProfiles.update` | `planetscale.api.nekiShardConfigurationProfiles.update` | `destructive` | Update a configuration profile for a Neki branch. |
+| `nekiShardConfigurationProfileShards.assignShardConfigurationProfileShards` | `planetscale.api.nekiShardConfigurationProfileShards.assignShardConfigurationProfileShards` | `destructive` | Assign shards to a Neki configuration profile. |
+| `nekiShardConfigurationProfileShards.bulkCreateShardConfigurationProfileShards` | `planetscale.api.nekiShardConfigurationProfileShards.bulkCreateShardConfigurationProfileShards` | `destructive` | Add shards to a Neki configuration profile. |
+| `nekiShardConfigurationProfileShards.create` | `planetscale.api.nekiShardConfigurationProfileShards.create` | `destructive` | Add a shard to a Neki configuration profile. |
 | `nekiShardConfigurationProfileShards.deleteShardConfigurationProfileShard` | `planetscale.api.nekiShardConfigurationProfileShards.deleteShardConfigurationProfileShard` | `destructive` | Remove a shard from a Neki configuration profile. |
 | `nekiShardConfigurationProfileShards.deleteShardConfigurationProfileShards` | `planetscale.api.nekiShardConfigurationProfileShards.deleteShardConfigurationProfileShards` | `destructive` | Remove shards from a Neki configuration profile. |
 | `nekiShardConfigurationProfileShards.get` | `planetscale.api.nekiShardConfigurationProfileShards.get` | `read` | Get a shard in a Neki configuration profile. |
 | `nekiShardConfigurationProfileShards.list` | `planetscale.api.nekiShardConfigurationProfileShards.list` | `read` | List shards for a Neki configuration profile. |
-| `nekiShardConfigurationProfileShards.update` | `planetscale.api.nekiShardConfigurationProfileShards.update` | `write` | Update a shard in a Neki configuration profile. |
-| `nekiShards.create` | `planetscale.api.nekiShards.create` | `write` | Add shards to a Neki branch. |
+| `nekiShardConfigurationProfileShards.update` | `planetscale.api.nekiShardConfigurationProfileShards.update` | `destructive` | Update a shard in a Neki configuration profile. |
+| `nekiShards.create` | `planetscale.api.nekiShards.create` | `destructive` | Add shards to a Neki branch. |
 | `nekiShards.delete` | `planetscale.api.nekiShards.delete` | `destructive` | Remove a shard from a Neki branch. |
 | `nekiShards.get` | `planetscale.api.nekiShards.get` | `read` | Get a shard for a Neki branch. |
 | `nekiShards.list` | `planetscale.api.nekiShards.list` | `read` | List shards for a Neki branch. |
-| `nekiShards.update` | `planetscale.api.nekiShards.update` | `write` | Update a shard for a Neki branch. |
+| `nekiShards.update` | `planetscale.api.nekiShards.update` | `destructive` | Update a shard for a Neki branch. |
 | `oAuthApplications.delete` | `planetscale.api.oAuthApplications.delete` | `destructive` | Delete an OAuth token. |
 | `oAuthApplications.getOauthApplication` | `planetscale.api.oAuthApplications.getOauthApplication` | `read` | Get an OAuth application. |
 | `oAuthApplications.getOauthToken` | `planetscale.api.oAuthApplications.getOauthToken` | `read` | Get an OAuth token (GET /organizations/{organization}/oauth-applications/{application_id}/tokens/{token_id}). |

@@ -1465,7 +1465,7 @@ export const planetscaleEndpointMeta = {
 			'Update a branch (PATCH /organizations/{organization}/databases/{database}/branches/{branch}).',
 	},
 	'branches.updateBranchClusterConfig': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Change a branch cluster configuration.',
 	},
 	'branches.updateSafeMigrations': {
@@ -1574,7 +1574,7 @@ export const planetscaleEndpointMeta = {
 		description: 'Update database throttler configurations.',
 	},
 	'dedicatedReadReplicas.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a dedicated read replica.',
 	},
 	'dedicatedReadReplicas.delete': {
@@ -1583,7 +1583,7 @@ export const planetscaleEndpointMeta = {
 		description: 'Delete a dedicated read replica.',
 	},
 	'dedicatedReadReplicas.detachDedicatedReadReplica': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Detach a dedicated read replica.',
 	},
 	'dedicatedReadReplicas.get': {
@@ -1595,7 +1595,7 @@ export const planetscaleEndpointMeta = {
 		description: 'List dedicated read replicas.',
 	},
 	'dedicatedReadReplicas.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a dedicated read replica.',
 	},
 	'deployRequests.cancelDeployRequest': {
@@ -1982,7 +1982,7 @@ export const planetscaleEndpointMeta = {
 		description: 'Get the default configuration profile for a Neki branch.',
 	},
 	'nekiDefaultShardConfigurationProfiles.setDefaultShardConfigurationProfile': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Set the default configuration profile for a Neki branch.',
 	},
 	'nekiRouterChangeRequests.cancelRouterChangeRequest': {
@@ -2003,7 +2003,7 @@ export const planetscaleEndpointMeta = {
 		description: 'List parameters for a Neki router.',
 	},
 	'nekiRouters.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a router for a Neki branch.',
 	},
 	'nekiRouters.delete': {
@@ -2024,7 +2024,7 @@ export const planetscaleEndpointMeta = {
 		description: 'List routers for a Neki branch.',
 	},
 	'nekiRouters.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a router for a Neki branch.',
 	},
 	'nekiShardConfigurationProfileChangeRequests.cancelShardConfigurationProfileChangeRequest':
@@ -2050,16 +2050,16 @@ export const planetscaleEndpointMeta = {
 		description: 'List parameters for a Neki configuration profile.',
 	},
 	'nekiShardConfigurationProfileShards.assignShardConfigurationProfileShards': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Assign shards to a Neki configuration profile.',
 	},
 	'nekiShardConfigurationProfileShards.bulkCreateShardConfigurationProfileShards':
 		{
-			riskLevel: 'write',
+			riskLevel: 'destructive',
 			description: 'Add shards to a Neki configuration profile.',
 		},
 	'nekiShardConfigurationProfileShards.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add a shard to a Neki configuration profile.',
 	},
 	'nekiShardConfigurationProfileShards.deleteShardConfigurationProfileShard': {
@@ -2081,11 +2081,11 @@ export const planetscaleEndpointMeta = {
 		description: 'List shards for a Neki configuration profile.',
 	},
 	'nekiShardConfigurationProfileShards.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a shard in a Neki configuration profile.',
 	},
 	'nekiShardConfigurationProfiles.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a configuration profile for a Neki branch.',
 	},
 	'nekiShardConfigurationProfiles.delete': {
@@ -2094,7 +2094,7 @@ export const planetscaleEndpointMeta = {
 		description: 'Delete a configuration profile for a Neki branch.',
 	},
 	'nekiShardConfigurationProfiles.duplicateShardConfigurationProfile': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Duplicate a configuration profile for a Neki branch.',
 	},
 	'nekiShardConfigurationProfiles.get': {
@@ -2106,19 +2106,19 @@ export const planetscaleEndpointMeta = {
 		description: 'List configuration profiles for a Neki branch.',
 	},
 	'nekiShardConfigurationProfiles.runShardConfigurationProfileMaintenance': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Run maintenance for a Neki configuration profile.',
 	},
 	'nekiShardConfigurationProfiles.runShardConfigurationProfilesMaintenance': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Run maintenance for selected Neki configuration profiles.',
 	},
 	'nekiShardConfigurationProfiles.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a configuration profile for a Neki branch.',
 	},
 	'nekiShards.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add shards to a Neki branch.',
 	},
 	'nekiShards.delete': {
@@ -2135,7 +2135,7 @@ export const planetscaleEndpointMeta = {
 		description: 'List shards for a Neki branch.',
 	},
 	'nekiShards.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a shard for a Neki branch.',
 	},
 	'oAuthApplications.delete': {
