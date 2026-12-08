@@ -48,10 +48,14 @@ function signature(headers: RawWebhookRequest['headers']) {
 
 function parse(body: unknown) {
 	try {
+		// Lightspeed posts form data; a JSON envelope arrives when the delivery
+		// was reshaped on the way (Hub, tunnel), so read both.
 		const form: unknown =
-			typeof body === 'string'
-				? Object.fromEntries(new URLSearchParams(body))
-				: body;
+			typeof body !== 'string'
+				? body
+				: body.trimStart().startsWith('{')
+					? JSON.parse(body)
+					: Object.fromEntries(new URLSearchParams(body));
 		if (!form || typeof form !== 'object' || !('payload' in form))
 			return undefined;
 		const result = envelope.safeParse({
@@ -129,9 +133,8 @@ function endpoint(
 	topic: Topic,
 ): CorsairWebhook<LightspeedRetailContext, Delivery, Delivery> {
 	return {
-		match: (request) =>
-			Boolean(signature(request.headers)) &&
-			parse(request.body)?.type === topic,
+		// Routes on the body: Hub retries and replays drop signature headers.
+		match: (request) => parse(request.body)?.type === topic,
 		handler: async (ctx, request) => {
 			const result = await authenticate(ctx, request);
 			if ('error' in result) return { success: false, ...result };
