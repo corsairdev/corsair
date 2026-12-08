@@ -254,7 +254,7 @@ export const theirstackEndpointMeta = {
 		description: 'Get Companies In A List.',
 	},
 	'companyLists.removeCompanies': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Remove Companies From List.',
 	},
 	'companyLists.rename': {
@@ -275,7 +275,7 @@ export const theirstackEndpointMeta = {
 		description: 'Get Daily Credit Usage.',
 	},
 	'datasets.createCredentials': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Generate Dataset Credentials.',
 	},
 	'datasets.list': {

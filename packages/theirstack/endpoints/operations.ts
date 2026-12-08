@@ -458,11 +458,10 @@ export function createTheirstackOperation<Id extends TheirstackOperationId>(
 			};
 		} else {
 			let result = await makeTheirstackRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Theirstack answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
+			// Core returns unparsed non-JSON bodies as strings.
+			if (typeof result === 'string') {
 				throw new Error(
-					`Theirstack ${id} answered with an HTML page, not JSON`,
+					`Theirstack ${id} answered with a body that is not JSON`,
 				);
 			}
 			if (operation.emptyOk) {

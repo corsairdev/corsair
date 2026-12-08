@@ -142,8 +142,10 @@ export function theirstack<const T extends TheirstackPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: TheirstackKeyBuilderContext, source) => {
+			const local =
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (local?.webhookSecret) return local.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -152,7 +154,7 @@ export function theirstack<const T extends TheirstackPluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) return options.key;
+			if (local?.key) return local.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

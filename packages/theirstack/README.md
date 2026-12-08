@@ -29,12 +29,12 @@ pnpm add @corsair-dev/theirstack
 | `companyLists.get` | `theirstack.api.companyLists.get` | `read` | Get one of the team's company lists by ID: its name, owner, type, creation date and number of companies. The companies themselves are not included. |
 | `companyLists.list` | `theirstack.api.companyLists.list` | `read` | Retrieve all company lists for the current team including list name, company count, and creation date. Use it to find a list's ID before reading its companies, adding companies to it or renaming it. |
 | `companyLists.listCompanies` | `theirstack.api.companyLists.listCompanies` | `read` | Get Companies In A List. |
-| `companyLists.removeCompanies` | `theirstack.api.companyLists.removeCompanies` | `write` | Remove Companies From List. |
+| `companyLists.removeCompanies` | `theirstack.api.companyLists.removeCompanies` | `destructive` | Remove Companies From List. |
 | `companyLists.rename` | `theirstack.api.companyLists.rename` | `write` | Give one of the team's company lists a new name. The 'Companies seen' list can't be renamed. |
 | `credits.getRevealsSummary` | `theirstack.api.credits.getRevealsSummary` | `read` | Get Revealed Records Summary. |
 | `credits.getUsageFacets` | `theirstack.api.credits.getUsageFacets` | `read` | List Credit Usage Sources. |
 | `credits.listUsage` | `theirstack.api.credits.listUsage` | `read` | Get Daily Credit Usage. |
-| `datasets.createCredentials` | `theirstack.api.datasets.createCredentials` | `write` | Generate Dataset Credentials. |
+| `datasets.createCredentials` | `theirstack.api.datasets.createCredentials` | `destructive` | Generate Dataset Credentials. |
 | `datasets.list` | `theirstack.api.datasets.list` | `read` | List the datasets available to your team (jobs, companies and technographics), updated daily in Parquet format, with the latest download URLs for bulk data access. |
 | `emailPreferences.get` | `theirstack.api.emailPreferences.get` | `read` | Get Email Preferences. |
 | `emailPreferences.update` | `theirstack.api.emailPreferences.update` | `write` | Update Email Preferences. |

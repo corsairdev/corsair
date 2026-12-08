@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
 import {
 	baseUrlOf,
@@ -263,7 +264,7 @@ describe('requests', () => {
 		const operation = theirstackOperations.find(
 			(o) => (o.input.required as string[] | undefined)?.length,
 		);
-		if (!operation) return;
+		assert.ok(operation);
 		reply(200, {});
 		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
 			/Invalid input/,
@@ -288,7 +289,7 @@ describe('responses', () => {
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',
 		);
-		if (!operation) return;
+		assert.ok(operation);
 		reply(200, [1, 2]);
 		await expect(
 			endpointFor(operation.id)(
@@ -325,7 +326,7 @@ describe('errors', () => {
 		expect(clean.retryAfter).toBe(2000);
 		expect(clean.body).toBeUndefined();
 		expect(clean.request).toEqual({ method: 'POST', url: '/contacts/{id}' });
-		expect(clean.message).toBe('TheirStack HTTP 429: request failed');
+		expect(clean.message).toBe('TheirStack HTTP 429: Too Many Requests');
 		expect(clean.url).toBe(`${THEIRSTACK_API_BASE}/contacts/{id}?[REDACTED]`);
 		expect(JSON.stringify(clean)).not.toMatch(
 			/customer-id|example[.]test|mock-/,
@@ -358,49 +359,31 @@ describe('errors', () => {
 		expect((error as ApiError).status).toBe(429);
 		expect(calls).toHaveLength(1);
 	});
-
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = theirstackOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
-
-	it('refuses an HTML page on a text route', async () => {
-		const operation = theirstackOperations.find((o) => o.response === 'text');
-		if (!operation) return;
-		reply(200, '<html>login</html>', 'text/html');
-		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not text/);
-	});
 });
 
 it('surfaces a spent daily job quota immediately', async () => {
-	const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-		new Response(JSON.stringify({ detail: 'Too Many Requests' }), {
-			status: 429,
-			headers: {
-				'Content-Type': 'application/json',
-				'Retry-After': '3600',
-				RateLimit: '"per-minute";r=7;t=60, "per-day";r=0;t=3600',
-			},
-		}),
-	);
-	await expect(
-		theirstackEndpointsNested.jobs.search(ctx(), {
-			posted_at_max_age_days: 7,
-		}),
-	).rejects.toMatchObject({ status: 429, retryAfter: 3_600_000 });
-	expect(fetchMock).toHaveBeenCalledTimes(1);
+	jest.useFakeTimers();
+	try {
+		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response(JSON.stringify({ detail: 'Too Many Requests' }), {
+				status: 429,
+				headers: {
+					'Content-Type': 'application/json',
+					'Retry-After': '3600',
+					RateLimit: '"per-minute";r=7;t=60, "per-day";r=0;t=3600',
+				},
+			}),
+		);
+		await expect(
+			theirstackEndpointsNested.jobs.search(ctx(), {
+				posted_at_max_age_days: 7,
+			}),
+		).rejects.toMatchObject({ status: 429, retryAfter: 3_600_000 });
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(jest.getTimerCount()).toBe(0);
+	} finally {
+		jest.useRealTimers();
+	}
 });
 
 it('retries a short job search throttle', async () => {
