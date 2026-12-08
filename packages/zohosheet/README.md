@@ -44,13 +44,13 @@ pnpm add @corsair-dev/zohosheet
 | `pivotTables.copy` | `zohosheet.api.pivotTables.copy` | `write` | Copy pivot table. |
 | `pivotTables.create` | `zohosheet.api.pivotTables.create` | `write` | Create pivot table. |
 | `pivotTables.delete` | `zohosheet.api.pivotTables.delete` | `destructive` | Delete pivot table. |
-| `pivotTables.editPivotTable` | `zohosheet.api.pivotTables.editPivotTable` | `write` | Edit pivot table. |
-| `pivotTables.filterPivotTable` | `zohosheet.api.pivotTables.filterPivotTable` | `write` | Filter pivot table. |
+| `pivotTables.filter` | `zohosheet.api.pivotTables.filter` | `write` | Filter pivot table. |
 | `pivotTables.getPivotData` | `zohosheet.api.pivotTables.getPivotData` | `read` | Get pivot data. |
 | `pivotTables.list` | `zohosheet.api.pivotTables.list` | `read` | List all pivot tables. |
-| `pivotTables.movePivotTable` | `zohosheet.api.pivotTables.movePivotTable` | `destructive` | Move pivot table. |
-| `pivotTables.refreshPivotTable` | `zohosheet.api.pivotTables.refreshPivotTable` | `write` | Refresh pivot table. |
-| `pivotTables.sortPivotTable` | `zohosheet.api.pivotTables.sortPivotTable` | `write` | Sort pivot table. |
+| `pivotTables.move` | `zohosheet.api.pivotTables.move` | `destructive` | Move pivot table. |
+| `pivotTables.refresh` | `zohosheet.api.pivotTables.refresh` | `write` | Refresh pivot table. |
+| `pivotTables.sort` | `zohosheet.api.pivotTables.sort` | `write` | Sort pivot table. |
+| `pivotTables.update` | `zohosheet.api.pivotTables.update` | `write` | Edit pivot table. |
 | `ranges.address.get` | `zohosheet.api.ranges.address.get` | `read` | Index to range conversion. |
 | `ranges.apiChangeImageFitOptionsCellImages` | `zohosheet.api.ranges.apiChangeImageFitOptionsCellImages` | `write` | API to change the image fit options of cell images. |
 | `ranges.cells.deleteMany` | `zohosheet.api.ranges.cells.deleteMany` | `destructive` | Delete cells. |

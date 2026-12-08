@@ -47,13 +47,13 @@ export const ZOHOSHEET_OPERATION_IDS = [
 	'pivotTables.copy',
 	'pivotTables.create',
 	'pivotTables.delete',
-	'pivotTables.editPivotTable',
-	'pivotTables.filterPivotTable',
+	'pivotTables.update',
+	'pivotTables.filter',
 	'pivotTables.getPivotData',
 	'pivotTables.list',
-	'pivotTables.movePivotTable',
-	'pivotTables.refreshPivotTable',
-	'pivotTables.sortPivotTable',
+	'pivotTables.move',
+	'pivotTables.refresh',
+	'pivotTables.sort',
 	'ranges.address.get',
 	'ranges.apiChangeImageFitOptionsCellImages',
 	'ranges.cells.deleteMany',
@@ -7429,7 +7429,7 @@ export type ZohoSheetOperationInputs = {
 		/** Array of pivot table names to delete (required if worksheet_name/worksheet_id is not provided). Mutually exclusive with worksheet_name/worksheet_id. Example: ["PivotTable1", "PivotTable2"] */
 		pivot_names?: Array<string>;
 	};
-	'pivotTables.editPivotTable': {
+	'pivotTables.update': {
 		/** The resource id of the workbook */
 		resource_id: string;
 		/** Name of the pivot table to edit (required). Example: PivotTable1 */
@@ -7576,7 +7576,7 @@ export type ZohoSheetOperationInputs = {
 				| 'Accent6';
 		};
 	};
-	'pivotTables.filterPivotTable': {
+	'pivotTables.filter': {
 		/** The resource id of the workbook */
 		resource_id: string;
 		/** Name of the pivot table (required). Example: PivotTable1 */
@@ -7643,7 +7643,7 @@ export type ZohoSheetOperationInputs = {
 		/** End column of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Example: 10 */
 		end_column?: number;
 	};
-	'pivotTables.movePivotTable': {
+	'pivotTables.move': {
 		/** The resource id of the workbook */
 		resource_id: string;
 		/** Name of the pivot table to move (required). Example: PivotTable1 */
@@ -7661,7 +7661,7 @@ export type ZohoSheetOperationInputs = {
 		/** Whether to overwrite existing data at the target location (optional, default false). Example: false */
 		overwrite_data?: boolean;
 	};
-	'pivotTables.refreshPivotTable': {
+	'pivotTables.refresh': {
 		/** The resource id of the workbook */
 		resource_id: string;
 		/** Name of the worksheet to refresh all pivot tables from (optional, mutually exclusive with pivot_names). Provide either worksheet_name or worksheet_id. All pivot tables whose target range is on this sheet will be refreshed. Example: Sheet1 */
@@ -7679,7 +7679,7 @@ export type ZohoSheetOperationInputs = {
 		/** Array of pivot table names to refresh (required if worksheet_name/worksheet_id is not provided). Mutually exclusive with worksheet_name/worksheet_id. Example: ["PivotTable1", "PivotTable2"] */
 		pivot_names?: Array<string>;
 	};
-	'pivotTables.sortPivotTable': {
+	'pivotTables.sort': {
 		/** The resource id of the workbook */
 		resource_id: string;
 		/** Name of the pivot table (required). Example: PivotTable1 */
@@ -9830,12 +9830,12 @@ export type ZohoSheetOperationOutputs = {
 		/** Legend visibility status */
 		status?: string | null;
 	};
-	'pivotTables.editPivotTable': {
+	'pivotTables.update': {
 		method?: string | null;
 		/** Legend visibility status */
 		status?: string | null;
 	};
-	'pivotTables.filterPivotTable': {
+	'pivotTables.filter': {
 		method?: string | null;
 		/** Legend visibility status */
 		status?: string | null;
@@ -9852,17 +9852,17 @@ export type ZohoSheetOperationOutputs = {
 		/** Legend visibility status */
 		status?: string | null;
 	};
-	'pivotTables.movePivotTable': {
+	'pivotTables.move': {
 		method?: string | null;
 		/** Legend visibility status */
 		status?: string | null;
 	};
-	'pivotTables.refreshPivotTable': {
+	'pivotTables.refresh': {
 		method?: string | null;
 		/** Legend visibility status */
 		status?: string | null;
 	};
-	'pivotTables.sortPivotTable': {
+	'pivotTables.sort': {
 		method?: string | null;
 		/** Legend visibility status */
 		status?: string | null;

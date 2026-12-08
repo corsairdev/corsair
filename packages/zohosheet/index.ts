@@ -159,7 +159,11 @@ export function zohosheet<const T extends ZohoSheetPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ZohoSheetKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (
+				(ctx.tenantId === undefined || ctx.tenantId === 'default') &&
+				options.key
+			)
+				return options.key;
 			if (ctx.authType === 'managed') {
 				if (!ctx.hub)
 					throw new Error(

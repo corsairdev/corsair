@@ -16027,7 +16027,455 @@
       }
     },
     {
-      "id": "pivotTables.editPivotTable",
+      "id": "pivotTables.filter",
+      "method": "POST",
+      "path": "/api/v2/{resource_id}",
+      "tag": "pivot",
+      "summary": "Filter pivot table",
+      "request": "form",
+      "response": "json",
+      "fixedQuery": {
+        "method": "pivottable.filter"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "description": "The resource id of the workbook",
+            "x-corsair-in": "path"
+          },
+          "pivot_name": {
+            "type": "string",
+            "description": "Name of the pivot table (required). Example: PivotTable1",
+            "x-corsair-in": "query"
+          },
+          "pivot_filter_criteria": {
+            "description": "JSON array of filter objects. Each object must include 'field_name' and one of: 'values' (members filter), 'operator'+'value' (label filter), 'operator'+'value'+'data_field_index' (value filter), or 'clear_filter': true (clear). Supported operators: EQUALS, NOT_EQUALS, LESS_THAN, GREATER_THAN, LESS_THAN_OR_EQUAL, GREATER_THAN_OR_EQUAL, BEGINS_WITH, NOT_BEGINS_WITH, ENDS_WITH, NOT_ENDS_WITH, CONTAINS, NOT_CONTAINS, BETWEEN, TOP_VALUES, BOTTOM_VALUES. Example: [{\"field_name\": \"Region\", \"values\": [\"East\", \"West\"]}, {\"field_name\": \"Month\", \"operator\": \"CONTAINS\", \"value\": \"Jan\"}]",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field_name": {
+                  "type": "string",
+                  "description": "The field name to apply the filter on (required)"
+                },
+                "values": {
+                  "type": "array",
+                  "description": "Array of values for members filter",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "operator": {
+                  "type": "string",
+                  "description": "Filter operator for label or value filters",
+                  "enum": [
+                    "EQUALS",
+                    "NOT_EQUALS",
+                    "LESS_THAN",
+                    "GREATER_THAN",
+                    "LESS_THAN_OR_EQUAL",
+                    "GREATER_THAN_OR_EQUAL",
+                    "BEGINS_WITH",
+                    "NOT_BEGINS_WITH",
+                    "ENDS_WITH",
+                    "NOT_ENDS_WITH",
+                    "CONTAINS",
+                    "NOT_CONTAINS",
+                    "BETWEEN",
+                    "TOP_VALUES",
+                    "BOTTOM_VALUES"
+                  ]
+                },
+                "value": {
+                  "description": "Filter value - can be string or number depending on the field type (used with operator)",
+                  "type": "string"
+                },
+                "data_field_index": {
+                  "type": "integer",
+                  "description": "Index of data field for value filters (optional, used with operator and value)"
+                },
+                "clear_filter": {
+                  "type": "boolean",
+                  "description": "Set to true to clear filter for this field"
+                }
+              },
+              "required": ["field_name"]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["resource_id", "pivot_name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "status": {
+            "description": "Legend visibility status",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "pivotTables.getPivotData",
+      "method": "GET",
+      "path": "/api/v2/{resource_id}",
+      "tag": "pivot",
+      "summary": "Get pivot data",
+      "request": "none",
+      "response": "json",
+      "fixedQuery": {
+        "method": "pivottable.data"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "description": "The resource id of the workbook",
+            "x-corsair-in": "path"
+          },
+          "pivot_name": {
+            "type": "string",
+            "description": "Name of the pivot table to retrieve data from (required). Example: PivotTable1",
+            "x-corsair-in": "query"
+          },
+          "data_field": {
+            "type": "string",
+            "description": "The name of the data/value field to retrieve (required). This should match one of the data fields configured in the pivot table. Example: Sum of Sales",
+            "x-corsair-in": "query"
+          },
+          "field_item_pairs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "The source column header name"
+                },
+                "item": {
+                  "type": "string",
+                  "description": "The specific value to filter by"
+                }
+              },
+              "required": ["field", "item"]
+            },
+            "description": "JSON array of objects to filter the pivot data by specific field-item combinations (optional). Each object must have: field (the source column header name) and item (the specific value to filter by). If omitted, the grand total for the data_field is returned. Example: [{\"field\": \"Region\", \"item\": \"East\"}, {\"field\": \"Product\", \"item\": \"Laptop\"}]",
+            "x-corsair-in": "query",
+            "x-corsair-json-query": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["resource_id", "pivot_name", "data_field"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer"
+          },
+          "method": {
+            "type": "string"
+          },
+          "status": {
+            "description": "Legend visibility status",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "pivotTables.list",
+      "method": "GET",
+      "path": "/api/v2/{resource_id}",
+      "tag": "pivot",
+      "summary": "List all pivot tables",
+      "request": "none",
+      "response": "json",
+      "fixedQuery": {
+        "method": "pivottable.list"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "description": "The resource id of the workbook",
+            "x-corsair-in": "path"
+          },
+          "worksheet_name": {
+            "type": "string",
+            "description": "Name of the worksheet to filter pivot tables by target sheet (optional). Only pivot tables whose target range is on this sheet will be returned. Provide either worksheet_name or worksheet_id. Example: Sheet1",
+            "x-corsair-in": "query"
+          },
+          "worksheet_id": {
+            "type": "string",
+            "description": "Alternatively worksheet_id can be used instead of worksheet_name (optional). Example: 0#",
+            "x-corsair-in": "query"
+          },
+          "start_row": {
+            "type": "integer",
+            "description": "Start row of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Only pivot tables whose target range falls within this range will be returned. Example: 1",
+            "x-corsair-in": "query"
+          },
+          "start_column": {
+            "type": "integer",
+            "description": "Start column of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Example: 1",
+            "x-corsair-in": "query"
+          },
+          "end_row": {
+            "type": "integer",
+            "description": "End row of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Example: 20",
+            "x-corsair-in": "query"
+          },
+          "end_column": {
+            "type": "integer",
+            "description": "End column of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Example: 10",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["resource_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pivot_tables": {
+            "type": "array"
+          },
+          "method": {
+            "type": "string"
+          },
+          "status": {
+            "description": "Legend visibility status",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "pivotTables.move",
+      "method": "POST",
+      "path": "/api/v2/{resource_id}",
+      "tag": "pivot",
+      "summary": "Move pivot table",
+      "request": "none",
+      "response": "json",
+      "fixedQuery": {
+        "method": "pivottable.move"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "description": "The resource id of the workbook",
+            "x-corsair-in": "path"
+          },
+          "pivot_name": {
+            "type": "string",
+            "description": "Name of the pivot table to move (required). Example: PivotTable1",
+            "x-corsair-in": "query"
+          },
+          "is_new_sheet": {
+            "type": "boolean",
+            "description": "Whether to move the pivot to a new sheet (optional, default false). If true, target params are not required. Example: false",
+            "x-corsair-in": "query"
+          },
+          "target_worksheet_name": {
+            "type": "string",
+            "description": "Worksheet name for the new pivot location (provide either this or target_worksheet_id, required if is_new_sheet is false). Example: Sheet2",
+            "x-corsair-in": "query"
+          },
+          "target_worksheet_id": {
+            "type": "string",
+            "description": "Worksheet ID for the new pivot location (provide either this or target_worksheet_name, required if is_new_sheet is false). Example: 0#",
+            "x-corsair-in": "query"
+          },
+          "target_start_row": {
+            "type": "integer",
+            "description": "1-based start row for the new pivot location (required if is_new_sheet is false). Example: 1",
+            "x-corsair-in": "query"
+          },
+          "target_start_column": {
+            "type": "integer",
+            "description": "1-based start column for the new pivot location (required if is_new_sheet is false). Example: 1",
+            "x-corsair-in": "query"
+          },
+          "overwrite_data": {
+            "type": "boolean",
+            "description": "Whether to overwrite existing data at the target location (optional, default false). Example: false",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "resource_id",
+          "pivot_name",
+          "target_worksheet_name",
+          "target_start_row",
+          "target_start_column"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "status": {
+            "description": "Legend visibility status",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "pivotTables.refresh",
+      "method": "POST",
+      "path": "/api/v2/{resource_id}",
+      "tag": "pivot",
+      "summary": "Refresh pivot table",
+      "request": "form",
+      "response": "json",
+      "fixedQuery": {
+        "method": "pivottable.refresh"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "description": "The resource id of the workbook",
+            "x-corsair-in": "path"
+          },
+          "worksheet_name": {
+            "type": "string",
+            "description": "Name of the worksheet to refresh all pivot tables from (optional, mutually exclusive with pivot_names). Provide either worksheet_name or worksheet_id. All pivot tables whose target range is on this sheet will be refreshed. Example: Sheet1",
+            "x-corsair-in": "query"
+          },
+          "worksheet_id": {
+            "type": "string",
+            "description": "Alternatively worksheet_id can be used instead of worksheet_name (optional). Example: 0#",
+            "x-corsair-in": "query"
+          },
+          "start_row": {
+            "type": "integer",
+            "description": "Start row of the range filter (1-based, optional). Used with worksheet_name/worksheet_id to refresh only pivot tables whose target range falls within this range. Example: 1",
+            "x-corsair-in": "query"
+          },
+          "start_column": {
+            "type": "integer",
+            "description": "Start column of the range filter (1-based, optional). Example: 1",
+            "x-corsair-in": "query"
+          },
+          "end_row": {
+            "type": "integer",
+            "description": "End row of the range filter (1-based, optional). Example: 20",
+            "x-corsair-in": "query"
+          },
+          "end_column": {
+            "type": "integer",
+            "description": "End column of the range filter (1-based, optional). Example: 10",
+            "x-corsair-in": "query"
+          },
+          "pivot_names": {
+            "description": "Array of pivot table names to refresh (required if worksheet_name/worksheet_id is not provided). Mutually exclusive with worksheet_name/worksheet_id. Example: [\"PivotTable1\", \"PivotTable2\"]",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["resource_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "status": {
+            "description": "Legend visibility status",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "pivotTables.sort",
+      "method": "POST",
+      "path": "/api/v2/{resource_id}",
+      "tag": "pivot",
+      "summary": "Sort pivot table",
+      "request": "form",
+      "response": "json",
+      "fixedQuery": {
+        "method": "pivottable.sort"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "description": "The resource id of the workbook",
+            "x-corsair-in": "path"
+          },
+          "pivot_name": {
+            "type": "string",
+            "description": "Name of the pivot table (required). Example: PivotTable1",
+            "x-corsair-in": "query"
+          },
+          "pivot_sort_json": {
+            "description": "JSON array of sort objects. Each object must include 'field_name' and 'order' (ascending or descending). Optionally include 'data_field_index' (1-based) to sort by data values instead of field labels. Example: [{\"field_name\": \"Region\", \"order\": \"ascending\"}, {\"field_name\": \"Product\", \"order\": \"descending\", \"data_field_index\": 1}]",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field_name": {
+                  "type": "string",
+                  "description": "The field name to sort by (required)"
+                },
+                "order": {
+                  "type": "string",
+                  "description": "Sort order (required)",
+                  "enum": ["ascending", "descending"]
+                },
+                "data_field_index": {
+                  "type": "integer",
+                  "description": "1-based index of data field to sort by data values (optional)",
+                  "minimum": 1
+                }
+              },
+              "required": ["field_name", "order"]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["resource_id", "pivot_name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "status": {
+            "description": "Legend visibility status",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "pivotTables.update",
       "method": "POST",
       "path": "/api/v2/{resource_id}",
       "tag": "pivot",
@@ -16310,454 +16758,6 @@
                   "Accent6"
                 ]
               }
-            }
-          }
-        },
-        "additionalProperties": false,
-        "required": ["resource_id", "pivot_name"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "method": {
-            "type": "string"
-          },
-          "status": {
-            "description": "Legend visibility status",
-            "type": "string"
-          }
-        }
-      }
-    },
-    {
-      "id": "pivotTables.filterPivotTable",
-      "method": "POST",
-      "path": "/api/v2/{resource_id}",
-      "tag": "pivot",
-      "summary": "Filter pivot table",
-      "request": "form",
-      "response": "json",
-      "fixedQuery": {
-        "method": "pivottable.filter"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "resource_id": {
-            "type": "string",
-            "description": "The resource id of the workbook",
-            "x-corsair-in": "path"
-          },
-          "pivot_name": {
-            "type": "string",
-            "description": "Name of the pivot table (required). Example: PivotTable1",
-            "x-corsair-in": "query"
-          },
-          "pivot_filter_criteria": {
-            "description": "JSON array of filter objects. Each object must include 'field_name' and one of: 'values' (members filter), 'operator'+'value' (label filter), 'operator'+'value'+'data_field_index' (value filter), or 'clear_filter': true (clear). Supported operators: EQUALS, NOT_EQUALS, LESS_THAN, GREATER_THAN, LESS_THAN_OR_EQUAL, GREATER_THAN_OR_EQUAL, BEGINS_WITH, NOT_BEGINS_WITH, ENDS_WITH, NOT_ENDS_WITH, CONTAINS, NOT_CONTAINS, BETWEEN, TOP_VALUES, BOTTOM_VALUES. Example: [{\"field_name\": \"Region\", \"values\": [\"East\", \"West\"]}, {\"field_name\": \"Month\", \"operator\": \"CONTAINS\", \"value\": \"Jan\"}]",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "field_name": {
-                  "type": "string",
-                  "description": "The field name to apply the filter on (required)"
-                },
-                "values": {
-                  "type": "array",
-                  "description": "Array of values for members filter",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "operator": {
-                  "type": "string",
-                  "description": "Filter operator for label or value filters",
-                  "enum": [
-                    "EQUALS",
-                    "NOT_EQUALS",
-                    "LESS_THAN",
-                    "GREATER_THAN",
-                    "LESS_THAN_OR_EQUAL",
-                    "GREATER_THAN_OR_EQUAL",
-                    "BEGINS_WITH",
-                    "NOT_BEGINS_WITH",
-                    "ENDS_WITH",
-                    "NOT_ENDS_WITH",
-                    "CONTAINS",
-                    "NOT_CONTAINS",
-                    "BETWEEN",
-                    "TOP_VALUES",
-                    "BOTTOM_VALUES"
-                  ]
-                },
-                "value": {
-                  "description": "Filter value - can be string or number depending on the field type (used with operator)",
-                  "type": "string"
-                },
-                "data_field_index": {
-                  "type": "integer",
-                  "description": "Index of data field for value filters (optional, used with operator and value)"
-                },
-                "clear_filter": {
-                  "type": "boolean",
-                  "description": "Set to true to clear filter for this field"
-                }
-              },
-              "required": ["field_name"]
-            }
-          }
-        },
-        "additionalProperties": false,
-        "required": ["resource_id", "pivot_name"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "method": {
-            "type": "string"
-          },
-          "status": {
-            "description": "Legend visibility status",
-            "type": "string"
-          }
-        }
-      }
-    },
-    {
-      "id": "pivotTables.getPivotData",
-      "method": "GET",
-      "path": "/api/v2/{resource_id}",
-      "tag": "pivot",
-      "summary": "Get pivot data",
-      "request": "none",
-      "response": "json",
-      "fixedQuery": {
-        "method": "pivottable.data"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "resource_id": {
-            "type": "string",
-            "description": "The resource id of the workbook",
-            "x-corsair-in": "path"
-          },
-          "pivot_name": {
-            "type": "string",
-            "description": "Name of the pivot table to retrieve data from (required). Example: PivotTable1",
-            "x-corsair-in": "query"
-          },
-          "data_field": {
-            "type": "string",
-            "description": "The name of the data/value field to retrieve (required). This should match one of the data fields configured in the pivot table. Example: Sum of Sales",
-            "x-corsair-in": "query"
-          },
-          "field_item_pairs": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "field": {
-                  "type": "string",
-                  "description": "The source column header name"
-                },
-                "item": {
-                  "type": "string",
-                  "description": "The specific value to filter by"
-                }
-              },
-              "required": ["field", "item"]
-            },
-            "description": "JSON array of objects to filter the pivot data by specific field-item combinations (optional). Each object must have: field (the source column header name) and item (the specific value to filter by). If omitted, the grand total for the data_field is returned. Example: [{\"field\": \"Region\", \"item\": \"East\"}, {\"field\": \"Product\", \"item\": \"Laptop\"}]",
-            "x-corsair-in": "query",
-            "x-corsair-json-query": true
-          }
-        },
-        "additionalProperties": false,
-        "required": ["resource_id", "pivot_name", "data_field"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "integer"
-          },
-          "method": {
-            "type": "string"
-          },
-          "status": {
-            "description": "Legend visibility status",
-            "type": "string"
-          }
-        }
-      }
-    },
-    {
-      "id": "pivotTables.list",
-      "method": "GET",
-      "path": "/api/v2/{resource_id}",
-      "tag": "pivot",
-      "summary": "List all pivot tables",
-      "request": "none",
-      "response": "json",
-      "fixedQuery": {
-        "method": "pivottable.list"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "resource_id": {
-            "type": "string",
-            "description": "The resource id of the workbook",
-            "x-corsair-in": "path"
-          },
-          "worksheet_name": {
-            "type": "string",
-            "description": "Name of the worksheet to filter pivot tables by target sheet (optional). Only pivot tables whose target range is on this sheet will be returned. Provide either worksheet_name or worksheet_id. Example: Sheet1",
-            "x-corsair-in": "query"
-          },
-          "worksheet_id": {
-            "type": "string",
-            "description": "Alternatively worksheet_id can be used instead of worksheet_name (optional). Example: 0#",
-            "x-corsair-in": "query"
-          },
-          "start_row": {
-            "type": "integer",
-            "description": "Start row of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Only pivot tables whose target range falls within this range will be returned. Example: 1",
-            "x-corsair-in": "query"
-          },
-          "start_column": {
-            "type": "integer",
-            "description": "Start column of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Example: 1",
-            "x-corsair-in": "query"
-          },
-          "end_row": {
-            "type": "integer",
-            "description": "End row of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Example: 20",
-            "x-corsair-in": "query"
-          },
-          "end_column": {
-            "type": "integer",
-            "description": "End column of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Example: 10",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["resource_id"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "pivot_tables": {
-            "type": "array"
-          },
-          "method": {
-            "type": "string"
-          },
-          "status": {
-            "description": "Legend visibility status",
-            "type": "string"
-          }
-        }
-      }
-    },
-    {
-      "id": "pivotTables.movePivotTable",
-      "method": "POST",
-      "path": "/api/v2/{resource_id}",
-      "tag": "pivot",
-      "summary": "Move pivot table",
-      "request": "none",
-      "response": "json",
-      "fixedQuery": {
-        "method": "pivottable.move"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "resource_id": {
-            "type": "string",
-            "description": "The resource id of the workbook",
-            "x-corsair-in": "path"
-          },
-          "pivot_name": {
-            "type": "string",
-            "description": "Name of the pivot table to move (required). Example: PivotTable1",
-            "x-corsair-in": "query"
-          },
-          "is_new_sheet": {
-            "type": "boolean",
-            "description": "Whether to move the pivot to a new sheet (optional, default false). If true, target params are not required. Example: false",
-            "x-corsair-in": "query"
-          },
-          "target_worksheet_name": {
-            "type": "string",
-            "description": "Worksheet name for the new pivot location (provide either this or target_worksheet_id, required if is_new_sheet is false). Example: Sheet2",
-            "x-corsair-in": "query"
-          },
-          "target_worksheet_id": {
-            "type": "string",
-            "description": "Worksheet ID for the new pivot location (provide either this or target_worksheet_name, required if is_new_sheet is false). Example: 0#",
-            "x-corsair-in": "query"
-          },
-          "target_start_row": {
-            "type": "integer",
-            "description": "1-based start row for the new pivot location (required if is_new_sheet is false). Example: 1",
-            "x-corsair-in": "query"
-          },
-          "target_start_column": {
-            "type": "integer",
-            "description": "1-based start column for the new pivot location (required if is_new_sheet is false). Example: 1",
-            "x-corsair-in": "query"
-          },
-          "overwrite_data": {
-            "type": "boolean",
-            "description": "Whether to overwrite existing data at the target location (optional, default false). Example: false",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": [
-          "resource_id",
-          "pivot_name",
-          "target_worksheet_name",
-          "target_start_row",
-          "target_start_column"
-        ]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "method": {
-            "type": "string"
-          },
-          "status": {
-            "description": "Legend visibility status",
-            "type": "string"
-          }
-        }
-      }
-    },
-    {
-      "id": "pivotTables.refreshPivotTable",
-      "method": "POST",
-      "path": "/api/v2/{resource_id}",
-      "tag": "pivot",
-      "summary": "Refresh pivot table",
-      "request": "form",
-      "response": "json",
-      "fixedQuery": {
-        "method": "pivottable.refresh"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "resource_id": {
-            "type": "string",
-            "description": "The resource id of the workbook",
-            "x-corsair-in": "path"
-          },
-          "worksheet_name": {
-            "type": "string",
-            "description": "Name of the worksheet to refresh all pivot tables from (optional, mutually exclusive with pivot_names). Provide either worksheet_name or worksheet_id. All pivot tables whose target range is on this sheet will be refreshed. Example: Sheet1",
-            "x-corsair-in": "query"
-          },
-          "worksheet_id": {
-            "type": "string",
-            "description": "Alternatively worksheet_id can be used instead of worksheet_name (optional). Example: 0#",
-            "x-corsair-in": "query"
-          },
-          "start_row": {
-            "type": "integer",
-            "description": "Start row of the range filter (1-based, optional). Used with worksheet_name/worksheet_id to refresh only pivot tables whose target range falls within this range. Example: 1",
-            "x-corsair-in": "query"
-          },
-          "start_column": {
-            "type": "integer",
-            "description": "Start column of the range filter (1-based, optional). Example: 1",
-            "x-corsair-in": "query"
-          },
-          "end_row": {
-            "type": "integer",
-            "description": "End row of the range filter (1-based, optional). Example: 20",
-            "x-corsair-in": "query"
-          },
-          "end_column": {
-            "type": "integer",
-            "description": "End column of the range filter (1-based, optional). Example: 10",
-            "x-corsair-in": "query"
-          },
-          "pivot_names": {
-            "description": "Array of pivot table names to refresh (required if worksheet_name/worksheet_id is not provided). Mutually exclusive with worksheet_name/worksheet_id. Example: [\"PivotTable1\", \"PivotTable2\"]",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "additionalProperties": false,
-        "required": ["resource_id"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "method": {
-            "type": "string"
-          },
-          "status": {
-            "description": "Legend visibility status",
-            "type": "string"
-          }
-        }
-      }
-    },
-    {
-      "id": "pivotTables.sortPivotTable",
-      "method": "POST",
-      "path": "/api/v2/{resource_id}",
-      "tag": "pivot",
-      "summary": "Sort pivot table",
-      "request": "form",
-      "response": "json",
-      "fixedQuery": {
-        "method": "pivottable.sort"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "resource_id": {
-            "type": "string",
-            "description": "The resource id of the workbook",
-            "x-corsair-in": "path"
-          },
-          "pivot_name": {
-            "type": "string",
-            "description": "Name of the pivot table (required). Example: PivotTable1",
-            "x-corsair-in": "query"
-          },
-          "pivot_sort_json": {
-            "description": "JSON array of sort objects. Each object must include 'field_name' and 'order' (ascending or descending). Optionally include 'data_field_index' (1-based) to sort by data values instead of field labels. Example: [{\"field_name\": \"Region\", \"order\": \"ascending\"}, {\"field_name\": \"Product\", \"order\": \"descending\", \"data_field_index\": 1}]",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "field_name": {
-                  "type": "string",
-                  "description": "The field name to sort by (required)"
-                },
-                "order": {
-                  "type": "string",
-                  "description": "Sort order (required)",
-                  "enum": ["ascending", "descending"]
-                },
-                "data_field_index": {
-                  "type": "integer",
-                  "description": "1-based index of data field to sort by data values (optional)",
-                  "minimum": 1
-                }
-              },
-              "required": ["field_name", "order"]
             }
           }
         },

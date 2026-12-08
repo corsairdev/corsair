@@ -66,13 +66,13 @@ export const zohosheetEndpointsNested = {
 		copy: op('pivotTables.copy'),
 		create: op('pivotTables.create'),
 		delete: op('pivotTables.delete'),
-		editPivotTable: op('pivotTables.editPivotTable'),
-		filterPivotTable: op('pivotTables.filterPivotTable'),
+		filter: op('pivotTables.filter'),
 		getPivotData: op('pivotTables.getPivotData'),
 		list: op('pivotTables.list'),
-		movePivotTable: op('pivotTables.movePivotTable'),
-		refreshPivotTable: op('pivotTables.refreshPivotTable'),
-		sortPivotTable: op('pivotTables.sortPivotTable'),
+		move: op('pivotTables.move'),
+		refresh: op('pivotTables.refresh'),
+		sort: op('pivotTables.sort'),
+		update: op('pivotTables.update'),
 	},
 	ranges: {
 		address: {
@@ -290,23 +290,13 @@ export const zohosheetEndpointSchemas = {
 	'pivotTables.copy': zohosheetSchemaEntry('pivotTables.copy'),
 	'pivotTables.create': zohosheetSchemaEntry('pivotTables.create'),
 	'pivotTables.delete': zohosheetSchemaEntry('pivotTables.delete'),
-	'pivotTables.editPivotTable': zohosheetSchemaEntry(
-		'pivotTables.editPivotTable',
-	),
-	'pivotTables.filterPivotTable': zohosheetSchemaEntry(
-		'pivotTables.filterPivotTable',
-	),
+	'pivotTables.filter': zohosheetSchemaEntry('pivotTables.filter'),
 	'pivotTables.getPivotData': zohosheetSchemaEntry('pivotTables.getPivotData'),
 	'pivotTables.list': zohosheetSchemaEntry('pivotTables.list'),
-	'pivotTables.movePivotTable': zohosheetSchemaEntry(
-		'pivotTables.movePivotTable',
-	),
-	'pivotTables.refreshPivotTable': zohosheetSchemaEntry(
-		'pivotTables.refreshPivotTable',
-	),
-	'pivotTables.sortPivotTable': zohosheetSchemaEntry(
-		'pivotTables.sortPivotTable',
-	),
+	'pivotTables.move': zohosheetSchemaEntry('pivotTables.move'),
+	'pivotTables.refresh': zohosheetSchemaEntry('pivotTables.refresh'),
+	'pivotTables.sort': zohosheetSchemaEntry('pivotTables.sort'),
+	'pivotTables.update': zohosheetSchemaEntry('pivotTables.update'),
 	'ranges.address.get': zohosheetSchemaEntry('ranges.address.get'),
 	'ranges.apiChangeImageFitOptionsCellImages': zohosheetSchemaEntry(
 		'ranges.apiChangeImageFitOptionsCellImages',
@@ -608,11 +598,7 @@ export const zohosheetEndpointMeta = {
 		irreversible: true,
 		description: 'Delete pivot table.',
 	},
-	'pivotTables.editPivotTable': {
-		riskLevel: 'write',
-		description: 'Edit pivot table.',
-	},
-	'pivotTables.filterPivotTable': {
+	'pivotTables.filter': {
 		riskLevel: 'write',
 		description: 'Filter pivot table.',
 	},
@@ -624,17 +610,21 @@ export const zohosheetEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List all pivot tables.',
 	},
-	'pivotTables.movePivotTable': {
+	'pivotTables.move': {
 		riskLevel: 'destructive',
 		description: 'Move pivot table.',
 	},
-	'pivotTables.refreshPivotTable': {
+	'pivotTables.refresh': {
 		riskLevel: 'write',
 		description: 'Refresh pivot table.',
 	},
-	'pivotTables.sortPivotTable': {
+	'pivotTables.sort': {
 		riskLevel: 'write',
 		description: 'Sort pivot table.',
+	},
+	'pivotTables.update': {
+		riskLevel: 'write',
+		description: 'Edit pivot table.',
 	},
 	'ranges.address.get': {
 		riskLevel: 'read',
