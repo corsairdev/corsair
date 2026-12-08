@@ -417,6 +417,7 @@ export const BaseProviders = [
 	'googleplay',
 	'googlesheets',
 	'googlesearchconsole',
+	'googlesiteverification',
 	'googleslides',
 	'googletagmanager',
 	'googletasks',
@@ -1416,6 +1417,7 @@ export const ProviderDisplayNames = {
 	googleplay: 'Google Play',
 	googlesheets: 'Google Sheets',
 	googlesearchconsole: 'Google Search Console',
+	googlesiteverification: 'Google Site Verification',
 	googleslides: 'Google Slides',
 	googletagmanager: 'Google Tag Manager',
 	googletasks: 'Google Tasks',
@@ -2422,6 +2424,7 @@ export type AllProviders =
 	| 'googleplay'
 	| 'googlesheets'
 	| 'googlesearchconsole'
+	| 'googlesiteverification'
 	| 'googleslides'
 	| 'googletagmanager'
 	| 'googletasks'
