@@ -296,6 +296,7 @@ export const BaseProviders = [
 	'echtpost',
 	'ecologi',
 	'egnyte',
+	'elasticemail',
 	'elevenlabs',
 	'elorus',
 	'emailable',
@@ -1286,6 +1287,7 @@ export const ProviderDisplayNames = {
 	echtpost: 'Echtpost',
 	ecologi: 'Ecologi',
 	egnyte: 'Egnyte',
+	elasticemail: 'Elastic Email',
 	elevenlabs: 'ElevenLabs',
 	elorus: 'Elorus',
 	emailable: 'Emailable',
@@ -2283,6 +2285,7 @@ export type AllProviders =
 	| 'echtpost'
 	| 'ecologi'
 	| 'egnyte'
+	| 'elasticemail'
 	| 'elevenlabs'
 	| 'elorus'
 	| 'emailable'
