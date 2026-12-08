@@ -1,0 +1,5055 @@
+{
+  "source": "https://api.simplelocalize.io/openapi/docs",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "activity.list",
+      "method": "GET",
+      "path": "/api/v1/activity",
+      "tag": "Activity",
+      "summary": "Get project activity",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "size": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 50,
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "ActivityItemResponseV1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "activity.listChanges",
+      "method": "GET",
+      "path": "/api/v1/activity/{activityId}/changes",
+      "tag": "Activity",
+      "summary": "Get project activity changes",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["activityId"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "ContentChangeRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "autoTranslation.startJobs",
+      "method": "POST",
+      "path": "/api/v2/jobs/auto-translate",
+      "tag": "Auto-translation",
+      "summary": "Create auto-translation jobs",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "languageKeys": {
+            "type": "array",
+            "description": "Project source language keys, if not provided then all languages will be translated. Auto-translation configuration will be used from the last auto-translation job.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "type": "array",
+            "description": "Options for auto-translation",
+            "items": {
+              "type": "string",
+              "enum": [
+                "FORCE_REPLACE",
+                "AUTO_PUBLISH",
+                "EXCLUDE_VARIABLES",
+                "USE_TRANSLATION_KEYS",
+                "REPLACE_OUTDATED"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "JobItem"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "autoTranslation.translateText",
+      "method": "POST",
+      "path": "/api/v2/auto-translate",
+      "tag": "Auto-translation",
+      "summary": "Auto-translate text",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Text to translate",
+            "minLength": 1
+          },
+          "targetLanguage": {
+            "type": "string",
+            "description": "Project language key to translate the text into. The translation provider is taken from the auto-translation settings of this language.",
+            "minLength": 1
+          },
+          "sourceLanguage": {
+            "type": "string",
+            "description": "Project language key of the text. The project default language is used when not provided."
+          },
+          "context": {
+            "type": "string",
+            "description": "Context used by AI providers for a better translation, e.g. where the text is displayed."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["targetLanguage", "text"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "ApiAutoTranslateTextResponseV2"
+          }
+        }
+      }
+    },
+    {
+      "id": "autoTranslation.translateTextWithProvider",
+      "method": "POST",
+      "path": "/api/v1/auto-translate",
+      "tag": "Auto-translation",
+      "summary": "Auto-translate single text",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "targetLanguage": {
+            "type": "string",
+            "description": "Provider target language key",
+            "minLength": 1
+          },
+          "targetProjectLanguage": {
+            "type": "string",
+            "description": "Project target language key (optional). It's required to load additional information about the target language (e.g. DeepL glossary)."
+          },
+          "deeplFormality": {
+            "type": "string",
+            "description": "DeepL formality",
+            "enum": ["default", "more", "less"]
+          },
+          "description": {
+            "type": "string",
+            "description": "Description that will be used as a context for translation. It's useful for better translation quality."
+          },
+          "translationProvider": {
+            "type": "string",
+            "description": "Provider for auto-translation",
+            "enum": [
+              "GOOGLE_TRANSLATE",
+              "DEEPL",
+              "OPEN_AI",
+              "OPEN_ROUTER",
+              "CUSTOM_AI",
+              "ANTHROPIC",
+              "GEMINI"
+            ]
+          },
+          "sourceText": {
+            "type": "string",
+            "description": "Source text to translate",
+            "minLength": 1
+          },
+          "sourceProjectLanguage": {
+            "type": "string",
+            "description": "Project source language key (optional). It's required to load additional information about the source language (e.g. DeepL glossary)."
+          },
+          "sourceLanguage": {
+            "type": "string",
+            "description": "Provider source language key (optional). If not provided, the source language will be detected automatically."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["sourceText", "targetLanguage", "translationProvider"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "ApiSingleTranslateResponse"
+          }
+        }
+      }
+    },
+    {
+      "id": "comments.create",
+      "method": "POST",
+      "path": "/api/v1/comments",
+      "tag": "Comments",
+      "summary": "Create comment",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "description": "Namespace of the translation key"
+          },
+          "key": {
+            "type": "string",
+            "description": "Translation key",
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "description": "Language key the comment is for",
+            "minLength": 1
+          },
+          "content": {
+            "type": "string",
+            "description": "Comment content",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": ["content", "key", "language"]
+      }
+    },
+    {
+      "id": "comments.list",
+      "method": "GET",
+      "path": "/api/v1/comments",
+      "tag": "Comments",
+      "summary": "Get comments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "default": "",
+            "x-corsair-in": "query"
+          },
+          "key": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "default": 0,
+            "x-corsair-in": "query"
+          },
+          "size": {
+            "type": "integer",
+            "default": 100,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key", "language"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "CommentResponse"
+            }
+          },
+          "pageDetails": {
+            "$ref": "PageDetails"
+          }
+        }
+      }
+    },
+    {
+      "id": "contributors.invite",
+      "method": "POST",
+      "path": "/api/v1/projects/{projectToken}/contributors",
+      "tag": "Projects",
+      "summary": "Invite project contributor",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectToken": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email of the contributor. Must be a valid email address.",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "description": "Role of the contributor. Only 'TRANSLATOR' role allows to define assigned languages, tags, and customers. 'DEVELOPER' has the same access as 'ADMIN', except for the project Settings tab and managing project members.",
+            "enum": ["TRANSLATOR", "ADMIN", "DEVELOPER"]
+          },
+          "assignedLanguages": {
+            "type": "array",
+            "description": "Assigned languages with access levels. Only applicable if role is 'TRANSLATOR'.",
+            "items": {
+              "$ref": "AssignedLanguage"
+            }
+          },
+          "defaultLanguageAccess": {
+            "type": "string",
+            "description": "Default access level for languages. Only applicable if role is 'TRANSLATOR'.",
+            "enum": ["ALLOW", "DENY"]
+          },
+          "assignedTags": {
+            "type": "array",
+            "description": "Assigned tags with access levels. Only applicable if role is 'TRANSLATOR'.",
+            "items": {
+              "$ref": "AssignedTag"
+            }
+          },
+          "defaultTagAccess": {
+            "type": "string",
+            "description": "Default access level for tags. Only applicable if role is 'TRANSLATOR'.",
+            "enum": ["ALLOW", "DENY"]
+          },
+          "assignedCustomers": {
+            "type": "array",
+            "description": "Assigned customers with access levels. Only applicable if role is 'TRANSLATOR'.",
+            "items": {
+              "$ref": "AssignedCustomer"
+            }
+          },
+          "defaultCustomerAccess": {
+            "type": "string",
+            "description": "Default access level for customers. Only applicable if role is 'TRANSLATOR'.",
+            "enum": ["ALLOW", "DENY"]
+          },
+          "permissions": {
+            "type": "array",
+            "description": "List of permissions for the contributor. If not provided, default permissions will be assigned based on the role.",
+            "items": {
+              "$ref": "Permission"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["projectToken", "email", "role"]
+      }
+    },
+    {
+      "id": "contributors.list",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectToken}/contributors",
+      "tag": "Projects",
+      "summary": "Get project contributors",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectToken": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["projectToken"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "ApiProjectContributor"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "contributors.remove",
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectToken}/contributors",
+      "tag": "Projects",
+      "summary": "Remove contributor from project",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectToken": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["projectToken", "email"]
+      }
+    },
+    {
+      "id": "customers.create",
+      "method": "POST",
+      "path": "/api/v1/customers",
+      "tag": "Customers",
+      "summary": "",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "CustomerDetailsResponseV1"
+          }
+        }
+      }
+    },
+    {
+      "id": "customers.delete",
+      "method": "DELETE",
+      "path": "/api/v1/customers/{customerKey}",
+      "tag": "Customers",
+      "summary": "",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "customerKey": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["customerKey"]
+      }
+    },
+    {
+      "id": "customers.get",
+      "method": "GET",
+      "path": "/api/v1/customers/{customerKey}",
+      "tag": "Customers",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "customerKey": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["customerKey"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "CustomerDetailsResponseV1"
+          }
+        }
+      }
+    },
+    {
+      "id": "customers.list",
+      "method": "GET",
+      "path": "/api/v1/customers",
+      "tag": "Customers",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "CustomerDetailsResponseV1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "customers.update",
+      "method": "PATCH",
+      "path": "/api/v1/customers/{customerKey}",
+      "tag": "Customers",
+      "summary": "",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "customerKey": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": ["customerKey"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "CustomerDetailsResponseV1"
+          }
+        }
+      }
+    },
+    {
+      "id": "environments.create",
+      "method": "POST",
+      "path": "/api/v2/environments",
+      "tag": "Hosting",
+      "summary": "Create a new environment",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Unique key for the environment. Must be lowercase, contain only letters, numbers, and dashes.",
+            "maxLength": 32,
+            "minLength": 3,
+            "pattern": "[a-z0-9\\-]+"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the environment. Can contain letters, numbers, spaces, underscores, and dashes.",
+            "maxLength": 32,
+            "minLength": 3,
+            "pattern": "[A-Za-z0-9\\s\\_\\-]+"
+          },
+          "color": {
+            "type": "string",
+            "description": "Color of the environment in hex format for Web UI. Must be 6 characters long and valid hex color.",
+            "maxLength": 6,
+            "minLength": 6,
+            "pattern": "^[0-9a-fA-F]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["color", "key", "name"]
+      }
+    },
+    {
+      "id": "environments.getStatus",
+      "method": "GET",
+      "path": "/api/v2/environments/{environmentKey}",
+      "tag": "Hosting",
+      "summary": "Get hosting status for given environment",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "environmentKey": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["environmentKey"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "ApiEnvironmentStatusResponse"
+          }
+        }
+      }
+    },
+    {
+      "id": "environments.list",
+      "method": "GET",
+      "path": "/api/v2/environments",
+      "tag": "Hosting",
+      "summary": "Get all environments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "CdnEnvironmentApiDetails"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "environments.publish",
+      "method": "POST",
+      "path": "/api/v2/environments/{environmentKey}/publish",
+      "tag": "Hosting",
+      "summary": "Publish translations to given environment",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "environmentKey": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50,
+              "minLength": 0
+            },
+            "maxItems": 10,
+            "minItems": 0
+          },
+          "translationKeys": {
+            "type": "array",
+            "items": {
+              "$ref": "KeyNamespace"
+            },
+            "maxItems": 100,
+            "minItems": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": ["environmentKey"]
+      }
+    },
+    {
+      "id": "files.export",
+      "method": "GET",
+      "path": "/api/v4/export",
+      "tag": "File import & export",
+      "summary": "Export translations to file(s)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "downloadFormat": {
+            "type": "string",
+            "enum": [
+              "android",
+              "android-strings",
+              "android-xml",
+              "csv-translations",
+              "tsv",
+              "excel",
+              "java-properties",
+              "localizable-xcstrings",
+              "localizable-strings",
+              "localizable-strings-dict",
+              "po-pot",
+              "php-array",
+              "string-resources",
+              "simplelocalize-json",
+              "single-language-json",
+              "multi-language-json",
+              "javascript",
+              "module-exports",
+              "yaml",
+              "qt-linguist",
+              "resx"
+            ],
+            "x-corsair-in": "query"
+          },
+          "downloadOptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SPLIT_BY_LANGUAGES",
+                "SPLIT_BY_NAMESPACES",
+                "INCLUDE_DESCRIPTIONS",
+                "ONLY_NOT_TRANSLATED",
+                "ONLY_TRANSLATED",
+                "WRITE_NESTED",
+                "ESCAPE_NEW_LINES",
+                "ESCAPE_SINGLE_QUOTES",
+                "ZIP_FILES",
+                "SHEETS_AS_NAMESPACES",
+                "MULTI_LANGUAGE",
+                "LANGUAGES_NESTED"
+              ]
+            },
+            "x-corsair-in": "query"
+          },
+          "languageKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-corsair-in": "query"
+          },
+          "languageOrder": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-corsair-in": "query"
+          },
+          "customerId": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "namespace": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "DEFAULT",
+              "NEWEST_KEYS_FIRST",
+              "NEWEST_KEYS_LAST",
+              "NAMESPACES",
+              "IMPORT_ORDER"
+            ],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "GetExportTranslationsV4"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.import",
+      "method": "POST",
+      "path": "/api/v2/import",
+      "tag": "File import & export",
+      "summary": "Import translations from file",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uploadFormat": {
+            "type": "string",
+            "enum": [
+              "android",
+              "android-strings",
+              "android-xml",
+              "csv-translations",
+              "tsv",
+              "excel",
+              "java-properties",
+              "localizable-xcstrings",
+              "localizable-strings",
+              "localizable-strings-dict",
+              "po-pot",
+              "php-array",
+              "string-resources",
+              "simplelocalize-json",
+              "single-language-json",
+              "multi-language-json",
+              "javascript",
+              "module-exports",
+              "yaml",
+              "qt-linguist",
+              "resx"
+            ],
+            "x-corsair-in": "query"
+          },
+          "importOptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PUBLISH_AFTER_IMPORT",
+                "REPLACE_TRANSLATION_IF_FOUND",
+                "TRIM_LEADING_TRAILING_SPACES",
+                "UNESCAPE_NEW_LINES",
+                "UNESCAPE_SINGLE_QUOTES",
+                "SHEETS_AS_NAMESPACES",
+                "MULTI_LANGUAGE",
+                "LANGUAGES_NESTED"
+              ]
+            },
+            "x-corsair-in": "query"
+          },
+          "languageKey": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "customerId": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "namespace": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-corsair-in": "query"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "The translation file to import."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uploadFormat", "file"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "ImportFileResponseV2"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.listFormats",
+      "method": "GET",
+      "path": "/api/v1/file-formats",
+      "tag": "File import & export",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "FileFormatsResponse"
+          }
+        }
+      }
+    },
+    {
+      "id": "glossary.delete",
+      "method": "DELETE",
+      "path": "/api/v1/glossary",
+      "tag": "Glossary",
+      "summary": "Delete glossary entry",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sourceText": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["sourceText"]
+      }
+    },
+    {
+      "id": "glossary.list",
+      "method": "GET",
+      "path": "/api/v1/glossary",
+      "tag": "Glossary",
+      "summary": "Get glossary entries",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "GlossaryResponseV1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "glossary.upsert",
+      "method": "POST",
+      "path": "/api/v1/glossary",
+      "tag": "Glossary",
+      "summary": "Create glossary entry",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sourceText": {
+            "type": "string",
+            "description": "Term in the source language",
+            "maxLength": 128,
+            "minLength": 1
+          },
+          "sourceLanguage": {
+            "type": "string",
+            "description": "Source language key, must exist in the project",
+            "minLength": 1
+          },
+          "caseSensitive": {
+            "type": "boolean",
+            "description": "When true, quality checks match the term and its translations exactly as written, including capitalization. Omitted: keeps the current value for an existing term, false for a new one"
+          },
+          "targets": {
+            "type": "array",
+            "description": "Translations of the term, one per target language",
+            "items": {
+              "$ref": "Target"
+            },
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["sourceLanguage", "sourceText", "targets"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "GlossaryResponseV1"
+          }
+        }
+      }
+    },
+    {
+      "id": "hosting.updateCustomStorage",
+      "method": "PATCH",
+      "path": "/api/v1/hosting/custom-hosting",
+      "tag": "Hosting",
+      "summary": "Update custom translation hosting settings",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "description": "Custom translation hosting provider. Use 'NONE' to disable custom hosting.",
+            "enum": [
+              "NONE",
+              "AMAZON_S3",
+              "AZURE_BLOB_STORAGE",
+              "GOOGLE_CLOUD_STORAGE"
+            ]
+          },
+          "accessKey": {
+            "type": "string",
+            "description": "AWS S3 access key"
+          },
+          "secretKey": {
+            "type": "string",
+            "description": "AWS S3 secret key"
+          },
+          "region": {
+            "type": "string",
+            "description": "AWS S3 region"
+          },
+          "bucket": {
+            "type": "string",
+            "description": "AWS S3 bucket name"
+          },
+          "accountName": {
+            "type": "string",
+            "description": "Azure Storage account name"
+          },
+          "accountKey": {
+            "type": "string",
+            "description": "Azure Storage account key"
+          },
+          "containerName": {
+            "type": "string",
+            "description": "Azure Blob Storage container name"
+          },
+          "credentialsJson": {
+            "type": "string",
+            "description": "Google Cloud Storage credentials JSON"
+          },
+          "pathPrefix": {
+            "type": "string",
+            "description": "Optional path prefix (folder) in the bucket/container where translation files are stored"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["provider"]
+      }
+    },
+    {
+      "id": "jobs.get",
+      "method": "GET",
+      "path": "/api/v2/jobs/{jobId}",
+      "tag": "Auto-translation",
+      "summary": "Get job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobId"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "JobItemV2"
+          }
+        }
+      }
+    },
+    {
+      "id": "jobs.list",
+      "method": "GET",
+      "path": "/api/v2/jobs",
+      "tag": "Auto-translation",
+      "summary": "Get jobs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "JobItemV2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "languages.create",
+      "method": "POST",
+      "path": "/api/v1/languages",
+      "tag": "Languages",
+      "summary": "",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "LanguageDetailsResponseV1"
+          }
+        }
+      }
+    },
+    {
+      "id": "languages.delete",
+      "method": "DELETE",
+      "path": "/api/v1/languages/{languageKey}",
+      "tag": "Languages",
+      "summary": "",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "languageKey": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["languageKey"]
+      }
+    },
+    {
+      "id": "languages.get",
+      "method": "GET",
+      "path": "/api/v1/languages/{languageKey}",
+      "tag": "Languages",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "languageKey": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["languageKey"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "LanguageDetailsResponseV1"
+          }
+        }
+      }
+    },
+    {
+      "id": "languages.list",
+      "method": "GET",
+      "path": "/api/v1/languages",
+      "tag": "Languages",
+      "summary": "Get languages",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "LanguageDetailsResponseV1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "languages.update",
+      "method": "PATCH",
+      "path": "/api/v1/languages/{languageKey}",
+      "tag": "Languages",
+      "summary": "",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "languageKey": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 0
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["languageKey"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "LanguageDetailsResponseV1"
+          }
+        }
+      }
+    },
+    {
+      "id": "project.get",
+      "method": "GET",
+      "path": "/api/v2/project",
+      "tag": "Projects",
+      "summary": "Get project details",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "ApiProjectDetailsV2"
+          }
+        }
+      }
+    },
+    {
+      "id": "project.getAccess",
+      "method": "GET",
+      "path": "/api/v2/project/access",
+      "tag": "Projects",
+      "summary": "Get project access",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectToken": {
+            "type": "string",
+            "description": "The project's token (projects.list, project.get), naming the project to read.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Project-Token",
+            "x-corsair-name": "X-Project-Token"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["projectToken"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "ApiProjectAccessV2"
+          }
+        }
+      }
+    },
+    {
+      "id": "project.getSettings",
+      "method": "GET",
+      "path": "/api/v2/project/settings",
+      "tag": "Projects",
+      "summary": "Get project settings",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "ApiProjectSettingsV2"
+          }
+        }
+      }
+    },
+    {
+      "id": "project.getSetup",
+      "method": "GET",
+      "path": "/api/v2/project/setup",
+      "tag": "Projects",
+      "summary": "Get project setup status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "ProjectSetupStatus"
+          }
+        }
+      }
+    },
+    {
+      "id": "project.updateSettings",
+      "method": "PATCH",
+      "path": "/api/v2/project/settings",
+      "tag": "Projects",
+      "summary": "Update project settings",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "ai": {
+            "$ref": "AiSettingsRequest"
+          },
+          "autoTranslation": {
+            "$ref": "ProjectAutoTranslationSettingsUpdateRequest"
+          },
+          "translationHosting": {
+            "$ref": "ProjectTranslationHostingSettingsUpdateRequest"
+          },
+          "qaChecks": {
+            "$ref": "CheckSettingsUpdateRequest"
+          },
+          "suggestions": {
+            "$ref": "SuggestionsSettingsUpdateRequest"
+          },
+          "tasks": {
+            "$ref": "TasksSettings"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "ApiProjectSettingsV2"
+          }
+        }
+      }
+    },
+    {
+      "id": "projects.create",
+      "method": "POST",
+      "path": "/api/v2/projects",
+      "tag": "Projects",
+      "summary": "Create project",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "ProjectReadDetails"
+          }
+        }
+      }
+    },
+    {
+      "id": "projects.list",
+      "method": "GET",
+      "path": "/api/v2/projects",
+      "tag": "Projects",
+      "summary": "List projects",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sort": {
+            "type": "string",
+            "default": "alphabetical",
+            "description": "Select sorting method, default is alphabetical, case insensitive",
+            "enum": [
+              "alphabetical",
+              "translation_progress",
+              "number_of_keys",
+              "number_of_languages",
+              "number_of_members",
+              "last_edited",
+              "last_activity",
+              "created"
+            ],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "ApiProjectDetailsItemV2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "qa.countIssues",
+      "method": "GET",
+      "path": "/api/v1/qa/issues",
+      "tag": "QA checks",
+      "summary": "Get QA issues",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "QaIssuesReport"
+          }
+        }
+      }
+    },
+    {
+      "id": "qa.listTranslationsWithIssues",
+      "method": "GET",
+      "path": "/api/v1/qa/issues/translations",
+      "tag": "QA checks",
+      "summary": "Get translations with QA issues",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CAPITALIZATION",
+              "PUNCTUATION",
+              "WHITESPACE",
+              "LENGTH",
+              "LINEBREAK",
+              "VARIABLE",
+              "HTML",
+              "UNICODE",
+              "REPETITION",
+              "LINK",
+              "EMAIL",
+              "ICU_MESSAGE_FORMAT",
+              "MEANING",
+              "GLOSSARY",
+              "JSON"
+            ],
+            "x-corsair-in": "query"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["HINT", "LOW", "MEDIUM", "HIGH"],
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "size": {
+            "type": "integer",
+            "default": 100,
+            "maximum": 500,
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "QaIssue"
+            }
+          },
+          "pageDetails": {
+            "$ref": "PageDetails"
+          }
+        }
+      }
+    },
+    {
+      "id": "qa.runChecks",
+      "method": "POST",
+      "path": "/api/v1/qa/validate",
+      "tag": "QA checks",
+      "summary": "Run QA checks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "JobItemV2"
+          }
+        }
+      }
+    },
+    {
+      "id": "reports.getMembersActivity",
+      "method": "GET",
+      "path": "/api/v1/reports/members",
+      "tag": "Reports",
+      "summary": "Get members activity",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "endDate": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "projectToken": {
+            "type": "string",
+            "description": "The project's token (projects.list, project.get), naming the project to read.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Project-Token",
+            "x-corsair-name": "X-Project-Token"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["projectToken"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "MemberSummary"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "screenshots.create",
+      "method": "POST",
+      "path": "/api/v1/translation-keys/screenshots/bulk",
+      "tag": "Translation keys",
+      "summary": "Upload translation key screenshot from file",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "base64": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ocr": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "translationKeys": {
+            "type": "array",
+            "items": {
+              "$ref": "UploadScreenshotKeyNamespace"
+            },
+            "maxItems": 1000,
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["base64", "name"]
+      }
+    },
+    {
+      "id": "suggestions.create",
+      "method": "POST",
+      "path": "/api/v1/community/suggestions",
+      "tag": "Community",
+      "summary": "Create suggestion",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "description": "Namespace of the translation key"
+          },
+          "key": {
+            "type": "string",
+            "description": "Translation key",
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "description": "Language key the suggestion is for",
+            "minLength": 1
+          },
+          "suggestedTranslation": {
+            "type": "string",
+            "description": "Suggested translation text",
+            "maxLength": 30000,
+            "minLength": 0
+          },
+          "content": {
+            "type": "string",
+            "description": "Comment explaining the suggestion",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": ["content", "key", "language", "suggestedTranslation"]
+      }
+    },
+    {
+      "id": "suggestions.list",
+      "method": "GET",
+      "path": "/api/v1/community/suggestions",
+      "tag": "Community",
+      "summary": "Get suggestions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "default": "",
+            "x-corsair-in": "query"
+          },
+          "key": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "default": 0,
+            "x-corsair-in": "query"
+          },
+          "size": {
+            "type": "integer",
+            "default": 100,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key", "language"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "CommentResponse"
+            }
+          },
+          "pageDetails": {
+            "$ref": "PageDetails"
+          }
+        }
+      }
+    },
+    {
+      "id": "tags.create",
+      "method": "POST",
+      "path": "/api/v1/tags",
+      "tag": "Tags",
+      "summary": "Create tag",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tag name"
+          },
+          "color": {
+            "type": "string",
+            "description": "Tag color"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "tags.delete",
+      "method": "DELETE",
+      "path": "/api/v1/tags/{tagName}",
+      "tag": "Tags",
+      "summary": "Delete tag",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tagName": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 2,
+            "pattern": "[A-Za-z0-9\\s\\_\\-\\.]+",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["tagName"]
+      }
+    },
+    {
+      "id": "tags.list",
+      "method": "GET",
+      "path": "/api/v1/tags",
+      "tag": "Tags",
+      "summary": "Get project tags",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "ListTagResponseV1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tags.update",
+      "method": "PATCH",
+      "path": "/api/v1/tags/{tagName}",
+      "tag": "Tags",
+      "summary": "Update tag",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tagName": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 2,
+            "pattern": "[A-Za-z0-9\\s\\_\\-\\.]+",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "Tag name"
+          },
+          "color": {
+            "type": "string",
+            "description": "Tag color"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["tagName"]
+      }
+    },
+    {
+      "id": "translationKeys.create",
+      "method": "POST",
+      "path": "/api/v1/translation-keys",
+      "tag": "Translation keys",
+      "summary": "Create translation key",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "namespace": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "codeDescription": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "charactersLimit": {
+            "type": "integer"
+          },
+          "lock": {
+            "type": "boolean"
+          },
+          "deprecated": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 0
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key"]
+      }
+    },
+    {
+      "id": "translationKeys.createMany",
+      "method": "POST",
+      "path": "/api/v1/translation-keys/bulk",
+      "tag": "Translation keys",
+      "summary": "Create translation keys in bulk",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "translationKeys": {
+            "type": "array",
+            "items": {
+              "$ref": "CreateTranslationKeyRequestV2"
+            },
+            "maxItems": 100,
+            "minItems": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "CreateTranslationKeyBulkResponseV2"
+          }
+        }
+      }
+    },
+    {
+      "id": "translationKeys.delete",
+      "method": "DELETE",
+      "path": "/api/v1/translation-keys",
+      "tag": "Translation keys",
+      "summary": "Delete translation key",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0,
+            "x-corsair-in": "query"
+          },
+          "namespace": {
+            "type": "string",
+            "default": "",
+            "maxLength": 128,
+            "minLength": 0,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key"]
+      }
+    },
+    {
+      "id": "translationKeys.deleteById",
+      "method": "DELETE",
+      "path": "/api/v1/translation-keys/{id}",
+      "tag": "Translation keys",
+      "summary": "Delete translation key by ID",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "translationKeys.deleteMany",
+      "method": "DELETE",
+      "path": "/api/v1/translation-keys/bulk",
+      "tag": "Translation keys",
+      "summary": "Delete translation keys in bulk",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "translationKeys": {
+            "type": "array",
+            "items": {
+              "$ref": "DeleteTranslationKeyRequestV2"
+            },
+            "maxItems": 100,
+            "minItems": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": ["translationKeys"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "DeleteTranslationKeyBulkResponseV2"
+          }
+        }
+      }
+    },
+    {
+      "id": "translationKeys.get",
+      "method": "GET",
+      "path": "/api/v1/translation-keys/details",
+      "tag": "Translation keys",
+      "summary": "Get translation key details",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "namespace": {
+            "type": "string",
+            "default": "",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key"]
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "TranslationKeyDetailsResponseV2"
+          }
+        }
+      }
+    },
+    {
+      "id": "translationKeys.list",
+      "method": "GET",
+      "path": "/api/v1/translation-keys",
+      "tag": "Translation keys",
+      "summary": "Get translation keys with metadata",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "namespace": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "last_seen_at",
+              "modified_at",
+              "created_at",
+              "deprecated_at"
+            ],
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "size": {
+            "type": "integer",
+            "default": 100,
+            "maximum": 2500,
+            "minimum": 0,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PagedTranslationKeysV2RestResponse"
+      }
+    },
+    {
+      "id": "translationKeys.listAll",
+      "method": "GET",
+      "path": "/api/v2/translation-keys/list",
+      "tag": "Translation keys",
+      "summary": "Get all translation keys",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "TranslationKeyAllResponseV2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "translationKeys.update",
+      "method": "PATCH",
+      "path": "/api/v1/translation-keys",
+      "tag": "Translation keys",
+      "summary": "Update translation key",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "namespace": {
+            "type": "string",
+            "default": "",
+            "x-corsair-in": "query"
+          },
+          "bodyKey": {
+            "type": "string",
+            "x-corsair-name": "key"
+          },
+          "bodyNamespace": {
+            "type": "string",
+            "x-corsair-name": "namespace"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "codeDescription": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "charactersLimit": {
+            "type": "integer"
+          },
+          "deprecated": {
+            "type": "boolean"
+          },
+          "lock": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 0
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "codeReferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "minItems": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key"]
+      }
+    },
+    {
+      "id": "translationKeys.updateById",
+      "method": "PATCH",
+      "path": "/api/v1/translation-keys/{id}",
+      "tag": "Translation keys",
+      "summary": "Update translation key by ID",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "key": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "codeDescription": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "charactersLimit": {
+            "type": "integer"
+          },
+          "deprecated": {
+            "type": "boolean"
+          },
+          "lock": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 0
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "codeReferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "minItems": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "translationKeys.updateDescription",
+      "method": "PATCH",
+      "path": "/api/v1/translation-keys/description",
+      "tag": "Translation keys",
+      "summary": "Update translation key description",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "namespace": {
+            "type": "string",
+            "default": "",
+            "x-corsair-in": "query"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key"]
+      }
+    },
+    {
+      "id": "translationKeys.uploadScreenshot",
+      "method": "POST",
+      "path": "/api/v1/translation-keys/screenshots",
+      "tag": "Translation keys",
+      "summary": "Upload translation key screenshot",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "namespace": {
+            "type": "string",
+            "default": "",
+            "x-corsair-in": "query"
+          },
+          "base64": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key", "base64"]
+      }
+    },
+    {
+      "id": "translationKeys.uploadScreenshotFile",
+      "method": "POST",
+      "path": "/api/v1/translation-keys/screenshots/file-upload",
+      "tag": "Translation keys",
+      "summary": "Upload translation key screenshot from file",
+      "request": "multipart",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "namespace": {
+            "type": "string",
+            "default": "",
+            "x-corsair-in": "query"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key", "file"]
+      }
+    },
+    {
+      "id": "translations.list",
+      "method": "GET",
+      "path": "/api/v2/translations",
+      "tag": "Translations",
+      "summary": "Get translations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Filter by translation key",
+            "x-corsair-in": "query"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Filter by namespace",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "type": "string",
+            "description": "Filter by language key",
+            "x-corsair-in": "query"
+          },
+          "text": {
+            "type": "string",
+            "description": "Search by translation text (case-insensitive, uses 'contains'). Minimum length: 3 characters. Limits results to 10.",
+            "maxLength": 2147483647,
+            "minLength": 3,
+            "x-corsair-in": "query"
+          },
+          "query": {
+            "type": "string",
+            "description": "Search by translation text or translation key (case-insensitive, uses 'contains'). Minimum length: 3 characters. Limits results to 10.",
+            "maxLength": 2147483647,
+            "minLength": 3,
+            "x-corsair-in": "query"
+          },
+          "textStatus": {
+            "type": "string",
+            "default": "",
+            "description": "Filter by translation text status",
+            "enum": ["EMPTY", "NOT_EMPTY", ""],
+            "x-corsair-in": "query"
+          },
+          "customerId": {
+            "type": "string",
+            "description": "Filter by customer id (Business plan only)",
+            "x-corsair-in": "query"
+          },
+          "baseOnly": {
+            "type": "boolean",
+            "default": false,
+            "description": "Use `true` to get translations without customer translations, default value is `false` (Business plan only)",
+            "x-corsair-in": "query"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "default": "",
+            "description": "Filter by review status",
+            "enum": ["REVIEWED", "NOT_REVIEWED", ""],
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "default": 0,
+            "description": "Page number",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "size": {
+            "type": "integer",
+            "default": 100,
+            "description": "Page size",
+            "maximum": 2500,
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "sortBy": {
+            "type": "string",
+            "default": "",
+            "description": "Sort by field",
+            "enum": ["", "lastModifiedAt"],
+            "x-corsair-in": "query"
+          },
+          "sortOrder": {
+            "type": "string",
+            "default": "desc",
+            "description": "Sort order",
+            "enum": ["asc", "desc"],
+            "x-corsair-in": "query"
+          },
+          "version": {
+            "type": "string",
+            "description": "Use `REVIEWED` to get last reviewed version of translations if exists, otherwise it returns empty text",
+            "enum": ["REVIEWED"],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "ApiTranslationResponseV2"
+            }
+          },
+          "pageDetails": {
+            "$ref": "PageDetails"
+          }
+        }
+      }
+    },
+    {
+      "id": "translations.update",
+      "method": "PATCH",
+      "path": "/api/v2/translations",
+      "tag": "Translations",
+      "summary": "Update single translation",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 30000,
+            "minLength": 0
+          },
+          "customerId": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": ["REVIEWED", "NOT_REVIEWED", ""],
+            "oneOf": [
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["key", "language", "text"]
+      }
+    },
+    {
+      "id": "translations.updateMany",
+      "method": "PATCH",
+      "path": "/api/v2/translations/bulk",
+      "tag": "Translations",
+      "summary": "Update translations in bulk",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "UpdateTranslationRequestV2"
+            },
+            "maxItems": 100,
+            "minItems": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "properties": {
+          "msg": {
+            "type": "string",
+            "default": "OK"
+          },
+          "status": {
+            "type": "integer",
+            "default": 200
+          },
+          "data": {
+            "$ref": "UpdateTranslationBulkResponseV2"
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "ActivityEnvironmentDetails": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        }
+      }
+    },
+    "ActivityItemResponseV1": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "IMPORT",
+            "REVERT",
+            "EXPORT",
+            "CHANGE",
+            "PUBLICATION",
+            "ENVIRONMENT_PUBLICATION",
+            "AUTO_TRANSLATION_SUCCESS",
+            "AUTO_TRANSLATION_FAILED",
+            "TEST",
+            "SNAPSHOT_CREATE",
+            "SNAPSHOT_RESTORE",
+            "PROJECT_PURGE",
+            "BACKUP_CREATE",
+            "BACKUP_RESTORE",
+            "SUGGESTION_CREATE",
+            "COMMENT_CREATE",
+            "QUALITY_CHECK",
+            "TRANSLATORS_NOTIFIED"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "WEB_EDITOR",
+            "FILE_IMPORT",
+            "CLI",
+            "API",
+            "WEB",
+            "AUTOMATION",
+            "AI",
+            "FIGMA",
+            "INTELLIJ",
+            "VSCODE",
+            "GITHUB",
+            "SHOPIFY",
+            "WEBFLOW",
+            "APP_STORE",
+            "GOOGLE_PLAY"
+          ]
+        },
+        "user": {
+          "type": "string"
+        },
+        "numberOfKeys": {
+          "type": "integer"
+        },
+        "numberOfLanguages": {
+          "type": "integer"
+        },
+        "numberOfChanges": {
+          "type": "integer"
+        },
+        "running": {
+          "type": "boolean"
+        },
+        "environment": {
+          "$ref": "ActivityEnvironmentDetails"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      }
+    },
+    "AiSettingsRequest": {
+      "type": "object",
+      "properties": {
+        "aiEnabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AnthropicSettings": {
+      "type": "object",
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "ApiAutoTranslateTextResponseV2": {
+      "type": "object",
+      "properties": {
+        "translatedText": {
+          "type": "string",
+          "description": "Translated text"
+        },
+        "provider": {
+          "type": "string",
+          "description": "Provider that translated the text, TRANSLATION_MEMORY when it was found in the translation memory",
+          "enum": [
+            "GOOGLE_TRANSLATE",
+            "DEEPL",
+            "OPEN_AI",
+            "OPEN_ROUTER",
+            "CUSTOM_AI",
+            "ANTHROPIC",
+            "GEMINI",
+            "SIMPLELOCALIZE_AI",
+            "EXTERNAL_API",
+            "SYSTRAN",
+            "PSEUDO_TRANSLATE",
+            "TRANSLATION_MEMORY",
+            "DISABLED"
+          ]
+        },
+        "cached": {
+          "type": "boolean",
+          "description": "True when the translation was returned from the cache, it doesn't use the auto-translation quota and isn't sent to the provider"
+        }
+      }
+    },
+    "ApiCustomerDetailsV2": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        }
+      }
+    },
+    "ApiEnvironmentDetailsV2": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        }
+      }
+    },
+    "ApiEnvironmentStatusResource": {
+      "type": "object",
+      "properties": {
+        "link": {
+          "type": "string"
+        },
+        "customer": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer"
+        }
+      }
+    },
+    "ApiEnvironmentStatusResponse": {
+      "type": "object",
+      "properties": {
+        "numberOfKeys": {
+          "type": "integer"
+        },
+        "numberOfLanguages": {
+          "type": "integer"
+        },
+        "numberOfNonEmptyTranslations": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiEnvironmentStatusResource"
+          }
+        }
+      }
+    },
+    "ApiHostingResourceV2": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "customerId": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        }
+      }
+    },
+    "ApiLanguageDetailsV2": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "translationProvider": {
+          "type": "string",
+          "enum": [
+            "GOOGLE_TRANSLATE",
+            "DEEPL",
+            "OPEN_AI",
+            "OPEN_ROUTER",
+            "CUSTOM_AI",
+            "ANTHROPIC",
+            "GEMINI",
+            "SIMPLELOCALIZE_AI",
+            "EXTERNAL_API",
+            "SYSTRAN",
+            "PSEUDO_TRANSLATE",
+            "TRANSLATION_MEMORY",
+            "DISABLED"
+          ]
+        },
+        "providerLanguage": {
+          "type": "string"
+        }
+      }
+    },
+    "ApiNamespaceDetailsV2": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "ApiProjectAccessV2": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["OWNER", "ADMIN", "DEVELOPER", "TRANSLATOR"]
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "VIEW_ACTIVITY",
+              "VIEW_REPORTS",
+              "IMPORT_FILES",
+              "EXPORT_FILES",
+              "MANAGE_TRANSLATION_KEYS",
+              "MANAGE_LANGUAGES",
+              "AUTO_TRANSLATE",
+              "CHANGE_TRANSLATIONS",
+              "REVIEW_TRANSLATIONS",
+              "REVIEW_CUSTOMER_TRANSLATIONS",
+              "CHANGE_CUSTOMER_TRANSLATIONS",
+              "CHANGE_DESCRIPTION",
+              "PUBLISH_TRANSLATIONS",
+              "PUBLISH_TO_OTHER_ENVIRONMENTS",
+              "ACCESS_COMMENTS"
+            ]
+          }
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "$ref": "AssignedLanguageKey"
+          }
+        }
+      }
+    },
+    "ApiProjectContributor": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["INVITED", "ACCEPTED"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["OWNER", "ADMIN", "DEVELOPER", "TRANSLATOR"]
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "Permission"
+          }
+        },
+        "assignedLanguages": {
+          "type": "array",
+          "items": {
+            "$ref": "AssignedLanguage"
+          }
+        },
+        "defaultLanguageAccess": {
+          "type": "string",
+          "enum": ["WRITE_READ", "READ", "HIDDEN"]
+        },
+        "assignedTags": {
+          "type": "array",
+          "items": {
+            "$ref": "AssignedTag"
+          }
+        },
+        "defaultTagAccess": {
+          "type": "string",
+          "enum": ["WRITE_READ", "HIDDEN"]
+        },
+        "assignedCustomers": {
+          "type": "array",
+          "items": {
+            "$ref": "AssignedCustomer"
+          }
+        },
+        "defaultCustomerAccess": {
+          "type": "string",
+          "enum": ["WRITE_READ", "HIDDEN"]
+        }
+      }
+    },
+    "ApiProjectDetailsItemV2": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "projectToken": {
+          "type": "string"
+        },
+        "apiKey": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiLanguageDetailsV2"
+          }
+        },
+        "customers": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiCustomerDetailsV2"
+          }
+        },
+        "namespaces": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiNamespaceDetailsV2"
+          }
+        },
+        "keys": {
+          "type": "integer"
+        },
+        "unpublishedChanges": {
+          "type": "integer"
+        },
+        "translatedPercentage": {
+          "type": "number"
+        },
+        "lastActivityAt": {
+          "type": "string"
+        },
+        "lastEditedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "translatedKeysByLanguage": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ApiProjectDetailsV2": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "projectToken": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiLanguageDetailsV2"
+          }
+        },
+        "customers": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiCustomerDetailsV2"
+          }
+        },
+        "namespaces": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiNamespaceDetailsV2"
+          }
+        },
+        "environments": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiEnvironmentDetailsV2"
+          }
+        },
+        "keys": {
+          "type": "integer"
+        },
+        "unpublishedChanges": {
+          "type": "integer"
+        },
+        "translatedPercentage": {
+          "type": "number"
+        },
+        "lastActivityAt": {
+          "type": "string"
+        },
+        "lastEditedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "translatedKeysByLanguage": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "hostingResources": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiHostingResourceV2"
+          }
+        }
+      }
+    },
+    "ApiProjectSettingsV2": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "ai": {
+          "$ref": "AiSettingsRequest"
+        },
+        "autoTranslation": {
+          "$ref": "ProjectAutoTranslationSettingsResponse"
+        },
+        "translationHosting": {
+          "$ref": "ProjectHostingSettingsResponse"
+        },
+        "qaChecks": {
+          "$ref": "CheckSettingsResponse"
+        },
+        "suggestions": {
+          "$ref": "ProjectSuggestionsResponse"
+        },
+        "tasks": {
+          "$ref": "TasksSettings"
+        }
+      }
+    },
+    "ApiSingleTranslateResponse": {
+      "type": "object",
+      "properties": {
+        "translatedText": {
+          "type": "string"
+        }
+      }
+    },
+    "ApiTranslationResponseV2": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "Translation key"
+        },
+        "namespace": {
+          "type": "string",
+          "description": "Namespace"
+        },
+        "language": {
+          "type": "string",
+          "description": "Language key"
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Customer ID (Business Plan only)"
+        },
+        "text": {
+          "type": "string",
+          "description": "Translation text"
+        },
+        "reviewStatus": {
+          "type": "string",
+          "description": "Status of the translation review",
+          "enum": ["NOT_REVIEWED", "REVIEWED"]
+        },
+        "review": {
+          "$ref": "ReviewDetails"
+        },
+        "lastModifiedAt": {
+          "type": "string",
+          "description": "When translation was last modified"
+        }
+      }
+    },
+    "AssignedCustomer": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "Customer key"
+        },
+        "access": {
+          "type": "string",
+          "description": "Access level for the customer",
+          "enum": ["ALLOW", "DENY"]
+        }
+      },
+      "required": ["access", "key"]
+    },
+    "AssignedLanguage": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "Language key, e.g. 'en', 'fr', 'de'"
+        },
+        "access": {
+          "type": "string",
+          "description": "Access level for the language",
+          "enum": ["ALLOW", "DENY"]
+        }
+      },
+      "required": ["access", "key"]
+    },
+    "AssignedLanguageKey": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "access": {
+          "type": "string",
+          "enum": ["WRITE_READ", "READ", "HIDDEN"]
+        }
+      }
+    },
+    "AssignedTag": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Tag name"
+        },
+        "access": {
+          "type": "string",
+          "description": "Access level for the tag",
+          "enum": ["ALLOW", "DENY"]
+        }
+      },
+      "required": ["access", "name"]
+    },
+    "CdnEnvironmentApiDetails": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["DEFAULT", "CUSTOM"]
+        }
+      }
+    },
+    "CheckSettingsResponse": {
+      "type": "object",
+      "properties": {
+        "checksEnabled": {
+          "type": "boolean"
+        },
+        "ignoredCheckTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "IgnoredCheckType"
+          }
+        }
+      }
+    },
+    "CheckSettingsUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "checksEnabled": {
+          "type": "boolean"
+        },
+        "ignoredCheckTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "IgnoredCheckTypeUpdate"
+          }
+        }
+      }
+    },
+    "CommentAuthor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "profileImageUrl": {
+          "type": "string"
+        },
+        "isAnonymous": {
+          "type": "boolean"
+        },
+        "acceptedSuggestions": {
+          "type": "integer"
+        }
+      }
+    },
+    "CommentResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "votes": {
+          "type": "integer"
+        },
+        "userVote": {
+          "type": "integer"
+        },
+        "suggestedTranslation": {
+          "type": "string"
+        },
+        "suggestedTranslationApprovedAt": {
+          "type": "string"
+        },
+        "author": {
+          "$ref": "CommentAuthor"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "deletedAt": {
+          "type": "string"
+        },
+        "canDelete": {
+          "type": "boolean"
+        },
+        "canModify": {
+          "type": "boolean"
+        },
+        "canIgnore": {
+          "type": "boolean"
+        },
+        "modifiedAt": {
+          "type": "string"
+        },
+        "ignoredAt": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "translationKey": {
+          "type": "string"
+        },
+        "languageKey": {
+          "type": "string"
+        },
+        "sourceText": {
+          "type": "string"
+        }
+      }
+    },
+    "ContentChangeRequest": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "CREATE_KEY",
+            "DELETE_KEY",
+            "CHANGE_KEY",
+            "CHANGE_TRANSLATION",
+            "CHANGE_REVIEW_STATUS",
+            "CREATE_LANGUAGE",
+            "CHANGE_LANGUAGE",
+            "DELETE_LANGUAGE",
+            "CREATE_CUSTOMER",
+            "CHANGE_CUSTOMER",
+            "DELETE_CUSTOMER"
+          ]
+        },
+        "key": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "oldNamespace": {
+          "type": "string"
+        },
+        "oldKey": {
+          "type": "string"
+        },
+        "newNamespace": {
+          "type": "string"
+        },
+        "newKey": {
+          "type": "string"
+        },
+        "word": {
+          "type": "string"
+        },
+        "oldWord": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "overrideKey": {
+          "type": "string"
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["NOT_REVIEWED", "REVIEWED", "REVIEWED", "NOT_REVIEWED", ""]
+        },
+        "deprecatedAt": {
+          "type": "string"
+        },
+        "occurred": {
+          "type": "string"
+        },
+        "autoTranslatedBy": {
+          "type": "string"
+        }
+      }
+    },
+    "CreateTranslationKeyBulkResponseV2": {
+      "type": "object",
+      "properties": {
+        "failures": {
+          "type": "array",
+          "items": {
+            "$ref": "Failure"
+          }
+        }
+      }
+    },
+    "CreateTranslationKeyRequestV2": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 0
+        },
+        "namespace": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 0
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 0
+        },
+        "codeDescription": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 0
+        },
+        "charactersLimit": {
+          "type": "integer"
+        },
+        "lock": {
+          "type": "boolean"
+        },
+        "deprecated": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 0
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": ["key"]
+    },
+    "CustomAiSettings": {
+      "type": "object",
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "systemPrompt": {
+          "type": "string",
+          "deprecated": true
+        }
+      }
+    },
+    "CustomerDetailsResponseV1": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "CustomerOverride": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        }
+      }
+    },
+    "DeeplSettings": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "type": "string"
+        }
+      }
+    },
+    "DeleteTranslationKeyBulkResponseV2": {
+      "type": "object",
+      "properties": {
+        "failures": {
+          "type": "array",
+          "items": {
+            "$ref": "Failure"
+          }
+        }
+      }
+    },
+    "DeleteTranslationKeyRequestV2": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 0
+        },
+        "namespace": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 0
+        }
+      },
+      "required": ["key"]
+    },
+    "DownloadableFile": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        }
+      }
+    },
+    "Failure": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "$ref": "UpdateTranslationRequestV2"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "FileFormatItem": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "multiLanguageSupport": {
+          "type": "boolean"
+        },
+        "deprecated": {
+          "type": "boolean"
+        },
+        "beta": {
+          "type": "boolean"
+        }
+      }
+    },
+    "FileFormatsResponse": {
+      "type": "object",
+      "properties": {
+        "fileFormats": {
+          "type": "array",
+          "items": {
+            "$ref": "FileFormatItem"
+          }
+        }
+      }
+    },
+    "GeminiSettings": {
+      "type": "object",
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "GetExportTranslationsV4": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "DownloadableFile"
+          }
+        }
+      }
+    },
+    "GlossaryResponseV1": {
+      "type": "object",
+      "properties": {
+        "sourceText": {
+          "type": "string",
+          "description": "Term in the source language"
+        },
+        "sourceLanguage": {
+          "type": "string",
+          "description": "Source language key"
+        },
+        "caseSensitive": {
+          "type": "boolean",
+          "description": "Quality checks match the term and its translations exactly as written, including capitalization"
+        },
+        "targets": {
+          "type": "array",
+          "description": "Translations of the term, one per target language",
+          "items": {
+            "$ref": "Target"
+          }
+        }
+      }
+    },
+    "IgnoredCheckType": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "CAPITALIZATION",
+            "PUNCTUATION",
+            "WHITESPACE",
+            "LENGTH",
+            "LINEBREAK",
+            "VARIABLE",
+            "HTML",
+            "UNICODE",
+            "REPETITION",
+            "LINK",
+            "EMAIL",
+            "ICU_MESSAGE_FORMAT",
+            "MEANING",
+            "GLOSSARY",
+            "JSON"
+          ]
+        },
+        "ignored": {
+          "type": "boolean"
+        }
+      }
+    },
+    "IgnoredCheckTypeUpdate": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "CAPITALIZATION",
+            "PUNCTUATION",
+            "WHITESPACE",
+            "LENGTH",
+            "LINEBREAK",
+            "VARIABLE",
+            "HTML",
+            "UNICODE",
+            "REPETITION",
+            "LINK",
+            "EMAIL",
+            "ICU_MESSAGE_FORMAT",
+            "MEANING",
+            "GLOSSARY",
+            "JSON"
+          ]
+        },
+        "ignored": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ImportFileResponseV2": {
+      "type": "object",
+      "properties": {
+        "numberOfKeysFound": {
+          "type": "integer"
+        },
+        "numberOfUniqueKeysFound": {
+          "type": "integer"
+        },
+        "foundLanguages": {
+          "type": "array",
+          "items": {
+            "$ref": "Language"
+          }
+        }
+      }
+    },
+    "Integration": {
+      "type": "object",
+      "properties": {
+        "projectToken": {
+          "type": "string"
+        },
+        "projectName": {
+          "type": "string"
+        },
+        "defaultLanguage": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "namespaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cdnUrls": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "publishedEnvironments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "JobItem": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "progress": {
+          "type": "number"
+        },
+        "state": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "started": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "JobItemV2": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "progress": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "errorDetails": {
+          "type": "string"
+        }
+      }
+    },
+    "KeyNamespace": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "type": "string"
+        }
+      },
+      "required": ["key"]
+    },
+    "Language": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "flag": {
+          "type": "string"
+        },
+        "access": {
+          "type": "string",
+          "enum": ["WRITE_READ", "READ", "HIDDEN"]
+        },
+        "translationProvider": {
+          "type": "string",
+          "enum": [
+            "GOOGLE_TRANSLATE",
+            "DEEPL",
+            "OPEN_AI",
+            "OPEN_ROUTER",
+            "CUSTOM_AI",
+            "ANTHROPIC",
+            "GEMINI",
+            "SIMPLELOCALIZE_AI",
+            "EXTERNAL_API",
+            "SYSTRAN",
+            "PSEUDO_TRANSLATE",
+            "TRANSLATION_MEMORY",
+            "DISABLED"
+          ]
+        },
+        "providerLanguage": {
+          "type": "string"
+        },
+        "sourceLanguage": {
+          "type": "string"
+        },
+        "deeplFormality": {
+          "type": "string"
+        },
+        "isLocked": {
+          "type": "boolean"
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "context": {
+          "type": "string"
+        },
+        "fallbackLanguage": {
+          "type": "string"
+        }
+      }
+    },
+    "LanguageDetailsResponseV1": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "ListTagResponseV1": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "usageCount": {
+          "type": "integer"
+        }
+      }
+    },
+    "MemberSummary": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "changes": {
+          "type": "integer"
+        },
+        "reviews": {
+          "type": "integer"
+        },
+        "translatedWords": {
+          "type": "integer"
+        },
+        "reviewedWords": {
+          "type": "integer"
+        },
+        "hours": {
+          "type": "number"
+        }
+      }
+    },
+    "OpenAiSettings": {
+      "type": "object",
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "systemPrompt": {
+          "type": "string",
+          "deprecated": true
+        }
+      }
+    },
+    "OpenRouterSettings": {
+      "type": "object",
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "systemPrompt": {
+          "type": "string",
+          "deprecated": true
+        }
+      }
+    },
+    "PageDetails": {
+      "type": "object",
+      "properties": {
+        "totalElements": {
+          "type": "integer"
+        },
+        "totalPages": {
+          "type": "integer"
+        },
+        "currentPage": {
+          "type": "integer"
+        },
+        "hasNext": {
+          "type": "boolean"
+        },
+        "first": {
+          "type": "boolean"
+        },
+        "last": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PagedTranslationKeysV2RestResponse": {
+      "type": "object",
+      "properties": {
+        "msg": {
+          "type": "string",
+          "description": "Message"
+        },
+        "status": {
+          "type": "integer",
+          "description": "Status code"
+        },
+        "data": {
+          "type": "array",
+          "description": "Response data",
+          "items": {
+            "$ref": "TranslationKeyResponseV2"
+          }
+        },
+        "pageDetails": {
+          "$ref": "PageDetails",
+          "description": "Page details"
+        }
+      }
+    },
+    "Permission": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "Permission key, e.g. 'AUTO_TRANSLATE'",
+          "enum": [
+            "AUTO_TRANSLATE",
+            "CHANGE_TRANSLATIONS",
+            "REVIEW_TRANSLATIONS",
+            "PUBLISH_TRANSLATIONS",
+            "PUBLISH_TO_OTHER_ENVIRONMENTS",
+            "MANAGE_TRANSLATION_KEYS",
+            "MANAGE_LANGUAGES",
+            "IMPORT_FILES",
+            "EXPORT_FILES",
+            "VIEW_ACTIVITY",
+            "VIEW_REPORTS",
+            "ACCESS_COMMENTS",
+            "CHANGE_CUSTOMER_TRANSLATIONS",
+            "REVIEW_CUSTOMER_TRANSLATIONS",
+            "CHANGE_DESCRIPTION"
+          ]
+        },
+        "access": {
+          "type": "string",
+          "description": "Access level for the permission",
+          "enum": ["ALLOW", "DENY"]
+        }
+      },
+      "required": ["access", "key"]
+    },
+    "ProjectAutoTranslationSettingsResponse": {
+      "type": "object",
+      "properties": {
+        "exclusionDialect": {
+          "type": "string",
+          "enum": ["NONE", "SIMPLE", "ICU"]
+        },
+        "exclusionCharacters": {
+          "type": "string"
+        },
+        "excludedWords": {
+          "type": "string"
+        },
+        "deeplApiKey": {
+          "type": "string"
+        },
+        "googleTranslateApiKey": {
+          "type": "string"
+        },
+        "aiContext": {
+          "type": "string"
+        },
+        "applyMemoryMatches": {
+          "type": "boolean"
+        },
+        "allowLargeAutoTranslate": {
+          "type": "boolean"
+        },
+        "openAiSettings": {
+          "$ref": "OpenAiSettings"
+        },
+        "deeplSettings": {
+          "$ref": "DeeplSettings"
+        },
+        "customAiSettings": {
+          "$ref": "CustomAiSettings"
+        },
+        "openRouterSettings": {
+          "$ref": "OpenRouterSettings"
+        },
+        "anthropicSettings": {
+          "$ref": "AnthropicSettings"
+        },
+        "geminiSettings": {
+          "$ref": "GeminiSettings"
+        }
+      }
+    },
+    "ProjectAutoTranslationSettingsUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "exclusionCharacters": {
+          "type": "string"
+        },
+        "excludedWords": {
+          "type": "string"
+        },
+        "deeplApiKey": {
+          "type": "string"
+        },
+        "googleTranslateApiKey": {
+          "type": "string"
+        },
+        "aiContext": {
+          "type": "string",
+          "maxLength": 4000,
+          "minLength": 0
+        },
+        "applyMemoryMatches": {
+          "type": "boolean"
+        },
+        "allowLargeAutoTranslate": {
+          "type": "boolean"
+        },
+        "openAiSettings": {
+          "$ref": "OpenAiSettings"
+        },
+        "deeplSettings": {
+          "$ref": "DeeplSettings"
+        },
+        "openRouterSettings": {
+          "$ref": "OpenRouterSettings"
+        },
+        "customAiSettings": {
+          "$ref": "CustomAiSettings"
+        },
+        "anthropicSettings": {
+          "$ref": "AnthropicSettings"
+        },
+        "geminiSettings": {
+          "$ref": "GeminiSettings"
+        }
+      }
+    },
+    "ProjectHostingSettingsResponse": {
+      "type": "object",
+      "properties": {
+        "cdnMissingTranslations": {
+          "type": "string"
+        },
+        "cdnFallbackTranslations": {
+          "type": "string"
+        },
+        "cdnWriteNested": {
+          "type": "boolean"
+        },
+        "cdnEnabled": {
+          "type": "boolean"
+        },
+        "cdnPublicationLabels": {
+          "type": "boolean"
+        },
+        "cdnPublishLanguagesList": {
+          "type": "boolean"
+        },
+        "cdnPublishCustomersList": {
+          "type": "boolean"
+        },
+        "cdnPublishTranslationsIndex": {
+          "type": "boolean"
+        },
+        "cdnPublishTranslationsPerLanguage": {
+          "type": "boolean"
+        },
+        "cdnPublishTranslationsPerCustomer": {
+          "type": "boolean"
+        },
+        "cdnPublishTranslationsPerTag": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ProjectReadDetails": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "$ref": "Language"
+          }
+        },
+        "customers": {
+          "type": "array",
+          "items": {
+            "$ref": "CustomerOverride"
+          }
+        },
+        "projectToken": {
+          "type": "string"
+        },
+        "apiKey": {
+          "type": "string"
+        },
+        "keys": {
+          "type": "integer"
+        },
+        "unpublishedChanges": {
+          "type": "integer"
+        },
+        "translatedPercentage": {
+          "type": "number"
+        },
+        "translatedKeysByLanguage": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "ProjectSetupStatus": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "Step"
+          }
+        },
+        "completed": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "integration": {
+          "$ref": "Integration"
+        }
+      }
+    },
+    "ProjectSuggestionsResponse": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "anonymousEnabled": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        },
+        "welcomeMessage": {
+          "type": "string"
+        },
+        "logoUrl": {
+          "type": "string"
+        },
+        "languageAccess": {
+          "type": "array",
+          "items": {
+            "$ref": "SuggestionLanguageAccess"
+          }
+        }
+      }
+    },
+    "ProjectTranslationHostingSettingsUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "cdnMissingTranslations": {
+          "type": "string",
+          "enum": ["USE_EMPTY_STRING", "EXCLUDE"]
+        },
+        "cdnFallbackTranslations": {
+          "type": "string",
+          "enum": ["DEFAULT_LANGUAGE", "NONE"]
+        },
+        "cdnWriteNested": {
+          "type": "boolean"
+        },
+        "environmentsOrder": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cdnEnabled": {
+          "type": "boolean"
+        },
+        "cdnPublicationLabels": {
+          "type": "boolean"
+        },
+        "cdnPublishLanguagesList": {
+          "type": "boolean"
+        },
+        "cdnPublishCustomersList": {
+          "type": "boolean"
+        },
+        "cdnPublishTranslationsIndex": {
+          "type": "boolean"
+        },
+        "cdnPublishTranslationsPerLanguage": {
+          "type": "boolean"
+        },
+        "cdnPublishTranslationsPerCustomer": {
+          "type": "boolean"
+        },
+        "cdnPublishTranslationsPerTag": {
+          "type": "boolean"
+        }
+      }
+    },
+    "QaIssue": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "CAPITALIZATION",
+            "PUNCTUATION",
+            "WHITESPACE",
+            "LENGTH",
+            "LINEBREAK",
+            "VARIABLE",
+            "HTML",
+            "UNICODE",
+            "REPETITION",
+            "LINK",
+            "EMAIL",
+            "ICU_MESSAGE_FORMAT",
+            "MEANING",
+            "GLOSSARY",
+            "JSON"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["HINT", "LOW", "MEDIUM", "HIGH"]
+        },
+        "issues": {
+          "type": "integer"
+        }
+      }
+    },
+    "QaIssueGroup": {
+      "type": "object",
+      "properties": {
+        "languageKey": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "CAPITALIZATION",
+            "PUNCTUATION",
+            "WHITESPACE",
+            "LENGTH",
+            "LINEBREAK",
+            "VARIABLE",
+            "HTML",
+            "UNICODE",
+            "REPETITION",
+            "LINK",
+            "EMAIL",
+            "ICU_MESSAGE_FORMAT",
+            "MEANING",
+            "GLOSSARY",
+            "JSON"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["HINT", "LOW", "MEDIUM", "HIGH"]
+        },
+        "issues": {
+          "type": "integer"
+        }
+      }
+    },
+    "QaIssuesReport": {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "QaIssueGroup"
+          }
+        }
+      }
+    },
+    "ReviewDetails": {
+      "type": "object",
+      "properties": {
+        "by": {
+          "type": "string",
+          "description": "Email of the user who set reviewStatus to REVIEWED"
+        },
+        "at": {
+          "type": "string",
+          "description": "When reviewStatus was set to REVIEWED"
+        }
+      }
+    },
+    "Step": {
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "string",
+          "enum": [
+            "IMPORT_KEYS",
+            "ADD_LANGUAGES",
+            "SET_DEFAULT_LANGUAGE",
+            "TRANSLATE",
+            "CONNECT_APP",
+            "AUTOMATE",
+            "INVITE_TEAM"
+          ]
+        },
+        "done": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SuggestionLanguageAccess": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string",
+          "enum": ["OPEN", "CLOSE", "HIDE"]
+        }
+      }
+    },
+    "SuggestionsSettingsUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "anonymousEnabled": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        },
+        "welcomeMessage": {
+          "type": "string"
+        },
+        "languageAccess": {
+          "type": "array",
+          "items": {
+            "$ref": "SuggestionLanguageAccess"
+          }
+        }
+      }
+    },
+    "Tag": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        }
+      }
+    },
+    "Target": {
+      "type": "object",
+      "properties": {
+        "targetLanguage": {
+          "type": "string",
+          "description": "Target language key, must exist in the project",
+          "minLength": 1
+        },
+        "targetText": {
+          "type": "string",
+          "description": "Term translated into the target language",
+          "maxLength": 128,
+          "minLength": 0
+        },
+        "forms": {
+          "type": "array",
+          "description": "Alternative forms of the translated term (plural, grammatical cases) accepted by quality checks. Omitted: keeps the current forms, empty list clears them",
+          "items": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 0
+          },
+          "maxItems": 64,
+          "minItems": 0
+        }
+      },
+      "required": ["targetLanguage"]
+    },
+    "TasksSettings": {
+      "type": "object",
+      "properties": {
+        "tasksEnabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TranslationKeyAllResponseV2": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        }
+      }
+    },
+    "TranslationKeyDetailsResponseV2": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "codeDescription": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "createdSource": {
+          "type": "string"
+        },
+        "lastSeenAt": {
+          "type": "string"
+        },
+        "lastSeenSource": {
+          "type": "string"
+        },
+        "charactersLimit": {
+          "type": "integer"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "Tag"
+          }
+        },
+        "deprecated": {
+          "type": "boolean"
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "codeReferences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "codeReferencesCount": {
+          "type": "integer"
+        },
+        "screenshotUrl": {
+          "type": "string"
+        }
+      }
+    },
+    "TranslationKeyResponseV2": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "codeDescription": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "createdSource": {
+          "type": "string"
+        },
+        "lastSeenAt": {
+          "type": "string"
+        },
+        "lastSeenSource": {
+          "type": "string"
+        },
+        "charactersLimit": {
+          "type": "integer"
+        },
+        "deprecated": {
+          "type": "boolean"
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "codeReferences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "codeReferencesCount": {
+          "type": "integer"
+        }
+      }
+    },
+    "UpdateTranslationBulkResponseV2": {
+      "type": "object",
+      "properties": {
+        "failures": {
+          "type": "array",
+          "items": {
+            "$ref": "Failure"
+          }
+        }
+      }
+    },
+    "UpdateTranslationRequestV2": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 30000,
+          "minLength": 0
+        },
+        "customerId": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["REVIEWED", "NOT_REVIEWED", ""],
+          "oneOf": [
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": ["key", "language", "text"]
+    },
+    "UploadScreenshotKeyNamespace": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 0
+        },
+        "namespace": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 0
+        }
+      },
+      "required": ["key"]
+    }
+  }
+}
