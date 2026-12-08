@@ -138,7 +138,7 @@ it('surfaces a monthly quota error without retrying or exposing request data', a
 	await expect(result).rejects.toBeInstanceOf(ApiError);
 	await expect(result).rejects.toMatchObject({
 		status: 429,
-		body: undefined,
+		body: { code: 'quota_exceeded' },
 		retryAfter: 7_200_000,
 		message: expect.stringContaining('monthly request quota is exhausted'),
 	});
