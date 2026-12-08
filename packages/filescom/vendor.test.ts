@@ -236,3 +236,27 @@ it('forwards optional folder activity hooks to the plugin', () => {
 			?.folderActivity,
 	).toBe(callback);
 });
+
+it('uses the named tenant site and workspace when defaults belong to another site', async () => {
+	const request = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json([]));
+	const scoped = {
+		...ctx,
+		tenantId: 'finance',
+		options: { subdomain: 'default-site', workspaceId: 5 },
+		keys: {
+			get_site_subdomain: async () => 'reports',
+			get_workspace_id: async () => '17',
+		},
+	} as unknown as FilesComContext;
+	await createFilesComOperation('workspaces.list')(scoped, {});
+	expect(String(request.mock.calls[0]?.[0])).toBe(
+		'https://reports.files.com/api/rest/v1/workspaces',
+	);
+	expect(
+		new Headers(request.mock.calls[0]?.[1]?.headers).get(
+			'x-files-workspace-id',
+		),
+	).toBe('17');
+});

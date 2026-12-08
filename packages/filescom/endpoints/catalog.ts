@@ -1509,16 +1509,16 @@ export const filescomEndpointMeta = {
 			'Delete current API key. (Requires current API connection to be using an API key.).',
 	},
 	'apiKeys.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Show API Key (GET /api/rest/v1/api_keys/{id}).',
 	},
 	'apiKeys.getCurrent': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Show information about current API key. (Requires current API connection to be using an API key.).',
 	},
 	'apiKeys.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List API Keys (GET /api/rest/v1/api_keys).',
 	},
 	'apiKeys.update': {
@@ -2256,11 +2256,11 @@ export const filescomEndpointMeta = {
 		description: 'Delete GPG Key (DELETE /api/rest/v1/gpg_keys/{id}).',
 	},
 	'gpgKeys.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Show GPG Key (GET /api/rest/v1/gpg_keys/{id}).',
 	},
 	'gpgKeys.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List GPG Keys (GET /api/rest/v1/gpg_keys).',
 	},
 	'gpgKeys.update': {
@@ -2697,11 +2697,11 @@ export const filescomEndpointMeta = {
 		description: 'Delete Remote Server Credential.',
 	},
 	'remoteServerCredentials.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Show Remote Server Credential.',
 	},
 	'remoteServerCredentials.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List Remote Server Credentials.',
 	},
 	'remoteServerCredentials.update': {
@@ -2709,7 +2709,7 @@ export const filescomEndpointMeta = {
 		description: 'Update Remote Server Credential.',
 	},
 	'remoteServers.agentNodes.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List Files.com Agent nodes.',
 	},
 	'remoteServers.agentPushUpdate.create': {
@@ -2717,7 +2717,7 @@ export const filescomEndpointMeta = {
 		description: 'Push update to Files Agent.',
 	},
 	'remoteServers.configurationFile.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Download configuration file (required for some Remote Server integrations, such as the Files.com Agent).',
 	},
@@ -2731,11 +2731,11 @@ export const filescomEndpointMeta = {
 		description: 'Delete Remote Server.',
 	},
 	'remoteServers.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Show Remote Server (GET /api/rest/v1/remote_servers/{id}).',
 	},
 	'remoteServers.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List Remote Servers.',
 	},
 	'remoteServers.update': {
@@ -2827,11 +2827,11 @@ export const filescomEndpointMeta = {
 		description: 'Delete Secret (DELETE /api/rest/v1/secrets/{id}).',
 	},
 	'secrets.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Show Secret (GET /api/rest/v1/secrets/{id}).',
 	},
 	'secrets.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List Secrets (GET /api/rest/v1/secrets).',
 	},
 	'secrets.update': {

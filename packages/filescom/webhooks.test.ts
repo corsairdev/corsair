@@ -64,3 +64,13 @@ it.each([ev1, ev2])(
 		).toBe(false);
 	},
 );
+
+it('accepts a Hub-verified folder event without a local signing secret', async () => {
+	await expect(
+		filescomWebhooks.folderActivity.handler({} as FilesComContext, {
+			headers: {},
+			payload: ev2,
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({ success: true, data: ev2 });
+});

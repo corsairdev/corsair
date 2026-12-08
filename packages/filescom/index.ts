@@ -144,12 +144,12 @@ export function filescom<const T extends FilesComPluginOptions>(
 		keyBuilder: async (ctx: FilesComKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				return (
-					options.webhookSecret ??
+					(ctx.tenantId === 'default' ? options.webhookSecret : undefined) ??
 					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ??
 					''
 				);
 			}
-			if (options.key) {
+			if (ctx.tenantId === 'default' && options.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveFilesComTarget({ key: options.key, options });
 				return options.key;
@@ -160,7 +160,8 @@ export function filescom<const T extends FilesComPluginOptions>(
 			if (!storedKey) throw new AuthMissingError('filescom', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkFilesComStoredPairing(options, ctx.keys);
+			if (ctx.tenantId === 'default')
+				await checkFilesComStoredPairing(options, ctx.keys);
 			await resolveFilesComTarget({ key: storedKey, options, keys: ctx.keys });
 			return storedKey;
 		},

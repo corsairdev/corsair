@@ -41,18 +41,20 @@ export async function resolveFilesComTarget(
 		key: string;
 		options: FilesComAuthOptions;
 		keys?: FilesComStoredKeys;
+		tenantId?: string;
 	},
 	_host?: string,
 ) {
+	const options = ctx.tenantId && ctx.tenantId !== 'default' ? {} : ctx.options;
 	const subdomain = filesComSite(
-		ctx.options.subdomain ??
+		options.subdomain ??
 			(await stored(
 				() => ctx.keys?.get_site_subdomain?.() ?? Promise.resolve(undefined),
 			)) ??
 			'app',
 	);
 	const workspace =
-		ctx.options.workspaceId ??
+		options.workspaceId ??
 		(await stored(
 			() => ctx.keys?.get_workspace_id?.() ?? Promise.resolve(undefined),
 		));

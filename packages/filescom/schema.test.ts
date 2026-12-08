@@ -185,13 +185,18 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('requires approval to read credential material', () => {
 		const wrong = filescomOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
 					filescomEndpointMeta[o.id as keyof typeof filescomEndpointMeta]
-						.riskLevel !== 'read',
+						.riskLevel !==
+					(/\/(?:api_keys?|secrets|remote_server_credentials|remote_servers|gpg_keys|as2_partner_keys)(?:\/|$)/.test(
+						o.path,
+					)
+						? 'destructive'
+						: 'read'),
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
