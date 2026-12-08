@@ -469,7 +469,10 @@ export function createIcypeasOperation<Id extends IcypeasOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getIcypeasOutputSchema(id).safeParse(response);
+		const parsedOutput = getIcypeasOutputSchema(
+			id,
+			parsedInput.data.type,
+		).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Icypeas ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

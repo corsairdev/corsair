@@ -1073,8 +1073,13 @@
         "properties": {
           "data": {
             "type": "array",
-            "items": {},
-            "description": "An array of professional email addresses. Minimum of 2 addresses, maximum of 50 addresses Rule: should be valid email addresses."
+            "items": {
+              "type": "string",
+              "pattern": "^\\s*[^\\s@]+@[^\\s@]+\\.[^\\s@]+\\s*$"
+            },
+            "description": "An array of professional email addresses. Minimum of 2 addresses, maximum of 50 addresses Rule: should be valid email addresses.",
+            "minItems": 2,
+            "maxItems": 50
           }
         },
         "required": ["data"]
@@ -1585,7 +1590,8 @@
           "data": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^\\s*(?:[^\\s@]+@[^\\s@]+\\.[^\\s@]+|(?:https://)?(?:[A-Za-z0-9-]+\\.)?linkedin\\.com/in/[^/\\s?#]+/?(?:[?#][^\\s]*)?)\\s*$"
             },
             "description": "The people to search. Emails and profile URLs can be mixed in the same request. Rule: 1 to 50 items. Each item is an email address or a user profile URL.",
             "minItems": 1,
@@ -1601,7 +1607,9 @@
             "properties": {
               "success": {
                 "type": "boolean",
-                "description": "true when the search ran."
+                "description": "true when the search ran.",
+                "const": true,
+                "x-corsair-exact": true
               },
               "data": {
                 "type": "array",
@@ -1627,22 +1635,28 @@
                 "description": "One result per item, in the same order as the data you sent."
               }
             },
-            "required": ["success", "data"]
+            "required": ["success", "data"],
+            "x-corsair-exact": true
           },
           {
             "type": "object",
             "properties": {
               "success": {
                 "type": "boolean",
-                "description": "false because the phone search service was unavailable."
+                "description": "false because the phone search service was unavailable.",
+                "const": false,
+                "x-corsair-exact": true
               },
               "data": {
                 "type": "array",
                 "items": {},
-                "description": "An empty array."
+                "description": "An empty array.",
+                "maxItems": 0,
+                "x-corsair-exact": true
               }
             },
-            "required": ["success", "data"]
+            "required": ["success", "data"],
+            "x-corsair-exact": true
           }
         ]
       }
@@ -1675,7 +1689,16 @@
             "description": "It should contain the job title of your prospect Rule: Can be empty if companyOrDomain is given."
           }
         },
-        "required": ["firstname", "lastname"]
+        "required": ["firstname", "lastname"],
+        "anyOf": [
+          {
+            "required": ["companyOrDomain"]
+          },
+          {
+            "required": ["jobTitle"]
+          }
+        ],
+        "x-corsair-nonblank-alternatives": true
       },
       "output": {
         "oneOf": [
@@ -1969,7 +1992,7 @@
                         },
                         "endDate": {
                           "type": "string",
-                          "description": "End date (ISO 8601 format). If the"
+                          "description": "End date (ISO 8601 format)."
                         },
                         "description": {
                           "type": "string",
@@ -2240,7 +2263,7 @@
                         },
                         "endDate": {
                           "type": "string",
-                          "description": "End date (ISO 8601 format). If the"
+                          "description": "End date (ISO 8601 format)."
                         },
                         "description": {
                           "type": "string",
@@ -2511,7 +2534,7 @@
                         },
                         "endDate": {
                           "type": "string",
-                          "description": "End date (ISO 8601 format). If the"
+                          "description": "End date (ISO 8601 format)."
                         },
                         "description": {
                           "type": "string",
@@ -3046,7 +3069,7 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "The type of data Rule: should always be 'company'.",
+            "description": "Whether to scrape company pages or user profiles.",
             "enum": ["company", "profile"]
           },
           "data": {
@@ -3521,7 +3544,7 @@
                               },
                               "endDate": {
                                 "type": "string",
-                                "description": "End date (ISO 8601 format). If the"
+                                "description": "End date (ISO 8601 format)."
                               },
                               "description": {
                                 "type": "string",
@@ -3803,7 +3826,7 @@
                               },
                               "endDate": {
                                 "type": "string",
-                                "description": "End date (ISO 8601 format). If the"
+                                "description": "End date (ISO 8601 format)."
                               },
                               "description": {
                                 "type": "string",
@@ -4085,7 +4108,7 @@
                               },
                               "endDate": {
                                 "type": "string",
-                                "description": "End date (ISO 8601 format). If the"
+                                "description": "End date (ISO 8601 format)."
                               },
                               "description": {
                                 "type": "string",
@@ -4370,7 +4393,11 @@
                       "type": "null"
                     }
                   ],
-                  "description": "The company or profile data, or null when no match was found."
+                  "description": "The company or profile data, or null when no match was found.",
+                  "x-corsair-output-by-mode": {
+                    "company": 0,
+                    "profile": 1
+                  }
                 }
               },
               "required": ["searchId", "status", "result"]
@@ -4448,7 +4475,16 @@
                     }
                   },
                   "required": ["firstname", "lastname"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "anyOf": [
+                    {
+                      "required": ["companyOrDomain"]
+                    },
+                    {
+                      "required": ["jobTitle"]
+                    }
+                  ],
+                  "x-corsair-nonblank-alternatives": true
                 },
                 "description": "An array containing the profiles' information. Max number of profiles per request is 50",
                 "maxItems": 50,

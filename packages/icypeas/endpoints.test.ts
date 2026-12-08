@@ -117,6 +117,8 @@ describe('every operation', () => {
 				reply(200, '# profile', 'text/markdown');
 			} else if (operation.response === 'empty') {
 				reply(204, undefined);
+			} else if (id === 'phones.searchMany') {
+				reply(200, { success: false, data: [] });
 			} else {
 				reply(
 					200,

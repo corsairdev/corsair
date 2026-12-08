@@ -109,7 +109,7 @@ export type IcypeasOperationInputs = {
 	};
 	'emails.reverseLookupMany': {
 		/** An array of professional email addresses. Minimum of 2 addresses, maximum of 50 addresses Rule: should be valid email addresses. */
-		data: Array<IcypeasJsonValue>;
+		data: Array<string>;
 	};
 	'emails.search': {
 		/** The firstname of the person you want to find. Rule: can be empty if a lastname is set. */
@@ -204,7 +204,7 @@ export type IcypeasOperationInputs = {
 		sorts?: Array<Array<number | string>>;
 	};
 	'scrapes.lookupMany': {
-		/** The type of data Rule: should always be 'company'. */
+		/** Whether to scrape company pages or user profiles. */
 		type: 'company' | 'profile';
 		data: Array<string>;
 	};
@@ -220,6 +220,13 @@ export type IcypeasOperationInputs = {
 				}>;
 		  };
 };
+
+// Found rows have named fields. The single-item no-match variants are open records.
+type FoundScrapeResult<Result> = Result extends object
+	? string extends keyof Result
+		? never
+		: Result
+	: never;
 
 export type IcypeasOperationOutputs = {
 	'account.getSubscription': {
@@ -804,7 +811,7 @@ export type IcypeasOperationOutputs = {
 						urn?: string | null;
 						/** Start date (ISO 8601 format). */
 						startDate?: string | null;
-						/** End date (ISO 8601 format). If the */
+						/** End date (ISO 8601 format). */
 						endDate?: string | null;
 						/** Job description. */
 						description?: string | null;
@@ -918,7 +925,7 @@ export type IcypeasOperationOutputs = {
 						urn?: string | null;
 						/** Start date (ISO 8601 format). */
 						startDate?: string | null;
-						/** End date (ISO 8601 format). If the */
+						/** End date (ISO 8601 format). */
 						endDate?: string | null;
 						/** Job description. */
 						description?: string | null;
@@ -1032,7 +1039,7 @@ export type IcypeasOperationOutputs = {
 						urn?: string | null;
 						/** Start date (ISO 8601 format). */
 						startDate?: string | null;
-						/** End date (ISO 8601 format). If the */
+						/** End date (ISO 8601 format). */
 						endDate?: string | null;
 						/** Job description. */
 						description?: string | null;
@@ -1219,8 +1226,12 @@ export type IcypeasOperationOutputs = {
 			status?: string | null;
 			/** The company or profile data, or null when no match was found. */
 			result?:
-				| IcypeasOperationOutputs['companies.scrape']['result']
-				| IcypeasOperationOutputs['profiles.scrape']['result']
+				| FoundScrapeResult<
+						IcypeasOperationOutputs['companies.scrape']['result']
+				  >
+				| FoundScrapeResult<
+						IcypeasOperationOutputs['profiles.scrape']['result']
+				  >
 				| null;
 		}> | null;
 	};

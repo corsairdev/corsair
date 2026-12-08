@@ -271,13 +271,15 @@ function schemaFromOpenApi(
 		return withDescription(nullable ? schema.nullable() : schema, value);
 	}
 
+	const exact = value['x-corsair-exact'] === true;
 	let schema: z.ZodType;
 	if (value.format === 'binary') {
 		schema = strict ? IcypeasFileInputSchema : z.string();
 	} else if ('const' in value) {
-		schema = strict
-			? z.literal(value.const as string | number | boolean)
-			: openScalarSchema(type, [value.const]);
+		schema =
+			strict || exact
+				? z.literal(value.const as string | number | boolean)
+				: openScalarSchema(type, [value.const]);
 	} else if (Array.isArray(value.enum)) {
 		if (value.enum.includes(null)) nullable = true;
 		const members = value.enum.filter((member) => member !== null);
@@ -350,7 +352,7 @@ function schemaFromOpenApi(
 		if (strict && typeof value.minItems === 'number') {
 			arraySchema = arraySchema.min(value.minItems);
 		}
-		if (strict && typeof value.maxItems === 'number') {
+		if ((strict || exact) && typeof value.maxItems === 'number') {
 			arraySchema = arraySchema.max(value.maxItems);
 		}
 		schema = arraySchema;
@@ -383,7 +385,7 @@ function schemaFromOpenApi(
 					continue;
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
 				shape[name] =
-					strict && required.includes(name)
+					(strict || exact) && required.includes(name)
 						? propertySchema
 						: strict
 							? propertySchema.optional()
@@ -402,7 +404,12 @@ function schemaFromOpenApi(
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
 					const met = alternatives.some((names) =>
-						names.every((name) => given[name] !== undefined),
+						names.every((name) => {
+							const field = given[name];
+							return value['x-corsair-nonblank-alternatives'] === true
+								? typeof field === 'string' && field.trim() !== ''
+								: field !== undefined;
+						}),
 					);
 					if (!met) {
 						ctx.addIssue({
@@ -483,14 +490,57 @@ export function getIcypeasInputSchema(
 	return schema;
 }
 
-function buildOutputSchema(operation: IcypeasOperationDefinition): z.ZodType {
+function bulkScrapeOutput(output: OpenApiDocument | undefined, mode: unknown) {
+	if (!output || (mode !== 'profile' && mode !== 'company')) return output;
+	const fields = output.properties;
+	if (!isRecord(fields) || !isRecord(fields.data)) return output;
+	const item = fields.data.items;
+	if (
+		!isRecord(item) ||
+		!isRecord(item.properties) ||
+		!isRecord(item.properties.result)
+	)
+		return output;
+	const result = item.properties.result;
+	const byMode = result['x-corsair-output-by-mode'];
+	if (
+		!isRecord(byMode) ||
+		typeof byMode[mode] !== 'number' ||
+		!Array.isArray(result.anyOf)
+	)
+		return output;
+	const variants = result.anyOf.filter(
+		(variant, index) => index === byMode[mode] || isNullSchema(variant),
+	);
+	return {
+		...output,
+		properties: {
+			...fields,
+			data: {
+				...fields.data,
+				items: {
+					...item,
+					properties: {
+						...item.properties,
+						result: { ...result, anyOf: variants },
+					},
+				},
+			},
+		},
+	};
+}
+
+function buildOutputSchema(
+	operation: IcypeasOperationDefinition,
+	scrapeMode?: unknown,
+): z.ZodType {
 	if (operation.response === 'empty') return IcypeasEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
 	if (operation.response === 'text') return IcypeasTextResponseSchema;
 	const schema = schemaFromOpenApi(
-		operation.output,
+		bulkScrapeOutput(operation.output, scrapeMode),
 		'response',
 		definitionCache,
 	);
@@ -511,11 +561,20 @@ function buildOutputSchema(operation: IcypeasOperationDefinition): z.ZodType {
 		: schema;
 }
 
-export function getIcypeasOutputSchema(id: string): z.ZodType {
-	let schema = outputSchemaCache.get(id);
+export function getIcypeasOutputSchema(
+	id: string,
+	requestType?: unknown,
+): z.ZodType {
+	const mode =
+		id === 'scrapes.lookupMany' &&
+		(requestType === 'company' || requestType === 'profile')
+			? requestType
+			: undefined;
+	const cacheKey = mode ? `${id}:${mode}` : id;
+	let schema = outputSchemaCache.get(cacheKey);
 	if (!schema) {
-		schema = buildOutputSchema(icypeasOperationFor(id));
-		outputSchemaCache.set(id, schema);
+		schema = buildOutputSchema(icypeasOperationFor(id), mode);
+		outputSchemaCache.set(cacheKey, schema);
 	}
 	return schema;
 }

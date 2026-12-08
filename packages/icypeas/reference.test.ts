@@ -189,3 +189,75 @@ it('returns the documented phone search unavailability result', async () => {
 		data: [],
 	});
 });
+
+it('rejects undersized reverse lookups and name-only profile lookups before fetching', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const name = { firstname: 'Taylor', lastname: 'Jordan' };
+	await expect(
+		api.emails.reverseLookupMany({ data: ['taylor@acme.test'] }),
+	).rejects.toThrow('Invalid input');
+	await expect(api.profileUrls.find(name)).rejects.toThrow('Invalid input');
+	await expect(
+		api.urls.findMany({ type: 'profile', data: [{ ...name, jobTitle: ' ' }] }),
+	).rejects.toThrow('Invalid input');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('accepts a schemeless profile URL for a bulk phone search', async () => {
+	const body = {
+		type: 'phone-search' as const,
+		data: ['www.linkedin.com/in/taylor-jordan', 'taylor@acme.test'],
+	};
+	const response = {
+		success: true,
+		data: [
+			{ status: 'NOT_FOUND', phones: [], searchId: 'result-1' },
+			{ status: 'NOT_FOUND', phones: [], searchId: 'result-2' },
+		],
+	};
+	wire('/sync/bulk-search', body, Response.json(response));
+	await expect(api.phones.searchMany(body)).resolves.toEqual(response);
+	await expect(
+		api.phones.searchMany({ ...body, data: ['www.linkedin.com/company/acme'] }),
+	).rejects.toThrow('Invalid input');
+});
+
+it.each([true, false])(
+	'rejects an invalid bulk phone result when success is %s',
+	async (success) => {
+		const body = { type: 'phone-search' as const, data: ['taylor@acme.test'] };
+		wire('/sync/bulk-search', body, Response.json({ success, data: [42] }));
+		await expect(api.phones.searchMany(body)).rejects.toThrow(
+			'documented schema',
+		);
+	},
+);
+
+it('validates bulk scraper results against the request mode', async () => {
+	const body = {
+		type: 'profile' as const,
+		data: ['https://www.linkedin.com/in/taylor-jordan'],
+	};
+	const found = {
+		searchId: 'result-1',
+		status: 'FOUND',
+		result: { id: 'profile-1', firstname: 'Taylor' },
+	};
+	const response = {
+		success: true,
+		data: [found, { searchId: 'result-2', status: 'NOT_FOUND', result: null }],
+	};
+	wire('/scrape', body, Response.json(response));
+	await expect(api.scrapes.lookupMany(body)).resolves.toEqual(response);
+	wire(
+		'/scrape',
+		body,
+		Response.json({
+			success: true,
+			data: [{ ...found, result: { id: 'profile-1', firstname: 42 } }],
+		}),
+	);
+	await expect(api.scrapes.lookupMany(body)).rejects.toThrow(
+		'documented schema',
+	);
+});
