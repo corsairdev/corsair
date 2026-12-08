@@ -382,7 +382,7 @@ export const axiomEndpointMeta = {
 			'Queues a job that rebuilds the field schema of a dataset from its stored events, removing fields that no longer occur in any event.',
 	},
 	'groups.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates a group of users. `members` lists user IDs and `roles` the role IDs the group grants (a custom role or a built-in one: axiom-owner, axiom-admin, axiom-user, axiom-read-only, axiom-none). Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08).',
 	},
@@ -402,7 +402,7 @@ export const axiomEndpointMeta = {
 			'Lists the groups in the organization with their members and roles.',
 	},
 	'groups.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Replaces a group's name, description, members and roles with the request body.",
 	},
@@ -498,7 +498,7 @@ export const axiomEndpointMeta = {
 			"Replaces a monitor's configuration with the request body, so omitted fields reset to their defaults.",
 	},
 	'notifiers.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates a notifier: where monitor alerts go. `properties` holds exactly one channel (email addresses, a Slack, Microsoft Teams or Discord webhook, PagerDuty, OpsGenie, a webhook URL or a custom webhook with its own body and headers). Some channels need a paid plan: on the free Personal plan, PagerDuty and custom webhook notifiers answer 400 "feature not enabled" (live 2026-12-08).',
 	},
@@ -519,7 +519,7 @@ export const axiomEndpointMeta = {
 			'Lists all notifiers in the organization, sorted by name, with their delivery settings. Notifier properties come back as stored, not masked: a live check (2026-12-08) read a Slack webhook URL back in full. Treat Slack, Microsoft Teams, Discord and Amp webhook URLs, PagerDuty routing keys, OpsGenie and Jira Service Management API keys, Discord and agent tokens and custom webhook secret headers in the answer as secrets.',
 	},
 	'notifiers.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Replaces a notifier's name, channel `properties`, and `disabledUntil` with the request body, so omitted fields are cleared.",
 	},
@@ -554,7 +554,7 @@ export const axiomEndpointMeta = {
 			"Runs an MPL query against metrics datasets on the organization's edge deployment.",
 	},
 	'roles.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates a custom role: which organization, dataset and view capabilities (create, read, update, delete per resource) its members get. Assign it to people with users.updateRole or through a group. Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08).',
 	},
@@ -575,7 +575,7 @@ export const axiomEndpointMeta = {
 			'Lists the built-in and custom roles in the organization with their capabilities.',
 	},
 	'roles.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Replaces a role's name, description and capabilities with the request body. `members` is ignored; use users.updateRole to assign it.",
 	},
@@ -658,7 +658,7 @@ export const axiomEndpointMeta = {
 			'Updates the name of the user who owns the personal access token (PAT) used to authenticate. Needs a PAT; API tokens get 403.',
 	},
 	'users.updateRole': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Changes the role of a member of the organization and returns the updated user.',
 	},

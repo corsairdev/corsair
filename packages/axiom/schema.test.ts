@@ -199,6 +199,28 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
+	it('marks access changes, ingest, credentials and notifier secrets destructive (X37, X38, X41)', () => {
+		const expected = [
+			'datasets.ingest',
+			'groups.create',
+			'groups.update',
+			'notifiers.create',
+			'notifiers.update',
+			'roles.create',
+			'roles.update',
+			'tokens.create',
+			'tokens.regenerate',
+			'users.create',
+			'users.updateRole',
+		];
+		const wrong = expected.filter(
+			(id) =>
+				axiomEndpointMeta[id as keyof typeof axiomEndpointMeta]?.riskLevel !==
+				'destructive',
+		);
+		expect(wrong).toEqual([]);
+	});
+
 	it('marks every non-GET operation above read', () => {
 		const searches = new Set<string>([
 			'labels.assignments.list',

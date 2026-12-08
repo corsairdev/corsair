@@ -40,11 +40,11 @@ pnpm add @corsair-dev/axiom
 | `datasets.trim` | `axiom.api.datasets.trim` | `destructive` | Queues a job that deletes data older than `maxDuration` from a dataset and returns the job ID. |
 | `datasets.update` | `axiom.api.datasets.update` | `destructive` | Updates a dataset's description, labels and retention. Lowering `retentionDays` permanently deletes the events older than the new retention period. |
 | `datasets.vacuum` | `axiom.api.datasets.vacuum` | `destructive` | Queues a job that rebuilds the field schema of a dataset from its stored events, removing fields that no longer occur in any event. |
-| `groups.create` | `axiom.api.groups.create` | `write` | Creates a group of users. `members` lists user IDs and `roles` the role IDs the group grants (a custom role or a built-in one: axiom-owner, axiom-admin, axiom-user, axiom-read-only, axiom-none). Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08). |
+| `groups.create` | `axiom.api.groups.create` | `destructive` | Creates a group of users. `members` lists user IDs and `roles` the role IDs the group grants (a custom role or a built-in one: axiom-owner, axiom-admin, axiom-user, axiom-read-only, axiom-none). Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08). |
 | `groups.delete` | `axiom.api.groups.delete` | `destructive` | Permanently deletes a group. Its members lose the roles they had only through the group. |
 | `groups.get` | `axiom.api.groups.get` | `read` | Retrieves a group by ID with its members and roles. |
 | `groups.list` | `axiom.api.groups.list` | `read` | Lists the groups in the organization with their members and roles. |
-| `groups.update` | `axiom.api.groups.update` | `write` | Replaces a group's name, description, members and roles with the request body. |
+| `groups.update` | `axiom.api.groups.update` | `destructive` | Replaces a group's name, description, members and roles with the request body. |
 | `labels.assignments.list` | `axiom.api.labels.assignments.list` | `read` | Lists the labels assigned to the given resource targets. |
 | `labels.assignments.replace` | `axiom.api.labels.assignments.replace` | `write` | Replaces the labels assigned to a resource target. |
 | `labels.create` | `axiom.api.labels.create` | `write` | Creates an organization label (a name, a palette color and a description) to tag dashboards, monitors, notifiers, datasets and other resources. |
@@ -64,22 +64,22 @@ pnpm add @corsair-dev/axiom
 | `monitors.history.list` | `axiom.api.monitors.history.list` | `read` | Lists the notifications sent for the monitor between `startTime` and `endTime`. |
 | `monitors.list` | `axiom.api.monitors.list` | `read` | Lists monitors in the organization, sorted by name. |
 | `monitors.update` | `axiom.api.monitors.update` | `destructive` | Replaces a monitor's configuration with the request body, so omitted fields reset to their defaults. |
-| `notifiers.create` | `axiom.api.notifiers.create` | `write` | Creates a notifier: where monitor alerts go. `properties` holds exactly one channel (email addresses, a Slack, Microsoft Teams or Discord webhook, PagerDuty, OpsGenie, a webhook URL or a custom webhook with its own body and headers). Some channels need a paid plan: on the free Personal plan, PagerDuty and custom webhook notifiers answer 400 "feature not enabled" (live 2026-12-08). |
+| `notifiers.create` | `axiom.api.notifiers.create` | `destructive` | Creates a notifier: where monitor alerts go. `properties` holds exactly one channel (email addresses, a Slack, Microsoft Teams or Discord webhook, PagerDuty, OpsGenie, a webhook URL or a custom webhook with its own body and headers). Some channels need a paid plan: on the free Personal plan, PagerDuty and custom webhook notifiers answer 400 "feature not enabled" (live 2026-12-08). |
 | `notifiers.delete` | `axiom.api.notifiers.delete` | `destructive` | Permanently deletes a notifier and removes its label assignments. |
 | `notifiers.get` | `axiom.api.notifiers.get` | `destructive` | Retrieves a notifier by ID with its delivery settings. Notifier properties come back as stored, not masked: a live check (2026-12-08) read a Slack webhook URL back in full. Treat Slack, Microsoft Teams, Discord and Amp webhook URLs, PagerDuty routing keys, OpsGenie and Jira Service Management API keys, Discord and agent tokens and custom webhook secret headers in the answer as secrets. |
 | `notifiers.list` | `axiom.api.notifiers.list` | `destructive` | Lists all notifiers in the organization, sorted by name, with their delivery settings. Notifier properties come back as stored, not masked: a live check (2026-12-08) read a Slack webhook URL back in full. Treat Slack, Microsoft Teams, Discord and Amp webhook URLs, PagerDuty routing keys, OpsGenie and Jira Service Management API keys, Discord and agent tokens and custom webhook secret headers in the answer as secrets. |
-| `notifiers.update` | `axiom.api.notifiers.update` | `write` | Replaces a notifier's name, channel `properties`, and `disabledUntil` with the request body, so omitted fields are cleared. |
+| `notifiers.update` | `axiom.api.notifiers.update` | `destructive` | Replaces a notifier's name, channel `properties`, and `disabledUntil` with the request body, so omitted fields are cleared. |
 | `orgs.create` | `axiom.api.orgs.create` | `write` | Creates an organization on the Personal plan with the authenticated user as its owner. Needs a personal access token. |
 | `orgs.get` | `axiom.api.orgs.get` | `read` | Retrieves an organization the authenticated user is a member of, including its plan and license limits. Needs a personal access token; API tokens get 403. |
 | `orgs.list` | `axiom.api.orgs.list` | `read` | Lists the organizations the authenticated user is a member of. Needs a personal access token; API tokens get 403. |
 | `orgs.update` | `axiom.api.orgs.update` | `write` | Renames an organization and returns the updated organization. Needs a personal access token. |
 | `query.runApl` | `axiom.api.query.runApl` | `read` | Runs an APL query on the organization's edge deployment and returns the result in Axiom's tabular format. |
 | `query.runMpl` | `axiom.api.query.runMpl` | `read` | Runs an MPL query against metrics datasets on the organization's edge deployment. |
-| `roles.create` | `axiom.api.roles.create` | `write` | Creates a custom role: which organization, dataset and view capabilities (create, read, update, delete per resource) its members get. Assign it to people with users.updateRole or through a group. Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08). |
+| `roles.create` | `axiom.api.roles.create` | `destructive` | Creates a custom role: which organization, dataset and view capabilities (create, read, update, delete per resource) its members get. Assign it to people with users.updateRole or through a group. Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08). |
 | `roles.delete` | `axiom.api.roles.delete` | `destructive` | Permanently deletes a custom role. Users and groups that had it lose its capabilities. |
 | `roles.get` | `axiom.api.roles.get` | `read` | Retrieves a role by ID with its organization, dataset and view capabilities and its members. |
 | `roles.list` | `axiom.api.roles.list` | `read` | Lists the built-in and custom roles in the organization with their capabilities. |
-| `roles.update` | `axiom.api.roles.update` | `write` | Replaces a role's name, description and capabilities with the request body. `members` is ignored; use users.updateRole to assign it. |
+| `roles.update` | `axiom.api.roles.update` | `destructive` | Replaces a role's name, description and capabilities with the request body. `members` is ignored; use users.updateRole to assign it. |
 | `starredQueries.create` | `axiom.api.starredQueries.create` | `write` | Saves an APL query for the authenticated user. |
 | `starredQueries.delete` | `axiom.api.starredQueries.delete` | `destructive` | Deletes a saved query by its ID. |
 | `starredQueries.get` | `axiom.api.starredQueries.get` | `read` | Retrieves a saved query by its ID. |
@@ -96,7 +96,7 @@ pnpm add @corsair-dev/axiom
 | `users.getCurrent` | `axiom.api.users.getCurrent` | `read` | Retrieves the user who owns the personal access token (PAT) used to authenticate. Needs a PAT; API tokens get 403. |
 | `users.list` | `axiom.api.users.list` | `read` | Lists all members of the organization, including each member's role. |
 | `users.updateCurrent` | `axiom.api.users.updateCurrent` | `write` | Updates the name of the user who owns the personal access token (PAT) used to authenticate. Needs a PAT; API tokens get 403. |
-| `users.updateRole` | `axiom.api.users.updateRole` | `write` | Changes the role of a member of the organization and returns the updated user. |
+| `users.updateRole` | `axiom.api.users.updateRole` | `destructive` | Changes the role of a member of the organization and returns the updated user. |
 | `views.create` | `axiom.api.views.create` | `write` | Creates a view, a named APL query that you can query like a dataset. |
 | `views.delete` | `axiom.api.views.delete` | `destructive` | Deletes a view by its name. |
 | `views.get` | `axiom.api.views.get` | `read` | Retrieves a view by its name. |
