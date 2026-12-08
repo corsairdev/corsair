@@ -2,7 +2,8 @@ import { createHeyReachOperation } from './endpoints';
 import type { HeyReachContext } from './index';
 
 const key = process.env.HEYREACH_API_KEY;
-if (!key) console.warn('Skipping HeyReach live test. Set HEYREACH_API_KEY.');
+if (!key)
+	process.stderr.write('Skipping HeyReach live test. Set HEYREACH_API_KEY.\n');
 
 (key ? it : it.skip)(
 	'authenticates with the documented read-only key check',
