@@ -269,6 +269,7 @@ export const BaseProviders = [
 	'dynapictures',
 	'dynatrace',
 	'e2b',
+	'ebay',
 	'echtpost',
 	'ecologi',
 	'elevenlabs',
@@ -1174,6 +1175,7 @@ export const ProviderDisplayNames = {
 	dynapictures: 'Dynapictures',
 	dynatrace: 'Dynatrace',
 	e2b: 'E2B',
+	ebay: 'eBay',
 	echtpost: 'Echtpost',
 	ecologi: 'Ecologi',
 	elevenlabs: 'ElevenLabs',
@@ -2086,6 +2088,7 @@ export type AllProviders =
 	| 'dynapictures'
 	| 'dynatrace'
 	| 'e2b'
+	| 'ebay'
 	| 'echtpost'
 	| 'ecologi'
 	| 'elevenlabs'
