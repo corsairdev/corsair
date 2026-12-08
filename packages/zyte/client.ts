@@ -205,7 +205,7 @@ export function withoutRequestData(
 	sensitive: readonly string[] = [],
 ): ApiError {
 	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
+		...(key ? sentKeyForms(key) : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
@@ -360,7 +360,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$|name$|latitude|longitude|^lat$|^lng$|^lon$/i;
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -407,6 +407,27 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		.sort((a, b) => b.text.length - a.text.length);
 }
 
+/**
+ * Scrub budget charged for each pass on top of the text it scans, so a body
+ * of many tiny strings is bounded by the pattern runs it causes too.
+ */
+const PASS_COST = 32;
+
+/** Each short sent string's whole-word pattern, built once per sent list. */
+const wholeWordPatterns = new WeakMap<SentString, RegExp>();
+
+function wholeWordPattern(item: SentString): RegExp {
+	let pattern = wholeWordPatterns.get(item);
+	if (!pattern) {
+		pattern = new RegExp(
+			`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+			'g',
+		);
+		wholeWordPatterns.set(item, pattern);
+	}
+	return pattern;
+}
+
 function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -417,18 +438,14 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
+		// An empty string can't hold a sent value.
+		if (value === '') return value;
 		let text = value;
 		for (const item of sent) {
-			scrubWorkLeft -= text.length;
+			scrubWorkLeft -= text.length + PASS_COST;
 			if (scrubWorkLeft < 0) throw new ScrubBudgetSpent();
 			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
+				? text.replace(wholeWordPattern(item), REDACTED)
 				: text.split(item.text).join(REDACTED);
 		}
 		return text;
@@ -493,6 +510,14 @@ const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
+/** The key as given, and as a header sends it (without surrounding whitespace). */
+function sentKeyForms(key: string): SentString[] {
+	const trimmed = key.replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, '');
+	return [key, ...(trimmed && trimmed !== key ? [trimmed] : [])].map(
+		(text) => ({ text, wholeWord: false }),
+	);
+}
+
 function withoutEchoedValues(body: unknown, depth = 0): unknown {
 	copyValuesLeft -= 1;
 	if (copyValuesLeft < 0) throw new ScrubBudgetSpent();

@@ -374,16 +374,28 @@ export type ZyteGoToOptionsInput = {
 	timeout?: number;
 };
 
-/** Filter defined in the [networkCapture](#operation/extract/request/networkCapture) request field that matched the captured response. */
-export type ZyteNetworkCaptureFilterInput = {
-	filterType: 'url' | 'resourceType';
-	/** Set to `true` to get the body of the captured response in the [networkCapture[].httpResponseBody](#operation/extract/response/200/networkCapture.httpResponseBody) response field. */
-	httpResponseBody?: boolean;
-};
-
 /** Filters to capture browser network responses. HTTP responses received during browser rendering (including [action](#operation/extract/request/actions) execution) will be returned in the [networkCapture](#operation/extract/response/200/networkCapture) response field if they match any of the… */
 export type ZyteNetworkCaptureFilterSequenceInput =
-	Array<ZyteNetworkCaptureFilterInput>;
+	Array<ZyteNetworkCaptureRequestFilterInput>;
+
+/** A network capture filter: by URL (`value` and `matchType`) or by resource type. */
+export type ZyteNetworkCaptureRequestFilterInput =
+	| {
+			filterType: 'url';
+			/** Set to `true` to get the body of the captured response in the [networkCapture[].httpResponseBody](#operation/extract/response/200/networkCapture.httpResponseBody) response field. */
+			httpResponseBody?: boolean;
+			/** A string to compare with the URL of network responses according to `matchType`. */
+			value: string;
+			/** How to compare a user-defined string with a target string: - `contains` matches if the user-defined string is a substring of the target string. - `exact` matches if the user-defined string is an exact match of the target string. - `startsWith` matches if the target string starts with the… */
+			matchType: 'startsWith' | 'endsWith' | 'contains' | 'exact';
+	  }
+	| {
+			filterType: 'resourceType';
+			/** Set to `true` to get the body of the captured response in the [networkCapture[].httpResponseBody](#operation/extract/response/200/networkCapture.httpResponseBody) response field. */
+			httpResponseBody?: boolean;
+			/** A resource type for a network response to match: - `document` is the source HTML document, which might change during browser rendering or through [actions](#operation/extract/request/actions). - `xhr` is a response obtained using… */
+			resourceType: 'document' | 'xhr';
+	  };
 
 /** How to compare a user-defined string with a target string: - `contains` matches if the user-defined string is a substring of the target string. - `exact` matches if the user-defined string is an exact match of the target string. - `startsWith` matches if the target string starts with the… */
 export type ZytePatternMatchingOptionsInput =

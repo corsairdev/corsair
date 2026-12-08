@@ -554,3 +554,53 @@ describe('review round 2', () => {
 		expect(JSON.stringify(error)).not.toContain('private@example.test');
 	});
 });
+
+describe('review round 3', () => {
+	const URL_FILTER = {
+		filterType: 'url',
+		value: '/api/',
+		matchType: 'contains',
+		httpResponseBody: true,
+	} as const;
+	const XHR_FILTER = {
+		filterType: 'resourceType',
+		resourceType: 'xhr',
+	} as const;
+
+	it('sends a URL filter and a resource-type filter for network capture', async () => {
+		const seen = respond(
+			Response.json({ url: 'https://toscrape.com/', statusCode: 200 }),
+		);
+		await api.extract.run({
+			url: 'https://toscrape.com/',
+			browserHtml: true,
+			networkCapture: [URL_FILTER, XHR_FILTER],
+		});
+		expect(jsonBody(only(seen))).toEqual({
+			url: 'https://toscrape.com/',
+			browserHtml: true,
+			networkCapture: [URL_FILTER, XHR_FILTER],
+		});
+	});
+
+	it("refuses a filter missing its fields or carrying the other type's, with no call", async () => {
+		const fetchSpy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('no request expected'));
+		for (const filter of [
+			{ filterType: 'url', value: '/api/' },
+			{ filterType: 'resourceType', value: '/api/', matchType: 'contains' },
+			{ ...URL_FILTER, resourceType: 'xhr' },
+			{ filterType: 'resourceType', resourceType: 'image' },
+		]) {
+			await expect(
+				api.extract.run({
+					url: 'https://toscrape.com/',
+					browserHtml: true,
+					networkCapture: [filter],
+				} as never),
+			).rejects.toThrow('Invalid input for zyte extract.run');
+		}
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+});

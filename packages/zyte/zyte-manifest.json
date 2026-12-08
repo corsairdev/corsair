@@ -2870,16 +2870,69 @@
           "description": "Set to `true` to get the body of the captured response in the [networkCapture[].httpResponseBody](#operation/extract/response/200/networkCapture.httpResponseBody) response field."
         }
       },
-      "required": ["filterType"],
-      "additionalProperties": false
+      "required": ["filterType"]
     },
     "NetworkCaptureFilterSequence": {
       "type": "array",
       "maxItems": 10,
       "description": "Filters to capture browser network responses. HTTP responses received during browser rendering (including [action](#operation/extract/request/actions) execution) will be returned in the [networkCapture](#operation/extract/response/200/networkCapture) response field if they match any of the filters defined here. You can capture up to 10 responses, provided the sum of their bodies does not exceed 5 MiB. If they do exceed that limit, only the first captured responses within the limit are returned. [See an example](browser.html#zapi-network-capture).",
       "items": {
-        "$ref": "NetworkCaptureFilter"
+        "$ref": "NetworkCaptureRequestFilter"
       }
+    },
+    "NetworkCaptureRequestFilter": {
+      "description": "A network capture filter: by URL (`value` and `matchType`) or by resource type.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "filterType": {
+              "type": "string",
+              "enum": ["url"]
+            },
+            "httpResponseBody": {
+              "type": "boolean",
+              "default": false,
+              "description": "Set to `true` to get the body of the captured response in the [networkCapture[].httpResponseBody](#operation/extract/response/200/networkCapture.httpResponseBody) response field."
+            },
+            "value": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 8192,
+              "description": "A string to compare with the URL of network responses according to `matchType`."
+            },
+            "matchType": {
+              "description": "How to compare a user-defined string with a target string: - `contains` matches if the user-defined string is a substring of the target string. - `exact` matches if the user-defined string is an exact match of the target string. - `startsWith` matches if the target string starts with the user-defined string. - `endsWith` matches if the target string ends with the user-defined string. Comparisons are case-sensitive. Regular expressions or wildcard characters are not supported.",
+              "type": "string",
+              "enum": ["startsWith", "endsWith", "contains", "exact"],
+              "default": "contains"
+            }
+          },
+          "required": ["filterType", "value", "matchType"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "filterType": {
+              "type": "string",
+              "enum": ["resourceType"]
+            },
+            "httpResponseBody": {
+              "type": "boolean",
+              "default": false,
+              "description": "Set to `true` to get the body of the captured response in the [networkCapture[].httpResponseBody](#operation/extract/response/200/networkCapture.httpResponseBody) response field."
+            },
+            "resourceType": {
+              "type": "string",
+              "enum": ["document", "xhr"],
+              "description": "A resource type for a network response to match: - `document` is the source HTML document, which might change during browser rendering or through [actions](#operation/extract/request/actions). - `xhr` is a response obtained using [XMLHttpRequest](http://devdoc.net/web/developer.mozilla.org/en-US/docs/XMLHttpRequest.1.html)."
+            }
+          },
+          "required": ["filterType", "resourceType"],
+          "additionalProperties": false
+        }
+      ]
     },
     "OrganicResult": {
       "type": "object",
