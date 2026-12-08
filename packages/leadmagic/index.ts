@@ -35,7 +35,7 @@ export type LeadmagicPluginOptions = {
 	/** API key from the LeadMagic dashboard. */
 	key?: string;
 	/**
-	 * Override the LeadMagic API base URL, for example to use a proxy.
+	 * For the default tenant, override the LeadMagic API base URL, for example to use a proxy.
 	 */
 	baseUrl?: string;
 	/**

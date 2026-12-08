@@ -272,18 +272,9 @@ export function withoutRequestData(
 		fields.code ??
 		fields.Code ??
 		fields.error_code ??
-		providerStatus.code ??
-		(typeof fields.type === 'string' &&
-		Object.hasOwn(documentedReasons, fields.type)
-			? fields.type
-			: undefined) ??
-		(typeof fields.error === 'string' &&
-		Object.hasOwn(documentedReasons, fields.error)
-			? fields.error
-			: undefined);
+		providerStatus.code;
 	const code =
-		typeof rawCode === 'number' ||
-		(typeof rawCode === 'string' && /^[A-Za-z0-9_-]+$/.test(rawCode))
+		typeof rawCode === 'string' && Object.hasOwn(documentedReasons, rawCode)
 			? rawCode
 			: undefined;
 	const status = error.status;
@@ -305,7 +296,9 @@ export function withoutRequestData(
 			? documentedReasons[String(code)]
 			: undefined;
 	const safeMessage =
-		typeof candidate === 'string' ? scrubSent(candidate, sent) : undefined;
+		candidate && Object.hasOwn(documentedReasons, candidate)
+			? scrubSent(documentedReasons[candidate], sent)
+			: undefined;
 	const fallback = mapped ?? (STATUS_CODES[status] || `HTTP ${status}`);
 	const reason =
 		safeMessage && safeMessage !== REDACTED
