@@ -14,7 +14,7 @@ overviewNote: |
 
   Lists and searches page with `limit` and `cursor`: pass `pagination.cursor` from one page as `cursor` for the next while `pagination.has_next_page` is true. `issues.list` needs `start_time` and `end_time` (at most 365 days apart, on the issue's `created_at`); `issues.search` filters on any other time. Each route allows 30, 120 or 300 requests per minute for the whole organization (each operation's description says which); Pylon answers 429 with `Retry-After` above that, and core retries three times.
 
-  Webhooks: create a webhook on **Settings > Integrations & dev > Webhooks**, copy its secret (shown once) and add a trigger or macro with a **Send webhook** action whose JSON payload you write. Store the secret as `webhook_signature` (or pass `webhookSecret`); for several webhooks, store all their secrets separated by spaces, commas or new lines. `webhooks.delivery` checks `X-Pylon-Signature-V2` (an HMAC-SHA256 of `<timestamp>.<body>`) and refuses a timestamp more than five minutes off. The payload is the JSON you wrote, with every value a string.
+  Webhooks: create a webhook on **Settings > Integrations & dev > Webhooks**, copy its secret (shown once) and add a trigger or macro with a **Send webhook** action whose JSON payload you write. Store the secret as `webhook_signature` (or pass `webhookSecret`); for several webhooks, store all their secrets separated by spaces, commas or new lines. `webhooks.delivery` checks `X-Pylon-Signature-V2` (an HMAC-SHA256 of `<timestamp>.<body>`) and refuses a timestamp more than five minutes off. The payload is the JSON you wrote, with every value a string. A delivery names no Pylon organization, so give each tenant's webhook its own Target URL ending in `?tenantId=<tenant id>`; a delivery without it runs as the default tenant.
 examples:
   read:
     path: issues.search
@@ -28,13 +28,13 @@ apiExamples:
   accountActivities.create:
     args: {"id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13", "slug": "renewal_call", "body_html": "<p>Renewal call held; customer plans to add 20 seats.</p>"}
   accountActivities.list:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"}
   accountActivities.listEmails:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"}
   accountFiles.list:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"}
   accountFiles.upload:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13", "file": {"base64": "RXhwb3J0IHRvIENTViBpcyBsaW1pdGVkIHRvIDUwLDAwMCByb3dzLg==", "filename": "export-limits.txt", "contentType": "text/plain"}}
   accountHighlights.create:
     args: {"account_id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13", "content_html": "<p>Renewal call moved to next quarter; champion is the VP of Support.</p>"}
   accountHighlights.delete:
@@ -54,131 +54,131 @@ apiExamples:
   accounts.create:
     args: {"name": "Acme Corp", "domains": ["acme.com"]}
   accounts.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"}
   accounts.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"}
   accounts.list:
     args: {}
   accounts.merge:
     args: {"merge_into_account_id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13", "merge_account_ids": ["b8e0c2d4-6f5a-4c7e-9a9b-3f5b7d9f1b3d"]}
   accounts.search:
-    args: {}
+    args: {"filter": {"field": "domains", "operator": "contains", "value": "acme.com"}, "limit": 50}
   accounts.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"}
   accounts.updateMany:
     args: {"account_ids": ["5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"]}
   activityTypes.list:
     args: {}
   articleFeedback.list:
-    args: {}
+    args: {"knowledge_base_id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e"}
   articles.create:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "title": "Export to CSV fails for large reports", "author_user_id": "2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "title": "Exporting reports to CSV", "author_user_id": "2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f", "body_html": "<p>Reports with more than 50,000 rows export as several CSV files.</p>"}
   articles.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "article_id": "6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "article_id": "6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f"}
   articles.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "article_id": "6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "article_id": "6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f"}
   articles.list:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e"}
   articles.requestReview:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "article_id": "6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "article_id": "6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f"}
   articles.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "article_id": "6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "article_id": "6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f"}
   attachments.create:
-    args: {}
+    args: {"file": {"base64": "RXhwb3J0IHRvIENTViBpcyBsaW1pdGVkIHRvIDUwLDAwMCByb3dzLg==", "filename": "export-limits.txt", "contentType": "text/plain"}, "description": "Row limits for CSV exports"}
   auditLogs.list:
     args: {}
   auditLogs.search:
-    args: {}
+    args: {"filter": {"field": "action_happened_at", "operator": "time_is_after", "value": "2026-12-01T00:00:00Z"}, "limit": 100}
   broadcasts.createDraft:
     args: {"idempotency_key": "maintenance-2026-12-12", "name": "December maintenance notice", "delivery_method": "email", "subject": "Scheduled maintenance on Saturday", "message_html": "<p>Scheduled maintenance on Saturday from 02:00 to 04:00 UTC.</p>", "contact_ids": ["c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e"]}
   broadcasts.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "0b1d3f5a-7c9e-4a2b-8d4f-6a8c0e2a4c6e"}
   callRecordings.create:
-    args: {"app_type": "custom_call_recorder", "call_recording_messages": [{"message_content": "Export to CSV is limited to 50,000 rows per report."}], "start_time": "2026-04-09T10:00:00Z", "end_time": "2026-04-09T10:00:00Z"}
+    args: {"app_type": "custom_call_recorder", "call_recording_messages": [{"message_at_ms": 0, "speaker_name": "Jane Doe", "speaker_email": "jane@acme.com", "message_content": "We would like to add twenty seats at renewal."}, {"message_at_ms": 6000, "speaker_name": "Sam Lee", "speaker_email": "sam@acme.com", "message_content": "I will send an updated quote this week."}], "start_time": "2026-12-08T15:00:00Z", "end_time": "2026-12-08T15:30:00Z", "title": "Acme renewal call", "participant_emails": "jane@acme.com", "primary_user_email": "sam@acme.com"}
   callRecordings.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "1c2e4a6b-8d0f-4b3c-9e5a-7c9e1a3c5e7b"}
   callRecordings.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "1c2e4a6b-8d0f-4b3c-9e5a-7c9e1a3c5e7b"}
   callRecordings.search:
-    args: {}
+    args: {"filter": {"field": "account_id", "operator": "equals", "value": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"}}
   callRecordings.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "1c2e4a6b-8d0f-4b3c-9e5a-7c9e1a3c5e7b"}
   collections.create:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "title": "Export to CSV fails for large reports"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "title": "Reports and exports"}
   collections.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "collection_id": "1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "collection_id": "1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e"}
   collections.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "collection_id": "1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "collection_id": "1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e"}
   collections.list:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e"}
   collections.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "collection_id": "1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "collection_id": "1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e"}
   contacts.create:
     args: {"name": "Jane Doe", "email": "jane@acme.com"}
   contacts.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e"}
   contacts.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e"}
   contacts.list:
     args: {}
   contacts.merge:
     args: {"merge_into_contact_id": "d0a2e4f6-8b7c-4e9a-9c1d-5b7d9f1b3d5f", "merge_contact_id": "c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e"}
   contacts.search:
-    args: {}
+    args: {"filter": {"field": "email", "operator": "equals", "value": "jane@acme.com"}}
   contacts.sendPortalInvitation:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e"}
   contacts.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e"}
   customFields.create:
     args: {"object_type": "account", "label": "Plan tier", "type": "select", "slug": "plan_tier"}
   customFields.createSelectOption:
     args: {"id": "a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a", "slug": "enterprise", "label": "Enterprise"}
   customFields.deleteSelectOption:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "current_slug": "enterprise"}
+    args: {"id": "a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a", "current_slug": "enterprise"}
   customFields.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a"}
   customFields.list:
     args: {"object_type": "issue"}
   customFields.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a"}
   customFields.updateSelectOption:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "current_slug": "enterprise"}
+    args: {"id": "a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a", "current_slug": "enterprise"}
   customObjects.create:
     args: {"type": "opportunity", "name": "Acme Corp expansion"}
   customObjects.delete:
-    args: {"type": "opportunity", "id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"type": "opportunity", "id": "2d4f6b8d-0e1a-4c5e-8a7c-9e1b3d5f7a9c"}
   customObjects.get:
-    args: {"type": "opportunity", "id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"type": "opportunity", "id": "2d4f6b8d-0e1a-4c5e-8a7c-9e1b3d5f7a9c"}
   customObjects.list:
     args: {"type": "opportunity"}
   customObjects.search:
-    args: {"type": "opportunity"}
+    args: {"type": "opportunity", "filter": {"field": "account", "operator": "equals", "value": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"}}
   customObjects.update:
-    args: {"type": "opportunity", "id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"type": "opportunity", "id": "2d4f6b8d-0e1a-4c5e-8a7c-9e1b3d5f7a9c"}
   customObjects.updateMany:
     args: {"type": "opportunity", "ids": ["e4f6a8b0-2c1d-4e3f-a5b7-c9d1e3f5a7b9"]}
   emailSuppressions.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "3e5a7c9e-1f2b-4d6f-9b8d-0f2c4e6a8b0d"}
   emailSuppressions.list:
-    args: {}
+    args: {"email": "jane@acme.com"}
   featureRequests.addEvidence:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "account_id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"}
+    args: {"id": "f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b", "account_id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"}
   featureRequests.create:
-    args: {"title": "Export to CSV fails for large reports"}
+    args: {"title": "Scheduled CSV exports", "description": "Customers want a weekly CSV export of their usage report by email."}
   featureRequests.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b"}
   featureRequests.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b"}
   featureRequests.linkExternalIssue:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "source": "linear", "external_issue_id": "ENG-1423"}
+    args: {"id": "f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b", "source": "linear", "external_issue_id": "ENG-1423"}
   featureRequests.merge:
     args: {"merge_into_feature_request_id": "f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b", "merge_feature_request_ids": ["e1b3f5a7-9c8d-4f0b-8d2e-6c8e0a2c4e6a"]}
   featureRequests.search:
-    args: {}
+    args: {"query": "CSV export", "request_statuses": ["new", "in_progress"]}
   featureRequests.setPortalVisibility:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "account_ids": ["5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"], "visible": true}
+    args: {"id": "f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b", "account_ids": ["5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"], "visible": true}
   featureRequests.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b"}
   issueGroups.addChildren:
     args: {"issue_group_id": "c2e4a6b8-0d1f-4a3c-9e5b-7d9f1b3d5f7a", "child_issue_ids": ["9b4e7f32-5d8c-4fa6-81e9-2a3b4c5d6e7f"]}
   issueGroups.create:
@@ -188,11 +188,11 @@ apiExamples:
   issueStatuses.list:
     args: {}
   issues.create:
-    args: {"title": "Export to CSV fails for large reports", "body_html": "<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>"}
+    args: {"title": "Export to CSV fails for large reports", "body_html": "<p>Exporting our monthly usage report to CSV times out after about a minute.</p>", "requester_email": "jane@acme.com"}
   issues.createAiResponse:
     args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "ai_agent_id": "4d6f8a1b-2c3e-4a5b-9c7d-8e9f0a1b2c3d"}
   issues.createNote:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "body_html": "<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>"}
+    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "body_html": "<p>Customer is on the Enterprise plan; their monthly usage report has about 80,000 rows.</p>"}
   issues.createThread:
     args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
   issues.delete:
@@ -222,7 +222,7 @@ apiExamples:
   issues.saveDraftReply:
     args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "body_html": "<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>"}
   issues.search:
-    args: {}
+    args: {"filter": {"field": "state", "operator": "in", "values": ["new", "waiting_on_you"]}, "limit": 25}
   issues.snooze:
     args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "snooze_until": "2026-04-09T10:00:00Z"}
   issues.update:
@@ -232,13 +232,13 @@ apiExamples:
   issues.updateMany:
     args: {"issue_ids": ["8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "9b4e7f32-5d8c-4fa6-81e9-2a3b4c5d6e7f"]}
   knowledgeBaseThemes.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "theme_id": "a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "theme_id": "a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c"}
   knowledgeBaseThemes.publish:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "theme_id": "a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "theme_id": "a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c"}
   knowledgeBaseThemes.updateDraft:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "theme_id": "a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c", "assets": [{"asset_type": "logo", "content": "Export to CSV is limited to 50,000 rows per report."}]}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "theme_id": "a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c", "assets": [{"asset_type": "css", "content": ".kb-header { background-color: #1f2a44; }"}]}
   knowledgeBases.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e"}
   knowledgeBases.list:
     args: {}
   macroGroups.list:
@@ -246,13 +246,13 @@ apiExamples:
   macros.create:
     args: {"name": "Acknowledge bug report", "macro_group_id": "d3f5b7c9-1e2a-4b4d-8f6c-0a2b4c6d8e0f", "text_html": "<p>Thanks for reaching out. We are looking into this and will update you shortly.</p>"}
   macros.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "5a7c9e1a-3b4d-4f8b-8d0f-2b4e6a8c0d2f"}
   macros.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "5a7c9e1a-3b4d-4f8b-8d0f-2b4e6a8c0d2f"}
   macros.list:
-    args: {}
+    args: {"macro_group_id": "d3f5b7c9-1e2a-4b4d-8f6c-0a2b4c6d8e0f"}
   macros.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "5a7c9e1a-3b4d-4f8b-8d0f-2b4e6a8c0d2f"}
   me.get:
     args: {}
   messages.addReaction:
@@ -272,101 +272,101 @@ apiExamples:
   milestones.create:
     args: {"name": "Onboarding complete", "project_id": "b2d4f6a8-0c1e-4a3b-9d5f-7b9d1f3b5d7f"}
   milestones.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "6b8d0f2b-4c5e-4a9c-9e1a-3c5f7b9d1e3a"}
   milestones.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "6b8d0f2b-4c5e-4a9c-9e1a-3c5f7b9d1e3a"}
   milestones.search:
-    args: {}
+    args: {"filter": {"field": "project_id", "operator": "equals", "value": "b2d4f6a8-0c1e-4a3b-9d5f-7b9d1f3b5d7f"}}
   milestones.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "6b8d0f2b-4c5e-4a9c-9e1a-3c5f7b9d1e3a"}
   projects.create:
     args: {"account_id": "5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13"}
   projects.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "b2d4f6a8-0c1e-4a3b-9d5f-7b9d1f3b5d7f"}
   projects.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "b2d4f6a8-0c1e-4a3b-9d5f-7b9d1f3b5d7f"}
   projects.search:
-    args: {}
+    args: {"filter": {"field": "status", "operator": "in", "values": ["not_started", "in_progress"]}}
   projects.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "b2d4f6a8-0c1e-4a3b-9d5f-7b9d1f3b5d7f"}
   routeRedirects.create:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "from_path": "/articles/old-export-guide", "object_type": "issue"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "from_path": "/articles/old-export-guide", "object_type": "issue"}
   routeRedirects.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "redirect_id": "f5b7d9e1-3a2c-4e4f-8b6d-0c2e4a6b8d0f"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e", "redirect_id": "f5b7d9e1-3a2c-4e4f-8b6d-0c2e4a6b8d0f"}
   routeRedirects.list:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e"}
   surveys.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "7c9e1a3c-5d6f-4b0d-8f2b-4d6a8c0e2f4b"}
   surveys.list:
     args: {}
   surveys.listResponses:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "7c9e1a3c-5d6f-4b0d-8f2b-4d6a8c0e2f4b"}
   surveys.search:
-    args: {}
+    args: {"filter": {"field": "updated_at", "operator": "time_is_after", "value": "2026-11-01T00:00:00Z"}}
   tags.create:
     args: {"value": "billing", "object_type": "issue"}
   tags.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "8d0f2b4d-6e7a-4c1e-9a3c-5e7b9d1f3a5c"}
   tags.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "8d0f2b4d-6e7a-4c1e-9a3c-5e7b9d1f3a5c"}
   tags.list:
     args: {}
   tags.search:
-    args: {}
+    args: {"object_type": "issue", "search_text": "billing"}
   tags.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "8d0f2b4d-6e7a-4c1e-9a3c-5e7b9d1f3a5c"}
   taskComments.create:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "body_html": "<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>"}
+    args: {"id": "9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d", "body_html": "<p>Shared the CSV export workaround with the customer; waiting on their confirmation.</p>"}
   taskComments.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "comment_id": "3c5e7a9b-1d2f-4a4c-8e6a-0b2c4d6e8f1a"}
+    args: {"id": "9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d", "comment_id": "3c5e7a9b-1d2f-4a4c-8e6a-0b2c4d6e8f1a"}
   taskComments.list:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d"}
   taskComments.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "comment_id": "3c5e7a9b-1d2f-4a4c-8e6a-0b2c4d6e8f1a", "body_html": "<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>"}
+    args: {"id": "9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d", "comment_id": "3c5e7a9b-1d2f-4a4c-8e6a-0b2c4d6e8f1a", "body_html": "<p>Shared the CSV export workaround with the customer; waiting on their confirmation.</p>"}
   taskStatuses.list:
     args: {}
   tasks.create:
-    args: {"title": "Export to CSV fails for large reports"}
+    args: {"title": "Send the CSV export workaround to Acme"}
   tasks.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d"}
   tasks.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d"}
   tasks.linkExternalIssue:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "source": "linear", "external_issue_id": "ENG-1423"}
+    args: {"id": "9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d", "source": "linear", "external_issue_id": "ENG-1423"}
   tasks.linkIssue:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d", "issue_id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d", "issue_id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
   tasks.list:
     args: {}
   tasks.search:
-    args: {}
+    args: {"filter": {"field": "status", "operator": "equals", "value": "in_progress"}}
   tasks.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d"}
   teams.create:
     args: {"name": "Tier 2 Support"}
   teams.delete:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "a0b2c4d6-8e9f-4a1b-9c3d-5e7f9a1b3c5d"}
   teams.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "a0b2c4d6-8e9f-4a1b-9c3d-5e7f9a1b3c5d"}
   teams.list:
     args: {}
   teams.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "a0b2c4d6-8e9f-4a1b-9c3d-5e7f9a1b3c5d"}
   ticketForms.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "b1c3d5e7-9f0a-4b2c-8d4e-6f8a0b2c4d6e"}
   ticketForms.list:
     args: {}
   ticketForms.submit:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "b1c3d5e7-9f0a-4b2c-8d4e-6f8a0b2c4d6e"}
   trainingData.create:
-    args: {}
+    args: {"training_data_name": "Billing help articles"}
   trainingData.deleteDocuments:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "c2d4e6f8-0a1b-4c3d-9e5f-7a9b1c3d5e7f"}
   trainingData.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "c2d4e6f8-0a1b-4c3d-9e5f-7a9b1c3d5e7f"}
   trainingData.list:
     args: {}
   trainingData.uploadContent:
-    args: {}
+    args: {"training_data_name": "Billing help articles", "file_name": "export-limits.md", "content": "Export to CSV is limited to 50,000 rows per report."}
   trainingData.uploadFiles:
     args: {"files": [{"base64": "RXhwb3J0IHRvIENTViBpcyBsaW1pdGVkIHRvIDUwLDAwMCByb3dzLg==", "filename": "export-limits.txt", "contentType": "text/plain"}]}
   userRoles.list:
@@ -374,12 +374,12 @@ apiExamples:
   userStatuses.list:
     args: {}
   users.get:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f"}
   users.invite:
     args: {"name": "Sam Lee", "email": "sam@acme.com"}
   users.list:
     args: {}
   users.search:
-    args: {}
+    args: {"filter": {"field": "email", "operator": "equals", "value": "sam@acme.com"}}
   users.update:
-    args: {"id": "8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d"}
+    args: {"id": "2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f"}

@@ -475,6 +475,14 @@ describe('Pylon risk levels', () => {
 			'projects.create',
 			'projects.update',
 			'attachments.create',
+			// Public or AI-readable knowledge (X50), replaced link lists (rule 15), AI jobs (X24).
+			'collections.create',
+			'collections.update',
+			'trainingData.create',
+			'accounts.update',
+			'customFields.create',
+			'customFields.update',
+			'featureRequests.create',
 		]) {
 			expect([id, meta[id]?.riskLevel]).toEqual([id, 'destructive']);
 		}
@@ -498,10 +506,13 @@ describe('Pylon risk levels', () => {
 		]) {
 			expect([id, meta[id]?.riskLevel]).toEqual([id, 'read']);
 		}
+		// Macro visibility (org, team or user) only sets which teammates see the macro.
 		for (const id of [
 			'broadcasts.createDraft',
 			'issues.saveDraftReply',
 			'tags.create',
+			'macros.create',
+			'accounts.updateMany',
 		]) {
 			expect([id, meta[id]?.riskLevel]).toEqual([id, 'write']);
 		}

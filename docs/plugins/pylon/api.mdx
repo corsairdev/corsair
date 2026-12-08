@@ -68,7 +68,7 @@ Get custom activities for an account. Returns custom activities for the specifie
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.accountActivities.list({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.accountActivities.list({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
 ```
 
 **Input**
@@ -141,7 +141,7 @@ Get email activities for an account. Returns email threads synced to the specifi
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.accountActivities.listEmails({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.accountActivities.listEmails({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
 ```
 
 **Input**
@@ -223,7 +223,7 @@ Get an account's files. Returns the files uploaded to an account, newest first, 
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.accountFiles.list({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.accountFiles.list({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
 ```
 
 **Input**
@@ -270,7 +270,10 @@ Upload files to an account. Uploads one or more files to an account by ID or ext
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.accountFiles.upload({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.accountFiles.upload({
+	id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13',
+	file: { base64: 'RXhwb3J0IHRvIENTViBpcyBsaW1pdGVkIHRvIDUwLDAwMCByb3dzLg==', filename: 'export-limits.txt', contentType: 'text/plain' },
+});
 ```
 
 **Input**
@@ -890,7 +893,7 @@ Delete an existing account. Permanently deletes an account by ID or external ID.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.accounts.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.accounts.delete({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
 ```
 
 **Input**
@@ -920,7 +923,7 @@ Get an account by its ID or external ID. Returns a single account by ID or exter
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.accounts.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.accounts.get({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
 ```
 
 **Input**
@@ -1200,7 +1203,10 @@ Search for accounts by a given filter. Optionally pass `search_text` for fuzzy m
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.accounts.search({});
+await corsair.pylon.api.accounts.search({
+	filter: { field: 'domains', operator: 'contains', value: 'acme.com' },
+	limit: 50,
+});
 ```
 
 **Input**
@@ -1414,12 +1420,12 @@ await corsair.pylon.api.accounts.search({});
 
 `accounts.update`
 
-Update an existing account. Updates an existing account by ID or external ID. Only provided fields are modified. Pylon allows 300 requests per minute to this route for the whole organization.
+Update an existing account. Updates an existing account by ID or external ID. Only provided fields are modified. `channels` and `subaccount_ids` replace the lists: channels left out are unlinked from the account (their messages stop going to it) and subaccounts left out are detached. Pylon allows 300 requests per minute to this route for the whole organization.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.accounts.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.accounts.update({ id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
 ```
 
 **Input**
@@ -1668,7 +1674,7 @@ Get article feedback. Returns a paginated list of knowledge base article feedbac
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.articleFeedback.list({});
+await corsair.pylon.api.articleFeedback.list({ knowledge_base_id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e' });
 ```
 
 **Input**
@@ -1742,7 +1748,12 @@ Create an article. Creates a new article within a knowledge base. With `is_publi
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.articles.create({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', title: 'Export to CSV fails for large reports', author_user_id: '2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f' });
+await corsair.pylon.api.articles.create({
+	id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e',
+	title: 'Exporting reports to CSV',
+	author_user_id: '2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f',
+	body_html: '<p>Reports with more than 50,000 rows export as several CSV files.</p>',
+});
 ```
 
 **Input**
@@ -1966,7 +1977,7 @@ Delete an article. Permanently deletes an article from the knowledge base. Pylon
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.articles.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f' });
+await corsair.pylon.api.articles.delete({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f' });
 ```
 
 **Input**
@@ -1997,7 +2008,7 @@ Get an article by its ID. Returns a single article by ID within the specified kn
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.articles.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f' });
+await corsair.pylon.api.articles.get({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f' });
 ```
 
 **Input**
@@ -2130,7 +2141,7 @@ Get all articles in a knowledge base. Returns a paginated list of articles for t
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.articles.list({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.articles.list({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e' });
 ```
 
 **Input**
@@ -2276,7 +2287,7 @@ Request review on an article. Requests human and/or AI review on the article's c
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.articles.requestReview({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f' });
+await corsair.pylon.api.articles.requestReview({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f' });
 ```
 
 **Input**
@@ -2323,7 +2334,7 @@ Update an article. Updates an existing article. Only provided fields are modifie
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.articles.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f' });
+await corsair.pylon.api.articles.update({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f' });
 ```
 
 **Input**
@@ -2540,7 +2551,10 @@ Create an attachment. Uploads a file as an attachment. Send either `file` or `fi
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.attachments.create({});
+await corsair.pylon.api.attachments.create({
+	file: { base64: 'RXhwb3J0IHRvIENTViBpcyBsaW1pdGVkIHRvIDUwLDAwMCByb3dzLg==', filename: 'export-limits.txt', contentType: 'text/plain' },
+	description: 'Row limits for CSV exports',
+});
 ```
 
 **Input**
@@ -2672,7 +2686,10 @@ Search audit log entries with a `filter` (its description lists the fields and o
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.auditLogs.search({});
+await corsair.pylon.api.auditLogs.search({
+	filter: { field: 'action_happened_at', operator: 'time_is_after', value: '2026-12-01T00:00:00Z' },
+	limit: 100,
+});
 ```
 
 **Input**
@@ -2926,7 +2943,7 @@ Get a broadcast. Returns a broadcast summary in any lifecycle state. Recurring/s
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.broadcasts.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.broadcasts.get({ id: '0b1d3f5a-7c9e-4a2b-8d4f-6a8c0e2a4c6e' });
 ```
 
 **Input**
@@ -2992,9 +3009,22 @@ Create a call recording. Creates a call recording from your own call recorder. S
 ```ts
 await corsair.pylon.api.callRecordings.create({
 	app_type: 'custom_call_recorder',
-	call_recording_messages: [{ message_content: 'Export to CSV is limited to 50,000 rows per report.' }],
-	start_time: '2026-04-09T10:00:00Z',
-	end_time: '2026-04-09T10:00:00Z',
+	call_recording_messages: [{
+		message_at_ms: 0,
+		speaker_name: 'Jane Doe',
+		speaker_email: 'jane@acme.com',
+		message_content: 'We would like to add twenty seats at renewal.',
+	}, {
+		message_at_ms: 6000,
+		speaker_name: 'Sam Lee',
+		speaker_email: 'sam@acme.com',
+		message_content: 'I will send an updated quote this week.',
+	}],
+	start_time: '2026-12-08T15:00:00Z',
+	end_time: '2026-12-08T15:30:00Z',
+	title: 'Acme renewal call',
+	participant_emails: 'jane@acme.com',
+	primary_user_email: 'sam@acme.com',
 });
 ```
 
@@ -3090,7 +3120,7 @@ Delete a call recording. Permanently deletes a call recording by its Pylon ID. P
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.callRecordings.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.callRecordings.delete({ id: '1c2e4a6b-8d0f-4b3c-9e5a-7c9e1a3c5e7b' });
 ```
 
 **Input**
@@ -3120,7 +3150,7 @@ Get a call recording by its ID. Returns a single call recording by ID. Pylon all
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.callRecordings.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.callRecordings.get({ id: '1c2e4a6b-8d0f-4b3c-9e5a-7c9e1a3c5e7b' });
 ```
 
 **Input**
@@ -3180,7 +3210,9 @@ Search call recordings with a `filter` (its description lists the fields and ope
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.callRecordings.search({});
+await corsair.pylon.api.callRecordings.search({
+	filter: { field: 'account_id', operator: 'equals', value: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' },
+});
 ```
 
 **Input**
@@ -3359,7 +3391,7 @@ Update a call recording. Updates a call recording by ID. Only provided fields ar
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.callRecordings.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.callRecordings.update({ id: '1c2e4a6b-8d0f-4b3c-9e5a-7c9e1a3c5e7b' });
 ```
 
 **Input**
@@ -3431,12 +3463,12 @@ await corsair.pylon.api.callRecordings.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2
 
 `collections.create`
 
-Create a collection. Creates a new collection within a knowledge base. Pylon allows 30 requests per minute to this route for the whole organization.
+Create a collection. Creates a new collection within a knowledge base. `visibility_config.visibility` `public` puts the collection and its articles on the public knowledge base, and `ai_agent_access` sets which AI agents answer from it. Pylon allows 30 requests per minute to this route for the whole organization.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.collections.create({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', title: 'Export to CSV fails for large reports' });
+await corsair.pylon.api.collections.create({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', title: 'Reports and exports' });
 ```
 
 **Input**
@@ -3507,7 +3539,7 @@ Delete a collection. Permanently deletes a collection and all articles within it
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.collections.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', collection_id: '1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e' });
+await corsair.pylon.api.collections.delete({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', collection_id: '1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e' });
 ```
 
 **Input**
@@ -3538,7 +3570,7 @@ Get a collection by its ID. Returns a single collection by ID within the specifi
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.collections.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', collection_id: '1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e' });
+await corsair.pylon.api.collections.get({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', collection_id: '1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e' });
 ```
 
 **Input**
@@ -3592,7 +3624,7 @@ Get all collections in a knowledge base. Returns all collections for the specifi
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.collections.list({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.collections.list({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e' });
 ```
 
 **Input**
@@ -3640,12 +3672,12 @@ await corsair.pylon.api.collections.list({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b
 
 `collections.update`
 
-Update a collection. Updates an existing collection. Only provided fields are modified. Pylon allows 30 requests per minute to this route for the whole organization.
+Update a collection. Updates an existing collection. Only provided fields are modified. `visibility_config.visibility` `public` puts the collection and its articles on the public knowledge base, and `ai_agent_access` sets which AI agents answer from it. Pylon allows 30 requests per minute to this route for the whole organization.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.collections.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', collection_id: '1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e' });
+await corsair.pylon.api.collections.update({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', collection_id: '1a3c5e7f-9b2d-4f6a-8c0e-2d4f6a8b0c1e' });
 ```
 
 **Input**
@@ -3822,7 +3854,7 @@ Delete a contact by its ID or external ID. Permanently deletes a contact by ID o
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.contacts.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.contacts.delete({ id: 'c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e' });
 ```
 
 **Input**
@@ -3852,7 +3884,7 @@ Get a contact by its ID or external ID. Returns a single contact by ID or extern
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.contacts.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.contacts.get({ id: 'c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e' });
 ```
 
 **Input**
@@ -4078,7 +4110,9 @@ Search contacts with a `filter` (its description lists the fields and operators)
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.contacts.search({});
+await corsair.pylon.api.contacts.search({
+	filter: { field: 'email', operator: 'equals', value: 'jane@acme.com' },
+});
 ```
 
 **Input**
@@ -4269,7 +4303,7 @@ Send a customer portal invitation. Sends or resends a portal invitation to the c
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.contacts.sendPortalInvitation({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.contacts.sendPortalInvitation({ id: 'c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e' });
 ```
 
 **Input**
@@ -4311,7 +4345,7 @@ Update a contact by its ID or external ID. Updates a contact by ID or external I
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.contacts.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.contacts.update({ id: 'c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e' });
 ```
 
 **Input**
@@ -4424,9 +4458,9 @@ await corsair.pylon.api.contacts.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5
 
 `customFields.create`
 
-Create a custom field. Creates a new custom field definition for the specified object type. Pylon allows 120 requests per minute to this route for the whole organization.
+Create a custom field. Creates a new custom field definition for the specified object type. With `is_ai_enabled` (always on for `web_research` fields) Pylon AI fills the field on every record of the object type, now and as records change. Pylon allows 120 requests per minute to this route for the whole organization.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.pylon.api.customFields.create({
@@ -4649,7 +4683,7 @@ Delete a custom field select option. Deletes an option and asynchronously clears
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.customFields.deleteSelectOption({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', current_slug: 'enterprise' });
+await corsair.pylon.api.customFields.deleteSelectOption({ id: 'a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a', current_slug: 'enterprise' });
 ```
 
 **Input**
@@ -4692,7 +4726,7 @@ Get a custom field by its ID. Returns a single custom field definition by ID. Py
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.customFields.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.customFields.get({ id: 'a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a' });
 ```
 
 **Input**
@@ -4988,12 +5022,12 @@ await corsair.pylon.api.customFields.list({ object_type: 'issue' });
 
 `customFields.update`
 
-Update a custom field. Updates a custom field definition. Only provided fields are modified. Pylon allows 120 requests per minute to this route for the whole organization.
+Update a custom field. Updates a custom field definition. Only provided fields are modified. With `is_ai_enabled` Pylon AI fills the field on every record of the object type, now and as records change. Pylon allows 120 requests per minute to this route for the whole organization.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.customFields.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.customFields.update({ id: 'a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a' });
 ```
 
 **Input**
@@ -5240,7 +5274,7 @@ Update a custom field select option. Updates an option's slug, label, or AI desc
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.customFields.updateSelectOption({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', current_slug: 'enterprise' });
+await corsair.pylon.api.customFields.updateSelectOption({ id: 'a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a', current_slug: 'enterprise' });
 ```
 
 **Input**
@@ -5360,7 +5394,7 @@ Delete a custom object. Deletes a custom object instance. Pylon allows 120 reque
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.customObjects.delete({ type: 'opportunity', id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.customObjects.delete({ type: 'opportunity', id: '2d4f6b8d-0e1a-4c5e-8a7c-9e1b3d5f7a9c' });
 ```
 
 **Input**
@@ -5391,7 +5425,7 @@ Get a custom object. Returns a single custom object by ID, including its custom 
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.customObjects.get({ type: 'opportunity', id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.customObjects.get({ type: 'opportunity', id: '2d4f6b8d-0e1a-4c5e-8a7c-9e1b3d5f7a9c' });
 ```
 
 **Input**
@@ -5515,7 +5549,10 @@ Search custom objects of a type with a `filter` (its description lists the field
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.customObjects.search({ type: 'opportunity' });
+await corsair.pylon.api.customObjects.search({
+	type: 'opportunity',
+	filter: { field: 'account', operator: 'equals', value: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' },
+});
 ```
 
 **Input**
@@ -5690,7 +5727,7 @@ Update a custom object. Updates a custom object. Only provided fields are modifi
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.customObjects.update({ type: 'opportunity', id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.customObjects.update({ type: 'opportunity', id: '2d4f6b8d-0e1a-4c5e-8a7c-9e1b3d5f7a9c' });
 ```
 
 **Input**
@@ -5813,7 +5850,7 @@ Remove an email suppression. Removes the suppression so Pylon resumes sending em
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.emailSuppressions.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.emailSuppressions.delete({ id: '3e5a7c9e-1f2b-4d6f-9b8d-0f2c4e6a8b0d' });
 ```
 
 **Input**
@@ -5843,7 +5880,7 @@ Get email suppressions. Returns the email addresses Pylon will not send to, most
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.emailSuppressions.list({});
+await corsair.pylon.api.emailSuppressions.list({ email: 'jane@acme.com' });
 ```
 
 **Input**
@@ -5904,7 +5941,7 @@ Link a customer account to a feature request. Creates a manual evidence record l
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.featureRequests.addEvidence({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', account_id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
+await corsair.pylon.api.featureRequests.addEvidence({ id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b', account_id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
 ```
 
 **Input**
@@ -5949,12 +5986,12 @@ await corsair.pylon.api.featureRequests.addEvidence({ id: '8a3f6d21-4c7b-4e95-b0
 
 `featureRequests.create`
 
-Create a feature request. Creates a new feature request. When should_auto_fetch_evidence is true, supporting evidence is automatically gathered and used to generate the description. Pylon allows 120 requests per minute to this route for the whole organization.
+Create a feature request. Creates a new feature request. When should_auto_fetch_evidence is true, supporting evidence is automatically gathered and used to generate the description. With `should_auto_fetch_evidence` Pylon AI gathers evidence from issues and writes the description in the background. Pylon allows 120 requests per minute to this route for the whole organization.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.featureRequests.create({ title: 'Export to CSV fails for large reports' });
+await corsair.pylon.api.featureRequests.create({ title: 'Scheduled CSV exports', description: 'Customers want a weekly CSV export of their usage report by email.' });
 ```
 
 **Input**
@@ -6026,7 +6063,7 @@ Delete a feature request. Permanently deletes a feature request and its associat
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.featureRequests.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.featureRequests.delete({ id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b' });
 ```
 
 **Input**
@@ -6056,7 +6093,7 @@ Get a feature request by ID. Returns a single feature request by ID. Optionally 
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.featureRequests.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.featureRequests.get({ id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b' });
 ```
 
 **Input**
@@ -6127,7 +6164,7 @@ Link or unlink an external issue to/from a feature request. By default, links th
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.featureRequests.linkExternalIssue({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', source: 'linear', external_issue_id: 'ENG-1423' });
+await corsair.pylon.api.featureRequests.linkExternalIssue({ id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b', source: 'linear', external_issue_id: 'ENG-1423' });
 ```
 
 **Input**
@@ -6274,7 +6311,10 @@ Search or list feature requests. Returns feature requests matching the given cri
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.featureRequests.search({});
+await corsair.pylon.api.featureRequests.search({
+	query: 'CSV export',
+	request_statuses: ['new', 'in_progress'],
+});
 ```
 
 **Input**
@@ -6352,7 +6392,7 @@ Set portal visibility for a feature request. Toggles portal visibility for a set
 
 ```ts
 await corsair.pylon.api.featureRequests.setPortalVisibility({
-	id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d',
+	id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b',
 	account_ids: ['5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13'],
 	visible: true,
 });
@@ -6427,7 +6467,7 @@ Update a feature request. Updates an existing feature request. Only provided fie
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.featureRequests.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.featureRequests.update({ id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b' });
 ```
 
 **Input**
@@ -6802,7 +6842,7 @@ Create a new issue. Creates a new issue and its first message. Requires either a
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.issues.create({ title: 'Export to CSV fails for large reports', body_html: '<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>' });
+await corsair.pylon.api.issues.create({ title: 'Export to CSV fails for large reports', body_html: '<p>Exporting our monthly usage report to CSV times out after about a minute.</p>', requester_email: 'jane@acme.com' });
 ```
 
 **Input**
@@ -7105,7 +7145,7 @@ Create an internal note on an issue. Posts an internal note on an issue thread. 
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.issues.createNote({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', body_html: '<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>' });
+await corsair.pylon.api.issues.createNote({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', body_html: '<p>Customer is on the Enterprise plan; their monthly usage report has about 80,000 rows.</p>' });
 ```
 
 **Input**
@@ -8751,7 +8791,14 @@ Search issues with a `filter` (its description lists the fields and operators), 
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.issues.search({});
+await corsair.pylon.api.issues.search({
+	filter: {
+		field: 'state',
+		operator: 'in',
+		values: ['new', 'waiting_on_you'],
+	},
+	limit: 25,
+});
 ```
 
 **Input**
@@ -9724,7 +9771,7 @@ Get a knowledge base by its ID. Returns a single knowledge base by ID. Pylon all
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.knowledgeBases.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.knowledgeBases.get({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e' });
 ```
 
 **Input**
@@ -9826,7 +9873,7 @@ Get a knowledge base theme. Returns a theme's editable files, including current 
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.knowledgeBaseThemes.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', theme_id: 'a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c' });
+await corsair.pylon.api.knowledgeBaseThemes.get({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', theme_id: 'a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c' });
 ```
 
 **Input**
@@ -9878,7 +9925,7 @@ Publish a knowledge base theme. Promotes all current draft files to their publis
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.knowledgeBaseThemes.publish({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', theme_id: 'a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c' });
+await corsair.pylon.api.knowledgeBaseThemes.publish({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', theme_id: 'a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c' });
 ```
 
 **Input**
@@ -9931,9 +9978,9 @@ Update a knowledge base theme draft. Replaces one or more complete theme files i
 
 ```ts
 await corsair.pylon.api.knowledgeBaseThemes.updateDraft({
-	id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d',
+	id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e',
 	theme_id: 'a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c',
-	assets: [{ asset_type: 'logo', content: 'Export to CSV is limited to 50,000 rows per report.' }],
+	assets: [{ asset_type: 'css', content: '.kb-header { background-color: #1f2a44; }' }],
 });
 ```
 
@@ -10197,7 +10244,7 @@ Delete an existing macro. Permanently deletes a macro by ID. Pylon allows 120 re
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.macros.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.macros.delete({ id: '5a7c9e1a-3b4d-4f8b-8d0f-2b4e6a8c0d2f' });
 ```
 
 **Input**
@@ -10227,7 +10274,7 @@ Get a macro by its ID. Returns a single macro by ID. Pylon allows 300 requests p
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.macros.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.macros.get({ id: '5a7c9e1a-3b4d-4f8b-8d0f-2b4e6a8c0d2f' });
 ```
 
 **Input**
@@ -10289,7 +10336,7 @@ Get all macros. Returns all macros for the organization. Optionally filter by ma
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.macros.list({});
+await corsair.pylon.api.macros.list({ macro_group_id: 'd3f5b7c9-1e2a-4b4d-8f6c-0a2b4c6d8e0f' });
 ```
 
 **Input**
@@ -10351,7 +10398,7 @@ Update a macro. Updates an existing macro by ID. All fields are optional; only p
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.macros.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.macros.update({ id: '5a7c9e1a-3b4d-4f8b-8d0f-2b4e6a8c0d2f' });
 ```
 
 **Input**
@@ -11241,7 +11288,7 @@ Delete a milestone. Permanently deletes a milestone by ID. Pylon allows 300 requ
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.milestones.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.milestones.delete({ id: '6b8d0f2b-4c5e-4a9c-9e1a-3c5f7b9d1e3a' });
 ```
 
 **Input**
@@ -11271,7 +11318,7 @@ Get a milestone by its ID. Returns a single milestone by ID. Pylon allows 300 re
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.milestones.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.milestones.get({ id: '6b8d0f2b-4c5e-4a9c-9e1a-3c5f7b9d1e3a' });
 ```
 
 **Input**
@@ -11328,7 +11375,9 @@ Search milestones with a `filter` (its description lists the fields and operator
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.milestones.search({});
+await corsair.pylon.api.milestones.search({
+	filter: { field: 'project_id', operator: 'equals', value: 'b2d4f6a8-0c1e-4a3b-9d5f-7b9d1f3b5d7f' },
+});
 ```
 
 **Input**
@@ -11504,7 +11553,7 @@ Update a milestone. Updates an existing milestone. Only provided fields are modi
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.milestones.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.milestones.update({ id: '6b8d0f2b-4c5e-4a9c-9e1a-3c5f7b9d1e3a' });
 ```
 
 **Input**
@@ -11644,7 +11693,7 @@ Delete an existing project. Permanently deletes a project by ID. Pylon allows 12
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.projects.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.projects.delete({ id: 'b2d4f6a8-0c1e-4a3b-9d5f-7b9d1f3b5d7f' });
 ```
 
 **Input**
@@ -11674,7 +11723,7 @@ Get a project by its ID. Returns a single project by ID. Pylon allows 300 reques
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.projects.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.projects.get({ id: 'b2d4f6a8-0c1e-4a3b-9d5f-7b9d1f3b5d7f' });
 ```
 
 **Input**
@@ -11744,7 +11793,13 @@ Search projects with a `filter` (its description lists the fields and operators)
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.projects.search({});
+await corsair.pylon.api.projects.search({
+	filter: {
+		field: 'status',
+		operator: 'in',
+		values: ['not_started', 'in_progress'],
+	},
+});
 ```
 
 **Input**
@@ -11933,7 +11988,7 @@ Update a project. Updates an existing project. Only provided fields are modified
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.projects.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.projects.update({ id: 'b2d4f6a8-0c1e-4a3b-9d5f-7b9d1f3b5d7f' });
 ```
 
 **Input**
@@ -12027,7 +12082,7 @@ Create a new route redirect. Creates a path redirect within a knowledge base, ma
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.routeRedirects.create({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', from_path: '/articles/old-export-guide', object_type: 'issue' });
+await corsair.pylon.api.routeRedirects.create({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', from_path: '/articles/old-export-guide', object_type: 'issue' });
 ```
 
 **Input**
@@ -12078,7 +12133,7 @@ Delete a route redirect. Deletes a path redirect from a knowledge base. Requires
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.routeRedirects.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', redirect_id: 'f5b7d9e1-3a2c-4e4f-8b6d-0c2e4a6b8d0f' });
+await corsair.pylon.api.routeRedirects.delete({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', redirect_id: 'f5b7d9e1-3a2c-4e4f-8b6d-0c2e4a6b8d0f' });
 ```
 
 **Input**
@@ -12109,7 +12164,7 @@ Get a list of route redirects. Returns every path redirect in a knowledge base. 
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.routeRedirects.list({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.routeRedirects.list({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e' });
 ```
 
 **Input**
@@ -12158,7 +12213,7 @@ Get a survey by its ID. Returns a single survey by ID. Pylon allows 300 requests
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.surveys.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.surveys.get({ id: '7c9e1a3c-5d6f-4b0d-8f2b-4d6a8c0e2f4b' });
 ```
 
 **Input**
@@ -12243,7 +12298,7 @@ Get survey responses for a survey. Returns paginated survey responses visible to
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.surveys.listResponses({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.surveys.listResponses({ id: '7c9e1a3c-5d6f-4b0d-8f2b-4d6a8c0e2f4b' });
 ```
 
 **Input**
@@ -12316,7 +12371,9 @@ Search for surveys by a given filter. Pylon allows 120 requests per minute to th
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.surveys.search({});
+await corsair.pylon.api.surveys.search({
+	filter: { field: 'updated_at', operator: 'time_is_after', value: '2026-11-01T00:00:00Z' },
+});
 ```
 
 **Input**
@@ -12529,7 +12586,7 @@ Delete an existing tag. Permanently deletes a tag by ID. Pylon allows 30 request
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.tags.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.tags.delete({ id: '8d0f2b4d-6e7a-4c1e-9a3c-5e7b9d1f3a5c' });
 ```
 
 **Input**
@@ -12559,7 +12616,7 @@ Get a tag by its ID. Returns a single tag by ID. Pylon allows 300 requests per m
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.tags.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.tags.get({ id: '8d0f2b4d-6e7a-4c1e-9a3c-5e7b9d1f3a5c' });
 ```
 
 **Input**
@@ -12655,7 +12712,7 @@ Search for tags. Returns tags the caller can read, newest first, optionally narr
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.tags.search({});
+await corsair.pylon.api.tags.search({ object_type: 'issue', search_text: 'billing' });
 ```
 
 **Input**
@@ -12714,7 +12771,7 @@ Update an existing tag. Updates an existing tag. Only provided fields are modifi
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.tags.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.tags.update({ id: '8d0f2b4d-6e7a-4c1e-9a3c-5e7b9d1f3a5c' });
 ```
 
 **Input**
@@ -12763,7 +12820,7 @@ Create a comment on a task. Creates a new comment on a task. The authenticated u
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.taskComments.create({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', body_html: '<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>' });
+await corsair.pylon.api.taskComments.create({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d', body_html: '<p>Shared the CSV export workaround with the customer; waiting on their confirmation.</p>' });
 ```
 
 **Input**
@@ -12823,7 +12880,7 @@ Delete a comment on a task. Deletes an existing comment. Only the original autho
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.taskComments.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', comment_id: '3c5e7a9b-1d2f-4a4c-8e6a-0b2c4d6e8f1a' });
+await corsair.pylon.api.taskComments.delete({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d', comment_id: '3c5e7a9b-1d2f-4a4c-8e6a-0b2c4d6e8f1a' });
 ```
 
 **Input**
@@ -12854,7 +12911,7 @@ Get comments for a task. Returns all comments for a task, ordered by creation ti
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.taskComments.list({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.taskComments.list({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d' });
 ```
 
 **Input**
@@ -12912,7 +12969,7 @@ Update a comment on a task. Updates an existing comment. Only the original autho
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.taskComments.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', comment_id: '3c5e7a9b-1d2f-4a4c-8e6a-0b2c4d6e8f1a', body_html: '<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>' });
+await corsair.pylon.api.taskComments.update({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d', comment_id: '3c5e7a9b-1d2f-4a4c-8e6a-0b2c4d6e8f1a', body_html: '<p>Shared the CSV export workaround with the customer; waiting on their confirmation.</p>' });
 ```
 
 **Input**
@@ -12974,7 +13031,7 @@ Create a task. Creates a new task with a title and optional metadata. `customer_
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.tasks.create({ title: 'Export to CSV fails for large reports' });
+await corsair.pylon.api.tasks.create({ title: 'Send the CSV export workaround to Acme' });
 ```
 
 **Input**
@@ -13097,7 +13154,7 @@ Delete an existing task. Permanently deletes a task by ID. Pylon allows 120 requ
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.tasks.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.tasks.delete({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d' });
 ```
 
 **Input**
@@ -13127,7 +13184,7 @@ Get a task by its ID. Returns a single task by ID. Pylon allows 300 requests per
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.tasks.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.tasks.get({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d' });
 ```
 
 **Input**
@@ -13224,7 +13281,7 @@ Link or unlink an external issue to/from a task. By default, links the external 
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.tasks.linkExternalIssue({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', source: 'linear', external_issue_id: 'ENG-1423' });
+await corsair.pylon.api.tasks.linkExternalIssue({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d', source: 'linear', external_issue_id: 'ENG-1423' });
 ```
 
 **Input**
@@ -13324,7 +13381,7 @@ Link or unlink a Pylon issue to/from a task. Links the issue to the task by defa
 **Risk:** `write`
 
 ```ts
-await corsair.pylon.api.tasks.linkIssue({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', issue_id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.tasks.linkIssue({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d', issue_id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
 ```
 
 **Input**
@@ -13532,7 +13589,9 @@ Search tasks with a `filter` (its description lists the fields and operators), p
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.tasks.search({});
+await corsair.pylon.api.tasks.search({
+	filter: { field: 'status', operator: 'equals', value: 'in_progress' },
+});
 ```
 
 **Input**
@@ -13748,7 +13807,7 @@ Update a task. Updates an existing task. Only provided fields are modified. `cus
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.tasks.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.tasks.update({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d' });
 ```
 
 **Input**
@@ -14029,7 +14088,7 @@ Delete a team by its ID. Pylon allows 30 requests per minute to this route for t
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.teams.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.teams.delete({ id: 'a0b2c4d6-8e9f-4a1b-9c3d-5e7f9a1b3c5d' });
 ```
 
 **Input**
@@ -14059,7 +14118,7 @@ Get a team by its ID. Returns a single team by ID, with how it assigns issues an
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.teams.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.teams.get({ id: 'a0b2c4d6-8e9f-4a1b-9c3d-5e7f9a1b3c5d' });
 ```
 
 **Input**
@@ -14199,7 +14258,7 @@ Update an existing team. Updates an existing team, including how it assigns issu
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.teams.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.teams.update({ id: 'a0b2c4d6-8e9f-4a1b-9c3d-5e7f9a1b3c5d' });
 ```
 
 **Input**
@@ -14304,7 +14363,7 @@ Get a ticket form. Returns a single ticket form by ID. Pylon allows 300 requests
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.ticketForms.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.ticketForms.get({ id: 'b1c3d5e7-9f0a-4b2c-8d4e-6f8a0b2c4d6e' });
 ```
 
 **Input**
@@ -14560,7 +14619,7 @@ Submit a ticket form. Creates an issue from a configured ticket form. Provide ei
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.ticketForms.submit({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.ticketForms.submit({ id: 'b1c3d5e7-9f0a-4b2c-8d4e-6f8a0b2c4d6e' });
 ```
 
 **Input**
@@ -14790,12 +14849,12 @@ await corsair.pylon.api.ticketForms.submit({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a
 
 `trainingData.create`
 
-Create a training data configuration. Creates a new training data configuration for the organization. Pylon allows 30 requests per minute to this route for the whole organization.
+Create a training data configuration. Creates a new training data configuration for the organization. `visibility` (`everyone` when left out) sets whether Pylon AI agents answer customers from what is uploaded to the container. Pylon allows 30 requests per minute to this route for the whole organization.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.trainingData.create({});
+await corsair.pylon.api.trainingData.create({ training_data_name: 'Billing help articles' });
 ```
 
 **Input**
@@ -14858,7 +14917,7 @@ Delete training data documents. Removes documents from a training data configura
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pylon.api.trainingData.deleteDocuments({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.trainingData.deleteDocuments({ id: 'c2d4e6f8-0a1b-4c3d-9e5f-7a9b1c3d5e7f' });
 ```
 
 **Input**
@@ -14891,7 +14950,7 @@ Get a training data configuration by its ID. Returns a single training data conf
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.trainingData.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.trainingData.get({ id: 'c2d4e6f8-0a1b-4c3d-9e5f-7a9b1c3d5e7f' });
 ```
 
 **Input**
@@ -15010,7 +15069,7 @@ Upload text content as training data. Uploads plain text content as a training d
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.trainingData.uploadContent({});
+await corsair.pylon.api.trainingData.uploadContent({ training_data_name: 'Billing help articles', file_name: 'export-limits.md', content: 'Export to CSV is limited to 50,000 rows per report.' });
 ```
 
 **Input**
@@ -15343,7 +15402,7 @@ Get a user by its ID. Returns a single user by ID. Pylon allows 300 requests per
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.users.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.users.get({ id: '2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f' });
 ```
 
 **Input**
@@ -15563,7 +15622,9 @@ Search users with a `filter` (its description lists the fields and operators), p
 **Risk:** `read`
 
 ```ts
-await corsair.pylon.api.users.search({});
+await corsair.pylon.api.users.search({
+	filter: { field: 'email', operator: 'equals', value: 'sam@acme.com' },
+});
 ```
 
 **Input**
@@ -15751,7 +15812,7 @@ Update a user. Updates an existing user. Only provided fields are modified. `rol
 **Risk:** `destructive`
 
 ```ts
-await corsair.pylon.api.users.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+await corsair.pylon.api.users.update({ id: '2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f' });
 ```
 
 **Input**

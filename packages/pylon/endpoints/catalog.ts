@@ -586,9 +586,9 @@ export const pylonEndpointMeta = {
 			'Search for accounts by a given filter. Optionally pass `search_text` for fuzzy matching. Results are intersected with any provided filter. Pylon allows 120 requests per minute to this route for the whole organization.',
 	},
 	'accounts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update an existing account. Updates an existing account by ID or external ID. Only provided fields are modified. Pylon allows 300 requests per minute to this route for the whole organization.',
+			'Update an existing account. Updates an existing account by ID or external ID. Only provided fields are modified. `channels` and `subaccount_ids` replace the lists: channels left out are unlinked from the account (their messages stop going to it) and subaccounts left out are detached. Pylon allows 300 requests per minute to this route for the whole organization.',
 	},
 	'accounts.updateMany': {
 		riskLevel: 'write',
@@ -688,9 +688,9 @@ export const pylonEndpointMeta = {
 			'Update a call recording. Updates a call recording by ID. Only provided fields are modified. Pylon allows 120 requests per minute to this route for the whole organization.',
 	},
 	'collections.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a collection. Creates a new collection within a knowledge base. Pylon allows 30 requests per minute to this route for the whole organization.',
+			'Create a collection. Creates a new collection within a knowledge base. `visibility_config.visibility` `public` puts the collection and its articles on the public knowledge base, and `ai_agent_access` sets which AI agents answer from it. Pylon allows 30 requests per minute to this route for the whole organization.',
 	},
 	'collections.delete': {
 		riskLevel: 'destructive',
@@ -709,9 +709,9 @@ export const pylonEndpointMeta = {
 			'Get all collections in a knowledge base. Returns all collections for the specified knowledge base. Pylon allows 120 requests per minute to this route for the whole organization.',
 	},
 	'collections.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a collection. Updates an existing collection. Only provided fields are modified. Pylon allows 30 requests per minute to this route for the whole organization.',
+			'Update a collection. Updates an existing collection. Only provided fields are modified. `visibility_config.visibility` `public` puts the collection and its articles on the public knowledge base, and `ai_agent_access` sets which AI agents answer from it. Pylon allows 30 requests per minute to this route for the whole organization.',
 	},
 	'contacts.create': {
 		riskLevel: 'destructive',
@@ -756,9 +756,9 @@ export const pylonEndpointMeta = {
 			'Update a contact by its ID or external ID. Updates a contact by ID or external ID. Only provided fields are modified. `portal_role` changes what the contact can see in the customer portal. Pylon allows 300 requests per minute to this route for the whole organization.',
 	},
 	'customFields.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a custom field. Creates a new custom field definition for the specified object type. Pylon allows 120 requests per minute to this route for the whole organization.',
+			'Create a custom field. Creates a new custom field definition for the specified object type. With `is_ai_enabled` (always on for `web_research` fields) Pylon AI fills the field on every record of the object type, now and as records change. Pylon allows 120 requests per minute to this route for the whole organization.',
 	},
 	'customFields.createSelectOption': {
 		riskLevel: 'write',
@@ -782,9 +782,9 @@ export const pylonEndpointMeta = {
 			'Get all custom fields. Returns all custom field definitions for the specified object type. Use `slug` (and `select_metadata.options[].slug` for option values) in API writes and filters. Pylon allows 300 requests per minute to this route for the whole organization.',
 	},
 	'customFields.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a custom field. Updates a custom field definition. Only provided fields are modified. Pylon allows 120 requests per minute to this route for the whole organization.',
+			'Update a custom field. Updates a custom field definition. Only provided fields are modified. With `is_ai_enabled` Pylon AI fills the field on every record of the object type, now and as records change. Pylon allows 120 requests per minute to this route for the whole organization.',
 	},
 	'customFields.updateSelectOption': {
 		riskLevel: 'write',
@@ -844,9 +844,9 @@ export const pylonEndpointMeta = {
 			'Link a customer account to a feature request. Creates a manual evidence record linking a customer account to a feature request. Repeated requests create separate evidence records. Pylon allows 120 requests per minute to this route for the whole organization.',
 	},
 	'featureRequests.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a feature request. Creates a new feature request. When should_auto_fetch_evidence is true, supporting evidence is automatically gathered and used to generate the description. Pylon allows 120 requests per minute to this route for the whole organization.',
+			'Create a feature request. Creates a new feature request. When should_auto_fetch_evidence is true, supporting evidence is automatically gathered and used to generate the description. With `should_auto_fetch_evidence` Pylon AI gathers evidence from issues and writes the description in the background. Pylon allows 120 requests per minute to this route for the whole organization.',
 	},
 	'featureRequests.delete': {
 		riskLevel: 'destructive',
@@ -1344,9 +1344,9 @@ export const pylonEndpointMeta = {
 			"Submit a ticket form. Creates an issue from a configured ticket form. Provide either requester_id or both requester_email and requester_name. Field types are inferred from the ticket form; use value for single-value fields and values for multi-value and file-upload fields. It creates an issue for the requester as if they had submitted the form, and the organization's acknowledgement and triggers run on it. Pylon allows 30 requests per minute to this route for the whole organization.",
 	},
 	'trainingData.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a training data configuration. Creates a new training data configuration for the organization. Pylon allows 30 requests per minute to this route for the whole organization.',
+			'Create a training data configuration. Creates a new training data configuration for the organization. `visibility` (`everyone` when left out) sets whether Pylon AI agents answer customers from what is uploaded to the container. Pylon allows 30 requests per minute to this route for the whole organization.',
 	},
 	'trainingData.deleteDocuments': {
 		riskLevel: 'destructive',

@@ -3,6 +3,7 @@ import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { pylon } from './index';
 import {
+	matchPylonDelivery,
 	matchPylonWebhook,
 	pylonWebhookSecrets,
 	verifyPylonSignature,
@@ -126,12 +127,41 @@ describe('verifyPylonSignature', () => {
 	});
 });
 
+// Hub stores a delivery's headers for retries without these
+// (corsairdev/hub deliver-and-record.ts UNSTORED_HEADER).
+const HUB_UNSTORED_HEADER = /authorization|cookie|signature|secret|token|key/i;
+
+function hubRetryHeaders(body: string): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(signed(body)).filter(
+			([name]) => !HUB_UNSTORED_HEADER.test(name),
+		),
+	);
+}
+
 describe('matchPylonWebhook', () => {
 	it('claims signed Pylon requests only', () => {
 		expect(matchPylonWebhook({ headers: signed(BODY), body: BODY })).toBe(true);
 		// A test sent while the webhook is still being created is unsigned.
 		expect(
 			matchPylonWebhook({
+				headers: { 'content-type': 'application/json' },
+				body: '{}',
+			}),
+		).toBe(false);
+	});
+});
+
+describe('matchPylonDelivery', () => {
+	it('matches on X-Pylon-Timestamp, which Hub keeps, not on a signature header', () => {
+		const headers = hubRetryHeaders(BODY);
+		expect(headers).toEqual({
+			'content-type': 'application/json',
+			'x-pylon-timestamp': String(NOW),
+		});
+		expect(matchPylonDelivery({ headers, body: BODY })).toBe(true);
+		expect(
+			matchPylonDelivery({
 				headers: { 'content-type': 'application/json' },
 				body: '{}',
 			}),
@@ -194,6 +224,35 @@ describe('webhooks.delivery through processWebhook', () => {
 		).resolves.toMatchObject({
 			success: true,
 			data: { number: '1423', tags: 'billing,export' },
+		});
+	});
+
+	it('routes a Hub retry that carries no signature headers, with the plugin named', async () => {
+		const result = await processWebhook(
+			corsair(),
+			hubRetryHeaders(BODY),
+			BODY,
+			undefined,
+			{ plugin: 'pylon', hubVerified: true },
+		);
+		expect(result).toMatchObject({
+			plugin: 'pylon',
+			action: 'webhooks.delivery',
+			response: { success: true },
+		});
+	});
+
+	it('refuses the same unsigned request when Hub did not verify it', async () => {
+		const result = await processWebhook(
+			corsair(),
+			hubRetryHeaders(BODY),
+			BODY,
+			undefined,
+			{ plugin: 'pylon' },
+		);
+		expect(result).toMatchObject({
+			plugin: 'pylon',
+			response: { success: false, statusCode: 401 },
 		});
 	});
 

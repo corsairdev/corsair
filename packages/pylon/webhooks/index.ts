@@ -94,7 +94,7 @@ const delivery: CorsairWebhook<
 	unknown,
 	z.output<typeof deliveryPayload>
 > = {
-	match: (request) => matchPylonWebhook(request),
+	match: (request) => matchPylonDelivery(request),
 	handler: async (ctx, request) => {
 		if (
 			request.hubVerified !== true &&
@@ -125,9 +125,20 @@ export const pylonWebhooksNested = {
 };
 
 /**
- * Claims a request Pylon signed: it carries `X-Pylon-Timestamp` and a
- * signature header. Unsigned test sends (made while a webhook is still being
- * created) have neither and are left to other routes.
+ * The event's own match: a request carrying `X-Pylon-Timestamp`. It never
+ * needs the signature header, which Hub does not store, so a Hub retry (sent
+ * with the plugin named and without that header) still matches; the handler
+ * refuses it unless Hub verified it.
+ */
+export function matchPylonDelivery(request: RawWebhookRequest): boolean {
+	return header(request.headers, 'x-pylon-timestamp') !== undefined;
+}
+
+/**
+ * The plugin-level matcher, used only when no plugin is named: a request
+ * Pylon signed carries `X-Pylon-Timestamp` and a signature header. Unsigned
+ * test sends (made while a webhook is still being created) have neither and
+ * are left to other routes.
  */
 export function matchPylonWebhook(request: RawWebhookRequest): boolean {
 	return (
