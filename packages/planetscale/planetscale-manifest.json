@@ -6655,7 +6655,7 @@
 			}
 		},
 		{
-			"id": "branchConfigChanges.cancelBranchConfigChangeRequest",
+			"id": "branchConfigChanges.cancel",
 			"method": "DELETE",
 			"path": "/organizations/{organization}/databases/{database}/branches/{branch}/config-changes/{id}",
 			"tag": "Branch config changes",
@@ -37983,7 +37983,7 @@
 			}
 		},
 		{
-			"id": "invitations.cancelOrganizationInvitation",
+			"id": "invitations.cancel",
 			"method": "DELETE",
 			"path": "/organizations/{organization}/invitations/{id}",
 			"tag": "Organization invitations",
@@ -46475,7 +46475,7 @@
 			"tag": "api-neki_default_shard_configuration_profiles",
 			"summary": "Get the default configuration profile for a Neki branch",
 			"request": "none",
-			"response": "empty",
+			"response": "json",
 			"input": {
 				"type": "object",
 				"properties": {
@@ -46500,6 +46500,147 @@
 					"organization",
 					"database",
 					"branch"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "The ID of the configuration profile"
+					},
+					"name": {
+						"type": "string",
+						"description": "The name of the configuration profile"
+					},
+					"architecture": {
+						"type": "string",
+						"description": "The architecture of the cluster size SKU"
+					},
+					"cluster_size": {
+						"type": "string",
+						"description": "The name of the cluster size SKU"
+					},
+					"cluster_display_name": {
+						"type": "string",
+						"description": "The display name of the cluster size SKU"
+					},
+					"default": {
+						"type": "boolean",
+						"description": "Whether this is the default configuration profile"
+					},
+					"metal": {
+						"type": "boolean",
+						"description": "Whether shards using this configuration profile use metal instances"
+					},
+					"replicas": {
+						"type": "integer",
+						"description": "The number of replicas for shards using this configuration profile"
+					},
+					"read_only_replicas": {
+						"type": "integer",
+						"description": "The number of read-only replicas for shards using this configuration profile"
+					},
+					"postgres_image_version": {
+						"type": "string",
+						"description": "The PostgreSQL image used by the configuration profile"
+					},
+					"latest_postgres_image_version": {
+						"type": "string",
+						"description": "The latest PostgreSQL image available to the configuration profile"
+					},
+					"postgres_major_version": {
+						"type": "integer",
+						"description": "The PostgreSQL major version used by the configuration profile"
+					},
+					"postgres_minor_version": {
+						"type": "integer",
+						"description": "The PostgreSQL minor version used by the configuration profile"
+					},
+					"latest_postgres_minor_version": {
+						"type": "integer",
+						"description": "The latest PostgreSQL minor version available to the configuration profile"
+					},
+					"shards": {
+						"type": "integer",
+						"description": "The number of shards using this configuration profile"
+					},
+					"storage": {
+						"type": "object",
+						"properties": {
+							"minimum_storage_bytes": {
+								"type": "integer",
+								"description": "The minimum storage size in bytes",
+								"nullable": true
+							},
+							"maximum_storage_bytes": {
+								"type": "integer",
+								"description": "The maximum storage size in bytes for autoscaling",
+								"nullable": true
+							},
+							"storage_autoscaling": {
+								"type": "boolean",
+								"description": "Whether storage autoscaling is enabled",
+								"nullable": true
+							},
+							"storage_iops": {
+								"type": "integer",
+								"description": "The storage IOPS",
+								"nullable": true
+							},
+							"storage_throughput_mibs": {
+								"type": "integer",
+								"description": "The storage throughput in MiB/s",
+								"nullable": true
+							}
+						},
+						"required": [
+							"minimum_storage_bytes",
+							"maximum_storage_bytes",
+							"storage_autoscaling",
+							"storage_iops",
+							"storage_throughput_mibs"
+						]
+					},
+					"state": {
+						"type": "string",
+						"enum": [
+							"draft",
+							"pending",
+							"applying",
+							"ready"
+						],
+						"description": "The current state of the configuration profile"
+					},
+					"created_at": {
+						"type": "string",
+						"description": "When the configuration profile was created"
+					},
+					"updated_at": {
+						"type": "string",
+						"description": "When the configuration profile was last updated"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"architecture",
+					"cluster_size",
+					"cluster_display_name",
+					"default",
+					"metal",
+					"replicas",
+					"read_only_replicas",
+					"postgres_image_version",
+					"latest_postgres_image_version",
+					"postgres_major_version",
+					"postgres_minor_version",
+					"latest_postgres_minor_version",
+					"shards",
+					"storage",
+					"state",
+					"created_at",
+					"updated_at"
 				]
 			}
 		},
@@ -53903,6 +54044,368 @@
 			}
 		},
 		{
+			"id": "organizations.auditLogs.list",
+			"method": "GET",
+			"path": "/organizations/{organization}/audit-log",
+			"tag": "Organizations",
+			"summary": "List audit logs",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"organization": {
+						"type": "string",
+						"description": "The name of the organization",
+						"x-corsair-in": "path"
+					},
+					"starting_after": {
+						"type": "string",
+						"description": "If provided, returns results after the specified cursor",
+						"x-corsair-in": "query"
+					},
+					"ending_before": {
+						"type": "string",
+						"description": "If provided, returns results before the specified cursor",
+						"x-corsair-in": "query"
+					},
+					"limit": {
+						"type": "integer",
+						"default": 25,
+						"description": "If provided, specifies the number of returned results (max 100)",
+						"x-corsair-in": "query"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"organization"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"type": {
+						"type": "string",
+						"description": "The response type. Always \"list\" for paginated responses."
+					},
+					"has_next": {
+						"type": "boolean",
+						"description": "Whether there is a next page of results"
+					},
+					"has_prev": {
+						"type": "boolean",
+						"description": "Whether there is a previous page of results"
+					},
+					"cursor_start": {
+						"type": "string",
+						"description": "The ID of the first object in the current results, or null when there are no results",
+						"nullable": true
+					},
+					"cursor_end": {
+						"type": "string",
+						"description": "The ID of the last object in the current results, or null when there are no results",
+						"nullable": true
+					},
+					"data": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"description": "The ID for the audit log"
+								},
+								"actor_id": {
+									"type": "string",
+									"description": "The ID of the actor",
+									"nullable": true
+								},
+								"actor_type": {
+									"type": "string",
+									"description": "The type of the actor. Such as 'User' or 'ServiceToken'",
+									"nullable": true
+								},
+								"auditable_id": {
+									"type": "string",
+									"description": "The ID of the auditable object",
+									"nullable": true
+								},
+								"auditable_type": {
+									"type": "string",
+									"description": "The type of the auditable. Such as 'Organization' or 'Database'",
+									"nullable": true
+								},
+								"target_id": {
+									"type": "string",
+									"description": "The ID of the target",
+									"nullable": true
+								},
+								"target_type": {
+									"type": "string",
+									"description": "The type of the target. Such as 'DatabaseBranch' or 'DatabaseBranchPassword'",
+									"nullable": true
+								},
+								"location": {
+									"type": "string",
+									"description": "The location of the actor based on their IP address",
+									"nullable": true
+								},
+								"asn": {
+									"type": "integer",
+									"description": "The autonomous system number for the actor's IP address",
+									"nullable": true
+								},
+								"asn_organization": {
+									"type": "string",
+									"description": "The autonomous system organization for the actor's IP address",
+									"nullable": true
+								},
+								"target_display_name": {
+									"type": "string",
+									"description": "The name of the target",
+									"nullable": true
+								},
+								"audit_action": {
+									"type": "string",
+									"description": "The action that was taken"
+								},
+								"action": {
+									"type": "string",
+									"description": "The action that was taken"
+								},
+								"actor_display_name": {
+									"type": "string",
+									"description": "The name of the actor"
+								},
+								"auditable_display_name": {
+									"type": "string",
+									"description": "The name of the auditable object"
+								},
+								"remote_ip": {
+									"type": "string",
+									"description": "The IP address of the actor",
+									"nullable": true
+								},
+								"created_at": {
+									"type": "string",
+									"description": "When the audit log was created"
+								},
+								"updated_at": {
+									"type": "string",
+									"description": "When the audit log was last updated"
+								},
+								"metadata": {
+									"type": "object",
+									"additionalProperties": true,
+									"description": "Additional metadata containing details about the change",
+									"nullable": true
+								}
+							},
+							"required": [
+								"id",
+								"actor_id",
+								"actor_type",
+								"auditable_id",
+								"auditable_type",
+								"target_id",
+								"target_type",
+								"location",
+								"asn",
+								"asn_organization",
+								"target_display_name",
+								"audit_action",
+								"action",
+								"actor_display_name",
+								"auditable_display_name",
+								"remote_ip",
+								"created_at",
+								"updated_at",
+								"metadata"
+							]
+						}
+					}
+				},
+				"required": [
+					"type",
+					"has_next",
+					"has_prev",
+					"cursor_start",
+					"cursor_end",
+					"data"
+				]
+			}
+		},
+		{
+			"id": "organizations.clusterSizeSkus.list",
+			"method": "GET",
+			"path": "/organizations/{organization}/cluster-size-skus",
+			"tag": "Organizations",
+			"summary": "List available cluster sizes",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"organization": {
+						"type": "string",
+						"description": "Organization name slug from `list_organizations`. Example: `acme`.",
+						"x-corsair-in": "path"
+					},
+					"engine": {
+						"type": "string",
+						"enum": [
+							"mysql",
+							"postgresql",
+							"neki"
+						],
+						"description": "The database engine to filter by. Defaults to 'mysql'.",
+						"x-corsair-in": "query"
+					},
+					"architecture": {
+						"type": "string",
+						"enum": [
+							"aarch64",
+							"x86_64"
+						],
+						"description": "Filter by CPU architecture.",
+						"x-corsair-in": "query"
+					},
+					"rates": {
+						"type": "boolean",
+						"description": "Whether to include pricing rates in the response. Defaults to false.",
+						"x-corsair-in": "query"
+					},
+					"region": {
+						"type": "string",
+						"description": "The region slug to get rates for. If not specified, uses the organization's default region.",
+						"x-corsair-in": "query"
+					},
+					"database": {
+						"type": "string",
+						"description": "The database name to resolve rates for. When specified, database-level custom rates take precedence over organization rates.",
+						"x-corsair-in": "query"
+					},
+					"external": {
+						"type": "boolean",
+						"description": "When true, list cluster sizes for external keyspaces. Defaults to false.",
+						"x-corsair-in": "query"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"organization"
+				]
+			},
+			"output": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"name": {
+							"type": "string",
+							"description": "The name of the cluster SKU"
+						},
+						"display_name": {
+							"type": "string",
+							"description": "The display name"
+						},
+						"cpu": {
+							"type": "string",
+							"description": "The number of CPUs"
+						},
+						"storage": {
+							"type": "integer",
+							"description": "The amount of storage in bytes",
+							"nullable": true
+						},
+						"ram": {
+							"type": "integer",
+							"description": "The amount of memory in bytes"
+						},
+						"metal": {
+							"type": "boolean",
+							"description": "Whether or not the cluster SKU is Metal"
+						},
+						"external": {
+							"type": "boolean",
+							"description": "Whether or not the cluster SKU is for an external keyspace"
+						},
+						"enabled": {
+							"type": "boolean",
+							"description": "Whether or not the cluster SKU is enabled for the organization"
+						},
+						"provider": {
+							"type": "string",
+							"description": "The provider of the cluster SKU (nil, AWS or GCP)",
+							"nullable": true
+						},
+						"default_vtgate": {
+							"type": "string",
+							"description": "The default vtgate size for the cluster SKU"
+						},
+						"default_vtgate_rate": {
+							"type": "number",
+							"description": "The default vtgate rate for the cluster SKU",
+							"nullable": true
+						},
+						"default_neki_router": {
+							"type": "string",
+							"description": "The recommended Neki router size for the cluster SKU",
+							"nullable": true
+						},
+						"default_neki_router_rate": {
+							"type": "number",
+							"description": "The default Neki router rate for the cluster SKU",
+							"nullable": true
+						},
+						"replica_rate": {
+							"type": "number",
+							"description": "The replica rate for the cluster SKU",
+							"nullable": true
+						},
+						"rate": {
+							"type": "number",
+							"description": "The rate for the cluster SKU",
+							"nullable": true
+						},
+						"sort_order": {
+							"type": "integer",
+							"description": "The sort order of the cluster SKU"
+						},
+						"architecture": {
+							"type": "string",
+							"description": "The architecture of the cluster SKU (null, x86_64 or arm64)",
+							"nullable": true
+						},
+						"development": {
+							"type": "boolean",
+							"description": "Whether or not the cluster SKU is a development SKU"
+						},
+						"production": {
+							"type": "boolean",
+							"description": "Whether or not the cluster SKU is a production SKU"
+						}
+					},
+					"required": [
+						"name",
+						"display_name",
+						"cpu",
+						"storage",
+						"ram",
+						"metal",
+						"external",
+						"enabled",
+						"provider",
+						"default_vtgate",
+						"default_vtgate_rate",
+						"sort_order",
+						"development",
+						"production"
+					]
+				}
+			}
+		},
+		{
 			"id": "organizations.get",
 			"method": "GET",
 			"path": "/organizations/{organization}",
@@ -54259,369 +54762,7 @@
 			}
 		},
 		{
-			"id": "organizations.listAuditLogs",
-			"method": "GET",
-			"path": "/organizations/{organization}/audit-log",
-			"tag": "Organizations",
-			"summary": "List audit logs",
-			"request": "none",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"organization": {
-						"type": "string",
-						"description": "The name of the organization",
-						"x-corsair-in": "path"
-					},
-					"starting_after": {
-						"type": "string",
-						"description": "If provided, returns results after the specified cursor",
-						"x-corsair-in": "query"
-					},
-					"ending_before": {
-						"type": "string",
-						"description": "If provided, returns results before the specified cursor",
-						"x-corsair-in": "query"
-					},
-					"limit": {
-						"type": "integer",
-						"default": 25,
-						"description": "If provided, specifies the number of returned results (max 100)",
-						"x-corsair-in": "query"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"organization"
-				]
-			},
-			"output": {
-				"type": "object",
-				"properties": {
-					"type": {
-						"type": "string",
-						"description": "The response type. Always \"list\" for paginated responses."
-					},
-					"has_next": {
-						"type": "boolean",
-						"description": "Whether there is a next page of results"
-					},
-					"has_prev": {
-						"type": "boolean",
-						"description": "Whether there is a previous page of results"
-					},
-					"cursor_start": {
-						"type": "string",
-						"description": "The ID of the first object in the current results, or null when there are no results",
-						"nullable": true
-					},
-					"cursor_end": {
-						"type": "string",
-						"description": "The ID of the last object in the current results, or null when there are no results",
-						"nullable": true
-					},
-					"data": {
-						"type": "array",
-						"items": {
-							"type": "object",
-							"properties": {
-								"id": {
-									"type": "string",
-									"description": "The ID for the audit log"
-								},
-								"actor_id": {
-									"type": "string",
-									"description": "The ID of the actor",
-									"nullable": true
-								},
-								"actor_type": {
-									"type": "string",
-									"description": "The type of the actor. Such as 'User' or 'ServiceToken'",
-									"nullable": true
-								},
-								"auditable_id": {
-									"type": "string",
-									"description": "The ID of the auditable object",
-									"nullable": true
-								},
-								"auditable_type": {
-									"type": "string",
-									"description": "The type of the auditable. Such as 'Organization' or 'Database'",
-									"nullable": true
-								},
-								"target_id": {
-									"type": "string",
-									"description": "The ID of the target",
-									"nullable": true
-								},
-								"target_type": {
-									"type": "string",
-									"description": "The type of the target. Such as 'DatabaseBranch' or 'DatabaseBranchPassword'",
-									"nullable": true
-								},
-								"location": {
-									"type": "string",
-									"description": "The location of the actor based on their IP address",
-									"nullable": true
-								},
-								"asn": {
-									"type": "integer",
-									"description": "The autonomous system number for the actor's IP address",
-									"nullable": true
-								},
-								"asn_organization": {
-									"type": "string",
-									"description": "The autonomous system organization for the actor's IP address",
-									"nullable": true
-								},
-								"target_display_name": {
-									"type": "string",
-									"description": "The name of the target",
-									"nullable": true
-								},
-								"audit_action": {
-									"type": "string",
-									"description": "The action that was taken"
-								},
-								"action": {
-									"type": "string",
-									"description": "The action that was taken"
-								},
-								"actor_display_name": {
-									"type": "string",
-									"description": "The name of the actor"
-								},
-								"auditable_display_name": {
-									"type": "string",
-									"description": "The name of the auditable object"
-								},
-								"remote_ip": {
-									"type": "string",
-									"description": "The IP address of the actor",
-									"nullable": true
-								},
-								"created_at": {
-									"type": "string",
-									"description": "When the audit log was created"
-								},
-								"updated_at": {
-									"type": "string",
-									"description": "When the audit log was last updated"
-								},
-								"metadata": {
-									"type": "object",
-									"additionalProperties": true,
-									"description": "Additional metadata containing details about the change",
-									"nullable": true
-								}
-							},
-							"required": [
-								"id",
-								"actor_id",
-								"actor_type",
-								"auditable_id",
-								"auditable_type",
-								"target_id",
-								"target_type",
-								"location",
-								"asn",
-								"asn_organization",
-								"target_display_name",
-								"audit_action",
-								"action",
-								"actor_display_name",
-								"auditable_display_name",
-								"remote_ip",
-								"created_at",
-								"updated_at",
-								"metadata"
-							]
-						}
-					}
-				},
-				"required": [
-					"type",
-					"has_next",
-					"has_prev",
-					"cursor_start",
-					"cursor_end",
-					"data"
-				]
-			}
-		},
-		{
-			"id": "organizations.listClusterSizeSkus",
-			"method": "GET",
-			"path": "/organizations/{organization}/cluster-size-skus",
-			"tag": "Organizations",
-			"summary": "List available cluster sizes",
-			"request": "none",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"organization": {
-						"type": "string",
-						"description": "Organization name slug from `list_organizations`. Example: `acme`.",
-						"x-corsair-in": "path"
-					},
-					"engine": {
-						"type": "string",
-						"enum": [
-							"mysql",
-							"postgresql",
-							"neki"
-						],
-						"description": "The database engine to filter by. Defaults to 'mysql'.",
-						"x-corsair-in": "query"
-					},
-					"architecture": {
-						"type": "string",
-						"enum": [
-							"aarch64",
-							"x86_64"
-						],
-						"description": "Filter by CPU architecture.",
-						"x-corsair-in": "query"
-					},
-					"rates": {
-						"type": "boolean",
-						"description": "Whether to include pricing rates in the response. Defaults to false.",
-						"x-corsair-in": "query"
-					},
-					"region": {
-						"type": "string",
-						"description": "The region slug to get rates for. If not specified, uses the organization's default region.",
-						"x-corsair-in": "query"
-					},
-					"database": {
-						"type": "string",
-						"description": "The database name to resolve rates for. When specified, database-level custom rates take precedence over organization rates.",
-						"x-corsair-in": "query"
-					},
-					"external": {
-						"type": "boolean",
-						"description": "When true, list cluster sizes for external keyspaces. Defaults to false.",
-						"x-corsair-in": "query"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"organization"
-				]
-			},
-			"output": {
-				"type": "array",
-				"items": {
-					"type": "object",
-					"properties": {
-						"name": {
-							"type": "string",
-							"description": "The name of the cluster SKU"
-						},
-						"display_name": {
-							"type": "string",
-							"description": "The display name"
-						},
-						"cpu": {
-							"type": "string",
-							"description": "The number of CPUs"
-						},
-						"storage": {
-							"type": "integer",
-							"description": "The amount of storage in bytes",
-							"nullable": true
-						},
-						"ram": {
-							"type": "integer",
-							"description": "The amount of memory in bytes"
-						},
-						"metal": {
-							"type": "boolean",
-							"description": "Whether or not the cluster SKU is Metal"
-						},
-						"external": {
-							"type": "boolean",
-							"description": "Whether or not the cluster SKU is for an external keyspace"
-						},
-						"enabled": {
-							"type": "boolean",
-							"description": "Whether or not the cluster SKU is enabled for the organization"
-						},
-						"provider": {
-							"type": "string",
-							"description": "The provider of the cluster SKU (nil, AWS or GCP)",
-							"nullable": true
-						},
-						"default_vtgate": {
-							"type": "string",
-							"description": "The default vtgate size for the cluster SKU"
-						},
-						"default_vtgate_rate": {
-							"type": "number",
-							"description": "The default vtgate rate for the cluster SKU",
-							"nullable": true
-						},
-						"default_neki_router": {
-							"type": "string",
-							"description": "The recommended Neki router size for the cluster SKU",
-							"nullable": true
-						},
-						"default_neki_router_rate": {
-							"type": "number",
-							"description": "The default Neki router rate for the cluster SKU",
-							"nullable": true
-						},
-						"replica_rate": {
-							"type": "number",
-							"description": "The replica rate for the cluster SKU",
-							"nullable": true
-						},
-						"rate": {
-							"type": "number",
-							"description": "The rate for the cluster SKU",
-							"nullable": true
-						},
-						"sort_order": {
-							"type": "integer",
-							"description": "The sort order of the cluster SKU"
-						},
-						"architecture": {
-							"type": "string",
-							"description": "The architecture of the cluster SKU (null, x86_64 or arm64)",
-							"nullable": true
-						},
-						"development": {
-							"type": "boolean",
-							"description": "Whether or not the cluster SKU is a development SKU"
-						},
-						"production": {
-							"type": "boolean",
-							"description": "Whether or not the cluster SKU is a production SKU"
-						}
-					},
-					"required": [
-						"name",
-						"display_name",
-						"cpu",
-						"storage",
-						"ram",
-						"metal",
-						"external",
-						"enabled",
-						"provider",
-						"default_vtgate",
-						"default_vtgate_rate",
-						"sort_order",
-						"development",
-						"production"
-					]
-				}
-			}
-		},
-		{
-			"id": "organizations.listRegionsForOrganization",
+			"id": "organizations.regions.list",
 			"method": "GET",
 			"path": "/organizations/{organization}/regions",
 			"tag": "Organizations",
@@ -56647,7 +56788,7 @@
 			"tag": "PostgresVersions",
 			"summary": "List available Postgres versions",
 			"request": "none",
-			"response": "empty",
+			"response": "json",
 			"input": {
 				"type": "object",
 				"properties": {
@@ -56664,6 +56805,46 @@
 				"required": [
 					"engine"
 				]
+			},
+			"output": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string",
+							"description": "The ID of the version"
+						},
+						"major_version": {
+							"type": "string",
+							"description": "The PostgreSQL major version"
+						},
+						"minor_version": {
+							"type": "string",
+							"description": "The PostgreSQL minor version"
+						},
+						"version": {
+							"type": "string",
+							"description": "The full PostgreSQL version"
+						},
+						"default": {
+							"type": "boolean",
+							"description": "Whether this is the default minor version for its PostgreSQL major version"
+						},
+						"preview": {
+							"type": "boolean",
+							"description": "Whether this version is newer than the default PostgreSQL version"
+						}
+					},
+					"required": [
+						"id",
+						"major_version",
+						"minor_version",
+						"version",
+						"default",
+						"preview"
+					]
+				}
 			}
 		},
 		{

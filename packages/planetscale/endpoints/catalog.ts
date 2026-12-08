@@ -66,9 +66,7 @@ export const planetscaleEndpointsNested = {
 		update: op('branchChanges.update'),
 	},
 	branchConfigChanges: {
-		cancelBranchConfigChangeRequest: op(
-			'branchConfigChanges.cancelBranchConfigChangeRequest',
-		),
+		cancel: op('branchConfigChanges.cancel'),
 		create: op('branchConfigChanges.create'),
 		get: op('branchConfigChanges.get'),
 		list: op('branchConfigChanges.list'),
@@ -196,9 +194,7 @@ export const planetscaleEndpointsNested = {
 		update: op('insightsAgentSchedules.update'),
 	},
 	invitations: {
-		cancelOrganizationInvitation: op(
-			'invitations.cancelOrganizationInvitation',
-		),
+		cancel: op('invitations.cancel'),
 		create: op('invitations.create'),
 		list: op('invitations.list'),
 	},
@@ -421,11 +417,17 @@ export const planetscaleEndpointsNested = {
 		list: op('organizationSsoDomains.list'),
 	},
 	organizations: {
+		auditLogs: {
+			list: op('organizations.auditLogs.list'),
+		},
+		clusterSizeSkus: {
+			list: op('organizations.clusterSizeSkus.list'),
+		},
 		get: op('organizations.get'),
 		list: op('organizations.list'),
-		listAuditLogs: op('organizations.listAuditLogs'),
-		listClusterSizeSkus: op('organizations.listClusterSizeSkus'),
-		listRegionsForOrganization: op('organizations.listRegionsForOrganization'),
+		regions: {
+			list: op('organizations.regions.list'),
+		},
 	},
 	passwords: {
 		create: op('passwords.create'),
@@ -596,8 +598,8 @@ export const planetscaleEndpointSchemas = {
 	'branchChanges.get': planetscaleSchemaEntry('branchChanges.get'),
 	'branchChanges.list': planetscaleSchemaEntry('branchChanges.list'),
 	'branchChanges.update': planetscaleSchemaEntry('branchChanges.update'),
-	'branchConfigChanges.cancelBranchConfigChangeRequest': planetscaleSchemaEntry(
-		'branchConfigChanges.cancelBranchConfigChangeRequest',
+	'branchConfigChanges.cancel': planetscaleSchemaEntry(
+		'branchConfigChanges.cancel',
 	),
 	'branchConfigChanges.create': planetscaleSchemaEntry(
 		'branchConfigChanges.create',
@@ -801,9 +803,7 @@ export const planetscaleEndpointSchemas = {
 	'insightsAgentSchedules.update': planetscaleSchemaEntry(
 		'insightsAgentSchedules.update',
 	),
-	'invitations.cancelOrganizationInvitation': planetscaleSchemaEntry(
-		'invitations.cancelOrganizationInvitation',
-	),
+	'invitations.cancel': planetscaleSchemaEntry('invitations.cancel'),
 	'invitations.create': planetscaleSchemaEntry('invitations.create'),
 	'invitations.list': planetscaleSchemaEntry('invitations.list'),
 	'invoices.getInvoice': planetscaleSchemaEntry('invoices.getInvoice'),
@@ -1092,16 +1092,16 @@ export const planetscaleEndpointSchemas = {
 	'organizationSsoDomains.list': planetscaleSchemaEntry(
 		'organizationSsoDomains.list',
 	),
+	'organizations.auditLogs.list': planetscaleSchemaEntry(
+		'organizations.auditLogs.list',
+	),
+	'organizations.clusterSizeSkus.list': planetscaleSchemaEntry(
+		'organizations.clusterSizeSkus.list',
+	),
 	'organizations.get': planetscaleSchemaEntry('organizations.get'),
 	'organizations.list': planetscaleSchemaEntry('organizations.list'),
-	'organizations.listAuditLogs': planetscaleSchemaEntry(
-		'organizations.listAuditLogs',
-	),
-	'organizations.listClusterSizeSkus': planetscaleSchemaEntry(
-		'organizations.listClusterSizeSkus',
-	),
-	'organizations.listRegionsForOrganization': planetscaleSchemaEntry(
-		'organizations.listRegionsForOrganization',
+	'organizations.regions.list': planetscaleSchemaEntry(
+		'organizations.regions.list',
 	),
 	'passwords.create': planetscaleSchemaEntry('passwords.create'),
 	'passwords.delete': planetscaleSchemaEntry('passwords.delete'),
@@ -1319,7 +1319,7 @@ export const planetscaleEndpointMeta = {
 		description: 'List bouncer restarts.',
 	},
 	'bouncers.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a bouncer (POST /organizations/{organization}/databases/{database}/branches/{branch}/bouncers).',
 	},
@@ -1357,11 +1357,11 @@ export const planetscaleEndpointMeta = {
 		description: 'Get branch change requests.',
 	},
 	'branchChanges.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Upsert a change request for cluster size, replicas, storage, or parameters.',
 	},
-	'branchConfigChanges.cancelBranchConfigChangeRequest': {
+	'branchConfigChanges.cancel': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Cancel a draft or pending branch config change request.',
@@ -1702,7 +1702,7 @@ export const planetscaleEndpointMeta = {
 		description: 'Cancel an Insights Agent run.',
 	},
 	'insightsAgentRuns.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create an Insights Agent run.',
 	},
 	'insightsAgentRuns.get': {
@@ -1718,10 +1718,10 @@ export const planetscaleEndpointMeta = {
 		description: 'List Insights Agent schedules.',
 	},
 	'insightsAgentSchedules.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update an Insights Agent schedule.',
 	},
-	'invitations.cancelOrganizationInvitation': {
+	'invitations.cancel': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Cancel an invitation.',
@@ -2225,6 +2225,15 @@ export const planetscaleEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List organization SSO domains.',
 	},
+	'organizations.auditLogs.list': {
+		riskLevel: 'read',
+		description:
+			'List audit logs (GET /organizations/{organization}/audit-log).',
+	},
+	'organizations.clusterSizeSkus.list': {
+		riskLevel: 'read',
+		description: 'List available cluster sizes.',
+	},
 	'organizations.get': {
 		riskLevel: 'read',
 		description: 'Get an organization (GET /organizations/{organization}).',
@@ -2233,16 +2242,7 @@ export const planetscaleEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List organizations (GET /organizations).',
 	},
-	'organizations.listAuditLogs': {
-		riskLevel: 'read',
-		description:
-			'List audit logs (GET /organizations/{organization}/audit-log).',
-	},
-	'organizations.listClusterSizeSkus': {
-		riskLevel: 'read',
-		description: 'List available cluster sizes.',
-	},
-	'organizations.listRegionsForOrganization': {
+	'organizations.regions.list': {
 		riskLevel: 'read',
 		description: 'List regions for an organization.',
 	},

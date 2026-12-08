@@ -214,3 +214,40 @@ it.each(Object.entries(planetscaleWebhookSchemas))(
 		).toMatchObject({ success: false, statusCode: 401 });
 	},
 );
+
+it('returns the JSON from the documented Postgres versions redirect', async () => {
+	const versions = [
+		{
+			id: '16',
+			version: '16.9',
+			major_version: '16',
+			minor_version: '9',
+			default: true,
+		},
+	];
+	fetchMock.mockResolvedValueOnce(json(versions));
+	expect(
+		await createPlanetScaleOperation('postgresVersions.list')(ctx, {
+			engine: 'neki',
+		}),
+	).toEqual(versions);
+	expect(fetchMock).toHaveBeenCalledWith(
+		'https://api.planetscale.com/v1/postgres-versions?engine=neki',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});
+
+it('accepts the Hub-verified PlanetScale payload without a local signing key', async () => {
+	const payload = {
+		event: 'webhook.test',
+		...database,
+		timestamp: 1697738828,
+		resource: {},
+	};
+	expect(
+		await planetscaleWebhooks.webhook.test.handler(
+			{ ...ctx, key: '' },
+			{ headers: {}, payload, hubVerified: true },
+		),
+	).toEqual({ success: true, statusCode: 200, data: payload });
+});

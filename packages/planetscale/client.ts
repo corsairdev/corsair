@@ -318,7 +318,13 @@ export function planetscaleErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `PlanetScale ${status}: ${reason || statusText || 'request failed'}`;
+	const code =
+		textOf(fields.errorCode) ??
+		textOf(fields.error_code) ??
+		textOf(fields.code) ??
+		textOf(fields.errorType) ??
+		(typeof fields.code === 'number' ? String(fields.code) : undefined);
+	const text = `PlanetScale ${status}: ${[code, reason || statusText].filter(Boolean).join(' ')}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 

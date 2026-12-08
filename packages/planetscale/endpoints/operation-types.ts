@@ -47,7 +47,7 @@ export const PLANETSCALE_OPERATION_IDS = [
 	'branchChanges.get',
 	'branchChanges.list',
 	'branchChanges.update',
-	'branchConfigChanges.cancelBranchConfigChangeRequest',
+	'branchConfigChanges.cancel',
 	'branchConfigChanges.create',
 	'branchConfigChanges.get',
 	'branchConfigChanges.list',
@@ -131,7 +131,7 @@ export const PLANETSCALE_OPERATION_IDS = [
 	'insightsAgentRuns.list',
 	'insightsAgentSchedules.list',
 	'insightsAgentSchedules.update',
-	'invitations.cancelOrganizationInvitation',
+	'invitations.cancel',
 	'invitations.create',
 	'invitations.list',
 	'invoices.getInvoice',
@@ -250,11 +250,11 @@ export const PLANETSCALE_OPERATION_IDS = [
 	'organizationSsoDomains.delete',
 	'organizationSsoDomains.get',
 	'organizationSsoDomains.list',
+	'organizations.auditLogs.list',
+	'organizations.clusterSizeSkus.list',
 	'organizations.get',
 	'organizations.list',
-	'organizations.listAuditLogs',
-	'organizations.listClusterSizeSkus',
-	'organizations.listRegionsForOrganization',
+	'organizations.regions.list',
 	'passwords.create',
 	'passwords.delete',
 	'passwords.get',
@@ -746,7 +746,7 @@ export type PlanetScaleOperationInputs = {
 			confirm_shrink?: boolean;
 		};
 	};
-	'branchConfigChanges.cancelBranchConfigChangeRequest': {
+	'branchConfigChanges.cancel': {
 		/** The name of the organization the branch belongs to */
 		organization: string;
 		/** The name of the database the branch belongs to */
@@ -1754,7 +1754,7 @@ export type PlanetScaleOperationInputs = {
 		/** The day of the month for monthly schedules, from 1 to 31. Shorter months run on their last day. */
 		day_of_month?: number;
 	};
-	'invitations.cancelOrganizationInvitation': {
+	'invitations.cancel': {
 		/** The name of the organization */
 		organization: string;
 		/** The ID of the invitation */
@@ -3710,17 +3710,7 @@ export type PlanetScaleOperationInputs = {
 		/** Organization name slug from `list_organizations`. Example: `acme`. */
 		organization: string;
 	};
-	'organizations.get': {
-		/** Organization name slug from `list_organizations`. Example: `acme`. */
-		organization: string;
-	};
-	'organizations.list': {
-		/** If provided, specifies the page offset of returned results */
-		page?: number;
-		/** If provided, specifies the number of returned results */
-		per_page?: number;
-	};
-	'organizations.listAuditLogs': {
+	'organizations.auditLogs.list': {
 		/** The name of the organization */
 		organization: string;
 		/** If provided, returns results after the specified cursor */
@@ -3730,7 +3720,7 @@ export type PlanetScaleOperationInputs = {
 		/** If provided, specifies the number of returned results (max 100) */
 		limit?: number;
 	};
-	'organizations.listClusterSizeSkus': {
+	'organizations.clusterSizeSkus.list': {
 		/** Organization name slug from `list_organizations`. Example: `acme`. */
 		organization: string;
 		/** The database engine to filter by. Defaults to 'mysql'. */
@@ -3746,7 +3736,17 @@ export type PlanetScaleOperationInputs = {
 		/** When true, list cluster sizes for external keyspaces. Defaults to false. */
 		external?: boolean;
 	};
-	'organizations.listRegionsForOrganization': {
+	'organizations.get': {
+		/** Organization name slug from `list_organizations`. Example: `acme`. */
+		organization: string;
+	};
+	'organizations.list': {
+		/** If provided, specifies the page offset of returned results */
+		page?: number;
+		/** If provided, specifies the number of returned results */
+		per_page?: number;
+	};
+	'organizations.regions.list': {
 		/** Organization name slug from `list_organizations`. Example: `acme`. */
 		organization: string;
 		/** If provided, specifies the page offset of returned results */
@@ -6490,7 +6490,7 @@ export type PlanetScaleOperationOutputs = {
 		| {
 				/** PlanetScale accepted the call; it answered with no body. */ success: true;
 		  };
-	'branchConfigChanges.cancelBranchConfigChangeRequest': {
+	'branchConfigChanges.cancel': {
 		/** PlanetScale accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -15580,7 +15580,7 @@ export type PlanetScaleOperationOutputs = {
 			avatar_url?: string | null;
 		} | null;
 	};
-	'invitations.cancelOrganizationInvitation': {
+	'invitations.cancel': {
 		/** PlanetScale accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -17398,8 +17398,54 @@ export type PlanetScaleOperationOutputs = {
 		updated_at?: string | null;
 	};
 	'nekiDefaultShardConfigurationProfiles.get': {
-		/** PlanetScale accepted the call; it answered with no body. */
-		success: true;
+		/** The ID of the configuration profile */
+		id?: string | null;
+		/** The name of the configuration profile */
+		name?: string | null;
+		/** The architecture of the cluster size SKU */
+		architecture?: string | null;
+		/** The name of the cluster size SKU */
+		cluster_size?: string | null;
+		/** The display name of the cluster size SKU */
+		cluster_display_name?: string | null;
+		/** Whether this is the default configuration profile */
+		default?: boolean | null;
+		/** Whether shards using this configuration profile use metal instances */
+		metal?: boolean | null;
+		/** The number of replicas for shards using this configuration profile */
+		replicas?: number | null;
+		/** The number of read-only replicas for shards using this configuration profile */
+		read_only_replicas?: number | null;
+		/** The PostgreSQL image used by the configuration profile */
+		postgres_image_version?: string | null;
+		/** The latest PostgreSQL image available to the configuration profile */
+		latest_postgres_image_version?: string | null;
+		/** The PostgreSQL major version used by the configuration profile */
+		postgres_major_version?: number | null;
+		/** The PostgreSQL minor version used by the configuration profile */
+		postgres_minor_version?: number | null;
+		/** The latest PostgreSQL minor version available to the configuration profile */
+		latest_postgres_minor_version?: number | null;
+		/** The number of shards using this configuration profile */
+		shards?: number | null;
+		storage?: {
+			/** The minimum storage size in bytes */
+			minimum_storage_bytes?: number | null;
+			/** The maximum storage size in bytes for autoscaling */
+			maximum_storage_bytes?: number | null;
+			/** Whether storage autoscaling is enabled */
+			storage_autoscaling?: boolean | null;
+			/** The storage IOPS */
+			storage_iops?: number | null;
+			/** The storage throughput in MiB/s */
+			storage_throughput_mibs?: number | null;
+		} | null;
+		/** The current state of the configuration profile */
+		state?: string | null;
+		/** When the configuration profile was created */
+		created_at?: string | null;
+		/** When the configuration profile was last updated */
+		updated_at?: string | null;
 	};
 	'nekiDefaultShardConfigurationProfiles.setDefaultShardConfigurationProfile': {
 		/** The ID of the configuration profile */
@@ -18905,6 +18951,98 @@ export type PlanetScaleOperationOutputs = {
 		/** When the domain was last updated */
 		updated_at?: string | null;
 	}>;
+	'organizations.auditLogs.list': {
+		/** The response type. Always "list" for paginated responses. */
+		type?: string | null;
+		/** Whether there is a next page of results */
+		has_next?: boolean | null;
+		/** Whether there is a previous page of results */
+		has_prev?: boolean | null;
+		/** The ID of the first object in the current results, or null when there are no results */
+		cursor_start?: string | null;
+		/** The ID of the last object in the current results, or null when there are no results */
+		cursor_end?: string | null;
+		data?: Array<{
+			/** The ID for the audit log */
+			id?: string | null;
+			/** The ID of the actor */
+			actor_id?: string | null;
+			/** The type of the actor. Such as 'User' or 'ServiceToken' */
+			actor_type?: string | null;
+			/** The ID of the auditable object */
+			auditable_id?: string | null;
+			/** The type of the auditable. Such as 'Organization' or 'Database' */
+			auditable_type?: string | null;
+			/** The ID of the target */
+			target_id?: string | null;
+			/** The type of the target. Such as 'DatabaseBranch' or 'DatabaseBranchPassword' */
+			target_type?: string | null;
+			/** The location of the actor based on their IP address */
+			location?: string | null;
+			/** The autonomous system number for the actor's IP address */
+			asn?: number | null;
+			/** The autonomous system organization for the actor's IP address */
+			asn_organization?: string | null;
+			/** The name of the target */
+			target_display_name?: string | null;
+			/** The action that was taken */
+			audit_action?: string | null;
+			/** The action that was taken */
+			action?: string | null;
+			/** The name of the actor */
+			actor_display_name?: string | null;
+			/** The name of the auditable object */
+			auditable_display_name?: string | null;
+			/** The IP address of the actor */
+			remote_ip?: string | null;
+			/** When the audit log was created */
+			created_at?: string | null;
+			/** When the audit log was last updated */
+			updated_at?: string | null;
+			/** Additional metadata containing details about the change */
+			metadata?: Record<string, PlanetScaleJsonValue> | null;
+		}> | null;
+	};
+	'organizations.clusterSizeSkus.list': Array<{
+		/** The name of the cluster SKU */
+		name?: string | null;
+		/** The display name */
+		display_name?: string | null;
+		/** The number of CPUs */
+		cpu?: string | null;
+		/** The amount of storage in bytes */
+		storage?: number | null;
+		/** The amount of memory in bytes */
+		ram?: number | null;
+		/** Whether or not the cluster SKU is Metal */
+		metal?: boolean | null;
+		/** Whether or not the cluster SKU is for an external keyspace */
+		external?: boolean | null;
+		/** Whether or not the cluster SKU is enabled for the organization */
+		enabled?: boolean | null;
+		/** The provider of the cluster SKU (nil, AWS or GCP) */
+		provider?: string | null;
+		/** The default vtgate size for the cluster SKU */
+		default_vtgate?: string | null;
+		/** The default vtgate rate for the cluster SKU */
+		default_vtgate_rate?: number | null;
+		/** The recommended Neki router size for the cluster SKU */
+		default_neki_router?: string | null;
+		/** The default Neki router rate for the cluster SKU */
+		default_neki_router_rate?: number | null;
+		/** The replica rate for the cluster SKU */
+		replica_rate?: number | null;
+		/** The rate for the cluster SKU */
+		rate?: number | null;
+		/** The sort order of the cluster SKU */
+		sort_order?: number | null;
+		/** The architecture of the cluster SKU (null, x86_64 or arm64) */
+		architecture?: string | null;
+		/** Whether or not the cluster SKU is a development SKU */
+		development?: boolean | null;
+		/** Whether or not the cluster SKU is a production SKU */
+		production?: boolean | null;
+	}>;
 	'organizations.get': {
 		/** The ID for the organization */
 		id?: string | null;
@@ -19021,99 +19159,7 @@ export type PlanetScaleOperationOutputs = {
 			mcp_access_level?: string | null;
 		}> | null;
 	};
-	'organizations.listAuditLogs': {
-		/** The response type. Always "list" for paginated responses. */
-		type?: string | null;
-		/** Whether there is a next page of results */
-		has_next?: boolean | null;
-		/** Whether there is a previous page of results */
-		has_prev?: boolean | null;
-		/** The ID of the first object in the current results, or null when there are no results */
-		cursor_start?: string | null;
-		/** The ID of the last object in the current results, or null when there are no results */
-		cursor_end?: string | null;
-		data?: Array<{
-			/** The ID for the audit log */
-			id?: string | null;
-			/** The ID of the actor */
-			actor_id?: string | null;
-			/** The type of the actor. Such as 'User' or 'ServiceToken' */
-			actor_type?: string | null;
-			/** The ID of the auditable object */
-			auditable_id?: string | null;
-			/** The type of the auditable. Such as 'Organization' or 'Database' */
-			auditable_type?: string | null;
-			/** The ID of the target */
-			target_id?: string | null;
-			/** The type of the target. Such as 'DatabaseBranch' or 'DatabaseBranchPassword' */
-			target_type?: string | null;
-			/** The location of the actor based on their IP address */
-			location?: string | null;
-			/** The autonomous system number for the actor's IP address */
-			asn?: number | null;
-			/** The autonomous system organization for the actor's IP address */
-			asn_organization?: string | null;
-			/** The name of the target */
-			target_display_name?: string | null;
-			/** The action that was taken */
-			audit_action?: string | null;
-			/** The action that was taken */
-			action?: string | null;
-			/** The name of the actor */
-			actor_display_name?: string | null;
-			/** The name of the auditable object */
-			auditable_display_name?: string | null;
-			/** The IP address of the actor */
-			remote_ip?: string | null;
-			/** When the audit log was created */
-			created_at?: string | null;
-			/** When the audit log was last updated */
-			updated_at?: string | null;
-			/** Additional metadata containing details about the change */
-			metadata?: Record<string, PlanetScaleJsonValue> | null;
-		}> | null;
-	};
-	'organizations.listClusterSizeSkus': Array<{
-		/** The name of the cluster SKU */
-		name?: string | null;
-		/** The display name */
-		display_name?: string | null;
-		/** The number of CPUs */
-		cpu?: string | null;
-		/** The amount of storage in bytes */
-		storage?: number | null;
-		/** The amount of memory in bytes */
-		ram?: number | null;
-		/** Whether or not the cluster SKU is Metal */
-		metal?: boolean | null;
-		/** Whether or not the cluster SKU is for an external keyspace */
-		external?: boolean | null;
-		/** Whether or not the cluster SKU is enabled for the organization */
-		enabled?: boolean | null;
-		/** The provider of the cluster SKU (nil, AWS or GCP) */
-		provider?: string | null;
-		/** The default vtgate size for the cluster SKU */
-		default_vtgate?: string | null;
-		/** The default vtgate rate for the cluster SKU */
-		default_vtgate_rate?: number | null;
-		/** The recommended Neki router size for the cluster SKU */
-		default_neki_router?: string | null;
-		/** The default Neki router rate for the cluster SKU */
-		default_neki_router_rate?: number | null;
-		/** The replica rate for the cluster SKU */
-		replica_rate?: number | null;
-		/** The rate for the cluster SKU */
-		rate?: number | null;
-		/** The sort order of the cluster SKU */
-		sort_order?: number | null;
-		/** The architecture of the cluster SKU (null, x86_64 or arm64) */
-		architecture?: string | null;
-		/** Whether or not the cluster SKU is a development SKU */
-		development?: boolean | null;
-		/** Whether or not the cluster SKU is a production SKU */
-		production?: boolean | null;
-	}>;
-	'organizations.listRegionsForOrganization': {
+	'organizations.regions.list': {
 		/** The response type. Always "list" for paginated responses. */
 		type?: string | null;
 		/** The current page number */
@@ -19679,10 +19725,20 @@ export type PlanetScaleOperationOutputs = {
 			private_edge_connectivity?: boolean | null;
 		} | null;
 	};
-	'postgresVersions.list': {
-		/** PlanetScale accepted the call; it answered with no body. */
-		success: true;
-	};
+	'postgresVersions.list': Array<{
+		/** The ID of the version */
+		id?: string | null;
+		/** The PostgreSQL major version */
+		major_version?: string | null;
+		/** The PostgreSQL minor version */
+		minor_version?: string | null;
+		/** The full PostgreSQL version */
+		version?: string | null;
+		/** Whether this is the default minor version for its PostgreSQL major version */
+		default?: boolean | null;
+		/** Whether this version is newer than the default PostgreSQL version */
+		preview?: boolean | null;
+	}>;
 	'queryInsights.getBranchQuery': {
 		/** The ID of the query */
 		id?: string | null;

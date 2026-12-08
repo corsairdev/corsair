@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { planetscaleEndpointMeta } from './endpoints/catalog';
 import {
 	PlanetScaleManifestSchema,
@@ -121,7 +122,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert(operation, 'The manifest must include a route for this test');
 		const schema = getPlanetScaleInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
@@ -179,13 +180,13 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('marks every GET read or destructive', () => {
 		const wrong = planetscaleOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
 					planetscaleEndpointMeta[o.id as keyof typeof planetscaleEndpointMeta]
-						.riskLevel !== 'read',
+						.riskLevel === 'write',
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);

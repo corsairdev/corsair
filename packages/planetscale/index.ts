@@ -146,7 +146,8 @@ export function planetscale<const T extends PlanetScalePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: PlanetScaleKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if ((ctx.tenantId ?? 'default') === 'default' && options.webhookSecret)
+					return options.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -155,7 +156,7 @@ export function planetscale<const T extends PlanetScalePluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) {
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolvePlanetScaleTarget({
 					key: options.key,

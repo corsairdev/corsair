@@ -35,7 +35,7 @@ pnpm add @corsair-dev/planetscale
 | `bouncerRestarts.create` | `planetscale.api.bouncerRestarts.create` | `destructive` | Restart a bouncer (POST /organizations/{organization}/databases/{database}/branches/{branch}/bouncers/{bouncer}/restarts). |
 | `bouncerRestarts.get` | `planetscale.api.bouncerRestarts.get` | `read` | Get a bouncer restart. |
 | `bouncerRestarts.list` | `planetscale.api.bouncerRestarts.list` | `read` | List bouncer restarts. |
-| `bouncers.create` | `planetscale.api.bouncers.create` | `write` | Create a bouncer (POST /organizations/{organization}/databases/{database}/branches/{branch}/bouncers). |
+| `bouncers.create` | `planetscale.api.bouncers.create` | `destructive` | Create a bouncer (POST /organizations/{organization}/databases/{database}/branches/{branch}/bouncers). |
 | `bouncers.delete` | `planetscale.api.bouncers.delete` | `destructive` | Delete a bouncer (DELETE /organizations/{organization}/databases/{database}/branches/{branch}/bouncers/{bouncer}). |
 | `bouncers.get` | `planetscale.api.bouncers.get` | `read` | Get a bouncer (GET /organizations/{organization}/databases/{database}/branches/{branch}/bouncers/{bouncer}). |
 | `bouncers.list` | `planetscale.api.bouncers.list` | `read` | List bouncers (GET /organizations/{organization}/databases/{database}/branches/{branch}/bouncers). |
@@ -43,8 +43,8 @@ pnpm add @corsair-dev/planetscale
 | `branchChanges.cancelBranchChangeRequest` | `planetscale.api.branchChanges.cancelBranchChangeRequest` | `destructive` | Cancel a change request. |
 | `branchChanges.get` | `planetscale.api.branchChanges.get` | `read` | Get a branch change request. |
 | `branchChanges.list` | `planetscale.api.branchChanges.list` | `read` | Get branch change requests. |
-| `branchChanges.update` | `planetscale.api.branchChanges.update` | `write` | Upsert a change request for cluster size, replicas, storage, or parameters. |
-| `branchConfigChanges.cancelBranchConfigChangeRequest` | `planetscale.api.branchConfigChanges.cancelBranchConfigChangeRequest` | `destructive` | Cancel a draft or pending branch config change request. |
+| `branchChanges.update` | `planetscale.api.branchChanges.update` | `destructive` | Upsert a change request for cluster size, replicas, storage, or parameters. |
+| `branchConfigChanges.cancel` | `planetscale.api.branchConfigChanges.cancel` | `destructive` | Cancel a draft or pending branch config change request. |
 | `branchConfigChanges.create` | `planetscale.api.branchConfigChanges.create` | `write` | Create a branch config change request. |
 | `branchConfigChanges.get` | `planetscale.api.branchConfigChanges.get` | `read` | Get a branch config change request. |
 | `branchConfigChanges.list` | `planetscale.api.branchConfigChanges.list` | `read` | List branch config change requests. |
@@ -123,12 +123,12 @@ pnpm add @corsair-dev/planetscale
 | `insightsAgentRunFeedback.get` | `planetscale.api.insightsAgentRunFeedback.get` | `read` | Get your Insights Agent run feedback. |
 | `insightsAgentRunFeedback.update` | `planetscale.api.insightsAgentRunFeedback.update` | `write` | Rate an Insights Agent run. |
 | `insightsAgentRuns.cancelInsightsAgentRun` | `planetscale.api.insightsAgentRuns.cancelInsightsAgentRun` | `write` | Cancel an Insights Agent run. |
-| `insightsAgentRuns.create` | `planetscale.api.insightsAgentRuns.create` | `write` | Create an Insights Agent run. |
+| `insightsAgentRuns.create` | `planetscale.api.insightsAgentRuns.create` | `destructive` | Create an Insights Agent run. |
 | `insightsAgentRuns.get` | `planetscale.api.insightsAgentRuns.get` | `read` | Get an Insights Agent run. |
 | `insightsAgentRuns.list` | `planetscale.api.insightsAgentRuns.list` | `read` | List Insights Agent runs. |
 | `insightsAgentSchedules.list` | `planetscale.api.insightsAgentSchedules.list` | `read` | List Insights Agent schedules. |
-| `insightsAgentSchedules.update` | `planetscale.api.insightsAgentSchedules.update` | `write` | Update an Insights Agent schedule. |
-| `invitations.cancelOrganizationInvitation` | `planetscale.api.invitations.cancelOrganizationInvitation` | `destructive` | Cancel an invitation. |
+| `insightsAgentSchedules.update` | `planetscale.api.insightsAgentSchedules.update` | `destructive` | Update an Insights Agent schedule. |
+| `invitations.cancel` | `planetscale.api.invitations.cancel` | `destructive` | Cancel an invitation. |
 | `invitations.create` | `planetscale.api.invitations.create` | `destructive` | Send an invitation (POST /organizations/{organization}/invitations). |
 | `invitations.list` | `planetscale.api.invitations.list` | `read` | List pending invitations. |
 | `invoices.getInvoice` | `planetscale.api.invoices.getInvoice` | `read` | Get an invoice (GET /organizations/{organization}/invoices/{id}). |
@@ -237,11 +237,11 @@ pnpm add @corsair-dev/planetscale
 | `organizationCustomRoles.list` | `planetscale.api.organizationCustomRoles.list` | `read` | List custom organization roles. |
 | `organizationCustomRoles.update` | `planetscale.api.organizationCustomRoles.update` | `write` | Update a custom organization role. |
 | `organizationPostgresVersions.list` | `planetscale.api.organizationPostgresVersions.list` | `read` | List available Postgres versions for an organization. |
+| `organizations.auditLogs.list` | `planetscale.api.organizations.auditLogs.list` | `read` | List audit logs (GET /organizations/{organization}/audit-log). |
+| `organizations.clusterSizeSkus.list` | `planetscale.api.organizations.clusterSizeSkus.list` | `read` | List available cluster sizes. |
 | `organizations.get` | `planetscale.api.organizations.get` | `read` | Get an organization (GET /organizations/{organization}). |
 | `organizations.list` | `planetscale.api.organizations.list` | `read` | List organizations (GET /organizations). |
-| `organizations.listAuditLogs` | `planetscale.api.organizations.listAuditLogs` | `read` | List audit logs (GET /organizations/{organization}/audit-log). |
-| `organizations.listClusterSizeSkus` | `planetscale.api.organizations.listClusterSizeSkus` | `read` | List available cluster sizes. |
-| `organizations.listRegionsForOrganization` | `planetscale.api.organizations.listRegionsForOrganization` | `read` | List regions for an organization. |
+| `organizations.regions.list` | `planetscale.api.organizations.regions.list` | `read` | List regions for an organization. |
 | `organizationSso.configureOrganizationSso` | `planetscale.api.organizationSso.configureOrganizationSso` | `write` | Open the SSO configuration portal. |
 | `organizationSso.disableOrganizationSso` | `planetscale.api.organizationSso.disableOrganizationSso` | `destructive` | Disable organization SSO. |
 | `organizationSso.disableOrganizationSsoDirectory` | `planetscale.api.organizationSso.disableOrganizationSsoDirectory` | `destructive` | Disable directory sync. |

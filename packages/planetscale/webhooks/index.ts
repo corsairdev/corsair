@@ -82,13 +82,10 @@ function decode(body: unknown): unknown {
 
 export function matchPlanetScaleWebhook(request: RawWebhookRequest) {
 	const parsed = scope.safeParse(decode(request.body));
-	return Boolean(
-		getHeader(request) && parsed.success && events.has(parsed.data.event),
-	);
+	return parsed.success && events.has(parsed.data.event);
 }
 
 export function matchPlanetScaleTenant(request: RawWebhookRequest) {
-	if (!getHeader(request)) return null;
 	const parsed = scope.safeParse(decode(request.body));
 	if (!parsed.success || !events.has(parsed.data.event)) return null;
 	return {
@@ -101,32 +98,37 @@ function webhook<T extends Event>(type: T): Webhook<T> {
 	let schema: ReturnType<typeof eventSchema<T>> | undefined;
 	return {
 		match: (request) =>
-			Boolean(getHeader(request)) &&
 			scope.safeParse(decode(request.body)).data?.event === type,
 		handler: async (ctx, request) => {
-			const header = getHeader(request);
-			if (!header || !request.rawBody || !ctx.key) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Missing PlanetScale webhook signature or raw body',
-				};
-			}
-			const expected = createHmac('sha256', ctx.key)
-				.update(request.rawBody)
-				.digest();
-			if (!timingSafeEqual(expected, Buffer.from(header, 'hex'))) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid PlanetScale webhook signature',
-				};
+			if (request.hubVerified !== true) {
+				const header = getHeader(request);
+				if (!header || !request.rawBody || !ctx.key) {
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'Missing PlanetScale webhook signature or raw body',
+					};
+				}
+				const expected = createHmac('sha256', ctx.key)
+					.update(request.rawBody)
+					.digest();
+				if (!timingSafeEqual(expected, Buffer.from(header, 'hex'))) {
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'Invalid PlanetScale webhook signature',
+					};
+				}
 			}
 			const parsed = (schema ??= eventSchema(type)).safeParse(
-				decode(request.rawBody),
+				decode(request.rawBody ?? request.payload),
 			);
 			return parsed.success
-				? { success: true, data: parsed.data, statusCode: 204 }
+				? {
+						success: true,
+						data: parsed.data,
+						statusCode: request.hubVerified === true ? 200 : 204,
+					}
 				: {
 						success: false,
 						statusCode: 400,
