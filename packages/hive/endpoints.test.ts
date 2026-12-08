@@ -185,7 +185,11 @@ describe('every operation', () => {
 						name;
 					if (where === 'body') {
 						// Every body field of the example goes out as sent.
-						expect([wire, body[wire]]).toEqual([wire, value]);
+						if (id === 'appWorkflows.trigger' && name === 'appWorkflowId') {
+							expect(body.appWorkflow).toEqual(value);
+						} else {
+							expect([wire, body[wire]]).toEqual([wire, value]);
+						}
 					} else {
 						expect(body).not.toHaveProperty(name);
 					}

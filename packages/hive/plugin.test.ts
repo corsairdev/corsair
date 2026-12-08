@@ -120,7 +120,7 @@ describe('error handlers', () => {
 
 	it('retries a 5xx only for reads', async () => {
 		await expect(
-			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
+			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET', '/workspaces')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
 		const write = hiveOperations.find((o) => o.method === 'DELETE');
 		if (write) {

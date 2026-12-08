@@ -221,6 +221,10 @@ export function withoutRequestData(
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
+		...Object.keys(error.request.query ?? {}).flatMap((name) => {
+			const fieldId = /^filters\[customField-([^\]]+)\]$/.exec(name)?.[1];
+			return fieldId ? [{ text: fieldId, wholeWord: false }] : [];
+		}),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const scrubbed = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
@@ -468,7 +472,12 @@ function redactedValues(
 	values: Record<string, unknown> | undefined,
 ): Record<string, string> | undefined {
 	if (values === undefined) return undefined;
-	return Object.fromEntries(Object.keys(values).map((key) => [key, REDACTED]));
+	return Object.fromEntries(
+		Object.keys(values).map((key) => [
+			key.replace(/^filters\[customField-.*\]$/, 'filters[customField]'),
+			REDACTED,
+		]),
+	);
 }
 
 /**
@@ -726,11 +735,17 @@ function safeHiveError(
 	if (!body || typeof body !== 'object' || Array.isArray(body))
 		return undefined;
 	const { error, message } = body as { error?: unknown; message?: unknown };
+	const reason =
+		typeof message === 'string'
+			? message
+			: error && typeof error === 'object' && 'message' in error
+				? error.message
+				: undefined;
 	return {
 		...(typeof error === 'number' ? { error } : {}),
-		...(typeof message === 'string'
+		...(typeof reason === 'string'
 			? {
-					message: message
+					message: reason
 						.replace(/https?:\/\/[^\s<>"']+/gi, '[redacted]')
 						.replace(
 							/[^\s<>"',;:@]+@[^\s<>"',;:@]+\.[^\s<>"',;:@]+/g,

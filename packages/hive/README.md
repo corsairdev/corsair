@@ -17,7 +17,7 @@ pnpm add @corsair-dev/hive
 | `actions.attachments.create` | `hive.api.actions.attachments.create` | `write` | Adds an attachment from a URL. Body requires url and may include filename. |
 | `actions.attachments.get` | `hive.api.actions.attachments.get` | `read` | Retrieves one action attachment by ID. |
 | `actions.attachments.list` | `hive.api.actions.attachments.list` | `read` | Returns cursor-paginated file and Hive Drive attachments for an action. |
-| `actions.comments.create` | `hive.api.actions.comments.create` | `write` | Creates a comment on an action. Body requires body. |
+| `actions.comments.create` | `hive.api.actions.comments.create` | `destructive` | Creates a comment on an action. Body requires body. |
 | `actions.comments.list` | `hive.api.actions.comments.list` | `read` | Returns cursor-paginated comments for an action. |
 | `actions.create` | `hive.api.actions.create` | `write` | Creates an action using the v2 action resource endpoint. Supply one section selector to assign the new action to a project section. Unknown or wrong-project sections are rejected. |
 | `actions.delete` | `hive.api.actions.delete` | `destructive` | Deletes one action by ID, preserving Hive soft-delete semantics. |
@@ -81,9 +81,9 @@ pnpm add @corsair-dev/hive
 | `workspaces.labels.update` | `hive.api.workspaces.labels.update` | `write` | Updates one label by ID. |
 | `workspaces.list` | `hive.api.workspaces.list` | `read` | Returns cursor-paginated workspaces accessible to the authenticated user. |
 | `workspaces.projects.list` | `hive.api.workspaces.projects.list` | `read` | Returns cursor-paginated projects accessible to the authenticated user. Archived projects are included by default; use filters[archived] to narrow. |
-| `workspaces.projects.projectTags.get` | `hive.api.workspaces.projects.projectTags.get` | `read` | Retrieves one custom tag assignment for a project. |
-| `workspaces.projects.projectTags.list` | `hive.api.workspaces.projects.projectTags.list` | `read` | Lists custom tag assignments for a project. |
-| `workspaces.projects.projectTags.update` | `hive.api.workspaces.projects.projectTags.update` | `write` | Updates selected options for a project custom tag. |
+| `workspaces.projectsProjectTags.get` | `hive.api.workspaces.projectsProjectTags.get` | `read` | Retrieves one custom tag assignment for a project. |
+| `workspaces.projectsProjectTags.list` | `hive.api.workspaces.projectsProjectTags.list` | `read` | Lists custom tag assignments for a project. |
+| `workspaces.projectsProjectTags.update` | `hive.api.workspaces.projectsProjectTags.update` | `write` | Updates selected options for a project custom tag. |
 | `workspaces.projectStatuses.list` | `hive.api.workspaces.projectStatuses.list` | `read` | Returns cursor-paginated project statuses sorted by createdAt. totalCount is always included by the current implementation; sortBy is not supported. |
 | `workspaces.removedUsers.list` | `hive.api.workspaces.removedUsers.list` | `read` | Lists users removed from the workspace, newest removal first (removedAt). |
 | `workspaces.resourceAssignments.list` | `hive.api.workspaces.resourceAssignments.list` | `read` | Returns cursor-paginated resource assignments sorted by createdAt. totalCount is always included by the current implementation; sortBy is not supported. |
@@ -92,22 +92,22 @@ pnpm add @corsair-dev/hive
 | `workspaces.roleTags.list` | `hive.api.workspaces.roleTags.list` | `read` | Lists workspace role tags. |
 | `workspaces.roleTags.update` | `hive.api.workspaces.roleTags.update` | `destructive` | Updates a role tag (PUT /workspaces/{workspaceId}/role-tags/{roleTagId}). |
 | `workspaces.tables.list` | `hive.api.workspaces.tables.list` | `read` | Lists the tables in the workspace that you can read. Each node has the table's id, name, slug, primaryFieldKey and its active fields: key, label and type, plus options and allowMultiple for select fields. Use a field key as the column name for the table's records. |
-| `workspaces.tables.records.create` | `hive.api.workspaces.tables.records.create` | `write` | Creates one record from a flat row of field values and returns it as a row. Fields that are not in the body stay empty. |
-| `workspaces.tables.records.delete` | `hive.api.workspaces.tables.records.delete` | `destructive` | Deletes one record. Hive keeps deleted records, so they can be restored in the app or with the restoreRecords GraphQL mutation. |
-| `workspaces.tables.records.get` | `hive.api.workspaces.tables.records.get` | `read` | Returns one record as a flat row, the same shape as a node from List table records. |
-| `workspaces.tables.records.list` | `hive.api.workspaces.tables.records.list` | `read` | Lists the records of a table as flat rows for reporting tools such as Power BI, Excel and Tableau. Each node has `_id`, `_createdAt` and `_modifiedAt`, plus one property for each active field, keyed by field key. Every row has every field, with null for an empty cell. Select cells show option labels. A cell with more than one value (options, users, linked records) is one string, joined with ", ". To get the next page, send `pageInfo.endCursor` as `after`, or send `offset`. |
-| `workspaces.tables.records.update` | `hive.api.workspaces.tables.records.update` | `write` | Sets the fields in the body and leaves the other fields as they are. Returns the updated record as a row. |
+| `workspaces.tablesRecords.create` | `hive.api.workspaces.tablesRecords.create` | `write` | Creates one record from a flat row of field values and returns it as a row. Fields that are not in the body stay empty. |
+| `workspaces.tablesRecords.delete` | `hive.api.workspaces.tablesRecords.delete` | `destructive` | Deletes one record. Hive keeps deleted records, so they can be restored in the app or with the restoreRecords GraphQL mutation. |
+| `workspaces.tablesRecords.get` | `hive.api.workspaces.tablesRecords.get` | `read` | Returns one record as a flat row, the same shape as a node from List table records. |
+| `workspaces.tablesRecords.list` | `hive.api.workspaces.tablesRecords.list` | `read` | Lists the records of a table as flat rows for reporting tools such as Power BI, Excel and Tableau. Each node has `_id`, `_createdAt` and `_modifiedAt`, plus one property for each active field, keyed by field key. Every row has every field, with null for an empty cell. Select cells show option labels. A cell with more than one value (options, users, linked records) is one string, joined with ", ". To get the next page, send `pageInfo.endCursor` as `after`, or send `offset`. |
+| `workspaces.tablesRecords.update` | `hive.api.workspaces.tablesRecords.update` | `write` | Sets the fields in the body and leaves the other fields as they are. Returns the updated record as a row. |
 | `workspaces.teams.list` | `hive.api.workspaces.teams.list` | `read` | Lists the workspace's teams, cursor paginated. |
 | `workspaces.users.create` | `hive.api.workspaces.users.create` | `destructive` | Invites a user by email. External members cannot invite. |
 | `workspaces.users.delete` | `hive.api.workspaces.users.delete` | `destructive` | Removes a member from the workspace. Requires the workspace.edit permission. |
 | `workspaces.users.list` | `hive.api.workspaces.users.list` | `read` | Lists the members of a workspace, cursor paginated. Sort by createdAt. |
-| `workspaces.users.roleTags.get` | `hive.api.workspaces.users.roleTags.get` | `read` | Gets the role tag assigned to a user. |
-| `workspaces.users.roleTags.update` | `hive.api.workspaces.users.roleTags.update` | `destructive` | Assigns or changes a user role tag. |
-| `workspaces.users.userTags.get` | `hive.api.workspaces.users.userTags.get` | `read` | Retrieves one custom tag assignment for a user. |
-| `workspaces.users.userTags.list` | `hive.api.workspaces.users.userTags.list` | `read` | Returns user tag assignments. External workspace members are allowed by this API route when authenticated. |
-| `workspaces.users.userTags.update` | `hive.api.workspaces.users.userTags.update` | `write` | Updates selected options for a user custom tag. |
 | `workspaces.userSettings.get` | `hive.api.workspaces.userSettings.get` | `read` | Returns a member's workspace settings: firstDayOfWork, lastDayOfWork, billRate, costRate and managers. |
 | `workspaces.userSettings.update` | `hive.api.workspaces.userSettings.update` | `write` | Updates firstDayOfWork, lastDayOfWork, billRate, costRate or managers. Other fields are rejected. |
+| `workspaces.usersRoleTags.get` | `hive.api.workspaces.usersRoleTags.get` | `read` | Gets the role tag assigned to a user. |
+| `workspaces.usersRoleTags.update` | `hive.api.workspaces.usersRoleTags.update` | `destructive` | Assigns or changes a user role tag. |
+| `workspaces.usersUserTags.get` | `hive.api.workspaces.usersUserTags.get` | `read` | Retrieves one custom tag assignment for a user. |
+| `workspaces.usersUserTags.list` | `hive.api.workspaces.usersUserTags.list` | `read` | Returns user tag assignments. External workspace members are allowed by this API route when authenticated. |
+| `workspaces.usersUserTags.update` | `hive.api.workspaces.usersUserTags.update` | `write` | Updates selected options for a user custom tag. |
 | `workspaces.versionedFiles.list` | `hive.api.workspaces.versionedFiles.list` | `read` | Returns cursor-paginated proofing versioned files accessible to the authenticated user. |
 | `workspaces.workflows.list` | `hive.api.workspaces.workflows.list` | `read` | Returns cursor-paginated workflows for a workspace. |
 

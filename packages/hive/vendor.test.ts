@@ -150,3 +150,52 @@ it('rejects malformed keys without showing the key or sending a request', async 
 	).rejects.toThrow(/^Hive API key contains invalid header characters$/);
 	expect(fetch).not.toHaveBeenCalled();
 });
+
+it('writes table column values as a flat row without including the route IDs', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ capacity: 4 }));
+	await expect(
+		createHiveOperation('workspaces.tablesRecords.create')(ctx, {
+			workspaceId: '6675ce0624f0c978e83c4dfa',
+			tableId: '6675ce0624f0c978e83c4dfb',
+			values: { capacity: 4 },
+		}),
+	).resolves.toEqual({ capacity: 4 });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://app.hive.com/api/v2/workspaces/6675ce0624f0c978e83c4dfa/tables/6675ce0624f0c978e83c4dfb/records',
+		expect.objectContaining({ method: 'POST', body: '{"capacity":4}' }),
+	);
+});
+
+it('rejects conflicting cursor controls before sending the list request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createHiveOperation('workspaces.actions.list')(ctx, {
+			workspaceId: '6675ce0624f0c978e83c4dfa',
+			first: 1,
+			last: 1,
+		}),
+	).rejects.toThrow(/Cannot be combined with first/);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('preserves nested provider diagnostics after scrubbing custom filter identifiers', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(
+			{
+				error: { message: 'The project is archived' },
+			},
+			{ status: 400 },
+		),
+	);
+	const result = await createHiveOperation('workspaces.actions.list')(ctx, {
+		workspaceId: '6675ce0624f0c978e83c4dfa',
+		customFieldFilters: { field139: 'Waiting' },
+	}).catch((error: unknown) => error);
+	expect(result).toMatchObject({
+		status: 400,
+		message: 'Hive 400: The project is archived',
+	});
+	expect(JSON.stringify(result)).not.toContain('field139');
+});

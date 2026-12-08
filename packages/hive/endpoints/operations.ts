@@ -358,12 +358,7 @@ export function createHiveOperation<Id extends HiveOperationId>(
 						}
 						break;
 					}
-					if (
-						field.wire === 'total_count' &&
-						value === false &&
-						id === 'workspaces.actions.list'
-					)
-						break;
+					if (field.wire === 'total_count' && value === false) break;
 					query[field.wire] = queryValue(value, field.join);
 					break;
 			}
@@ -408,9 +403,13 @@ export function createHiveOperation<Id extends HiveOperationId>(
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
 		// `unknown` because each body field keeps its validated type.
-		const body: Record<string, unknown> = {};
+		let body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
+		}
+		if (id === 'appWorkflows.trigger') {
+			const { appWorkflowId, ...fields } = body;
+			body = { ...fields, appWorkflow: fields.appWorkflow ?? appWorkflowId };
 		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;

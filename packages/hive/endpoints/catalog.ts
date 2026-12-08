@@ -738,7 +738,6 @@ export const hiveEndpointMeta = {
 	},
 	'workspaces.tablesRecords.delete': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Deletes one record. Hive keeps deleted records, so they can be restored in the app or with the restoreRecords GraphQL mutation.',
 	},

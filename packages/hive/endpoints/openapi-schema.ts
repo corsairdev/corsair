@@ -487,6 +487,32 @@ export function getHiveInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+		schema = schema.superRefine((input, context) => {
+			if (!isRecord(input)) return;
+			for (const [first, second] of [
+				['first', 'last'],
+				['offset', 'after'],
+			] as const) {
+				if (input[first] !== undefined && input[second] !== undefined) {
+					context.addIssue({
+						code: 'custom',
+						path: [second],
+						message: `Cannot be combined with ${first}`,
+					});
+				}
+			}
+			if (
+				id === 'dashboardWidgets.data.get' &&
+				input.user_filter_id === undefined &&
+				input.workspace_id === undefined
+			) {
+				context.addIssue({
+					code: 'custom',
+					path: ['workspace_id'],
+					message: 'Provide workspace_id or user_filter_id',
+				});
+			}
+		});
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;

@@ -721,8 +721,10 @@ export type HiveOperationInputs = {
 	'appWorkflows.trigger': {
 		workspace: string;
 		/** App workflow ID (appWorkflowId is accepted too). */
-		appWorkflow: string;
+		appWorkflow?: string;
 		payload?: Record<string, HiveJsonValue>;
+		/** Workflow ID. Alternative to appWorkflow. */
+		appWorkflowId?: string;
 	};
 	'dashboardWidgetExportJobs.get': {
 		/** Export job ID. */
@@ -814,6 +816,7 @@ export type HiveOperationInputs = {
 	'projects.projectCustomField.create': {
 		/** projectId identifier. */
 		projectId: string;
+		field: Record<string, HiveJsonValue>;
 	};
 	'projects.projectCustomField.delete': {
 		/** projectId identifier. */
@@ -826,10 +829,12 @@ export type HiveOperationInputs = {
 		projectId: string;
 		/** fieldId identifier. */
 		fieldId: string;
+		field: Record<string, HiveJsonValue>;
 	};
 	'projects.update': {
 		/** projectId identifier. */
 		projectId: string;
+		name?: string;
 	};
 	'projects.users.list': {
 		/** projectId identifier. */
@@ -1339,6 +1344,7 @@ export type HiveOperationInputs = {
 		workspaceId: string;
 		/** Table ID, from List tables. */
 		tableId: string;
+		values: Record<string, HiveJsonValue>;
 	};
 	'workspaces.tablesRecords.delete': {
 		/** Workspace ID. */
@@ -1383,6 +1389,7 @@ export type HiveOperationInputs = {
 		tableId: string;
 		/** Record ID: the row's `_id`. */
 		recordId: string;
+		values: Record<string, HiveJsonValue>;
 	};
 	'workspaces.teams.list': {
 		/** Workspace ID. */
