@@ -1,0 +1,67 @@
+---
+title: "Mobbin API reference"
+sidebarTitle: "API"
+description: "API reference for the Mobbin plugin in Corsair: every `mobbin.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Screens
+
+### search
+
+`screens.search`
+
+Search Mobbin for app and web screens matching a plain-language description; returns image URLs, app names and Mobbin links
+
+**Risk:** `read`
+
+```ts
+await corsair.mobbin.api.screens.search({ query: 'login screen with biometric authentication', platform: 'ios', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | One screen described in plain language: the UI elements on it and how they relate, e.g. "checkout page with promo code field and Apple Pay button". Search separate screens separately; avoid negations ("without ads"), vague style words ("modern") and keyword lists. Name an app to filter to it ("Spotify now-playing screen"). Leave the platform out of the query and use `platform`. |
+| `platform` | `ios \| web` | Yes | Platform to search |
+| `mode` | `deep \| standard` | No | "deep" (Mobbin's default) interprets intent with AI and keeps only strong matches; each successful deep search uses 5 Mobbin AI credits. "standard" returns faster and uses no credits. |
+| `limit` | `number` | No | Maximum number of screens to return, 1-100 (default 20) |
+| `image_quality` | `optimized \| high` | No | "optimized" (default) returns images sized for agents; "high" returns larger images for detailed inspection |
+| `exclude_screen_ids` | `string[]` | No | Screen ids to leave out, up to 100; pass the ids already seen to get the next set |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screens` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="screens full type">
+
+```ts
+{
+  id: string,
+  image: {
+    url: string,
+    width?: number,
+    height?: number,
+    url_expires_at: string
+  },
+  mobbin_url: string,
+  app_name: string,
+  platform: ios | web
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
