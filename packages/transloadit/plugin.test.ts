@@ -48,7 +48,9 @@ describe('transloadit plugin', () => {
 			...{ authSecret: 'fixture-auth-secret' },
 			key: 'from-options',
 		});
-		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+		).resolves.toBe(
 			JSON.stringify({
 				authKey: 'from-options',
 				authSecret: 'fixture-auth-secret',
@@ -60,7 +62,10 @@ describe('transloadit plugin', () => {
 		const plugin = transloadit({ authSecret: 'fixture-auth-secret' });
 		await expect(
 			keyBuilderOf(plugin)(
-				{ keys: { get_api_key: () => Promise.resolve('stored') } },
+				{
+					tenantId: 'default',
+					keys: { get_api_key: () => Promise.resolve('stored') },
+				},
 				'endpoint',
 			),
 		).resolves.toBe(
@@ -73,8 +78,9 @@ describe('transloadit plugin', () => {
 		await expect(
 			keyBuilderOf(plugin)(
 				{
+					tenantId: 'default',
 					keys: {
-						get_auth_secret: () => Promise.resolve('fixture-auth-secret'),
+						get_auth_secret: () => Promise.resolve(null),
 						get_api_key: () => Promise.resolve(null),
 					},
 				},

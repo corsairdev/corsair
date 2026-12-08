@@ -36,13 +36,28 @@ function verify(
 export function matchTransloaditWebhook(request: RawWebhookRequest) {
 	return Boolean(form.safeParse(request.body).data?.signature);
 }
+export function matchTransloaditTenant(request: RawWebhookRequest) {
+	const value = form.safeParse(request.body).data;
+	if (!value?.signature) return null;
+	try {
+		const id = event.safeParse(JSON.parse(value.transloadit)).data?.account_id;
+		return id == null
+			? null
+			: { linkType: 'account_id', externalId: String(id) };
+	} catch {
+		return null;
+	}
+}
 function clean(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(clean);
 	if (value && typeof value === 'object') {
 		return Object.fromEntries(
 			Object.entries(value)
 				.filter(
-					([name]) => !/^(auth|auth_key|auth_secret|signature)$/i.test(name),
+					([name]) =>
+						!/^(auth|auth_key|auth_secret|signature|recording_url|transcript|transcription|email|phone)$/i.test(
+							name,
+						),
 				)
 				.map(([name, item]) => {
 					if (
@@ -54,7 +69,7 @@ function clean(value: unknown): unknown {
 						try {
 							return [name, JSON.stringify(clean(JSON.parse(item)))];
 						} catch {
-							return [name, item];
+							return [name, undefined];
 						}
 					}
 					return [name, clean(item)];
@@ -102,7 +117,7 @@ const finished: CorsairWebhook<TransloaditContext, unknown, Event> = {
 export const transloaditWebhooksNested = { assemblies: { finished } };
 export const transloaditWebhookSchemas = {
 	'assemblies.finished': {
-		payload: event,
+		payload: form,
 		description: 'Transloadit reports a completed or failed Assembly.',
 	},
 };

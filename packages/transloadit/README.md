@@ -41,8 +41,8 @@ pnpm add @corsair-dev/transloadit
 | `storage.move` | `transloadit.api.storage.move` | `write` | Move a Storage file or folder. |
 | `templateCredentials.create` | `transloadit.api.templateCredentials.create` | `destructive` | Create a new Template Credential. |
 | `templateCredentials.delete` | `transloadit.api.templateCredentials.delete` | `destructive` | Delete a Template Credential. |
-| `templateCredentials.get` | `transloadit.api.templateCredentials.get` | `read` | Retrieve a Template Credential. |
-| `templateCredentials.list` | `transloadit.api.templateCredentials.list` | `read` | Retrieve list of Template Credentials. |
+| `templateCredentials.get` | `transloadit.api.templateCredentials.get` | `destructive` | Retrieve a Template Credential. |
+| `templateCredentials.list` | `transloadit.api.templateCredentials.list` | `destructive` | Retrieve list of Template Credentials. |
 | `templateCredentials.listTypes` | `transloadit.api.templateCredentials.listTypes` | `read` | Retrieve Template Credential types. |
 | `templateCredentials.update` | `transloadit.api.templateCredentials.update` | `destructive` | Edit a Template Credential. |
 | `templates.create` | `transloadit.api.templates.create` | `write` | Create a new Template. |

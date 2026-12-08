@@ -26,6 +26,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { TransloaditSchema } from './schema';
 import {
+	matchTransloaditTenant,
 	matchTransloaditWebhook,
 	transloaditWebhookSchemas,
 	transloaditWebhooksNested,
@@ -120,6 +121,7 @@ export function transloadit<const T extends TransloaditPluginOptions>(
 		endpointMeta: transloaditEndpointMeta,
 		endpointSchemas: transloaditEndpointSchemas,
 		pluginWebhookMatcher: matchTransloaditWebhook,
+		pluginTenantWebhookMatcher: matchTransloaditTenant,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -128,26 +130,32 @@ export function transloadit<const T extends TransloaditPluginOptions>(
 			const { DEFAULT: callerDefault, ...callerHandlers } =
 				options.errorHandlers || {};
 			return {
-				...specificDefaults,
 				...callerHandlers,
+				...Object.fromEntries(
+					Object.entries(specificDefaults).filter(
+						([name]) => !(name in callerHandlers),
+					),
+				),
 				DEFAULT: callerDefault || builtInDefault,
 			};
 		})(),
 		keyBuilder: async (ctx: TransloaditKeyBuilderContext, source) => {
 			const authSecret =
-				options.authSecret ??
+				(ctx.tenantId === 'default' ? options.authSecret : undefined) ??
 				(await tryGetStoredKey(() => ctx.keys.get_auth_secret()));
 			if (source === 'webhook') {
 				const configured =
-					options.webhookSecret ??
+					(ctx.tenantId === 'default' ? options.webhookSecret : undefined) ??
 					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature())) ??
 					authSecret;
 				return JSON.stringify(
-					options.webhookSecrets ?? (configured ? [configured] : []),
+					(ctx.tenantId === 'default' ? options.webhookSecrets : undefined) ??
+						(configured ? [configured] : []),
 				);
 			}
 			const authKey =
-				options.key ?? (await tryGetStoredKey(() => ctx.keys.get_api_key()));
+				(ctx.tenantId === 'default' ? options.key : undefined) ??
+				(await tryGetStoredKey(() => ctx.keys.get_api_key()));
 			if (!authKey || !authSecret)
 				throw new AuthMissingError('transloadit', 'api_key');
 			return JSON.stringify({ authKey, authSecret });

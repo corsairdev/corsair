@@ -4,8 +4,8 @@ import type { TransloaditContext } from './index';
 const authKey = process.env.TRANSLOADIT_AUTH_KEY;
 const authSecret = process.env.TRANSLOADIT_AUTH_SECRET;
 if (!authKey || !authSecret)
-	console.warn(
-		'Skipping Transloadit live test. Set TRANSLOADIT_AUTH_KEY and TRANSLOADIT_AUTH_SECRET.',
+	process.stderr.write(
+		'Skipping Transloadit live test. Set TRANSLOADIT_AUTH_KEY and TRANSLOADIT_AUTH_SECRET.\n',
 	);
 (authKey && authSecret ? it : it.skip)(
 	'lists the authenticated workspace’s Templates',

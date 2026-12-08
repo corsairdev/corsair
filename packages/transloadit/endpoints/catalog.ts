@@ -249,11 +249,11 @@ export const transloaditEndpointMeta = {
 		description: 'Delete a Template Credential.',
 	},
 	'templateCredentials.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Retrieve a Template Credential.',
 	},
 	'templateCredentials.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Retrieve list of Template Credentials.',
 	},
 	'templateCredentials.listTypes': {

@@ -1,6 +1,10 @@
 import { createHmac } from 'node:crypto';
 import type { TransloaditContext } from './index';
-import { matchTransloaditWebhook, transloaditWebhooksNested } from './webhooks';
+import {
+	matchTransloaditTenant,
+	matchTransloaditWebhook,
+	transloaditWebhooksNested,
+} from './webhooks';
 
 const secret = 'fixture-notification-key';
 const ctx = {
@@ -13,7 +17,7 @@ it.each([{ ok: 'ASSEMBLY_COMPLETED' }, { error: 'ASSEMBLY_EXECUTION_FAILED' }])(
 		const data = {
 			...status,
 			assembly_id: '23c96d084c744219a2ce156772ec3211',
-			account_id: 'workspace-fixture',
+			account_id: '1024814',
 		};
 		const raw = JSON.stringify({
 			...data,
@@ -29,12 +33,23 @@ it.each([{ ok: 'ASSEMBLY_COMPLETED' }, { error: 'ASSEMBLY_EXECUTION_FAILED' }])(
 		const webhook = transloaditWebhooksNested.assemblies.finished;
 		const request = { body, payload: body, headers: {} };
 		expect(matchTransloaditWebhook(request)).toBe(true);
+		expect(matchTransloaditTenant(request)).toEqual({
+			linkType: 'account_id',
+			externalId: '1024814',
+		});
 		expect(webhook.match(request)).toBe(true);
 		await expect(webhook.handler(ctx, request)).resolves.toEqual({
 			success: true,
 			statusCode: 200,
 			data: { ...data, params: '{"template_id":"fixture-template"}' },
 		});
+		await expect(
+			webhook.handler({ options: {} } as TransloaditContext, {
+				...request,
+				hubVerified: true,
+				payload: { transloadit: raw },
+			}),
+		).resolves.toMatchObject({ success: true, statusCode: 200 });
 		await expect(
 			webhook.handler(ctx, {
 				...request,
