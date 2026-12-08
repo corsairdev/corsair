@@ -41,7 +41,7 @@ export const errorHandlers = {
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// Core's request() has already retried this 429 (three times, honouring
+		// Core's request() has already retried this 429 (twice, honouring
 		// Retry-After) before it reaches a handler. Retrying the endpoint again
 		// would multiply the attempts.
 		handler: async () => ({ maxRetries: 0 }),
