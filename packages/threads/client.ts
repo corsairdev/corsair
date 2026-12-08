@@ -68,19 +68,10 @@ export type ThreadsRequest = {
 	/** A JSON value. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	/**
-	 * Path values the operation already encoded itself (a file path whose
-	 * slashes stay): sent as they are, while the route keeps its placeholder,
-	 * so error URLs never show them.
-	 */
-	rawPathValues?: Set<string>;
-	/** `binary`: the success comes back as `{ bytes, contentType }`. */
-	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
 	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys) and file names. Scrubbed from error bodies like the
-	 * values sent.
+	 * (metadata keys). Scrubbed from error bodies like the values sent.
 	 */
 	sensitive?: string[];
 };
@@ -109,19 +100,13 @@ export function baseUrlOf(ctx: ThreadsCallContext): string {
 	return configured.replace(/\/+$/, '');
 }
 
-function configFor(
-	base: string,
-	key: string,
-	timeoutMs?: number,
-	rawPathValues?: Set<string>,
-) {
+function configFor(base: string, key: string, timeoutMs?: number) {
 	return {
 		BASE: base,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		ENCODE_PATH: (value: string) =>
-			rawPathValues?.has(value) ? value : encodeThreadsPathValue(value),
+		ENCODE_PATH: encodeThreadsPathValue,
 		TIMEOUT: Math.ceil(timeoutMs ?? THREADS_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
@@ -161,12 +146,7 @@ export async function makeThreadsRequest(
 		throw new AuthMissingError('threads', 'api_key');
 	}
 	const base = baseUrlOf(ctx);
-	const config = configFor(
-		base,
-		ctx.key,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
+	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -175,7 +155,6 @@ export async function makeThreadsRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
 		return await request<unknown>(config, requestOptions, {
@@ -321,18 +300,18 @@ export function threadsErrorMessage(
 const WHOLE_WORD_BELOW = 6;
 /**
  * ...and one-character strings are left alone, unless they sit under a key
- * like these (a password, a token, a code, a phone number), where every
- * length counts.
+ * like these (a password, a token, a code, a phone number, a coordinate),
+ * where every length counts.
  */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$|latitude|longitude/i;
 
 type SentString = { text: string; wholeWord: boolean };
 
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a memory, a name), so length doesn't exempt
+ * Any of them can be user data (a name, a note), so length doesn't exempt
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
@@ -357,17 +336,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			for (const item of value) visit(item, depth + 1, secret);
 			return;
 		}
-		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string') visit(entry, depth + 1, secret);
-				else if (typeof File !== 'undefined' && entry instanceof File) {
-					visit(entry.name, depth + 1, secret);
-				}
-			});
-			return;
-		}
-		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
 				visit(inner, depth + 1, secret || SECRET_KEY.test(key));

@@ -14,7 +14,7 @@ description: "API reference for the Threads plugin in Corsair: every `threads.ap
 
 `containers.create`
 
-Creates a media container for a text, image, video or carousel post, a reply (`reply_to_id`) or a quote (`quote_post_id`), with optional polls, spoilers, text attachments, GIFs, topic tags, location tags and reply controls. Publish it with containers.publish; with `auto_publish_text` a text post is published at once. Image and video URLs must be public. Needs threads_content_publish, plus threads_location_tagging for a location tag.
+Creates a media container for a text, image, video or carousel post, a reply (`reply_to_id`) or a quote (`quote_post_id`), with optional polls, spoilers, text attachments, GIFs, topic tags, location tags and reply controls. Publish it with containers.publish; with `auto_publish_text` a text post is published at once. Each type needs its payload: `text` for TEXT, `image_url` for IMAGE, `video_url` for VIDEO and `children` (2 to 20 item containers) for CAROUSEL.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -379,7 +379,7 @@ Searches locations to tag in a post by text (`q`), by `latitude` and `longitude`
 **Risk:** `read`
 
 ```ts
-await corsair.threads.api.locations.search({ q: 'some place', fields: 'id,name,address,city,country,latitude,longitude,postal_code' });
+await corsair.threads.api.locations.search({ q: 'Menlo Park', fields: 'id,name,address,city,country,latitude,longitude,postal_code' });
 ```
 
 **Input**
@@ -387,8 +387,8 @@ await corsair.threads.api.locations.search({ q: 'some place', fields: 'id,name,a
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `q` | `string` | No | Text to search for (required unless latitude and longitude are given). |
-| `latitude` | `number` | No | Latitude (with longitude). |
-| `longitude` | `number` | No | Longitude (with latitude). |
+| `latitude` | `number` | No | Latitude (with longitude; both or neither). |
+| `longitude` | `number` | No | Longitude (with latitude; both or neither). |
 | `fields` | `string` | No | Comma-separated fields to return. Values: id, name, address, city, country, latitude, longitude, postal_code. |
 
 
@@ -684,7 +684,7 @@ await corsair.threads.api.posts.repost({ threads_media_id: '18050206876707110' }
 
 `posts.search`
 
-Searches public Threads posts by keyword (`search_mode=KEYWORD`) or topic tag (`TAG`), ranked by `search_type` TOP or RECENT, optionally filtered by media type, author username or date range. A user can send 2,200 queries in a rolling 24-hour window. Needs threads_keyword_search; under standard access it only returns the user's own posts.
+Searches public Threads posts by keyword (`search_mode=KEYWORD`) or topic tag (`TAG`), ranked by `search_type` TOP or RECENT, optionally filtered by media type, author username or date range. Search results leave out `owner`. A user can send 2,200 queries in a rolling 24-hour window. Needs threads_keyword_search; under standard access it only returns the user's own posts.
 
 **Risk:** `read`
 
@@ -700,7 +700,7 @@ await corsair.threads.api.posts.search({ q: 'trail running' });
 | `search_type` | `TOP \| RECENT` | No | TOP (default) or RECENT. |
 | `search_mode` | `KEYWORD \| TAG` | No | KEYWORD (default) or TAG. |
 | `media_type` | `TEXT \| IMAGE \| VIDEO` | No | Only this media type. |
-| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url. |
 | `since` | `string` | No | Start of the range: Unix timestamp or date (YYYY-MM-DD). |
 | `until` | `string` | No | End of the range: Unix timestamp or date (YYYY-MM-DD). |
 | `limit` | `number` | No | Records per page (default 25, max 100). |
@@ -990,7 +990,7 @@ await corsair.threads.api.profiles.lookup({ username: 'meta' });
 
 `replies.list`
 
-Lists the top-level replies to a post, newest first (`reverse=false` for oldest first), with cursor paging.
+Lists the top-level replies to a post, newest first (`reverse=false` for oldest first), with cursor paging: send `before` or `after`, not both.
 
 **Risk:** `read`
 
@@ -1005,8 +1005,8 @@ await corsair.threads.api.replies.list({ threads_media_id: '18050206876707110' }
 | `threads_media_id` | `string` | Yes | Threads media ID. |
 | `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url. |
 | `reverse` | `boolean` | No | Reverse chronological order (default true). |
-| `before` | `string` | No | Cursor for the previous page. |
-| `after` | `string` | No | Cursor for the next page. |
+| `before` | `string` | No | Cursor for the previous page (not with `after`). |
+| `after` | `string` | No | Cursor for the next page (not with `before`). |
 
 
 
@@ -1118,7 +1118,7 @@ await corsair.threads.api.replies.list({ threads_media_id: '18050206876707110' }
 
 `replies.listConversation`
 
-Lists every reply in a post's conversation, nested replies included, as one flattened list with cursor paging.
+Lists every reply in a post's conversation, nested replies included, as one flattened list with cursor paging: send `before` or `after`, not both.
 
 **Risk:** `read`
 
@@ -1133,8 +1133,8 @@ await corsair.threads.api.replies.listConversation({ threads_media_id: '18050206
 | `threads_media_id` | `string` | Yes | Threads media ID. |
 | `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url. |
 | `reverse` | `boolean` | No | Reverse chronological order (default true). |
-| `before` | `string` | No | Cursor for the previous page. |
-| `after` | `string` | No | Cursor for the next page. |
+| `before` | `string` | No | Cursor for the previous page (not with `after`). |
+| `after` | `string` | No | Cursor for the next page (not with `before`). |
 
 
 
@@ -1246,7 +1246,7 @@ await corsair.threads.api.replies.listConversation({ threads_media_id: '18050206
 
 `replies.listPending`
 
-Lists the replies waiting for approval on a post created with `enable_reply_approvals`, each with its `reply_approval_status`, with cursor paging.
+Lists the replies waiting for approval on a post created with `enable_reply_approvals`, each with its `reply_approval_status`, with cursor paging: send `before` or `after`, not both.
 
 **Risk:** `read`
 
@@ -1261,8 +1261,8 @@ await corsair.threads.api.replies.listPending({ threads_media_id: '1805020687670
 | `threads_media_id` | `string` | Yes | Threads media ID. |
 | `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url, reply_approval_status. |
 | `reverse` | `boolean` | No | Reverse chronological order (default true). |
-| `before` | `string` | No | Cursor for the previous page. |
-| `after` | `string` | No | Cursor for the next page. |
+| `before` | `string` | No | Cursor for the previous page (not with `after`). |
+| `after` | `string` | No | Cursor for the next page (not with `before`). |
 
 
 

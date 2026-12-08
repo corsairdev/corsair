@@ -1,6 +1,11 @@
 import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import type { ThreadsOAuthContext } from './auth';
-import { getThreadsAccessToken } from './auth';
+import {
+	getThreadsAccessToken,
+	renewTokenOnReads,
+	tokenFingerprint,
+} from './auth';
 import { threads } from './index';
 
 const DAY = 24 * 60 * 60;
@@ -9,14 +14,19 @@ const now = () => Math.floor(Date.now() / 1000);
 function account(stored: {
 	accessToken?: string | null;
 	expiresAt?: number | null;
+	/** The token the stored expiry was saved for; defaults to `accessToken`. */
+	expiryFor?: string;
 	clientSecret?: string | null;
 }) {
+	const hasExpiry = stored.expiresAt !== undefined && stored.expiresAt !== null;
+	const expiryFor = stored.expiryFor ?? stored.accessToken;
 	const state = {
 		accessToken: stored.accessToken ?? null,
-		expiresAt:
-			stored.expiresAt === undefined || stored.expiresAt === null
-				? null
-				: String(stored.expiresAt),
+		expiresAt: hasExpiry ? String(stored.expiresAt) : null,
+		fingerprint:
+			hasExpiry && expiryFor
+				? tokenFingerprint(expiryFor)
+				: (null as string | null),
 	};
 	return {
 		state,
@@ -32,6 +42,10 @@ function account(stored: {
 				}),
 				set_expires_at: jest.fn(async (value: string) => {
 					state.expiresAt = value;
+				}),
+				get_token_fingerprint: jest.fn(async () => state.fingerprint),
+				set_token_fingerprint: jest.fn(async (value: string) => {
+					state.fingerprint = value;
 				}),
 				get_refresh_token: jest.fn(async () => null),
 				set_refresh_token: jest.fn(async () => undefined),
@@ -89,9 +103,33 @@ describe('Threads token swap', () => {
 			client_secret: 'a1b2C3D4e5f6a7b8',
 			access_token: 'THQVJshortlived',
 		});
-		expect(fetchMock.mock.calls[0]?.[1]).toEqual({ method: 'GET' });
+		expect(fetchMock.mock.calls[0]?.[1]).toEqual({
+			method: 'GET',
+			signal: expect.any(AbortSignal),
+		});
 		expect(state.accessToken).toBe('THQVJlonglived');
 		expect(Number(state.expiresAt) - now()).toBeGreaterThan(5183944 - 5);
+		expect(state.fingerprint).toBe(tokenFingerprint('THQVJlonglived'));
+	});
+
+	it('swaps the token from a new sign-in though an old expiry is stored', async () => {
+		fetchMock.mockResolvedValue(
+			json({ access_token: 'THQVJnewlonglived', expires_in: 5183944 }),
+		);
+		// Sign-in saved a new one-hour token; the expiry is the old token's.
+		const { ctx, state } = account({
+			accessToken: 'THQVJnewshortlived',
+			expiresAt: now() + 30 * DAY,
+			expiryFor: 'THQVJoldlonglived',
+			clientSecret: 'a1b2C3D4e5f6a7b8',
+		});
+
+		await expect(getThreadsAccessToken(ctx)).resolves.toBe('THQVJnewlonglived');
+		expect(calledUrl().pathname).toBe('/access_token');
+		expect(calledUrl().searchParams.get('access_token')).toBe(
+			'THQVJnewshortlived',
+		);
+		expect(state.fingerprint).toBe(tokenFingerprint('THQVJnewlonglived'));
 	});
 
 	it('uses a 60-day token that is not close to expiring without a call', async () => {
@@ -173,6 +211,89 @@ describe('Threads token swap', () => {
 		const error = await getThreadsAccessToken(ctx).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(AuthMissingError);
 		expect(error).toMatchObject({ reason: 'revoked', tenantId: 'northwind' });
+	});
+
+	it('asks for a new sign-in when a renewal finds a revoked token that has not expired', async () => {
+		fetchMock.mockResolvedValue(
+			json(
+				{
+					error: {
+						message:
+							'Error validating access token: The user has not authorized application.',
+						type: 'OAuthException',
+						code: 190,
+					},
+				},
+				400,
+			),
+		);
+		const { ctx } = account({
+			accessToken: 'THQVJlonglived',
+			expiresAt: now() + 2 * DAY,
+		});
+
+		const error = await getThreadsAccessToken(ctx).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(AuthMissingError);
+		expect(error).toMatchObject({ reason: 'revoked' });
+	});
+
+	it('reports a refresh that failed for a moment, not the refused exchange', async () => {
+		fetchMock
+			.mockResolvedValueOnce(
+				json(
+					{
+						error: {
+							message: 'Invalid OAuth access token.',
+							type: 'OAuthException',
+							code: 190,
+						},
+					},
+					400,
+				),
+			)
+			.mockResolvedValueOnce(
+				json({ error: { message: 'Service unavailable', code: 2 } }, 503),
+			);
+		const { ctx } = account({
+			accessToken: 'THQVJlonglived',
+			clientSecret: 'a1b2C3D4e5f6a7b8',
+		});
+
+		const error = (await getThreadsAccessToken(ctx).catch(
+			(e: unknown) => e,
+		)) as Error;
+		expect(error).not.toBeInstanceOf(AuthMissingError);
+		expect(error.message).toBe(
+			'Threads refresh_access_token 503: Service unavailable',
+		);
+	});
+
+	it('stops a token call that never answers and lets the next call try again', async () => {
+		jest
+			.spyOn(AbortSignal, 'timeout')
+			.mockImplementation(() =>
+				AbortSignal.abort(new DOMException('timed out', 'TimeoutError')),
+			);
+		fetchMock.mockImplementation(async (_url, init) => {
+			// Honours the signal; would otherwise never answer.
+			(init as RequestInit | undefined)?.signal?.throwIfAborted();
+			return new Promise<Response>(() => {});
+		});
+		const { ctx } = account({
+			accessToken: 'THQVJlonglived',
+			expiresAt: now() + 4 * DAY,
+		});
+
+		// Due for renewal but not expired: the stored token still works.
+		await expect(getThreadsAccessToken(ctx)).resolves.toBe('THQVJlonglived');
+		const refreshAuth = (
+			ctx as unknown as { _refreshAuth: () => Promise<string> }
+		)._refreshAuth;
+		await expect(refreshAuth()).rejects.toThrow(
+			'Threads refresh_access_token timed out after 15 s',
+		);
+		await expect(refreshAuth()).rejects.toThrow('timed out');
+		expect(fetchMock).toHaveBeenCalledTimes(3);
 	});
 
 	it('keeps a token that has not expired when Threads refuses to extend it', async () => {
@@ -317,5 +438,120 @@ describe('Threads keyBuilder', () => {
 			threads({ scopes: ['threads_basic', 'threads_content_publish'] })
 				.oauthConfig?.scopes,
 		).toEqual(['threads_basic', 'threads_content_publish']);
+	});
+});
+
+describe('Threads token renewal on reads', () => {
+	const rejected = (code = 190) =>
+		new ApiError(
+			{ method: 'GET', url: '/me/threads' },
+			{
+				url: 'https://graph.threads.com/v1.0/me/threads',
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: {
+					error: {
+						message: 'Error validating access token: Session has expired.',
+						type: 'OAuthException',
+						code,
+					},
+				},
+			},
+			'Threads 400',
+		);
+
+	type Endpoint = (ctx: { key?: string }, input: unknown) => Promise<unknown>;
+
+	function tree(run: (key: string | undefined) => Promise<unknown>) {
+		const endpoint: Endpoint = async (ctx) => run(ctx.key);
+		return renewTokenOnReads(
+			{ users: { listThreads: endpoint, delete: endpoint } },
+			{
+				'users.listThreads': { riskLevel: 'read' },
+				'users.delete': { riskLevel: 'destructive' },
+			},
+		);
+	}
+
+	it('renews the token once on a code 190 answer and reads again', async () => {
+		fetchMock.mockResolvedValue(
+			json({ access_token: 'THQVJrenewed', expires_in: 5183944 }),
+		);
+		const { ctx } = account({
+			accessToken: 'THQVJlonglived',
+			expiresAt: now() + 30 * DAY,
+		});
+		const key = await getThreadsAccessToken(ctx);
+		const run = jest.fn(async (sent: string | undefined) => {
+			if (sent === 'THQVJlonglived') throw rejected();
+			return { data: [] };
+		});
+
+		await expect(
+			tree(run).users.listThreads({ ...ctx, key }, {}),
+		).resolves.toEqual({ data: [] });
+		expect(run.mock.calls.map(([sent]) => sent)).toEqual([
+			'THQVJlonglived',
+			'THQVJrenewed',
+		]);
+		expect(calledUrl().pathname).toBe('/refresh_access_token');
+	});
+
+	it('asks for a new sign-in when the renewal finds the token revoked', async () => {
+		fetchMock.mockResolvedValue(
+			json(
+				{ error: { message: 'Invalid OAuth access token.', code: 190 } },
+				400,
+			),
+		);
+		const { ctx } = account({
+			accessToken: 'THQVJlonglived',
+			expiresAt: now() + 30 * DAY,
+		});
+		const key = await getThreadsAccessToken(ctx);
+
+		const error = await tree(async () => {
+			throw rejected(102);
+		})
+			.users.listThreads({ ...ctx, key }, {})
+			.catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(AuthMissingError);
+		expect(error).toMatchObject({ reason: 'revoked' });
+	});
+
+	it('keeps the original error when the renewal fails for a moment', async () => {
+		fetchMock.mockResolvedValue(
+			json({ error: { message: 'Service unavailable', code: 2 } }, 503),
+		);
+		const { ctx } = account({
+			accessToken: 'THQVJlonglived',
+			expiresAt: now() + 30 * DAY,
+		});
+		const key = await getThreadsAccessToken(ctx);
+		const original = rejected();
+
+		await expect(
+			tree(async () => {
+				throw original;
+			}).users.listThreads({ ...ctx, key }, {}),
+		).rejects.toBe(original);
+	});
+
+	it('never sends a write twice', async () => {
+		const { ctx } = account({
+			accessToken: 'THQVJlonglived',
+			expiresAt: now() + 30 * DAY,
+		});
+		const key = await getThreadsAccessToken(ctx);
+		const run = jest.fn(async () => {
+			throw rejected();
+		});
+
+		await expect(
+			tree(run).users.delete({ ...ctx, key }, {}),
+		).rejects.toBeInstanceOf(ApiError);
+		expect(run).toHaveBeenCalledTimes(1);
+		expect(fetchMock).not.toHaveBeenCalled();
 	});
 });

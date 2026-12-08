@@ -1,5 +1,6 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
+import { withInputRules } from './input-rules';
 import type {
 	ThreadsOpenApiSchema,
 	ThreadsOperationDefinition,
@@ -436,15 +437,6 @@ export const ThreadsTextResponseSchema = z
 	})
 	.strict();
 
-/** What a call that answers 2xx with no body returns. */
-export const ThreadsEmptyResponseSchema = z
-	.object({
-		success: z
-			.literal(true)
-			.describe('Threads accepted the call; it answered with no body.'),
-	})
-	.strict();
-
 // Built on first use, one operation at a time: converting every operation at
 // import would build every response model for an instance that may call two.
 const definitionCache = new Map<string, z.ZodType>();
@@ -476,7 +468,10 @@ export function getThreadsInputSchema(
 ): z.ZodType<Record<string, unknown>> {
 	let schema = inputSchemaCache.get(id);
 	if (!schema) {
-		schema = buildInputSchema(threadsOperationFor(id)) as z.ZodType<
+		schema = withInputRules(
+			id,
+			buildInputSchema(threadsOperationFor(id)),
+		) as z.ZodType<
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
@@ -486,10 +481,8 @@ export function getThreadsInputSchema(
 }
 
 function buildOutputSchema(operation: ThreadsOperationDefinition): z.ZodType {
-	if (operation.response === 'empty') return ThreadsEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
+	// The top-level response stays non-null: a null or empty body is malformed.
 	if (operation.response === 'text') return ThreadsTextResponseSchema;
 	const schema = schemaFromOpenApi(
 		operation.output,
@@ -508,9 +501,7 @@ function buildOutputSchema(operation: ThreadsOperationDefinition): z.ZodType {
 				),
 		});
 	}
-	return operation.emptyOk
-		? z.union([schema, ThreadsEmptyResponseSchema])
-		: schema;
+	return schema;
 }
 
 export function getThreadsOutputSchema(id: string): z.ZodType {
@@ -557,14 +548,8 @@ export const threadsOutputSchemas = lazyRecord(getThreadsOutputSchema);
 /**
  * - `path`, `query`, `header`: the named parameter.
  * - `body`: one field of the JSON body (the default).
- * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
-export type ThreadsFieldLocation =
-	| 'path'
-	| 'query'
-	| 'header'
-	| 'body'
-	| 'rawBody';
+export type ThreadsFieldLocation = 'path' | 'query' | 'header' | 'body';
 
 export type ThreadsInputField = {
 	name: string;
@@ -575,8 +560,6 @@ export type ThreadsInputField = {
 	header?: string;
 	/** A query list sent as one joined value (`include=chunks,memories`). */
 	join?: string;
-	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
-	slashes?: boolean;
 };
 
 const fieldCache = new Map<string, readonly ThreadsInputField[]>();
@@ -608,7 +591,6 @@ export function threadsInputFields(id: string): readonly ThreadsInputField[] {
 			...(typeof record['x-corsair-join'] === 'string'
 				? { join: record['x-corsair-join'] }
 				: {}),
-			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
 		};
 	});
 	fieldCache.set(id, fields);

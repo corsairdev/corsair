@@ -347,8 +347,28 @@ describe('Threads sign-in routing link', () => {
 		});
 		expect(fetchMock).toHaveBeenCalledWith(
 			'https://graph.threads.com/v1.0/me?fields=id',
-			{ headers: { Authorization: 'Bearer THQVJshortlived' } },
+			{
+				headers: { Authorization: 'Bearer THQVJshortlived' },
+				signal: expect.any(AbortSignal),
+			},
 		);
+	});
+
+	it('gives up on a profile call that never finishes', async () => {
+		const timeout = jest
+			.spyOn(AbortSignal, 'timeout')
+			.mockImplementation(() =>
+				AbortSignal.abort(new DOMException('timed out', 'TimeoutError')),
+			);
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+			// A fetch that honours its signal and would otherwise never answer.
+			init?.signal?.throwIfAborted();
+			return new Promise<Response>(() => {});
+		});
+		await expect(
+			resolveThreadsOAuthWebhookTenantLink({ access_token: 'THQVJshortlived' }),
+		).rejects.toMatchObject({ name: 'TimeoutError' });
+		expect(timeout).toHaveBeenCalledWith(10_000);
 	});
 
 	it('returns no link when the profile call fails', async () => {

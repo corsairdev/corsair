@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto';
 import type { AccountKeyManagerFor } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, ReconnectRequiredError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 
 /**
  * Threads user tokens (developers.facebook.com/documentation/threads/get-started/long-lived-tokens):
@@ -15,18 +17,34 @@ export const THREADS_TOKEN_HOST = 'https://graph.threads.com';
 /** Refresh this long before the 60-day token runs out. */
 const REFRESH_WINDOW_SECONDS = 5 * 24 * 60 * 60;
 const LONG_LIVED_SECONDS = 60 * 24 * 60 * 60;
+/** One deadline for a token call's headers and body. */
+const TOKEN_CALL_TIMEOUT_MS = 15_000;
 
 /** Graph error codes for an access token that is expired, revoked or invalid. */
 const INVALID_TOKEN_CODES = new Set([102, 190]);
+/** Graph rate-limit codes: the call was refused for now, not for good. */
+const RATE_LIMIT_CODES = new Set([4, 17, 32, 613]);
+
+/**
+ * Extra `oauth_2` account field: a SHA-256 prefix of the token `expires_at`
+ * was saved for. A sign-in saves its new token but keeps the old `expires_at`
+ * (Threads' code exchange returns no `expires_in`), so an expiry saved for
+ * another token is ignored and the new token is swapped like any sign-in token.
+ */
+export const THREADS_OAUTH_ACCOUNT_FIELDS = ['token_fingerprint'] as const;
 
 export type ThreadsOAuthContext = {
-	keys: AccountKeyManagerFor<'oauth_2'>;
+	keys: AccountKeyManagerFor<
+		'oauth_2',
+		{ oauth_2: { account: typeof THREADS_OAUTH_ACCOUNT_FIELDS } }
+	>;
 	tenantId?: string;
 };
 
 export class ThreadsTokenError extends Error {
 	constructor(
 		message: string,
+		/** The HTTP status, or 0 when Threads never answered. */
 		readonly status: number,
 		readonly code?: number,
 	) {
@@ -41,6 +59,10 @@ function nowSeconds(): number {
 	return Math.floor(Date.now() / 1000);
 }
 
+export function tokenFingerprint(token: string): string {
+	return createHash('sha256').update(token).digest('hex').slice(0, 16);
+}
+
 /** The token routes take secrets in the query string, so an error never repeats the URL or a sent value. */
 async function callTokenRoute(
 	route: 'access_token' | 'refresh_access_token',
@@ -50,12 +72,27 @@ async function callTokenRoute(
 	for (const [name, value] of Object.entries(params)) {
 		url.searchParams.set(name, value);
 	}
-	const response = await fetch(url, { method: 'GET' });
+	// The renewal is shared by every call on the account, so a stalled answer
+	// must end it: the signal also stops reading a body that never finishes.
+	const signal = AbortSignal.timeout(TOKEN_CALL_TIMEOUT_MS);
+	let response: Response;
 	let body: unknown;
 	try {
-		body = await response.json();
-	} catch {
-		body = undefined;
+		response = await fetch(url, { method: 'GET', signal });
+		try {
+			body = await response.json();
+		} catch (error) {
+			if (signal.aborted) throw error;
+			body = undefined;
+		}
+	} catch (error) {
+		if (signal.aborted) {
+			throw new ThreadsTokenError(
+				`Threads ${route} timed out after ${TOKEN_CALL_TIMEOUT_MS / 1000} s`,
+				0,
+			);
+		}
+		throw error;
 	}
 	const reply = (body ?? {}) as {
 		access_token?: unknown;
@@ -107,11 +144,42 @@ export function refreshThreadsToken(
 	});
 }
 
-function isFresh(storedExpiry: string | null | undefined): boolean {
-	const expiresAt = storedExpiry ? Number(storedExpiry) : Number.NaN;
+/** Threads called the token expired, revoked or invalid. */
+function isRejectedToken(error: unknown): boolean {
 	return (
-		Number.isFinite(expiresAt) &&
-		expiresAt - nowSeconds() > REFRESH_WINDOW_SECONDS
+		error instanceof ThreadsTokenError &&
+		error.code !== undefined &&
+		INVALID_TOKEN_CODES.has(error.code)
+	);
+}
+
+/** No answer, a rate limit or a server error: the same call may work later. */
+function isTransient(error: unknown): boolean {
+	if (!(error instanceof ThreadsTokenError)) return true;
+	return (
+		error.status === 0 ||
+		error.status === 429 ||
+		error.status >= 500 ||
+		(error.code !== undefined && RATE_LIMIT_CODES.has(error.code))
+	);
+}
+
+/** The stored expiry, when it was saved for this token. */
+function expiryOf(
+	accessToken: string,
+	storedExpiry: string | null | undefined,
+	fingerprint: string | null | undefined,
+): number | undefined {
+	if (!storedExpiry || fingerprint !== tokenFingerprint(accessToken)) {
+		return undefined;
+	}
+	const expiresAt = Number(storedExpiry);
+	return Number.isFinite(expiresAt) ? expiresAt : undefined;
+}
+
+function isFresh(expiresAt: number | undefined): boolean {
+	return (
+		expiresAt !== undefined && expiresAt - nowSeconds() > REFRESH_WINDOW_SECONDS
 	);
 }
 
@@ -119,23 +187,24 @@ async function renew(
 	ctx: ThreadsOAuthContext,
 	force: boolean,
 ): Promise<string> {
-	const [accessToken, storedExpiry, credentials] = await Promise.all([
-		ctx.keys.get_access_token(),
-		ctx.keys.get_expires_at(),
-		ctx.keys.get_integration_credentials(),
-	]);
+	const [accessToken, storedExpiry, fingerprint, credentials] =
+		await Promise.all([
+			ctx.keys.get_access_token(),
+			ctx.keys.get_expires_at(),
+			ctx.keys.get_token_fingerprint(),
+			ctx.keys.get_integration_credentials(),
+		]);
 	if (!accessToken) throw new AuthMissingError('threads', 'oauth_2');
+	const expiresAt = expiryOf(accessToken, storedExpiry, fingerprint);
 	// Re-checked inside the flight: a concurrent caller may have just saved
 	// a renewed token.
-	if (!force && isFresh(storedExpiry)) return accessToken;
-	const expiresAt = storedExpiry ? Number(storedExpiry) : Number.NaN;
-	const known = Number.isFinite(expiresAt);
+	if (!force && isFresh(expiresAt)) return accessToken;
 
 	let reply: TokenReply;
 	try {
-		if (!known && credentials.client_secret) {
-			// No recorded expiry: the token came straight from sign-in (core stores
-			// no expiry because Threads' code exchange returns none).
+		if (expiresAt === undefined && credentials.client_secret) {
+			// No expiry for this token: it came straight from sign-in (core
+			// stores no expiry because Threads' code exchange returns none).
 			try {
 				reply = await exchangeThreadsToken(
 					accessToken,
@@ -146,11 +215,17 @@ async function renew(
 				// expiry failed to save): extending it is the only renewal left.
 				try {
 					reply = await refreshThreadsToken(accessToken);
-				} catch {
-					throw exchangeError;
+				} catch (refreshError) {
+					// The exchange refuses a 60-day token, so for one its error says
+					// nothing. A refresh that found the token rejected, or got no
+					// usable answer, is the failure to report; otherwise the
+					// exchange's (a wrong app secret, say).
+					throw isRejectedToken(refreshError) || isTransient(refreshError)
+						? refreshError
+						: exchangeError;
 				}
 			}
-		} else if (!known && !force) {
+		} else if (expiresAt === undefined && !force) {
 			// The app secret lives in the Hub, so the exchange can't run here.
 			// The token is used as issued; a rejected call renews it below.
 			return accessToken;
@@ -158,20 +233,18 @@ async function renew(
 			reply = await refreshThreadsToken(accessToken);
 		}
 	} catch (error) {
-		const stillValid = known && !force && expiresAt > nowSeconds();
-		// Threads refuses to extend a token less than a day old; one that has
-		// not expired still works.
-		if (stillValid) return accessToken;
-		if (
-			error instanceof ThreadsTokenError &&
-			error.code !== undefined &&
-			INVALID_TOKEN_CODES.has(error.code)
-		) {
+		// Checked first: a token Threads just called invalid is never handed back.
+		if (isRejectedToken(error)) {
 			throw new AuthMissingError('threads', 'oauth_2', undefined, {
 				connectUrl: null,
 				tenantId: ctx.tenantId ?? null,
 				reason: 'revoked',
 			});
+		}
+		// Threads refuses to extend a token less than a day old, and a renewal
+		// can fail for a moment; a token that has not expired still works.
+		if (!force && expiresAt !== undefined && expiresAt > nowSeconds()) {
+			return accessToken;
 		}
 		throw error;
 	}
@@ -180,6 +253,7 @@ async function renew(
 	await ctx.keys.set_expires_at(
 		String(nowSeconds() + (reply.expires_in ?? LONG_LIVED_SECONDS)),
 	);
+	await ctx.keys.set_token_fingerprint(tokenFingerprint(reply.access_token));
 	return reply.access_token;
 }
 
@@ -212,17 +286,87 @@ function renewOnce(ctx: ThreadsOAuthContext, force: boolean): Promise<string> {
 /**
  * The access token for an `oauth_2` Threads account, swapped for a 60-day
  * token after sign-in and renewed five days before it expires. Sets
- * `_refreshAuth` so core renews once and retries when a call is rejected
- * with 401.
+ * `_refreshAuth` so a rejected call can renew once and run again.
  */
 export async function getThreadsAccessToken(
 	ctx: ThreadsOAuthContext,
 ): Promise<string> {
 	(ctx as Record<string, unknown>)._refreshAuth = () => renewOnce(ctx, true);
-	const [accessToken, storedExpiry] = await Promise.all([
+	const [accessToken, storedExpiry, fingerprint] = await Promise.all([
 		ctx.keys.get_access_token(),
 		ctx.keys.get_expires_at(),
+		ctx.keys.get_token_fingerprint(),
 	]);
-	if (accessToken && isFresh(storedExpiry)) return accessToken;
+	if (
+		accessToken &&
+		isFresh(expiryOf(accessToken, storedExpiry, fingerprint))
+	) {
+		return accessToken;
+	}
 	return renewOnce(ctx, false);
+}
+
+/** A Graph answer that rejects the access token (code 102 or 190). */
+function isRejectedTokenAnswer(error: unknown): boolean {
+	if (!(error instanceof ApiError)) return false;
+	const code = (error.body as { error?: { code?: unknown } } | undefined)?.error
+		?.code;
+	return typeof code === 'number' && INVALID_TOKEN_CODES.has(code);
+}
+
+type ThreadsEndpoint = (
+	ctx: { key?: string; _refreshAuth?: unknown },
+	input: never,
+) => Promise<unknown>;
+
+/**
+ * Graph rejects an expired or revoked token with code 102 or 190 on HTTP 400
+ * or 403, which core's 401 retry doesn't see. Each read renews the token once
+ * on that answer and runs again; a write is never sent twice. A renewal that
+ * finds the account revoked raises that (the caller is asked to sign in
+ * again); any other renewal failure keeps the original error.
+ */
+function renewingRead(endpoint: ThreadsEndpoint): ThreadsEndpoint {
+	return async (ctx, input) => {
+		try {
+			return await endpoint(ctx, input);
+		} catch (error) {
+			const refresh = ctx._refreshAuth;
+			if (typeof refresh !== 'function' || !isRejectedTokenAnswer(error)) {
+				throw error;
+			}
+			let key: string;
+			try {
+				key = await (refresh as () => Promise<string>)();
+			} catch (renewError) {
+				if (
+					renewError instanceof AuthMissingError ||
+					renewError instanceof ReconnectRequiredError
+				) {
+					throw renewError;
+				}
+				throw error;
+			}
+			return await endpoint({ ...ctx, key }, input);
+		}
+	};
+}
+
+/** The endpoint tree with every `read` operation wrapped by renewingRead. */
+export function renewTokenOnReads<
+	Tree extends Record<string, Record<string, unknown>>,
+>(tree: Tree, meta: Record<string, { riskLevel?: string }>): Tree {
+	return Object.fromEntries(
+		Object.entries(tree).map(([group, endpoints]) => [
+			group,
+			Object.fromEntries(
+				Object.entries(endpoints).map(([name, endpoint]) => [
+					name,
+					meta[`${group}.${name}`]?.riskLevel === 'read'
+						? renewingRead(endpoint as ThreadsEndpoint)
+						: endpoint,
+				]),
+			),
+		]),
+	) as Tree;
 }

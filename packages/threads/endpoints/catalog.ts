@@ -89,7 +89,7 @@ export const threadsEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Creates a media container for a text, image, video or carousel post, a reply (`reply_to_id`) or a quote (`quote_post_id`), with optional polls, spoilers, text attachments, GIFs, topic tags, location tags and reply controls. Publish it with containers.publish; with `auto_publish_text` a text post is published at once. Image and video URLs must be public. Needs threads_content_publish, plus threads_location_tagging for a location tag.',
+			'Creates a media container for a text, image, video or carousel post, a reply (`reply_to_id`) or a quote (`quote_post_id`), with optional polls, spoilers, text attachments, GIFs, topic tags, location tags and reply controls. Publish it with containers.publish; with `auto_publish_text` a text post is published at once. Each type needs its payload: `text` for TEXT, `image_url` for IMAGE, `video_url` for VIDEO and `children` (2 to 20 item containers) for CAROUSEL.',
 	},
 	'containers.get': {
 		riskLevel: 'read',
@@ -147,7 +147,7 @@ export const threadsEndpointMeta = {
 	'posts.search': {
 		riskLevel: 'read',
 		description:
-			"Searches public Threads posts by keyword (`search_mode=KEYWORD`) or topic tag (`TAG`), ranked by `search_type` TOP or RECENT, optionally filtered by media type, author username or date range. A user can send 2,200 queries in a rolling 24-hour window. Needs threads_keyword_search; under standard access it only returns the user's own posts.",
+			"Searches public Threads posts by keyword (`search_mode=KEYWORD`) or topic tag (`TAG`), ranked by `search_type` TOP or RECENT, optionally filtered by media type, author username or date range. Search results leave out `owner`. A user can send 2,200 queries in a rolling 24-hour window. Needs threads_keyword_search; under standard access it only returns the user's own posts.",
 	},
 	'profiles.listPosts': {
 		riskLevel: 'read',
@@ -162,17 +162,17 @@ export const threadsEndpointMeta = {
 	'replies.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the top-level replies to a post, newest first (`reverse=false` for oldest first), with cursor paging.',
+			'Lists the top-level replies to a post, newest first (`reverse=false` for oldest first), with cursor paging: send `before` or `after`, not both.',
 	},
 	'replies.listConversation': {
 		riskLevel: 'read',
 		description:
-			"Lists every reply in a post's conversation, nested replies included, as one flattened list with cursor paging.",
+			"Lists every reply in a post's conversation, nested replies included, as one flattened list with cursor paging: send `before` or `after`, not both.",
 	},
 	'replies.listPending': {
 		riskLevel: 'read',
 		description:
-			'Lists the replies waiting for approval on a post created with `enable_reply_approvals`, each with its `reply_approval_status`, with cursor paging.',
+			'Lists the replies waiting for approval on a post created with `enable_reply_approvals`, each with its `reply_approval_status`, with cursor paging: send `before` or `after`, not both.',
 	},
 	'replies.reviewPending': {
 		riskLevel: 'destructive',

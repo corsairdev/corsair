@@ -416,9 +416,9 @@ export type ThreadsOperationInputs = {
 	'locations.search': {
 		/** Text to search for (required unless latitude and longitude are given). */
 		q?: string;
-		/** Latitude (with longitude). */
+		/** Latitude (with longitude; both or neither). */
 		latitude?: number;
-		/** Longitude (with latitude). */
+		/** Longitude (with latitude; both or neither). */
 		longitude?: number;
 		/** Comma-separated fields to return. Values: id, name, address, city, country, latitude, longitude, postal_code. */
 		fields?: string;
@@ -454,7 +454,7 @@ export type ThreadsOperationInputs = {
 		search_mode?: 'KEYWORD' | 'TAG';
 		/** Only this media type. */
 		media_type?: 'TEXT' | 'IMAGE' | 'VIDEO';
-		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status,… */
+		/** Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status,… */
 		fields?: string;
 		/** Start of the range: Unix timestamp or date (YYYY-MM-DD). */
 		since?: string;
@@ -492,9 +492,9 @@ export type ThreadsOperationInputs = {
 		fields?: string;
 		/** Reverse chronological order (default true). */
 		reverse?: boolean;
-		/** Cursor for the previous page. */
+		/** Cursor for the previous page (not with `after`). */
 		before?: string;
-		/** Cursor for the next page. */
+		/** Cursor for the next page (not with `before`). */
 		after?: string;
 	};
 	'replies.listConversation': {
@@ -504,9 +504,9 @@ export type ThreadsOperationInputs = {
 		fields?: string;
 		/** Reverse chronological order (default true). */
 		reverse?: boolean;
-		/** Cursor for the previous page. */
+		/** Cursor for the previous page (not with `after`). */
 		before?: string;
-		/** Cursor for the next page. */
+		/** Cursor for the next page (not with `before`). */
 		after?: string;
 	};
 	'replies.listPending': {
@@ -516,9 +516,9 @@ export type ThreadsOperationInputs = {
 		fields?: string;
 		/** Reverse chronological order (default true). */
 		reverse?: boolean;
-		/** Cursor for the previous page. */
+		/** Cursor for the previous page (not with `after`). */
 		before?: string;
-		/** Cursor for the next page. */
+		/** Cursor for the next page (not with `before`). */
 		after?: string;
 	};
 	'replies.reviewPending': {

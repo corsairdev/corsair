@@ -348,10 +348,14 @@ export const threadsWebhookSchemas: Record<
 	},
 };
 
+/** Sign-in waits for the profile lookup, so it gets one deadline, body included. */
+const PROFILE_LOOKUP_TIMEOUT_MS = 10_000;
+
 /**
  * The webhook routing link for a new sign-in: the connected user's Threads id,
  * read with the token the code exchange returned (its numeric `user_id` can
- * exceed what a JavaScript number holds exactly, so it is not used).
+ * exceed what a JavaScript number holds exactly, so it is not used). A lookup
+ * that times out throws, and sign-in goes on without the link.
  */
 export async function resolveThreadsOAuthWebhookTenantLink(
 	tokens: TokenResponse,
@@ -359,6 +363,7 @@ export async function resolveThreadsOAuthWebhookTenantLink(
 	if (!tokens.access_token) return null;
 	const response = await fetch('https://graph.threads.com/v1.0/me?fields=id', {
 		headers: { Authorization: `Bearer ${tokens.access_token}` },
+		signal: AbortSignal.timeout(PROFILE_LOOKUP_TIMEOUT_MS),
 	});
 	if (!response.ok) return null;
 	const body = (await response.json()) as { id?: unknown };

@@ -222,3 +222,129 @@ it('marks publishing, reposting and deleting as destructive', () => {
 	expect(threadsEndpointMeta['replies.setHidden']?.riskLevel).toBe('write');
 	expect(threadsEndpointMeta['posts.search']?.riskLevel).toBe('read');
 });
+
+describe("Meta's cross-field input rules", () => {
+	const sent = () => {
+		const urls: string[] = [];
+		global.fetch = jest.fn(async (input) => {
+			urls.push(String(input));
+			return Response.json({ id: '17889615691921648', data: [] });
+		});
+		return urls;
+	};
+	const refused = (call: Promise<unknown>) =>
+		call.then(
+			() => '',
+			(error: Error) => error.message,
+		);
+
+	it('needs the payload that matches media_type', async () => {
+		const urls = sent();
+		for (const [media_type, field] of [
+			['TEXT', 'text'],
+			['IMAGE', 'image_url'],
+			['VIDEO', 'video_url'],
+			['CAROUSEL', 'children'],
+		] as const) {
+			await expect(
+				refused(api().containers.create({ threads_user_id: 'me', media_type })),
+			).resolves.toContain(`media_type ${media_type} needs \`${field}\``);
+		}
+		expect(urls).toEqual([]);
+
+		await api().containers.create({
+			threads_user_id: 'me',
+			media_type: 'IMAGE',
+			image_url: 'https://www.example.com/images/trail-map.jpg',
+		});
+		await api().containers.create({
+			threads_user_id: 'me',
+			media_type: 'CAROUSEL',
+			children: '17899506308402767,18006742225167815',
+		});
+		expect(urls).toHaveLength(2);
+	});
+
+	it('searches locations by text or by both coordinates', async () => {
+		const urls = sent();
+		await expect(refused(api().locations.search({}))).resolves.toContain(
+			'send `q`, or `latitude` and `longitude`',
+		);
+		await expect(
+			refused(api().locations.search({ latitude: 0 })),
+		).resolves.toContain('send `latitude` and `longitude` together');
+		expect(urls).toEqual([]);
+
+		await api().locations.search({ q: 'Menlo Park' });
+		await api().locations.search({ latitude: 0, longitude: 0 });
+		expect(urls).toEqual([
+			'https://graph.threads.com/v1.0/location_search?q=Menlo%20Park',
+			'https://graph.threads.com/v1.0/location_search?latitude=0&longitude=0',
+		]);
+	});
+
+	it('pages replies with before or after, never both', async () => {
+		const urls = sent();
+		await expect(
+			refused(
+				api().replies.list({
+					threads_media_id: '1234567',
+					before: 'QVFIUjBlR3',
+					after: 'QVFIUmxtcF',
+				}),
+			),
+		).resolves.toContain('send `before` or `after`, not both');
+		expect(urls).toEqual([]);
+		await api().replies.list({
+			threads_media_id: '1234567',
+			after: 'QVFIUmxtcF',
+		});
+		expect(urls).toEqual([
+			'https://graph.threads.com/v1.0/1234567/replies?after=QVFIUmxtcF',
+		]);
+	});
+
+	it('takes at most ten spoiler ranges', async () => {
+		const urls = sent();
+		const spoilers = (count: number) =>
+			Array.from({ length: count }, (_, index) => ({
+				entity_type: 'SPOILER',
+				offset: index * 2,
+				length: 1,
+			}));
+		const post = {
+			threads_user_id: 'me',
+			media_type: 'TEXT' as const,
+			text: 'a b c d e f g h i j k',
+		};
+		await expect(
+			refused(
+				api().containers.create({ ...post, text_entities: spoilers(11) }),
+			),
+		).resolves.toContain('text_entities');
+		expect(urls).toEqual([]);
+		await api().containers.create({ ...post, text_entities: spoilers(10) });
+		expect(urls).toHaveLength(1);
+	});
+});
+
+it('keeps exact coordinates out of an error message', async () => {
+	global.fetch = jest.fn(async () =>
+		Response.json(
+			{
+				error: {
+					message: 'No locations near 37.4848, -122.1484',
+					type: 'OAuthException',
+					code: 100,
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	const failure = (await api()
+		.locations.search({ latitude: 37.4848, longitude: -122.1484 })
+		.catch((cause: unknown) => cause)) as Error;
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(failure.message).not.toContain('37.4848');
+	expect(failure.message).not.toContain('122.1484');
+});

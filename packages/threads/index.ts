@@ -11,7 +11,11 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { getThreadsAccessToken } from './auth';
+import {
+	getThreadsAccessToken,
+	renewTokenOnReads,
+	THREADS_OAUTH_ACCOUNT_FIELDS,
+} from './auth';
 import { tryGetStoredKey } from './client';
 import {
 	threadsEndpointMeta as generatedEndpointMeta,
@@ -59,7 +63,7 @@ export type ThreadsPluginOptions = {
 /** OAuth authorization code with your own Threads app (`oauth_2`), or a manually issued access token (`api_key`). */
 export const threadsAuthConfig = {
 	api_key: {},
-	oauth_2: {},
+	oauth_2: { account: THREADS_OAUTH_ACCOUNT_FIELDS },
 } as const satisfies PluginAuthConfig;
 
 export type ThreadsContext = CorsairPluginContext<
@@ -141,7 +145,7 @@ export function threads<const T extends ThreadsPluginOptions>(
 		schema: ThreadsSchema,
 		options: options,
 		hooks: options.hooks,
-		endpoints: threadsEndpointsNested,
+		endpoints: renewTokenOnReads(threadsEndpointsNested, generatedEndpointMeta),
 		webhooks: threadsWebhooks,
 		webhookSchemas: threadsWebhookSchemas,
 		webhookHooks: protectThreadsWebhookHooks(options.webhookHooks),
