@@ -43,7 +43,7 @@ pnpm add @corsair-dev/zohofsm
 | `estimates.update` | `zohofsm.api.estimates.update` | `destructive` | Edit an Estimate. |
 | `invoices.create` | `zohofsm.api.invoices.create` | `write` | Create an Invoice. |
 | `invoices.list` | `zohofsm.api.invoices.list` | `read` | List Invoices. |
-| `invoices.sendInvoice` | `zohofsm.api.invoices.sendInvoice` | `destructive` | Send an Invoice. |
+| `invoices.send` | `zohofsm.api.invoices.send` | `destructive` | Send an Invoice. |
 | `notifications.send` | `zohofsm.api.notifications.send` | `destructive` | Create a Notification. |
 | `requests.create` | `zohofsm.api.requests.create` | `write` | Create a Request. |
 | `requests.delete` | `zohofsm.api.requests.delete` | `destructive` | Delete a Request. |
@@ -62,15 +62,15 @@ pnpm add @corsair-dev/zohofsm
 | `users.delete` | `zohofsm.api.users.delete` | `destructive` | Delete Skill of a User. |
 | `users.fetchAvailableServiceResources` | `zohofsm.api.users.fetchAvailableServiceResources` | `read` | Fetch Available Service Resources. |
 | `users.fetchAvailableTimeSlots` | `zohofsm.api.users.fetchAvailableTimeSlots` | `read` | Fetch Available Time Slots. |
-| `users.fetchSkillsUser` | `zohofsm.api.users.fetchSkillsUser` | `read` | Fetch Skills of a User. |
-| `users.fetchTerritoriesUser` | `zohofsm.api.users.fetchTerritoriesUser` | `read` | Fetch Territories of a User. |
-| `users.fetchUserLocation` | `zohofsm.api.users.fetchUserLocation` | `read` | Fetch User Location. |
 | `users.get` | `zohofsm.api.users.get` | `read` | Get an User. |
+| `users.getLocation` | `zohofsm.api.users.getLocation` | `read` | Fetch User Location. |
 | `users.list` | `zohofsm.api.users.list` | `read` | List Users. |
+| `users.listSkills` | `zohofsm.api.users.listSkills` | `read` | Fetch Skills of a User. |
+| `users.listTerritories` | `zohofsm.api.users.listTerritories` | `read` | Fetch Territories of a User. |
 | `users.update` | `zohofsm.api.users.update` | `write` | Edit an User. |
+| `users.updateLocation` | `zohofsm.api.users.updateLocation` | `write` | Update User Location. |
 | `users.updateSkillUser` | `zohofsm.api.users.updateSkillUser` | `write` | Update Skill of a User. |
 | `users.updateTerritoryUser` | `zohofsm.api.users.updateTerritoryUser` | `write` | Update Territory of a User. |
-| `users.updateUserLocation` | `zohofsm.api.users.updateUserLocation` | `write` | Update User Location. |
 | `workOrders.create` | `zohofsm.api.workOrders.create` | `write` | Create a Work Order. |
 | `workOrders.delete` | `zohofsm.api.workOrders.delete` | `destructive` | Delete a Work Order. |
 | `workOrders.get` | `zohofsm.api.workOrders.get` | `read` | Get a Work Order. |

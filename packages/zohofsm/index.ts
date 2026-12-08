@@ -223,7 +223,11 @@ export function zohofsm<const T extends ZohoFSMPluginOptions>(
 					''
 				);
 			}
-			if (options.key) return options.key;
+			if (
+				(ctx.tenantId === undefined || ctx.tenantId === 'default') &&
+				options.key
+			)
+				return options.key;
 			if (ctx.authType === 'managed') {
 				if (!ctx.hub)
 					throw new Error(

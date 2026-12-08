@@ -163,6 +163,13 @@ test('returns all selected workflow fields under the authentic organization', as
 		workflowEvent.handler(ctx, { headers, payload }),
 	).resolves.toEqual({ success: true, data: payload });
 	await expect(
+		workflowEvent.handler({} as typeof ctx, {
+			payload,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
+	await expect(
 		workflowEvent.handler(ctx, {
 			headers: { ...headers, 'x-corsair-zoho-fsm-credential': 'unrelated' },
 			payload,

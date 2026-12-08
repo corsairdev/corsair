@@ -46,7 +46,7 @@ export const ZOHOFSM_OPERATION_IDS = [
 	'estimates.update',
 	'invoices.create',
 	'invoices.list',
-	'invoices.sendInvoice',
+	'invoices.send',
 	'notifications.send',
 	'requests.create',
 	'requests.delete',
@@ -65,15 +65,15 @@ export const ZOHOFSM_OPERATION_IDS = [
 	'users.delete',
 	'users.fetchAvailableServiceResources',
 	'users.fetchAvailableTimeSlots',
-	'users.fetchSkillsUser',
-	'users.fetchTerritoriesUser',
-	'users.fetchUserLocation',
+	'users.listSkills',
+	'users.listTerritories',
+	'users.getLocation',
 	'users.get',
 	'users.list',
 	'users.update',
 	'users.updateSkillUser',
 	'users.updateTerritoryUser',
-	'users.updateUserLocation',
+	'users.updateLocation',
 	'workOrders.create',
 	'workOrders.delete',
 	'workOrders.get',
@@ -280,7 +280,7 @@ export type ZohoFSMOperationInputs = {
 		page?: number;
 		per_page?: number;
 	};
-	'invoices.sendInvoice': {
+	'invoices.send': {
 		record_id: string;
 		data: {
 			send_invoice_pdf?: boolean;
@@ -421,13 +421,13 @@ export type ZohoFSMOperationInputs = {
 			duration?: number;
 		};
 	};
-	'users.fetchSkillsUser': {
+	'users.listSkills': {
 		user_id: string;
 	};
-	'users.fetchTerritoriesUser': {
+	'users.listTerritories': {
 		user_id: string;
 	};
-	'users.fetchUserLocation': {
+	'users.getLocation': {
 		user_id: string;
 	};
 	'users.get': {
@@ -463,7 +463,7 @@ export type ZohoFSMOperationInputs = {
 			id?: string;
 		}>;
 	};
-	'users.updateUserLocation': {
+	'users.updateLocation': {
 		user_id: string;
 		data: Array<{
 			Longitude?: string;
@@ -1107,7 +1107,7 @@ export type ZohoFSMOperationOutputs = {
 			more_records?: boolean | null;
 		} | null;
 	};
-	'invoices.sendInvoice': {
+	'invoices.send': {
 		code?: string | null;
 		details?: {
 			code?: number | null;
@@ -1381,7 +1381,7 @@ export type ZohoFSMOperationOutputs = {
 			count?: number | null;
 		} | null;
 	};
-	'users.fetchSkillsUser': {
+	'users.listSkills': {
 		data?: Array<{
 			Status?: string | null;
 			Owner?: Record<string, ZohoFSMJsonValue> | null;
@@ -1415,7 +1415,7 @@ export type ZohoFSMOperationOutputs = {
 			more_records?: boolean | null;
 		} | null;
 	};
-	'users.fetchTerritoriesUser': {
+	'users.listTerritories': {
 		data?: Array<{
 			Territory?: Record<string, ZohoFSMJsonValue> | null;
 			Owner?: Record<string, ZohoFSMJsonValue> | null;
@@ -1438,7 +1438,7 @@ export type ZohoFSMOperationOutputs = {
 			more_records?: boolean | null;
 		} | null;
 	};
-	'users.fetchUserLocation': {
+	'users.getLocation': {
 		last_sync_time?: string | null;
 		Latitude?: string | null;
 		Longitude?: string | null;
@@ -1564,7 +1564,7 @@ export type ZohoFSMOperationOutputs = {
 			status?: string | null;
 		}> | null;
 	};
-	'users.updateUserLocation': {
+	'users.updateLocation': {
 		data?: Array<{
 			code?: string | null;
 			details?: Record<string, ZohoFSMJsonValue> | null;

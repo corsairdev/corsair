@@ -53,7 +53,7 @@ export const zohofsmEndpointsNested = {
 	invoices: {
 		create: op('invoices.create'),
 		list: op('invoices.list'),
-		sendInvoice: op('invoices.sendInvoice'),
+		send: op('invoices.send'),
 	},
 	notifications: {
 		send: op('notifications.send'),
@@ -80,15 +80,15 @@ export const zohofsmEndpointsNested = {
 		delete: op('users.delete'),
 		fetchAvailableServiceResources: op('users.fetchAvailableServiceResources'),
 		fetchAvailableTimeSlots: op('users.fetchAvailableTimeSlots'),
-		fetchSkillsUser: op('users.fetchSkillsUser'),
-		fetchTerritoriesUser: op('users.fetchTerritoriesUser'),
-		fetchUserLocation: op('users.fetchUserLocation'),
 		get: op('users.get'),
+		getLocation: op('users.getLocation'),
 		list: op('users.list'),
+		listSkills: op('users.listSkills'),
+		listTerritories: op('users.listTerritories'),
 		update: op('users.update'),
+		updateLocation: op('users.updateLocation'),
 		updateSkillUser: op('users.updateSkillUser'),
 		updateTerritoryUser: op('users.updateTerritoryUser'),
-		updateUserLocation: op('users.updateUserLocation'),
 	},
 	workOrders: {
 		create: op('workOrders.create'),
@@ -137,7 +137,7 @@ export const zohofsmEndpointSchemas = {
 	'estimates.update': zohofsmSchemaEntry('estimates.update'),
 	'invoices.create': zohofsmSchemaEntry('invoices.create'),
 	'invoices.list': zohofsmSchemaEntry('invoices.list'),
-	'invoices.sendInvoice': zohofsmSchemaEntry('invoices.sendInvoice'),
+	'invoices.send': zohofsmSchemaEntry('invoices.send'),
 	'notifications.send': zohofsmSchemaEntry('notifications.send'),
 	'requests.create': zohofsmSchemaEntry('requests.create'),
 	'requests.delete': zohofsmSchemaEntry('requests.delete'),
@@ -160,17 +160,15 @@ export const zohofsmEndpointSchemas = {
 	'users.fetchAvailableTimeSlots': zohofsmSchemaEntry(
 		'users.fetchAvailableTimeSlots',
 	),
-	'users.fetchSkillsUser': zohofsmSchemaEntry('users.fetchSkillsUser'),
-	'users.fetchTerritoriesUser': zohofsmSchemaEntry(
-		'users.fetchTerritoriesUser',
-	),
-	'users.fetchUserLocation': zohofsmSchemaEntry('users.fetchUserLocation'),
 	'users.get': zohofsmSchemaEntry('users.get'),
+	'users.getLocation': zohofsmSchemaEntry('users.getLocation'),
 	'users.list': zohofsmSchemaEntry('users.list'),
+	'users.listSkills': zohofsmSchemaEntry('users.listSkills'),
+	'users.listTerritories': zohofsmSchemaEntry('users.listTerritories'),
 	'users.update': zohofsmSchemaEntry('users.update'),
+	'users.updateLocation': zohofsmSchemaEntry('users.updateLocation'),
 	'users.updateSkillUser': zohofsmSchemaEntry('users.updateSkillUser'),
 	'users.updateTerritoryUser': zohofsmSchemaEntry('users.updateTerritoryUser'),
-	'users.updateUserLocation': zohofsmSchemaEntry('users.updateUserLocation'),
 	'workOrders.create': zohofsmSchemaEntry('workOrders.create'),
 	'workOrders.delete': zohofsmSchemaEntry('workOrders.delete'),
 	'workOrders.get': zohofsmSchemaEntry('workOrders.get'),
@@ -308,7 +306,7 @@ export const zohofsmEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Invoices.',
 	},
-	'invoices.sendInvoice': {
+	'invoices.send': {
 		riskLevel: 'destructive',
 		description: 'Send an Invoice.',
 	},
@@ -387,29 +385,33 @@ export const zohofsmEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Fetch Available Time Slots.',
 	},
-	'users.fetchSkillsUser': {
-		riskLevel: 'read',
-		description: 'Fetch Skills of a User.',
-	},
-	'users.fetchTerritoriesUser': {
-		riskLevel: 'read',
-		description: 'Fetch Territories of a User.',
-	},
-	'users.fetchUserLocation': {
-		riskLevel: 'read',
-		description: 'Fetch User Location.',
-	},
 	'users.get': {
 		riskLevel: 'read',
 		description: 'Get an User.',
+	},
+	'users.getLocation': {
+		riskLevel: 'read',
+		description: 'Fetch User Location.',
 	},
 	'users.list': {
 		riskLevel: 'read',
 		description: 'List Users.',
 	},
+	'users.listSkills': {
+		riskLevel: 'read',
+		description: 'Fetch Skills of a User.',
+	},
+	'users.listTerritories': {
+		riskLevel: 'read',
+		description: 'Fetch Territories of a User.',
+	},
 	'users.update': {
 		riskLevel: 'write',
 		description: 'Edit an User.',
+	},
+	'users.updateLocation': {
+		riskLevel: 'write',
+		description: 'Update User Location.',
 	},
 	'users.updateSkillUser': {
 		riskLevel: 'write',
@@ -418,10 +420,6 @@ export const zohofsmEndpointMeta = {
 	'users.updateTerritoryUser': {
 		riskLevel: 'write',
 		description: 'Update Territory of a User.',
-	},
-	'users.updateUserLocation': {
-		riskLevel: 'write',
-		description: 'Update User Location.',
 	},
 	'workOrders.create': {
 		riskLevel: 'write',
