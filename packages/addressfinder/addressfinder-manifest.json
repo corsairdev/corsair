@@ -1,0 +1,2340 @@
+{
+  "source": "https://addressfinder.com/au/docs/assets/files/api-174237973efe0029adf9ef3d0a75868d.yaml",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "auAddresses.autocomplete",
+      "method": "GET",
+      "path": "/au/address/autocomplete",
+      "tag": "Australia",
+      "summary": "Address Autocomplete API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "The partial address being searched",
+            "x-corsair-in": "query"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["GNAF,PAF", "GNAF", "PAF"],
+            "default": "GNAF,PAF",
+            "description": "Determines the source of the addresses being searched and returned. * `GNAF` - Returns physical addresses from the GNAF address dataset. * `PAF` - Returns postal addresses, including PO Box type addresses, from the Australia Post postal address file. * `GNAF,PAF` - Returns addresses from either of the PAF or GNAF address datasets.",
+            "x-corsair-in": "query"
+          },
+          "post_box": {
+            "type": "string",
+            "enum": ["0", "1"],
+            "description": "Return PO Box style addresses. This includes PO Box, Locked Bag, GPO Box, CMB, RMS, Care PO, MS, RSD, Parcel Locker and Parcel Collect. Used with the `source` filter above: * `0` - Set this option to exclude PO Box style addresses from your search results * `1` - Returns only PO Box style addresses * Omit to return PO Box addresses with deliverable addresses",
+            "x-corsair-in": "query"
+          },
+          "canonical": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Return canonical and/or alias addresses - this allows for vanity suburbs, historic street names, and more: * `1` - Alias addresses are not included in the search results * Omit to return canonical and alias addresses are returned (most common option)",
+            "x-corsair-in": "query"
+          },
+          "state_codes": {
+            "type": "string",
+            "description": "Filter the results according to the states or territories. Use a comma to separate multiple values: * `ACT` - Only returns addresses from Australian Capital Territory * `NSW` - Only returns addresses from New South Wales * `NT` - Only returns addresses from Northern Territory * `QLD` - Only returns addresses from Queensland * `SA` - Only returns addresses from South Australia * `TAS` - Only returns addresses from Tasmania * `VIC` - Only returns addresses from Victoria * `WA` - Only returns addresses from Western Australia * `OT` - Only returns addresses from Other Territories",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "description": "The maximum number of results to return. The default is 10 results.",
+            "x-corsair-in": "query"
+          },
+          "highlight": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Returns an additional attribute in the response called `highlighted_full_address`. This attribute wraps the matching terms in the address with `<span class='af_hl'></span>` in order to highlight those terms: * `1` - Matching terms in the returned addresses are highlighted. * Omit to not return additional `highlighted_full_address` property",
+            "x-corsair-in": "query"
+          },
+          "ascii": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["q"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "completions": {
+            "type": "array",
+            "items": {
+              "$ref": "AU.Address.Autocomplete"
+            }
+          },
+          "success": {
+            "type": "boolean",
+            "description": "if the request completed successfully"
+          }
+        }
+      }
+    },
+    {
+      "id": "auAddresses.get",
+      "method": "GET",
+      "path": "/au/address/metadata",
+      "tag": "Australia",
+      "summary": "Address Metadata API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique address identifier obtained from the Address Autocomplete API. You must supply either an id, or a gnaf_id, or a dpid field.",
+            "x-corsair-in": "query"
+          },
+          "gnaf_id": {
+            "type": "string",
+            "description": "Unique id from the G-NAF dataset. You must supply either an id, or a gnaf_id, or a dpid field.",
+            "x-corsair-in": "query"
+          },
+          "dpid": {
+            "type": "string",
+            "description": "Australia Post delivery point identifier. You must supply either an id, or a gnaf_id, or a dpid field.",
+            "x-corsair-in": "query"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["GNAF,PAF", "GNAF", "PAF"],
+            "default": "GNAF,PAF",
+            "description": "Determines the source of the address and metadata returned.. * `GNAF` - Returns physical addresses from the GNAF address dataset. * `PAF` - Returns postal addresses, including PO Box type addresses, from the Australia Post postal address file. * `GNAF,PAF` - Returns addresses from either of the PAF or GNAF address datasets.",
+            "x-corsair-in": "query"
+          },
+          "gps": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Request GPS coordinates for `latitude` and `longitude` be returned when available: * `1` - GPS coordinates wil be included in the response * Omit to GPS coordinates",
+            "x-corsair-in": "query"
+          },
+          "census": {
+            "type": "integer",
+            "enum": [2016, 2021],
+            "default": 2016,
+            "description": "Used to determine which census year’s statistical area identifiers (Meshblock, SA1 & SA2) will be returned in the response. Defaults to `2016` if omitted.",
+            "x-corsair-in": "query"
+          },
+          "ascii": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "AU.Address.Metadata"
+      }
+    },
+    {
+      "id": "auAddresses.verify",
+      "method": "GET",
+      "path": "/au/address/v2/verification",
+      "tag": "Australia",
+      "summary": "Address Verification API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "The address to be verified.",
+            "x-corsair-in": "query"
+          },
+          "gnaf": {
+            "type": "string",
+            "enum": ["1"],
+            "default": "1",
+            "description": "Returns physical addresses from the GNAF database. One or both of GNAF or PAF databases need to be selected. * `1` - Queries the GNAF database",
+            "x-corsair-in": "query"
+          },
+          "paf": {
+            "type": "string",
+            "enum": ["1"],
+            "default": "1",
+            "description": "Returns postal addresses from the PAF database. One or both of GNAF or PAF databases need to be selected. * `1` - queries the AU PAF database",
+            "x-corsair-in": "query"
+          },
+          "post_box": {
+            "type": "string",
+            "enum": ["0"],
+            "description": "Box type addresses are included by default (only available from PAF database). Box type addresses include PO Box, Locked Bag, GPO Box, CMB, RMS, Care PO, MS, RSD, Parcel Locker and Parcel Collect. Use this attribute to exclude them. * `0` - Excludes Box type addresses from the verification results.",
+            "x-corsair-in": "query"
+          },
+          "gps": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Returns gps coordinates from the datasource specified (when available). * `1` - Returns latitude and longitude.",
+            "x-corsair-in": "query"
+          },
+          "extended": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Returns `lga_name`, `lga_type_code`, `gnaf_id` and `legal_parcel_id` from the GNAF database. * `1` - Returns additional data available from GNAF.",
+            "x-corsair-in": "query"
+          },
+          "census": {
+            "type": "integer",
+            "enum": [2016, 2021],
+            "description": "Returns statistical area identifiers (Meshblock, SA1 & SA2) from the specified census year. These attributes are only available from the GNAF database and are not returned if census is omitted.",
+            "x-corsair-in": "query"
+          },
+          "state_codes": {
+            "type": "string",
+            "enum": ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA", "OT"],
+            "description": "Filter the results according to the states or territories. Use a comma to separate multiple values: * `ACT` - Only returns addresses from Australian Capital Territory * `NSW` - Only returns addresses from New South Wales * `NT` - Only returns addresses from Northern Territory * `QLD` - Only returns addresses from Queensland * `SA` - Only returns addresses from South Australia * `TAS` - Only returns addresses from Tasmania * `VIC` - Only returns addresses from Victoria * `WA` - Only returns addresses from Western Australia * `OT` - Only returns addresses from Other Territories",
+            "x-corsair-in": "query"
+          },
+          "ascii": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["q"]
+      },
+      "output": {
+        "$ref": "AU.Address.Verification"
+      }
+    },
+    {
+      "id": "auLocations.autocomplete",
+      "method": "GET",
+      "path": "/au/location/autocomplete",
+      "tag": "Australia",
+      "summary": "Location Autocomplete API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "The query string to be matched with the location.",
+            "x-corsair-in": "query"
+          },
+          "location_types": {
+            "type": "string",
+            "description": "A comma-separated list of location types to filter the results. Leave empty to allow any location type. Options are `street`, `locality` (suburb), and `state`.",
+            "x-corsair-in": "query"
+          },
+          "state_codes": {
+            "type": "string",
+            "description": "A comma-separated list of states or territories to filter results. Options: ACT, NSW, NT, QLD, SA, TAS, VIC, WA, OT.",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum number of results to return (1–100).",
+            "x-corsair-in": "query"
+          },
+          "highlight": {
+            "type": "integer",
+            "enum": [0, 1],
+            "description": "Set to `1` to include a `highlighted_full_location` field in results, wrapping matching terms with `<span class='af_hl'></span>`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["q"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "completions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The unique location identifier."
+                },
+                "full_location": {
+                  "type": "string",
+                  "description": "Full location as supplied by data sources."
+                },
+                "state_territory": {
+                  "type": "string",
+                  "description": "Australian state or territory."
+                },
+                "location_type": {
+                  "type": "string",
+                  "description": "Type of location. Values are `street`, `locality` (suburb), or `state`."
+                },
+                "highlighted_full_location": {
+                  "type": "string",
+                  "description": "When highlighting is enabled, contains the full location string with highlighted matching terms."
+                }
+              }
+            }
+          },
+          "success": {
+            "type": "boolean",
+            "description": "True if the service ran successfully."
+          }
+        }
+      }
+    },
+    {
+      "id": "auLocations.get",
+      "method": "GET",
+      "path": "/au/location/metadata",
+      "tag": "Australia",
+      "summary": "Location Metadata API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique location identifier obtained from the Location Autocomplete API.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "full_location": {
+            "type": "string",
+            "description": "Full location string."
+          },
+          "location_type": {
+            "type": "string",
+            "description": "Type of location. Values are `street`, `locality` (suburb), or `state`."
+          },
+          "latitude": {
+            "type": "string",
+            "description": "Latitude coordinate in WGS84 format."
+          },
+          "longitude": {
+            "type": "string",
+            "description": "Longitude coordinate in WGS84 format."
+          },
+          "street_name": {
+            "type": "string",
+            "description": "Name of the street without type or suffix."
+          },
+          "street_type": {
+            "type": "string",
+            "description": "The street type."
+          },
+          "street": {
+            "type": "string",
+            "description": "The full name of the street."
+          },
+          "street_suffix": {
+            "type": "string",
+            "description": "The suffix of the street. Typically contains a compass direction."
+          },
+          "locality_name": {
+            "type": "string",
+            "description": "The locality or suburb of this address."
+          },
+          "state_territory": {
+            "type": "string",
+            "description": "The state or territory where the address is located."
+          },
+          "postcode": {
+            "type": "string",
+            "description": "The 4 digits postcode."
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Returns true if the service ran successfully."
+          }
+        }
+      }
+    },
+    {
+      "id": "emails.verify",
+      "method": "GET",
+      "path": "/email/v1/verification",
+      "tag": "Global",
+      "summary": "Email Verification API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email to be verified.",
+            "x-corsair-in": "query"
+          },
+          "features": {
+            "type": "string",
+            "default": "domain,connection",
+            "description": "A comma-separated list of parameters that controls the methods of verification to be completed. This will impact the query processing time and data returned in the response. Options: * `domain` checks if the domain is configured to receive emails; * `connection` checks if the email account exists; * `provider` checks and returns the email service provider; * `format` validates the syntax of the email address only. When `format` is the only feature, no domain, connection or provider checks are performed, so the response is returned faster and `is_verified` reflects the format check alone. The `is_disposable`, `is_role`, `is_public` and `is_catch_all` attributes are returned as `null` because they are not evaluated. Combining `format` with any other feature runs a standard verification.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Email.Address.Verification"
+      }
+    },
+    {
+      "id": "internationalAddresses.autocomplete",
+      "method": "GET",
+      "path": "/{country}/address/v2/autocomplete",
+      "tag": "international",
+      "summary": "International Address Autocomplete API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "ISO 3166 alpha-2 country code.",
+            "x-corsair-in": "path"
+          },
+          "q": {
+            "type": "string",
+            "description": "The partial address being searched. Max length 200 characters.",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 15,
+            "default": 10,
+            "description": "The maximum number of results to return. Between 1 and 15 (inclusive).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["country", "q"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "completions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The unique address identifier."
+                },
+                "full_address": {
+                  "type": "string",
+                  "description": "Canonical address as supplied by our data sources."
+                }
+              }
+            }
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Returns true if the service ran successfully."
+          }
+        }
+      }
+    },
+    {
+      "id": "internationalAddresses.get",
+      "method": "GET",
+      "path": "/{country}/address/v2/metadata",
+      "tag": "international",
+      "summary": "International Address Metadata API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "ISO 3166 alpha-2 country code.",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique address identifier obtained from the Address Autocomplete API.",
+            "x-corsair-in": "query"
+          },
+          "gps": {
+            "type": "integer",
+            "enum": [0, 1],
+            "default": 0,
+            "description": "Include GPS coordinates in the results if available (0 or 1).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["country", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique address identifier."
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "full_address": {
+                "type": "string",
+                "description": "Full address in the country-specific format."
+              },
+              "address_line_1": {
+                "type": "string",
+                "description": "First address line."
+              },
+              "address_line_2": {
+                "type": "string",
+                "description": "Second address line."
+              },
+              "address_line_combined": {
+                "type": "string",
+                "description": "Combined address lines 1 and 2."
+              },
+              "city": {
+                "type": "string",
+                "description": "City, town or locality name."
+              },
+              "city_line": {
+                "type": "string",
+                "description": "City formatted for postal services."
+              },
+              "state": {
+                "type": "string",
+                "description": "Country-specific state or region."
+              },
+              "postcode": {
+                "type": "string",
+                "description": "Country-specific postcode or zipcode."
+              },
+              "country_name": {
+                "type": "string",
+                "description": "Country name."
+              },
+              "country_code": {
+                "type": "string",
+                "description": "ISO 3166 alpha-2 country code."
+              }
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "street": {
+                "type": "string",
+                "description": "Full street name."
+              },
+              "street_number": {
+                "type": "string",
+                "description": "Street number."
+              }
+            }
+          },
+          "position": {
+            "type": "object",
+            "properties": {
+              "latitude": {
+                "type": "number"
+              },
+              "longitude": {
+                "type": "number"
+              }
+            }
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Returns true if the service ran successfully."
+          }
+        }
+      }
+    },
+    {
+      "id": "nzAddresses.autocomplete",
+      "method": "GET",
+      "path": "/nz/address/autocomplete",
+      "tag": "New Zealand",
+      "summary": "Address Autocomplete API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "The partial address being searched",
+            "x-corsair-in": "query"
+          },
+          "delivered": {
+            "type": "string",
+            "enum": ["0", "1"],
+            "description": "This filter determines if the results are either delivered or not delivered by NZ Post: * `0` A rarely used option that excludes addresses that NZ Post deliver to. * `1` - Only returns addresses that are delivered to by NZ Post. * Omit to not filter. Returns delivered and non-delivered addresses in the response.",
+            "x-corsair-in": "query"
+          },
+          "post_box": {
+            "type": "string",
+            "enum": ["0", "1"],
+            "description": "This filter includes/excludes PO Box style addresses. * `0` - Excludes PO Box type addresses from being returned in the response. * `1` - Returns only PO Box, Private Bag, Community Mailbox and Counter Delivery address types. * Omit to not filter. Returns PO Box type and standard addresses in the response.",
+            "x-corsair-in": "query"
+          },
+          "rural": {
+            "type": "string",
+            "enum": ["0", "1"],
+            "description": "This filter includes/excludes rural/urban addresses: * `0` - Excludes addresses likely to be considered rural by a courier company. * `1` - A rarely used option that returns rural addresses only. * Omit to not filter. Returns rural and urban addresses in the response",
+            "x-corsair-in": "query"
+          },
+          "strict": {
+            "type": "string",
+            "enum": ["0", "1", "2"],
+            "default": "2",
+            "description": "Determines how closely matched the results should be to the `q` parameter: * `0` - Normal search - Allows some address elements to be omitted but does not allow spelling errors. * `1` - Strict search - Requires all address elements entered in `q` to be ordered and spelt correctly. * `2` - Fuzzy search - Allows spelling errors and inaccurate address elements.",
+            "x-corsair-in": "query"
+          },
+          "region_code": {
+            "type": "string",
+            "enum": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "description": "Only return addresses within the boundary of the selected region (Regional Authority): * `1` - Only returns addresses from the Auckland Region * `2` - Only returns addresses from the Bay of Plenty Region * `3` - Only returns addresses from the Canterbury Region * `4` - Only returns addresses from the Gisbourne Region * `5` - Only returns addresses from the Hawke's Bay Region * `6` - Only returns addresses from the Manawatu-Wanganui Region * `7` - Only returns addresses from the Marlborough Region * `8` - Only returns addresses from the Nelson Region * `9` - Only returns addresses from the Northland Region * `A` - Only returns addresses from the Otago Region * `B` - Only returns addresses from the Southland Region * `C` - Only returns addresses from the Taranaki Region * `D` - Only returns addresses from the Tasman Region * `E` - Only returns addresses from the Waikato Region * `F` - Only returns addresses from the Wellington Region * `G` - Only returns addresses from the West Coast Region * `H` - Only returns addresses from the Chatham Islands Region * Omit to not filter. Returns addresses from all Regions",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "description": "The maximum number of results to return. The default is 10 results.",
+            "x-corsair-in": "query"
+          },
+          "highlight": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Returns an additional attribute in the response called highlighted_a. This attribute wraps the matching terms in the address with `<span class='af_hl'></span>` in order to highlight those terms: * `1` - Highlighted. * Omit to not return additional `highlighted_a` property",
+            "x-corsair-in": "query"
+          },
+          "ascii": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["q"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "completions": {
+            "type": "array",
+            "description": "The API response will contain all the addresses and associated IDs (pxid) in the format requested in the API request.",
+            "items": {
+              "$ref": "NZ.Address.Autocomplete"
+            }
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the request was successful or not."
+          }
+        }
+      }
+    },
+    {
+      "id": "nzAddresses.get",
+      "method": "GET",
+      "path": "/nz/address/metadata",
+      "tag": "New Zealand",
+      "summary": "Address Metadata API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pxid": {
+            "type": "string",
+            "description": "Unique address identifier obtained from the NZ Address Autocomplete or NZ Address Bounding Box APIs. You must supply either a pxid or dpid field.",
+            "x-corsair-in": "query"
+          },
+          "dpid": {
+            "type": "string",
+            "description": "Unique reference number assigned to a delivery address by NZ Post. You must supply either a pxid or dpid field.",
+            "x-corsair-in": "query"
+          },
+          "census": {
+            "type": "integer",
+            "enum": [2018, 2023],
+            "default": 2023,
+            "description": "Desired data source for Statistics NZ metadata.",
+            "x-corsair-in": "query"
+          },
+          "ascii": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "NZ.Address.Metadata"
+      }
+    },
+    {
+      "id": "nzAddresses.reverseGeocode",
+      "method": "GET",
+      "path": "/nz/address/reverse_geocode",
+      "tag": "New Zealand",
+      "summary": "Address Reverse Geocode API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "string",
+            "description": "Longitude in WGS84 format.",
+            "x-corsair-in": "query"
+          },
+          "y": {
+            "type": "string",
+            "description": "Latitude in WGS84 format.",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum number of results to return (1–100).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["x", "y"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "True if the query completed successfully."
+          },
+          "completions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "type": "string",
+                  "description": "Canonical address."
+                },
+                "pxid": {
+                  "type": "string",
+                  "description": "Unique address identifier."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "nzAddresses.verify",
+      "method": "GET",
+      "path": "/nz/address/verification",
+      "tag": "New Zealand",
+      "summary": "Address Verification API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "The address to be verified.",
+            "x-corsair-in": "query"
+          },
+          "post_box": {
+            "type": "string",
+            "enum": ["0", "1"],
+            "description": "This filter includes/excludes PO Box style addresses. * `0` - Excludes PO Box type addresses from being returned in the response. * `1` - Returns only PO Box, Private Bag, Community Mailbox and Counter Delivery address types. * Omit to not filter. Returns PO Box type and standard addresses in the response.",
+            "x-corsair-in": "query"
+          },
+          "region_code": {
+            "type": "string",
+            "enum": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "description": "Will only match and return an address if exists within the selected region (Regional Authority). Including a region can improve your match success rate as it removes the possibility of matching addresses outside the selected region. * `1` - Only returns addresses from the Auckland Region * `2` - Only returns addresses from the Bay of Plenty Region * `3` - Only returns addresses from the Canterbury Region * `4` - Only returns addresses from the Gisbourne Region * `5` - Only returns addresses from the Hawke's Bay Region * `6` - Only returns addresses from the Manawatu-Wanganui Region * `7` - Only returns addresses from the Marlborough Region * `8` - Only returns addresses from the Nelson Region * `9` - Only returns addresses from the Northland Region * `A` - Only returns addresses from the Otago Region * `B` - Only returns addresses from the Southland Region * `C` - Only returns addresses from the Taranaki Region * `D` - Only returns addresses from the Tasman Region * `E` - Only returns addresses from the Waikato Region * `F` - Only returns addresses from the Wellington Region * `G` - Only returns addresses from the West Coast Region * `H` - Only returns addresses from the Chatham Islands Region * Omit to not filter. Returns addresses from all Regions",
+            "x-corsair-in": "query"
+          },
+          "census": {
+            "type": "integer",
+            "enum": [2018, 2023],
+            "default": 2023,
+            "description": "Desired data source for Statistics NZ metadata.",
+            "x-corsair-in": "query"
+          },
+          "ascii": {
+            "type": "string",
+            "enum": ["1"],
+            "description": "Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["q"]
+      },
+      "output": {
+        "$ref": "NZ.Address.Verification"
+      }
+    },
+    {
+      "id": "nzLocations.autocomplete",
+      "method": "GET",
+      "path": "/nz/location/autocomplete",
+      "tag": "New Zealand",
+      "summary": "Location Autocomplete API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "The query string to be matched with the location.",
+            "x-corsair-in": "query"
+          },
+          "street": {
+            "type": "string",
+            "enum": ["0", "1"],
+            "description": "Set to 0 to exclude streets, 1 to include only streets.",
+            "x-corsair-in": "query"
+          },
+          "suburb": {
+            "type": "string",
+            "enum": ["0", "1"],
+            "description": "Set to 0 to exclude suburbs, 1 to include only suburbs.",
+            "x-corsair-in": "query"
+          },
+          "city": {
+            "type": "string",
+            "enum": ["0", "1"],
+            "description": "Set to 0 to exclude cities, 1 to include only cities.",
+            "x-corsair-in": "query"
+          },
+          "region": {
+            "type": "string",
+            "enum": ["0", "1"],
+            "description": "Set to 0 to exclude regions, 1 to include only regions.",
+            "x-corsair-in": "query"
+          },
+          "region_code": {
+            "type": "string",
+            "description": "Restricts results to a region. Valid codes include: Auckland `1`, Bay of Plenty `2`, Canterbury `3`, Gisborne `4`, Hawke's Bay `5`, Manawatū-Whanganui `6`, Marlborough `7`, Nelson `8`, Northland `9`, Otago `A`, Southland `B`, Taranaki `C`, Tasman `D`, Waikato `E`, Wellington `F`, West Coast `G`, Chatham Islands `H`.",
+            "x-corsair-in": "query"
+          },
+          "strict": {
+            "type": "string",
+            "enum": ["0", "1", "2"],
+            "default": "0",
+            "description": "Match strictness: - `0`: normal (no spelling errors) - `1`: strict (must be ordered and spelled correctly) - `2`: fuzzy (allows misspelling)",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "description": "Max results to return (1–100).",
+            "x-corsair-in": "query"
+          },
+          "highlight": {
+            "type": "integer",
+            "enum": [0, 1],
+            "description": "Set to 1 to return an attribute `highlighted_a` which wraps matched text with `<span class='af_hl'></span>`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["q"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "completions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "type": "string",
+                  "description": "Canonical location as supplied by data sources."
+                },
+                "pxid": {
+                  "type": "string",
+                  "description": "Unique identifier for the location."
+                },
+                "highlighted_a": {
+                  "type": "string",
+                  "description": "When highlighting is enabled, contains the full location string with highlighted matching terms."
+                }
+              }
+            }
+          },
+          "success": {
+            "type": "boolean",
+            "description": "True if the request completed successfully."
+          }
+        }
+      }
+    },
+    {
+      "id": "nzLocations.get",
+      "method": "GET",
+      "path": "/nz/location/metadata",
+      "tag": "New Zealand",
+      "summary": "Location Metadata API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pxid": {
+            "type": "string",
+            "description": "Unique address identifier from the Location Autocomplete API.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["pxid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pxid": {
+            "type": "string",
+            "description": "The unique location identifier."
+          },
+          "a": {
+            "type": "string",
+            "description": "Canonical location string."
+          },
+          "x": {
+            "type": "number",
+            "description": "Longitude in WGS84."
+          },
+          "y": {
+            "type": "number",
+            "description": "Latitude in WGS84."
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Whether the request completed successfully."
+          },
+          "street": {
+            "type": "string",
+            "description": "Street name and type (from LINZ)."
+          },
+          "suburb": {
+            "type": "string",
+            "description": "Suburb or locality name (from LINZ)."
+          },
+          "city": {
+            "type": "string",
+            "description": "City, town, or locality (from LINZ)."
+          },
+          "region": {
+            "type": "string",
+            "description": "Regional Authority (from LINZ)."
+          }
+        }
+      }
+    },
+    {
+      "id": "nzPointsOfInterest.autocomplete",
+      "method": "GET",
+      "path": "/nz/points_of_interest/autocomplete",
+      "tag": "New Zealand",
+      "summary": "POI Autocomplete API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "The query string to match against POI names and addresses.",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum number of results to return (1–100).",
+            "x-corsair-in": "query"
+          },
+          "highlight": {
+            "type": "integer",
+            "enum": [0, 1],
+            "description": "Set to `1` to include `highlighted_name_and_address` in results, wrapping matched text with `<span class='af_hl'></span>`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["q"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "completions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name_and_address": {
+                  "type": "string",
+                  "description": "Full name of the POI followed by its address."
+                },
+                "id": {
+                  "type": "string",
+                  "description": "The unique POI identifier."
+                },
+                "highlighted_name_and_address": {
+                  "type": "string",
+                  "description": "Highlighted string (if `highlight=1`)."
+                }
+              }
+            }
+          },
+          "success": {
+            "type": "boolean",
+            "description": "True if the request was successful."
+          }
+        }
+      }
+    },
+    {
+      "id": "nzPointsOfInterest.get",
+      "method": "GET",
+      "path": "/nz/points_of_interest/metadata",
+      "tag": "New Zealand",
+      "summary": "POI Metadata API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique POI identifier from the autocomplete API.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pxid": {
+            "type": "string",
+            "description": "The unique point of interest identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the point of interest."
+          },
+          "x": {
+            "type": "string",
+            "description": "Longitude (WGS84)."
+          },
+          "y": {
+            "type": "string",
+            "description": "Latitude (WGS84)."
+          },
+          "address_pxid": {
+            "type": "string",
+            "description": "Unique identifier for the associated address."
+          },
+          "number": {
+            "type": "string",
+            "description": "Street number (or PO box number)."
+          },
+          "alpha": {
+            "type": "string",
+            "nullable": true,
+            "description": "Alpha suffix from address (e.g. \"B\" in \"1B\")."
+          },
+          "postcode": {
+            "type": "string",
+            "description": "Four-digit postcode."
+          },
+          "rd_number": {
+            "type": "string",
+            "nullable": true,
+            "description": "NZ Post rural delivery number."
+          },
+          "a": {
+            "type": "string",
+            "description": "Canonical full address."
+          },
+          "postal": {
+            "type": "string",
+            "nullable": true,
+            "description": "Postal address (if NZ Post delivers here)."
+          },
+          "mailtown": {
+            "type": "string",
+            "nullable": true,
+            "description": "Mailtown from NZ Post (if available)."
+          },
+          "post_suburb": {
+            "type": "string",
+            "nullable": true,
+            "description": "Postal suburb (if available)."
+          },
+          "ta": {
+            "type": "string",
+            "description": "Territorial Authority (LINZ)."
+          },
+          "aims_address_id": {
+            "type": "integer",
+            "description": "LINZ AIMS Address ID."
+          },
+          "sufi": {
+            "type": "integer",
+            "description": "Same as `aims_address_id`, returned as integer."
+          },
+          "street_type": {
+            "type": "string",
+            "nullable": true,
+            "description": "Street type (e.g. Road, Avenue)."
+          },
+          "building_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Building name if available."
+          },
+          "city": {
+            "type": "string",
+            "description": "City, town or locality."
+          },
+          "suburb": {
+            "type": "string",
+            "description": "Suburb or locality."
+          },
+          "region": {
+            "type": "string",
+            "description": "Regional Authority."
+          },
+          "street": {
+            "type": "string",
+            "description": "Full street name and type."
+          },
+          "postal_line_1": {
+            "type": "string",
+            "nullable": true,
+            "description": "NZ Post Line 1"
+          },
+          "postal_line_2": {
+            "type": "string",
+            "nullable": true,
+            "description": "NZ Post Line 2"
+          },
+          "postal_line_3": {
+            "type": "string",
+            "nullable": true,
+            "description": "NZ Post Line 3"
+          },
+          "postal_line_4": {
+            "type": "string",
+            "nullable": true,
+            "description": "NZ Post Line 4"
+          },
+          "postal_line_5": {
+            "type": "string",
+            "nullable": true,
+            "description": "NZ Post Line 5"
+          },
+          "meshblock": {
+            "type": "string",
+            "nullable": true,
+            "description": "Meshblock identifier for census."
+          },
+          "dpid": {
+            "type": "string",
+            "nullable": true,
+            "description": "Unique identifier from NZ Post."
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Whether the request was successful."
+          }
+        }
+      }
+    },
+    {
+      "id": "phones.verify",
+      "method": "GET",
+      "path": "/phone/v1/verification",
+      "tag": "Global",
+      "summary": "Phone Verification API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "phone_number": {
+            "type": "string",
+            "description": "The phone number to be verified.",
+            "x-corsair-in": "query"
+          },
+          "default_country_code": {
+            "type": "string",
+            "description": "The iso2 country code to be used by default when the phone number does not include a country calling code.",
+            "x-corsair-in": "query"
+          },
+          "mobile_only": {
+            "type": "boolean",
+            "default": 0,
+            "description": "Require that the supplied number is a mobile phone.",
+            "x-corsair-in": "query"
+          },
+          "timeout": {
+            "type": "number",
+            "description": "Maximum wait time permitted when verifying the number. If exceeded, will return a status of indeterminate.",
+            "x-corsair-in": "query"
+          },
+          "allowed_country_codes": {
+            "type": "string",
+            "description": "Require that the supplied phone number is registered in one of these supplied countries (comma separated using iso2 codes).",
+            "x-corsair-in": "query"
+          },
+          "verify_format_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "Set to `true` to validate the syntax and number range of the phone number only. The network check for a connection status is skipped, so `line_status` is not returned and `line_type` is derived from the number range alone.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["phone_number", "default_country_code"]
+      },
+      "output": {
+        "$ref": "Phone.Verification"
+      }
+    }
+  ],
+  "definitions": {
+    "AU.Address.Autocomplete": {
+      "type": "object",
+      "description": "The API response will contain all the addresses and associated IDs (pxid) in the format requested in the API request.",
+      "required": ["full_address", "id", "canonical_address_id"],
+      "properties": {
+        "full_address": {
+          "type": "string",
+          "description": "Full address string."
+        },
+        "id": {
+          "type": "string",
+          "description": "The unique address identifier. This ID will change following a data refresh."
+        },
+        "canonical_address_id": {
+          "type": "string",
+          "description": "The ID of the canonical or official address associated with this search result. Note The ID and Canonical Address ID will be identical when the search result is canonical."
+        },
+        "highlighted_full_address": {
+          "type": "string",
+          "description": "When highlighting is enabled, contains the full address string with highlighted matching terms."
+        }
+      }
+    },
+    "AU.Address.Metadata": {
+      "type": "object",
+      "description": "All the addresses and associated IDs (pxid) in the format requested in the API request.",
+      "required": [
+        "full_address",
+        "id",
+        "locality_name",
+        "state_territory",
+        "postcode",
+        "address_line_1",
+        "success"
+      ],
+      "properties": {
+        "full_address": {
+          "type": "string",
+          "description": "Full address string."
+        },
+        "id": {
+          "type": "string",
+          "description": "The unique address identifier. This ID will change following a data refresh."
+        },
+        "canonical_address": {
+          "type": "string",
+          "description": "The canonical or official full address string associated with this address. Can differ from the full_address in either street number, locality name or state name."
+        },
+        "canonical_address_id": {
+          "type": "string",
+          "description": "The ID of the canonical or official address associated with this search result. Note The ID and Canonical Address ID will be identical when the search result is canonical."
+        },
+        "latitude": {
+          "type": "string",
+          "description": "Latitude coordinate (in WGS84 format) from the G-NAF dataset, or PAF dataset (for PAF-only addresses)."
+        },
+        "longitude": {
+          "type": "string",
+          "description": "Longitude coordinate (in WGS84 format) from the G-NAF dataset, or PAF dataset (for PAF-only addresses)."
+        },
+        "lot_identifier": {
+          "type": "string",
+          "description": "Identifies a specific lot on a site. Can be an alpha, number or a combination."
+        },
+        "box_identifier": {
+          "type": "string",
+          "description": "The number portion of a PO Box address"
+        },
+        "box_type": {
+          "type": "string",
+          "description": "The type portion of a PO Box address, including `PO Box`, `Locked Bag`, `GPO Box`, `CMB`, `RMS`, `Care PO`, `MS`, `RSD`, `Parcel Locker` and `Parcel Collect`"
+        },
+        "site_name": {
+          "type": "string",
+          "description": "Holds the address element that identifies the name of a site or building."
+        },
+        "level_type": {
+          "type": "string",
+          "description": "Describes the level type within a multi-level building."
+        },
+        "level_number": {
+          "type": "string",
+          "description": "Identifies a specific level within a multi-level building. Can be an alpha, number or a combination."
+        },
+        "unit_type": {
+          "type": "string",
+          "description": "Describes the category of a sub-dwelling."
+        },
+        "unit_identifier": {
+          "type": "string",
+          "description": "Identifies a specific sub-dwelling. Can be an alpha, number or a combination."
+        },
+        "street_number_1": {
+          "type": "string",
+          "description": "The number of the building on the street."
+        },
+        "street_number_2": {
+          "type": "string",
+          "description": "Holds the upper bound when this is a ranged address. For single number addresses this field is `null`"
+        },
+        "street": {
+          "type": "string",
+          "description": "Holds the full name of the street. This attribute is a composite of the street name, the street type, and the street suffix if present."
+        },
+        "street_name": {
+          "type": "string",
+          "description": "Holds the name of the street. Note This attribute does not include the street type or suffix."
+        },
+        "street_type": {
+          "type": "string",
+          "description": "The type of street."
+        },
+        "street_suffix": {
+          "type": "string",
+          "description": "The suffix of the street. Typically contains a compass direction."
+        },
+        "address_line_combined": {
+          "type": "string",
+          "description": "A combination of the first and second lines of the non-locality/state/postcode portion of the address."
+        },
+        "locality_name": {
+          "type": "string",
+          "description": "The locality/suburb of this address."
+        },
+        "state_territory": {
+          "type": "string",
+          "description": "The Australian state or territory where the address is located."
+        },
+        "postcode": {
+          "type": "string",
+          "description": "Holds the four digit postcode."
+        },
+        "address_line_1": {
+          "type": "string",
+          "description": "First line of the non-locality/state/postcode portion of the address"
+        },
+        "address_line_2": {
+          "type": "string",
+          "description": "Second line of the non-locality/state/postcode portion of the address. This will be `null` for addresses without a unit/level/etc number."
+        },
+        "success": {
+          "type": "boolean",
+          "description": "Indicates if the request was successful or not."
+        },
+        "dpid": {
+          "type": "string",
+          "description": "Australia Post delivery point identifier. Only returned on canonical addresses from Australia Post when parameter `paf=1` supplied."
+        },
+        "gnaf_id": {
+          "type": "string",
+          "description": "The unique persistent identifier of the G-NAF address. Only returned when parameter `gnaf=1` supplied."
+        },
+        "legal_parcel_id": {
+          "type": "string",
+          "description": "Government legal property description. Only returned when parameter `gnaf=1` supplied."
+        },
+        "meshblock": {
+          "type": "string",
+          "description": "The meshblock identifier in which the address is located. These values are provided by the Australian Bureau of Statistics and are updated for each census. The format is `MB`, followed by a 2 digit year identifier, followed by the 11 digit meshblock identifier. Use the `census` parameter to select from either the `2016` and `2021` census. Defaults to `2016` if not provided. Only returned when parameter `gnaf=1` supplied."
+        },
+        "sa1_id": {
+          "type": "string",
+          "description": "The statistical area (SA1) identifier in which the address is located. These values are provided by the Australian Bureau of Statistics and are updated for each census. Use the `census` parameter to select from either the `2016` and `2021` census. Defaults to `2016` if not provided. Only returned when parameter `gnaf=1` supplied."
+        },
+        "sa2_id": {
+          "type": "string",
+          "description": "The statistical area (SA2) identifier in which the address is located. These values are provided by the Australian Bureau of Statistics and are updated for each census. Use the `census` parameter to select from either the `2016` and `2021` census. Defaults to `2016` if not provided. Only returned when parameter `gnaf=1` supplied."
+        },
+        "lga_name": {
+          "type": "string",
+          "description": "The name of the Local Government Area in which the address is located.<br />**The `source` must be set to `gnaf`.**"
+        },
+        "lga_type_code": {
+          "type": "string",
+          "description": "The code relating to the type (or status) of the Local Government Area (Area `A`, Aboriginal Council `AC`, Borough `B`, City `C`, District Council `DC`, Municipality / Municipal Council `M`, Regional Council `R` or `RegC`, Rural City `RC`, Shire `S`, and Town `T`).<br />**The `source` must be set to `gnaf`.**"
+        }
+      }
+    },
+    "AU.Address.Verification": {
+      "type": "object",
+      "description": "All the addresses metadata associated in the format requested in the API request.",
+      "required": ["matched", "success", "address"],
+      "properties": {
+        "matched": {
+          "type": "boolean",
+          "description": "Indicates if the address has been matched or not."
+        },
+        "success": {
+          "type": "boolean",
+          "description": "Indicates if the request was successful or not."
+        },
+        "address": {
+          "type": "object",
+          "description": "description text",
+          "required": [
+            "id",
+            "full_address",
+            "address_line_1",
+            "address_line_2",
+            "address_line_combined",
+            "locality_name",
+            "state_territory",
+            "postcode",
+            "latitude",
+            "longitude",
+            "box_identifier",
+            "box_type",
+            "street_number_1",
+            "street_number_2",
+            "unit_identifier",
+            "unit_type",
+            "level_number",
+            "level_type",
+            "lot_identifier",
+            "site_name",
+            "street_name",
+            "street_type",
+            "street_suffix",
+            "street",
+            "meshblock",
+            "sa1_id",
+            "sa2_id",
+            "lga_name",
+            "lga_type_code",
+            "gnaf_id",
+            "legal_parcel_i"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The unique address identifier. This ID will change following a data refresh."
+            },
+            "full_address": {
+              "type": "string",
+              "description": "Full address string."
+            },
+            "address_line_1": {
+              "type": "string",
+              "description": "First line of the non-locality/state/postcode portion of the address."
+            },
+            "address_line_2": {
+              "type": "string",
+              "description": "Second line of the non-locality/state/postcode portion of the address. This will be null for addresses without a unit/level/etc number."
+            },
+            "address_line_combined": {
+              "type": "string",
+              "description": "A combination of the first and second lines of the non-locality/state/postcode portion of the address."
+            },
+            "locality_name": {
+              "type": "string",
+              "description": "The locality/suburb of this address."
+            },
+            "state_territory": {
+              "type": "string",
+              "description": "The Australian state or territory where the address is located."
+            },
+            "postcode": {
+              "type": "string",
+              "description": "Holds the four digit postcode."
+            },
+            "latitude": {
+              "type": "string",
+              "description": "Latitude coordinate (in WGS84 format)."
+            },
+            "longitude": {
+              "type": "string",
+              "description": "Longitude coordinate (in WGS84 format)."
+            },
+            "box_identifier": {
+              "type": "string",
+              "description": "Identifies a specific box. Can be an alpha, number or a combination."
+            },
+            "box_type": {
+              "type": "string",
+              "description": "Describes the type of box."
+            },
+            "street_number_1": {
+              "type": "string",
+              "description": "The number of the building on the street."
+            },
+            "street_number_2": {
+              "type": "string",
+              "description": "Holds the upper bound when this is a ranged address. For single number addresses this field is `null`"
+            },
+            "unit_identifier": {
+              "type": "string",
+              "description": "Identifies a specific sub-dwelling. Can be an alpha, number or a combination."
+            },
+            "unit_type": {
+              "type": "string",
+              "description": "Describes the category of a sub-dwelling."
+            },
+            "level_number": {
+              "type": "string",
+              "description": "Identifies a specific level within a multi-level building. Can be an alpha, number or a combination."
+            },
+            "level_type": {
+              "type": "string",
+              "description": "Describes the level type within a multi-level building."
+            },
+            "lot_identifier": {
+              "type": "string",
+              "description": "Identifies a specific lot on a site. Can be an alpha, number or a combination."
+            },
+            "site_name": {
+              "type": "string",
+              "description": "Holds the address element that identifies the name of a site or building."
+            },
+            "street_name": {
+              "type": "string",
+              "description": "Holds the name of the street."
+            },
+            "street_type": {
+              "type": "string",
+              "description": "The type of street."
+            },
+            "street_suffix": {
+              "type": "string",
+              "description": "The suffix of the street. Typically contains a compass direction."
+            },
+            "street": {
+              "type": "string",
+              "description": "Holds the full name of the street."
+            },
+            "meshblock": {
+              "type": "string",
+              "description": "The meshblock identifier in which the address is located."
+            },
+            "sa1_id": {
+              "type": "string",
+              "description": "The statistical area (SA1) identifier in which the address is located."
+            },
+            "sa2_id": {
+              "type": "string",
+              "description": "The statistical area (SA2) identifier in which the address is located."
+            },
+            "lga_name": {
+              "type": "string",
+              "description": "The name of the Local Government Area in which the address is located.<br />**The `source` must be set to `gnaf`.**"
+            },
+            "lga_type_code": {
+              "type": "string",
+              "description": "The code relating to the type (or status) of the Local Government Area (Area `A`, Aboriginal Council `AC`, Borough `B`, City `C`, District Council `DC`, Municipality / Municipal Council `M`, Regional Council `R` or `RegC`, Rural City `RC`, Shire `S`, and Town `T`).<br />**The `source` must be set to `gnaf`.**"
+            },
+            "gnaf_id": {
+              "type": "string",
+              "description": "The unique persistent identifier of the G-NAF address."
+            },
+            "legal_parcel_id": {
+              "type": "string",
+              "description": "Government legal property description."
+            }
+          }
+        }
+      }
+    },
+    "Email.Address.Verification": {
+      "type": "object",
+      "description": "A successful email verification response.",
+      "required": [
+        "email_account",
+        "email_domain",
+        "email_provider_domain",
+        "verified_email",
+        "is_verified",
+        "is_disposable",
+        "is_role",
+        "is_public",
+        "is_catch_all",
+        "not_verified_reason",
+        "not_verified_code",
+        "success"
+      ],
+      "properties": {
+        "email_account": {
+          "type": "string",
+          "description": "The first part of an email address, before the `@`"
+        },
+        "email_domain": {
+          "type": "string",
+          "description": "The second part of the email address, after the `@`"
+        },
+        "email_provider_domain": {
+          "type": "string",
+          "description": "The underlying provider of the email service. Only populated if the features=provider parameter is provided."
+        },
+        "verified_email": {
+          "type": "string",
+          "description": "The full verified email address"
+        },
+        "is_verified": {
+          "type": "boolean",
+          "description": "We did not find any reason to believe an email sent to the address provided would fail to reach the associated mailbox"
+        },
+        "is_disposable": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "Identified as a disposable email address. Returned as `null` for format-only checks (`features=format`), which do not evaluate this attribute."
+        },
+        "is_role": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "The email account is for a group email. For example info@addressfinder.com. Returned as `null` for format-only checks (`features=format`), which do not evaluate this attribute."
+        },
+        "is_public": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "Identified as a public email provider. For example john.doe@gmail.com. Returned as `null` for format-only checks (`features=format`), which do not evaluate this attribute."
+        },
+        "is_catch_all": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "`true` if the email domain has a catch all policy and will accept mail sent to any address at that domain, `false` if the domain only accepts mail addressed to a specific mailbox. Returned as `null` when the status could not be determined, for example if the upstream mail server refused the connection or rate limited the check, and for format-only checks (`features=format`), which do not evaluate this attribute."
+        },
+        "not_verified_reason": {
+          "type": "string",
+          "nullable": true,
+          "description": "A short human-readable description of why the email did not verify, corresponding to `not_verified_code`. `null` when the email verified."
+        },
+        "not_verified_code": {
+          "type": "string",
+          "nullable": true,
+          "enum": [
+            "FORMAT_INVALID",
+            "DNS_RECORD_MISSING",
+            "SMTP_INVALID",
+            "EMAIL_ACCOUNT_MISSING",
+            "MAILBOX_FULL"
+          ],
+          "description": "A machine-readable code identifying why the email did not verify. `null` when the email verified. One of:<br /><br />`FORMAT_INVALID`: the email address syntax is invalid.<br />`DNS_RECORD_MISSING`: the domain has no MX record, so it cannot receive email.<br />`SMTP_INVALID`: the domain has no properly configured SMTP server.<br />`EMAIL_ACCOUNT_MISSING`: the mailbox does not exist at the domain.<br />`MAILBOX_FULL`: the mailbox exists but is full."
+        },
+        "deliverability": {
+          "type": "string",
+          "nullable": true,
+          "enum": [
+            "DELIVERABLE",
+            "LIKELY_DELIVERABLE",
+            "UNLIKELY_DELIVERABLE",
+            "UNDELIVERABLE",
+            "UNDETERMINED"
+          ],
+          "description": "A graded confidence level for whether mail sent to this address will arrive, where `is_verified` is a single boolean. One of:<br /><br />`DELIVERABLE`: the mailbox exists and can receive mail.<br />`LIKELY_DELIVERABLE`: probably deliverable, for example the domain accepts all addresses (catch-all) so the individual mailbox cannot be confirmed.<br />`UNLIKELY_DELIVERABLE`: probably not deliverable, for example the mailbox is full.<br />`UNDELIVERABLE`: the address cannot receive mail, because of an invalid format, a domain that cannot receive email, or a mailbox that does not exist.<br />`UNDETERMINED`: we could not reach a conclusion, for example the mail provider temporarily blocked or rate-limited our check. Safe to retry later, and does not consume a verification lookup. Also returned as `UNDETERMINED` for format-only checks (`features=format`), which do not evaluate this attribute."
+        },
+        "success": {
+          "type": "boolean",
+          "description": "Indicates if the request was successful or not"
+        }
+      }
+    },
+    "NZ.Address.Autocomplete": {
+      "type": "object",
+      "description": "A closely matching addresses to the partial address being searched. The pxid can be used to obtain the metadata associated with the address.",
+      "required": ["a", "pxid", "v"],
+      "properties": {
+        "a": {
+          "type": "string",
+          "description": "Canonical address as supplied by Land Information New Zealand or NZ Post."
+        },
+        "pxid": {
+          "type": "string",
+          "description": "The unique address identifier."
+        },
+        "v": {
+          "type": "integer",
+          "description": "The value of this field indicates if this address is the postal or the physical version of the address. * `1` indicates this is the postal version of the address. * `0` indicates this is the physical version of the address. This field can be used to determine the version of the address that was selected by the customer."
+        },
+        "highlighted_a": {
+          "type": "string",
+          "description": "When highlighting is enabled, contains the full address string with highlighted matching terms."
+        }
+      }
+    },
+    "NZ.Address.Metadata": {
+      "type": "object",
+      "description": "All the addresses and associated IDs (pxid) in the format requested in the API request.",
+      "required": [
+        "a",
+        "city",
+        "postcode",
+        "x",
+        "y",
+        "region",
+        "pxid",
+        "success"
+      ],
+      "properties": {
+        "a": {
+          "type": "string",
+          "description": "Canonical address as supplied by Land Information New Zealand or NZ Post."
+        },
+        "postal": {
+          "type": "string",
+          "description": "Associated postal address when supplied by NZ Post. Field will be omitted if this address is not delivered to by NZ Post."
+        },
+        "building_name": {
+          "type": "string",
+          "description": "Holds the building or property name."
+        },
+        "unit_type": {
+          "type": "string",
+          "description": "Describes the category of a sub-dwelling."
+        },
+        "unit_identifier": {
+          "type": "string",
+          "description": "Identifies a specific sub dwelling. Can be alpha, number or a combination."
+        },
+        "floor": {
+          "type": "string",
+          "description": "The level number and level type in a multi-story building."
+        },
+        "number": {
+          "type": "string",
+          "description": "The street number of the address. Also populated with the box number for PO Box type addresses."
+        },
+        "alpha": {
+          "type": "string",
+          "description": "Holds the alpha component of a street number. In the address 1B High Street, B is the alpha."
+        },
+        "street": {
+          "type": "string",
+          "description": "Holds the full name of the street. Note The street attribute also includes the Street Type."
+        },
+        "street_name": {
+          "type": "string",
+          "description": "Holds the name of the street."
+        },
+        "post_street": {
+          "type": "string",
+          "description": "Holds the street name and type from NZ Post, it will be omitted if the address is not delivered to by NZ Post."
+        },
+        "post_street_name": {
+          "type": "string",
+          "description": "Holds the street name from NZ Post, it will be omitted if the address is not delivered to by NZ Post."
+        },
+        "street_type": {
+          "type": "string",
+          "description": "The type of street."
+        },
+        "street_suffix": {
+          "type": "string",
+          "description": "The suffix of the street. Typically contains a compass direction."
+        },
+        "suburb": {
+          "type": "string",
+          "description": "The suburb or locality of the address as assigned by Land Information New Zealand."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city, town or locality name as assigned by Land Information New Zealand."
+        },
+        "box_type": {
+          "type": "string",
+          "description": "The type of PO Box/CMB/Private Bag/Counter Delivery."
+        },
+        "lobby_name": {
+          "type": "string",
+          "description": "The name of the NZ Post outlet or Agency outlet where the PO Box, Private Bag or Counter Delivery is located."
+        },
+        "rd_number": {
+          "type": "string",
+          "description": "The rural delivery number assigned by NZ Post to a rural address."
+        },
+        "post_suburb": {
+          "type": "string",
+          "description": "Name of the suburb when supplied by NZ Post."
+        },
+        "mailtown": {
+          "type": "string",
+          "description": "Name of the town/city when supplied by NZ Post."
+        },
+        "postcode": {
+          "type": "string",
+          "description": "Holds the four digit postcode."
+        },
+        "dpid": {
+          "type": "string",
+          "description": "A unique reference number assigned to each delivery address by NZ Post."
+        },
+        "primary_parcel_id": {
+          "type": "string",
+          "description": "The unique identifier of the portion of land associated with the selected address."
+        },
+        "x": {
+          "type": "string",
+          "description": "Longitude coordinate (in WGS84 format)."
+        },
+        "y": {
+          "type": "string",
+          "description": "Latitude coordinate (in WGS84 format)."
+        },
+        "meshblock": {
+          "type": "string",
+          "description": "The meshblock identifier for the requested census dataset (see census parameter). If not specified, the meshblock returned is from the 2023 census."
+        },
+        "sa1_id": {
+          "type": "string",
+          "description": "Statistical area 1"
+        },
+        "sa2_id": {
+          "type": "string",
+          "description": "Statistical area 2 ID"
+        },
+        "sa2": {
+          "type": "string",
+          "description": "Statistical area 2 name"
+        },
+        "rural": {
+          "type": "boolean",
+          "description": "An indicator to help determine if this address is located in a rural setting. Note Different courier companies have different rural/urban boundaries so this determination should be confirmed by your delivery agent."
+        },
+        "ur": {
+          "type": "string",
+          "description": "Urban rural name (2018 census only)"
+        },
+        "ur_id": {
+          "type": "string",
+          "description": "Urban rural ID (2018 census only)"
+        },
+        "iur": {
+          "type": "string",
+          "description": "Urban rural indicator name (2018 census only)"
+        },
+        "iur_id": {
+          "type": "string",
+          "description": "Urban rural indicator ID (2018 census only)"
+        },
+        "aims_road_section_id": {
+          "type": "string",
+          "description": "The unique road section identifier from Land Information New Zealand (LINZ)."
+        },
+        "postal_line_1": {
+          "type": "string",
+          "description": "Postal address line 1"
+        },
+        "postal_line_2": {
+          "type": "string",
+          "description": "Postal address line 2"
+        },
+        "postal_line_3": {
+          "type": "string",
+          "description": "Postal address line 3"
+        },
+        "postal_line_4": {
+          "type": "string",
+          "description": "Postal address line 4"
+        },
+        "postal_line_5": {
+          "type": "string",
+          "description": "Postal address line 5"
+        },
+        "region": {
+          "type": "string",
+          "description": "The Regional Authority in which this address exists. Note Regional Authorities are the top tier of local government in New Zealand."
+        },
+        "region_id": {
+          "type": "string",
+          "description": "Region ID (2018 census only)"
+        },
+        "ta": {
+          "type": "string",
+          "description": "The Territorial Authority in which this address exists. Territorial authorities are the second tier of local government in New Zealand."
+        },
+        "ta_id": {
+          "type": "string",
+          "description": "Territorial Authority ID (2018 census only)"
+        },
+        "sufi": {
+          "type": "integer",
+          "description": "Same as `aims_address_id`, returned as integer."
+        },
+        "con": {
+          "type": "string",
+          "description": "Constituency name (2018 census only)"
+        },
+        "con_id": {
+          "type": "string",
+          "description": "Constituency ID (2018 census only)"
+        },
+        "maoricon": {
+          "type": "string",
+          "description": "Maori Constituency name (2018 census only)"
+        },
+        "maoricon_id": {
+          "type": "string",
+          "description": "Maori Constituency ID (2018 census only)"
+        },
+        "ward": {
+          "type": "string",
+          "description": "Ward name (2018 census only)"
+        },
+        "ward_id": {
+          "type": "string",
+          "description": "Ward ID (2018 census only)"
+        },
+        "cb": {
+          "type": "string",
+          "description": "Community Board name (2018 census only)"
+        },
+        "cb_id": {
+          "type": "string",
+          "description": "Community Board ID (2018 census only)"
+        },
+        "tasub": {
+          "type": "string",
+          "description": "Territorial Authority Subdivision name (2018 census only)"
+        },
+        "tasub_id": {
+          "type": "string",
+          "description": "Territorial Authority Subdivision ID (2018 census only)"
+        },
+        "landwater": {
+          "type": "string",
+          "description": "Land/Water description (2018 census only)"
+        },
+        "landwater_id": {
+          "type": "string",
+          "description": "Land/Water ID (2018 census only)"
+        },
+        "address_line_1": {
+          "type": "string",
+          "description": "First line of the non-suburb/city/postcode portion of the address"
+        },
+        "address_line_2": {
+          "type": "string",
+          "description": "Second line of the non-suburb/city/postcode portion of the address."
+        },
+        "pxid": {
+          "type": "string",
+          "description": "Unique address identifier."
+        },
+        "success": {
+          "type": "boolean",
+          "description": "Indicates if the request was successful or not."
+        }
+      }
+    },
+    "NZ.Address.Verification": {
+      "type": "object",
+      "description": "All the addresses verification metadata associated in the format requested in the API request.",
+      "required": ["pxid", "a", "aims_address_id", "address"],
+      "properties": {
+        "pxid": {
+          "type": "string",
+          "description": "Unique address identifier."
+        },
+        "a": {
+          "type": "string",
+          "description": "Canonical address as supplied by Land Information New Zealand or NZ Post."
+        },
+        "aims_address_id": {
+          "type": "string",
+          "description": "The unique identifier from Land Information New Zealand (LINZ)."
+        },
+        "ta_id": {
+          "type": "string",
+          "description": "Territorial Authority ID (2018 census only)"
+        },
+        "ta": {
+          "type": "string",
+          "description": "The Territorial Authority in which this address exists. Territorial authorities are the second tier of local government in New Zealand."
+        },
+        "tasub_id": {
+          "type": "string",
+          "description": "Territorial Authority Subdivision ID (2018 census only)"
+        },
+        "tasub": {
+          "type": "string",
+          "description": "Territorial Authority Subdivision name (2018 census only)"
+        },
+        "number": {
+          "type": "string",
+          "description": "The street number of the address. Also populated with the box number for PO Box type addresses."
+        },
+        "floor": {
+          "type": "string",
+          "description": "The level number and level type in a multi-story building."
+        },
+        "box_type": {
+          "type": "string",
+          "description": "The type portion of a PO Box address, including `PO Box`, `Locked Bag`, `GPO Box`, `CMB`, `RMS`, `Care PO`, `MS` and `RSD`"
+        },
+        "building_name": {
+          "type": "string",
+          "description": "Holds the building or property name."
+        },
+        "post_street": {
+          "type": "string",
+          "description": "Holds the street name and type from NZ Post, it will be omitted if the address is not delivered to by NZ Post."
+        },
+        "post_street_name": {
+          "type": "string",
+          "description": "Holds the street name from NZ Post, it will be omitted if the address is not delivered to by NZ Post."
+        },
+        "post_suburb": {
+          "type": "string",
+          "nullable": true,
+          "description": "Postal suburb (if available)."
+        },
+        "postal": {
+          "type": "string",
+          "nullable": true,
+          "description": "Postal address (if NZ Post delivers here)."
+        },
+        "street_suffix": {
+          "type": "string",
+          "description": "The suffix of the street. Typically contains a compass direction."
+        },
+        "sufi": {
+          "type": "integer",
+          "description": "Same as `aims_address_id`, returned as integer."
+        },
+        "unit_identifier": {
+          "type": "string",
+          "description": "Identifies a specific sub-dwelling. Can be an alpha, number or a combination."
+        },
+        "unit_type": {
+          "type": "string",
+          "description": "Describes the category of a sub-dwelling."
+        },
+        "x": {
+          "type": "string",
+          "description": "Longitude coordinate (in WGS84 format)."
+        },
+        "y": {
+          "type": "string",
+          "description": "Latitude coordinate (in WGS84 format)."
+        },
+        "postcode": {
+          "type": "string",
+          "description": "Holds the four digit postcode."
+        },
+        "alpha": {
+          "type": "string",
+          "nullable": true,
+          "description": "Alpha suffix from address (e.g. \"B\" in \"1B\")."
+        },
+        "street": {
+          "type": "string",
+          "description": "Holds the full name of the street. Note The street attribute also includes the Street Type."
+        },
+        "street_name": {
+          "type": "string",
+          "description": "Holds the name of the street."
+        },
+        "street_type": {
+          "type": "string",
+          "description": "The type of street."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city, town or locality name as assigned by Land Information New Zealand."
+        },
+        "suburb": {
+          "type": "string",
+          "description": "The suburb or locality of the address as assigned by Land Information New Zealand."
+        },
+        "dpid": {
+          "type": "string",
+          "nullable": true,
+          "description": "Unique identifier from NZ Post."
+        },
+        "region_id": {
+          "type": "string",
+          "description": "Region ID (2018 census only)"
+        },
+        "region": {
+          "type": "string",
+          "description": "The Regional Authority in which this address exists. Note Regional Authorities are the top tier of local government in New Zealand."
+        },
+        "postal_line_1": {
+          "type": "string",
+          "description": "Postal address line 1"
+        },
+        "postal_line_2": {
+          "type": "string",
+          "description": "Postal address line 2"
+        },
+        "postal_line_3": {
+          "type": "string",
+          "description": "Postal address line 3"
+        },
+        "postal_line_4": {
+          "type": "string",
+          "nullable": true,
+          "description": "NZ Post Line 4"
+        },
+        "postal_line_5": {
+          "type": "string",
+          "nullable": true,
+          "description": "NZ Post Line 5"
+        },
+        "rd_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "NZ Post rural delivery number."
+        },
+        "rural": {
+          "type": "boolean",
+          "description": "An indicator to help determine if this address is located in a rural setting. Note Different courier companies have different rural/urban boundaries so this determination should be confirmed by your delivery agent."
+        },
+        "address_line_1": {
+          "type": "string",
+          "description": "First line of the non-suburb/city/postcode portion of the address"
+        },
+        "primary_parcel_id": {
+          "type": "string",
+          "description": "The unique identifier of the portion of land associated with the selected address."
+        },
+        "meshblock": {
+          "type": "string",
+          "description": "The meshblock identifier for the requested census dataset (see census parameter). If not specified, the meshblock returned is from the 2023 census."
+        },
+        "sa1_id": {
+          "type": "string",
+          "description": "Statistical area 1 (2018 census only)"
+        },
+        "sa2_id": {
+          "type": "string",
+          "description": "Statistical area 2 ID (2018 census only)"
+        },
+        "sa2": {
+          "type": "string",
+          "description": "Statistical area 2 name (2018 census only)"
+        },
+        "cb_id": {
+          "type": "string",
+          "description": "Community Board ID (2018 census only)"
+        },
+        "cb": {
+          "type": "string",
+          "description": "Community Board name (2018 census only)"
+        },
+        "ward_id": {
+          "type": "string",
+          "description": "Ward ID (2018 census only)"
+        },
+        "ward": {
+          "type": "string",
+          "description": "Ward name (2018 census only)"
+        },
+        "con_id": {
+          "type": "string",
+          "description": "Constituency ID (2018 census only)"
+        },
+        "con": {
+          "type": "string",
+          "description": "Constituency name (2018 census only)"
+        },
+        "maoricon_id": {
+          "type": "string",
+          "description": "Maori Constituency ID (2018 census only)"
+        },
+        "maoricon": {
+          "type": "string",
+          "description": "Maori Constituency name (2018 census only)"
+        },
+        "iur_id": {
+          "type": "string",
+          "description": "Urban rural indicator ID (2018 census only)"
+        },
+        "iur": {
+          "type": "string",
+          "description": "Urban rural indicator name (2018 census only)"
+        },
+        "ur_id": {
+          "type": "string",
+          "description": "Urban rural ID (2018 census only)"
+        },
+        "ur": {
+          "type": "string",
+          "description": "Urban rural name (2018 census only)"
+        },
+        "landwater_id": {
+          "type": "string",
+          "description": "Land/Water ID (2018 census only)"
+        },
+        "landwater": {
+          "type": "string",
+          "description": "Land/Water description (2018 census only)"
+        },
+        "supplementary": {
+          "type": "string",
+          "description": "Additional words such as addressee, recipient or building name that are included in the queried address string but are not part of the official verified address. You may wish to save the supplementary value and include it when printing delivery labels."
+        },
+        "success": {
+          "type": "boolean",
+          "description": "Indicates if the request was successful or not."
+        },
+        "matched": {
+          "type": "boolean",
+          "description": "Indicates if the address has been matched or not."
+        }
+      }
+    },
+    "Phone.Verification": {
+      "type": "object",
+      "description": "A successful phone verification response",
+      "required": [
+        "is_verified",
+        "line_type",
+        "line_status",
+        "line_status_reason",
+        "country_code",
+        "calling_code",
+        "raw_national",
+        "formatted_national",
+        "raw_international",
+        "formatted_international",
+        "not_verified_code",
+        "not_verified_reason",
+        "success"
+      ],
+      "properties": {
+        "is_verified": {
+          "type": "boolean",
+          "description": "Indicates if the phone number is verified."
+        },
+        "line_type": {
+          "type": "string",
+          "description": "The type of phone line the number is connected to."
+        },
+        "line_status": {
+          "type": "string",
+          "description": "The connection status of the supplied number. Returned as `null` when `verified_format_only` is set to `true`."
+        },
+        "line_status_reason": {
+          "type": "string",
+          "description": "Insights of the line_status result."
+        },
+        "country_code": {
+          "type": "string",
+          "description": "The two character ISO code of the country of the phone number."
+        },
+        "calling_code": {
+          "type": "string",
+          "description": "The country calling code of the phone number."
+        },
+        "raw_national": {
+          "type": "string",
+          "description": "The national phone number without any whitespace or punctuation."
+        },
+        "formatted_national": {
+          "type": "string",
+          "description": "The formatted national phone number including country-specific whitespace and punctuation."
+        },
+        "raw_international": {
+          "type": "string",
+          "description": "The international phone number in E.164 format."
+        },
+        "formatted_international": {
+          "type": "string",
+          "description": "The formatted international phone number including country-specific whitespace."
+        },
+        "not_verified_code": {
+          "type": "string",
+          "description": "A code indicating why the number did not verify."
+        },
+        "not_verified_reason": {
+          "type": "string",
+          "description": "If the number did not verify, this will contain a short description of the failure reason."
+        },
+        "success": {
+          "type": "boolean",
+          "description": "Indicates if the request was successful or not"
+        }
+      }
+    }
+  }
+}

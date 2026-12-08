@@ -20,6 +20,7 @@ export const BaseProviders = [
 	'accrediblecertificates',
 	'activecampaign',
 	'activetrail',
+	'addressfinder',
 	'addresszen',
 	'adyntel',
 	'aeroleads',
@@ -900,6 +901,7 @@ export const ProviderDisplayNames = {
 	accrediblecertificates: 'Accredible Certificates',
 	activecampaign: 'ActiveCampaign',
 	activetrail: 'Active Trail',
+	addressfinder: 'Addressfinder',
 	addresszen: 'Addresszen',
 	adyntel: 'Adyntel',
 	aeroleads: 'Aeroleads',
@@ -1787,6 +1789,7 @@ export type AllProviders =
 	| 'accrediblecertificates'
 	| 'activecampaign'
 	| 'activetrail'
+	| 'addressfinder'
 	| 'addresszen'
 	| 'adyntel'
 	| 'aeroleads'

@@ -1,0 +1,1011 @@
+---
+title: "Addressfinder API reference"
+sidebarTitle: "API"
+description: "API reference for Addressfinder: every `addressfinder.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Au Addresses
+
+### autocomplete
+
+`auAddresses.autocomplete`
+
+Address Autocomplete API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.auAddresses.autocomplete({ q: '48 pirrama' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The partial address being searched |
+| `source` | `GNAF,PAF \| GNAF \| PAF` | No | Determines the source of the addresses being searched and returned. * `GNAF` - Returns physical addresses from the GNAF address dataset. * `PAF` - Returns postal addresses, including PO Box type addresses, from the Australia Post postal address file. * `GNAF,PAF` - Returns addresses from either of the PAF or GNAF address datasets. |
+| `post_box` | `0 \| 1` | No | Return PO Box style addresses. This includes PO Box, Locked Bag, GPO Box, CMB, RMS, Care PO, MS, RSD, Parcel Locker and Parcel Collect. Used with the `source` filter above: * `0` - Set this option to exclude PO Box style addresses from your search results * `1` - Returns only PO Box style addresses * Omit to return PO Box addresses with deliverable addresses |
+| `canonical` | `1` | No | Return canonical and/or alias addresses - this allows for vanity suburbs, historic street names, and more: * `1` - Alias addresses are not included in the search results * Omit to return canonical and alias addresses are returned (most common option) |
+| `state_codes` | `string` | No | Filter the results according to the states or territories. Use a comma to separate multiple values: * `ACT` - Only returns addresses from Australian Capital Territory * `NSW` - Only returns addresses from New South Wales * `NT` - Only returns addresses from Northern Territory * `QLD` - Only returns addresses from Queensland * `SA` - Only returns addresses from South Australia * `TAS` - Only returns addresses from Tasmania * `VIC` - Only returns addresses from Victoria * `WA` - Only returns addresses from Western Australia * `OT` - Only returns addresses from Other Territories |
+| `max` | `number` | No | The maximum number of results to return. The default is 10 results. |
+| `highlight` | `1` | No | Returns an additional attribute in the response called `highlighted_full_address`. This attribute wraps the matching terms in the address with `<span class='af_hl'></span>` in order to highlight those terms: * `1` - Matching terms in the returned addresses are highlighted. * Omit to not return additional `highlighted_full_address` property |
+| `ascii` | `1` | No | Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completions` | `object[] \| null` | No | — |
+| `success` | `boolean \| null` | No | if the request completed successfully |
+
+<AccordionGroup>
+<Accordion title="completions full type">
+
+```ts
+{
+  full_address?: string | null,
+  id?: string | null,
+  canonical_address_id?: string | null,
+  highlighted_full_address?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`auAddresses.get`
+
+Address Metadata API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.auAddresses.get({ id: 'a9cd30a9-d682-ee4a-91aa-ab9a66446934' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Unique address identifier obtained from the Address Autocomplete API. You must supply either an id, or a gnaf_id, or a dpid field. |
+| `gnaf_id` | `string` | No | Unique id from the G-NAF dataset. You must supply either an id, or a gnaf_id, or a dpid field. |
+| `dpid` | `string` | No | Australia Post delivery point identifier. You must supply either an id, or a gnaf_id, or a dpid field. |
+| `source` | `GNAF,PAF \| GNAF \| PAF` | No | Determines the source of the address and metadata returned.. * `GNAF` - Returns physical addresses from the GNAF address dataset. * `PAF` - Returns postal addresses, including PO Box type addresses, from the Australia Post postal address file. * `GNAF,PAF` - Returns addresses from either of the PAF or GNAF address datasets. |
+| `gps` | `1` | No | Request GPS coordinates for `latitude` and `longitude` be returned when available: * `1` - GPS coordinates wil be included in the response * Omit to GPS coordinates |
+| `census` | `2016 \| 2021` | No | Used to determine which census year’s statistical area identifiers (Meshblock, SA1 & SA2) will be returned in the response. Defaults to `2016` if omitted. |
+| `ascii` | `1` | No | Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_address` | `string \| null` | No | Full address string. |
+| `id` | `string \| null` | No | The unique address identifier. This ID will change following a data refresh. |
+| `canonical_address` | `string \| null` | No | The canonical or official full address string associated with this address. Can differ from the full_address in either street number, locality name or state name. |
+| `canonical_address_id` | `string \| null` | No | The ID of the canonical or official address associated with this search result. Note The ID and Canonical Address ID will be identical when the search result is canonical. |
+| `latitude` | `string \| null` | No | Latitude coordinate (in WGS84 format) from the G-NAF dataset, or PAF dataset (for PAF-only addresses). |
+| `longitude` | `string \| null` | No | Longitude coordinate (in WGS84 format) from the G-NAF dataset, or PAF dataset (for PAF-only addresses). |
+| `lot_identifier` | `string \| null` | No | Identifies a specific lot on a site. Can be an alpha, number or a combination. |
+| `box_identifier` | `string \| null` | No | The number portion of a PO Box address |
+| `box_type` | `string \| null` | No | The type portion of a PO Box address, including `PO Box`, `Locked Bag`, `GPO Box`, `CMB`, `RMS`, `Care PO`, `MS`, `RSD`, `Parcel Locker` and `Parcel Collect` |
+| `site_name` | `string \| null` | No | Holds the address element that identifies the name of a site or building. |
+| `level_type` | `string \| null` | No | Describes the level type within a multi-level building. |
+| `level_number` | `string \| null` | No | Identifies a specific level within a multi-level building. Can be an alpha, number or a combination. |
+| `unit_type` | `string \| null` | No | Describes the category of a sub-dwelling. |
+| `unit_identifier` | `string \| null` | No | Identifies a specific sub-dwelling. Can be an alpha, number or a combination. |
+| `street_number_1` | `string \| null` | No | The number of the building on the street. |
+| `street_number_2` | `string \| null` | No | Holds the upper bound when this is a ranged address. For single number addresses this field is `null` |
+| `street` | `string \| null` | No | Holds the full name of the street. This attribute is a composite of the street name, the street type, and the street suffix if present. |
+| `street_name` | `string \| null` | No | Holds the name of the street. Note This attribute does not include the street type or suffix. |
+| `street_type` | `string \| null` | No | The type of street. |
+| `street_suffix` | `string \| null` | No | The suffix of the street. Typically contains a compass direction. |
+| `address_line_combined` | `string \| null` | No | A combination of the first and second lines of the non-locality/state/postcode portion of the address. |
+| `locality_name` | `string \| null` | No | The locality/suburb of this address. |
+| `state_territory` | `string \| null` | No | The Australian state or territory where the address is located. |
+| `postcode` | `string \| null` | No | Holds the four digit postcode. |
+| `address_line_1` | `string \| null` | No | First line of the non-locality/state/postcode portion of the address |
+| `address_line_2` | `string \| null` | No | Second line of the non-locality/state/postcode portion of the address. This will be `null` for addresses without a unit/level/etc number. |
+| `success` | `boolean \| null` | No | Indicates if the request was successful or not. |
+| `dpid` | `string \| null` | No | Australia Post delivery point identifier. Only returned on canonical addresses from Australia Post when parameter `paf=1` supplied. |
+| `gnaf_id` | `string \| null` | No | The unique persistent identifier of the G-NAF address. Only returned when parameter `gnaf=1` supplied. |
+| `legal_parcel_id` | `string \| null` | No | Government legal property description. Only returned when parameter `gnaf=1` supplied. |
+| `meshblock` | `string \| null` | No | The meshblock identifier in which the address is located. These values are provided by the Australian Bureau of Statistics and are updated for each census. The format is `MB`, followed by a 2 digit year identifier, followed by the 11 digit meshblock identifier. Use the `census` parameter to select from either the `2016` and `2021` census. Defaults to `2016` if not provided. Only returned when parameter `gnaf=1` supplied. |
+| `sa1_id` | `string \| null` | No | The statistical area (SA1) identifier in which the address is located. These values are provided by the Australian Bureau of Statistics and are updated for each census. Use the `census` parameter to select from either the `2016` and `2021` census. Defaults to `2016` if not provided. Only returned when parameter `gnaf=1` supplied. |
+| `sa2_id` | `string \| null` | No | The statistical area (SA2) identifier in which the address is located. These values are provided by the Australian Bureau of Statistics and are updated for each census. Use the `census` parameter to select from either the `2016` and `2021` census. Defaults to `2016` if not provided. Only returned when parameter `gnaf=1` supplied. |
+| `lga_name` | `string \| null` | No | The name of the Local Government Area in which the address is located.&lt;br /&gt;**The `source` must be set to `gnaf`.** |
+| `lga_type_code` | `string \| null` | No | The code relating to the type (or status) of the Local Government Area (Area `A`, Aboriginal Council `AC`, Borough `B`, City `C`, District Council `DC`, Municipality / Municipal Council `M`, Regional Council `R` or `RegC`, Rural City `RC`, Shire `S`, and Town `T`).&lt;br /&gt;**The `source` must be set to `gnaf`.** |
+
+
+
+---
+
+### verify
+
+`auAddresses.verify`
+
+Address Verification API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.auAddresses.verify({ q: '48 Pirrama Road, Pyrmont NSW 2009' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The address to be verified. |
+| `gnaf` | `1` | No | Returns physical addresses from the GNAF database. One or both of GNAF or PAF databases need to be selected. * `1` - Queries the GNAF database |
+| `paf` | `1` | No | Returns postal addresses from the PAF database. One or both of GNAF or PAF databases need to be selected. * `1` - queries the AU PAF database |
+| `post_box` | `0` | No | Box type addresses are included by default (only available from PAF database). Box type addresses include PO Box, Locked Bag, GPO Box, CMB, RMS, Care PO, MS, RSD, Parcel Locker and Parcel Collect. Use this attribute to exclude them. * `0` - Excludes Box type addresses from the verification results. |
+| `gps` | `1` | No | Returns gps coordinates from the datasource specified (when available). * `1` - Returns latitude and longitude. |
+| `extended` | `1` | No | Returns `lga_name`, `lga_type_code`, `gnaf_id` and `legal_parcel_id` from the GNAF database. * `1` - Returns additional data available from GNAF. |
+| `census` | `2016 \| 2021` | No | Returns statistical area identifiers (Meshblock, SA1 & SA2) from the specified census year. These attributes are only available from the GNAF database and are not returned if census is omitted. |
+| `state_codes` | `ACT \| NSW \| NT \| QLD \| SA \| TAS \| VIC \| WA \| OT` | No | Filter the results according to the states or territories. Use a comma to separate multiple values: * `ACT` - Only returns addresses from Australian Capital Territory * `NSW` - Only returns addresses from New South Wales * `NT` - Only returns addresses from Northern Territory * `QLD` - Only returns addresses from Queensland * `SA` - Only returns addresses from South Australia * `TAS` - Only returns addresses from Tasmania * `VIC` - Only returns addresses from Victoria * `WA` - Only returns addresses from Western Australia * `OT` - Only returns addresses from Other Territories |
+| `ascii` | `1` | No | Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matched` | `boolean \| null` | No | Indicates if the address has been matched or not. |
+| `success` | `boolean \| null` | No | Indicates if the request was successful or not. |
+| `address` | `object \| null` | No | description text |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```ts
+{
+  id?: string | null,
+  full_address?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  address_line_combined?: string | null,
+  locality_name?: string | null,
+  state_territory?: string | null,
+  postcode?: string | null,
+  latitude?: string | null,
+  longitude?: string | null,
+  box_identifier?: string | null,
+  box_type?: string | null,
+  street_number_1?: string | null,
+  street_number_2?: string | null,
+  unit_identifier?: string | null,
+  unit_type?: string | null,
+  level_number?: string | null,
+  level_type?: string | null,
+  lot_identifier?: string | null,
+  site_name?: string | null,
+  street_name?: string | null,
+  street_type?: string | null,
+  street_suffix?: string | null,
+  street?: string | null,
+  meshblock?: string | null,
+  sa1_id?: string | null,
+  sa2_id?: string | null,
+  lga_name?: string | null,
+  lga_type_code?: string | null,
+  gnaf_id?: string | null,
+  legal_parcel_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Au Locations
+
+### autocomplete
+
+`auLocations.autocomplete`
+
+Location Autocomplete API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.auLocations.autocomplete({ q: 'Kent Road, MASCOT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The query string to be matched with the location. |
+| `location_types` | `string` | No | A comma-separated list of location types to filter the results. Leave empty to allow any location type. Options are `street`, `locality` (suburb), and `state`. |
+| `state_codes` | `string` | No | A comma-separated list of states or territories to filter results. Options: ACT, NSW, NT, QLD, SA, TAS, VIC, WA, OT. |
+| `max` | `number` | No | Maximum number of results to return (1–100). |
+| `highlight` | `0 \| 1` | No | Set to `1` to include a `highlighted_full_location` field in results, wrapping matching terms with `<span class='af_hl'></span>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completions` | `object[] \| null` | No | — |
+| `success` | `boolean \| null` | No | True if the service ran successfully. |
+
+<AccordionGroup>
+<Accordion title="completions full type">
+
+```ts
+{
+  id?: string | null,
+  full_location?: string | null,
+  state_territory?: string | null,
+  location_type?: string | null,
+  highlighted_full_location?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`auLocations.get`
+
+Location Metadata API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.auLocations.get({ id: '90089d44-f86e-11ef-8948-2e2a976ffd19' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique location identifier obtained from the Location Autocomplete API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_location` | `string \| null` | No | Full location string. |
+| `location_type` | `string \| null` | No | Type of location. Values are `street`, `locality` (suburb), or `state`. |
+| `latitude` | `string \| null` | No | Latitude coordinate in WGS84 format. |
+| `longitude` | `string \| null` | No | Longitude coordinate in WGS84 format. |
+| `street_name` | `string \| null` | No | Name of the street without type or suffix. |
+| `street_type` | `string \| null` | No | The street type. |
+| `street` | `string \| null` | No | The full name of the street. |
+| `street_suffix` | `string \| null` | No | The suffix of the street. Typically contains a compass direction. |
+| `locality_name` | `string \| null` | No | The locality or suburb of this address. |
+| `state_territory` | `string \| null` | No | The state or territory where the address is located. |
+| `postcode` | `string \| null` | No | The 4 digits postcode. |
+| `success` | `boolean \| null` | No | Returns true if the service ran successfully. |
+
+
+
+---
+
+## Emails
+
+### verify
+
+`emails.verify`
+
+Email Verification API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.emails.verify({ email: 'person@example.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email to be verified. |
+| `features` | `string` | No | A comma-separated list of parameters that controls the methods of verification to be completed. This will impact the query processing time and data returned in the response. Options: * `domain` checks if the domain is configured to receive emails; * `connection` checks if the email account exists; * `provider` checks and returns the email service provider; * `format` validates the syntax of the email address only. When `format` is the only feature, no domain, connection or provider checks are performed, so the response is returned faster and `is_verified` reflects the format check alone. The `is_disposable`, `is_role`, `is_public` and `is_catch_all` attributes are returned as `null` because they are not evaluated. Combining `format` with any other feature runs a standard verification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account` | `string \| null` | No | The first part of an email address, before the `@` |
+| `email_domain` | `string \| null` | No | The second part of the email address, after the `@` |
+| `email_provider_domain` | `string \| null` | No | The underlying provider of the email service. Only populated if the features=provider parameter is provided. |
+| `verified_email` | `string \| null` | No | The full verified email address |
+| `is_verified` | `boolean \| null` | No | We did not find any reason to believe an email sent to the address provided would fail to reach the associated mailbox |
+| `is_disposable` | `boolean \| null \| null` | No | Identified as a disposable email address. Returned as `null` for format-only checks (`features=format`), which do not evaluate this attribute. |
+| `is_role` | `boolean \| null \| null` | No | The email account is for a group email. For example info@addressfinder.com. Returned as `null` for format-only checks (`features=format`), which do not evaluate this attribute. |
+| `is_public` | `boolean \| null \| null` | No | Identified as a public email provider. For example john.doe@gmail.com. Returned as `null` for format-only checks (`features=format`), which do not evaluate this attribute. |
+| `is_catch_all` | `boolean \| null \| null` | No | `true` if the email domain has a catch all policy and will accept mail sent to any address at that domain, `false` if the domain only accepts mail addressed to a specific mailbox. Returned as `null` when the status could not be determined, for example if the upstream mail server refused the connection or rate limited the check, and for format-only checks (`features=format`), which do not evaluate this attribute. |
+| `not_verified_reason` | `string \| null \| null` | No | A short human-readable description of why the email did not verify, corresponding to `not_verified_code`. `null` when the email verified. |
+| `not_verified_code` | `string \| null \| null` | No | A machine-readable code identifying why the email did not verify. `null` when the email verified. One of:&lt;br /&gt;&lt;br /&gt;`FORMAT_INVALID`: the email address syntax is invalid.&lt;br /&gt;`DNS_RECORD_MISSING`: the domain has no MX record, so it cannot receive email.&lt;br /&gt;`SMTP_INVALID`: the domain has no properly configured SMTP server.&lt;br /&gt;`EMAIL_ACCOUNT_MISSING`: the mailbox does not exist at the domain.&lt;br /&gt;`MAILBOX_FULL`: the mailbox exists but is full. |
+| `deliverability` | `string \| null \| null` | No | A graded confidence level for whether mail sent to this address will arrive, where `is_verified` is a single boolean. One of:&lt;br /&gt;&lt;br /&gt;`DELIVERABLE`: the mailbox exists and can receive mail.&lt;br /&gt;`LIKELY_DELIVERABLE`: probably deliverable, for example the domain accepts all addresses (catch-all) so the individual mailbox cannot be confirmed.&lt;br /&gt;`UNLIKELY_DELIVERABLE`: probably not deliverable, for example the mailbox is full.&lt;br /&gt;`UNDELIVERABLE`: the address cannot receive mail, because of an invalid format, a domain that cannot receive email, or a mailbox that does not exist.&lt;br /&gt;`UNDETERMINED`: we could not reach a conclusion, for example the mail provider temporarily blocked or rate-limited our check. Safe to retry later, and does not consume a verification lookup. Also returned as `UNDETERMINED` for format-only checks (`features=format`), which do not evaluate this attribute. |
+| `success` | `boolean \| null` | No | Indicates if the request was successful or not |
+
+
+
+---
+
+## International Addresses
+
+### autocomplete
+
+`internationalAddresses.autocomplete`
+
+International Address Autocomplete API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.internationalAddresses.autocomplete({ country: 'GB', q: '10 Downing Street' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | ISO 3166 alpha-2 country code. |
+| `q` | `string` | Yes | The partial address being searched. Max length 200 characters. |
+| `max` | `number` | No | The maximum number of results to return. Between 1 and 15 (inclusive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completions` | `object[] \| null` | No | — |
+| `success` | `boolean \| null` | No | Returns true if the service ran successfully. |
+
+<AccordionGroup>
+<Accordion title="completions full type">
+
+```ts
+{
+  id?: string | null,
+  full_address?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`internationalAddresses.get`
+
+International Address Metadata API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.internationalAddresses.get({ country: 'GB', id: 'address-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | ISO 3166 alpha-2 country code. |
+| `id` | `string` | Yes | Unique address identifier obtained from the Address Autocomplete API. |
+| `gps` | `0 \| 1` | No | Include GPS coordinates in the results if available (0 or 1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique address identifier. |
+| `address` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `position` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | Returns true if the service ran successfully. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```ts
+{
+  full_address?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  address_line_combined?: string | null,
+  city?: string | null,
+  city_line?: string | null,
+  state?: string | null,
+  postcode?: string | null,
+  country_name?: string | null,
+  country_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  street?: string | null,
+  street_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="position full type">
+
+```ts
+{
+  latitude?: number | null,
+  longitude?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Nz Addresses
+
+### autocomplete
+
+`nzAddresses.autocomplete`
+
+Address Autocomplete API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.nzAddresses.autocomplete({ q: '184 will' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The partial address being searched |
+| `delivered` | `0 \| 1` | No | This filter determines if the results are either delivered or not delivered by NZ Post: * `0` A rarely used option that excludes addresses that NZ Post deliver to. * `1` - Only returns addresses that are delivered to by NZ Post. * Omit to not filter. Returns delivered and non-delivered addresses in the response. |
+| `post_box` | `0 \| 1` | No | This filter includes/excludes PO Box style addresses. * `0` - Excludes PO Box type addresses from being returned in the response. * `1` - Returns only PO Box, Private Bag, Community Mailbox and Counter Delivery address types. * Omit to not filter. Returns PO Box type and standard addresses in the response. |
+| `rural` | `0 \| 1` | No | This filter includes/excludes rural/urban addresses: * `0` - Excludes addresses likely to be considered rural by a courier company. * `1` - A rarely used option that returns rural addresses only. * Omit to not filter. Returns rural and urban addresses in the response |
+| `strict` | `0 \| 1 \| 2` | No | Determines how closely matched the results should be to the `q` parameter: * `0` - Normal search - Allows some address elements to be omitted but does not allow spelling errors. * `1` - Strict search - Requires all address elements entered in `q` to be ordered and spelt correctly. * `2` - Fuzzy search - Allows spelling errors and inaccurate address elements. |
+| `region_code` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| A \| B \| C \| D \| E \| F \| G \| H` | No | Only return addresses within the boundary of the selected region (Regional Authority): * `1` - Only returns addresses from the Auckland Region * `2` - Only returns addresses from the Bay of Plenty Region * `3` - Only returns addresses from the Canterbury Region * `4` - Only returns addresses from the Gisbourne Region * `5` - Only returns addresses from the Hawke's Bay Region * `6` - Only returns addresses from the Manawatu-Wanganui Region * `7` - Only returns addresses from the Marlborough Region * `8` - Only returns addresses from the Nelson Region * `9` - Only returns addresses from the Northland Region * `A` - Only returns addresses from the Otago Region * `B` - Only returns addresses from the Southland Region * `C` - Only returns addresses from the Taranaki Region * `D` - Only returns addresses from the Tasman Region * `E` - Only returns addresses from the Waikato Region * `F` - Only returns addresses from the Wellington Region * `G` - Only returns addresses from the West Coast Region * `H` - Only returns addresses from the Chatham Islands Region * Omit to not filter. Returns addresses from all Regions |
+| `max` | `number` | No | The maximum number of results to return. The default is 10 results. |
+| `highlight` | `1` | No | Returns an additional attribute in the response called highlighted_a. This attribute wraps the matching terms in the address with `<span class='af_hl'></span>` in order to highlight those terms: * `1` - Highlighted. * Omit to not return additional `highlighted_a` property |
+| `ascii` | `1` | No | Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completions` | `object[] \| null` | No | The API response will contain all the addresses and associated IDs (pxid) in the format requested in the API request. |
+| `success` | `boolean \| null` | No | Indicates if the request was successful or not. |
+
+<AccordionGroup>
+<Accordion title="completions full type">
+
+```ts
+{
+  a?: string | null,
+  pxid?: string | null,
+  v?: number | null,
+  highlighted_a?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`nzAddresses.get`
+
+Address Metadata API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.nzAddresses.get({ pxid: '2-.F.1W.p.0G1Jx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pxid` | `string` | No | Unique address identifier obtained from the NZ Address Autocomplete or NZ Address Bounding Box APIs. You must supply either a pxid or dpid field. |
+| `dpid` | `string` | No | Unique reference number assigned to a delivery address by NZ Post. You must supply either a pxid or dpid field. |
+| `census` | `2018 \| 2023` | No | Desired data source for Statistics NZ metadata. |
+| `ascii` | `1` | No | Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `a` | `string \| null` | No | Canonical address as supplied by Land Information New Zealand or NZ Post. |
+| `postal` | `string \| null` | No | Associated postal address when supplied by NZ Post. Field will be omitted if this address is not delivered to by NZ Post. |
+| `building_name` | `string \| null` | No | Holds the building or property name. |
+| `unit_type` | `string \| null` | No | Describes the category of a sub-dwelling. |
+| `unit_identifier` | `string \| null` | No | Identifies a specific sub dwelling. Can be alpha, number or a combination. |
+| `floor` | `string \| null` | No | The level number and level type in a multi-story building. |
+| `number` | `string \| null` | No | The street number of the address. Also populated with the box number for PO Box type addresses. |
+| `alpha` | `string \| null` | No | Holds the alpha component of a street number. In the address 1B High Street, B is the alpha. |
+| `street` | `string \| null` | No | Holds the full name of the street. Note The street attribute also includes the Street Type. |
+| `street_name` | `string \| null` | No | Holds the name of the street. |
+| `post_street` | `string \| null` | No | Holds the street name and type from NZ Post, it will be omitted if the address is not delivered to by NZ Post. |
+| `post_street_name` | `string \| null` | No | Holds the street name from NZ Post, it will be omitted if the address is not delivered to by NZ Post. |
+| `street_type` | `string \| null` | No | The type of street. |
+| `street_suffix` | `string \| null` | No | The suffix of the street. Typically contains a compass direction. |
+| `suburb` | `string \| null` | No | The suburb or locality of the address as assigned by Land Information New Zealand. |
+| `city` | `string \| null` | No | The city, town or locality name as assigned by Land Information New Zealand. |
+| `box_type` | `string \| null` | No | The type of PO Box/CMB/Private Bag/Counter Delivery. |
+| `lobby_name` | `string \| null` | No | The name of the NZ Post outlet or Agency outlet where the PO Box, Private Bag or Counter Delivery is located. |
+| `rd_number` | `string \| null` | No | The rural delivery number assigned by NZ Post to a rural address. |
+| `post_suburb` | `string \| null` | No | Name of the suburb when supplied by NZ Post. |
+| `mailtown` | `string \| null` | No | Name of the town/city when supplied by NZ Post. |
+| `postcode` | `string \| null` | No | Holds the four digit postcode. |
+| `dpid` | `string \| null` | No | A unique reference number assigned to each delivery address by NZ Post. |
+| `primary_parcel_id` | `string \| null` | No | The unique identifier of the portion of land associated with the selected address. |
+| `x` | `string \| null` | No | Longitude coordinate (in WGS84 format). |
+| `y` | `string \| null` | No | Latitude coordinate (in WGS84 format). |
+| `meshblock` | `string \| null` | No | The meshblock identifier for the requested census dataset (see census parameter). If not specified, the meshblock returned is from the 2023 census. |
+| `sa1_id` | `string \| null` | No | Statistical area 1 |
+| `sa2_id` | `string \| null` | No | Statistical area 2 ID |
+| `sa2` | `string \| null` | No | Statistical area 2 name |
+| `rural` | `boolean \| null` | No | An indicator to help determine if this address is located in a rural setting. Note Different courier companies have different rural/urban boundaries so this determination should be confirmed by your delivery agent. |
+| `ur` | `string \| null` | No | Urban rural name (2018 census only) |
+| `ur_id` | `string \| null` | No | Urban rural ID (2018 census only) |
+| `iur` | `string \| null` | No | Urban rural indicator name (2018 census only) |
+| `iur_id` | `string \| null` | No | Urban rural indicator ID (2018 census only) |
+| `aims_road_section_id` | `string \| null` | No | The unique road section identifier from Land Information New Zealand (LINZ). |
+| `postal_line_1` | `string \| null` | No | Postal address line 1 |
+| `postal_line_2` | `string \| null` | No | Postal address line 2 |
+| `postal_line_3` | `string \| null` | No | Postal address line 3 |
+| `postal_line_4` | `string \| null` | No | Postal address line 4 |
+| `postal_line_5` | `string \| null` | No | Postal address line 5 |
+| `region` | `string \| null` | No | The Regional Authority in which this address exists. Note Regional Authorities are the top tier of local government in New Zealand. |
+| `region_id` | `string \| null` | No | Region ID (2018 census only) |
+| `ta` | `string \| null` | No | The Territorial Authority in which this address exists. Territorial authorities are the second tier of local government in New Zealand. |
+| `ta_id` | `string \| null` | No | Territorial Authority ID (2018 census only) |
+| `sufi` | `number \| null` | No | Same as `aims_address_id`, returned as integer. |
+| `con` | `string \| null` | No | Constituency name (2018 census only) |
+| `con_id` | `string \| null` | No | Constituency ID (2018 census only) |
+| `maoricon` | `string \| null` | No | Maori Constituency name (2018 census only) |
+| `maoricon_id` | `string \| null` | No | Maori Constituency ID (2018 census only) |
+| `ward` | `string \| null` | No | Ward name (2018 census only) |
+| `ward_id` | `string \| null` | No | Ward ID (2018 census only) |
+| `cb` | `string \| null` | No | Community Board name (2018 census only) |
+| `cb_id` | `string \| null` | No | Community Board ID (2018 census only) |
+| `tasub` | `string \| null` | No | Territorial Authority Subdivision name (2018 census only) |
+| `tasub_id` | `string \| null` | No | Territorial Authority Subdivision ID (2018 census only) |
+| `landwater` | `string \| null` | No | Land/Water description (2018 census only) |
+| `landwater_id` | `string \| null` | No | Land/Water ID (2018 census only) |
+| `address_line_1` | `string \| null` | No | First line of the non-suburb/city/postcode portion of the address |
+| `address_line_2` | `string \| null` | No | Second line of the non-suburb/city/postcode portion of the address. |
+| `pxid` | `string \| null` | No | Unique address identifier. |
+| `success` | `boolean \| null` | No | Indicates if the request was successful or not. |
+
+
+
+---
+
+### reverseGeocode
+
+`nzAddresses.reverseGeocode`
+
+Address Reverse Geocode API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.nzAddresses.reverseGeocode({ x: '174.7735', y: '-41.2905' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x` | `string` | Yes | Longitude in WGS84 format. |
+| `y` | `string` | Yes | Latitude in WGS84 format. |
+| `max` | `number` | No | Maximum number of results to return (1–100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True if the query completed successfully. |
+| `completions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="completions full type">
+
+```ts
+{
+  a?: string | null,
+  pxid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verify
+
+`nzAddresses.verify`
+
+Address Verification API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.nzAddresses.verify({ q: '184 Willis Street, Te Aro, Wellington 6011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The address to be verified. |
+| `post_box` | `0 \| 1` | No | This filter includes/excludes PO Box style addresses. * `0` - Excludes PO Box type addresses from being returned in the response. * `1` - Returns only PO Box, Private Bag, Community Mailbox and Counter Delivery address types. * Omit to not filter. Returns PO Box type and standard addresses in the response. |
+| `region_code` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| A \| B \| C \| D \| E \| F \| G \| H` | No | Will only match and return an address if exists within the selected region (Regional Authority). Including a region can improve your match success rate as it removes the possibility of matching addresses outside the selected region. * `1` - Only returns addresses from the Auckland Region * `2` - Only returns addresses from the Bay of Plenty Region * `3` - Only returns addresses from the Canterbury Region * `4` - Only returns addresses from the Gisbourne Region * `5` - Only returns addresses from the Hawke's Bay Region * `6` - Only returns addresses from the Manawatu-Wanganui Region * `7` - Only returns addresses from the Marlborough Region * `8` - Only returns addresses from the Nelson Region * `9` - Only returns addresses from the Northland Region * `A` - Only returns addresses from the Otago Region * `B` - Only returns addresses from the Southland Region * `C` - Only returns addresses from the Taranaki Region * `D` - Only returns addresses from the Tasman Region * `E` - Only returns addresses from the Waikato Region * `F` - Only returns addresses from the Wellington Region * `G` - Only returns addresses from the West Coast Region * `H` - Only returns addresses from the Chatham Islands Region * Omit to not filter. Returns addresses from all Regions |
+| `census` | `2018 \| 2023` | No | Desired data source for Statistics NZ metadata. |
+| `ascii` | `1` | No | Set to `1` to reformat special characters like macrons and other accents characters with their ASCII equivalent (e.g. *Pōneke* and *Café* will be returned as *Poneke* and *Cafe*). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pxid` | `string \| null` | No | Unique address identifier. |
+| `a` | `string \| null` | No | Canonical address as supplied by Land Information New Zealand or NZ Post. |
+| `aims_address_id` | `string \| null` | No | The unique identifier from Land Information New Zealand (LINZ). |
+| `ta_id` | `string \| null` | No | Territorial Authority ID (2018 census only) |
+| `ta` | `string \| null` | No | The Territorial Authority in which this address exists. Territorial authorities are the second tier of local government in New Zealand. |
+| `tasub_id` | `string \| null` | No | Territorial Authority Subdivision ID (2018 census only) |
+| `tasub` | `string \| null` | No | Territorial Authority Subdivision name (2018 census only) |
+| `number` | `string \| null` | No | The street number of the address. Also populated with the box number for PO Box type addresses. |
+| `floor` | `string \| null` | No | The level number and level type in a multi-story building. |
+| `box_type` | `string \| null` | No | The type portion of a PO Box address, including `PO Box`, `Locked Bag`, `GPO Box`, `CMB`, `RMS`, `Care PO`, `MS` and `RSD` |
+| `building_name` | `string \| null` | No | Holds the building or property name. |
+| `post_street` | `string \| null` | No | Holds the street name and type from NZ Post, it will be omitted if the address is not delivered to by NZ Post. |
+| `post_street_name` | `string \| null` | No | Holds the street name from NZ Post, it will be omitted if the address is not delivered to by NZ Post. |
+| `post_suburb` | `string \| null \| null` | No | Postal suburb (if available). |
+| `postal` | `string \| null \| null` | No | Postal address (if NZ Post delivers here). |
+| `street_suffix` | `string \| null` | No | The suffix of the street. Typically contains a compass direction. |
+| `sufi` | `number \| null` | No | Same as `aims_address_id`, returned as integer. |
+| `unit_identifier` | `string \| null` | No | Identifies a specific sub-dwelling. Can be an alpha, number or a combination. |
+| `unit_type` | `string \| null` | No | Describes the category of a sub-dwelling. |
+| `x` | `string \| null` | No | Longitude coordinate (in WGS84 format). |
+| `y` | `string \| null` | No | Latitude coordinate (in WGS84 format). |
+| `postcode` | `string \| null` | No | Holds the four digit postcode. |
+| `alpha` | `string \| null \| null` | No | Alpha suffix from address (e.g. "B" in "1B"). |
+| `street` | `string \| null` | No | Holds the full name of the street. Note The street attribute also includes the Street Type. |
+| `street_name` | `string \| null` | No | Holds the name of the street. |
+| `street_type` | `string \| null` | No | The type of street. |
+| `city` | `string \| null` | No | The city, town or locality name as assigned by Land Information New Zealand. |
+| `suburb` | `string \| null` | No | The suburb or locality of the address as assigned by Land Information New Zealand. |
+| `dpid` | `string \| null \| null` | No | Unique identifier from NZ Post. |
+| `region_id` | `string \| null` | No | Region ID (2018 census only) |
+| `region` | `string \| null` | No | The Regional Authority in which this address exists. Note Regional Authorities are the top tier of local government in New Zealand. |
+| `postal_line_1` | `string \| null` | No | Postal address line 1 |
+| `postal_line_2` | `string \| null` | No | Postal address line 2 |
+| `postal_line_3` | `string \| null` | No | Postal address line 3 |
+| `postal_line_4` | `string \| null \| null` | No | NZ Post Line 4 |
+| `postal_line_5` | `string \| null \| null` | No | NZ Post Line 5 |
+| `rd_number` | `string \| null \| null` | No | NZ Post rural delivery number. |
+| `rural` | `boolean \| null` | No | An indicator to help determine if this address is located in a rural setting. Note Different courier companies have different rural/urban boundaries so this determination should be confirmed by your delivery agent. |
+| `address_line_1` | `string \| null` | No | First line of the non-suburb/city/postcode portion of the address |
+| `primary_parcel_id` | `string \| null` | No | The unique identifier of the portion of land associated with the selected address. |
+| `meshblock` | `string \| null` | No | The meshblock identifier for the requested census dataset (see census parameter). If not specified, the meshblock returned is from the 2023 census. |
+| `sa1_id` | `string \| null` | No | Statistical area 1 (2018 census only) |
+| `sa2_id` | `string \| null` | No | Statistical area 2 ID (2018 census only) |
+| `sa2` | `string \| null` | No | Statistical area 2 name (2018 census only) |
+| `cb_id` | `string \| null` | No | Community Board ID (2018 census only) |
+| `cb` | `string \| null` | No | Community Board name (2018 census only) |
+| `ward_id` | `string \| null` | No | Ward ID (2018 census only) |
+| `ward` | `string \| null` | No | Ward name (2018 census only) |
+| `con_id` | `string \| null` | No | Constituency ID (2018 census only) |
+| `con` | `string \| null` | No | Constituency name (2018 census only) |
+| `maoricon_id` | `string \| null` | No | Maori Constituency ID (2018 census only) |
+| `maoricon` | `string \| null` | No | Maori Constituency name (2018 census only) |
+| `iur_id` | `string \| null` | No | Urban rural indicator ID (2018 census only) |
+| `iur` | `string \| null` | No | Urban rural indicator name (2018 census only) |
+| `ur_id` | `string \| null` | No | Urban rural ID (2018 census only) |
+| `ur` | `string \| null` | No | Urban rural name (2018 census only) |
+| `landwater_id` | `string \| null` | No | Land/Water ID (2018 census only) |
+| `landwater` | `string \| null` | No | Land/Water description (2018 census only) |
+| `supplementary` | `string \| null` | No | Additional words such as addressee, recipient or building name that are included in the queried address string but are not part of the official verified address. You may wish to save the supplementary value and include it when printing delivery labels. |
+| `success` | `boolean \| null` | No | Indicates if the request was successful or not. |
+| `matched` | `boolean \| null` | No | Indicates if the address has been matched or not. |
+
+
+
+---
+
+## Nz Locations
+
+### autocomplete
+
+`nzLocations.autocomplete`
+
+Location Autocomplete API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.nzLocations.autocomplete({ q: 'rankin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The query string to be matched with the location. |
+| `street` | `0 \| 1` | No | Set to 0 to exclude streets, 1 to include only streets. |
+| `suburb` | `0 \| 1` | No | Set to 0 to exclude suburbs, 1 to include only suburbs. |
+| `city` | `0 \| 1` | No | Set to 0 to exclude cities, 1 to include only cities. |
+| `region` | `0 \| 1` | No | Set to 0 to exclude regions, 1 to include only regions. |
+| `region_code` | `string` | No | Restricts results to a region. Valid codes include: Auckland `1`, Bay of Plenty `2`, Canterbury `3`, Gisborne `4`, Hawke's Bay `5`, Manawatū-Whanganui `6`, Marlborough `7`, Nelson `8`, Northland `9`, Otago `A`, Southland `B`, Taranaki `C`, Tasman `D`, Waikato `E`, Wellington `F`, West Coast `G`, Chatham Islands `H`. |
+| `strict` | `0 \| 1 \| 2` | No | Match strictness: - `0`: normal (no spelling errors) - `1`: strict (must be ordered and spelled correctly) - `2`: fuzzy (allows misspelling) |
+| `max` | `number` | No | Max results to return (1–100). |
+| `highlight` | `0 \| 1` | No | Set to 1 to return an attribute `highlighted_a` which wraps matched text with `<span class='af_hl'></span>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completions` | `object[] \| null` | No | — |
+| `success` | `boolean \| null` | No | True if the request completed successfully. |
+
+<AccordionGroup>
+<Accordion title="completions full type">
+
+```ts
+{
+  a?: string | null,
+  pxid?: string | null,
+  highlighted_a?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`nzLocations.get`
+
+Location Metadata API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.nzLocations.get({ pxid: '1-.B.11.4.2H' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pxid` | `string` | Yes | Unique address identifier from the Location Autocomplete API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pxid` | `string \| null` | No | The unique location identifier. |
+| `a` | `string \| null` | No | Canonical location string. |
+| `x` | `number \| null` | No | Longitude in WGS84. |
+| `y` | `number \| null` | No | Latitude in WGS84. |
+| `success` | `boolean \| null` | No | Whether the request completed successfully. |
+| `street` | `string \| null` | No | Street name and type (from LINZ). |
+| `suburb` | `string \| null` | No | Suburb or locality name (from LINZ). |
+| `city` | `string \| null` | No | City, town, or locality (from LINZ). |
+| `region` | `string \| null` | No | Regional Authority (from LINZ). |
+
+
+
+---
+
+## Nz Points Of Interest
+
+### autocomplete
+
+`nzPointsOfInterest.autocomplete`
+
+POI Autocomplete API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.nzPointsOfInterest.autocomplete({ q: 'auckland hospital' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The query string to match against POI names and addresses. |
+| `max` | `number` | No | Maximum number of results to return (1–100). |
+| `highlight` | `0 \| 1` | No | Set to `1` to include `highlighted_name_and_address` in results, wrapping matched text with `<span class='af_hl'></span>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completions` | `object[] \| null` | No | — |
+| `success` | `boolean \| null` | No | True if the request was successful. |
+
+<AccordionGroup>
+<Accordion title="completions full type">
+
+```ts
+{
+  name_and_address?: string | null,
+  id?: string | null,
+  highlighted_name_and_address?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`nzPointsOfInterest.get`
+
+The Points of Interest Metadata API is used to collect metadata for a POI selected from the Points of Interest Autocomplete API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.nzPointsOfInterest.get({ id: '2457' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique POI identifier from the autocomplete API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pxid` | `string \| null` | No | The unique point of interest identifier. |
+| `name` | `string \| null` | No | Name of the point of interest. |
+| `x` | `string \| null` | No | Longitude (WGS84). |
+| `y` | `string \| null` | No | Latitude (WGS84). |
+| `address_pxid` | `string \| null` | No | Unique identifier for the associated address. |
+| `number` | `string \| null` | No | Street number (or PO box number). |
+| `alpha` | `string \| null \| null` | No | Alpha suffix from address (e.g. "B" in "1B"). |
+| `postcode` | `string \| null` | No | Four-digit postcode. |
+| `rd_number` | `string \| null \| null` | No | NZ Post rural delivery number. |
+| `a` | `string \| null` | No | Canonical full address. |
+| `postal` | `string \| null \| null` | No | Postal address (if NZ Post delivers here). |
+| `mailtown` | `string \| null \| null` | No | Mailtown from NZ Post (if available). |
+| `post_suburb` | `string \| null \| null` | No | Postal suburb (if available). |
+| `ta` | `string \| null` | No | Territorial Authority (LINZ). |
+| `aims_address_id` | `number \| null` | No | LINZ AIMS Address ID. |
+| `sufi` | `number \| null` | No | Same as `aims_address_id`, returned as integer. |
+| `street_type` | `string \| null \| null` | No | Street type (e.g. Road, Avenue). |
+| `building_name` | `string \| null \| null` | No | Building name if available. |
+| `city` | `string \| null` | No | City, town or locality. |
+| `suburb` | `string \| null` | No | Suburb or locality. |
+| `region` | `string \| null` | No | Regional Authority. |
+| `street` | `string \| null` | No | Full street name and type. |
+| `postal_line_1` | `string \| null \| null` | No | NZ Post Line 1 |
+| `postal_line_2` | `string \| null \| null` | No | NZ Post Line 2 |
+| `postal_line_3` | `string \| null \| null` | No | NZ Post Line 3 |
+| `postal_line_4` | `string \| null \| null` | No | NZ Post Line 4 |
+| `postal_line_5` | `string \| null \| null` | No | NZ Post Line 5 |
+| `meshblock` | `string \| null \| null` | No | Meshblock identifier for census. |
+| `dpid` | `string \| null \| null` | No | Unique identifier from NZ Post. |
+| `success` | `boolean \| null` | No | Whether the request was successful. |
+
+
+
+---
+
+## Phones
+
+### verify
+
+`phones.verify`
+
+Phone Verification API.
+
+**Risk:** `read`
+
+```ts
+await corsair.addressfinder.api.phones.verify({ phone_number: '0211234567', default_country_code: 'NZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The phone number to be verified. |
+| `default_country_code` | `string` | Yes | The iso2 country code to be used by default when the phone number does not include a country calling code. |
+| `mobile_only` | `boolean` | No | Require that the supplied number is a mobile phone. |
+| `timeout` | `number` | No | Maximum wait time permitted when verifying the number. If exceeded, will return a status of indeterminate. |
+| `allowed_country_codes` | `string` | No | Require that the supplied phone number is registered in one of these supplied countries (comma separated using iso2 codes). |
+| `verify_format_only` | `boolean` | No | Set to `true` to validate the syntax and number range of the phone number only. The network check for a connection status is skipped, so `line_status` is not returned and `line_type` is derived from the number range alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_verified` | `boolean \| null` | No | Indicates if the phone number is verified. |
+| `line_type` | `string \| null` | No | The type of phone line the number is connected to. |
+| `line_status` | `string \| null` | No | The connection status of the supplied number. Returned as `null` when `verified_format_only` is set to `true`. |
+| `line_status_reason` | `string \| null` | No | Insights of the line_status result. |
+| `country_code` | `string \| null` | No | The two character ISO code of the country of the phone number. |
+| `calling_code` | `string \| null` | No | The country calling code of the phone number. |
+| `raw_national` | `string \| null` | No | The national phone number without any whitespace or punctuation. |
+| `formatted_national` | `string \| null` | No | The formatted national phone number including country-specific whitespace and punctuation. |
+| `raw_international` | `string \| null` | No | The international phone number in E.164 format. |
+| `formatted_international` | `string \| null` | No | The formatted international phone number including country-specific whitespace. |
+| `not_verified_code` | `string \| null` | No | A code indicating why the number did not verify. |
+| `not_verified_reason` | `string \| null` | No | If the number did not verify, this will contain a short description of the failure reason. |
+| `success` | `boolean \| null` | No | Indicates if the request was successful or not |
+
+
+
+---
