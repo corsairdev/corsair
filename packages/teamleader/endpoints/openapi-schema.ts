@@ -103,11 +103,21 @@ function isNullSchema(value: unknown): boolean {
 	return isRecord(value) && value.type === 'null';
 }
 
-/** `{ required: [...] }` alone: "provide either id or name", not a shape of its own. */
+/** Keys that only annotate a schema, so a member holding just these and `required` adds no shape. */
+const ANNOTATION_KEYS = new Set(['description', 'title']);
+
+/**
+ * `{ required: [...] }`, maybe with a description: "provide either id or name",
+ * not a shape of its own (files.list's filter labels each alternative).
+ */
 // `unknown` is necessary because union members are provider JSON Schema values of any shape.
 function isConstraintOnly(value: unknown): boolean {
 	return (
-		isRecord(value) && Object.keys(value).every((key) => key === 'required')
+		isRecord(value) &&
+		Array.isArray(value.required) &&
+		Object.keys(value).every(
+			(key) => key === 'required' || ANNOTATION_KEYS.has(key),
+		)
 	);
 }
 

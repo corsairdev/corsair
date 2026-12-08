@@ -272,7 +272,7 @@ pnpm add @corsair-dev/teamleader
 | `teams.list` | `teamleader.api.teams.list` | `read` | Gets a list of all teams. Takes `filter`, `sort`. Filters: `ids`, `term`, `team_lead_id`. Sorts with `sort: [{ field, order }]`, field one of `name`, order `asc` or `desc`. |
 | `tickets.addInternalMessage` | `teamleader.api.tickets.addInternalMessage` | `write` | Adds an internal message to a ticket. Needs `id`, `body`. |
 | `tickets.addReply` | `teamleader.api.tickets.addReply` | `destructive` | Adds a message to a ticket. The reply is emailed to the customer on the ticket. Needs `id`, `body`. |
-| `tickets.create` | `teamleader.api.tickets.create` | `write` | Create a ticket. Needs `subject`, `customer`, `ticket_status_id`. Answers with the new record's `id` and `type`. |
+| `tickets.create` | `teamleader.api.tickets.create` | `destructive` | Create a ticket. With `initial_reply` left out (Teamleader's default, `automatic`), Teamleader emails the customer the autoreply set up on the account; pass `initial_reply: 'disabled'` to create the ticket without it. Needs `subject`, `customer`, `ticket_status_id`. Answers with the new record's `id` and `type`. |
 | `tickets.get` | `teamleader.api.tickets.get` | `read` | Get details for a single ticket. Needs `id`. |
 | `tickets.getMessage` | `teamleader.api.tickets.getMessage` | `read` | Gets the ticket message. Takes `message_id`. |
 | `tickets.importMessage` | `teamleader.api.tickets.importMessage` | `write` | Imports an existing message to a ticket. Needs `id`, `body`, `sent_by`, `sent_at`. |

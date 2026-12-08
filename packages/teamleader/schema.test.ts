@@ -82,6 +82,27 @@ describe('schemas', () => {
 		}
 	});
 
+	it('takes a files.list filter with subject or ids, and nothing short of one', () => {
+		// The spec's anyOf members carry a description beside `required`; they
+		// are still alternatives on the filter object, not shapes of their own.
+		const schema = getTeamleaderInputSchema('files.list');
+		const ok = (filter: unknown) => schema.safeParse({ filter }).success;
+		expect(ok({ ids: ['f-1'] })).toBe(true);
+		expect(ok({ subject: { type: 'company', id: 'c-1' } })).toBe(true);
+		expect(ok({ subject: { type: 'deal', id: 'd-1' }, term: 'cafe' })).toBe(
+			true,
+		);
+		expect(ok({})).toBe(false);
+		expect(ok({ term: 'cafe' })).toBe(false);
+		expect(ok(false)).toBe(false);
+		expect(ok({ subject: { type: 'spaceship', id: 'x' } })).toBe(false);
+		const refused = schema.safeParse({ filter: {} });
+		expect(refused.success).toBe(false);
+		expect(JSON.stringify(refused.error?.issues)).toContain(
+			'Teamleader needs at least one of: subject, ids',
+		);
+	});
+
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
 		for (const operation of teamleaderOperations) {
@@ -116,6 +137,53 @@ describe('risk levels (R8)', () => {
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
+	});
+
+	it('marks the sends, money moves and outside deliveries destructive', () => {
+		// Besides deletes: what reaches a customer (tickets.create sends the
+		// account's autoreply unless initial_reply is 'disabled'), books or moves
+		// money, or hands account data to an outside URL.
+		const destructive = teamleaderOperations
+			.filter((o) => !/\.(delete|deleteMany)$/.test(o.id))
+			.filter(
+				(o) =>
+					teamleaderEndpointMeta[o.id as keyof typeof teamleaderEndpointMeta]
+						.riskLevel === 'destructive',
+			)
+			.map((o) => o.id)
+			.sort();
+		expect(destructive).toEqual([
+			'creditNotes.sendViaPeppol',
+			'events.cancel',
+			'incomingCreditNotes.registerPayment',
+			'incomingCreditNotes.removePayment',
+			'incomingCreditNotes.sendToBookkeeping',
+			'incomingCreditNotes.updatePayment',
+			'incomingInvoices.registerPayment',
+			'incomingInvoices.removePayment',
+			'incomingInvoices.sendToBookkeeping',
+			'incomingInvoices.updatePayment',
+			'invoices.book',
+			'invoices.credit',
+			'invoices.creditPartially',
+			'invoices.registerPayment',
+			'invoices.removePayments',
+			'invoices.send',
+			'invoices.sendViaPeppol',
+			'invoices.updateBooked',
+			'quotations.send',
+			'receipts.registerPayment',
+			'receipts.removePayment',
+			'receipts.sendToBookkeeping',
+			'receipts.updatePayment',
+			'subscriptions.create',
+			'subscriptions.deactivate',
+			'subscriptions.update',
+			'tickets.addReply',
+			'tickets.create',
+			'webhooks.register',
+			'webhooks.unregister',
+		]);
 	});
 
 	it('marks the read methods read and every other method a change', () => {

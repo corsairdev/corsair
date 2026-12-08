@@ -2,10 +2,14 @@ import { z } from 'zod';
 import teamleaderManifestJson from '../teamleader-manifest.json';
 
 /**
- * teamleader-manifest.json is written from Teamleader's API documentation (https://developer.focus.teamleader.eu/docs/api/teamleader-api; Teamleader publishes no OpenAPI spec),
- * cut down to what this plugin uses: one entry per operation with its JSON
- * body schema as the input, the request and response kind and the response
- * schema, plus the component schemas they reference in
+ * teamleader-manifest.json is written from Teamleader's API documentation
+ * (https://developer.focus.teamleader.eu/docs/api/teamleader-api, API version 1.253.0),
+ * where each endpoint page carries its OpenAPI operation. Teamleader also publishes the
+ * whole spec as the npm package @teamleader/focus-api-specification; its 292 routes are
+ * the 291 here plus the deprecated users.getWeekSchedule. The manifest is cut down to
+ * what this plugin uses: one entry per operation with its JSON body schema as the
+ * input, the request and response kind and the response schema, plus the component
+ * schemas they reference in
  * `definitions`. Each operation's `id` is its Corsair name.
  *
  * The manifest is not run through zod at import: that would copy the JSON into

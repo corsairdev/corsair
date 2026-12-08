@@ -2119,9 +2119,9 @@ export const teamleaderEndpointMeta = {
 			'Adds a message to a ticket. The reply is emailed to the customer on the ticket. Needs `id`, `body`.',
 	},
 	'tickets.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create a ticket. Needs `subject`, `customer`, `ticket_status_id`. Answers with the new record's `id` and `type`.",
+			"Create a ticket. With `initial_reply` left out (Teamleader's default, `automatic`), Teamleader emails the customer the autoreply set up on the account; pass `initial_reply: 'disabled'` to create the ticket without it. Needs `subject`, `customer`, `ticket_status_id`. Answers with the new record's `id` and `type`.",
 	},
 	'tickets.get': {
 		riskLevel: 'read',

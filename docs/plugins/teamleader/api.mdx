@@ -5534,11 +5534,25 @@ await corsair.teamleader.api.files.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `any \| any` | Yes | Either `subject` or `ids` is required |
+| `filter` | `object` | Yes | Either `subject` or `ids` is required |
 | `page` | `object` | No | — |
 | `sort` | `object[]` | No | — |
 
 <AccordionGroup>
+<Accordion title="filter full type">
+
+```ts
+{
+  subject?: {
+    id?: string,
+    type?: string & (company | contact | deal | invoice | creditNote | meeting | product | project | nextgenProject | ticket)
+  },
+  ids?: string[],
+  term?: string
+}
+```
+</Accordion>
+
 <Accordion title="page full type">
 
 ```ts
@@ -18760,9 +18774,9 @@ await corsair.teamleader.api.tickets.addReply({
 
 `tickets.create`
 
-Create a ticket. Needs `subject`, `customer`, `ticket_status_id`. Answers with the new record's `id` and `type`.
+Create a ticket. With `initial_reply` left out (Teamleader's default, `automatic`), Teamleader emails the customer the autoreply set up on the account; pass `initial_reply: 'disabled'` to create the ticket without it. Needs `subject`, `customer`, `ticket_status_id`. Answers with the new record's `id` and `type`.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.teamleader.api.tickets.create({
