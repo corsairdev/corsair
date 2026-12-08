@@ -1,5 +1,5 @@
 import { asRecord } from 'corsair/core';
-import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
+import type { OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import { HydraDbApiError, HydraDbTransportError } from './errors';
 
@@ -138,7 +138,8 @@ export async function makeHydraDbRequest(
 		HEADERS: { Accept: 'application/json', 'API-Version': HYDRADB_API_VERSION },
 	};
 
-	const requestOptions: ApiRequestOptions = {
+	const requestOptions = {
+		includeServerRetryAfter: true,
 		method,
 		url: path,
 		query,

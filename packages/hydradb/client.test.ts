@@ -57,7 +57,8 @@ describe('makeHydraDbRequest', () => {
 
 		await makeHydraDbRequest(KEY, { method: 'GET', path: '/databases' });
 
-		const [config] = lastCall();
+		const [config, options] = lastCall();
+		expect(options).toMatchObject({ includeServerRetryAfter: true });
 		// corsair/http renders config.TOKEN as the Authorization: Bearer
 		// header (async-core/request.ts getHeaders).
 		expect(config.TOKEN).toBe(KEY);
