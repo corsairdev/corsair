@@ -1,0 +1,151 @@
+---
+title: "Smartsheet plugin"
+sidebarTitle: "Overview"
+description: "Read and update Smartsheet sheets, rows, columns, reports, dashboards, workspaces, users and webhooks (182 operations)."
+---
+
+Use **Smartsheet** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an API access token in Smartsheet under **Account &gt; Personal settings &gt; API Access** (or use an OAuth access token from your own Smartsheet app) and set it as `key`, or store it as the account's `api_key`. The token has the permissions of the Smartsheet user who made it.
+
+Smartsheet runs separate regions. Accounts on smartsheet.eu or smartsheet.au set `region` to `eu` or `au` (stored on the account as `region`); the default is `us` (api.smartsheet.com).
+
+Lists take `page` and `pageSize` (or `includeAll: true`); some newer lists page with `paginationType: token` and `lastKey`.
+
+Webhooks: create one with `webhooks.create`, store its `sharedSecret` as the account's `webhook_signature` (or pass `webhookSecret`), then enable it with `webhooks.update` (`enabled: true`). Smartsheet sends a verification challenge, which the plugin answers, and signs each callback with HMAC-SHA256 of the body. Callbacks are "skinny": they name the changed objects; read the sheet for the data.
+
+**What you get:**
+
+- 182 typed API operations
+- 4 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/smartsheet better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/smartsheet better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/smartsheet better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/smartsheet better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { smartsheet } from '@corsair-dev/smartsheet';
+
+export const corsair = createCorsair({
+	plugins: [
+		smartsheet(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Smartsheet API key before the first call: `pnpm corsair setup --plugin=smartsheet --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+smartsheet()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'smartsheet',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List sheets**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.smartsheet.api.sheets.list({});
+```
+
+
+**Add a row to a sheet**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.smartsheet.api.rows.add({
+	sheetId: 4583173393803140,
+	body: [{
+		toBottom: true,
+		cells: [{ columnId: 7960873114331012, value: 'Draft budget' }],
+	}],
+});
+```
+
+
+See the full list on the [API](/plugins/smartsheet/api) page.
+
+## Webhooks
+
+This plugin registers **4** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/smartsheet/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/smartsheet/api">
+    Every `smartsheet.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/smartsheet/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
