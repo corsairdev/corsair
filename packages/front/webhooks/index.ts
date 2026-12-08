@@ -74,10 +74,7 @@ function matchesChallenge(request: RawWebhookRequest) {
 }
 
 export function matchFrontWebhook(request: RawWebhookRequest) {
-	if (
-		header(request.headers, signatureHeader) &&
-		matchesChallenge(request)
-	)
+	if (header(request.headers, signatureHeader) && matchesChallenge(request))
 		return true;
 	const result = eventType.safeParse(decode(request.body));
 	return (
