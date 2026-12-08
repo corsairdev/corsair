@@ -884,6 +884,7 @@ export const BaseProviders = [
 	'tokenmetrics',
 	'toneden',
 	'tpscheck',
+	'transloadit',
 	'trello',
 	'triggercmd',
 	'tripadvisor',
@@ -1858,6 +1859,7 @@ export const ProviderDisplayNames = {
 	tokenmetrics: 'Token Metrics',
 	toneden: 'ToneDen',
 	tpscheck: 'TPSCheck',
+	transloadit: 'Transloadit',
 	trello: 'Trello',
 	triggercmd: 'TRIGGERcmd',
 	tripadvisor: 'Tripadvisor',
@@ -2839,6 +2841,7 @@ export type AllProviders =
 	| 'tokenmetrics'
 	| 'toneden'
 	| 'tpscheck'
+	| 'transloadit'
 	| 'trello'
 	| 'triggercmd'
 	| 'tripadvisor'
