@@ -119,7 +119,7 @@ it.each(events)(
 it('acknowledges Hub-verified delivery through the bound webhook without credentials', async () => {
 	const corsair = createCorsair({ plugins: [pinata()] });
 	const payload = {
-		event_type: 'ipfs.public.file_added',
+		event_type: 'ipfs.public.file_added' as const,
 		workspace_id: 'c7cb0028-f390-4bf1-8d9c-935c2f470d19',
 		timestamp: '2024-08-28T14:49:31.246596Z',
 		data: {},
