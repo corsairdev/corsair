@@ -1,0 +1,134 @@
+---
+title: "Axiom plugin"
+sidebarTitle: "Overview"
+description: "Query and ingest event data, and manage Axiom datasets, monitors, notifiers, dashboards, views, labels, tokens, users, and roles."
+---
+
+Use **Axiom** through Corsair: one client, typed API calls.
+
+Create an API token in Axiom under Settings &gt; API tokens with the dataset and organization capabilities the agent needs. Ingest and query run on the organization's edge deployment: set edgeRegion to eu-central-1 for EU Central 1 (AWS); the default is us-east-1. A personal access token also needs orgId (Settings &gt; General). For a named tenant, store the token, edge_region and org_id on its connected account; factory options configure only the default tenant. Axiom monitors notify through custom webhook notifiers that Axiom does not sign, so this plugin has no webhook receiver.
+
+**What you get:**
+
+- 95 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/axiom better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/axiom better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/axiom better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/axiom better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { axiom } from '@corsair-dev/axiom';
+
+export const corsair = createCorsair({
+	plugins: [
+		axiom(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Axiom API key before the first call: `pnpm corsair setup --plugin=axiom --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+axiom()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'axiom',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the newest events of a dataset**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.axiom.api.query.runApl({ apl: '[\'http-logs\'] | sort by _time desc | limit 10', startTime: '2026-12-01T00:00:00Z', endTime: '2026-12-08T00:00:00Z' });
+```
+
+
+**Mark a deployment on a dataset's charts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.axiom.api.annotations.create({
+	datasets: ['http-logs'],
+	type: 'deploy',
+	title: 'Production deployment',
+	description: 'Deploy of release 2.4.0',
+});
+```
+
+
+See the full list on the [API](/plugins/axiom/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/axiom/api">
+    Every `axiom.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
