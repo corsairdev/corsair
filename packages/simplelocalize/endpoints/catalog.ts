@@ -257,7 +257,7 @@ export const simplelocalizeEndpointMeta = {
 	'contributors.invite': {
 		riskLevel: 'destructive',
 		description:
-			'Invites a person to a project by email, as TRANSLATOR or ADMIN; SimpleLocalize emails them an invitation link. Translators can be limited to languages (WRITE_READ, READ or HIDDEN), tags and customers (WRITE_READ or HIDDEN) and given permissions (ALLOW or DENY each). Needs a paid plan; limited to 1 request per second. Needs a personal token (personal_access_token or the personalAccessToken option).',
+			'Invites a person to a project by email, as TRANSLATOR, DEVELOPER or ADMIN; SimpleLocalize emails them an invitation link. Translators can be limited to languages, tags and customers: each assignedLanguages, assignedTags and assignedCustomers entry takes access ALLOW or DENY, as do defaultLanguageAccess, defaultTagAccess and defaultCustomerAccess, and permissions are ALLOW or DENY each. Needs a paid plan; limited to 1 request per second. Needs a personal token (personal_access_token or the personalAccessToken option).',
 	},
 	'contributors.list': {
 		riskLevel: 'read',
@@ -322,12 +322,12 @@ export const simplelocalizeEndpointMeta = {
 	'files.import': {
 		riskLevel: 'destructive',
 		description:
-			"Imports a translation file (multipart field file) in uploadFormat (e.g. single-language-json, multi-language-json, yaml-en-template, android-strings, localizable-xcstrings, java-properties). languageKey names the language for single-language formats; namespace, tags and customerId apply to what's imported. importOptions: REPLACE_TRANSLATION_IF_FOUND overwrites existing translations, PUBLISH_AFTER_IMPORT publishes to Translation Hosting at once. Returns counts of keys and translations found and changed. Limited to 60 requests a minute per project.",
+			"Imports a translation file (multipart field file) in uploadFormat (e.g. single-language-json, multi-language-json, yaml, android-strings, localizable-xcstrings, java-properties). languageKey names the language for single-language formats; namespace, tags and customerId apply to what's imported. importOptions: REPLACE_TRANSLATION_IF_FOUND overwrites existing translations, PUBLISH_AFTER_IMPORT publishes to Translation Hosting at once. Returns counts of keys and translations found and changed. Limited to 60 requests a minute per project.",
 	},
 	'files.listFormats': {
 		riskLevel: 'read',
 		description:
-			'Lists the file formats SimpleLocalize imports and exports (the uploadFormat and downloadFormat values), with their options. Needs no key.',
+			'Lists the file formats SimpleLocalize imports and exports (the uploadFormat and downloadFormat values), with their options. SimpleLocalize answers it without a token, but the plugin still needs a connected account: it sends the project API key like every other call.',
 	},
 	'glossary.delete': {
 		riskLevel: 'destructive',
@@ -459,7 +459,7 @@ export const simplelocalizeEndpointMeta = {
 	'tags.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a tag: name (2 to 16 letters, digits, spaces, _, - or .) and color (a hex code without #, e.g. FF5733). Fails if the tag exists.',
+			'Creates a tag: name (2 to 16 letters, digits, spaces, _, - or .) and color (6 hex digits without #, e.g. FF5733). Fails if the tag exists.',
 	},
 	'tags.delete': {
 		riskLevel: 'destructive',
@@ -473,7 +473,7 @@ export const simplelocalizeEndpointMeta = {
 	'tags.update': {
 		riskLevel: 'write',
 		description:
-			"Renames a tag or changes its color (hex without #). Keys keep the tag under its new name. Fails if the tag doesn't exist.",
+			"Renames a tag: name is required and must differ from the current name (SimpleLocalize refuses the same name), and color (6 hex digits without #) can change with it. Keys keep the tag under its new name. Fails if the tag doesn't exist.",
 	},
 	'translationKeys.create': {
 		riskLevel: 'write',
@@ -531,7 +531,7 @@ export const simplelocalizeEndpointMeta = {
 	'translationKeys.updateDescription': {
 		riskLevel: 'write',
 		description:
-			'Sets the editor description of a translation key found by key and namespace; an empty or null description clears it. Up to 500 characters.',
+			"Sets the editor description of a translation key found by key and namespace; description '' clears it (null is not accepted). Up to 500 characters.",
 	},
 	'translationKeys.uploadScreenshot': {
 		riskLevel: 'write',
@@ -551,12 +551,12 @@ export const simplelocalizeEndpointMeta = {
 	'translations.update': {
 		riskLevel: 'write',
 		description:
-			"Sets one translation's text and review status (REVIEWED or NOT_REVIEWED), found by key, namespace and language (and customerId for a customer translation). Without text the text stays; without reviewStatus it becomes NOT_REVIEWED. Fails if the key, language or customer doesn't exist.",
+			"Sets one translation's text and review status (REVIEWED or NOT_REVIEWED), found by key, namespace and language (and customerId for a customer translation). text is required: to change only the review status, send the current text. Without reviewStatus the translation becomes NOT_REVIEWED. Fails if the key, language or customer doesn't exist.",
 	},
 	'translations.updateMany': {
 		riskLevel: 'write',
 		description:
-			"Updates up to 100 translations in one call, each as in translations.update (an omitted reviewStatus resets it to NOT_REVIEWED). Failed items don't fail the call: the answer lists them with their error.",
+			"Updates up to 100 translations in one call, each as in translations.update (text is required; an omitted reviewStatus resets it to NOT_REVIEWED). Failed items don't fail the call: the answer lists them with their error.",
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof simplelocalizeEndpointsNested

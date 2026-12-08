@@ -172,19 +172,25 @@ describe('every operation', () => {
 				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
 			);
 			expect(calls[0]?.method).toBe(operation.method);
+			const personalOnly = [
+				'/api/v2/projects',
+				'/api/v1/projects/{projectToken}/contributors',
+				'/api/v2/project/access',
+				'/api/v1/reports/members',
+			].includes(operation.path);
+			const withPersonal =
+				personalOnly ||
+				['/api/v1/comments', '/api/v1/community/suggestions'].includes(
+					operation.path,
+				);
 			expect([
+				operation.id,
 				calls[0]?.headers['x-simplelocalize-token'],
-				calls[0]?.headers['authorization'],
-			]).toContain(
-				[
-					'/api/v2/projects',
-					'/api/v1/projects/{projectToken}/contributors',
-					'/api/v2/project/access',
-					'/api/v1/reports/members',
-				].includes(operation.path)
-					? 'fixture-personal-token'
-					: KEY,
-			);
+			]).toEqual([operation.id, personalOnly ? undefined : KEY]);
+			expect([operation.id, calls[0]?.headers['authorization']]).toEqual([
+				operation.id,
+				withPersonal ? 'fixture-personal-token' : undefined,
+			]);
 			if (operation.request === 'json' && !operation.bodyField) {
 				const sent = JSON.parse(String(calls[0]?.body ?? '{}'));
 				const body = sent;

@@ -170,6 +170,9 @@ export async function makeSimpleLocalizeRequest(
 			throw withoutRequestData(error, ctx.key, base, [
 				...(options.sensitive ?? []),
 				...target.secrets,
+				// Core masks sensitive query values (`key`, `token`) on the error before
+				// this sees it, so the values come from the outgoing query.
+				...queryStrings(requestOptions.query),
 			]);
 		}
 		throw error;
@@ -207,7 +210,7 @@ export function withoutRequestData(
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = simplelocalizeErrorMessage(
 		error.status,
-		error.statusText,
+		reasonPhrase(error.status),
 		body,
 	);
 	return new ApiError(
@@ -223,7 +226,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText: reasonPhrase(error.status),
 			body,
 		},
 		message,
@@ -234,6 +237,23 @@ export function withoutRequestData(
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
+}
+
+/**
+ * A validation entry's location (`loc` or `path`): a string, or a list of
+ * names and indexes. Other members (objects, null) are left out, so a
+ * malformed body still gives the status error.
+ */
+// `unknown` because the location is untrusted provider JSON.
+function locationOf(value: unknown): string | undefined {
+	if (typeof value === 'string') return value.length > 0 ? value : undefined;
+	if (!Array.isArray(value)) return undefined;
+	const parts = value.filter(
+		(part): part is string | number =>
+			(typeof part === 'string' && part !== 'body') ||
+			(typeof part === 'number' && Number.isFinite(part)),
+	);
+	return parts.length > 0 ? parts.join('.') : undefined;
 }
 
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
@@ -258,13 +278,7 @@ function textOf(value: unknown): string | undefined {
 				// `unknown` because a validation entry's fields are narrowed one by one.
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
-				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
-					: typeof entry.path === 'string'
-						? entry.path
-						: Array.isArray(entry.path)
-							? entry.path.join('.')
-							: undefined;
+				const where = locationOf(entry.loc) ?? locationOf(entry.path);
 				return text && where ? `${where}: ${text}` : text;
 			})
 			.filter((part): part is string => typeof part === 'string')
@@ -318,6 +332,38 @@ export function simplelocalizeErrorMessage(
 	}
 	const text = `SimpleLocalize ${status}: ${reason || statusText || 'request failed'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
+}
+
+/**
+ * Standard reason phrases. The response's own reason phrase is never kept: a
+ * gateway can put request values in it.
+ */
+const REASON_PHRASES: Record<number, string> = {
+	400: 'Bad Request',
+	401: 'Unauthorized',
+	402: 'Payment Required',
+	403: 'Forbidden',
+	404: 'Not Found',
+	405: 'Method Not Allowed',
+	406: 'Not Acceptable',
+	408: 'Request Timeout',
+	409: 'Conflict',
+	410: 'Gone',
+	412: 'Precondition Failed',
+	413: 'Content Too Large',
+	415: 'Unsupported Media Type',
+	422: 'Unprocessable Entity',
+	423: 'Locked',
+	429: 'Too Many Requests',
+	500: 'Internal Server Error',
+	501: 'Not Implemented',
+	502: 'Bad Gateway',
+	503: 'Service Unavailable',
+	504: 'Gateway Timeout',
+};
+
+function reasonPhrase(status: number): string {
+	return REASON_PHRASES[status] ?? '';
 }
 
 /** Strings shorter than this are matched as whole words only... */
@@ -384,6 +430,21 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
+}
+
+/** String query values the call sent (list items too), read before core masks any of them. */
+function queryStrings(
+	// `unknown` because query values are validated scalars or lists.
+	query: Record<string, unknown> | undefined,
+): string[] {
+	if (!query) return [];
+	return Object.values(query).flatMap((value) =>
+		Array.isArray(value)
+			? value.filter((item): item is string => typeof item === 'string')
+			: typeof value === 'string'
+				? [value]
+				: [],
+	);
 }
 
 function escapeRegExp(text: string): string {

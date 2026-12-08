@@ -1,4 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import type {
 	SimpleLocalizeContext,
 	SimpleLocalizeKeyBuilderContext,
@@ -294,10 +295,11 @@ describe('personal token routes', () => {
 	});
 });
 
-it('creates a tag with the documented body (hex color without #) and answers success on an empty 200', async () => {
+it('creates a tag with the documented body (hex color without #) and answers success on the acknowledgement', async () => {
+	// The live answer to tags.create (12-08).
 	const fetch = jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValue(new Response(null, { status: 200 }));
+		.mockResolvedValue(Response.json({ msg: 'OK', status: 200 }));
 	await expect(
 		createSimpleLocalizeOperation('tags.create')(ctx(), {
 			name: 'checkout',
@@ -314,7 +316,8 @@ it('creates a tag with the documented body (hex color without #) and answers suc
 });
 
 it('keeps every validation error of a 400 (msg repeats the first one) and no token', async () => {
-	// The live answer to tags.create with name "x" and color "zz" (12-08).
+	// The live answer to tags.create with name "x" and color "zz" (12-08). The plugin now refuses
+	// those before sending, so valid values go out and the mock answers as SimpleLocalize did.
 	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 		Response.json(
 			{
@@ -331,8 +334,8 @@ it('keeps every validation error of a 400 (msg repeats the first one) and no tok
 	);
 	const error = await failure(
 		createSimpleLocalizeOperation('tags.create')(ctx(), {
-			name: 'x',
-			color: 'zz',
+			name: 'checkout',
+			color: 'FF5733',
 		}),
 	);
 	expect(error.message).toBe(
@@ -487,5 +490,166 @@ describe('a named tenant', () => {
 				'endpoint',
 			),
 		).resolves.toBe('factory-project-api-key');
+	});
+});
+
+describe('routes that return no data (CodeRabbit #3207)', () => {
+	it('answer success on the acknowledgement and on an empty body', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			// Live (12-08): tags.delete answers {"msg":"OK","status":200}.
+			.mockResolvedValueOnce(Response.json({ msg: 'OK', status: 200 }))
+			.mockResolvedValueOnce(new Response(null, { status: 200 }));
+		const remove = createSimpleLocalizeOperation('tags.delete');
+		await expect(remove(ctx(), { tagName: 'checkout' })).resolves.toEqual({
+			success: true,
+		});
+		await expect(remove(ctx(), { tagName: 'checkout' })).resolves.toEqual({
+			success: true,
+		});
+		expect(String(fetch.mock.calls[0]?.[0])).toBe(
+			`${BASE}/api/v1/tags/checkout`,
+		);
+	});
+
+	it.each([
+		['false', false],
+		['a list', []],
+		['a failed status', { msg: 'Tag not found', status: 404 }],
+	])('throw on %s instead of reporting success', async (_label, answer) => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(answer));
+		const error = await failure(
+			createSimpleLocalizeOperation('tags.create')(ctx(), {
+				name: 'checkout',
+				color: 'FF5733',
+			}),
+		);
+		expect(error.message).toBe(
+			'SimpleLocalize tags.create answered with an unexpected body for a route that returns none',
+		);
+	});
+});
+
+describe('error answers (CodeRabbit #3207)', () => {
+	it("scrub the caller's query values, including the `key` filter core masks before the plugin sees it", async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			Response.json(
+				{
+					status: 400,
+					msg: 'Unknown translation key checkout.pay_button in namespace checkout',
+				},
+				{ status: 400 },
+			),
+		);
+		const error = await failure(
+			createSimpleLocalizeOperation('translations.list')(ctx(), {
+				key: 'checkout.pay_button',
+				namespace: 'checkout',
+			}),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.message).toBe(
+			'SimpleLocalize 400: Unknown translation key [REDACTED] in namespace [REDACTED]',
+		);
+		expect(JSON.stringify((error as ApiError).body)).not.toContain(
+			'pay_button',
+		);
+		expect((error as ApiError).request.query).toEqual({
+			key: '[REDACTED]',
+			namespace: '[REDACTED]',
+		});
+	});
+
+	it("carry a fixed reason phrase, never the response's own", async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response('', {
+				status: 400,
+				statusText: 'Bad Request for checkout.pay_button',
+			}),
+		);
+		const error = await failure(
+			createSimpleLocalizeOperation('languages.list')(ctx(), {}),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).statusText).toBe('Bad Request');
+		expect(error.message).toBe('SimpleLocalize 400: Bad Request');
+	});
+
+	it('give the 422 ApiError when a validation location holds an object, not a TypeError', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			Response.json(
+				{
+					detail: [
+						{
+							loc: ['body', { toString: 1, valueOf: 2 }, 'name'],
+							msg: 'is required',
+						},
+						{ loc: [{ toString: 1 }], msg: 'is invalid' },
+					],
+				},
+				{ status: 422 },
+			),
+		);
+		const error = await failure(
+			createSimpleLocalizeOperation('languages.list')(ctx(), {}),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(422);
+		expect(error.message).toBe(
+			'SimpleLocalize 422: name: is required; is invalid',
+		);
+	});
+});
+
+describe('input rules SimpleLocalize enforces (CodeRabbit #3207, live 12-08)', () => {
+	const translation = {
+		key: 'checkout.pay_button',
+		language: 'de',
+		text: 'Jetzt bezahlen',
+	};
+
+	it.each([
+		// "Tag name must be between 2 and 16 characters"
+		['tags.create', { name: 'x', color: 'FF5733' }],
+		['tags.create', { name: 'checkout!', color: 'FF5733' }],
+		['tags.create', { name: 'checkout', color: 'zz' }],
+		// "color: Color must be 6 characters long"
+		['tags.create', { name: 'checkout', color: 'FFF' }],
+		['tags.create', { name: 'checkout', color: '#FF5733' }],
+		// "Tag name cannot be empty"
+		['tags.update', { tagName: 'checkout', color: 'FF5733' }],
+		// "Request body parsing error"
+		['translations.update', { ...translation, reviewStatus: 'PENDING' }],
+		// "text: must not be null"
+		[
+			'translations.update',
+			{ key: 'checkout.pay_button', language: 'de', reviewStatus: 'REVIEWED' },
+		],
+		['environments.create', { key: 'en!', name: 'Staging', color: '6E56CE' }],
+	])('refuse %s %j before any request', async (id, input) => {
+		const fetch = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			createSimpleLocalizeOperation(id as 'tags.create')(ctx(), input as never),
+		).rejects.toThrow();
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['tags.create', { name: 'checkout', color: 'FF5733' }],
+		['tags.create', { name: 'pay_now-2.0', color: '6e56ce' }],
+		['tags.update', { tagName: 'checkout', name: 'payment', color: 'FF5733' }],
+		['translations.update', { ...translation, reviewStatus: 'REVIEWED' }],
+		['translations.update', { ...translation, reviewStatus: 'NOT_REVIEWED' }],
+		['translations.update', { ...translation, reviewStatus: '' }],
+		['translations.update', translation],
+		['environments.create', { key: 'en-us', name: 'Staging', color: '6E56CE' }],
+	])('send %s %j', async (id, input) => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(Response.json({ msg: 'OK', status: 200 }));
+		await expect(
+			createSimpleLocalizeOperation(id as 'tags.create')(ctx(), input as never),
+		).resolves.toEqual({ success: true });
+		expect(fetch).toHaveBeenCalledTimes(1);
 	});
 });

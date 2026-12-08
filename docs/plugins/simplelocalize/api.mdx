@@ -145,7 +145,7 @@ await corsair.simplelocalize.api.autoTranslation.startJobs({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `languageKeys` | `string[]` | No | Project source language keys, if not provided then all languages will be translated. Auto-translation configuration will be used from the last auto-translation job. |
+| `languageKeys` | `string[]` | No | Project language keys to translate into (the target languages); every language is translated when omitted. Each language uses its own auto-translation settings, from its last auto-translation job. |
 | `options` | `(FORCE_REPLACE \| AUTO_PUBLISH \| EXCLUDE_VARIABLES \| USE_TRANSLATION_KEYS \| REPLACE_OUTDATED)[]` | No | Options for auto-translation |
 
 
@@ -417,7 +417,7 @@ await corsair.simplelocalize.api.comments.list({ key: 'checkout.pay_button', lan
 
 `contributors.invite`
 
-Invites a person to a project by email, as TRANSLATOR or ADMIN; SimpleLocalize emails them an invitation link. Translators can be limited to languages (WRITE_READ, READ or HIDDEN), tags and customers (WRITE_READ or HIDDEN) and given permissions (ALLOW or DENY each). Needs a paid plan; limited to 1 request per second. Needs a personal token (personal_access_token or the personalAccessToken option).
+Invites a person to a project by email, as TRANSLATOR, DEVELOPER or ADMIN; SimpleLocalize emails them an invitation link. Translators can be limited to languages, tags and customers: each assignedLanguages, assignedTags and assignedCustomers entry takes access ALLOW or DENY, as do defaultLanguageAccess, defaultTagAccess and defaultCustomerAccess, and permissions are ALLOW or DENY each. Needs a paid plan; limited to 1 request per second. Needs a personal token (personal_access_token or the personalAccessToken option).
 
 **Risk:** `destructive`
 
@@ -1042,7 +1042,7 @@ await corsair.simplelocalize.api.files.export({
 
 `files.import`
 
-Imports a translation file (multipart field file) in uploadFormat (e.g. single-language-json, multi-language-json, yaml-en-template, android-strings, localizable-xcstrings, java-properties). languageKey names the language for single-language formats; namespace, tags and customerId apply to what's imported. importOptions: REPLACE_TRANSLATION_IF_FOUND overwrites existing translations, PUBLISH_AFTER_IMPORT publishes to Translation Hosting at once. Returns counts of keys and translations found and changed. Limited to 60 requests a minute per project.
+Imports a translation file (multipart field file) in uploadFormat (e.g. single-language-json, multi-language-json, yaml, android-strings, localizable-xcstrings, java-properties). languageKey names the language for single-language formats; namespace, tags and customerId apply to what's imported. importOptions: REPLACE_TRANSLATION_IF_FOUND overwrites existing translations, PUBLISH_AFTER_IMPORT publishes to Translation Hosting at once. Returns counts of keys and translations found and changed. Limited to 60 requests a minute per project.
 
 **Risk:** `destructive`
 
@@ -1129,7 +1129,7 @@ string | {
 
 `files.listFormats`
 
-Lists the file formats SimpleLocalize imports and exports (the uploadFormat and downloadFormat values), with their options. Needs no key.
+Lists the file formats SimpleLocalize imports and exports (the uploadFormat and downloadFormat values), with their options. SimpleLocalize answers it without a token, but the plugin still needs a connected account: it sends the project API key like every other call.
 
 **Risk:** `read`
 
@@ -2730,7 +2730,7 @@ await corsair.simplelocalize.api.suggestions.list({ key: 'checkout.pay_button', 
 
 `tags.create`
 
-Creates a tag: name (2 to 16 letters, digits, spaces, _, - or .) and color (a hex code without #, e.g. FF5733). Fails if the tag exists.
+Creates a tag: name (2 to 16 letters, digits, spaces, _, - or .) and color (6 hex digits without #, e.g. FF5733). Fails if the tag exists.
 
 **Risk:** `write`
 
@@ -2742,8 +2742,8 @@ await corsair.simplelocalize.api.tags.create({ name: 'checkout', color: 'FF5733'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | No | Tag name |
-| `color` | `string` | No | Tag color |
+| `name` | `string` | Yes | Tag name: 2 to 16 letters, digits, spaces, _, - or . |
+| `color` | `string` | No | Tag color: 6 hex digits without #, e.g. FF5733. |
 
 
 
@@ -2831,7 +2831,7 @@ await corsair.simplelocalize.api.tags.list({});
 
 `tags.update`
 
-Renames a tag or changes its color (hex without #). Keys keep the tag under its new name. Fails if the tag doesn't exist.
+Renames a tag: name is required and must differ from the current name (SimpleLocalize refuses the same name), and color (6 hex digits without #) can change with it. Keys keep the tag under its new name. Fails if the tag doesn't exist.
 
 **Risk:** `write`
 
@@ -2844,8 +2844,8 @@ await corsair.simplelocalize.api.tags.update({ tagName: 'checkout', name: 'check
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tagName` | `string` | Yes | — |
-| `name` | `string` | No | Tag name |
-| `color` | `string` | No | Tag color |
+| `name` | `string` | Yes | The tag's new name (required; it must differ from the current one): 2 to 16 letters, digits, spaces, _, - or . |
+| `color` | `string` | No | Tag color: 6 hex digits without #, e.g. FF5733. |
 
 
 
@@ -3377,7 +3377,7 @@ await corsair.simplelocalize.api.translationKeys.updateById({ id: 'tk_8f3k2m9q',
 
 `translationKeys.updateDescription`
 
-Sets the editor description of a translation key found by key and namespace; an empty or null description clears it. Up to 500 characters.
+Sets the editor description of a translation key found by key and namespace; description '' clears it (null is not accepted). Up to 500 characters.
 
 **Risk:** `write`
 
@@ -3577,7 +3577,7 @@ await corsair.simplelocalize.api.translations.list({ language: 'de', reviewStatu
 
 `translations.update`
 
-Sets one translation's text and review status (REVIEWED or NOT_REVIEWED), found by key, namespace and language (and customerId for a customer translation). Without text the text stays; without reviewStatus it becomes NOT_REVIEWED. Fails if the key, language or customer doesn't exist.
+Sets one translation's text and review status (REVIEWED or NOT_REVIEWED), found by key, namespace and language (and customerId for a customer translation). text is required: to change only the review status, send the current text. Without reviewStatus the translation becomes NOT_REVIEWED. Fails if the key, language or customer doesn't exist.
 
 **Risk:** `write`
 
@@ -3600,7 +3600,7 @@ await corsair.simplelocalize.api.translations.update({
 | `text` | `string` | Yes | — |
 | `customerId` | `string` | No | — |
 | `namespace` | `string` | No | — |
-| `reviewStatus` | `string` | No | — |
+| `reviewStatus` | `REVIEWED \| NOT_REVIEWED \| ""` | No | — |
 
 
 
@@ -3618,7 +3618,7 @@ await corsair.simplelocalize.api.translations.update({
 
 `translations.updateMany`
 
-Updates up to 100 translations in one call, each as in translations.update (an omitted reviewStatus resets it to NOT_REVIEWED). Failed items don't fail the call: the answer lists them with their error.
+Updates up to 100 translations in one call, each as in translations.update (text is required; an omitted reviewStatus resets it to NOT_REVIEWED). Failed items don't fail the call: the answer lists them with their error.
 
 **Risk:** `write`
 
@@ -3650,7 +3650,7 @@ await corsair.simplelocalize.api.translations.updateMany({
   text: string,
   customerId?: string,
   namespace?: string,
-  reviewStatus?: string
+  reviewStatus?: REVIEWED | NOT_REVIEWED | ""
 }[]
 ```
 </Accordion>

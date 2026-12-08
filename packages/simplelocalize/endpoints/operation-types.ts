@@ -280,7 +280,7 @@ export type SimpleLocalizeUpdateTranslationRequestV2Input = {
 	text: string;
 	customerId?: string;
 	namespace?: string;
-	reviewStatus?: string;
+	reviewStatus?: 'REVIEWED' | 'NOT_REVIEWED' | '';
 };
 
 export type SimpleLocalizeUploadScreenshotKeyNamespaceInput = {
@@ -918,7 +918,7 @@ export type SimpleLocalizeOperationInputs = {
 		activityId: string;
 	};
 	'autoTranslation.startJobs': {
-		/** Project source language keys, if not provided then all languages will be translated. Auto-translation configuration will be used from the last auto-translation job. */
+		/** Project language keys to translate into (the target languages); every language is translated when omitted. Each language uses its own auto-translation settings, from its last auto-translation job. */
 		languageKeys?: Array<string>;
 		/** Options for auto-translation */
 		options?: Array<
@@ -1284,9 +1284,9 @@ export type SimpleLocalizeOperationInputs = {
 		size?: number;
 	};
 	'tags.create': {
-		/** Tag name */
-		name?: string;
-		/** Tag color */
+		/** Tag name: 2 to 16 letters, digits, spaces, _, - or . */
+		name: string;
+		/** Tag color: 6 hex digits without #, e.g. FF5733. */
 		color?: string;
 	};
 	'tags.delete': {
@@ -1295,9 +1295,9 @@ export type SimpleLocalizeOperationInputs = {
 	'tags.list': Record<string, never>;
 	'tags.update': {
 		tagName: string;
-		/** Tag name */
-		name?: string;
-		/** Tag color */
+		/** The tag's new name (required; it must differ from the current one): 2 to 16 letters, digits, spaces, _, - or . */
+		name: string;
+		/** Tag color: 6 hex digits without #, e.g. FF5733. */
 		color?: string;
 	};
 	'translationKeys.create': {
@@ -1416,7 +1416,7 @@ export type SimpleLocalizeOperationInputs = {
 		text: string;
 		customerId?: string;
 		namespace?: string;
-		reviewStatus?: string;
+		reviewStatus?: 'REVIEWED' | 'NOT_REVIEWED' | '';
 	};
 	'translations.updateMany': {
 		translations?: Array<SimpleLocalizeUpdateTranslationRequestV2Input>;

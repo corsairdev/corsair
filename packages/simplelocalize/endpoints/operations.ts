@@ -178,6 +178,19 @@ export function decodeMaybeEmpty(id: string, value: unknown): unknown {
 	}
 }
 
+/**
+ * SimpleLocalize's acknowledgement on routes that return no data:
+ * `{"msg": "OK", "status": 200}`. A 2xx status in it means the call worked.
+ */
+// `unknown` because the body is untrusted provider JSON.
+function isAcknowledgement(value: unknown): boolean {
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+		return false;
+	}
+	const { status } = value as Record<string, unknown>;
+	return typeof status === 'number' && status >= 200 && status < 300;
+}
+
 // `unknown` because the value came from core's binary transport.
 function isBinaryResponse(value: unknown): value is BinaryResponse {
 	return (
@@ -295,7 +308,16 @@ export function createSimpleLocalizeOperation<
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than SimpleLocalize (a proxy page) and throw instead of
 			// counting as a success.
-			decodeMaybeEmpty(id, await makeSimpleLocalizeRequest(ctx, request));
+			const answer = decodeMaybeEmpty(
+				id,
+				await makeSimpleLocalizeRequest(ctx, request),
+			);
+			if (answer !== undefined && !isAcknowledgement(answer)) {
+				// The body stays out of the message: it can hold user data.
+				throw new Error(
+					`SimpleLocalize ${id} answered with an unexpected body for a route that returns none`,
+				);
+			}
 			response = { success: true };
 		} else {
 			let result = await makeSimpleLocalizeRequest(ctx, request);

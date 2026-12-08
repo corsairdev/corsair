@@ -99,7 +99,7 @@
         "properties": {
           "languageKeys": {
             "type": "array",
-            "description": "Project source language keys, if not provided then all languages will be translated. Auto-translation configuration will be used from the last auto-translation job.",
+            "description": "Project language keys to translate into (the target languages); every language is translated when omitted. Each language uses its own auto-translation settings, from its last auto-translation job.",
             "items": {
               "type": "string"
             }
@@ -694,14 +694,14 @@
             "description": "Unique key for the environment. Must be lowercase, contain only letters, numbers, and dashes.",
             "maxLength": 32,
             "minLength": 3,
-            "pattern": "[a-z0-9\\-]+"
+            "pattern": "^(?:[a-z0-9\\-]+)$"
           },
           "name": {
             "type": "string",
             "description": "Name of the environment. Can contain letters, numbers, spaces, underscores, and dashes.",
             "maxLength": 32,
             "minLength": 3,
-            "pattern": "[A-Za-z0-9\\s\\_\\-]+"
+            "pattern": "^(?:[A-Za-z0-9\\s\\_\\-]+)$"
           },
           "color": {
             "type": "string",
@@ -2086,14 +2086,19 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Tag name"
+            "description": "Tag name: 2 to 16 letters, digits, spaces, _, - or .",
+            "minLength": 2,
+            "maxLength": 16,
+            "pattern": "^[A-Za-z0-9\\s_.\\-]+$"
           },
           "color": {
             "type": "string",
-            "description": "Tag color"
+            "description": "Tag color: 6 hex digits without #, e.g. FF5733.",
+            "pattern": "^[0-9a-fA-F]{6}$"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": ["name"]
       }
     },
     {
@@ -2111,7 +2116,7 @@
             "type": "string",
             "maxLength": 16,
             "minLength": 2,
-            "pattern": "[A-Za-z0-9\\s\\_\\-\\.]+",
+            "pattern": "^(?:[A-Za-z0-9\\s\\_\\-\\.]+)$",
             "x-corsair-in": "path"
           }
         },
@@ -2166,20 +2171,24 @@
             "type": "string",
             "maxLength": 16,
             "minLength": 2,
-            "pattern": "[A-Za-z0-9\\s\\_\\-\\.]+",
+            "pattern": "^(?:[A-Za-z0-9\\s\\_\\-\\.]+)$",
             "x-corsair-in": "path"
           },
           "name": {
             "type": "string",
-            "description": "Tag name"
+            "description": "The tag's new name (required; it must differ from the current one): 2 to 16 letters, digits, spaces, _, - or .",
+            "minLength": 2,
+            "maxLength": 16,
+            "pattern": "^[A-Za-z0-9\\s_.\\-]+$"
           },
           "color": {
             "type": "string",
-            "description": "Tag color"
+            "description": "Tag color: 6 hex digits without #, e.g. FF5733.",
+            "pattern": "^[0-9a-fA-F]{6}$"
           }
         },
         "additionalProperties": false,
-        "required": ["tagName"]
+        "required": ["tagName", "name"]
       }
     },
     {
@@ -2873,12 +2882,7 @@
           },
           "reviewStatus": {
             "type": "string",
-            "enum": ["REVIEWED", "NOT_REVIEWED", ""],
-            "oneOf": [
-              {
-                "type": "string"
-              }
-            ]
+            "enum": ["REVIEWED", "NOT_REVIEWED", ""]
           }
         },
         "additionalProperties": false,
@@ -5025,12 +5029,7 @@
         },
         "reviewStatus": {
           "type": "string",
-          "enum": ["REVIEWED", "NOT_REVIEWED", ""],
-          "oneOf": [
-            {
-              "type": "string"
-            }
-          ]
+          "enum": ["REVIEWED", "NOT_REVIEWED", ""]
         }
       },
       "required": ["key", "language", "text"]

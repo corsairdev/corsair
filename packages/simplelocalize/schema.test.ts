@@ -11,6 +11,9 @@ import {
 } from './endpoints/openapi-schema';
 import { SIMPLELOCALIZE_OPERATION_IDS } from './endpoints/operation-types';
 
+/** JSON operations whose answer is an object schema (manifest 2026-12-08). */
+const JSON_OBJECT_OUTPUTS = 44;
+
 const ids = simplelocalizeOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 67;
 
@@ -148,6 +151,7 @@ describe('schemas', () => {
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
+		let checked = 0;
 		for (const operation of simplelocalizeOperations) {
 			if (operation.response !== 'json') continue;
 			const output = operation.output ?? {};
@@ -155,7 +159,13 @@ describe('schemas', () => {
 				typeof output.$ref === 'string'
 					? (simplelocalizeDefinitions[output.$ref] ?? {})
 					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
+			// An object schema can leave out `type: "object"` and only list properties.
+			if (
+				!resolved.properties ||
+				(resolved.type !== undefined && resolved.type !== 'object')
+			)
+				continue;
+			checked += 1;
 			const parsed = getSimpleLocalizeOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});
@@ -170,6 +180,8 @@ describe('schemas', () => {
 				failed.push(operation.id);
 		}
 		expect(failed).toEqual([]);
+		// Every JSON answer with an object schema; a drop here means cases were skipped.
+		expect(checked).toBe(JSON_OBJECT_OUTPUTS);
 	});
 });
 
