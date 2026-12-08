@@ -158,12 +158,20 @@ export type DifyOperationId = (typeof DIFY_OPERATION_IDS)[number];
 
 export type DifyInputFileObjectInput =
 	| {
-			transfer_method?: 'remote_url';
+			/** Transfer method: `remote_url` for file URL, `local_file` for uploaded file. */
+			transfer_method: 'remote_url';
+			/** File URL (when `transfer_method` is `remote_url`). */
 			url: string;
+			/** File type. */
+			type: 'image' | 'document' | 'audio' | 'video' | 'custom';
 	  }
 	| {
-			transfer_method?: 'local_file';
+			/** Transfer method: `remote_url` for file URL, `local_file` for uploaded file. */
+			transfer_method: 'local_file';
+			/** Uploaded file ID, obtained by uploading through the [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file) API in advance (when `transfer_method` is `local_file`). */
 			upload_file_id: string;
+			/** File type. */
+			type: 'image' | 'document' | 'audio' | 'video' | 'custom';
 	  };
 
 export type DifyRetrievalModelInput = {
@@ -3531,19 +3539,18 @@ export type DifyOperationInputs = {
 		source_id: string;
 		/** The source's current `version` from [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources) or [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source). A stale value answers `409` and nothing changes. Omit it to let the last write win. */
 		expectedVersion?: number | null;
-		metadata?:
-			| Record<string, DifyJsonValue>
-			| null
-			| Record<string, DifyJsonValue>;
-		name?: string | null | string;
-		providerParameters?:
-			| Record<string, DifyJsonValue>
-			| null
-			| Record<string, DifyJsonValue>;
-		status?: 'active' | 'disabled' | null | string;
+		/** Keys to merge into the stored metadata. Nested objects merge; arrays are replaced. Must not contain `parameters` (use `providerParameters`) or credentials. `datasource`, `pluginId`, `provider`, `providerId`, and `providerKind` cannot change. `tenantId` is overwritten by the service. */
+		metadata?: Record<string, DifyJsonValue> | null;
+		/** New display name. */
+		name?: string | null;
+		/** Parameters defined by the selected data source. This replaces the entire stored `metadata.parameters` object, so include every value you need to keep. Values are booleans, finite numbers, or strings. Credential-like keys are rejected. If [Get… */
+		providerParameters?: Record<string, DifyJsonValue> | null;
+		/** New status. Set `active` or `disabled`. `error` and `syncing` are set by sync runs. `disabled` prevents new scheduled syncs and prevents this update from starting a sync. It does not cancel a sync that was already accepted. */
+		status?: 'active' | 'disabled' | null;
 		/** When `true`, asks for a sync run after the write. The response carries the run as `sync_workflow`, or `sync_workflow: null` when the call started none. A sync starts only when this call changes `uri`, `providerParameters`, or a `metadata` value, and the source's `status` is not `disabled`.… */
 		syncAfterUpdate?: boolean | null;
-		uri?: string | null | string;
+		/** New URI. For `web` sources it must be an HTTP or HTTPS URL without embedded credentials. `metadata.parameters.url` is updated to match. */
+		uri?: string | null;
 	};
 	'sources.updateSyncPolicy': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
@@ -3574,60 +3581,65 @@ export type DifyOperationInputs = {
 	'spaceSettings.update': {
 		/** Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. */
 		knowledge_base_id: string;
-		embedding?:
-			| {
-					/** Model name as the provider plugin lists it, for example `text-embedding-3-small`. */
-					model: string;
-					/** Plugin that provides the model, as `organization/plugin_name` (for example `langgenius/openai`). */
-					pluginId: string;
-					/** Provider name inside the plugin, for example `openai`. */
-					provider: string;
-			  }
-			| null
-			| Record<string, DifyJsonValue>;
+		/** The embedding model used to index content. Once a model is active, changing it starts a migration that re-embeds every document. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models): `text-embedding` for embedding models, `llm` for the… */
+		embedding?: {
+			/** Model name as the provider plugin lists it, for example `text-embedding-3-small`. */
+			model: string;
+			/** Plugin that provides the model, as `organization/plugin_name` (for example `langgenius/openai`). */
+			pluginId: string;
+			/** Provider name inside the plugin, for example `openai`. */
+			provider: string;
+		} | null;
 		/** The current `revision` from [Get Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/get-knowledge-base-settings). A stale value answers `409` and nothing changes. */
 		expectedRevision: number;
-		retrieval?:
-			| {
-					/** Retrieval depth used when a query omits `mode`. See [Retrieval Depth](https://docs.dify.ai/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth). */
-					defaultMode: 'fast' | 'deep' | 'research';
-					/** System reasoning model: used during indexing and by `research` queries. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models). */
-					reasoningModel: {
-						/** Model name as the provider plugin lists it. */
-						model: string;
-						/** Plugin that provides the model, as `organization/plugin_name`. */
-						pluginId: string;
-						/** Provider name inside the plugin. */
-						provider: string;
-					};
-					/** The rerank model applied to retrieved chunks. This operation requires `enabled: true` and a non-null model. */
-					rerank: {
-						/** Whether retrieved chunks are reranked. */
+		/** The retrieval settings a query uses: reasoning model, rerank model, score threshold, `topK`, and the depth to fall back on. */
+		retrieval?: {
+			/** Retrieval depth used when a query omits `mode`. See [Retrieval Depth](https://docs.dify.ai/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth). */
+			defaultMode: 'fast' | 'deep' | 'research';
+			/** System reasoning model: used during indexing and by `research` queries. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models). */
+			reasoningModel: {
+				/** Model name as the provider plugin lists it. */
+				model: string;
+				/** Plugin that provides the model, as `organization/plugin_name`. */
+				pluginId: string;
+				/** Provider name inside the plugin. */
+				provider: string;
+			};
+			/** The rerank model applied to retrieved chunks. This operation requires `enabled: true` and a non-null model. */
+			rerank: {
+				/** Whether retrieved chunks are reranked. */
+				enabled: true;
+				/** Rerank model selection. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models). */
+				model: {
+					/** Model name as the provider plugin lists it. */
+					model: string;
+					/** Plugin that provides the model, as `organization/plugin_name`. */
+					pluginId: string;
+					/** Provider name inside the plugin. */
+					provider: string;
+				};
+			};
+			/** Score cutoff that drops low-scoring chunks. */
+			scoreThreshold:
+				| {
+						/** Whether the cutoff applies. When `true`, send `value`. */
+						enabled: false;
+						/** Where the cutoff applies. `mode-final` applies it to the final score of the depth that runs: the rerank score at `fast` and `deep`, the PageIndex score at `research`. `rerank` is the same thing under its old name. */
+						stage?: 'mode-final' | 'rerank';
+						/** The cutoff score. Chunks scoring below it are dropped. Higher cutoffs keep only close matches and risk returning nothing. Lower cutoffs let broader matches through. */
+						value?: number | null;
+				  }
+				| {
+						/** Whether the cutoff applies. When `true`, send `value`. */
 						enabled: true;
-						/** Rerank model selection. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models). */
-						model: {
-							/** Model name as the provider plugin lists it. */
-							model: string;
-							/** Plugin that provides the model, as `organization/plugin_name`. */
-							pluginId: string;
-							/** Provider name inside the plugin. */
-							provider: string;
-						};
-					};
-					/** Score cutoff that drops low-scoring chunks. */
-					scoreThreshold:
-						| {
-								enabled?: false;
-						  }
-						| {
-								enabled?: true;
-								value: number;
-						  };
-					/** Maximum number of chunks each search returns. Higher values give the model more context and more noise. Lower values stay focused and can miss relevant chunks. */
-					topK: number;
-			  }
-			| null
-			| Record<string, DifyJsonValue>;
+						/** The cutoff score. Chunks scoring below it are dropped. Higher cutoffs keep only close matches and risk returning nothing. Lower cutoffs let broader matches through. */
+						value: number;
+						/** Where the cutoff applies. `mode-final` applies it to the final score of the depth that runs: the rerank score at `fast` and `deep`, the PageIndex score at `research`. `rerank` is the same thing under its old name. */
+						stage?: 'mode-final' | 'rerank';
+				  };
+			/** Maximum number of chunks each search returns. Higher values give the model more context and more noise. Lower values stay focused and can miss relevant chunks. */
+			topK: number;
+		} | null;
 	};
 	'tags.bind': {
 		/** IDs of the tags to bind. See [List Knowledge Type Tags](https://docs.dify.ai/en/api-reference/tags/list-knowledge-tags). Unknown tag IDs are silently ignored. */

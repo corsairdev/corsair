@@ -7664,59 +7664,27 @@
             "type": "integer"
           },
           "metadata": {
-            "anyOf": [
-              {
-                "description": "Keys to merge into the stored metadata. Nested objects merge; arrays are replaced. Must not contain `parameters` (use `providerParameters`) or credentials. `datasource`, `pluginId`, `provider`, `providerId`, and `providerKind` cannot change. `tenantId` is overwritten by the service.",
-                "nullable": true,
-                "type": "object"
-              },
-              {
-                "nullable": false,
-                "type": "object"
-              }
-            ]
+            "description": "Keys to merge into the stored metadata. Nested objects merge; arrays are replaced. Must not contain `parameters` (use `providerParameters`) or credentials. `datasource`, `pluginId`, `provider`, `providerId`, and `providerKind` cannot change. `tenantId` is overwritten by the service.",
+            "nullable": true,
+            "type": "object"
           },
           "name": {
-            "anyOf": [
-              {
-                "description": "New display name.",
-                "maxLength": 200,
-                "minLength": 1,
-                "nullable": true,
-                "type": "string"
-              },
-              {
-                "nullable": false,
-                "type": "string"
-              }
-            ]
+            "description": "New display name.",
+            "maxLength": 200,
+            "minLength": 1,
+            "nullable": true,
+            "type": "string"
           },
           "providerParameters": {
-            "anyOf": [
-              {
-                "description": "Parameters defined by the selected data source. This replaces the entire stored `metadata.parameters` object, so include every value you need to keep. Values are booleans, finite numbers, or strings. Credential-like keys are rejected. If [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source) does not expose the complete non-sensitive parameters and you do not already know the data source's parameter contract, configure the source in Dify instead.",
-                "nullable": true,
-                "type": "object"
-              },
-              {
-                "nullable": false,
-                "type": "object"
-              }
-            ]
+            "description": "Parameters defined by the selected data source. This replaces the entire stored `metadata.parameters` object, so include every value you need to keep. Values are booleans, finite numbers, or strings. Credential-like keys are rejected. If [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source) does not expose the complete non-sensitive parameters and you do not already know the data source's parameter contract, configure the source in Dify instead.",
+            "nullable": true,
+            "type": "object"
           },
           "status": {
-            "anyOf": [
-              {
-                "description": "New status. Set `active` or `disabled`. `error` and `syncing` are set by sync runs. `disabled` prevents new scheduled syncs and prevents this update from starting a sync. It does not cancel a sync that was already accepted.",
-                "enum": ["active", "disabled", null],
-                "nullable": true,
-                "type": "string"
-              },
-              {
-                "nullable": false,
-                "type": "string"
-              }
-            ]
+            "description": "New status. Set `active` or `disabled`. `error` and `syncing` are set by sync runs. `disabled` prevents new scheduled syncs and prevents this update from starting a sync. It does not cancel a sync that was already accepted.",
+            "enum": ["active", "disabled", null],
+            "nullable": true,
+            "type": "string"
           },
           "syncAfterUpdate": {
             "description": "When `true`, asks for a sync run after the write. The response carries the run as `sync_workflow`, or `sync_workflow: null` when the call started none. A sync starts only when this call changes `uri`, `providerParameters`, or a `metadata` value, and the source's `status` is not `disabled`. Re-sending the current values does not start a sync. To sync without changing the source, call [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source). For a website source with a saved page list, sync refreshes those pages. Change the list with [Import Website Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-website-pages) or [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages).",
@@ -7724,19 +7692,11 @@
             "type": "boolean"
           },
           "uri": {
-            "anyOf": [
-              {
-                "description": "New URI. For `web` sources it must be an HTTP or HTTPS URL without embedded credentials. `metadata.parameters.url` is updated to match.",
-                "maxLength": 4096,
-                "minLength": 1,
-                "nullable": true,
-                "type": "string"
-              },
-              {
-                "nullable": false,
-                "type": "string"
-              }
-            ]
+            "description": "New URI. For `web` sources it must be an HTTP or HTTPS URL without embedded credentials. `metadata.parameters.url` is updated to match.",
+            "maxLength": 4096,
+            "minLength": 1,
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": ["knowledge_base_id", "source_id"]
@@ -7874,26 +7834,65 @@
             "x-corsair-in": "path"
           },
           "embedding": {
-            "anyOf": [
-              {
+            "additionalProperties": false,
+            "description": "The embedding model used to index content. Once a model is active, changing it starts a migration that re-embeds every document. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models): `text-embedding` for embedding models, `llm` for the reasoning model, `rerank` for rerank models. `pluginId` is the plugin's `organization/plugin_name`, `provider` its provider name, `model` the model name. Get Available Models returns one `provider` string shaped `organization/plugin_name/provider_name`, so `langgenius/openai/openai` splits into `pluginId` `langgenius/openai` and `provider` `openai`. A bare `openai` stands for `langgenius/openai/openai`.",
+            "nullable": true,
+            "properties": {
+              "model": {
+                "description": "Model name as the provider plugin lists it, for example `text-embedding-3-small`.",
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "pluginId": {
+                "description": "Plugin that provides the model, as `organization/plugin_name` (for example `langgenius/openai`).",
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "provider": {
+                "description": "Provider name inside the plugin, for example `openai`.",
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": ["model", "pluginId", "provider"],
+            "type": "object"
+          },
+          "expectedRevision": {
+            "description": "The current `revision` from [Get Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/get-knowledge-base-settings). A stale value answers `409` and nothing changes.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "retrieval": {
+            "additionalProperties": false,
+            "description": "The retrieval settings a query uses: reasoning model, rerank model, score threshold, `topK`, and the depth to fall back on.",
+            "nullable": true,
+            "properties": {
+              "defaultMode": {
+                "description": "Retrieval depth used when a query omits `mode`. See [Retrieval Depth](https://docs.dify.ai/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth).",
+                "enum": ["fast", "deep", "research"],
+                "type": "string"
+              },
+              "reasoningModel": {
                 "additionalProperties": false,
-                "description": "The embedding model used to index content. Once a model is active, changing it starts a migration that re-embeds every document. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models): `text-embedding` for embedding models, `llm` for the reasoning model, `rerank` for rerank models. `pluginId` is the plugin's `organization/plugin_name`, `provider` its provider name, `model` the model name. Get Available Models returns one `provider` string shaped `organization/plugin_name/provider_name`, so `langgenius/openai/openai` splits into `pluginId` `langgenius/openai` and `provider` `openai`. A bare `openai` stands for `langgenius/openai/openai`.",
-                "nullable": true,
+                "description": "System reasoning model: used during indexing and by `research` queries. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models).",
                 "properties": {
                   "model": {
-                    "description": "Model name as the provider plugin lists it, for example `text-embedding-3-small`.",
+                    "description": "Model name as the provider plugin lists it.",
                     "maxLength": 256,
                     "minLength": 1,
                     "type": "string"
                   },
                   "pluginId": {
-                    "description": "Plugin that provides the model, as `organization/plugin_name` (for example `langgenius/openai`).",
+                    "description": "Plugin that provides the model, as `organization/plugin_name`.",
                     "maxLength": 256,
                     "minLength": 1,
                     "type": "string"
                   },
                   "provider": {
-                    "description": "Provider name inside the plugin, for example `openai`.",
+                    "description": "Provider name inside the plugin.",
                     "maxLength": 256,
                     "minLength": 1,
                     "type": "string"
@@ -7902,32 +7901,19 @@
                 "required": ["model", "pluginId", "provider"],
                 "type": "object"
               },
-              {
-                "nullable": false,
-                "type": "object"
-              }
-            ]
-          },
-          "expectedRevision": {
-            "description": "The current `revision` from [Get Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/get-knowledge-base-settings). A stale value answers `409` and nothing changes.",
-            "minimum": 1,
-            "type": "integer"
-          },
-          "retrieval": {
-            "anyOf": [
-              {
+              "rerank": {
                 "additionalProperties": false,
-                "description": "The retrieval settings a query uses: reasoning model, rerank model, score threshold, `topK`, and the depth to fall back on.",
-                "nullable": true,
+                "description": "The rerank model applied to retrieved chunks. This operation requires `enabled: true` and a non-null model.",
                 "properties": {
-                  "defaultMode": {
-                    "description": "Retrieval depth used when a query omits `mode`. See [Retrieval Depth](https://docs.dify.ai/en/cloud/use-dify/knowledge-base/retrieval-settings#retrieval-depth).",
-                    "enum": ["fast", "deep", "research"],
-                    "type": "string"
+                  "enabled": {
+                    "description": "Whether retrieved chunks are reranked.",
+                    "enum": [true],
+                    "type": "boolean"
                   },
-                  "reasoningModel": {
+                  "model": {
                     "additionalProperties": false,
-                    "description": "System reasoning model: used during indexing and by `research` queries. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models).",
+                    "description": "Rerank model selection. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models).",
+                    "nullable": false,
                     "properties": {
                       "model": {
                         "description": "Model name as the provider plugin lists it.",
@@ -7950,75 +7936,20 @@
                     },
                     "required": ["model", "pluginId", "provider"],
                     "type": "object"
-                  },
-                  "rerank": {
-                    "additionalProperties": false,
-                    "description": "The rerank model applied to retrieved chunks. This operation requires `enabled: true` and a non-null model.",
-                    "properties": {
-                      "enabled": {
-                        "description": "Whether retrieved chunks are reranked.",
-                        "enum": [true],
-                        "type": "boolean"
-                      },
-                      "model": {
-                        "additionalProperties": false,
-                        "description": "Rerank model selection. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models).",
-                        "nullable": false,
-                        "properties": {
-                          "model": {
-                            "description": "Model name as the provider plugin lists it.",
-                            "maxLength": 256,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          "pluginId": {
-                            "description": "Plugin that provides the model, as `organization/plugin_name`.",
-                            "maxLength": 256,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          "provider": {
-                            "description": "Provider name inside the plugin.",
-                            "maxLength": 256,
-                            "minLength": 1,
-                            "type": "string"
-                          }
-                        },
-                        "required": ["model", "pluginId", "provider"],
-                        "type": "object"
-                      }
-                    },
-                    "required": ["enabled", "model"],
-                    "type": "object"
-                  },
-                  "scoreThreshold": {
-                    "additionalProperties": false,
-                    "anyOf": [
-                      {
-                        "properties": {
-                          "enabled": {
-                            "enum": [false]
-                          }
-                        }
-                      },
-                      {
-                        "properties": {
-                          "enabled": {
-                            "enum": [true]
-                          },
-                          "value": {
-                            "nullable": false,
-                            "type": "number"
-                          }
-                        },
-                        "required": ["value"]
-                      }
-                    ],
-                    "description": "Score cutoff that drops low-scoring chunks.",
+                  }
+                },
+                "required": ["enabled", "model"],
+                "type": "object"
+              },
+              "scoreThreshold": {
+                "additionalProperties": false,
+                "anyOf": [
+                  {
                     "properties": {
                       "enabled": {
                         "description": "Whether the cutoff applies. When `true`, send `value`.",
-                        "type": "boolean"
+                        "type": "boolean",
+                        "enum": [false]
                       },
                       "stage": {
                         "default": "mode-final",
@@ -8035,29 +7966,53 @@
                       }
                     },
                     "required": ["enabled"],
-                    "type": "object"
+                    "type": "object",
+                    "additionalProperties": false
                   },
-                  "topK": {
-                    "description": "Maximum number of chunks each search returns. Higher values give the model more context and more noise. Lower values stay focused and can miss relevant chunks.",
-                    "maximum": 100,
-                    "minimum": 1,
-                    "type": "integer"
+                  {
+                    "properties": {
+                      "enabled": {
+                        "description": "Whether the cutoff applies. When `true`, send `value`.",
+                        "type": "boolean",
+                        "enum": [true]
+                      },
+                      "value": {
+                        "description": "The cutoff score. Chunks scoring below it are dropped. Higher cutoffs keep only close matches and risk returning nothing. Lower cutoffs let broader matches through.",
+                        "maximum": 1,
+                        "minimum": 0,
+                        "nullable": false,
+                        "type": "number"
+                      },
+                      "stage": {
+                        "default": "mode-final",
+                        "description": "Where the cutoff applies. `mode-final` applies it to the final score of the depth that runs: the rerank score at `fast` and `deep`, the PageIndex score at `research`. `rerank` is the same thing under its old name.",
+                        "enum": ["mode-final", "rerank"],
+                        "type": "string"
+                      }
+                    },
+                    "required": ["enabled", "value"],
+                    "type": "object",
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "defaultMode",
-                  "reasoningModel",
-                  "rerank",
-                  "scoreThreshold",
-                  "topK"
                 ],
+                "description": "Score cutoff that drops low-scoring chunks.",
                 "type": "object"
               },
-              {
-                "nullable": false,
-                "type": "object"
+              "topK": {
+                "description": "Maximum number of chunks each search returns. Higher values give the model more context and more noise. Lower values stay focused and can miss relevant chunks.",
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
               }
-            ]
+            },
+            "required": [
+              "defaultMode",
+              "reasoningModel",
+              "rerank",
+              "scoreThreshold",
+              "topK"
+            ],
+            "type": "object"
           }
         },
         "required": ["knowledge_base_id", "expectedRevision"]
@@ -10327,47 +10282,44 @@
         {
           "properties": {
             "transfer_method": {
-              "enum": ["remote_url"]
+              "description": "Transfer method: `remote_url` for file URL, `local_file` for uploaded file.",
+              "enum": ["remote_url"],
+              "type": "string"
             },
             "url": {
+              "description": "File URL (when `transfer_method` is `remote_url`).",
+              "type": "string"
+            },
+            "type": {
+              "description": "File type.",
+              "enum": ["image", "document", "audio", "video", "custom"],
               "type": "string"
             }
           },
-          "required": ["url"]
+          "required": ["type", "transfer_method", "url"],
+          "type": "object"
         },
         {
           "properties": {
             "transfer_method": {
-              "enum": ["local_file"]
+              "description": "Transfer method: `remote_url` for file URL, `local_file` for uploaded file.",
+              "enum": ["local_file"],
+              "type": "string"
             },
             "upload_file_id": {
+              "description": "Uploaded file ID, obtained by uploading through the [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file) API in advance (when `transfer_method` is `local_file`).",
+              "type": "string"
+            },
+            "type": {
+              "description": "File type.",
+              "enum": ["image", "document", "audio", "video", "custom"],
               "type": "string"
             }
           },
-          "required": ["upload_file_id"]
+          "required": ["type", "transfer_method", "upload_file_id"],
+          "type": "object"
         }
       ],
-      "properties": {
-        "transfer_method": {
-          "description": "Transfer method: `remote_url` for file URL, `local_file` for uploaded file.",
-          "enum": ["remote_url", "local_file"],
-          "type": "string"
-        },
-        "type": {
-          "description": "File type.",
-          "enum": ["image", "document", "audio", "video", "custom"],
-          "type": "string"
-        },
-        "upload_file_id": {
-          "description": "Uploaded file ID, obtained by uploading through the [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file) API in advance (when `transfer_method` is `local_file`).",
-          "type": "string"
-        },
-        "url": {
-          "description": "File URL (when `transfer_method` is `remote_url`).",
-          "type": "string"
-        }
-      },
-      "required": ["type", "transfer_method"],
       "type": "object"
     },
     "KnowledgeBaseBackgroundTask": {

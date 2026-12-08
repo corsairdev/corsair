@@ -6,7 +6,7 @@ domain: dify.ai
 description: "Run Dify apps (chat, completion and workflow), manage their conversations, annotations and files, and manage Dify knowledge bases: documents, chunks, metadata, tags, sources and research tasks."
 recommendedAuth: api_key
 overviewNote: |
-  Every call uses one Dify API key. An app API key reaches only its own app's endpoints (chat, completion, workflow runs, conversations, messages, annotations, files, feedback, audio); a knowledge base API key reaches the knowledge endpoints (knowledge bases, documents, chunks, metadata, tags, pipelines, sources, research tasks). Connect one account per key when an agent needs both. Self-hosted Dify: set the account's base URL to your API base, such as `https://dify.example.com/v1`. Chat, completion, workflow and pipeline runs use blocking mode. Running an app, a workflow, a pipeline, a research task or audio conversion spends model credits, and deletes are permanent: those operations are marked destructive.
+  Every call uses one Dify API key, and a key reaches only its own kind of route; the wrong kind gets 401. An app API key reaches its own app: `app`, `chat`, `completions`, `workflows`, `conversations`, `messages`, `annotations`, `files`, `feedback`, `audio`, `humanInput` and `endUsers`. A classic knowledge base API key reaches `knowledgeBases`, `documents`, `segments`, `childChunks`, `metadata`, `tags`, `pipeline` and `models`. An Agent Knowledge Base (Beta) has its own key, which reaches `sources`, `sourceRuns`, `documentFiles`, `logicalDocuments`, `indexingTasks`, `deletionJobs`, `queryRecords`, `researchTasks` and `spaceSettings`. To hold more than one key in a tenant, create the client with `multiAccount: true` (it needs `multiTenancy`), connect one Dify account per key, and pick the account for each call with `corsair.withTenant(id, { accounts: { dify: accountRef } })`, where `accountRef` is an account's id, ref or label from `dify.accounts.list()`. Self-hosted Dify: store the API base, such as `https://dify.example.com/v1`, on that account with `keys.set_base_url(url)` on the same `withTenant(id, { accounts: { dify: accountRef } }).dify` client. `dify({ baseUrl })` sets it for the default tenant only, and an account without one calls Dify Cloud. Chat, completion, workflow and pipeline runs use blocking mode only: the plugin doesn't read Dify's streaming events. Running an app, a workflow, a pipeline, a research task or audio conversion spends model credits, and deletes are permanent: those operations are marked destructive.
 examples:
   read:
     path: app.getInfo
@@ -178,7 +178,7 @@ apiExamples:
   metadata.update:
     args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "metadata_id": "f3b6c2d1-8e4a-4f7b-9c5d-2a1e0f9b8c7d", "name": "team"}
   metadata.updateDocuments:
-    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "operation_data": [{"document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "metadata_list": [{"id": "f3b6c2d1-8e4a-4f7b-9c5d-2a1e0f9b8c7d", "name": "department", "value": "Billing"}]}]}
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "operation_data": [{"document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "metadata_list": [{"id": "f3b6c2d1-8e4a-4f7b-9c5d-2a1e0f9b8c7d", "name": "department", "value": "Billing"}], "partial_update": true}]}
   models.list:
     args: {"model_type": "text-embedding"}
   pipeline.listDatasourcePlugins:
@@ -266,7 +266,7 @@ apiExamples:
   spaceSettings.getMigration:
     args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "migration_id": "5e4d3c2b-1a0f-4e9d-8c7b-6a5f4e3d2c1b"}
   spaceSettings.update:
-    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "expectedRevision": 1}
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "expectedRevision": 1, "embedding": {"pluginId": "langgenius/openai", "provider": "openai", "model": "text-embedding-3-small"}}
   tags.bind:
     args: {"tag_ids": ["e5f6a7b8-c9d0-4e1f-a2b3-c4d5e6f7a8b9"], "target_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
   tags.create:

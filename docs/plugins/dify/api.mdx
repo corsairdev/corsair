@@ -644,7 +644,7 @@ await corsair.dify.api.chat.getSuggestedQuestions({ message_id: '9da23599-e713-4
 
 `chat.send`
 
-Sends a message to a chat app and returns the assistant's reply. The events in the streaming response vary by app type. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.
+Sends a message to a chat app and returns the assistant's reply. The reply comes back in one `blocking` response. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.
 
 **Risk:** `destructive`
 
@@ -769,7 +769,7 @@ await corsair.dify.api.chat.send({
 
 `chat.stop`
 
-Stops a chat message generation task. Only supported in `streaming` mode, or after a `blocking` call returns with a Chatflow run paused. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.
+Stops a chat message generation task. Only supported in `streaming` mode, or after a `blocking` call returns with a Chatflow run paused. This plugin's own calls are blocking, so here it stops a paused Chatflow run or a task a streaming client started. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.
 
 **Risk:** `write`
 
@@ -1040,11 +1040,13 @@ await corsair.dify.api.completions.create({
 ```ts
 (
   {
-    transfer_method?: remote_url,
-    url: string
+    transfer_method: remote_url,
+    url: string,
+    type: image | document | audio | video | custom
   } | {
-    transfer_method?: local_file,
-    upload_file_id: string
+    transfer_method: local_file,
+    upload_file_id: string,
+    type: image | document | audio | video | custom
   }
 )[]
 ```
@@ -1136,7 +1138,7 @@ await corsair.dify.api.completions.create({
 
 `completions.stop`
 
-Stops a completion message generation task. Only supported in `streaming` mode. Available for Text Generator apps.
+Stops a completion message generation task. Only supported in `streaming` mode: this plugin's own calls are blocking, so it stops a task a streaming client started. Available for Text Generator apps.
 
 **Risk:** `write`
 
@@ -3612,7 +3614,7 @@ await corsair.dify.api.humanInput.getForm({ form_token: 'hif_6b0d8f2c9a4e4f1b8c7
 
 `humanInput.submitForm`
 
-Submits the recipient's response to a paused Human Input form. On acceptance the workflow resumes; follow the resumed run via Stream Workflow Events. Requires web app delivery on an old Human Input node, or Initiator among the recipients of a new one. Available for Chatflow, Workflow apps.
+Submits the recipient's response to a paused Human Input form. On acceptance the workflow resumes; follow the resumed run with workflows.getRun (Dify's Stream Workflow Events route sends Server-Sent Events and is not in this plugin). Requires web app delivery on an old Human Input node, or Initiator among the recipients of a new one. Available for Chatflow, Workflow apps.
 
 **Risk:** `destructive`
 
@@ -5929,9 +5931,9 @@ await corsair.dify.api.metadata.update({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f
 
 `metadata.updateDocuments`
 
-Update metadata values for multiple documents in a single request.
+Update metadata values for multiple documents in a single request. Without `partial_update: true` on an entry, Dify replaces that document's metadata with `metadata_list`: every other value on the document is removed and cannot be restored.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.dify.api.metadata.updateDocuments({
@@ -5939,6 +5941,7 @@ await corsair.dify.api.metadata.updateDocuments({
 	operation_data: [{
 		document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a',
 		metadata_list: [{ id: 'f3b6c2d1-8e4a-4f7b-9c5d-2a1e0f9b8c7d', name: 'department', value: 'Billing' }],
+		partial_update: true,
 	}],
 });
 ```
@@ -6107,7 +6110,7 @@ await corsair.dify.api.pipeline.listDatasourcePlugins({ dataset_id: 'c2a2e3f4-7a
 
 `pipeline.run`
 
-Runs the full knowledge pipeline over one or more datasources. `response_mode` selects a streaming or blocking response.
+Runs the full knowledge pipeline over one or more datasources and returns once it finishes. Only `blocking` mode is available here; Dify also has a streaming (Server-Sent Events) mode, which this plugin does not read.
 
 **Risk:** `destructive`
 
@@ -9231,20 +9234,19 @@ await corsair.dify.api.sources.update({
 | `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
 | `source_id` | `string` | Yes | Source ID. From [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources). |
 | `expectedVersion` | `number \| null` | No | The source's current `version` from [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources) or [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source). A stale value answers `409` and nothing changes. Omit it to let the last write win. |
-| `metadata` | `object \| null` | No | — |
-| `name` | `string \| null \| string` | No | — |
-| `providerParameters` | `object \| null` | No | — |
-| `status` | `active \| disabled \| null \| string` | No | — |
+| `metadata` | `object \| null` | No | Keys to merge into the stored metadata. Nested objects merge; arrays are replaced. Must not contain `parameters` (use `providerParameters`) or credentials. `datasource`, `pluginId`, `provider`, `providerId`, and `providerKind` cannot change. `tenantId` is overwritten by the service. |
+| `name` | `string \| null` | No | New display name. |
+| `providerParameters` | `object \| null` | No | Parameters defined by the selected data source. This replaces the entire stored `metadata.parameters` object, so include every value you need to keep. Values are booleans, finite numbers, or strings. Credential-like keys are rejected. If [Get Source](https://docs.dify.ai/en/api-reference/sources/get-source) does not expose the complete non-sensitive parameters and you do not already know the data source's parameter contract, configure the source in Dify instead. |
+| `status` | `active \| disabled \| null` | No | New status. Set `active` or `disabled`. `error` and `syncing` are set by sync runs. `disabled` prevents new scheduled syncs and prevents this update from starting a sync. It does not cancel a sync that was already accepted. |
 | `syncAfterUpdate` | `boolean \| null` | No | When `true`, asks for a sync run after the write. The response carries the run as `sync_workflow`, or `sync_workflow: null` when the call started none. A sync starts only when this call changes `uri`, `providerParameters`, or a `metadata` value, and the source's `status` is not `disabled`. Re-sending the current values does not start a sync. To sync without changing the source, call [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source). For a website source with a saved page list, sync refreshes those pages. Change the list with [Import Website Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-website-pages) or [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages). |
-| `uri` | `string \| null \| string` | No | — |
+| `uri` | `string \| null` | No | New URI. For `web` sources it must be an HTTP or HTTPS URL without embedded credentials. `metadata.parameters.url` is updated to match. |
 
 <AccordionGroup>
 <Accordion title="metadata full type">
 
 ```ts
 {
-} | null | {
-}
+} | null
 ```
 </Accordion>
 
@@ -9252,8 +9254,7 @@ await corsair.dify.api.sources.update({
 
 ```ts
 {
-} | null | {
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -9587,7 +9588,11 @@ Changes the knowledge base's embedding model or retrieval settings. For setting 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dify.api.spaceSettings.update({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', expectedRevision: 1 });
+await corsair.dify.api.spaceSettings.update({
+	knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	expectedRevision: 1,
+	embedding: { pluginId: 'langgenius/openai', provider: 'openai', model: 'text-embedding-3-small' },
+});
 ```
 
 **Input**
@@ -9595,9 +9600,9 @@ await corsair.dify.api.spaceSettings.update({ knowledge_base_id: 'c2a2e3f4-7a51-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
-| `embedding` | `object \| null` | No | — |
+| `embedding` | `object \| null` | No | The embedding model used to index content. Once a model is active, changing it starts a migration that re-embeds every document. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models): `text-embedding` for embedding models, `llm` for the reasoning model, `rerank` for rerank models. `pluginId` is the plugin's `organization/plugin_name`, `provider` its provider name, `model` the model name. Get Available Models returns one `provider` string shaped `organization/plugin_name/provider_name`, so `langgenius/openai/openai` splits into `pluginId` `langgenius/openai` and `provider` `openai`. A bare `openai` stands for `langgenius/openai/openai`. |
 | `expectedRevision` | `number` | Yes | The current `revision` from [Get Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/get-knowledge-base-settings). A stale value answers `409` and nothing changes. |
-| `retrieval` | `object \| null` | No | — |
+| `retrieval` | `object \| null` | No | The retrieval settings a query uses: reasoning model, rerank model, score threshold, `topK`, and the depth to fall back on. |
 
 <AccordionGroup>
 <Accordion title="embedding full type">
@@ -9607,8 +9612,7 @@ await corsair.dify.api.spaceSettings.update({ knowledge_base_id: 'c2a2e3f4-7a51-
   model: string,
   pluginId: string,
   provider: string
-} | null | {
-}
+} | null
 ```
 </Accordion>
 
@@ -9631,14 +9635,16 @@ await corsair.dify.api.spaceSettings.update({ knowledge_base_id: 'c2a2e3f4-7a51-
     }
   },
   scoreThreshold: {
-    enabled?: false
+    enabled: false,
+    stage?: mode-final | rerank,
+    value?: number | null
   } | {
-    enabled?: true,
-    value: number
+    enabled: true,
+    value: number,
+    stage?: mode-final | rerank
   },
   topK: number
-} | null | {
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -10088,7 +10094,7 @@ await corsair.dify.api.workflows.getRun({ workflow_run_id: 'fb47b2e6-0e1b-4b8c-a
 
 `workflows.listLogs`
 
-List past workflow runs with optional filters. Each entry is a run-level summary (status, token usage, step count, and timing), not a node-by-node execution log. To follow a run's node-level events, stream it instead: - A run you start: use Run Workflow in streaming mode, which emits `node_started` and `node_finished` as the run executes. - A run already in progress: call Stream Workflow Events with `include_state_snapshot=true` to replay each executed node's status, then stream the rest. A finished run's node-level logs aren't available through the Service API. Available for Chatflow, Workflow apps.
+List past workflow runs with optional filters. Each entry is a run-level summary (status, token usage, step count, and timing), not a node-by-node execution log. For one run's status and outputs, use workflows.getRun. Node-level events come only from Dify's streaming routes (a streaming run, or Stream Workflow Events), which send Server-Sent Events and are not in this plugin; a finished run's node-level logs aren't available through the Service API. Available for Chatflow, Workflow apps.
 
 **Risk:** `read`
 
@@ -10169,7 +10175,7 @@ await corsair.dify.api.workflows.listLogs({});
 
 `workflows.run`
 
-Run the app's published workflow and return its outputs, either in a single `blocking` response or as a `streaming` Server-Sent Events feed. Requires a published workflow. Available for Workflow apps.
+Run the app's published workflow and return its outputs in one `blocking` response, the only mode here (Dify's `streaming` Server-Sent Events feed is not read by this plugin). Requires a published workflow. Available for Workflow apps.
 
 **Risk:** `destructive`
 
@@ -10195,11 +10201,13 @@ await corsair.dify.api.workflows.run({
 ```ts
 (
   {
-    transfer_method?: remote_url,
-    url: string
+    transfer_method: remote_url,
+    url: string,
+    type: image | document | audio | video | custom
   } | {
-    transfer_method?: local_file,
-    upload_file_id: string
+    transfer_method: local_file,
+    upload_file_id: string,
+    type: image | document | audio | video | custom
   }
 )[] | null
 ```
@@ -10211,11 +10219,13 @@ await corsair.dify.api.workflows.run({
 Record<string, string | number | boolean | {
 } | (
   {
-    transfer_method?: remote_url,
-    url: string
+    transfer_method: remote_url,
+    url: string,
+    type: image | document | audio | video | custom
   } | {
-    transfer_method?: local_file,
-    upload_file_id: string
+    transfer_method: local_file,
+    upload_file_id: string,
+    type: image | document | audio | video | custom
   }
 )[] | null>
 ```
@@ -10266,7 +10276,7 @@ Record<string, string | number | boolean | {
 
 `workflows.runVersion`
 
-Run a specific published workflow version, identified by the `workflow_id` in the path. Request body, response, and streaming behavior match Run Workflow; only the executed version differs. Available for Workflow apps.
+Run a specific published workflow version, identified by the `workflow_id` in the path. Request body and response match workflows.run, in `blocking` mode only; only the executed version differs. Available for Workflow apps.
 
 **Risk:** `destructive`
 
@@ -10294,11 +10304,13 @@ await corsair.dify.api.workflows.runVersion({
 ```ts
 (
   {
-    transfer_method?: remote_url,
-    url: string
+    transfer_method: remote_url,
+    url: string,
+    type: image | document | audio | video | custom
   } | {
-    transfer_method?: local_file,
-    upload_file_id: string
+    transfer_method: local_file,
+    upload_file_id: string,
+    type: image | document | audio | video | custom
   }
 )[] | null
 ```
@@ -10310,11 +10322,13 @@ await corsair.dify.api.workflows.runVersion({
 Record<string, string | number | boolean | {
 } | (
   {
-    transfer_method?: remote_url,
-    url: string
+    transfer_method: remote_url,
+    url: string,
+    type: image | document | audio | video | custom
   } | {
-    transfer_method?: local_file,
-    upload_file_id: string
+    transfer_method: local_file,
+    upload_file_id: string,
+    type: image | document | audio | video | custom
   }
 )[] | null>
 ```
@@ -10365,7 +10379,7 @@ Record<string, string | number | boolean | {
 
 `workflows.stop`
 
-Stop a running workflow task. Only supported in `streaming` mode, or after a `blocking` call returns with the run paused. Available for Workflow apps.
+Stop a running workflow task. Only supported in `streaming` mode, or after a `blocking` call returns with the run paused. This plugin's own calls are blocking, so here it stops a paused run or a task a streaming client started. Available for Workflow apps.
 
 **Risk:** `write`
 

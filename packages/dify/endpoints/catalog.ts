@@ -429,12 +429,12 @@ export const difyEndpointMeta = {
 	'chat.send': {
 		riskLevel: 'destructive',
 		description:
-			"Sends a message to a chat app and returns the assistant's reply. The events in the streaming response vary by app type. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.",
+			"Sends a message to a chat app and returns the assistant's reply. The reply comes back in one `blocking` response. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.",
 	},
 	'chat.stop': {
 		riskLevel: 'write',
 		description:
-			'Stops a chat message generation task. Only supported in `streaming` mode, or after a `blocking` call returns with a Chatflow run paused. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.',
+			"Stops a chat message generation task. Only supported in `streaming` mode, or after a `blocking` call returns with a Chatflow run paused. This plugin's own calls are blocking, so here it stops a paused Chatflow run or a task a streaming client started. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.",
 	},
 	'childChunks.create': {
 		riskLevel: 'destructive',
@@ -462,7 +462,7 @@ export const difyEndpointMeta = {
 	'completions.stop': {
 		riskLevel: 'write',
 		description:
-			'Stops a completion message generation task. Only supported in `streaming` mode. Available for Text Generator apps.',
+			"Stops a completion message generation task. Only supported in `streaming` mode: this plugin's own calls are blocking, so it stops a task a streaming client started. Available for Text Generator apps.",
 	},
 	'conversations.delete': {
 		riskLevel: 'destructive',
@@ -640,7 +640,7 @@ export const difyEndpointMeta = {
 	'humanInput.submitForm': {
 		riskLevel: 'destructive',
 		description:
-			"Submits the recipient's response to a paused Human Input form. On acceptance the workflow resumes; follow the resumed run via Stream Workflow Events. Requires web app delivery on an old Human Input node, or Initiator among the recipients of a new one. Available for Chatflow, Workflow apps.",
+			"Submits the recipient's response to a paused Human Input form. On acceptance the workflow resumes; follow the resumed run with workflows.getRun (Dify's Stream Workflow Events route sends Server-Sent Events and is not in this plugin). Requires web app delivery on an old Human Input node, or Initiator among the recipients of a new one. Available for Chatflow, Workflow apps.",
 	},
 	'indexingTasks.cancel': {
 		riskLevel: 'destructive',
@@ -756,9 +756,9 @@ export const difyEndpointMeta = {
 		description: 'Rename a custom metadata field.',
 	},
 	'metadata.updateDocuments': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update metadata values for multiple documents in a single request.',
+			"Update metadata values for multiple documents in a single request. Without `partial_update: true` on an entry, Dify replaces that document's metadata with `metadata_list`: every other value on the document is removed and cannot be restored.",
 	},
 	'models.list': {
 		riskLevel: 'read',
@@ -773,7 +773,7 @@ export const difyEndpointMeta = {
 	'pipeline.run': {
 		riskLevel: 'destructive',
 		description:
-			'Runs the full knowledge pipeline over one or more datasources. `response_mode` selects a streaming or blocking response.',
+			'Runs the full knowledge pipeline over one or more datasources and returns once it finishes. Only `blocking` mode is available here; Dify also has a streaming (Server-Sent Events) mode, which this plugin does not read.',
 	},
 	'pipeline.uploadFile': {
 		riskLevel: 'write',
@@ -1015,21 +1015,21 @@ export const difyEndpointMeta = {
 	'workflows.listLogs': {
 		riskLevel: 'read',
 		description:
-			"List past workflow runs with optional filters. Each entry is a run-level summary (status, token usage, step count, and timing), not a node-by-node execution log. To follow a run's node-level events, stream it instead: - A run you start: use Run Workflow in streaming mode, which emits `node_started` and `node_finished` as the run executes. - A run already in progress: call Stream Workflow Events with `include_state_snapshot=true` to replay each executed node's status, then stream the rest. A finished run's node-level logs aren't available through the Service API. Available for Chatflow, Workflow apps.",
+			"List past workflow runs with optional filters. Each entry is a run-level summary (status, token usage, step count, and timing), not a node-by-node execution log. For one run's status and outputs, use workflows.getRun. Node-level events come only from Dify's streaming routes (a streaming run, or Stream Workflow Events), which send Server-Sent Events and are not in this plugin; a finished run's node-level logs aren't available through the Service API. Available for Chatflow, Workflow apps.",
 	},
 	'workflows.run': {
 		riskLevel: 'destructive',
 		description:
-			"Run the app's published workflow and return its outputs, either in a single `blocking` response or as a `streaming` Server-Sent Events feed. Requires a published workflow. Available for Workflow apps.",
+			"Run the app's published workflow and return its outputs in one `blocking` response, the only mode here (Dify's `streaming` Server-Sent Events feed is not read by this plugin). Requires a published workflow. Available for Workflow apps.",
 	},
 	'workflows.runVersion': {
 		riskLevel: 'destructive',
 		description:
-			'Run a specific published workflow version, identified by the `workflow_id` in the path. Request body, response, and streaming behavior match Run Workflow; only the executed version differs. Available for Workflow apps.',
+			'Run a specific published workflow version, identified by the `workflow_id` in the path. Request body and response match workflows.run, in `blocking` mode only; only the executed version differs. Available for Workflow apps.',
 	},
 	'workflows.stop': {
 		riskLevel: 'write',
 		description:
-			'Stop a running workflow task. Only supported in `streaming` mode, or after a `blocking` call returns with the run paused. Available for Workflow apps.',
+			"Stop a running workflow task. Only supported in `streaming` mode, or after a `blocking` call returns with the run paused. This plugin's own calls are blocking, so here it stops a paused run or a task a streaming client started. Available for Workflow apps.",
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof difyEndpointsNested>;

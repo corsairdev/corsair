@@ -386,3 +386,116 @@ it('reads a document whose upload time has a fraction of a second', async () => 
 		}),
 	).resolves.toEqual(document);
 });
+
+// Dify's InputFileObject requires `type` and `transfer_method` on top of the
+// branch that matches the transfer method; the branch alone must not pass.
+describe('file attachments', () => {
+	const base = {
+		inputs: {},
+		query: 'Summarize the attached contract',
+		response_mode: 'blocking' as const,
+		user: 'customer-10482',
+	};
+
+	it('refuses an attachment without type and transfer_method before calling Dify', async () => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			api.completions.create({
+				...base,
+				files: [{ upload_file_id: '72fa9618-8f89-4a37-9b33-7e1178a24a67' }],
+			} as Parameters<typeof api.completions.create>[0]),
+		).rejects.toThrow();
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it('sends complete local and remote attachments', async () => {
+		const files = [
+			{
+				type: 'document' as const,
+				transfer_method: 'local_file' as const,
+				upload_file_id: '72fa9618-8f89-4a37-9b33-7e1178a24a67',
+			},
+			{
+				type: 'image' as const,
+				transfer_method: 'remote_url' as const,
+				url: 'https://cdn.acme-support.dev/scans/contract-10482.png',
+			},
+		];
+		expectCall(
+			'POST',
+			'https://api.dify.ai/v1/completion-messages',
+			Response.json({
+				event: 'message',
+				task_id: 'c3800678-a077-43df-a102-53f23ed20b88',
+				id: '9da23599-e713-473b-982c-4328d4f5c78a',
+				message_id: '9da23599-e713-473b-982c-4328d4f5c78a',
+				mode: 'completion',
+				answer: 'The contract renews on 1 March.',
+				metadata: {},
+				created_at: 1765213832,
+			}),
+			{ ...base, files },
+		);
+		await expect(
+			api.completions.create({ ...base, files }),
+		).resolves.toMatchObject({
+			answer: 'The contract renews on 1 March.',
+		});
+	});
+});
+
+// scoreThreshold: the parent's `value` range (0 to 1) applies to the enabled branch too.
+describe('knowledge base retrieval settings', () => {
+	const retrieval = (scoreThreshold: object) => ({
+		knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+		expectedRevision: 3,
+		retrieval: {
+			defaultMode: 'deep' as const,
+			reasoningModel: {
+				pluginId: 'langgenius/openai',
+				provider: 'openai',
+				model: 'gpt-4o-mini',
+			},
+			rerank: {
+				enabled: true,
+				model: {
+					pluginId: 'langgenius/cohere',
+					provider: 'cohere',
+					model: 'rerank-v3.5',
+				},
+			},
+			scoreThreshold,
+			topK: 5,
+		},
+	});
+
+	it('refuses an enabled score cutoff above 1 before calling Dify', async () => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			api.spaceSettings.update(
+				retrieval({ enabled: true, value: 2 }) as Parameters<
+					typeof api.spaceSettings.update
+				>[0],
+			),
+		).rejects.toThrow();
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it('accepts a disabled cutoff without a value', async () => {
+		const input = retrieval({ enabled: false }) as Parameters<
+			typeof api.spaceSettings.update
+		>[0];
+		const { knowledge_base_id: _id, ...body } = input as {
+			knowledge_base_id: string;
+		};
+		expectCall(
+			'PATCH',
+			'https://api.dify.ai/v1/knowledge-fs/spaces/c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47/settings',
+			Response.json({ revision: 4, status: 'ready' }),
+			body,
+		);
+		await expect(api.spaceSettings.update(input)).resolves.toMatchObject({
+			revision: 4,
+		});
+	});
+});

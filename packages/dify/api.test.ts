@@ -5,7 +5,7 @@ const key = process.env.DIFY_API_KEY;
 
 if (!key)
 	process.stderr.write(
-		'Skipping Dify live tests. Set DIFY_API_KEY to enable them.\n',
+		'Skipping Dify live tests. Set DIFY_API_KEY to a Dify Cloud app API key (the suite reads app.getInfo on api.dify.ai) to enable them.\n',
 	);
 
 (key ? describe : describe.skip)('Dify live API', () => {
