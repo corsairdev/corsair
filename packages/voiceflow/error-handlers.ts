@@ -3,7 +3,7 @@ import { ApiError } from 'corsair/http';
 import { voiceflowEndpointMeta } from './endpoints/catalog';
 import { voiceflowOperations } from './endpoints/manifest';
 
-// Voiceflow returns HTTP 429 when a rate limit is exceeded.
+// Voiceflow documents no rate limit for the Platform API and its spec lists no 429; a 429 that does come back is retried by core.
 // The status is the signal; the message text is a fallback for an error that
 // lost it.
 function text(error: Error): string {

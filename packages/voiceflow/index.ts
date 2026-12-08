@@ -39,20 +39,39 @@ export type VoiceflowPluginOptions = {
 	 */
 	baseUrl?: string;
 	/**
-	 * The default tenant's webhook signing secret (`whsec_...`), copied from
-	 * the project's Monitoring webhook or the organization webhook settings.
-	 * Other tenants use their stored webhook_signature.
+	 * The default tenant's project webhook signing secret (`whsec_...`), from
+	 * the project's Monitoring webhook. Other tenants use their stored
+	 * webhook_signature.
 	 */
 	webhookSecret?: string;
+	/**
+	 * The default tenant's organization webhook signing secret (`whsec_...`),
+	 * from the organization's webhook settings. It differs from the project
+	 * webhook's. Other tenants use their stored organization_webhook_secret.
+	 */
+	organizationWebhookSecret?: string;
 	hooks?: InternalVoiceflowPlugin['hooks'];
 	webhookHooks?: InternalVoiceflowPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof voiceflowEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/**
+ * One Secret Key per connected account, sent in the `Authorization` header.
+ * Webhooks route by the payload's `resource`: project events to the account
+ * whose `project_id` matches, organization events to the one whose
+ * `organization_id` matches. Connect one account per project that sends
+ * webhooks; `organization_webhook_secret` holds the organization webhook's
+ * own signing secret.
+ */
 export const voiceflowAuthConfig = {
-	api_key: {},
+	api_key: {
+		account: [
+			'project_id',
+			'organization_id',
+			'organization_webhook_secret',
+		] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type VoiceflowContext = CorsairPluginContext<
@@ -148,15 +167,15 @@ export function voiceflow<const T extends VoiceflowPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: VoiceflowKeyBuilderContext, source) => {
 			if (source === 'webhook') {
+				// The project webhook's secret. Organization events check their own
+				// secret in the handler; an account may hold only that one, so a
+				// missing project secret is not an error here.
 				if (ctx.tenantId === 'default' && options.webhookSecret)
 					return options.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
-				if (!secret?.trim()) {
-					throw new AuthMissingError('voiceflow', 'webhook_signature');
-				}
-				return secret;
+				return secret?.trim() ?? '';
 			}
 			if (source !== 'endpoint') return '';
 			if (ctx.tenantId === 'default' && options.key) return options.key;

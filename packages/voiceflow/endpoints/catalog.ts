@@ -749,11 +749,13 @@ export const voiceflowEndpointSchemas = {
 export const voiceflowEndpointMeta = {
 	'agent.addToolMessage': {
 		riskLevel: 'write',
-		description: 'Add agent tool message.',
+		description:
+			"Gives one of the agent's tools a message in a slot that has none yet, either generative (examples the model writes from) or scripted (an existing response said verbatim). Address a built-in tool with `nativeTool` or an attached tool with `toolID`, and compile the environment afterward.",
 	},
 	'agent.deleteToolMessage': {
 		riskLevel: 'destructive',
-		description: 'Delete agent tool message.',
+		description:
+			"Clears one message slot on one of the agent's tools, discarding its examples and unlinking its scripted response. The response carries only a confirmation message, so refetch the agent's tool to see its remaining messages.",
 	},
 	'agent.get': {
 		riskLevel: 'read',
@@ -762,23 +764,28 @@ export const voiceflowEndpointMeta = {
 	},
 	'agent.getInitializationWorkflow': {
 		riskLevel: 'read',
-		description: 'Get initialization workflow.',
+		description:
+			"Returns the agent's initialization workflow, the workflow set in Behaviour settings that runs at launch, before the user says anything. The name is null when the ID points at a workflow that no longer exists.",
 	},
 	'agent.getInstructions': {
 		riskLevel: 'read',
-		description: 'Read agent instructions.',
+		description:
+			"Returns one page of the main agent's routing instructions, each line prefixed with its 1-based number, so a later patch can quote text exactly as it appears. `offset` and `limit` pick the page; the totals in the response cover the whole document.",
 	},
 	'agent.getPrompt': {
 		riskLevel: 'read',
-		description: 'Read the global prompt.',
+		description:
+			'Returns one page of the global prompt, each line prefixed with its 1-based number, so a later patch can quote text exactly as it appears. `offset` and `limit` pick the page; the totals in the response cover the whole prompt.',
 	},
 	'agent.searchInstructions': {
 		riskLevel: 'read',
-		description: 'Search agent instructions.',
+		description:
+			"Searches the main agent's routing instructions line by line with a JavaScript regular expression and returns one page of matching lines with surrounding context, up to `limit`; the match totals count the whole document.",
 	},
 	'agent.searchPrompt': {
 		riskLevel: 'read',
-		description: 'Search the global prompt.',
+		description:
+			'Searches the global prompt line by line with a JavaScript regular expression and returns one page of matching lines with surrounding context, up to `limit`; the match totals count the whole prompt.',
 	},
 	'agent.searchVoices': {
 		riskLevel: 'read',
@@ -786,7 +793,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'agent.setInitializationWorkflow': {
 		riskLevel: 'write',
-		description: 'Set initialization workflow.',
+		description:
+			'Sets which workflow the agent runs at launch, replacing the one set before, or clears the setting when `workflowID` is null. Only a workflow ID from the workflow list is accepted, and compiling the environment is what makes a test conversation use it.',
 	},
 	'agent.update': {
 		riskLevel: 'write',
@@ -795,19 +803,23 @@ export const voiceflowEndpointMeta = {
 	},
 	'agent.updateInstructions': {
 		riskLevel: 'write',
-		description: 'Patch agent instructions.',
+		description:
+			"Replaces one exact string in the main agent's routing instructions with another, matching literally on whitespace, punctuation and case. Quote `oldString` from a read or search result; with `replaceAll` off, more than one match is an error rather than a guess.",
 	},
 	'agent.updatePrompt': {
 		riskLevel: 'write',
-		description: 'Patch the global prompt.',
+		description:
+			'Replaces one exact string in the global prompt with another, matching literally on whitespace, punctuation and case. Quote `oldString` from a read or search result; with `replaceAll` off, more than one match is an error rather than a guess.',
 	},
 	'agent.updatePronunciation': {
 		riskLevel: 'write',
-		description: 'Patch pronunciation dictionary.',
+		description:
+			'Edits single entries of the voice pronunciation dictionary, a list of written words and how the voice says them. `set` adds words or replaces the entry for a word already stored, `remove` deletes every entry for a word, and words match ignoring letter case.',
 	},
 	'agent.updateToolMessage': {
 		riskLevel: 'write',
-		description: 'Update agent tool message.',
+		description:
+			'Replaces the message in a slot that already has one, with the full set of examples or the response to say instead. Switching between generative and scripted keeps the stored text of the form you switched away from, switched off.',
 	},
 	'agent.updateVoices': {
 		riskLevel: 'write',
@@ -816,7 +828,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'analytics.queryApiToolUsage': {
 		riskLevel: 'read',
-		description: 'Query API tool usage.',
+		description:
+			'Reports how often each API tool was called, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryCallCount': {
 		riskLevel: 'read',
@@ -830,23 +843,28 @@ export const voiceflowEndpointMeta = {
 	},
 	'analytics.queryDailyTokenUsage': {
 		riskLevel: 'read',
-		description: 'Query daily token usage.',
+		description:
+			'Reports how many tokens were consumed, bucketed by day, for one organization over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryFunctionUsage': {
 		riskLevel: 'read',
-		description: 'Query function usage.',
+		description:
+			'Reports how often each function ran, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryHourlyTokenUsageByOrganization': {
 		riskLevel: 'read',
-		description: 'Query hourly organization token usage.',
+		description:
+			'Reports how many tokens were consumed, bucketed by hour, for one organization over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryHourlyTokenUsageByProject': {
 		riskLevel: 'read',
-		description: 'Query hourly project token usage.',
+		description:
+			'Reports how many tokens were consumed, bucketed by hour, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryIntegrationUsage': {
 		riskLevel: 'read',
-		description: 'Query integration usage.',
+		description:
+			'Reports how often each integration ran, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryIntentUsage': {
 		riskLevel: 'read',
@@ -855,27 +873,33 @@ export const voiceflowEndpointMeta = {
 	},
 	'analytics.queryInteractionCountByWorkspace': {
 		riskLevel: 'read',
-		description: 'Query workspace interaction count.',
+		description:
+			'Reports how many interactions were exchanged, for one workspace over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryInteractionsByProject': {
 		riskLevel: 'read',
-		description: 'Query project interaction count.',
+		description:
+			'Reports how many interactions were exchanged, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryKnowledgeBaseDocumentUsage': {
 		riskLevel: 'read',
-		description: 'Query knowledge base document usage.',
+		description:
+			'Reports how often each knowledge base document was retrieved, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryMcpToolUsage': {
 		riskLevel: 'read',
-		description: 'Query MCP tool usage.',
+		description:
+			'Reports how often each MCP tool was called, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryObjectiveMetrics': {
 		riskLevel: 'read',
-		description: 'Query objective metrics.',
+		description:
+			"Reports how sessions performed against the agent's configured objective, conversion or resolution, for one project over a date range. The request body takes `startDate` and `endDate`, with optional timezone, channel and environment filters.",
 	},
 	'analytics.queryPlaybookUsage': {
 		riskLevel: 'read',
-		description: 'Query playbook usage.',
+		description:
+			'Reports how often each playbook ran, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryPromptUsage': {
 		riskLevel: 'read',
@@ -884,43 +908,53 @@ export const voiceflowEndpointMeta = {
 	},
 	'analytics.queryTokenUsageByCategory': {
 		riskLevel: 'read',
-		description: 'Query category token usage.',
+		description:
+			'Reports how many tokens each category consumed, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryTokenUsageByEntity': {
 		riskLevel: 'read',
-		description: 'Query entity token usage.',
+		description:
+			'Reports how many tokens each entity consumed, for one organization over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryTokenUsageByOrganization': {
 		riskLevel: 'read',
-		description: 'Query organization token usage.',
+		description:
+			'Reports how many tokens were consumed, for one organization over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryTokenUsageByProject': {
 		riskLevel: 'read',
-		description: 'Query project token usage.',
+		description:
+			'Reports how many tokens were consumed, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryTokenUsageByWorkspace': {
 		riskLevel: 'read',
-		description: 'Query workspace token usage.',
+		description:
+			'Reports how many tokens were consumed, for one workspace over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryTranscriptCost': {
 		riskLevel: 'read',
-		description: 'Query transcript cost.',
+		description:
+			'Reports what those conversations cost in model spend, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryTranscriptCountByProject': {
 		riskLevel: 'read',
-		description: 'Query project transcript count.',
+		description:
+			'Reports how many conversations were recorded, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryTranscriptCountByWorkspace': {
 		riskLevel: 'read',
-		description: 'Query workspace transcript count.',
+		description:
+			'Reports how many conversations were recorded, for one workspace over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryUniqueUserCount': {
 		riskLevel: 'read',
-		description: 'Query unique user count.',
+		description:
+			'Reports how many distinct users held a conversation, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'analytics.queryWorkflowUsage': {
 		riskLevel: 'read',
-		description: 'Query workflow usage.',
+		description:
+			'Reports how often each workflow ran, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.',
 	},
 	'apiToolVariables.create': {
 		riskLevel: 'write',
@@ -929,7 +963,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'apiToolVariables.createMany': {
 		riskLevel: 'write',
-		description: 'Create many variables.',
+		description:
+			'Adds several API tool variables to its API tool in one request, each taking the fields the single-create call takes. The response carries the created API tool variables in the same shape the list call returns.',
 	},
 	'apiToolVariables.delete': {
 		riskLevel: 'destructive',
@@ -952,13 +987,14 @@ export const voiceflowEndpointMeta = {
 			'Changes an existing API tool variable in place. The response carries only a confirmation message, so refetch the API tool variable to read its new values.',
 	},
 	'apiTools.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Adds an API tool to the environment, a saved HTTP request an agent can make. The URL, header values, and query parameter values are plain strings that reference the tool's inputs as {input_name}, and the response carries the ID that later calls address it by.",
 	},
 	'apiTools.createMany': {
-		riskLevel: 'write',
-		description: 'Create many API tools.',
+		riskLevel: 'destructive',
+		description:
+			'Adds several API tools to the environment in one request, each taking the fields the single-create call takes, with URL and header values as plain strings. The response carries the created API tools in the same shape the list call returns.',
 	},
 	'apiTools.delete': {
 		riskLevel: 'destructive',
@@ -971,9 +1007,9 @@ export const voiceflowEndpointMeta = {
 			"Sends an API tool's saved request once, filling its input placeholders from the inputs in the body. The call stops at the tool's timeout or 18 seconds, whichever is shorter, and nothing is saved.",
 	},
 	'apiTools.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Returns a single API tool by ID, with the fields that define it. An API tool is a saved HTTP request an agent can make; its URL, header values, and query parameter values come back as plain strings.',
+			"Returns a single API tool by ID, with the fields that define it. An API tool is a saved HTTP request an agent can make; its URL, header values, and query parameter values come back as plain strings. The response carries the tool's header values in plain text, including any credential stored there (live).",
 	},
 	'apiTools.getSchema': {
 		riskLevel: 'read',
@@ -981,12 +1017,12 @@ export const voiceflowEndpointMeta = {
 			'Returns the input variables an API tool declares, which are the names the execute call needs a value for. Call it before executing so the request body has every input.',
 	},
 	'apiTools.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			"Returns every API tool in the environment. An API tool is a saved HTTP request an agent can make; its URL, header values, and query parameter values are plain strings that reference the tool's inputs as {input_name}. The call takes no paging parameters, so one request yields the whole set.",
+			"Returns every API tool in the environment. An API tool is a saved HTTP request an agent can make; its URL, header values, and query parameter values are plain strings that reference the tool's inputs as {input_name}. The call takes no paging parameters, so one request yields the whole set. The response carries each tool's header values in plain text, including any credential stored there (live).",
 	},
 	'apiTools.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Changes an existing API tool in place, taking URL and header values as plain strings that reference the tool's inputs as {input_name}. The response lists any references that did not resolve; read the API tool again to see its new values.",
 	},
@@ -1022,38 +1058,46 @@ export const voiceflowEndpointMeta = {
 	},
 	'documentFolders.create': {
 		riskLevel: 'write',
-		description: 'Create document folder.',
+		description:
+			'Adds a folder to the knowledge base, at the top level or nested under another folder. Folders only organize documents; retrieval searches every document regardless of its folder.',
 	},
 	'documentFolders.delete': {
 		riskLevel: 'destructive',
-		description: 'Delete document folder.',
+		description:
+			'Deletes a knowledge base folder together with its subfolders and every document inside them. The response carries only a confirmation message, so refetch the folders and documents to see what is left.',
 	},
 	'documentFolders.list': {
 		riskLevel: 'read',
-		description: 'List document folders.',
+		description:
+			"Returns every folder that organizes the knowledge base's documents in one response; `parentID` nests a folder inside another and is null at the top level. Use a folder's `id` as `folderID` to file a document under it.",
 	},
 	'documentFolders.update': {
 		riskLevel: 'write',
-		description: 'Update document folder.',
+		description:
+			'Renames a knowledge base folder, moves it under another folder, or moves it to the top level. A moved folder takes its documents and subfolders with it, and a folder cannot be moved into itself or one of its own subfolders. The response carries only a confirmation message, so refetch the folders to read the new values.',
 	},
 	'documents.createManagedSitemap': {
-		riskLevel: 'write',
-		description: 'Create managed sitemap.',
+		riskLevel: 'destructive',
+		description:
+			'Creates one sitemap document that imports the pages its sitemap lists as URL documents and re-syncs them on `refreshRate`, adding newly listed pages and removing dropped ones. The response is the sitemap document with status `PENDING`; fetch it by ID to read its status and, on `ERROR`, `data.sync.failure.message`.',
 	},
 	'documents.createSitemap': {
-		riskLevel: 'write',
-		description: 'Create documents from sitemap.',
+		riskLevel: 'destructive',
+		description:
+			'Reads a sitemap and creates one URL document for each page it lists, applying the same `refreshRate`, metadata, and folder to every document. These documents do not re-read the sitemap afterward; create a managed sitemap for a site that should stay current.',
 	},
 	'documents.createTable': {
-		riskLevel: 'write',
-		description: 'Create table document.',
+		riskLevel: 'destructive',
+		description:
+			'Adds a document to the knowledge base, a source the knowledge base retrieves from. The response carries the ID that later calls address it by.',
 	},
 	'documents.createText': {
-		riskLevel: 'write',
-		description: 'Create text document.',
+		riskLevel: 'destructive',
+		description:
+			'Adds a document to the knowledge base, a source the knowledge base retrieves from. The response carries the ID that later calls address it by.',
 	},
 	'documents.createUrl': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Adds a document to the knowledge base, a source the knowledge base retrieves from. The response carries the ID that later calls address it by.',
 	},
@@ -1074,11 +1118,13 @@ export const voiceflowEndpointMeta = {
 	},
 	'documents.listChanges': {
 		riskLevel: 'read',
-		description: 'List document changes.',
+		description:
+			'List the pages that sitemap syncs added or removed, and that refreshes found changed, in a date range.',
 	},
 	'documents.previewSitemap': {
 		riskLevel: 'read',
-		description: 'Preview sitemap URLs.',
+		description:
+			"Reads a sitemap and returns the page URLs an import would turn into documents, without creating anything. Call it before creating from the sitemap to see the set, the plan's per-import limit, and whether the list was truncated.",
 	},
 	'documents.update': {
 		riskLevel: 'write',
@@ -1086,12 +1132,13 @@ export const voiceflowEndpointMeta = {
 			'Replace the complete content of a text or Markdown document, update metadata tags or move it to another Knowledge base folder in the selected Environment draft. Content isolation is workspace-gated. Replacing a document shared by another draft or published version can create a separate copy with a new ID. Read the response message, list documents again in that Environment to resolve its current ID, then Get document until status is SUCCESS. Set folderID to null to move the document to the top level.',
 	},
 	'documents.updateManagedSitemap': {
-		riskLevel: 'write',
-		description: 'Update managed sitemap.',
+		riskLevel: 'destructive',
+		description:
+			"Changes the import settings of an existing managed sitemap: its include and exclude patterns, its refresh rate, and its smart chunking. A new set of patterns replaces the stored set whole and applies from the sitemap's next sync.",
 	},
 	'environments.auditWiring': {
 		riskLevel: 'read',
-		description: 'Audit environment wiring.',
+		description: 'Check how tools, functions and variables connect.',
 	},
 	'environments.clone': {
 		riskLevel: 'write',
@@ -1113,9 +1160,9 @@ export const voiceflowEndpointMeta = {
 		description: "Compare an environment's draft with its last publish.",
 	},
 	'environments.export': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Serializes the whole environment - its agent, playbooks, tools and knowledge base - into a single document you can archive or move to another project. Rich text comes back as plain strings with `{name}` references.',
+			'Serializes the whole environment - its agent, playbooks, tools and knowledge base - into a single document you can archive or move to another project. Rich text comes back as plain strings with `{name}` references. The export carries API tool header values in plain text, including any credential stored there (live).',
 	},
 	'environments.get': {
 		riskLevel: 'read',
@@ -1149,12 +1196,13 @@ export const voiceflowEndpointMeta = {
 	},
 	'environments.updateTrafficSplit': {
 		riskLevel: 'destructive',
-		description: 'Update traffic split.',
+		description:
+			'Changes an existing environment in place. The response carries only a confirmation message, so refetch the environment to read its new values.',
 	},
 	'evaluations.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Adds a evaluation to the project, a criterion a model scores past conversations against. The response carries the ID that later calls address it by.',
+			'Adds a evaluation to the project, a criterion a model scores past conversations against. The response carries the ID that later calls address it by. A `boolean` evaluation also needs `truePrompt` and `falsePrompt`: without them Voiceflow answers 422 (live).',
 	},
 	'evaluations.delete': {
 		riskLevel: 'destructive',
@@ -1173,7 +1221,7 @@ export const voiceflowEndpointMeta = {
 	},
 	'evaluations.queueRuns': {
 		riskLevel: 'destructive',
-		description: 'Queue evaluation runs.',
+		description: 'Queue evaluations against transcripts.',
 	},
 	'evaluations.run': {
 		riskLevel: 'destructive',
@@ -1181,13 +1229,14 @@ export const voiceflowEndpointMeta = {
 			'Scores one finished conversation against an evaluation. The response carries the verdict together with the reasoning behind it, so a low score says why.',
 	},
 	'evaluations.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Changes an existing evaluation in place. The response carries only a confirmation message, so refetch the evaluation to read its new values.',
 	},
 	'events.create': {
 		riskLevel: 'write',
-		description: 'Create event from Voiceflow.',
+		description:
+			'Adds an event to the environment: a named trigger that a client sends by its `requestName` to start a workflow (`goesTo: flow` with `workflowID`), hand the turn to the agent (`global_agent`), or continue the conversation (`continue`). The response carries the ID that later calls address it by.',
 	},
 	'events.delete': {
 		riskLevel: 'destructive',
@@ -1195,7 +1244,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'events.get': {
 		riskLevel: 'read',
-		description: 'Get event from Voiceflow.',
+		description:
+			'Returns one event by ID: its name, the `requestName` a client sends to trigger it, its description, and where it goes (`goesTo`, plus `workflowID` for a workflow event).',
 	},
 	'events.list': {
 		riskLevel: 'read',
@@ -1242,7 +1292,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'functionVariables.createMany': {
 		riskLevel: 'write',
-		description: 'Create many variables.',
+		description:
+			'Adds several function variables to its function in one request, each taking the fields the single-create call takes. The response carries the created function variables in the same shape the list call returns.',
 	},
 	'functionVariables.delete': {
 		riskLevel: 'destructive',
@@ -1276,7 +1327,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'functions.createMany': {
 		riskLevel: 'write',
-		description: 'Create many functions.',
+		description:
+			'Adds several functions to the environment in one request, each taking the fields the single-create call takes. The response carries the created functions in the same shape the list call returns.',
 	},
 	'functions.delete': {
 		riskLevel: 'destructive',
@@ -1310,24 +1362,28 @@ export const voiceflowEndpointMeta = {
 	},
 	'integrations.addTool': {
 		riskLevel: 'write',
-		description: 'Add integration tool.',
+		description:
+			"Adds one of an integration's catalog tools to the environment's draft and returns the `integrationToolID` that the tool create operation attaches. Adding a tool connects nothing, so the integration still has to be connected before the tool can run.",
 	},
 	'integrations.connect': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Stores the credentials for one `api-key` integration on the project, in the shape that integration expects; `oauth` and `app` integrations connect through the Voiceflow UI instead. The response carries only a confirmation message, so refetch the integration list to see the connection.',
 	},
 	'integrations.disconnect': {
 		riskLevel: 'destructive',
-		description: 'Disconnect integration.',
+		description:
+			'Clears the stored credentials for one integration on the project, every slot it owns. The response carries only a confirmation message, so refetch the integration list to see it disconnected.',
 	},
 	'integrations.execute': {
 		riskLevel: 'destructive',
-		description: 'Execute integration tool.',
+		description:
+			"Runs one tool from an integration once, using the project's stored connection and without starting a conversation. The tool acts on the real connected account, so a tool that writes to an external system changes that system.",
 	},
 	'integrations.getSchema': {
 		riskLevel: 'read',
-		description: 'Get integration tool schemas.',
+		description:
+			'Returns the tools one integration offers, each with its inputs and the ID it has in this environment once it has been added. Use it to find the `toolName` that execute and add-tool take.',
 	},
 	'integrations.list': {
 		riskLevel: 'read',
@@ -1336,10 +1392,11 @@ export const voiceflowEndpointMeta = {
 	},
 	'knowledgeBase.query': {
 		riskLevel: 'destructive',
-		description: 'Query knowledge base.',
+		description:
+			'Searches the knowledge base and returns the passages a retrieval would surface, which is how to see what an agent will be grounded on before it answers.',
 	},
 	'mcpServers.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Adds an MCP server to the environment, a registered Model Context Protocol server whose tools an agent can call. The URL and header values are plain strings that can reference a project secret as {secret_name}, and the response carries the ID that later calls address it by.',
 	},
@@ -1364,7 +1421,7 @@ export const voiceflowEndpointMeta = {
 			'Refreshes the stored list of tools an MCP server advertises, which is how MCP tools come to exist rather than being created by hand.',
 	},
 	'mcpServers.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Changes an existing MCP server in place, taking URL and header values as plain strings that can reference a project secret as {secret_name}. The response lists any references that did not resolve; read the server again to see its new values.',
 	},
@@ -1400,7 +1457,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'messages.createMany': {
 		riskLevel: 'write',
-		description: 'Create many messages.',
+		description:
+			'Creates several messages in one call, each with its own variants. None of them belongs to anything until a tool slot, workflow step, or reprompt holds its ID.',
 	},
 	'messages.delete': {
 		riskLevel: 'destructive',
@@ -1409,7 +1467,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'messages.deleteVariant': {
 		riskLevel: 'destructive',
-		description: 'Delete message variant.',
+		description:
+			'Removes one variant from a message; a message needs at least one, so delete the message to drop the last. The response is a confirmation message, so refetch the message to see its variants.',
 	},
 	'messages.get': {
 		riskLevel: 'read',
@@ -1423,11 +1482,13 @@ export const voiceflowEndpointMeta = {
 	},
 	'messages.update': {
 		riskLevel: 'write',
-		description: 'Reorder message variants.',
+		description:
+			"Changes the sequence of a message's variants without touching their text. The request must name every variant ID of the message exactly once.",
 	},
 	'messages.updateVariant': {
 		riskLevel: 'write',
-		description: 'Update message variant.',
+		description:
+			'Edits one variant of a message in place, so the message keeps its ID and its owner. Send only the text, delay, or condition you want to change; `condition: null` removes the condition.',
 	},
 	'personas.create': {
 		riskLevel: 'write',
@@ -1450,7 +1511,7 @@ export const voiceflowEndpointMeta = {
 		description: 'Update a persona by ID.',
 	},
 	'phoneNumbers.assign': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Points the voice side or the SMS side of a phone number at a project, optionally pinning an environment and a version. Only the side named by `target` changes, so moving a number that uses both sides takes one call per side.',
 	},
@@ -1472,11 +1533,12 @@ export const voiceflowEndpointMeta = {
 	'phoneNumbers.list': {
 		riskLevel: 'read',
 		description:
-			'Returns every phone number of one workspace in one response, or only those assigned to one project, each with the `voice` and `sms` targets it answers as.',
+			'Returns every phone number of one workspace in one response, or only those assigned to one project, each with the `voice` and `sms` targets it answers as. Pass `workspaceID`: in a live run the call failed without it (500), and the `projectID` filter answered 401.',
 	},
 	'phoneNumbers.unassign': {
-		riskLevel: 'write',
-		description: 'Unassign phone number.',
+		riskLevel: 'destructive',
+		description:
+			'Clears the assignment of a phone number so it stops reaching an agent, while the number stays on the workspace. Naming a `target` clears that side, and leaving it out clears both.',
 	},
 	'phoneNumbers.update': {
 		riskLevel: 'write',
@@ -1505,7 +1567,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'playbooks.addToolMessage': {
 		riskLevel: 'write',
-		description: 'Add playbook tool message.',
+		description:
+			"Gives one of the playbook's tools a message in a slot that has none yet, either generative (examples the model writes from) or scripted (an existing response said verbatim). Address a built-in tool with `nativeTool` or an attached tool with `toolID`, and compile the environment afterward.",
 	},
 	'playbooks.create': {
 		riskLevel: 'write',
@@ -1514,7 +1577,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'playbooks.createMany': {
 		riskLevel: 'write',
-		description: 'Create many playbooks.',
+		description:
+			'Adds several playbooks to the environment in one request, each taking the fields the single-create call takes. The response carries the created playbooks in the same shape the list call returns.',
 	},
 	'playbooks.delete': {
 		riskLevel: 'destructive',
@@ -1523,7 +1587,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'playbooks.deleteToolMessage': {
 		riskLevel: 'destructive',
-		description: 'Delete playbook tool message.',
+		description:
+			"Clears one message slot on one of the playbook's tools, discarding its examples and unlinking its scripted response. The response carries only a confirmation message, so refetch the playbook's tool to see its remaining messages.",
 	},
 	'playbooks.duplicate': {
 		riskLevel: 'write',
@@ -1537,7 +1602,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'playbooks.getInstructions': {
 		riskLevel: 'read',
-		description: 'Read playbook instructions.',
+		description:
+			"Returns one page of a playbook's instructions, each line prefixed with its 1-based number, so a later patch can quote text exactly as it appears. `offset` and `limit` pick the page; the totals in the response cover the whole document.",
 	},
 	'playbooks.list': {
 		riskLevel: 'read',
@@ -1546,7 +1612,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'playbooks.searchInstructions': {
 		riskLevel: 'read',
-		description: 'Search playbook instructions.',
+		description:
+			"Searches a playbook's instructions line by line with a JavaScript regular expression and returns one page of matching lines with surrounding context, up to `limit`; the match totals count the whole document.",
 	},
 	'playbooks.update': {
 		riskLevel: 'write',
@@ -1555,11 +1622,13 @@ export const voiceflowEndpointMeta = {
 	},
 	'playbooks.updateInstructions': {
 		riskLevel: 'write',
-		description: 'Patch playbook instructions.',
+		description:
+			"Replaces one exact string in a playbook's instructions with another, matching literally on whitespace, punctuation and case. Quote `oldString` from a read or search result; with `replaceAll` off, more than one match is an error rather than a guess.",
 	},
 	'playbooks.updateToolMessage': {
 		riskLevel: 'write',
-		description: 'Update playbook tool message.',
+		description:
+			'Replaces the message in a slot that already has one, with the full set of examples or the response to say instead. Switching between generative and scripted keeps the stored text of the form you switched away from, switched off.',
 	},
 	'projects.create': {
 		riskLevel: 'write',
@@ -1613,12 +1682,13 @@ export const voiceflowEndpointMeta = {
 	},
 	'prompts.updateSettings': {
 		riskLevel: 'write',
-		description: 'Update prompt settings.',
+		description:
+			'Changes individual model settings of a prompt, such as the model or the temperature, without resending the whole settings object. A key set to null is rejected, so clearing a key goes through the prompt update call.',
 	},
 	'secrets.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Creates a project secret, optionally with a value written to the `main` environment's published version and never read back. Names take letters, digits and underscores, because a `{secret_name}` token binds by name. Omit the value to leave a placeholder; MCP clients must.",
+			"Creates a project secret, optionally with a value written to the `main` environment's published version and never read back. Names take letters, digits and underscores, because a `{secret_name}` token binds by name. Omit the value to create a placeholder and set it later with `secrets.setValue`; a value sent here is a live credential.",
 	},
 	'secrets.delete': {
 		riskLevel: 'destructive',
@@ -1632,12 +1702,13 @@ export const voiceflowEndpointMeta = {
 	},
 	'secrets.listOverrides': {
 		riskLevel: 'read',
-		description: 'List secret overrides.',
+		description:
+			'Returns which environment versions hold a value of their own for each secret, as secret IDs grouped by environment alias and `draft` or `published` variant; values are never included. The call is unpaginated: it takes no paging parameters, so one request yields the whole set.',
 	},
 	'secrets.setValue': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Sets a secret's value on one environment version. Without `environmentAlias` it writes `main`'s published version, or its draft when `versionVariant` is `draft`; with it, `versionVariant` names the version. The value is never read back; MCP clients cannot call this.",
+			"Sets a secret's value on one environment version. Without `environmentAlias` it writes `main`'s published version, or its draft when `versionVariant` is `draft`; with it, `versionVariant` names the version. The value is a live credential and is never read back.",
 	},
 	'testChecks.create': {
 		riskLevel: 'write',
@@ -1786,7 +1857,7 @@ export const voiceflowEndpointMeta = {
 	'tools.list': {
 		riskLevel: 'read',
 		description:
-			'Returns every tool in the environment, including workflow tools. A tool is something a playbook can call during a conversation. The call takes no paging parameters, so one request yields the whole set.',
+			'Returns every tool in the environment, including workflow tools. A tool is something a playbook can call during a conversation. The call takes no paging parameters, so one request yields the whole set. Pass `global: true` for the agent\'s own tools or a `playbookID` for a playbook\'s: with neither, Voiceflow answers 400 "Tool target does not exist" (live).',
 	},
 	'tools.move': {
 		riskLevel: 'write',
@@ -1838,11 +1909,13 @@ export const voiceflowEndpointMeta = {
 	},
 	'transcripts.listFiles': {
 		riskLevel: 'read',
-		description: 'List transcript files.',
+		description:
+			'Returns the files attached to one transcript that Voiceflow stores, each with a presigned download URL; files referenced only by an external URL are left out. The call is unpaginated: it takes no paging parameters, so one request yields the whole set.',
 	},
 	'transcripts.queryLogs': {
 		riskLevel: 'read',
-		description: 'Query transcript logs.',
+		description:
+			"Searches one recorded conversation's log by entry kind, level, debug kind, turn or text, and returns the matches a page at a time. Use it to find errors or tool calls without reading the whole transcript.",
 	},
 	'transcripts.search': {
 		riskLevel: 'read',
@@ -1856,7 +1929,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'variables.createMany': {
 		riskLevel: 'write',
-		description: 'Create many variables.',
+		description:
+			'Adds several variables to the project in one request, each taking the fields the single-create call takes, including its name rules. The response carries the created variables in the same shape the list call returns.',
 	},
 	'variables.delete': {
 		riskLevel: 'destructive',
@@ -1910,7 +1984,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'workflows.arrangeBlocks': {
 		riskLevel: 'write',
-		description: 'Arrange workflow blocks.',
+		description:
+			'Moves blocks into columns by their links, starting from the Start block, with blocks stacked by height. Pass blockIDs to move only those blocks; otherwise every block moves except the Start. Steps, links and names are not changed.',
 	},
 	'workflows.create': {
 		riskLevel: 'write',
@@ -1929,15 +2004,18 @@ export const voiceflowEndpointMeta = {
 	},
 	'workflows.deleteBlock': {
 		riskLevel: 'destructive',
-		description: 'Delete workflow block.',
+		description:
+			'Deletes a whole block, which is removed from the workflow with the links into it. Send `expectedSteps` as your last read returned them, so a changed block is not deleted by mistake. The response lists the links that were cleared and the links that now run.',
 	},
 	'workflows.deleteBranch': {
 		riskLevel: 'destructive',
-		description: 'Delete workflow branch.',
+		description:
+			'Removes a branch from a step together with its port and link. Removing the last path of a Condition also removes its else port.',
 	},
 	'workflows.deleteStep': {
 		riskLevel: 'destructive',
-		description: 'Delete workflow step.',
+		description:
+			'Removes one step, or one action from an exit when you pass an action ID; it is removed from the block it sat in. Send `expectedSteps` as your last read returned them. The response lists the links that were cleared and the links that now run.',
 	},
 	'workflows.duplicate': {
 		riskLevel: 'write',
@@ -1961,7 +2039,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'workflows.insertStep': {
 		riskLevel: 'write',
-		description: 'Insert workflow step.',
+		description:
+			'Adds a step to a block, either after a step you name or at the start of the block. Send `expectedSteps` as your last read returned them; if the block changed since then, the call returns 409 and writes nothing.',
 	},
 	'workflows.link': {
 		riskLevel: 'write',
@@ -1980,7 +2059,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'workflows.reorderActions': {
 		riskLevel: 'write',
-		description: 'Reorder port actions.',
+		description:
+			'Sets a new running order for the actions on an exit. Send every action ID of the exit; the path still continues to the same block afterward.',
 	},
 	'workflows.replaceAction': {
 		riskLevel: 'write',
@@ -1989,7 +2069,8 @@ export const voiceflowEndpointMeta = {
 	},
 	'workflows.splitBlock': {
 		riskLevel: 'write',
-		description: 'Split workflow block.',
+		description:
+			'Divides one block into two at a step you choose, so a link can enter at that step or a step can branch. Send `expectedSteps` as your last read returned them; if the block changed since then, the call returns 409 and writes nothing.',
 	},
 	'workflows.unlink': {
 		riskLevel: 'destructive',
@@ -2008,11 +2089,13 @@ export const voiceflowEndpointMeta = {
 	},
 	'workflows.updateBranch': {
 		riskLevel: 'write',
-		description: 'Update workflow branch.',
+		description:
+			"Edits a branch's label, assertions, URL or exit path details. The branch keeps its link; use the link operation to repoint it. `assertions` replaces the branch's whole list of checks.",
 	},
 	'workflows.updateStep': {
 		riskLevel: 'write',
-		description: 'Update workflow step.',
+		description:
+			"Edits a step's settings, or points it at a different message or prompt. To change the words a step says, update its message or prompt instead. Branches have their own operations.",
 	},
 	'workspaces.create': {
 		riskLevel: 'write',

@@ -6,6 +6,7 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
+import { tryGetStoredKey } from '../client';
 import type { VoiceflowContext } from '../index';
 
 /**
@@ -142,6 +143,27 @@ export function matchVoiceflowTenantWebhook(
 		: { linkType: 'project_id', externalId };
 }
 
+/**
+ * The signing secret of the webhook that sent this event. A project's
+ * Monitoring webhook and the organization webhook each have their own secret:
+ * project events check the account's `webhook_signature` (`webhookSecret` for
+ * the default tenant), organization events its `organization_webhook_secret`
+ * (`organizationWebhookSecret`). Core already picked the account by the
+ * payload's project or organization id.
+ */
+export async function voiceflowWebhookSecret(
+	ctx: VoiceflowContext,
+	event: VoiceflowWebhookPayload,
+): Promise<string | undefined> {
+	if (!event.resource.startsWith('organization-')) return ctx.key || undefined;
+	const configured = ctx.options.organizationWebhookSecret?.trim();
+	if ((ctx.tenantId ?? 'default') === 'default' && configured)
+		return configured;
+	const getter = ctx.keys?.get_organization_webhook_secret;
+	const stored = getter ? await tryGetStoredKey(() => getter()) : undefined;
+	return stored?.trim() || undefined;
+}
+
 function webhook(
 	name: EventName,
 ): CorsairWebhook<
@@ -152,16 +174,6 @@ function webhook(
 	return {
 		match: (request) => parse(request.body)?.type === name,
 		handler: async (ctx, request) => {
-			if (
-				request.hubVerified !== true &&
-				!verifyVoiceflowSignature(request, ctx.key)
-			) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid Voiceflow signature',
-				};
-			}
 			const event = parse(request.rawBody ?? request.payload);
 			if (!event || event.type !== name) {
 				return {
@@ -169,6 +181,18 @@ function webhook(
 					statusCode: 400,
 					error: 'Invalid Voiceflow event',
 				};
+			}
+			if (request.hubVerified !== true) {
+				const secret = await voiceflowWebhookSecret(ctx, event);
+				if (!secret || !verifyVoiceflowSignature(request, secret)) {
+					return {
+						success: false,
+						statusCode: 401,
+						error: secret
+							? 'Invalid Voiceflow signature'
+							: `No Voiceflow webhook secret stored for this ${event.resource.startsWith('organization-') ? 'organization' : 'project'}`,
+					};
+				}
 			}
 			return { success: true, data: event };
 		},

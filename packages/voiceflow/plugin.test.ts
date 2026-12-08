@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { voiceflowEndpointMeta } from './endpoints/catalog';
 import { voiceflowOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { voiceflow } from './index';
@@ -19,7 +20,7 @@ function apiError(status: number, method = 'GET', url = '/x'): ApiError {
 	return new ApiError(
 		{ method: method as 'GET', url },
 		{
-			url: `https://example.com${url}`,
+			url: `https://realtime-api.voiceflow.com${url}`,
 			ok: false,
 			status,
 			statusText: 'x',
@@ -37,7 +38,15 @@ describe('voiceflow plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig).toEqual({ api_key: {} });
+		expect(plugin.authConfig).toEqual({
+			api_key: {
+				account: [
+					'project_id',
+					'organization_id',
+					'organization_webhook_secret',
+				],
+			},
+		});
 	});
 
 	it('prefers the key from options', async () => {
@@ -109,13 +118,17 @@ describe('error handlers', () => {
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = voiceflowOperations.find((o) => o.method === 'DELETE');
-		if (write) {
-			await expect(
-				errorHandlers.SERVER_ERROR.handler(
-					apiError(503, write.method, write.path),
-				),
-			).resolves.toEqual({ maxRetries: 0 });
-		}
+		// A route that changes data, picked by its risk level, never by its method.
+		const write = voiceflowOperations.find(
+			(o) =>
+				voiceflowEndpointMeta[o.id as keyof typeof voiceflowEndpointMeta]
+					?.riskLevel !== 'read',
+		);
+		if (!write) throw new Error('no write route');
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, write.method, write.path),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
 	});
 });

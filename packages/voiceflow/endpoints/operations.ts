@@ -1,13 +1,9 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
-import type { BinaryResponse, FileInput } from 'corsair/http';
-import { resolveFileInput, toFileOutput } from 'corsair/http';
+import type { FileInput } from 'corsair/http';
+import { resolveFileInput } from 'corsair/http';
 import type { VoiceflowRequest } from '../client';
-import {
-	makeVoiceflowHeaderPagedRequest,
-	makeVoiceflowRequest,
-	VOICEFLOW_UPLOAD_MAX_BYTES,
-} from '../client';
+import { makeVoiceflowRequest, VOICEFLOW_UPLOAD_MAX_BYTES } from '../client';
 import type { VoiceflowContext } from '../index';
 import type { VoiceflowOperationDefinition } from './manifest';
 import {
@@ -159,88 +155,6 @@ async function buildForm(
 	return form;
 }
 
-/** File extensions for the content types downloads come back as. */
-const EXTENSIONS: Record<string, string> = {
-	'application/pdf': 'pdf',
-	'application/zip': 'zip',
-	'application/json': 'json',
-	'text/csv': 'csv',
-	'text/plain': 'txt',
-	'image/png': 'png',
-	'image/jpeg': 'jpg',
-	'image/webp': 'webp',
-	'video/mp4': 'mp4',
-};
-
-/**
- * What to call a downloaded file, from the operation and the content type:
- * `voiceflow-sessions-downloads-list.zip`.
- */
-export function fileNameFor(id: string, contentType?: string | null): string {
-	const what = id
-		.replace(/\./g, '-')
-		.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	const extension = EXTENSIONS[type];
-	return `voiceflow-${what}${extension ? `.${extension}` : ''}`;
-}
-
-/** Marks a 2xx that came back without a body. */
-const EMPTY = Symbol('empty');
-
-/**
- * The body of a route the spec documents as JSON or no body at all, read as
- * bytes: nothing (or whitespace) is a bodiless success, anything else must
- * be JSON. A body that isn't is an error, never a made-up success.
- */
-// `unknown` because the value came from core's binary transport and is parsed by the output schema next.
-export function decodeMaybeEmpty(id: string, value: unknown): unknown {
-	if (!isBinaryResponse(value)) return value;
-	const text = new TextDecoder().decode(value.bytes);
-	if (text.trim().length === 0) return EMPTY;
-	try {
-		return JSON.parse(text);
-	} catch {
-		// The body itself stays out of the message: it can hold user data.
-		throw new Error(`Voiceflow ${id} answered with a body that is not JSON`);
-	}
-}
-
-/**
- * A download's body is usable when it isn't empty or an HTML page (a login
- * page, a proxy error), unless the route documents HTML.
- */
-export function isUsableFile(
-	operation: VoiceflowOperationDefinition,
-	bytes: Uint8Array,
-	contentType: string | null | undefined,
-): boolean {
-	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
-	if (type.includes('html')) return false;
-	// An empty file is a file when it comes back with a type the route
-	// documents; an empty body without one is a proxy or a dropped answer.
-	if (bytes.byteLength === 0) {
-		return (operation.fileTypes ?? []).some(
-			(t) => t.toLowerCase() === type && type !== '',
-		);
-	}
-	const head = new TextDecoder()
-		.decode(bytes.subarray(0, 1024))
-		.replace(/^[\s﻿]+/, '');
-	return !/^<(!doctype html|html)/i.test(head);
-}
-
-// `unknown` because the value came from core's binary transport.
-function isBinaryResponse(value: unknown): value is BinaryResponse {
-	return (
-		typeof value === 'object' &&
-		value !== null &&
-		'bytes' in value &&
-		value.bytes instanceof Uint8Array
-	);
-}
-
 /**
  * Query values: lists repeat the key (or go out as one joined value where
  * the spec says `explode: false`), maps go out as `name[key]=value`.
@@ -270,31 +184,6 @@ export function encodeSlashPath(value: string): string {
 		throw new Error('Invalid Voiceflow file path');
 	}
 	return segments.map(encodeURIComponent).join('/');
-}
-
-/** The longest next-page token passed back; anything longer is not one. */
-const MAX_CURSOR_LENGTH = 8192;
-
-/**
- * The next-page token from a paging header: null when the header is missing
- * or blank (the last page). A value with spaces or non-ASCII characters, or
- * one too long to be a token, is an error rather than a last page, so a
- * broken header never reads as "no more events".
- */
-export function nextCursorFrom(
-	id: string,
-	header: string,
-	raw: string | null,
-): string | null {
-	if (raw === null) return null;
-	const value = raw.trim();
-	if (value.length === 0) return null;
-	if (value.length > MAX_CURSOR_LENGTH || !/^[\x21-\x7E]+$/.test(value)) {
-		throw new Error(
-			`Voiceflow ${id} sent a ${header} header that is not a token`,
-		);
-	}
-	return value;
 }
 
 /**
@@ -367,14 +256,7 @@ export function createVoiceflowOperation<Id extends VoiceflowOperationId>(
 			pathParameters,
 			query,
 			headers,
-			// A route that may answer with no body is read as bytes: core turns
-			// both an empty body and JSON it can't decode into `undefined`, and
-			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
-				? { responseType: 'binary' as const }
-				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
@@ -388,93 +270,21 @@ export function createVoiceflowOperation<Id extends VoiceflowOperationId>(
 			request.body = operation.bodyField ? rawBody : body;
 		} else if (operation.request === 'multipart') {
 			request.body = await buildForm(operation, valid, wire);
-		} else if (operation.request === 'form') {
-			const form = new URLSearchParams();
-			for (const [name, value] of Object.entries(body)) {
-				if (value === null) continue;
-				form.append(
-					name,
-					typeof value === 'object' ? JSON.stringify(value) : String(value),
-				);
-			}
-			request.body = form.toString();
-			request.mediaType = 'application/x-www-form-urlencoded';
-		} else if (operation.request === 'binary') {
-			const resolved = await bytesOf(rawBody, operation.maxUploadBytes);
-			request.body = resolved.file;
-			request.mediaType = operation.bodyMediaType;
 		}
 
-		// `unknown` because the response is untrusted until the output schema parses it.
-		let response: unknown;
-		if (operation.response === 'file') {
-			request.responseType = 'binary';
-			const binary = await makeVoiceflowRequest(ctx, request);
-			if (!isBinaryResponse(binary))
-				throw new Error('Voiceflow returned no file');
-			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
-				throw new Error(`Voiceflow ${id} answered without a file`);
-			}
-			response = toFileOutput(binary.bytes, binary.contentType, {
-				filename: fileNameFor(id, binary.contentType),
-			});
-		} else if (operation.response === 'text') {
-			request.responseType = 'binary';
-			request.headers = {
-				Accept: 'text/plain, text/markdown, */*',
-				...headers,
-			};
-			const binary = await makeVoiceflowRequest(ctx, request);
-			if (!isBinaryResponse(binary))
-				throw new Error('Voiceflow returned no body');
-			// A text route answers text; an HTML page is a proxy or login page.
-			const type = (binary.contentType ?? '').toLowerCase();
-			if (!type.startsWith('text/') || type.startsWith('text/html')) {
-				throw new Error(
-					`Voiceflow ${id} answered with ${type || 'no content type'}, not text`,
-				);
-			}
-			response = {
-				text: new TextDecoder().decode(binary.bytes),
-				contentType: binary.contentType ?? null,
-			};
-		} else if (operation.response === 'empty') {
-			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: JSON is fine, but bytes that aren't JSON point at
-			// something other than Voiceflow (a proxy page) and throw instead of
-			// counting as a success.
-			decodeMaybeEmpty(id, await makeVoiceflowRequest(ctx, request));
-			response = { success: true };
-		} else if (operation.headerCursor) {
-			const paging = operation.headerCursor;
-			const page = await makeVoiceflowHeaderPagedRequest(
-				ctx,
-				request,
-				paging.header,
-			);
-			response = {
-				[paging.items]: page.body,
-				nextCursor: nextCursorFrom(id, paging.header, page.header),
-			};
-		} else {
-			let result = await makeVoiceflowRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Voiceflow answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(`Voiceflow ${id} answered with an HTML page, not JSON`);
-			}
-			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
-			}
-			if (result === undefined) {
-				throw new Error(`Voiceflow ${id} answered without a valid JSON body`);
-			}
-			response = result === EMPTY ? { success: true } : result;
+		const result = await makeVoiceflowRequest(ctx, request);
+		// Core hands back a non-JSON body as a string; an HTML page there is a
+		// proxy or login page, never a Voiceflow answer.
+		if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
+			throw new Error(`Voiceflow ${id} answered with an HTML page, not JSON`);
+		}
+		if (result === undefined) {
+			throw new Error(`Voiceflow ${id} answered without a valid JSON body`);
 		}
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getVoiceflowOutputSchema(id).safeParse(response);
+		const parsedOutput = getVoiceflowOutputSchema(id).safeParse(result);
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Voiceflow ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

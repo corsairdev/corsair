@@ -7,7 +7,7 @@ jest.mock('corsair/core', () => ({
 	logEventFromContext: jest.fn().mockResolvedValue(null),
 }));
 
-const KEY = 'VF.DM.fixture-personal-key';
+const KEY = 'test-voiceflow-secret-key';
 const api = createCorsair({ plugins: [voiceflow({ key: KEY })] }).voiceflow.api;
 const PROJECT = '6b182389cb3bc0463ed745df';
 
@@ -183,11 +183,13 @@ it('keeps Voiceflow’s 404 message and status', async () => {
 	expect((error as ApiError).message).not.toContain('6b18246645b1b96eff12d600');
 });
 
-// Live 12-08: a 422 lists zod-style issues under `details`.
-it('surfaces a validation failure from Voiceflow', async () => {
+// Live 12-08: evaluations.create without truePrompt/falsePrompt. Voiceflow
+// answers HTTP 400 with `statusCode: 422` in the body and the fields under
+// `details`; the message keeps both.
+it('names the fields of a validation failure', async () => {
 	expectCall(
-		'GET',
-		`https://realtime-api.voiceflow.com/v1/stable/playbook-path?projectID=${PROJECT}&environmentAlias=main&playbookID=6b182467d83fb31cc05bf749`,
+		'POST',
+		`https://realtime-api.voiceflow.com/v1/stable/evaluation?projectID=${PROJECT}`,
 		Response.json(
 			{
 				message: 'Validation failed',
@@ -195,20 +197,40 @@ it('surfaces a validation failure from Voiceflow', async () => {
 				statusText: 'Unprocessable Entity',
 				details: [
 					{
+						expected: 'string',
 						code: 'invalid_type',
-						path: ['playbookID'],
+						path: ['truePrompt'],
+						message: 'Invalid input: expected string, received undefined',
+					},
+					{
+						expected: 'string',
+						code: 'invalid_type',
+						path: ['falsePrompt'],
 						message: 'Invalid input: expected string, received undefined',
 					},
 				],
 			},
-			{ status: 422 },
+			{ status: 400 },
 		),
+		{
+			type: 'boolean',
+			name: 'Answered the question',
+			prompt: 'Did the agent answer what the customer asked?',
+			enabled: false,
+		},
 	);
-	await expect(
-		api.playbookPaths.list({
+	const error = await api.evaluations
+		.create({
 			projectID: PROJECT,
-			environmentAlias: 'main',
-			playbookID: '6b182467d83fb31cc05bf749',
-		}),
-	).rejects.toMatchObject({ status: 422 });
+			type: 'boolean',
+			name: 'Answered the question',
+			prompt: 'Did the agent answer what the customer asked?',
+			enabled: false,
+		})
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(ApiError);
+	expect((error as ApiError).status).toBe(400);
+	expect((error as ApiError).message).toBe(
+		'Voiceflow 400: Validation failed: truePrompt: Invalid input: expected string, received undefined; falsePrompt: Invalid input: expected string, received undefined',
+	);
 });

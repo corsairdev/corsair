@@ -148,9 +148,69 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('marks every non-GET route other than the read POSTs as a change', () => {
+		// Routes that only read although they are not a GET (a search sent as POST).
+		const readPosts = [
+			'agent.searchInstructions',
+			'agent.searchPrompt',
+			'analytics.queryApiToolUsage',
+			'analytics.queryCallCount',
+			'analytics.queryCallDuration',
+			'analytics.queryDailyTokenUsage',
+			'analytics.queryFunctionUsage',
+			'analytics.queryHourlyTokenUsageByOrganization',
+			'analytics.queryHourlyTokenUsageByProject',
+			'analytics.queryIntegrationUsage',
+			'analytics.queryIntentUsage',
+			'analytics.queryInteractionCountByWorkspace',
+			'analytics.queryInteractionsByProject',
+			'analytics.queryKnowledgeBaseDocumentUsage',
+			'analytics.queryMcpToolUsage',
+			'analytics.queryObjectiveMetrics',
+			'analytics.queryPlaybookUsage',
+			'analytics.queryPromptUsage',
+			'analytics.queryTokenUsageByCategory',
+			'analytics.queryTokenUsageByEntity',
+			'analytics.queryTokenUsageByOrganization',
+			'analytics.queryTokenUsageByProject',
+			'analytics.queryTokenUsageByWorkspace',
+			'analytics.queryTranscriptCost',
+			'analytics.queryTranscriptCountByProject',
+			'analytics.queryTranscriptCountByWorkspace',
+			'analytics.queryUniqueUserCount',
+			'analytics.queryWorkflowUsage',
+			'documents.previewSitemap',
+			'environments.searchText',
+			'messages.getMany',
+			'playbooks.searchInstructions',
+			'prompts.getMany',
+			'testRuns.queryLogs',
+			'testRuns.search',
+			'testRuns.wait',
+			'transcripts.grep',
+			'transcripts.queryLogs',
+			'transcripts.search',
+		];
 		const wrong = voiceflowOperations
-			.filter((o) => o.method === 'GET')
+			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
+			.filter(
+				(o) =>
+					voiceflowEndpointMeta[o.id as keyof typeof voiceflowEndpointMeta]
+						.riskLevel === 'read',
+			)
+			.map((o) => o.id);
+		expect(wrong).toEqual([]);
+	});
+
+	it('marks every GET read, except the reads that return live credentials', () => {
+		// Reads whose response carries a secret in plain text (rule X6).
+		const readsAboveRead = [
+			'apiTools.get',
+			'apiTools.list',
+			'environments.export',
+		];
+		const wrong = voiceflowOperations
+			.filter((o) => o.method === 'GET' && !readsAboveRead.includes(o.id))
 			.filter(
 				(o) =>
 					String(

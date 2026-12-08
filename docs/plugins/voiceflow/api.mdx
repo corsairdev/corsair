@@ -14,7 +14,7 @@ description: "API reference for the Voiceflow plugin in Corsair: every `voiceflo
 
 `agent.addToolMessage`
 
-Add agent tool message.
+Gives one of the agent's tools a message in a slot that has none yet, either generative (examples the model writes from) or scripted (an existing response said verbatim). Address a built-in tool with `nativeTool` or an attached tool with `toolID`, and compile the environment afterward.
 
 **Risk:** `write`
 
@@ -70,7 +70,7 @@ await corsair.voiceflow.api.agent.addToolMessage({
 
 `agent.deleteToolMessage`
 
-Delete agent tool message.
+Clears one message slot on one of the agent's tools, discarding its examples and unlinking its scripted response. The response carries only a confirmation message, so refetch the agent's tool to see its remaining messages.
 
 **Risk:** `destructive`
 
@@ -623,7 +623,7 @@ await corsair.voiceflow.api.agent.get({ projectID: '6745c1a9e3b0f2a1d4c8e901', e
 
 `agent.getInitializationWorkflow`
 
-Get initialization workflow.
+Returns the agent's initialization workflow, the workflow set in Behaviour settings that runs at launch, before the user says anything. The name is null when the ID points at a workflow that no longer exists.
 
 **Risk:** `read`
 
@@ -655,7 +655,7 @@ await corsair.voiceflow.api.agent.getInitializationWorkflow({ projectID: '6745c1
 
 `agent.getInstructions`
 
-Read agent instructions.
+Returns one page of the main agent's routing instructions, each line prefixed with its 1-based number, so a later patch can quote text exactly as it appears. `offset` and `limit` pick the page; the totals in the response cover the whole document.
 
 **Risk:** `read`
 
@@ -695,7 +695,7 @@ await corsair.voiceflow.api.agent.getInstructions({ projectID: '6745c1a9e3b0f2a1
 
 `agent.getPrompt`
 
-Read the global prompt.
+Returns one page of the global prompt, each line prefixed with its 1-based number, so a later patch can quote text exactly as it appears. `offset` and `limit` pick the page; the totals in the response cover the whole prompt.
 
 **Risk:** `read`
 
@@ -735,7 +735,7 @@ await corsair.voiceflow.api.agent.getPrompt({ projectID: '6745c1a9e3b0f2a1d4c8e9
 
 `agent.searchInstructions`
 
-Search agent instructions.
+Searches the main agent's routing instructions line by line with a JavaScript regular expression and returns one page of matching lines with surrounding context, up to `limit`; the match totals count the whole document.
 
 **Risk:** `read`
 
@@ -788,7 +788,7 @@ await corsair.voiceflow.api.agent.searchInstructions({ projectID: '6745c1a9e3b0f
 
 `agent.searchPrompt`
 
-Search the global prompt.
+Searches the global prompt line by line with a JavaScript regular expression and returns one page of matching lines with surrounding context, up to `limit`; the match totals count the whole prompt.
 
 **Risk:** `read`
 
@@ -899,7 +899,7 @@ await corsair.voiceflow.api.agent.searchVoices({ projectID: '6745c1a9e3b0f2a1d4c
 
 `agent.setInitializationWorkflow`
 
-Set initialization workflow.
+Sets which workflow the agent runs at launch, replacing the one set before, or clears the setting when `workflowID` is null. Only a workflow ID from the workflow list is accepted, and compiling the environment is what makes a test conversation use it.
 
 **Risk:** `write`
 
@@ -936,7 +936,7 @@ Changes the agent that shapes every turn - its global prompt, its routing instru
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.agent.update({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.agent.update({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', prompt: 'You are the support agent for Northstar Supply. Answer order, shipping and returns questions, and hand billing disputes to a person.' });
 ```
 
 **Input**
@@ -1547,7 +1547,7 @@ await corsair.voiceflow.api.agent.update({ projectID: '6745c1a9e3b0f2a1d4c8e901'
 
 `agent.updateInstructions`
 
-Patch agent instructions.
+Replaces one exact string in the main agent's routing instructions with another, matching literally on whitespace, punctuation and case. Quote `oldString` from a read or search result; with `replaceAll` off, more than one match is an error rather than a guess.
 
 **Risk:** `write`
 
@@ -1614,7 +1614,7 @@ await corsair.voiceflow.api.agent.updateInstructions({
 
 `agent.updatePrompt`
 
-Patch the global prompt.
+Replaces one exact string in the global prompt with another, matching literally on whitespace, punctuation and case. Quote `oldString` from a read or search result; with `replaceAll` off, more than one match is an error rather than a guess.
 
 **Risk:** `write`
 
@@ -1681,12 +1681,16 @@ await corsair.voiceflow.api.agent.updatePrompt({
 
 `agent.updatePronunciation`
 
-Patch pronunciation dictionary.
+Edits single entries of the voice pronunciation dictionary, a list of written words and how the voice says them. `set` adds words or replaces the entry for a word already stored, `remove` deletes every entry for a word, and words match ignoring letter case.
 
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.agent.updatePronunciation({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.agent.updatePronunciation({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	set: [{ from: 'Northstar', to: 'north star' }],
+});
 ```
 
 **Input**
@@ -1731,7 +1735,7 @@ await corsair.voiceflow.api.agent.updatePronunciation({ projectID: '6745c1a9e3b0
 
 `agent.updateToolMessage`
 
-Update agent tool message.
+Replaces the message in a slot that already has one, with the full set of examples or the response to say instead. Switching between generative and scripted keeps the stored text of the form you switched away from, switched off.
 
 **Risk:** `write`
 
@@ -1792,7 +1796,11 @@ Set the agent's default voice, or add, change or remove one language voice, from
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.agent.updateVoices({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.agent.updateVoices({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	primary: { provider: 'elevenlabs', voiceID: '21m00Tcm4TlvDq8ikWAM' },
+});
 ```
 
 **Input**
@@ -1852,7 +1860,7 @@ await corsair.voiceflow.api.agent.updateVoices({ projectID: '6745c1a9e3b0f2a1d4c
 
 `analytics.queryApiToolUsage`
 
-Query API tool usage.
+Reports how often each API tool was called, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2012,7 +2020,7 @@ await corsair.voiceflow.api.analytics.queryCallDuration({
 
 `analytics.queryDailyTokenUsage`
 
-Query daily token usage.
+Reports how many tokens were consumed, bucketed by day, for one organization over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2064,7 +2072,7 @@ await corsair.voiceflow.api.analytics.queryDailyTokenUsage({ organizationID: '67
 
 `analytics.queryFunctionUsage`
 
-Query function usage.
+Reports how often each function ran, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2117,7 +2125,7 @@ await corsair.voiceflow.api.analytics.queryFunctionUsage({ projectID: '6745c1a9e
 
 `analytics.queryHourlyTokenUsageByOrganization`
 
-Query hourly organization token usage.
+Reports how many tokens were consumed, bucketed by hour, for one organization over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2168,7 +2176,7 @@ await corsair.voiceflow.api.analytics.queryHourlyTokenUsageByOrganization({ orga
 
 `analytics.queryHourlyTokenUsageByProject`
 
-Query hourly project token usage.
+Reports how many tokens were consumed, bucketed by hour, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2226,7 +2234,7 @@ await corsair.voiceflow.api.analytics.queryHourlyTokenUsageByProject({
 
 `analytics.queryIntegrationUsage`
 
-Query integration usage.
+Reports how often each integration ran, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2329,7 +2337,7 @@ await corsair.voiceflow.api.analytics.queryIntentUsage({ projectID: '6745c1a9e3b
 
 `analytics.queryInteractionCountByWorkspace`
 
-Query workspace interaction count.
+Reports how many interactions were exchanged, for one workspace over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2375,7 +2383,7 @@ await corsair.voiceflow.api.analytics.queryInteractionCountByWorkspace({ workspa
 
 `analytics.queryInteractionsByProject`
 
-Query project interaction count.
+Reports how many interactions were exchanged, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2429,7 +2437,7 @@ await corsair.voiceflow.api.analytics.queryInteractionsByProject({
 
 `analytics.queryKnowledgeBaseDocumentUsage`
 
-Query knowledge base document usage.
+Reports how often each knowledge base document was retrieved, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2479,7 +2487,7 @@ await corsair.voiceflow.api.analytics.queryKnowledgeBaseDocumentUsage({ projectI
 
 `analytics.queryMcpToolUsage`
 
-Query MCP tool usage.
+Reports how often each MCP tool was called, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2532,7 +2540,7 @@ await corsair.voiceflow.api.analytics.queryMcpToolUsage({ projectID: '6745c1a9e3
 
 `analytics.queryObjectiveMetrics`
 
-Query objective metrics.
+Reports how sessions performed against the agent's configured objective, conversion or resolution, for one project over a date range. The request body takes `startDate` and `endDate`, with optional timezone, channel and environment filters.
 
 **Risk:** `read`
 
@@ -2604,7 +2612,7 @@ await corsair.voiceflow.api.analytics.queryObjectiveMetrics({ projectID: '6745c1
 
 `analytics.queryPlaybookUsage`
 
-Query playbook usage.
+Reports how often each playbook ran, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2711,7 +2719,7 @@ await corsair.voiceflow.api.analytics.queryPromptUsage({ projectID: '6745c1a9e3b
 
 `analytics.queryTokenUsageByCategory`
 
-Query category token usage.
+Reports how many tokens each category consumed, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2767,7 +2775,7 @@ await corsair.voiceflow.api.analytics.queryTokenUsageByCategory({
 
 `analytics.queryTokenUsageByEntity`
 
-Query entity token usage.
+Reports how many tokens each entity consumed, for one organization over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2825,7 +2833,7 @@ await corsair.voiceflow.api.analytics.queryTokenUsageByEntity({ organizationID: 
 
 `analytics.queryTokenUsageByOrganization`
 
-Query organization token usage.
+Reports how many tokens were consumed, for one organization over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2873,7 +2881,7 @@ await corsair.voiceflow.api.analytics.queryTokenUsageByOrganization({ organizati
 
 `analytics.queryTokenUsageByProject`
 
-Query project token usage.
+Reports how many tokens were consumed, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2928,7 +2936,7 @@ await corsair.voiceflow.api.analytics.queryTokenUsageByProject({
 
 `analytics.queryTokenUsageByWorkspace`
 
-Query workspace token usage.
+Reports how many tokens were consumed, for one workspace over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -2975,7 +2983,7 @@ await corsair.voiceflow.api.analytics.queryTokenUsageByWorkspace({ workspaceID: 
 
 `analytics.queryTranscriptCost`
 
-Query transcript cost.
+Reports what those conversations cost in model spend, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -3031,7 +3039,7 @@ await corsair.voiceflow.api.analytics.queryTranscriptCost({
 
 `analytics.queryTranscriptCountByProject`
 
-Query project transcript count.
+Reports how many conversations were recorded, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -3084,7 +3092,7 @@ await corsair.voiceflow.api.analytics.queryTranscriptCountByProject({
 
 `analytics.queryTranscriptCountByWorkspace`
 
-Query workspace transcript count.
+Reports how many conversations were recorded, for one workspace over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -3132,7 +3140,7 @@ await corsair.voiceflow.api.analytics.queryTranscriptCountByWorkspace({ workspac
 
 `analytics.queryUniqueUserCount`
 
-Query unique user count.
+Reports how many distinct users held a conversation, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -3185,7 +3193,7 @@ await corsair.voiceflow.api.analytics.queryUniqueUserCount({
 
 `analytics.queryWorkflowUsage`
 
-Query workflow usage.
+Reports how often each workflow ran, for one project over a date range. The request body takes `startDate`, `endDate` and an `interval`, the same shape the other analytics measures take.
 
 **Risk:** `read`
 
@@ -3239,14 +3247,16 @@ await corsair.voiceflow.api.analytics.queryWorkflowUsage({ projectID: '6745c1a9e
 
 Adds an API tool to the environment, a saved HTTP request an agent can make. The URL, header values, and query parameter values are plain strings that reference the tool's inputs as &#123;input_name&#125;, and the response carries the ID that later calls address it by.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.apiTools.create({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	name: 'customer_tier',
+	name: 'Look up order status',
 	httpMethod: 'get',
+	url: 'https://api.northstar-supply.com/orders/{order_id}',
+	description: 'Fetches an order and its shipping status.',
 });
 ```
 
@@ -3397,15 +3407,15 @@ await corsair.voiceflow.api.apiTools.create({
 
 `apiTools.createMany`
 
-Create many API tools.
+Adds several API tools to the environment in one request, each taking the fields the single-create call takes, with URL and header values as plain strings. The response carries the created API tools in the same shape the list call returns.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.apiTools.createMany({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	apiTools: [{ name: 'customer_tier', httpMethod: 'get' }],
+	apiTools: [{ name: 'Look up order status', httpMethod: 'get', url: 'https://api.northstar-supply.com/orders/{order_id}' }],
 });
 ```
 
@@ -3574,7 +3584,12 @@ Sends an API tool's saved request once, filling its input placeholders from the 
 **Risk:** `destructive`
 
 ```ts
-await corsair.voiceflow.api.apiTools.execute({ toolID: '6745c1a9e3b0f2a1d4c8e903', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.apiTools.execute({
+	toolID: '6745c1a9e3b0f2a1d4c8e903',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	inputs: { order_id: '4821' },
+});
 ```
 
 **Input**
@@ -3620,9 +3635,9 @@ await corsair.voiceflow.api.apiTools.execute({ toolID: '6745c1a9e3b0f2a1d4c8e903
 
 `apiTools.get`
 
-Returns a single API tool by ID, with the fields that define it. An API tool is a saved HTTP request an agent can make; its URL, header values, and query parameter values come back as plain strings.
+Returns a single API tool by ID, with the fields that define it. An API tool is a saved HTTP request an agent can make; its URL, header values, and query parameter values come back as plain strings. The response carries the tool's header values in plain text, including any credential stored there (live).
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.apiTools.get({ toolID: '6745c1a9e3b0f2a1d4c8e903', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
@@ -3746,9 +3761,9 @@ await corsair.voiceflow.api.apiTools.getSchema({ toolID: '6745c1a9e3b0f2a1d4c8e9
 
 `apiTools.list`
 
-Returns every API tool in the environment. An API tool is a saved HTTP request an agent can make; its URL, header values, and query parameter values are plain strings that reference the tool's inputs as &#123;input_name&#125;. The call takes no paging parameters, so one request yields the whole set.
+Returns every API tool in the environment. An API tool is a saved HTTP request an agent can make; its URL, header values, and query parameter values are plain strings that reference the tool's inputs as &#123;input_name&#125;. The call takes no paging parameters, so one request yields the whole set. The response carries each tool's header values in plain text, including any credential stored there (live).
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.apiTools.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
@@ -3827,10 +3842,15 @@ await corsair.voiceflow.api.apiTools.list({ projectID: '6745c1a9e3b0f2a1d4c8e901
 
 Changes an existing API tool in place, taking URL and header values as plain strings that reference the tool's inputs as &#123;input_name&#125;. The response lists any references that did not resolve; read the API tool again to see its new values.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.voiceflow.api.apiTools.update({ toolID: '6745c1a9e3b0f2a1d4c8e903', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.apiTools.update({
+	toolID: '6745c1a9e3b0f2a1d4c8e903',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	url: 'https://api.northstar-supply.com/v2/orders/{order_id}',
+});
 ```
 
 **Input**
@@ -3945,8 +3965,9 @@ Adds an API tool variable to its API tool, an input an API tool substitutes into
 await corsair.voiceflow.api.apiToolVariables.create({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	name: 'customer_tier',
+	name: 'order_id',
 	apiToolID: '6745c1a9e3b0f2a1d4c8e903',
+	description: 'The order number from the customer\'s confirmation email.',
 });
 ```
 
@@ -3992,7 +4013,7 @@ await corsair.voiceflow.api.apiToolVariables.create({
 
 `apiToolVariables.createMany`
 
-Create many variables.
+Adds several API tool variables to its API tool in one request, each taking the fields the single-create call takes. The response carries the created API tool variables in the same shape the list call returns.
 
 **Risk:** `write`
 
@@ -4001,7 +4022,7 @@ await corsair.voiceflow.api.apiToolVariables.createMany({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
 	apiToolID: '6745c1a9e3b0f2a1d4c8e903',
-	variables: [{ name: 'customer_tier' }],
+	variables: [{ name: 'order_id' }],
 });
 ```
 
@@ -4191,7 +4212,12 @@ Changes an existing API tool variable in place. The response carries only a conf
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.apiToolVariables.update({ variableID: '6745c1a9e3b0f2a1d4c8e906', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.apiToolVariables.update({
+	variableID: '6745c1a9e3b0f2a1d4c8e906',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	description: 'The order number from the customer\'s confirmation email.',
+});
 ```
 
 **Input**
@@ -5831,12 +5857,12 @@ await corsair.voiceflow.api.conversationState.update({
 	version: 'draft',
 	stack: [{
 		diagramID: '6745c1a9e3b0f2a1d4c8e902',
-		name: 'customer_tier',
+		name: 'Order status',
 		storage: {},
 		variables: {},
 	}],
 	storage: {},
-	variables: {},
+	variables: { customer_tier: 'gold', order_id: '4821' },
 });
 ```
 
@@ -5899,7 +5925,7 @@ await corsair.voiceflow.api.conversationState.updateVariables({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
 	version: 'draft',
-	variables: {},
+	variables: { customer_tier: 'gold', order_id: '4821' },
 });
 ```
 
@@ -5931,12 +5957,12 @@ await corsair.voiceflow.api.conversationState.updateVariables({
 
 `documentFolders.create`
 
-Create document folder.
+Adds a folder to the knowledge base, at the top level or nested under another folder. Folders only organize documents; retrieval searches every document regardless of its folder.
 
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.documentFolders.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', name: 'customer_tier' });
+await corsair.voiceflow.api.documentFolders.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', name: 'Shipping and returns' });
 ```
 
 **Input**
@@ -5979,7 +6005,7 @@ await corsair.voiceflow.api.documentFolders.create({ projectID: '6745c1a9e3b0f2a
 
 `documentFolders.delete`
 
-Delete document folder.
+Deletes a knowledge base folder together with its subfolders and every document inside them. The response carries only a confirmation message, so refetch the folders and documents to see what is left.
 
 **Risk:** `destructive`
 
@@ -6011,7 +6037,7 @@ await corsair.voiceflow.api.documentFolders.delete({ folderID: '6745c1a9e3b0f2a1
 
 `documentFolders.list`
 
-List document folders.
+Returns every folder that organizes the knowledge base's documents in one response; `parentID` nests a folder inside another and is null at the top level. Use a folder's `id` as `folderID` to file a document under it.
 
 **Risk:** `read`
 
@@ -6057,12 +6083,17 @@ await corsair.voiceflow.api.documentFolders.list({ projectID: '6745c1a9e3b0f2a1d
 
 `documentFolders.update`
 
-Update document folder.
+Renames a knowledge base folder, moves it under another folder, or moves it to the top level. A moved folder takes its documents and subfolders with it, and a folder cannot be moved into itself or one of its own subfolders. The response carries only a confirmation message, so refetch the folders to read the new values.
 
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.documentFolders.update({ folderID: '6745c1a9e3b0f2a1d4c8e918', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.documentFolders.update({
+	folderID: '6745c1a9e3b0f2a1d4c8e918',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Returns policy',
+});
 ```
 
 **Input**
@@ -6093,9 +6124,9 @@ await corsair.voiceflow.api.documentFolders.update({ folderID: '6745c1a9e3b0f2a1
 
 `documents.createManagedSitemap`
 
-Create managed sitemap.
+Creates one sitemap document that imports the pages its sitemap lists as URL documents and re-syncs them on `refreshRate`, adding newly listed pages and removing dropped ones. The response is the sitemap document with status `PENDING`; fetch it by ID to read its status and, on `ERROR`, `data.sync.failure.message`.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.documents.createManagedSitemap({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', sitemapURL: 'https://www.voiceflow.com/sitemap.xml' });
@@ -6284,9 +6315,9 @@ await corsair.voiceflow.api.documents.createManagedSitemap({ projectID: '6745c1a
 
 `documents.createSitemap`
 
-Create documents from sitemap.
+Reads a sitemap and creates one URL document for each page it lists, applying the same `refreshRate`, metadata, and folder to every document. These documents do not re-read the sitemap afterward; create a managed sitemap for a site that should stay current.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.documents.createSitemap({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', sitemapURL: 'https://www.voiceflow.com/sitemap.xml' });
@@ -6468,15 +6499,15 @@ await corsair.voiceflow.api.documents.createSitemap({ projectID: '6745c1a9e3b0f2
 
 `documents.createTable`
 
-Create table document.
+Adds a document to the knowledge base, a source the knowledge base retrieves from. The response carries the ID that later calls address it by.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.documents.createTable({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	name: 'customer_tier',
+	name: 'Shipping FAQ',
 	items: [{ question: 'How long does shipping take?', answer: 'Orders ship within two business days.' }],
 	schema: {
 		searchableFields: ['question'],
@@ -6670,9 +6701,9 @@ await corsair.voiceflow.api.documents.createTable({
 
 `documents.createText`
 
-Create text document.
+Adds a document to the knowledge base, a source the knowledge base retrieves from. The response carries the ID that later calls address it by.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.documents.createText({
@@ -6864,7 +6895,7 @@ string | {
 
 Adds a document to the knowledge base, a source the knowledge base retrieves from. The response carries the ID that later calls address it by.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.documents.createUrl({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', url: 'https://www.voiceflow.com/docs' });
@@ -7403,7 +7434,7 @@ await corsair.voiceflow.api.documents.list({ projectID: '6745c1a9e3b0f2a1d4c8e90
 
 `documents.listChanges`
 
-List document changes.
+List the pages that sitemap syncs added or removed, and that refreshes found changed, in a date range.
 
 **Risk:** `read`
 
@@ -7461,7 +7492,7 @@ await corsair.voiceflow.api.documents.listChanges({
 
 `documents.previewSitemap`
 
-Preview sitemap URLs.
+Reads a sitemap and returns the page URLs an import would turn into documents, without creating anything. Call it before creating from the sitemap to see the set, the plan's per-import limit, and whether the list was truncated.
 
 **Risk:** `read`
 
@@ -7503,7 +7534,12 @@ Replace the complete content of a text or Markdown document, update metadata tag
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.documents.update({ documentID: '6745c1a9e3b0f2a1d4c8e90d', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.documents.update({
+	documentID: '6745c1a9e3b0f2a1d4c8e90d',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	content: 'Orders ship within one business day. Returns are accepted for 30 days.',
+});
 ```
 
 **Input**
@@ -7545,12 +7581,21 @@ await corsair.voiceflow.api.documents.update({ documentID: '6745c1a9e3b0f2a1d4c8
 
 `documents.updateManagedSitemap`
 
-Update managed sitemap.
+Changes the import settings of an existing managed sitemap: its include and exclude patterns, its refresh rate, and its smart chunking. A new set of patterns replaces the stored set whole and applies from the sitemap's next sync.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.voiceflow.api.documents.updateManagedSitemap({ documentID: '6745c1a9e3b0f2a1d4c8e90d', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.documents.updateManagedSitemap({
+	documentID: '6745c1a9e3b0f2a1d4c8e90d',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	refreshRate: 'weekly',
+	patterns: {
+		include: ['/help/'],
+		exclude: ['/blog/'],
+	},
+});
 ```
 
 **Input**
@@ -7726,7 +7771,7 @@ await corsair.voiceflow.api.documents.updateManagedSitemap({ documentID: '6745c1
 
 `environments.auditWiring`
 
-Audit environment wiring.
+Check how tools, functions and variables connect.
 
 **Risk:** `read`
 
@@ -7843,7 +7888,7 @@ Copies an environment into a new one under an alias you choose, giving somewhere
 await corsair.voiceflow.api.environments.clone({
 	environmentAlias: 'main',
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
-	name: 'customer_tier',
+	name: 'Staging',
 	alias: 'staging',
 });
 ```
@@ -8009,9 +8054,9 @@ await corsair.voiceflow.api.environments.diff({ environmentAlias: 'main', projec
 
 `environments.export`
 
-Serializes the whole environment - its agent, playbooks, tools and knowledge base - into a single document you can archive or move to another project. Rich text comes back as plain strings with `{name}` references.
+Serializes the whole environment - its agent, playbooks, tools and knowledge base - into a single document you can archive or move to another project. Rich text comes back as plain strings with `{name}` references. The export carries API tool header values in plain text, including any credential stored there (live).
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.environments.export({ environmentAlias: 'main', projectID: '6745c1a9e3b0f2a1d4c8e901' });
@@ -12568,7 +12613,7 @@ Promotes the environment’s draft to its published version, which is the copy r
 **Risk:** `destructive`
 
 ```ts
-await corsair.voiceflow.api.environments.publish({ environmentAlias: 'main', projectID: '6745c1a9e3b0f2a1d4c8e901', name: 'customer_tier' });
+await corsair.voiceflow.api.environments.publish({ environmentAlias: 'main', projectID: '6745c1a9e3b0f2a1d4c8e901', name: 'Holiday returns policy' });
 ```
 
 **Input**
@@ -12710,7 +12755,7 @@ Changes an existing environment in place. The response carries only a confirmati
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.environments.update({ environmentAlias: 'main', projectID: '6745c1a9e3b0f2a1d4c8e901' });
+await corsair.voiceflow.api.environments.update({ environmentAlias: 'main', projectID: '6745c1a9e3b0f2a1d4c8e901', name: 'Staging' });
 ```
 
 **Input**
@@ -12737,7 +12782,7 @@ await corsair.voiceflow.api.environments.update({ environmentAlias: 'main', proj
 
 `environments.updateTrafficSplit`
 
-Update traffic split.
+Changes an existing environment in place. The response carries only a confirmation message, so refetch the environment to read its new values.
 
 **Risk:** `destructive`
 
@@ -12773,17 +12818,19 @@ await corsair.voiceflow.api.environments.updateTrafficSplit({
 
 `evaluations.create`
 
-Adds a evaluation to the project, a criterion a model scores past conversations against. The response carries the ID that later calls address it by.
+Adds a evaluation to the project, a criterion a model scores past conversations against. The response carries the ID that later calls address it by. A `boolean` evaluation also needs `truePrompt` and `falsePrompt`: without them Voiceflow answers 422 (live).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.evaluations.create({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	type: 'boolean',
-	name: 'customer_tier',
+	name: 'Answered the question',
 	prompt: 'Did the agent answer the customer\'s question?',
-	enabled: true,
+	enabled: false,
+	truePrompt: 'The agent answered what the customer asked.',
+	falsePrompt: 'The agent left the question unanswered.',
 });
 ```
 
@@ -13045,7 +13092,7 @@ await corsair.voiceflow.api.evaluations.list({ projectID: '6745c1a9e3b0f2a1d4c8e
 
 `evaluations.queueRuns`
 
-Queue evaluation runs.
+Queue evaluations against transcripts.
 
 **Risk:** `destructive`
 
@@ -13145,7 +13192,7 @@ await corsair.voiceflow.api.evaluations.run({ evaluationID: '66a0000000000000000
 
 Changes an existing evaluation in place. The response carries only a confirmation message, so refetch the evaluation to read its new values.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.evaluations.update({ evaluationID: '66a000000000000000000005', projectID: '6745c1a9e3b0f2a1d4c8e901', type: 'boolean' });
@@ -13220,7 +13267,7 @@ await corsair.voiceflow.api.evaluations.update({ evaluationID: '66a0000000000000
 
 `events.create`
 
-Create event from Voiceflow.
+Adds an event to the environment: a named trigger that a client sends by its `requestName` to start a workflow (`goesTo: flow` with `workflowID`), hand the turn to the agent (`global_agent`), or continue the conversation (`continue`). The response carries the ID that later calls address it by.
 
 **Risk:** `write`
 
@@ -13228,8 +13275,9 @@ Create event from Voiceflow.
 await corsair.voiceflow.api.events.create({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	name: 'customer_tier',
+	name: 'Order shipped',
 	goesTo: 'flow',
+	requestName: 'order_shipped',
 });
 ```
 
@@ -13312,7 +13360,7 @@ await corsair.voiceflow.api.events.delete({ eventID: '6745c1a9e3b0f2a1d4c8e916',
 
 `events.get`
 
-Get event from Voiceflow.
+Returns one event by ID: its name, the `requestName` a client sends to trigger it, its description, and where it goes (`goesTo`, plus `workflowID` for a workflow event).
 
 **Risk:** `read`
 
@@ -13418,7 +13466,12 @@ Update an event by ID.
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.events.update({ eventID: '6745c1a9e3b0f2a1d4c8e916', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.events.update({
+	eventID: '6745c1a9e3b0f2a1d4c8e916',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	description: 'Fires when the order system marks an order as shipped.',
+});
 ```
 
 **Input**
@@ -13460,7 +13513,7 @@ Adds a function path to its function, one of the named exits a function can retu
 await corsair.voiceflow.api.functionPaths.create({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	name: 'customer_tier',
+	name: 'success',
 	functionID: '6745c1a9e3b0f2a1d4c8e908',
 });
 ```
@@ -13516,7 +13569,7 @@ await corsair.voiceflow.api.functionPaths.createMany({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
 	functionID: '6745c1a9e3b0f2a1d4c8e908',
-	paths: [{ name: 'customer_tier' }],
+	paths: [{ name: 'success' }, { name: 'not_found' }],
 });
 ```
 
@@ -13706,7 +13759,12 @@ Changes an existing function path in place. The response carries only a confirma
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.functionPaths.update({ pathID: '6745c1a9e3b0f2a1d4c8e909', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.functionPaths.update({
+	pathID: '6745c1a9e3b0f2a1d4c8e909',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	label: 'Order found',
+});
 ```
 
 **Input**
@@ -13747,7 +13805,7 @@ await corsair.voiceflow.api.functions.check({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
 	cases: [{
-		name: 'customer_tier',
+		name: 'Shipped order',
 		inputs: { orderId: '4821' },
 	}],
 });
@@ -13822,8 +13880,9 @@ Adds a function to the environment, custom JavaScript that runs in Voiceflow’s
 await corsair.voiceflow.api.functions.create({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	name: 'customer_tier',
+	name: 'Check order status',
 	code: 'export default async function main(args) { return { next: { path: \'success\' } }; }',
+	description: 'Looks up an order by number and returns its status.',
 });
 ```
 
@@ -13886,7 +13945,7 @@ await corsair.voiceflow.api.functions.create({
 
 `functions.createMany`
 
-Create many functions.
+Adds several functions to the environment in one request, each taking the fields the single-create call takes. The response carries the created functions in the same shape the list call returns.
 
 **Risk:** `write`
 
@@ -13894,7 +13953,7 @@ Create many functions.
 await corsair.voiceflow.api.functions.createMany({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	functions: [{ name: 'customer_tier', code: 'export default async function main(args) { return { next: { path: \'success\' } }; }' }],
+	functions: [{ name: 'Check order status', code: 'export default async function main(args) { return { next: { path: \'success\' } }; }' }],
 });
 ```
 
@@ -13996,7 +14055,12 @@ Runs the saved draft of a function once with the inputs in the body, without com
 **Risk:** `destructive`
 
 ```ts
-await corsair.voiceflow.api.functions.execute({ functionID: '6745c1a9e3b0f2a1d4c8e908', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.functions.execute({
+	functionID: '6745c1a9e3b0f2a1d4c8e908',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	inputs: { orderId: '4821' },
+});
 ```
 
 **Input**
@@ -14212,7 +14276,12 @@ Changes an existing function in place. The response carries only a confirmation 
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.functions.update({ functionID: '6745c1a9e3b0f2a1d4c8e908', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.functions.update({
+	functionID: '6745c1a9e3b0f2a1d4c8e908',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	code: 'export default async function main(args) { return { next: { path: args.inputVars.orderId ? \'success\' : \'not_found\' } }; }',
+});
 ```
 
 **Input**
@@ -14265,9 +14334,10 @@ Adds a function variable to its function, an input or output a function declares
 await corsair.voiceflow.api.functionVariables.create({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	name: 'customer_tier',
+	name: 'orderId',
 	type: 'input',
 	functionID: '6745c1a9e3b0f2a1d4c8e908',
+	description: 'The order number to look up.',
 });
 ```
 
@@ -14315,7 +14385,7 @@ await corsair.voiceflow.api.functionVariables.create({
 
 `functionVariables.createMany`
 
-Create many variables.
+Adds several function variables to its function in one request, each taking the fields the single-create call takes. The response carries the created function variables in the same shape the list call returns.
 
 **Risk:** `write`
 
@@ -14324,7 +14394,7 @@ await corsair.voiceflow.api.functionVariables.createMany({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
 	functionID: '6745c1a9e3b0f2a1d4c8e908',
-	variables: [{ name: 'customer_tier', type: 'input' }],
+	variables: [{ name: 'orderId', type: 'input' }],
 });
 ```
 
@@ -14518,7 +14588,12 @@ Changes an existing function variable in place. The response carries only a conf
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.functionVariables.update({ variableID: '6745c1a9e3b0f2a1d4c8e906', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.functionVariables.update({
+	variableID: '6745c1a9e3b0f2a1d4c8e906',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	description: 'The order number to look up.',
+});
 ```
 
 **Input**
@@ -14549,7 +14624,7 @@ await corsair.voiceflow.api.functionVariables.update({ variableID: '6745c1a9e3b0
 
 `integrations.addTool`
 
-Add integration tool.
+Adds one of an integration's catalog tools to the environment's draft and returns the `integrationToolID` that the tool create operation attaches. Adding a tool connects nothing, so the integration still has to be connected before the tool can run.
 
 **Risk:** `write`
 
@@ -14591,10 +14666,19 @@ await corsair.voiceflow.api.integrations.addTool({
 
 Stores the credentials for one `api-key` integration on the project, in the shape that integration expects; `oauth` and `app` integrations connect through the Voiceflow UI instead. The response carries only a confirmation message, so refetch the integration list to see the connection.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.voiceflow.api.integrations.connect({ integration: 'zendesk', projectID: '6745c1a9e3b0f2a1d4c8e901' });
+await corsair.voiceflow.api.integrations.connect({
+	integration: 'twilio',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	credentials: {
+		accountSid: 'ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+		apiKeySid: 'SKXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+		apiKeySecret: 'your_api_key_secret',
+		region: 'us1',
+	},
+});
 ```
 
 **Input**
@@ -14664,7 +14748,7 @@ string | {
 
 `integrations.disconnect`
 
-Disconnect integration.
+Clears the stored credentials for one integration on the project, every slot it owns. The response carries only a confirmation message, so refetch the integration list to see it disconnected.
 
 **Risk:** `destructive`
 
@@ -14695,7 +14779,7 @@ await corsair.voiceflow.api.integrations.disconnect({ integration: 'zendesk', pr
 
 `integrations.execute`
 
-Execute integration tool.
+Runs one tool from an integration once, using the project's stored connection and without starting a conversation. The tool acts on the real connected account, so a tool that writes to an external system changes that system.
 
 **Risk:** `destructive`
 
@@ -14753,7 +14837,7 @@ Record<string, {
 
 `integrations.getSchema`
 
-Get integration tool schemas.
+Returns the tools one integration offers, each with its inputs and the ID it has in this environment once it has been added. Use it to find the `toolName` that execute and add-tool take.
 
 **Risk:** `read`
 
@@ -14853,7 +14937,7 @@ await corsair.voiceflow.api.integrations.list({ projectID: '6745c1a9e3b0f2a1d4c8
 
 `knowledgeBase.query`
 
-Query knowledge base.
+Searches the knowledge base and returns the passages a retrieval would surface, which is how to see what an agent will be grounded on before it answers.
 
 **Risk:** `destructive`
 
@@ -15060,14 +15144,14 @@ await corsair.voiceflow.api.knowledgeBase.query({
 
 Adds an MCP server to the environment, a registered Model Context Protocol server whose tools an agent can call. The URL and header values are plain strings that can reference a project secret as &#123;secret_name&#125;, and the response carries the ID that later calls address it by.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.mcpServers.create({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	name: 'customer_tier',
-	url: 'https://www.voiceflow.com/docs',
+	name: 'Northstar order tools',
+	url: 'https://mcp.northstar-supply.com/mcp',
 });
 ```
 
@@ -15318,10 +15402,15 @@ await corsair.voiceflow.api.mcpServers.sync({ serverID: '6745c1a9e3b0f2a1d4c8e90
 
 Changes an existing MCP server in place, taking URL and header values as plain strings that can reference a project secret as &#123;secret_name&#125;. The response lists any references that did not resolve; read the server again to see its new values.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.voiceflow.api.mcpServers.update({ serverID: '6745c1a9e3b0f2a1d4c8e90e', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.mcpServers.update({
+	serverID: '6745c1a9e3b0f2a1d4c8e90e',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	description: 'Order lookup and returns tools.',
+});
 ```
 
 **Input**
@@ -15386,7 +15475,12 @@ Calls one MCP tool on its server with the arguments in the body, using the serve
 **Risk:** `destructive`
 
 ```ts
-await corsair.voiceflow.api.mcpTools.execute({ toolID: '6745c1a9e3b0f2a1d4c8e903', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.mcpTools.execute({
+	toolID: '6745c1a9e3b0f2a1d4c8e903',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	inputs: { order_id: '4821' },
+});
 ```
 
 **Input**
@@ -15789,7 +15883,7 @@ await corsair.voiceflow.api.messages.create({
 
 `messages.createMany`
 
-Create many messages.
+Creates several messages in one call, each with its own variants. None of them belongs to anything until a tool slot, workflow step, or reprompt holds its ID.
 
 **Risk:** `write`
 
@@ -15940,7 +16034,7 @@ await corsair.voiceflow.api.messages.delete({ messageID: '6745c1a9e3b0f2a1d4c8e9
 
 `messages.deleteVariant`
 
-Delete message variant.
+Removes one variant from a message; a message needs at least one, so delete the message to drop the last. The response is a confirmation message, so refetch the message to see its variants.
 
 **Risk:** `destructive`
 
@@ -16125,7 +16219,7 @@ await corsair.voiceflow.api.messages.getMany({
 
 `messages.update`
 
-Reorder message variants.
+Changes the sequence of a message's variants without touching their text. The request must name every variant ID of the message exactly once.
 
 **Risk:** `write`
 
@@ -16163,7 +16257,7 @@ await corsair.voiceflow.api.messages.update({
 
 `messages.updateVariant`
 
-Update message variant.
+Edits one variant of a message in place, so the message keeps its ID and its owner. Send only the text, delay, or condition you want to change; `condition: null` removes the condition.
 
 **Risk:** `write`
 
@@ -16173,6 +16267,7 @@ await corsair.voiceflow.api.messages.updateVariant({
 	variantID: '6745c1a9e3b0f2a1d4c8e917',
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
+	text: 'Your order ships within one business day.',
 });
 ```
 
@@ -16249,7 +16344,12 @@ Create a new persona.
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.personas.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', name: 'customer_tier' });
+await corsair.voiceflow.api.personas.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Returning gold customer',
+	items: [{ variable: 'customer_tier', value: 'gold' }],
+});
 ```
 
 **Input**
@@ -16443,7 +16543,12 @@ Update a persona by ID.
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.personas.update({ personaID: '6745c1a9e3b0f2a1d4c8e915', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.personas.update({
+	personaID: '6745c1a9e3b0f2a1d4c8e915',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	items: [{ variable: 'customer_tier', value: 'gold' }],
+});
 ```
 
 **Input**
@@ -16488,7 +16593,7 @@ await corsair.voiceflow.api.personas.update({ personaID: '6745c1a9e3b0f2a1d4c8e9
 
 Points the voice side or the SMS side of a phone number at a project, optionally pinning an environment and a version. Only the side named by `target` changes, so moving a number that uses both sides takes one call per side.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.phoneNumbers.assign({
@@ -16686,7 +16791,7 @@ await corsair.voiceflow.api.phoneNumbers.get({ phoneNumberID: '6745c1a9e3b0f2a1d
 
 `phoneNumbers.list`
 
-Returns every phone number of one workspace in one response, or only those assigned to one project, each with the `voice` and `sms` targets it answers as.
+Returns every phone number of one workspace in one response, or only those assigned to one project, each with the `voice` and `sms` targets it answers as. Pass `workspaceID`: in a live run the call failed without it (500), and the `projectID` filter answered 401.
 
 **Risk:** `read`
 
@@ -16745,12 +16850,12 @@ await corsair.voiceflow.api.phoneNumbers.list({ workspaceID: 'Bq9xZ2rL7k' });
 
 `phoneNumbers.unassign`
 
-Unassign phone number.
+Clears the assignment of a phone number so it stops reaching an agent, while the number stays on the workspace. Naming a `target` clears that side, and leaving it out clears both.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.voiceflow.api.phoneNumbers.unassign({ phoneNumberID: '6745c1a9e3b0f2a1d4c8e90a', workspaceID: 'Bq9xZ2rL7k' });
+await corsair.voiceflow.api.phoneNumbers.unassign({ phoneNumberID: '6745c1a9e3b0f2a1d4c8e90a', workspaceID: 'Bq9xZ2rL7k', target: 'sms' });
 ```
 
 **Input**
@@ -16782,7 +16887,7 @@ Renames a phone number. The name is a label shown in the workspace; it does not 
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.phoneNumbers.update({ phoneNumberID: '6745c1a9e3b0f2a1d4c8e90a', workspaceID: 'Bq9xZ2rL7k', name: 'customer_tier' });
+await corsair.voiceflow.api.phoneNumbers.update({ phoneNumberID: '6745c1a9e3b0f2a1d4c8e90a', workspaceID: 'Bq9xZ2rL7k', name: 'Support line' });
 ```
 
 **Input**
@@ -16820,7 +16925,8 @@ await corsair.voiceflow.api.playbookPaths.create({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
 	playbookID: '6745c1a9e3b0f2a1d4c8e904',
-	name: 'customer_tier',
+	name: 'Order resolved',
+	description: 'Leave when the customer confirms their order question is answered.',
 });
 ```
 
@@ -17077,6 +17183,7 @@ await corsair.voiceflow.api.playbookPaths.update({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
 	playbookID: '6745c1a9e3b0f2a1d4c8e904',
+	description: 'Leave when the customer confirms their order question is answered.',
 });
 ```
 
@@ -17211,7 +17318,7 @@ await corsair.voiceflow.api.playbookPaths.update({
 
 `playbooks.addToolMessage`
 
-Add playbook tool message.
+Gives one of the playbook's tools a message in a slot that has none yet, either generative (examples the model writes from) or scripted (an existing response said verbatim). Address a built-in tool with `nativeTool` or an attached tool with `toolID`, and compile the environment afterward.
 
 **Risk:** `write`
 
@@ -17274,7 +17381,12 @@ Adds a playbook to the environment, a set of instructions that drives an agent t
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.playbooks.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', name: 'customer_tier' });
+await corsair.voiceflow.api.playbooks.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Track an order',
+	description: 'Finds an order by number and tells the customer where it is.',
+});
 ```
 
 **Input**
@@ -17906,7 +18018,7 @@ await corsair.voiceflow.api.playbooks.create({ projectID: '6745c1a9e3b0f2a1d4c8e
 
 `playbooks.createMany`
 
-Create many playbooks.
+Adds several playbooks to the environment in one request, each taking the fields the single-create call takes. The response carries the created playbooks in the same shape the list call returns.
 
 **Risk:** `write`
 
@@ -17914,7 +18026,7 @@ Create many playbooks.
 await corsair.voiceflow.api.playbooks.createMany({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	playbooks: [{ name: 'customer_tier' }],
+	playbooks: [{ name: 'Track an order' }],
 });
 ```
 
@@ -18525,7 +18637,7 @@ await corsair.voiceflow.api.playbooks.delete({ playbookID: '6745c1a9e3b0f2a1d4c8
 
 `playbooks.deleteToolMessage`
 
-Delete playbook tool message.
+Clears one message slot on one of the playbook's tools, discarding its examples and unlinking its scripted response. The response carries only a confirmation message, so refetch the playbook's tool to see its remaining messages.
 
 **Risk:** `destructive`
 
@@ -18570,7 +18682,12 @@ Copy a playbook with its exit paths, messages and every tool but a workflow tool
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.playbooks.duplicate({ playbookID: '6745c1a9e3b0f2a1d4c8e904', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.playbooks.duplicate({
+	playbookID: '6745c1a9e3b0f2a1d4c8e904',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Track an order (copy)',
+});
 ```
 
 **Input**
@@ -19177,7 +19294,7 @@ await corsair.voiceflow.api.playbooks.get({ playbookID: '6745c1a9e3b0f2a1d4c8e90
 
 `playbooks.getInstructions`
 
-Read playbook instructions.
+Returns one page of a playbook's instructions, each line prefixed with its 1-based number, so a later patch can quote text exactly as it appears. `offset` and `limit` pick the page; the totals in the response cover the whole document.
 
 **Risk:** `read`
 
@@ -19517,7 +19634,7 @@ await corsair.voiceflow.api.playbooks.list({ projectID: '6745c1a9e3b0f2a1d4c8e90
 
 `playbooks.searchInstructions`
 
-Search playbook instructions.
+Searches a playbook's instructions line by line with a JavaScript regular expression and returns one page of matching lines with surrounding context, up to `limit`; the match totals count the whole document.
 
 **Risk:** `read`
 
@@ -19581,7 +19698,12 @@ Changes an existing playbook in place, with its instructions sent as a plain Mar
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.playbooks.update({ playbookID: '6745c1a9e3b0f2a1d4c8e904', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.playbooks.update({
+	playbookID: '6745c1a9e3b0f2a1d4c8e904',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	instructions: 'Ask for the order number, look the order up, then give its status and delivery date.',
+});
 ```
 
 **Input**
@@ -19950,7 +20072,7 @@ await corsair.voiceflow.api.playbooks.update({ playbookID: '6745c1a9e3b0f2a1d4c8
 
 `playbooks.updateInstructions`
 
-Patch playbook instructions.
+Replaces one exact string in a playbook's instructions with another, matching literally on whitespace, punctuation and case. Quote `oldString` from a read or search result; with `replaceAll` off, more than one match is an error rather than a guess.
 
 **Risk:** `write`
 
@@ -20019,7 +20141,7 @@ await corsair.voiceflow.api.playbooks.updateInstructions({
 
 `playbooks.updateToolMessage`
 
-Update playbook tool message.
+Replaces the message in a slot that already has one, with the full set of examples or the response to say instead. Switching between generative and scripted keeps the stored text of the form you switched away from, switched off.
 
 **Risk:** `write`
 
@@ -20084,7 +20206,7 @@ Adds a project to the workspace, the container that owns exactly one agent. The 
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.projects.create({ name: 'customer_tier', workspaceID: 'Bq9xZ2rL7k', type: 'webchat' });
+await corsair.voiceflow.api.projects.create({ name: 'Northstar support agent', workspaceID: 'Bq9xZ2rL7k', type: 'webchat' });
 ```
 
 **Input**
@@ -20257,7 +20379,7 @@ Changes an existing project in place. The response carries only a confirmation m
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.projects.update({ projectID: '6745c1a9e3b0f2a1d4c8e901' });
+await corsair.voiceflow.api.projects.update({ projectID: '6745c1a9e3b0f2a1d4c8e901', name: 'Northstar support agent' });
 ```
 
 **Input**
@@ -20532,7 +20654,12 @@ Changes a prompt's name, its system text, or its whole settings object, and edit
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.prompts.update({ promptID: '6745c1a9e3b0f2a1d4c8e90b', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.prompts.update({
+	promptID: '6745c1a9e3b0f2a1d4c8e90b',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	system: 'You are a concise support agent for Northstar Supply.',
+});
 ```
 
 **Input**
@@ -20593,12 +20720,19 @@ await corsair.voiceflow.api.prompts.update({ promptID: '6745c1a9e3b0f2a1d4c8e90b
 
 `prompts.updateSettings`
 
-Update prompt settings.
+Changes individual model settings of a prompt, such as the model or the temperature, without resending the whole settings object. A key set to null is rejected, so clearing a key goes through the prompt update call.
 
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.prompts.updateSettings({ promptID: '6745c1a9e3b0f2a1d4c8e90b', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.prompts.updateSettings({
+	promptID: '6745c1a9e3b0f2a1d4c8e90b',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	model: 'gpt-4o-mini',
+	temperature: 0.3,
+	maxTokens: 400,
+});
 ```
 
 **Input**
@@ -20634,12 +20768,12 @@ await corsair.voiceflow.api.prompts.updateSettings({ promptID: '6745c1a9e3b0f2a1
 
 `secrets.create`
 
-Creates a project secret, optionally with a value written to the `main` environment's published version and never read back. Names take letters, digits and underscores, because a `{secret_name}` token binds by name. Omit the value to leave a placeholder; MCP clients must.
+Creates a project secret, optionally with a value written to the `main` environment's published version and never read back. Names take letters, digits and underscores, because a `{secret_name}` token binds by name. Omit the value to create a placeholder and set it later with `secrets.setValue`; a value sent here is a live credential.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.voiceflow.api.secrets.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', name: 'customer_tier' });
+await corsair.voiceflow.api.secrets.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', name: 'ORDER_API_TOKEN' });
 ```
 
 **Input**
@@ -20762,7 +20896,7 @@ await corsair.voiceflow.api.secrets.list({ projectID: '6745c1a9e3b0f2a1d4c8e901'
 
 `secrets.listOverrides`
 
-List secret overrides.
+Returns which environment versions hold a value of their own for each secret, as secret IDs grouped by environment alias and `draft` or `published` variant; values are never included. The call is unpaginated: it takes no paging parameters, so one request yields the whole set.
 
 **Risk:** `read`
 
@@ -20805,9 +20939,9 @@ await corsair.voiceflow.api.secrets.listOverrides({ projectID: '6745c1a9e3b0f2a1
 
 `secrets.setValue`
 
-Sets a secret's value on one environment version. Without `environmentAlias` it writes `main`'s published version, or its draft when `versionVariant` is `draft`; with it, `versionVariant` names the version. The value is never read back; MCP clients cannot call this.
+Sets a secret's value on one environment version. Without `environmentAlias` it writes `main`'s published version, or its draft when `versionVariant` is `draft`; with it, `versionVariant` names the version. The value is a live credential and is never read back.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.voiceflow.api.secrets.setValue({ secretID: '6745c1a9e3b0f2a1d4c8e919', projectID: '6745c1a9e3b0f2a1d4c8e901', value: 'gold' });
@@ -21784,7 +21918,13 @@ Searches the log of one test run, filtering entries by kind, level, debug kind, 
 **Risk:** `read`
 
 ```ts
-await corsair.voiceflow.api.testRuns.queryLogs({ runID: '6745c1a9e3b0f2a1d4c8e91a', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.testRuns.queryLogs({
+	runID: '6745c1a9e3b0f2a1d4c8e91a',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	levels: ['fatal', 'error', 'warn'],
+	limit: 50,
+});
 ```
 
 **Input**
@@ -21905,7 +22045,12 @@ Finds past runs of a test, each carrying how many of its checks passed. The body
 **Risk:** `read`
 
 ```ts
-await corsair.voiceflow.api.testRuns.search({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.testRuns.search({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	take: 10,
+	skip: 0,
+});
 ```
 
 **Input**
@@ -22070,7 +22215,7 @@ Adds a test to the environment, a scripted conversation replayed against the age
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.tests.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', name: 'customer_tier' });
+await corsair.voiceflow.api.tests.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', name: 'Order status happy path' });
 ```
 
 **Input**
@@ -22145,7 +22290,7 @@ Adds several tests to the environment in one request, each taking the fields the
 await corsair.voiceflow.api.tests.createMany({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	tests: [{ name: 'customer_tier' }],
+	tests: [{ name: 'Order status happy path' }],
 });
 ```
 
@@ -22361,7 +22506,12 @@ Changes an existing test in place. The response carries only a confirmation mess
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.tests.update({ testID: '6745c1a9e3b0f2a1d4c8e912', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.tests.update({
+	testID: '6745c1a9e3b0f2a1d4c8e912',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Order status happy path',
+});
 ```
 
 **Input**
@@ -24179,7 +24329,7 @@ await corsair.voiceflow.api.tools.get({
 
 `tools.list`
 
-Returns every tool in the environment, including workflow tools. A tool is something a playbook can call during a conversation. The call takes no paging parameters, so one request yields the whole set.
+Returns every tool in the environment, including workflow tools. A tool is something a playbook can call during a conversation. The call takes no paging parameters, so one request yields the whole set. Pass `global: true` for the agent's own tools or a `playbookID` for a playbook's: with neither, Voiceflow answers 400 "Tool target does not exist" (live).
 
 **Risk:** `read`
 
@@ -24912,7 +25062,7 @@ Adds a transcript property to the project, a label you define once and then set 
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.transcriptProperties.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', name: 'customer_tier', type: 'boolean' });
+await corsair.voiceflow.api.transcriptProperties.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', name: 'escalated_to_human', type: 'boolean' });
 ```
 
 **Input**
@@ -25126,7 +25276,7 @@ Changes an existing transcript property in place. The response carries only a co
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.transcriptProperties.update({ propertyID: '6745c1a9e3b0f2a1d4c8e90c', projectID: '6745c1a9e3b0f2a1d4c8e901' });
+await corsair.voiceflow.api.transcriptProperties.update({ propertyID: '6745c1a9e3b0f2a1d4c8e90c', projectID: '6745c1a9e3b0f2a1d4c8e901', name: 'escalated_to_human' });
 ```
 
 **Input**
@@ -25329,7 +25479,7 @@ await corsair.voiceflow.api.transcripts.grep({ projectID: '6745c1a9e3b0f2a1d4c8e
 
 `transcripts.listFiles`
 
-List transcript files.
+Returns the files attached to one transcript that Voiceflow stores, each with a presigned download URL; files referenced only by an external URL are left out. The call is unpaginated: it takes no paging parameters, so one request yields the whole set.
 
 **Risk:** `read`
 
@@ -25376,12 +25526,17 @@ await corsair.voiceflow.api.transcripts.listFiles({ transcriptID: '6745c1a9e3b0f
 
 `transcripts.queryLogs`
 
-Query transcript logs.
+Searches one recorded conversation's log by entry kind, level, debug kind, turn or text, and returns the matches a page at a time. Use it to find errors or tool calls without reading the whole transcript.
 
 **Risk:** `read`
 
 ```ts
-await corsair.voiceflow.api.transcripts.queryLogs({ transcriptID: '6745c1a9e3b0f2a1d4c8e911', projectID: '6745c1a9e3b0f2a1d4c8e901' });
+await corsair.voiceflow.api.transcripts.queryLogs({
+	transcriptID: '6745c1a9e3b0f2a1d4c8e911',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	levels: ['error', 'warn'],
+	limit: 50,
+});
 ```
 
 **Input**
@@ -25501,7 +25656,13 @@ Search transcripts by project ID, one compact row per transcript.
 **Risk:** `read`
 
 ```ts
-await corsair.voiceflow.api.transcripts.search({ projectID: '6745c1a9e3b0f2a1d4c8e901' });
+await corsair.voiceflow.api.transcripts.search({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	take: 20,
+	skip: 0,
+	startDate: '2026-11-01',
+	endDate: '2026-11-30',
+});
 ```
 
 **Input**
@@ -25614,7 +25775,7 @@ Adds a variable to the project, a named slot of project state an agent can read 
 await corsair.voiceflow.api.variables.create({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	name: 'customer_tier',
+	name: 'example',
 	color: '#515A63',
 });
 ```
@@ -25664,7 +25825,7 @@ await corsair.voiceflow.api.variables.create({
 
 `variables.createMany`
 
-Create many variables.
+Adds several variables to the project in one request, each taking the fields the single-create call takes, including its name rules. The response carries the created variables in the same shape the list call returns.
 
 **Risk:** `write`
 
@@ -25672,7 +25833,7 @@ Create many variables.
 await corsair.voiceflow.api.variables.createMany({
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	variables: [{ name: 'customer_tier', color: '#515A63' }],
+	variables: [{ name: 'example', color: '#515A63' }],
 });
 ```
 
@@ -25868,7 +26029,12 @@ Changes an existing variable in place. Send `name` only when renaming, because a
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.variables.update({ variableID: '6745c1a9e3b0f2a1d4c8e906', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.variables.update({
+	variableID: '6745c1a9e3b0f2a1d4c8e906',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	defaultValue: 'standard',
+});
 ```
 
 **Input**
@@ -26088,7 +26254,12 @@ Changes the widget configuration on the environment's draft version, such as its
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.widget.update({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.widget.update({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	type: 'chat',
+	chat: { placeholderText: 'Ask about your order' },
+});
 ```
 
 **Input**
@@ -27003,7 +27174,7 @@ await corsair.voiceflow.api.workflows.addBlocks({
 	environmentAlias: 'main',
 	blocks: [{
 		key: 'orderId',
-		name: 'customer_tier',
+		name: 'Greet customer',
 		steps: [{
 			kind: 'message',
 			content: { responseType: 'message', messageID: '6745c1a9e3b0f2a1d4c8e907' },
@@ -29482,12 +29653,17 @@ await corsair.voiceflow.api.workflows.addBranch({
 
 `workflows.arrangeBlocks`
 
-Arrange workflow blocks.
+Moves blocks into columns by their links, starting from the Start block, with blocks stacked by height. Pass blockIDs to move only those blocks; otherwise every block moves except the Start. Steps, links and names are not changed.
 
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.workflows.arrangeBlocks({ workflowID: '6745c1a9e3b0f2a1d4c8e902', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.workflows.arrangeBlocks({
+	workflowID: '6745c1a9e3b0f2a1d4c8e902',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	blockIDs: ['6745c1a9e3b0f2a1d4c8e910'],
+});
 ```
 
 **Input**
@@ -29534,7 +29710,12 @@ Builds a whole workflow in one request, including its blocks, steps, branches an
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.workflows.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', name: 'customer_tier' });
+await corsair.voiceflow.api.workflows.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Order status',
+	description: 'Looks up an order and reads back its status.',
+});
 ```
 
 **Input**
@@ -30120,7 +30301,7 @@ await corsair.voiceflow.api.workflows.createBlock({
 	workflowID: '6745c1a9e3b0f2a1d4c8e902',
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	name: 'customer_tier',
+	name: 'Order lookup',
 	steps: [{
 		kind: 'message',
 		content: { responseType: 'message', messageID: '6745c1a9e3b0f2a1d4c8e907' },
@@ -31617,7 +31798,7 @@ await corsair.voiceflow.api.workflows.delete({ workflowID: '6745c1a9e3b0f2a1d4c8
 
 `workflows.deleteBlock`
 
-Delete workflow block.
+Deletes a whole block, which is removed from the workflow with the links into it. Send `expectedSteps` as your last read returned them, so a changed block is not deleted by mistake. The response lists the links that were cleared and the links that now run.
 
 **Risk:** `destructive`
 
@@ -31693,7 +31874,7 @@ await corsair.voiceflow.api.workflows.deleteBlock({
 
 `workflows.deleteBranch`
 
-Delete workflow branch.
+Removes a branch from a step together with its port and link. Removing the last path of a Condition also removes its else port.
 
 **Risk:** `destructive`
 
@@ -31733,7 +31914,7 @@ await corsair.voiceflow.api.workflows.deleteBranch({
 
 `workflows.deleteStep`
 
-Delete workflow step.
+Removes one step, or one action from an exit when you pass an action ID; it is removed from the block it sat in. Send `expectedSteps` as your last read returned them. The response lists the links that were cleared and the links that now run.
 
 **Risk:** `destructive`
 
@@ -31818,7 +31999,7 @@ await corsair.voiceflow.api.workflows.duplicate({
 	workflowID: '6745c1a9e3b0f2a1d4c8e902',
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
-	name: 'customer_tier',
+	name: 'Order status (copy)',
 });
 ```
 
@@ -35135,7 +35316,7 @@ await corsair.voiceflow.api.workflows.getStep({
 
 `workflows.insertStep`
 
-Insert workflow step.
+Adds a step to a block, either after a step you name or at the start of the block. Send `expectedSteps` as your last read returned them; if the block changed since then, the call returns 409 and writes nothing.
 
 **Risk:** `write`
 
@@ -36780,7 +36961,7 @@ await corsair.voiceflow.api.workflows.list({ projectID: '6745c1a9e3b0f2a1d4c8e90
 
 `workflows.reorderActions`
 
-Reorder port actions.
+Sets a new running order for the actions on an exit. Send every action ID of the exit; the path still continues to the same block afterward.
 
 **Risk:** `write`
 
@@ -37556,7 +37737,7 @@ await corsair.voiceflow.api.workflows.replaceAction({
 
 `workflows.splitBlock`
 
-Split workflow block.
+Divides one block into two at a step you choose, so a link can enter at that step or a step can branch. Send `expectedSteps` as your last read returned them; if the block changed since then, the call returns 409 and writes nothing.
 
 **Risk:** `write`
 
@@ -39447,7 +39628,13 @@ Changes a workflow's name, description or folder. It does not edit blocks or ste
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.workflows.update({ workflowID: '6745c1a9e3b0f2a1d4c8e902', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+await corsair.voiceflow.api.workflows.update({
+	workflowID: '6745c1a9e3b0f2a1d4c8e902',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Order status',
+	description: 'Looks up an order and reads back its status.',
+});
 ```
 
 **Input**
@@ -39487,6 +39674,7 @@ await corsair.voiceflow.api.workflows.updateBlock({
 	blockID: '6745c1a9e3b0f2a1d4c8e910',
 	projectID: '6745c1a9e3b0f2a1d4c8e901',
 	environmentAlias: 'main',
+	name: 'Order lookup',
 });
 ```
 
@@ -39517,7 +39705,7 @@ await corsair.voiceflow.api.workflows.updateBlock({
 
 `workflows.updateBranch`
 
-Update workflow branch.
+Edits a branch's label, assertions, URL or exit path details. The branch keeps its link; use the link operation to repoint it. `assertions` replaces the branch's whole list of checks.
 
 **Risk:** `write`
 
@@ -40487,7 +40675,7 @@ await corsair.voiceflow.api.workflows.updateBranch({
 
 `workflows.updateStep`
 
-Update workflow step.
+Edits a step's settings, or points it at a different message or prompt. To change the words a step says, update its message or prompt instead. Branches have their own operations.
 
 **Risk:** `write`
 
@@ -41810,7 +41998,7 @@ Adds a workspace to the account, the container that groups projects and the peop
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.workspaces.create({ name: 'customer_tier', organizationID: '6745c1a9e3b0f2a1d4c8e90f' });
+await corsair.voiceflow.api.workspaces.create({ name: 'Northstar Support', organizationID: '6745c1a9e3b0f2a1d4c8e90f' });
 ```
 
 **Input**
@@ -41974,7 +42162,7 @@ Changes an existing workspace in place. The response carries only a confirmation
 **Risk:** `write`
 
 ```ts
-await corsair.voiceflow.api.workspaces.update({ workspaceID: 'Bq9xZ2rL7k' });
+await corsair.voiceflow.api.workspaces.update({ workspaceID: 'Bq9xZ2rL7k', name: 'Northstar Support' });
 ```
 
 **Input**

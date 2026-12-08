@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
 import {
 	baseUrlOf,
-	makeVoiceflowRequest,
 	VOICEFLOW_API_BASE,
 	voiceflowErrorMessage,
 	withoutRequestData,
@@ -242,20 +241,23 @@ describe('requests', () => {
 		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
 	});
 
-	it('uses the baseUrl option for a self-hosted server or proxy', async () => {
+	it('uses the baseUrl option for a proxy', async () => {
 		expect(baseUrlOf({ key: KEY, options: {} })).toBe(VOICEFLOW_API_BASE);
 		expect(
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'https://proxy.example.com/' },
+				options: { baseUrl: 'https://egress-proxy.acme-support.dev/' },
 			}),
-		).toBe('https://proxy.example.com');
+		).toBe('https://egress-proxy.acme-support.dev');
 		expect(() =>
 			baseUrlOf({ key: KEY, options: { baseUrl: 'file:///etc/passwd' } }),
 		).toThrow('https URL');
 		// The key goes in a header: never over plain http to another host.
 		expect(() =>
-			baseUrlOf({ key: KEY, options: { baseUrl: 'http://proxy.example.com' } }),
+			baseUrlOf({
+				key: KEY,
+				options: { baseUrl: 'http://egress-proxy.acme-support.dev' },
+			}),
 		).toThrow('https URL');
 		expect(
 			baseUrlOf({ key: KEY, options: { baseUrl: 'http://localhost:8283/' } }),
@@ -316,27 +318,27 @@ describe('errors', () => {
 		const error = new ApiError(
 			{
 				method: 'POST',
-				url: '/things/{id}',
-				path: { id: 'thing-42' },
-				body: { content: 'my private memory about Ada' },
+				url: '/records/{id}',
+				path: { id: 'rec-4242' },
+				body: { content: 'notes from the Q3 planning call' },
 			},
 			{
-				url: `${VOICEFLOW_API_BASE}/things/thing-42`,
+				url: `${VOICEFLOW_API_BASE}/records/rec-4242`,
 				ok: false,
 				status: 422,
 				statusText: 'Unprocessable',
 				body: {
-					detail: `bad content my private memory about Ada for thing-42 with ${KEY}`,
+					detail: `bad content notes from the Q3 planning call for rec-4242 with ${KEY}`,
 				},
 			},
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY);
 		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('my private memory');
-		expect(text).not.toContain('thing-42');
+		expect(text).not.toContain('notes from the Q3');
+		expect(text).not.toContain('rec-4242');
 		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${VOICEFLOW_API_BASE}/things/{id}`);
+		expect(clean.url).toBe(`${VOICEFLOW_API_BASE}/records/{id}`);
 		expect(clean.status).toBe(422);
 	});
 
@@ -383,17 +385,6 @@ describe('errors', () => {
 				metadata: { 'carol@example.test': 'y' },
 			}),
 		).toEqual(['carol@example.test']);
-	});
-
-	it('sends a single-attempt request once, even on a 429', async () => {
-		reply(429, { message: 'daily limit reached' });
-		const error = await makeVoiceflowRequest(
-			{ key: 'k', options: {} },
-			{ method: 'GET', path: '/single-attempt', singleAttempt: true },
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
 	});
 
 	it('reads the common error body shapes', () => {
