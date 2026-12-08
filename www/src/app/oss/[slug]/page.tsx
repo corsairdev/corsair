@@ -47,7 +47,9 @@ export async function generateMetadata({
 
 export default async function OssIntegrationPage({ params }: PageProps) {
 	const { slug } = await params;
-	void getIntegrationCapabilitiesForPage(slug);
+	// The section awaits this same cached promise; the catch only keeps an
+	// unknown slug, which 404s below first, from an unhandled rejection.
+	void getIntegrationCapabilitiesForPage(slug).catch(() => {});
 	// Checked before streaming starts: once the shell is sent the status is
 	// 200, so an unknown slug would be a soft 404.
 	if (!(await nullIfNotFound(getIntegrationSummaryForPage(slug)))) {
