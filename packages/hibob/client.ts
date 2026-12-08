@@ -43,8 +43,6 @@ export async function tryGetStoredKey(
 export type HiBobCallContext = {
 	key: string;
 	tenantId?: string;
-	tenantId?: string;
-	tenantId?: string;
 	options: { baseUrl?: string };
 	keys?: { get_environment?: () => Promise<string | null> };
 };
