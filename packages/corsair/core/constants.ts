@@ -454,6 +454,7 @@ export const BaseProviders = [
 	'hibob',
 	'higgsfield',
 	'highlevel',
+	'hive',
 	'honeybadger',
 	'honeycomb',
 	'honeyhive',
@@ -1470,6 +1471,7 @@ export const ProviderDisplayNames = {
 	hibob: 'HiBob',
 	higgsfield: 'Higgsfield',
 	highlevel: 'HighLevel',
+	hive: 'Hive',
 	honeybadger: 'Honeybadger',
 	honeycomb: 'Honeycomb',
 	honeyhive: 'HoneyHive',
@@ -2493,6 +2495,7 @@ export type AllProviders =
 	| 'hibob'
 	| 'higgsfield'
 	| 'highlevel'
+	| 'hive'
 	| 'honeybadger'
 	| 'honeycomb'
 	| 'honeyhive'
