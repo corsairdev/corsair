@@ -475,3 +475,22 @@ it('removes individual joined emails and numeric pickup coordinates from errors'
 	expect(JSON.stringify(clean.body)).not.toContain(String(latitude));
 	expect(JSON.stringify(clean.body)).not.toContain(email);
 });
+
+it('scrubs a complete echoed note containing contact details', () => {
+	const notes = 'Entry reference fixture-847263; contact alice@example.test';
+	const error = new ApiError(
+		{ method: 'POST', url: '/fixture', body: { notes } },
+		{
+			url: BASE,
+			ok: false,
+			status: 400,
+			statusText: 'Bad Request',
+			body: { message: `Invalid notes: ${notes}` },
+		},
+		'Bad Request',
+	);
+	const clean = withoutRequestData(error, KEY, BASE);
+	expect(clean.message).toContain('[REDACTED]');
+	expect(JSON.stringify(clean.body)).not.toContain('fixture-847263');
+	expect(JSON.stringify(clean.body)).not.toContain('alice@example.test');
+});
