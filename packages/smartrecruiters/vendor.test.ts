@@ -418,14 +418,12 @@ describe('SmartRecruiters API, literal docs examples', () => {
 	});
 
 	it("names the status itself, never the provider's status line", async () => {
-		jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValue(
-				new Response(null, {
-					status: 404,
-					statusText: 'No candidate jane.doe@acme.co',
-				}),
-			);
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(null, {
+				status: 404,
+				statusText: 'No candidate jane.doe@acme.co',
+			}),
+		);
 		const error = await createSmartRecruitersOperation('users.getMe')(
 			context(),
 			{},
