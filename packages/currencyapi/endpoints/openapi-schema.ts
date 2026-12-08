@@ -287,7 +287,8 @@ function schemaFromOpenApi(
 		const members = value.enum.filter((member) => member !== null);
 		schema = strict ? enumSchema(members) : openScalarSchema(type, members);
 	} else if (type === 'string') {
-		let stringSchema = z.string();
+		let stringSchema =
+			strict && value.format === 'date' ? z.iso.date() : z.string();
 		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is one.
 		const minLength = value.minLength;
 		const maxLength = value.maxLength;
@@ -349,6 +350,16 @@ function schemaFromOpenApi(
 		schema = z.boolean();
 	} else if (type === 'null') {
 		schema = z.null();
+	} else if (
+		type === 'array' &&
+		Array.isArray(value.prefixItems) &&
+		value.prefixItems.length > 0
+	) {
+		const [first, ...rest] = value.prefixItems;
+		schema = z.tuple([
+			schemaFromOpenApi(first, mode, cache),
+			...rest.map((item) => schemaFromOpenApi(item, mode, cache)),
+		]);
 	} else if (type === 'array') {
 		let arraySchema = z.array(schemaFromOpenApi(value.items, mode, cache));
 		if (strict && typeof value.minItems === 'number') {
@@ -478,16 +489,50 @@ function buildInputSchema(
 		: schema;
 }
 
+function validateInput(
+	id: string,
+	value: Record<string, unknown>,
+	context: z.RefinementCtx,
+) {
+	const present = (field: string) => value[field] !== undefined;
+	const issue = (field: string, message: string) =>
+		context.addIssue({ code: 'custom', path: [field], message });
+	if (id === 'rates.getHistorical' && present('date') === present('dates')) {
+		issue('date', 'Supply exactly one of date or dates');
+	}
+	if (id !== 'rates.convert') return;
+	if (present('value') === present('values'))
+		issue('value', 'Supply exactly one of value or values');
+	if (present('round_step') && present('price_ending')) {
+		issue('round_step', 'Use only one rounding selector');
+	}
+	if (value.shape === 'compact') {
+		for (const field of ['round_step', 'price_ending', 'locale']) {
+			if (present(field))
+				issue(
+					field,
+					'Use the default shape with rounding or locale formatting',
+				);
+		}
+	}
+}
+
 // `unknown` is necessary because each operation's input has its own fields.
 export function getCurrencyapiInputSchema(
 	id: string,
 ): z.ZodType<Record<string, unknown>> {
 	let schema = inputSchemaCache.get(id);
 	if (!schema) {
-		schema = buildInputSchema(currencyapiOperationFor(id)) as z.ZodType<
+		const input = buildInputSchema(currencyapiOperationFor(id)) as z.ZodType<
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+		schema =
+			id === 'rates.convert' || id === 'rates.getHistorical'
+				? input.superRefine((value, context) =>
+						validateInput(id, value, context),
+					)
+				: input;
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;
@@ -502,11 +547,19 @@ function buildOutputSchema(
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
 	if (operation.response === 'text') return CurrencyapiTextResponseSchema;
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
+	let schema = schemaFromOpenApi(operation.output, 'response', definitionCache);
+	if (operation.id === 'status.get') {
+		schema = schema.transform((value) => {
+			if (
+				!isRecord(value) ||
+				typeof value.account_id !== 'number' ||
+				Number.isSafeInteger(value.account_id)
+			)
+				return value;
+			const { account_id: _, ...status } = value;
+			return status;
+		});
+	}
 	const paging = operation.headerCursor;
 	if (paging) {
 		return z.object({
@@ -546,7 +599,23 @@ const jsonOutputSchemaCache = new Map<string, z.ZodType>();
 export function getCurrencyapiOutputSchema(
 	id: string,
 	includeExports = true,
+	historicalDates?: boolean,
 ): z.ZodType {
+	if (
+		id === 'rates.getHistorical' &&
+		!includeExports &&
+		historicalDates !== undefined
+	) {
+		return schemaFromOpenApi(
+			{
+				$ref: historicalDates
+					? 'HistoricalDatesResponse'
+					: 'ExchangeRatesResponse',
+			},
+			'response',
+			definitionCache,
+		);
+	}
 	const cache = includeExports ? outputSchemaCache : jsonOutputSchemaCache;
 	let schema = cache.get(id);
 	if (!schema) {

@@ -164,7 +164,8 @@ describe('every operation', () => {
 				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
 			);
 			expect(calls[0]?.method).toBe(operation.method);
-			expect(url.searchParams.get('apikey')).toBe(KEY);
+			expect(url.searchParams.has('apikey')).toBe(false);
+			expect(calls[0]?.headers.apikey).toBe(KEY);
 			if (operation.request === 'json' && !operation.bodyField) {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {

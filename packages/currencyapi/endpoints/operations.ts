@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
+import { strFromU8, unzipSync } from 'fflate';
 import type { CurrencyapiRequest } from '../client';
 import {
 	CURRENCYAPI_UPLOAD_MAX_BYTES,
@@ -180,6 +181,33 @@ function exportFormat(query: Record<string, unknown>) {
 		: undefined;
 }
 
+function isWorkbook(bytes: Uint8Array): boolean {
+	const required = new Set([
+		'[Content_Types].xml',
+		'_rels/.rels',
+		'xl/workbook.xml',
+	]);
+	try {
+		const entries = unzipSync(bytes, {
+			filter: (entry) =>
+				required.has(entry.name) && entry.originalSize <= 1024 * 1024,
+		});
+		const types = entries['[Content_Types].xml'];
+		const relationships = entries['_rels/.rels'];
+		const workbook = entries['xl/workbook.xml'];
+		return (
+			!!types &&
+			!!relationships &&
+			!!workbook &&
+			strFromU8(types).includes('spreadsheetml.sheet.main+xml') &&
+			strFromU8(relationships).includes('officeDocument') &&
+			/<(?:[\w-]+:)?workbook(?:\s|>)/.test(strFromU8(workbook))
+		);
+	} catch {
+		return false;
+	}
+}
+
 function decodeExport(
 	id: string,
 	format: keyof typeof exportMedia,
@@ -208,16 +236,13 @@ function decodeExport(
 	if (format === 'text' || format === 'html') {
 		return { text: decoder.decode(response.bytes), contentType };
 	}
-	if (
-		format === 'xlsx' &&
-		(response.bytes[0] !== 0x50 || response.bytes[1] !== 0x4b)
-	) {
+	if (format === 'xlsx' && !isWorkbook(response.bytes)) {
 		throw new Error(`Currencyapi ${id} answered without a spreadsheet`);
 	}
 	const filename = `currencyapi-${id.replaceAll('.', '-')}.${format === 'xlsx' ? 'xlsx' : 'csv'}`;
 	const file = toFileOutput(response.bytes, contentType, {
 		filename,
-		text: format !== 'datev',
+		text: format !== 'datev' && format !== 'xlsx',
 	});
 	return file;
 }
@@ -469,6 +494,7 @@ export function createCurrencyapiOperation<Id extends CurrencyapiOperationId>(
 		const parsedOutput = getCurrencyapiOutputSchema(
 			id,
 			format !== undefined,
+			Array.isArray(parsedInput.data.dates),
 		).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(

@@ -9,7 +9,7 @@ import { ApiError, request } from 'corsair/http';
 
 /**
  * Currencyapi's HTTP API (https://currencyapi.com/docs/). Every route takes the account's API key in
- * the `apikey` query parameter.
+ * the `apikey` header.
  */
 export const CURRENCYAPI_API_BASE = 'https://api.currencyapi.com';
 
@@ -126,6 +126,7 @@ export function baseUrlOf(ctx: CurrencyapiCallContext): string {
 
 function configFor(
 	base: string,
+	key: string,
 	timeoutMs?: number,
 	rawPathValues?: Set<string>,
 ) {
@@ -139,13 +140,12 @@ function configFor(
 		TIMEOUT: Math.ceil(timeoutMs ?? CURRENCYAPI_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
+			apikey: key,
 		},
 	} satisfies OpenAPIConfig;
 }
 
-/**
- * Core retries a 429 three times, honoring `Retry-After` in seconds, with a backoff of 1, 2 and 4 seconds when the header is missing.
- */
+/** Backoff settings for the provider’s temporary request rate limit. */
 export const CURRENCYAPI_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
 	maxRetries: 3,
@@ -175,8 +175,7 @@ function mediaTypeFor(options: CurrencyapiRequest): string | undefined {
 }
 
 /**
- * Sends one Currencyapi call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends a Currencyapi call and retries temporary rate limits. Quota exhaustion returns immediately.
  */
 export async function makeCurrencyapiRequest(
 	ctx: CurrencyapiCallContext,
@@ -186,28 +185,38 @@ export async function makeCurrencyapiRequest(
 		throw new AuthMissingError('currencyapi', 'api_key');
 	}
 	const base = baseUrlOf(ctx);
-	const config = configFor(base, options.timeoutMs, options.rawPathValues);
+	const config = configFor(
+		base,
+		ctx.key,
+		options.timeoutMs,
+		options.rawPathValues,
+	);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
 		path: options.pathParameters,
-		query: { ...options.query, apikey: ctx.key },
+		query: options.query,
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
-	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...CURRENCYAPI_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: CURRENCYAPI_RATE_LIMIT_CONFIG,
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, base, ctx.key, options.sensitive);
+	for (let attempt = 0; ; attempt += 1) {
+		try {
+			return await request<unknown>(config, requestOptions, {
+				rateLimitConfig: { ...CURRENCYAPI_RATE_LIMIT_CONFIG, maxRetries: 0 },
+			});
+		} catch (error) {
+			if (!(error instanceof ApiError)) throw error;
+			const clean = withoutRequestData(error, base, ctx.key, options.sensitive);
+			const delay = currencyapiRetryDelay(
+				clean,
+				attempt,
+				options.singleAttempt,
+			);
+			if (delay === undefined) throw clean;
+			await new Promise<void>((resolve) => setTimeout(resolve, delay));
 		}
-		throw error;
 	}
 }
 
@@ -475,6 +484,25 @@ export type CurrencyapiHeaderPage = {
 /** The longest backoff when a 429 has no Retry-After, as in core. */
 const MAX_RETRY_DELAY_MS = 60_000;
 
+function currencyapiRetryDelay(
+	error: ApiError,
+	attempt: number,
+	singleAttempt?: boolean,
+): number | undefined {
+	if (
+		singleAttempt ||
+		error.status !== 429 ||
+		errorFields(error.body).code !== 'rate_limit_exceeded' ||
+		attempt >= CURRENCYAPI_RATE_LIMIT_CONFIG.maxRetries
+	)
+		return undefined;
+	const delay =
+		error.retryAfter ??
+		CURRENCYAPI_RATE_LIMIT_CONFIG.initialRetryDelay *
+			CURRENCYAPI_RATE_LIMIT_CONFIG.backoffMultiplier ** attempt;
+	return delay <= MAX_RETRY_DELAY_MS ? delay : undefined;
+}
+
 /**
  * The URL core's `request()` builds for the same options: path values through
  * the same encoder, lists as repeated keys, maps as `name[key]=value`.
@@ -524,8 +552,7 @@ function retryAfterMs(value: string | null): number | undefined {
  * `headerCursor` routes, such as a `Next-Cursor` header). Core's `request()` returns the body or
  * one header, never both, so this sends the call with `fetch` and keeps the
  * header. Everything else matches `makeCurrencyapiRequest`: the same URL, API key
- * header and timeout, a 429 retried three times (Retry-After in seconds, else
- * 1, 2 and 4 s), and failures raised as the same scrubbed `ApiError`.
+ * header, timeout, and response-aware 429 handling.
  */
 export async function makeCurrencyapiHeaderPagedRequest(
 	ctx: CurrencyapiCallContext,
@@ -539,41 +566,27 @@ export async function makeCurrencyapiHeaderPagedRequest(
 		throw new Error('Currencyapi header paging is for GET routes only');
 	}
 	const base = baseUrlOf(ctx);
-	const config = configFor(base, options.timeoutMs, options.rawPathValues);
+	const config = configFor(
+		base,
+		ctx.key,
+		options.timeoutMs,
+		options.rawPathValues,
+	);
 	const url = currencyapiRequestUrl(base, options);
 	const requestOptions: ApiRequestOptions = {
 		method: 'GET',
 		url: options.path,
 		path: options.pathParameters,
-		query: { ...options.query, apikey: ctx.key },
+		query: options.query,
 		headers: options.headers,
 	};
-	const maxRetries = options.singleAttempt
-		? 0
-		: CURRENCYAPI_RATE_LIMIT_CONFIG.maxRetries;
-	for (let attempt = 1; ; attempt++) {
+	for (let attempt = 0; ; attempt += 1) {
 		const response = await fetch(url, {
 			method: 'GET',
 			headers: { ...config.HEADERS, ...options.headers },
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
 		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
-		if (response.status === 429 && attempt <= maxRetries) {
-			await response.body?.cancel().catch(() => undefined);
-			await new Promise((done) =>
-				setTimeout(
-					done,
-					retryAfter ??
-						Math.min(
-							CURRENCYAPI_RATE_LIMIT_CONFIG.initialRetryDelay *
-								CURRENCYAPI_RATE_LIMIT_CONFIG.backoffMultiplier **
-									(attempt - 1),
-							MAX_RETRY_DELAY_MS,
-						),
-				),
-			);
-			continue;
-		}
 		const text = await response.text();
 		if (!response.ok) {
 			// `unknown` because an error body is untrusted provider JSON or text.
@@ -583,7 +596,7 @@ export async function makeCurrencyapiHeaderPagedRequest(
 			} catch {
 				// Not JSON: keep the text.
 			}
-			throw withoutRequestData(
+			const clean = withoutRequestData(
 				new ApiError(
 					requestOptions,
 					{
@@ -600,6 +613,14 @@ export async function makeCurrencyapiHeaderPagedRequest(
 				ctx.key,
 				options.sensitive,
 			);
+			const delay = currencyapiRetryDelay(
+				clean,
+				attempt,
+				options.singleAttempt,
+			);
+			if (delay === undefined) throw clean;
+			await new Promise<void>((resolve) => setTimeout(resolve, delay));
+			continue;
 		}
 		// `unknown` because the page body is validated by the operation's output schema.
 		let body: unknown;

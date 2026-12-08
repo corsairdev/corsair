@@ -534,7 +534,7 @@ export type CurrencyapiOhlcResponse = {
 	/** Map of currency code to its candles, oldest first; each candle is an object, or `[datetime, open, high, low, close]` with `shape=compact`. */
 	data?: Record<
 		string,
-		Array<CurrencyapiCandle | Array<string | number>>
+		Array<CurrencyapiCandle | [string, number, number, number, number]>
 	> | null;
 };
 
@@ -571,7 +571,7 @@ export type CurrencyapiRangeSeries = Record<
 				datetime?: string | null;
 				value?: number | null;
 		  }
-		| Array<string | number>
+		| [string, number]
 	>
 >;
 
@@ -597,7 +597,7 @@ export type CurrencyapiRatesMap = Record<
 >;
 
 export type CurrencyapiStatusResponse = {
-	/** Your account (team) id. */
+	/** The account ID when representable as a safe JavaScript integer. */
 	account_id?: number | null;
 	/** The same id as `account_id`, as a string for JavaScript clients, whose numbers lose precision above 2^53. */
 	account_id_str?: string | null;
@@ -847,7 +847,10 @@ export type CurrencyapiOperationInputs = {
 		precision?: number;
 		/** `json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g.… */
 		format?: 'json' | 'csv' | 'xlsx';
-	};
+	} & (
+		| { value: number; values?: never }
+		| { value?: never; values: Array<number> }
+	);
 	'rates.getFluctuation': {
 		/** First day (`YYYY-MM-DD`). */
 		date_from: string;
@@ -895,7 +898,10 @@ export type CurrencyapiOperationInputs = {
 		precision?: number;
 		/** `json` (default), `csv` or `xlsx`. CSV has a header line and one row per currency (and point in time), values without exponent notation. `xlsx` is the same table as an Excel workbook (one sheet, bold frozen header row, numbers as numbers), sent as a download named after the endpoint, e.g.… */
 		format?: 'json' | 'csv' | 'xlsx';
-	};
+	} & (
+		| { date: string; dates?: never }
+		| { date?: never; dates: Array<string> }
+	);
 	'rates.getLatest': {
 		/** The base currency that all returned values are relative to. Defaults to `USD`. */
 		base_currency?: CurrencyapiCurrencyCodeInput;

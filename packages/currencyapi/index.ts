@@ -37,7 +37,7 @@ export type CurrencyapiPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof currencyapiEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `apikey` query parameter. */
+/** One API key per connected account, sent in the `apikey` header. */
 export const currencyapiAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;
