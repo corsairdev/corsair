@@ -825,22 +825,28 @@ function escapeRegExp(text: string): string {
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		const matches = [
+			...value.matchAll(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi),
+		];
 		for (const item of sent) {
-			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
-				: text.split(item.text).join(REDACTED);
+			const escaped = escapeRegExp(item.text);
+			const pattern = item.wholeWord
+				? `(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9])`
+				: escaped;
+			matches.push(...value.matchAll(new RegExp(pattern, 'g')));
 		}
-		return text.replace(
-			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
-			REDACTED,
-		);
+		const spans = matches.map((match) => ({
+			start: match.index ?? 0,
+			end: (match.index ?? 0) + match[0].length,
+		}));
+		spans.sort((left, right) => left.start - right.start);
+		let text = '';
+		let end = 0;
+		for (const span of spans) {
+			if (span.start >= end) text += value.slice(end, span.start) + REDACTED;
+			end = Math.max(end, span.end);
+		}
+		return text + value.slice(end);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
