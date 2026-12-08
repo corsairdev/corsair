@@ -702,3 +702,14 @@ it('uses the provider API base for a named tenant even when a default proxy is s
 		}),
 	).not.toBe('https://proxy.contoso.com');
 });
+
+it('redacts adjacent provider email addresses from the diagnostic', async () => {
+	reply(400, { message: 'Conflict: alice@contoso.com/bob@fabrikam.com' });
+	await expect(
+		endpointFor('bookingBusinesses.list')(ctx(), {}),
+	).rejects.toMatchObject({
+		status: 400,
+		body: { message: 'Conflict: [REDACTED][REDACTED]' },
+		message: 'MicrosoftBookings 400: Conflict: [REDACTED][REDACTED]',
+	});
+});
