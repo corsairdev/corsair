@@ -1,0 +1,1403 @@
+---
+title: "Readwise API reference"
+sidebarTitle: "API"
+description: "API reference for the Readwise plugin in Corsair: every `readwise.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Auth
+
+### check
+
+`auth.check`
+
+Checks that the access token is valid: Readwise answers `204` with no body. A wrong token fails with 401.
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.auth.check({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Readwise accepted the call; it answered with no body. |
+
+
+
+---
+
+## Books
+
+### get
+
+`books.get`
+
+Returns one book: title, author, category, source, highlight count, cover and tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.books.get({ id: 1776 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The book id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The book id. |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null \| null` | No | — |
+| `category` | `string \| null` | No | `books`, `articles`, `tweets`, `supplementals` or `podcasts`. |
+| `source` | `string \| null` | No | Where the highlights came from (`kindle`, `api_article`, `reader`, ...). |
+| `num_highlights` | `number \| null` | No | — |
+| `last_highlight_at` | `string \| null \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `cover_image_url` | `string \| null \| null` | No | — |
+| `highlights_url` | `string \| null` | No | The book in the Readwise web app. |
+| `source_url` | `string \| null \| null` | No | — |
+| `asin` | `string \| null \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `document_note` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`books.list`
+
+Lists the books, articles, tweets, supplementals and podcasts the highlights come from, 100 per page by default (1,000 at most), with `count` and `next`. Filter by category, source, last update or last highlight. Readwise allows 20 requests a minute on this route (240 on most others).
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.books.list({ page_size: 500, category: 'articles' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Results per page (default is 100, max is 1000). |
+| `page` | `number` | No | The page number (the pagination counter), from 1. |
+| `category` | `books \| articles \| tweets \| supplementals \| podcasts` | No | Only this category: `books`, `articles`, `tweets`, `supplementals` or `podcasts`. |
+| `source` | `string` | No | Only books from this source, such as `kindle` or `api_article`. |
+| `updated__lt` | `string` | No | Last updated before (ISO 8601, such as `2020-02-01T21:35:53Z`). |
+| `updated__gt` | `string` | No | Last updated after (ISO 8601, such as `2020-02-01T21:35:53Z`). |
+| `last_highlight_at__lt` | `string` | No | Last highlight made before (some books have none) (ISO 8601, such as `2020-02-01T21:35:53Z`). |
+| `last_highlight_at__gt` | `string` | No | Last highlight made after (some books have none) (ISO 8601, such as `2020-02-01T21:35:53Z`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Results in all pages. |
+| `next` | `string \| null \| null` | No | The next page URL; null on the last page. |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  id?: number | null,
+  title?: string | null,
+  author?: string | null | null,
+  category?: string | null,
+  source?: string | null,
+  num_highlights?: number | null,
+  last_highlight_at?: string | null | null,
+  updated?: string | null,
+  cover_image_url?: string | null | null,
+  highlights_url?: string | null,
+  source_url?: string | null | null,
+  asin?: string | null | null,
+  tags?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  document_note?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`books.update`
+
+Shows a new title or author in place of the original, changes the category, or sets the cover. `cover_image` is a base64 string or a data URI (JPEG, PNG, GIF or WebP); `null` goes back to the default cover. Answers with the book.
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.books.update({ id: 1776, title_override: 'Early Retirement Extreme: A Philosophical and Practical Guide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The book id. |
+| `title_override` | `string` | No | A new title, shown in place of the original. |
+| `author_override` | `string` | No | A new author, shown in place of the original. |
+| `category` | `books \| articles \| tweets \| podcasts` | No | `books`, `articles`, `tweets` or `podcasts`. |
+| `cover_image` | `string \| null` | No | A new cover as base64 or a data URI (`data:image/png;base64,...`); JPEG, PNG, GIF or WebP. `null` removes it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The book id. |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null \| null` | No | — |
+| `category` | `string \| null` | No | `books`, `articles`, `tweets`, `supplementals` or `podcasts`. |
+| `source` | `string \| null` | No | Where the highlights came from (`kindle`, `api_article`, `reader`, ...). |
+| `num_highlights` | `number \| null` | No | — |
+| `last_highlight_at` | `string \| null \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `cover_image_url` | `string \| null \| null` | No | — |
+| `highlights_url` | `string \| null` | No | The book in the Readwise web app. |
+| `source_url` | `string \| null \| null` | No | — |
+| `asin` | `string \| null \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `document_note` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Book Tags
+
+### create
+
+`bookTags.create`
+
+Adds a tag to a book and answers with the tag. A name the book already has is a 400 ("The fields user_book, name must make a unique set." in our test).
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.bookTags.create({ id: 1776, name: 'philosophy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The book id. |
+| `name` | `string` | Yes | The tag's name (127 characters at most). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The tag id. |
+| `name` | `string \| null` | No | The tag name. |
+
+
+
+---
+
+### delete
+
+`bookTags.delete`
+
+Removes a tag from a book. Readwise answers `204` with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.readwise.api.bookTags.delete({ id: 1776, tagId: 11311390 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The book id. |
+| `tagId` | `number` | Yes | The tag id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Readwise accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`bookTags.get`
+
+Returns one tag of a book (`id` and `name`).
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.bookTags.get({ id: 1776, tagId: 11311390 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The book id. |
+| `tagId` | `number` | Yes | The tag id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The tag id. |
+| `name` | `string \| null` | No | The tag name. |
+
+
+
+---
+
+### list
+
+`bookTags.list`
+
+Lists the tags on one book. The docs show a page (`count`, `next`, `results`, 100 per page by default, 1,000 at most), but Readwise answered a plain list of tags in our test on 2026-12-08, with or without `page_size` and `page`; this operation returns whichever of the two Readwise sends. (`highlightTags.list` does answer a page.)
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.bookTags.list({ id: 1776 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The book id. |
+| `page_size` | `number` | No | Results per page (default is 100, max is 1000). |
+| `page` | `number` | No | The page number (the pagination counter), from 1. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null
+}[] | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`bookTags.update`
+
+Renames one of a book's tags and answers with the tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.bookTags.update({ id: 1776, tagId: 11311390, name: 'continental philosophy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The book id. |
+| `tagId` | `number` | Yes | The tag id. |
+| `name` | `string` | Yes | The tag's new name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The tag id. |
+| `name` | `string \| null` | No | The tag name. |
+
+
+
+---
+
+## Daily Review
+
+### complete
+
+`dailyReview.complete`
+
+Marks the latest daily review complete and answers with its id and `review_completed: true`. Takes no input: the docs' examples send no body. With no daily review yet (a new account, in our test) Readwise answers 404 `{"detail": "Review not found."}`.
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.dailyReview.complete({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `number \| null` | No | — |
+| `review_completed` | `boolean \| null` | No | — |
+
+
+
+---
+
+### get
+
+`dailyReview.get`
+
+Returns the highlights of the latest daily review, with its id, link and whether it is completed. With no daily review yet, Readwise answers 404 `{"detail": "Review not found."}`.
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.dailyReview.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `number \| null` | No | — |
+| `review_url` | `string \| null` | No | — |
+| `review_completed` | `boolean \| null` | No | — |
+| `highlights` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="highlights full type">
+
+```ts
+{
+  id?: number | null,
+  text?: string | null,
+  title?: string | null | null,
+  author?: string | null | null,
+  url?: string | null | null,
+  source_url?: string | null | null,
+  source_type?: string | null | null,
+  category?: string | null | null,
+  location_type?: string | null | null,
+  location?: number | null | null,
+  note?: string | null | null,
+  highlighted_at?: string | null | null,
+  highlight_url?: string | null | null,
+  image_url?: string | null | null,
+  api_source?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Documents
+
+### create
+
+`documents.create`
+
+Saves a document to Reader. Without `html`, Reader fetches the URL from the open web; with `html`, that is the content (`should_clean_html: true` cleans it and reads the title and author from it). Answers `201` with the new document's `id` and Reader `url`, or `200` when the URL was saved before. Readwise allows 50 requests a minute on this route. To highlight a passage of a saved document, use `documents.createHighlight`.
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.documents.create({
+	url: 'https://example.com/article/',
+	html: '<div><h1>This article is awesome</h1><p>content here!</p></div>',
+	language: 'de',
+	tags: ['tag1', 'tag2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The document's unique URL. Without one, a made-up value such as `https://yourapp.com#document1`. |
+| `html` | `string` | No | The document's content as valid HTML. Without it, Reader scrapes the URL. |
+| `should_clean_html` | `boolean` | No | Only with `html`: `true` cleans the HTML and parses the title and author from it (default `false`). |
+| `title` | `string` | No | Overwrites the document's title. |
+| `author` | `string` | No | Overwrites the document's author. |
+| `summary` | `string` | No | A summary of the document. |
+| `language` | `string` | No | The document's language code, such as `en`, `de` or `en-US`. Without it, Reader detects the language. |
+| `published_date` | `string` | No | When the document was published (ISO 8601; UTC by default), such as `2020-07-14T20:11:24+00:00`. |
+| `image_url` | `string` | No | A cover image URL. |
+| `location` | `new \| later \| archive \| feed` | No | Where it starts: `new` (default), `later`, `archive` or `feed`. A location the user turned off becomes their default one. |
+| `category` | `article \| email \| rss \| pdf \| epub \| tweet \| video` | No | `article`, `email`, `rss`, `pdf`, `epub`, `tweet` or `video`; guessed from the URL by default (usually `article`). |
+| `saved_using` | `string` | No | The source of the document (your app). |
+| `tags` | `string[]` | No | Tags, such as `["tag1", "tag2"]`. |
+| `notes` | `string` | No | A top-level note on the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+
+
+
+---
+
+### createHighlight
+
+`documents.createHighlight`
+
+Highlights a passage of a saved document: `parent_id` is the document and `content` the passage as it reads in the document's content (`documents.list` with `withHtmlContent: true` shows it). A passage Reader can't find is a 400 ("Text not found in document.") and nothing is created: copy it exactly, quotes and punctuation included. A passage already highlighted answers `200` with that highlight, and its note is set to `notes` when sent (`""` clears it). Readwise allows 50 requests a minute on this route.
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.documents.createHighlight({
+	parent_id: '0000ffff2222eeee3333dddd4444',
+	content: 'the passage, exactly as it appears in the document',
+	notes: 'my note on this highlight',
+	tags: ['tag5'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_id` | `string` | Yes | The id of the document to highlight. |
+| `content` | `string` | Yes | The passage to highlight, as it reads in the parent document's content. |
+| `notes` | `string` | No | The note on the highlight. |
+| `tags` | `string[]` | No | Tags, such as `["tag1", "tag2"]`. |
+| `saved_using` | `string` | No | The source of the highlight (your app). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+
+
+
+---
+
+### delete
+
+`documents.delete`
+
+Deletes a document with its highlights and their notes; deleting a highlight also deletes its note. A note cannot be deleted directly: clear `notes` on its highlight with `documents.update`. Readwise answers `204` with no body and allows 20 requests a minute on this route.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.readwise.api.documents.delete({ id: '0000ffff2222eeee3333dddd4444' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The document id (from `documents.list` or `documents.create`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Readwise accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`documents.list`
+
+Lists Reader documents, newest first, 100 per page at most; page through with `pageCursor` until `nextPageCursor` is null. Highlights and notes made in Reader are documents too, with `parent_id` set. Filter by id, location, category, tags or `updatedAfter`; `withHtmlContent: true` adds each document's `html_content`. Readwise allows 20 requests a minute on this route.
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.documents.list({ location: 'later' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | One document by id. |
+| `updatedAfter` | `string` | No | Only documents updated after this date (ISO 8601). |
+| `location` | `new \| later \| shortlist \| archive \| feed` | No | `new`, `later`, `shortlist`, `archive` or `feed`. |
+| `category` | `article \| email \| rss \| highlight \| note \| pdf \| epub \| tweet \| video` | No | `article`, `email`, `rss`, `highlight`, `note`, `pdf`, `epub`, `tweet` or `video`. |
+| `tag` | `string[]` | No | Tag keys (up to 5): documents having all of them. `[""]` finds untagged documents. `documentTags.list` lists the keys. |
+| `limit` | `number` | No | Documents per page, 1 to 100 (default 100). |
+| `pageCursor` | `string` | No | The `nextPageCursor` of the previous page. |
+| `withHtmlContent` | `boolean` | No | `true` adds each document's `html_content` (slightly slower). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Documents in all pages. |
+| `nextPageCursor` | `string \| null \| null` | No | Pass as `pageCursor` for the next page; null on the last page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  id?: string | null,
+  url?: string | null,
+  source_url?: string | null | null,
+  title?: string | null | null,
+  author?: string | null | null,
+  source?: string | null | null,
+  category?: string | null,
+  location?: string | null | null,
+  tags?: {
+  } | null,
+  site_name?: string | null | null,
+  word_count?: number | null | null,
+  reading_time?: string | null | null,
+  listening_time?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  notes?: string | null | null,
+  published_date?: string | null | null,
+  summary?: string | null | null,
+  image_url?: string | null | null,
+  parent_id?: string | null | null,
+  highlight_offset?: number | null | null,
+  highlight_location?: string | null | null,
+  reading_progress?: number | null | null,
+  first_opened_at?: string | null | null,
+  last_opened_at?: string | null | null,
+  saved_at?: string | null | null,
+  last_moved_at?: string | null | null,
+  html_content?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`documents.update`
+
+Changes a document's fields; the ones left out stay as they are. Move it with `location`, mark it seen with `seen`, set `reading_progress` (0 to 1; not for PDFs), replace `tags` or `notes` (`""` clears the note). On a highlight only `notes` and `tags` are accepted (any other field is a 400); a note itself cannot be updated: update `notes` on its highlight. Answers with the document's `id` and `url`. Readwise allows 50 requests a minute on this route.
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.documents.update({ id: '0000ffff2222eeee3333dddd4444', title: 'Updated title', location: 'new' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The document id (from `documents.list` or `documents.create`). |
+| `title` | `string` | No | Overwrites the document's title. |
+| `author` | `string` | No | Overwrites the document's author. |
+| `summary` | `string` | No | A summary of the document. |
+| `language` | `string` | No | The document's language code, such as `en`, `de` or `en-US`. |
+| `published_date` | `string` | No | When the document was published (ISO 8601; UTC by default), such as `2020-07-14T20:11:24+00:00`. |
+| `image_url` | `string` | No | A cover image URL. |
+| `seen` | `boolean` | No | `true` marks it seen (sets `first_opened_at` and `last_opened_at`); `false` clears them. |
+| `reading_progress` | `number` | No | Reading progress from 0 to 1, as in `documents.list`; not yet for PDFs. |
+| `location` | `new \| later \| archive \| feed` | No | `new`, `later`, `archive` or `feed`. A location the user turned off becomes their default one. |
+| `category` | `article \| email \| rss \| highlight \| note \| pdf \| epub \| tweet \| video` | No | `article`, `email`, `rss`, `highlight`, `note`, `pdf`, `epub`, `tweet` or `video`. |
+| `tags` | `string[]` | No | The tags (replaces the current ones), such as `["tag1", "tag2"]`. |
+| `notes` | `string` | No | Replaces the document note, or the note on a highlight; `""` clears it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+
+
+
+---
+
+### updateMany
+
+`documents.updateMany`
+
+Updates up to 50 documents in one request; each item names a document `id` and the fields to change on it. Readwise answers `200` when every update succeeded and `207` when some failed: check `success` and `error` on each result. Readwise allows 20 requests a minute on this route.
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.documents.updateMany({
+	updates: [{ id: 'abc123', location: 'archive', seen: true }, { id: 'def456', category: 'pdf' }, {
+		id: 'ghi789',
+		tags: ['reading-list'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updates` | `object[]` | Yes | The changes, one item per document (50 at most). |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```ts
+{
+  id: string,
+  title?: string,
+  author?: string,
+  summary?: string,
+  language?: string,
+  published_date?: string,
+  image_url?: string,
+  seen?: boolean,
+  reading_progress?: number,
+  location?: new | later | archive | feed,
+  category?: article | email | rss | pdf | epub | tweet | video,
+  tags?: string[],
+  notes?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  id?: string | null,
+  success?: boolean | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Document Tags
+
+### list
+
+`documentTags.list`
+
+Lists the tags used in Reader, each with its `key` (what `tag` on `documents.list` takes) and `name`; page through with `pageCursor`. Readwise allows 20 requests a minute on this route.
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.documentTags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageCursor` | `string` | No | The `nextPageCursor` of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Tags in all pages. |
+| `nextPageCursor` | `string \| null \| null` | No | Pass as `pageCursor` for the next page; null on the last page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  key?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Highlights
+
+### createMany
+
+`highlights.createMany`
+
+Saves one or more highlights to the account, from the same or several books, articles or podcasts. Readwise de-dupes highlights by title, author, text and source URL: sending the same four again creates nothing new (in our test the answer still listed that highlight's id in `modified_highlights`). A highlight with a `highlight_url` that was sent before gets the new `text` (an update). The answer lists the books that were created or updated, each with `modified_highlights`: the ids of the highlights this request created or changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.highlights.createMany({
+	highlights: [{
+		text: 'Call me Ishmael',
+		title: 'Moby Dick',
+		author: 'Herman Melville',
+		source_type: 'my_reading_app',
+		category: 'books',
+		location_type: 'page',
+		location: 3,
+		highlighted_at: '2020-07-14T20:11:24+00:00',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `highlights` | `object[]` | Yes | The highlights to save (one or more). |
+
+<AccordionGroup>
+<Accordion title="highlights full type">
+
+```ts
+{
+  text: string,
+  title?: string,
+  author?: string,
+  image_url?: string,
+  source_url?: string,
+  source_type?: string,
+  category?: books | articles | tweets | podcasts,
+  note?: string,
+  location?: number,
+  location_type?: page | location | none | order | offset | time_offset,
+  highlighted_at?: string,
+  highlight_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  title?: string | null,
+  author?: string | null | null,
+  category?: string | null,
+  source?: string | null,
+  num_highlights?: number | null,
+  last_highlight_at?: string | null | null,
+  updated?: string | null,
+  cover_image_url?: string | null | null,
+  highlights_url?: string | null,
+  source_url?: string | null | null,
+  asin?: string | null | null,
+  tags?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  document_note?: string | null | null,
+  modified_highlights?: number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`highlights.delete`
+
+Deletes a highlight. Readwise answers `204` with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.readwise.api.highlights.delete({ id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The highlight id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Readwise accepted the call; it answered with no body. |
+
+
+
+---
+
+### export
+
+`highlights.export`
+
+Pulls the account's highlights grouped by book, every field included. Page through with `pageCursor` until `nextPageCursor` is null; later, pass `updatedAfter` (the time of the last pull) to get only what changed, and `includeDeleted: true` to learn about deletions. All dates are UTC.
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.highlights.export({ updatedAfter: '2022-09-13T16:41:53.186Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatedAfter` | `string` | No | Only highlights updated after this date (ISO 8601). |
+| `ids` | `number[]` | No | Book ids (`user_book_id`s): only the highlights of these books. Sent comma-separated, as the docs ask. |
+| `includeDeleted` | `boolean` | No | `true` also returns deleted highlights (with `is_deleted: true`), to sync deletions. |
+| `pageCursor` | `string` | No | The `nextPageCursor` of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `nextPageCursor` | `string \| null \| null` | No | Pass as `pageCursor` for the next page; null on the last page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  user_book_id?: number | null,
+  is_deleted?: boolean | null,
+  title?: string | null,
+  author?: string | null | null,
+  readable_title?: string | null,
+  source?: string | null | null,
+  cover_image_url?: string | null | null,
+  unique_url?: string | null | null,
+  book_tags?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  category?: string | null,
+  document_note?: string | null | null,
+  summary?: string | null | null,
+  readwise_url?: string | null,
+  source_url?: string | null | null,
+  external_id?: string | null | null,
+  asin?: string | null | null,
+  highlights?: {
+    id?: number | null,
+    is_deleted?: boolean | null,
+    text?: string | null,
+    location?: number | null | null,
+    location_type?: string | null | null,
+    note?: string | null | null,
+    color?: string | null | null,
+    highlighted_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    external_id?: string | null | null,
+    end_location?: number | null | null,
+    url?: string | null | null,
+    book_id?: number | null,
+    tags?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    is_favorite?: boolean | null,
+    is_discard?: boolean | null,
+    readwise_url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`highlights.get`
+
+Returns one highlight: its text, note, location, color, tags, book id and Readwise link.
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.highlights.get({ id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The highlight id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The highlight id. |
+| `text` | `string \| null` | No | The highlighted text. |
+| `note` | `string \| null \| null` | No | The note on the highlight. |
+| `location` | `number \| null \| null` | No | The highlight's location in the source. |
+| `location_type` | `string \| null \| null` | No | How `location` counts: page, location, order, offset or time_offset. |
+| `highlighted_at` | `string \| null \| null` | No | When the highlight was made (ISO 8601); not set on some highlights. |
+| `created_at` | `string \| null` | No | When Readwise stored it. |
+| `updated` | `string \| null` | No | Last update. |
+| `url` | `string \| null \| null` | No | The unique URL of the highlight (a tweet or a podcast snippet). |
+| `color` | `string \| null` | No | The color tag (`""` when none). |
+| `book_id` | `number \| null` | No | The book (source) the highlight belongs to. |
+| `external_id` | `string \| null \| null` | No | The id in the app the highlight came from. |
+| `tags` | `object[] \| null` | No | — |
+| `end_location` | `number \| null \| null` | No | Where the highlight ends. |
+| `readwise_url` | `string \| null` | No | The highlight in the Readwise web app. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`highlights.list`
+
+Lists the account's highlights, 100 per page by default (1,000 at most), with the total `count` and `next` page URL. Filter by book, by last update or by when the highlight was made. Readwise allows 20 requests a minute on this route (240 on most others).
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.highlights.list({ book_id: 1337, highlighted_at__gt: '2020-02-01T21:35:53Z', page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Results per page (default is 100, max is 1000). |
+| `page` | `number` | No | The page number (the pagination counter), from 1. |
+| `book_id` | `number` | No | Only the highlights of this book (see `books.list`). |
+| `updated__lt` | `string` | No | Last updated before (ISO 8601, such as `2020-02-01T21:35:53Z`). |
+| `updated__gt` | `string` | No | Last updated after (ISO 8601, such as `2020-02-01T21:35:53Z`). |
+| `highlighted_at__lt` | `string` | No | Made before (some highlights have no `highlighted_at`) (ISO 8601, such as `2020-02-01T21:35:53Z`). |
+| `highlighted_at__gt` | `string` | No | Made after (some highlights have no `highlighted_at`) (ISO 8601, such as `2020-02-01T21:35:53Z`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Results in all pages. |
+| `next` | `string \| null \| null` | No | The next page URL; null on the last page. |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  id?: number | null,
+  text?: string | null,
+  note?: string | null | null,
+  location?: number | null | null,
+  location_type?: string | null | null,
+  highlighted_at?: string | null | null,
+  created_at?: string | null,
+  updated?: string | null,
+  url?: string | null | null,
+  color?: string | null,
+  book_id?: number | null,
+  external_id?: string | null | null,
+  tags?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  end_location?: number | null | null,
+  readwise_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`highlights.update`
+
+Changes a highlight's text, note, location, URL or color; fields left out stay as they are. Answers with the updated highlight.
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.highlights.update({ id: 13, color: 'green', note: 'This makes me think of what Marcus Aurelius wrote' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The highlight id. |
+| `text` | `string` | No | The highlight text. |
+| `note` | `string` | No | The note on the highlight (`""` clears it). |
+| `location` | `number` | No | The highlight's location in the source, used to order highlights. |
+| `url` | `string` | No | The unique URL of the highlight (a tweet or a podcast snippet). |
+| `color` | `yellow \| blue \| pink \| orange \| green \| purple` | No | The color tag: yellow, blue, pink, orange, green or purple. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The highlight id. |
+| `text` | `string \| null` | No | The highlighted text. |
+| `note` | `string \| null \| null` | No | The note on the highlight. |
+| `location` | `number \| null \| null` | No | The highlight's location in the source. |
+| `location_type` | `string \| null \| null` | No | How `location` counts: page, location, order, offset or time_offset. |
+| `highlighted_at` | `string \| null \| null` | No | When the highlight was made (ISO 8601); not set on some highlights. |
+| `created_at` | `string \| null` | No | When Readwise stored it. |
+| `updated` | `string \| null` | No | Last update. |
+| `url` | `string \| null \| null` | No | The unique URL of the highlight (a tweet or a podcast snippet). |
+| `color` | `string \| null` | No | The color tag (`""` when none). |
+| `book_id` | `number \| null` | No | The book (source) the highlight belongs to. |
+| `external_id` | `string \| null \| null` | No | The id in the app the highlight came from. |
+| `tags` | `object[] \| null` | No | — |
+| `end_location` | `number \| null \| null` | No | Where the highlight ends. |
+| `readwise_url` | `string \| null` | No | The highlight in the Readwise web app. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Highlight Tags
+
+### create
+
+`highlightTags.create`
+
+Adds a tag to a highlight and answers with the tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.highlightTags.create({ id: 59767830, name: 'philosophy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The highlight id. |
+| `name` | `string` | Yes | The tag's name (127 characters at most). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The tag id. |
+| `name` | `string \| null` | No | The tag name. |
+
+
+
+---
+
+### delete
+
+`highlightTags.delete`
+
+Removes a tag from a highlight. Readwise answers `204` with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.readwise.api.highlightTags.delete({ id: 59767830, tagId: 11311390 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The highlight id. |
+| `tagId` | `number` | Yes | The tag id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Readwise accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`highlightTags.get`
+
+Returns one tag of a highlight (`id` and `name`).
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.highlightTags.get({ id: 59767830, tagId: 11311390 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The highlight id. |
+| `tagId` | `number` | Yes | The tag id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The tag id. |
+| `name` | `string \| null` | No | The tag name. |
+
+
+
+---
+
+### list
+
+`highlightTags.list`
+
+Lists the tags on one highlight, 100 per page by default (1,000 at most), with `count` and `next`.
+
+**Risk:** `read`
+
+```ts
+await corsair.readwise.api.highlightTags.list({ id: 59767830 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The highlight id. |
+| `page_size` | `number` | No | Results per page (default is 100, max is 1000). |
+| `page` | `number` | No | The page number (the pagination counter), from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Results in all pages. |
+| `next` | `string \| null \| null` | No | The next page URL; null on the last page. |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`highlightTags.update`
+
+Renames one of a highlight's tags and answers with the tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.readwise.api.highlightTags.update({ id: 59767830, tagId: 11311390, name: 'continental philosophy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The highlight id. |
+| `tagId` | `number` | Yes | The tag id. |
+| `name` | `string` | Yes | The tag's new name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The tag id. |
+| `name` | `string \| null` | No | The tag name. |
+
+
+
+---
+
