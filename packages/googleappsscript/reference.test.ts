@@ -133,3 +133,41 @@ it('rejects content replacement that omits the project manifest', async () => {
 	).rejects.toThrow('requires an appsscript JSON manifest');
 	expect(http).not.toHaveBeenCalled();
 });
+
+it('keeps the Apps Script status and excludes source excerpts from update errors', async () => {
+	mockHttp().mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					code: 400,
+					status: 'INVALID_ARGUMENT',
+					message: 'Unexpected identifier SourceDiagnosticLabel on line 1.',
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		execute('projects.updateContent', ctx, {
+			scriptId: 'script-1',
+			body: {
+				files: [
+					{
+						name: 'Code',
+						type: 'SERVER_JS',
+						source: 'const label = "ready" SourceDiagnosticLabel;',
+					},
+					{
+						name: 'appsscript',
+						type: 'JSON',
+						source: '{"timeZone":"UTC","runtimeVersion":"V8"}',
+					},
+				],
+			},
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		message: 'Google API request failed with HTTP 400: INVALID_ARGUMENT',
+		body: undefined,
+	});
+});

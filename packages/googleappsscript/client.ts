@@ -215,8 +215,13 @@ function sanitize(
 	sentArgs?: unknown,
 ) {
 	if (!(error instanceof ApiError)) return error;
+	const providerError = record(record(error.body).error);
+	// The provider can quote only part of a source file in a compilation error.
+	const updatesSource =
+		options.method === 'PUT' &&
+		/^\/?v1\/projects\/[^/]+\/content$/.test(options.url);
 	const reason = googleErrorDescription(
-		record(error.body).error,
+		updatesSource ? { ...providerError, message: undefined } : providerError,
 		[
 			key,
 			options.url,
