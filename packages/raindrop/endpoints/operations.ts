@@ -117,7 +117,10 @@ async function bytesOf(value: unknown, maxBytes = RAINDROP_UPLOAD_MAX_BYTES) {
  * The multipart form for an upload route. Each file field is turned into bytes
  * with core's `resolveFileInput` (a public URL is downloaded, base64 is
  * decoded) before the form is built; a bare string in a file field is a URL.
- * Other values go as text (objects and lists as JSON).
+ * Other values go as text (objects and lists as JSON), before the files:
+ * Raindrop reads only the fields that come ahead of the file part (seen live:
+ * `collectionId` after `file` was ignored and the upload went to Unsorted;
+ * Raindrop's own web app appends `collectionId` first).
  */
 async function buildForm(
 	operation: RaindropOperationDefinition,
@@ -127,7 +130,10 @@ async function buildForm(
 ): Promise<FormData> {
 	const files = fileFields(operation);
 	const form = new FormData();
-	for (const [name, value] of Object.entries(body)) {
+	const entries = Object.entries(body).sort(
+		([a], [b]) => Number(files.has(a)) - Number(files.has(b)),
+	);
+	for (const [name, value] of entries) {
 		if (value === undefined || value === null) continue;
 		const key = wire(name);
 		if (files.has(name)) {

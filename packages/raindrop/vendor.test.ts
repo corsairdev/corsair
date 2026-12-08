@@ -386,6 +386,8 @@ describe('Raindrops', () => {
 		expect(sent[0]?.url).toBe('https://api.raindrop.io/rest/v1/raindrop/file');
 		const form = sent[0]?.body as FormData;
 		expect(form).toBeInstanceOf(FormData);
+		// The collection goes ahead of the file: Raindrop ignores fields after it (seen live).
+		expect([...form.keys()]).toEqual(['collectionId', 'file']);
 		expect(form.get('collectionId')).toBe('8492393');
 		expect((form.get('file') as File).name).toBe('notes.xyz');
 	});

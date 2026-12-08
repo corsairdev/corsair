@@ -336,12 +336,12 @@ export const raindropEndpointMeta = {
 	'raindrops.suggest': {
 		riskLevel: 'read',
 		description:
-			'Suggests collections (`item.collections`, as `{ "$id" }`) and `item.tags` for a saved raindrop.',
+			'Suggests collections (`item.collections`, as `{ "$id" }`) and `item.tags` for a saved raindrop. Pro plan only: a free account gets 403 "pro only" (seen live).',
 	},
 	'raindrops.suggestForLink': {
 		riskLevel: 'read',
 		description:
-			'Suggests collections (`item.collections`, as `{ "$id" }`) and `item.tags` for a link that is not saved yet. Saves nothing.',
+			'Suggests collections (`item.collections`, as `{ "$id" }`) and `item.tags` for a link that is not saved yet. Saves nothing. Pro plan only: a free account gets 403 "pro only" (seen live).',
 	},
 	'raindrops.update': {
 		riskLevel: 'write',
@@ -361,7 +361,7 @@ export const raindropEndpointMeta = {
 	'raindrops.uploadFile': {
 		riskLevel: 'write',
 		description:
-			"Uploads a file (an image, PDF or other supported format) as a new raindrop, in `collectionId` or Unsorted. Raindrop answers 400 `file_invalid` for an unsupported format and `file_size_limit` past the account's upload space (see `files` on user.get).",
+			"Uploads a file (an image, PDF or other supported format) as a new raindrop, in `collectionId` or Unsorted. Raindrop answers 400 `file_invalid` for an unsupported format and `file_size_limit` past the account's upload space (see `files` on user.get). The plugin sends `collectionId` ahead of the file: Raindrop ignores fields after it (seen live).",
 	},
 	'tags.deleteMany': {
 		riskLevel: 'destructive',
