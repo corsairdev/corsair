@@ -143,6 +143,45 @@ describe('workspace id', () => {
 		expect(url).toBe('https://go.ninox.com/api/v1/workspace/inputspace12');
 	});
 
+	it('skips a blank plugin option and uses the saved workspace', async () => {
+		const { url } = await capture(endpoints.workspace.get, {}, workspace, {
+			context: makeContext({
+				options: { workspaceId: '  ' },
+				savedWorkspace: WORKSPACE,
+			}),
+		});
+
+		expect(url).toBe(`https://go.ninox.com/api/v1/workspace/${WORKSPACE}`);
+	});
+
+	it('trims a saved workspace id', async () => {
+		const { url } = await capture(endpoints.workspace.get, {}, workspace, {
+			context: makeContext({ savedWorkspace: ` ${WORKSPACE} ` }),
+		});
+
+		expect(url).toBe(`https://go.ninox.com/api/v1/workspace/${WORKSPACE}`);
+	});
+
+	it('refuses a malformed option before sending it', async () => {
+		await expect(
+			endpoints.modules.list(
+				makeContext({ options: { workspaceId: 'short' } }) as never,
+				{},
+			),
+		).rejects.toThrow(/in the plugin options \("short"\)/);
+	});
+
+	it('refuses a pasted address saved with the connection', async () => {
+		await expect(
+			endpoints.workspace.get(
+				makeContext({
+					savedWorkspace: 'https://go.ninox.com/abcdefghijkl/mnopqrstuvwx/home',
+				}) as never,
+				{},
+			),
+		).rejects.toThrow(/saved with the connection/);
+	});
+
 	it('says where to find the workspace id when there is no key store', async () => {
 		const context = { ...makeContext(), keys: undefined };
 		await expect(endpoints.workspace.get(context as never, {})).rejects.toThrow(

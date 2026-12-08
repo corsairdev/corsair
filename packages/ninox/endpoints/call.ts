@@ -3,31 +3,53 @@ import type { z } from 'zod';
 import type { NinoxContext } from '..';
 import type { NinoxRequest } from '../client';
 import { makeNinoxRequest } from '../client';
+import { NinoxWorkspaceIdSchema } from './types';
 
 type LogFields = Record<string, string | number | boolean | undefined>;
 
 /** A parsed input once its workspace id is settled. */
 type Scoped<T> = Omit<T, 'workspaceId'> & { workspaceId: string };
 
+const WHERE_TO_FIND =
+	'In Ninox, open the workspace: the address is go.ninox.com/<organization id>/<workspace id>/home, and the workspace id is the second one. The API key must be created in that same workspace (Settings > API and connections).';
+
+// A blank option or saved value counts as unset, and a pasted one can carry a
+// stray space.
+function present(value: string | null | undefined): string | undefined {
+	const trimmed = value?.trim();
+	return trimmed ? trimmed : undefined;
+}
+
 /**
  * Picks the workspace for a call: the input's own id, then the plugin option,
  * then the id saved with the connection. A Ninox key works in one workspace and
  * no route lists them, so with none of the three the call cannot be made.
+ *
+ * The input's id is already checked by its schema. The option and the saved id
+ * are checked here, so a pasted address or a short id fails before it is sent.
  */
 export async function resolveWorkspaceId(
 	ctx: NinoxContext,
 	fromInput: string | undefined,
 ): Promise<string> {
-	const saved =
-		fromInput ??
-		ctx.options.workspaceId ??
-		// The SDK run without a database has no key store at all.
-		(await ctx.keys?.get_workspace_id?.());
-	// A pasted id can carry a stray space.
-	if (saved?.trim()) return saved.trim();
-	throw new Error(
-		'Ninox needs a workspace id. Pass workspaceId, or save the workspace id with the Ninox connection. In Ninox, open the workspace: the address is go.ninox.com/<organization id>/<workspace id>/home, and the workspace id is the second one. The API key must be created in that same workspace (Settings > API and connections).',
-	);
+	if (fromInput) return fromInput;
+	const fromOption = present(ctx.options.workspaceId);
+	// The SDK run without a database has no key store at all.
+	const chosen = fromOption ?? present(await ctx.keys?.get_workspace_id?.());
+	if (!chosen) {
+		throw new Error(
+			`Ninox needs a workspace id. Pass workspaceId, or save the workspace id with the Ninox connection. ${WHERE_TO_FIND}`,
+		);
+	}
+	if (!NinoxWorkspaceIdSchema.safeParse(chosen).success) {
+		const source = fromOption
+			? 'in the plugin options'
+			: 'saved with the connection';
+		throw new Error(
+			`The Ninox workspace id ${source} ("${chosen.slice(0, 60)}") is not twelve lowercase letters or digits. ${WHERE_TO_FIND}`,
+		);
+	}
+	return chosen;
 }
 
 /**
