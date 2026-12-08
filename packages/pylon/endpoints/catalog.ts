@@ -1143,9 +1143,9 @@ export const pylonEndpointMeta = {
 			'Update a milestone. Updates an existing milestone. Only provided fields are modified. Pylon allows 300 requests per minute to this route for the whole organization.',
 	},
 	'projects.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a project. Creates a new project for an account. Provide a name or project_template_id. A template supplies defaults; non-empty name and description_html values and supplied ai_instructions, customer_portal_visible, and owner_id values override them. Supplying either start_date or end_date replaces both template dates. Pylon allows 300 requests per minute to this route for the whole organization.',
+			'Create a project. Creates a new project for an account. Provide a name or project_template_id. A template supplies defaults; non-empty name and description_html values and supplied ai_instructions, customer_portal_visible, and owner_id values override them. Supplying either start_date or end_date replaces both template dates. `customer_portal_visible` shows the project to the customer in the customer portal. Pylon allows 300 requests per minute to this route for the whole organization.',
 	},
 	'projects.delete': {
 		riskLevel: 'destructive',
@@ -1164,9 +1164,9 @@ export const pylonEndpointMeta = {
 			'Search projects with a `filter` (its description lists the fields and operators), paged with `limit` and `cursor`. Pylon allows 120 requests per minute to this route for the whole organization.',
 	},
 	'projects.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a project. Updates an existing project. Only provided fields are modified. Pylon allows 300 requests per minute to this route for the whole organization.',
+			'Update a project. Updates an existing project. Only provided fields are modified. `customer_portal_visible` shows or hides the project in the customer portal. Pylon allows 300 requests per minute to this route for the whole organization.',
 	},
 	'routeRedirects.create': {
 		riskLevel: 'write',
@@ -1262,9 +1262,9 @@ export const pylonEndpointMeta = {
 			'Get all task statuses. Returns all task statuses for the organization. Pylon allows 30 requests per minute to this route for the whole organization.',
 	},
 	'tasks.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a task. Creates a new task with a title and optional metadata. Pylon allows 300 requests per minute to this route for the whole organization.',
+			'Create a task. Creates a new task with a title and optional metadata. `customer_portal_visible` shows the task to the customer in the customer portal. Pylon allows 300 requests per minute to this route for the whole organization.',
 	},
 	'tasks.delete': {
 		riskLevel: 'destructive',
@@ -1298,9 +1298,9 @@ export const pylonEndpointMeta = {
 			'Search tasks with a `filter` (its description lists the fields and operators), paged with `limit` and `cursor`. Pylon allows 120 requests per minute to this route for the whole organization.',
 	},
 	'tasks.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a task. Updates an existing task. Only provided fields are modified. Pylon allows 300 requests per minute to this route for the whole organization.',
+			'Update a task. Updates an existing task. Only provided fields are modified. `customer_portal_visible` shows or hides the task in the customer portal. Pylon allows 300 requests per minute to this route for the whole organization.',
 	},
 	'teams.create': {
 		riskLevel: 'destructive',

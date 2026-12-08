@@ -468,6 +468,12 @@ describe('Pylon risk levels', () => {
 			'users.update',
 			'articles.create',
 			'knowledgeBaseThemes.publish',
+			'featureRequests.setPortalVisibility',
+			// The same customer portal switch on create and update (X45/X46).
+			'tasks.create',
+			'tasks.update',
+			'projects.create',
+			'projects.update',
 			'attachments.create',
 		]) {
 			expect([id, meta[id]?.riskLevel]).toEqual([id, 'destructive']);
