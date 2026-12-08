@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type { CrowdinContext } from '..';
 
 const event = z.looseObject({
-	event: z.string().regex(/^[a-z]+\.[a-zA-Z0-9_.-]+$/),
+	event: z.string().regex(/^[a-zA-Z]+\.[a-zA-Z0-9_.-]+$/),
 });
 const schema = z.union([
 	event,

@@ -9,7 +9,13 @@ const event = {
 	string: { id: 21, text: 'Continue to payment' },
 };
 
-it.each([event, { events: [event] }])(
+const comment = {
+	event: 'stringComment.created',
+	project: { id: 42 },
+	stringComment: { id: 1, text: 'Please review the checkout label.' },
+};
+
+it.each([event, comment, { events: [event, comment] }])(
 	'preserves the full Crowdin event or batch',
 	async (payload) => {
 		expect(matchCrowdinWebhook({ headers, body: payload })).toBe(true);
