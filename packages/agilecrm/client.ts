@@ -262,12 +262,16 @@ export function withoutRequestData(
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
-			.filter((text) => text.length >= 2)
+			.filter((text) => text.length >= 1)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = agilecrmErrorMessage(error.status, error.statusText, body);
+	const message = agilecrmErrorMessage(
+		error.status,
+		statusDescription(error.status),
+		body,
+	);
 	return new ApiError(
 		{
 			...error.request,
@@ -281,7 +285,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText: statusDescription(error.status),
 			body,
 		},
 		message,
@@ -291,6 +295,34 @@ export function withoutRequestData(
 			rateLimitRemaining: error.rateLimitRemaining,
 			rateLimitLimit: error.rateLimitLimit,
 		},
+	);
+}
+
+const STATUS_TEXT: Record<number, string> = {
+	400: 'Bad Request',
+	401: 'Unauthorized',
+	402: 'Payment Required',
+	403: 'Forbidden',
+	404: 'Not Found',
+	405: 'Method Not Allowed',
+	408: 'Request Timeout',
+	409: 'Conflict',
+	410: 'Gone',
+	412: 'Precondition Failed',
+	413: 'Payload Too Large',
+	415: 'Unsupported Media Type',
+	422: 'Unprocessable Entity',
+	429: 'Too Many Requests',
+	500: 'Internal Server Error',
+	502: 'Bad Gateway',
+	503: 'Service Unavailable',
+	504: 'Gateway Timeout',
+};
+
+/** A fixed description of the status: the provider's status line can carry request data. */
+export function statusDescription(status: number): string {
+	return (
+		STATUS_TEXT[status] ?? (status >= 500 ? 'Server Error' : 'Request Failed')
 	);
 }
 
@@ -364,13 +396,13 @@ export function agilecrmErrorMessage(
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
-/** Strings shorter than this are matched as whole words only... */
-const WHOLE_WORD_BELOW = 6;
 /**
- * ...and one-character strings are left alone, unless they sit under a key
- * like these (a password, a token, a code, a phone number), where every
- * length counts.
+ * Strings shorter than this are matched as whole words only, down to one
+ * character (a last name `Q`), so they can't take out letters or digits
+ * inside other words.
  */
+const WHOLE_WORD_BELOW = 6;
+/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
 
@@ -390,7 +422,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
+			if (value.length >= 1 && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -487,6 +519,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				scrubSent(inner, sent, depth + 1);
 		}
 		return result;
+	}
+	// A number the call sent (a phone number, an account id) can come back as a number.
+	if (typeof value === 'number') {
+		return sent.some((item) => item.text === String(value)) ? REDACTED : value;
 	}
 	return value;
 }

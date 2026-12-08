@@ -1210,7 +1210,7 @@ export type AgileCRMOperationOutputs = {
 		| {
 				/** AgileCRM accepted the call; it answered with no body. */ success: true;
 		  };
-	'notes.updateForDeal': AgileCRMNote | AgileCRMDeal;
+	'notes.updateForDeal': AgileCRMDeal;
 	'tasks.create': AgileCRMTask;
 	'tasks.createForEmail': AgileCRMTask;
 	'tasks.delete': {

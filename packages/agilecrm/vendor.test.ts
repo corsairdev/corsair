@@ -354,6 +354,97 @@ describe('Agile CRM REST API, literal docs examples', () => {
 		).resolves.toEqual({ success: true });
 	});
 
+	it('refuses the empty-answer marker as a contact body; a 204 still reads as no contact', async () => {
+		respond([200, { success: true }]);
+		await expect(
+			createAgileCRMOperation('contacts.get')(context(), {
+				id: '5718800850878464',
+			}),
+		).rejects.toThrow('did not match its documented schema');
+		respond([
+			200,
+			{ id: 5718800850878464, type: 'PERSON', tags: ['Lead'], lead_score: 0 },
+		]);
+		await expect(
+			createAgileCRMOperation('contacts.get')(context(), {
+				id: '5718800850878464',
+			}),
+		).resolves.toMatchObject({ id: 5718800850878464, tags: ['Lead'] });
+	});
+
+	it('refuses a body on a route the README documents as a body-less 204 (4.4)', async () => {
+		const input = {
+			contact_id: '5718800850878464',
+			note_id: '5641751750508544',
+		};
+		respond([200, { status: 'failed' }]);
+		await expect(
+			createAgileCRMOperation('notes.deleteForContact')(context(), input),
+		).rejects.toThrow(
+			'answered with a body; the route is documented without one',
+		);
+		respond([204, undefined]);
+		await expect(
+			createAgileCRMOperation('notes.deleteForContact')(context(), input),
+		).resolves.toEqual({ success: true });
+		expect(sent[1]?.url).toBe(
+			'https://northwind.agilecrm.com/dev/api/contacts/5718800850878464/notes/5641751750508544',
+		);
+	});
+
+	it('drops a number the call sent from the error body when Agile CRM echoes it as a number', async () => {
+		respond([400, { message: 'Invalid value', rejectedValue: 2025550100 }]);
+		const error = await createAgileCRMOperation('contacts.setPropertyByEmail')(
+			context(),
+			{
+				email: 'samson@walt.ltd',
+				type: 'SYSTEM',
+				name: 'phone',
+				value: 2025550100,
+			},
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toBe('AgileCRM 400: Invalid value');
+		expect(JSON.stringify((error as ApiError).body)).not.toContain(
+			'2025550100',
+		);
+	});
+
+	it('drops a one-letter value the call sent when Agile CRM quotes it', async () => {
+		respond([400, 'Invalid last name Q for this contact']);
+		const error = await createAgileCRMOperation('contacts.setPropertyByEmail')(
+			context(),
+			{
+				email: 'samson@walt.ltd',
+				type: 'SYSTEM',
+				name: 'last_name',
+				value: 'Q',
+			},
+		).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			'AgileCRM 400: Invalid last name [REDACTED] for this contact',
+		);
+	});
+
+	it("names the status itself, never the provider's status line", async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(null, {
+				status: 404,
+				statusText: 'No contact samson@walt.ltd',
+			}),
+		);
+		const error = await createAgileCRMOperation('contacts.getByEmail')(
+			context(),
+			{
+				email: 'samson@walt.ltd',
+			},
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).statusText).toBe('Not Found');
+		expect((error as ApiError).message).toBe('AgileCRM 404: Not Found');
+		expect(JSON.stringify(error)).not.toContain('samson@walt.ltd');
+	});
+
 	it('reads the ticket delete acknowledgement from the README (10.3)', async () => {
 		respond([200, { status: 'success' }]);
 		await expect(
@@ -461,6 +552,33 @@ describe('Agile CRM REST API, literal docs examples', () => {
 			id: 6106740667645952,
 			notes: [{ id: 6190109640294400 }],
 		});
+	});
+
+	it('returns the deal when it updates a deal note (README 4.6, live answer)', async () => {
+		const input = {
+			id: '6190109640294400',
+			subject: 'corsair-plugin-test-2',
+			description: 'x',
+			deal_ids: ['6106740667645952'],
+		};
+		respond([200, { id: 42, name: false }]);
+		await expect(
+			createAgileCRMOperation('notes.updateForDeal')(context(), input),
+		).rejects.toThrow('did not match its documented schema');
+		respond([
+			200,
+			{
+				id: 6106740667645952,
+				name: 'corsair-plugin-test',
+				milestone: 'New',
+				notes: [{ id: 6190109640294400, subject: 'corsair-plugin-test-2' }],
+				note_ids: ['6190109640294400'],
+			},
+		]);
+		await expect(
+			createAgileCRMOperation('notes.updateForDeal')(context(), input),
+		).resolves.toMatchObject({ id: 6106740667645952, milestone: 'New' });
+		expect(sent[1]?.method).toBe('PUT');
 	});
 
 	it('reads the remaining tags as tag objects after removing tags (live answer)', async () => {

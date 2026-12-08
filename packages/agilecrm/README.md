@@ -59,11 +59,11 @@ pnpm add @corsair-dev/agilecrm
 | `notes.create` | `agilecrm.api.notes.create` | `write` | Creates a note and relates it to the listed contacts. |
 | `notes.createByEmail` | `agilecrm.api.notes.createByEmail` | `write` | Adds a note to the contact with this email address. |
 | `notes.createForDeal` | `agilecrm.api.notes.createForDeal` | `write` | Creates a note on the listed deals. Agile CRM answers with the deal, its new note in notes. |
-| `notes.deleteForContact` | `agilecrm.api.notes.deleteForContact` | `destructive` | Deletes one note of a contact. |
+| `notes.deleteForContact` | `agilecrm.api.notes.deleteForContact` | `destructive` | Removes the link between one note and a contact (Agile CRM docs: "Deletes the note of the specific contact. (It will remove the relationship between the note and the contact.)"). The note stays on any other contact it is linked to (checked live 12-08); no documented call links it back. |
 | `notes.deleteMany` | `agilecrm.api.notes.deleteMany` | `destructive` | Deletes every note in the id list. |
 | `notes.listForContact` | `agilecrm.api.notes.listForContact` | `read` | Lists the notes related to a contact. |
 | `notes.listForDeal` | `agilecrm.api.notes.listForDeal` | `read` | Lists the notes related to a deal. |
-| `notes.updateForDeal` | `agilecrm.api.notes.updateForDeal` | `write` | Updates a deal note by id. |
+| `notes.updateForDeal` | `agilecrm.api.notes.updateForDeal` | `write` | Updates a deal note by id. Agile CRM answers with the deal, the note in notes. |
 | `tasks.create` | `agilecrm.api.tasks.create` | `write` | Creates a task and returns it. |
 | `tasks.createForEmail` | `agilecrm.api.tasks.createForEmail` | `write` | Creates a task related to the contact with this email address and returns it. |
 | `tasks.delete` | `agilecrm.api.tasks.delete` | `destructive` | Deletes the task with this id. |

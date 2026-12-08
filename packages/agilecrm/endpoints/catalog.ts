@@ -405,7 +405,8 @@ export const agilecrmEndpointMeta = {
 	'notes.deleteForContact': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes one note of a contact.',
+		description:
+			'Removes the link between one note and a contact (Agile CRM docs: "Deletes the note of the specific contact. (It will remove the relationship between the note and the contact.)"). The note stays on any other contact it is linked to (checked live 12-08); no documented call links it back.',
 	},
 	'notes.deleteMany': {
 		riskLevel: 'destructive',
@@ -422,7 +423,8 @@ export const agilecrmEndpointMeta = {
 	},
 	'notes.updateForDeal': {
 		riskLevel: 'write',
-		description: 'Updates a deal note by id.',
+		description:
+			'Updates a deal note by id. Agile CRM answers with the deal, the note in notes.',
 	},
 	'tasks.create': {
 		riskLevel: 'write',

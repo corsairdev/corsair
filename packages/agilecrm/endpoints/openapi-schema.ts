@@ -498,9 +498,13 @@ function buildOutputSchema(
 				),
 		});
 	}
-	return operation.emptyOk && !bodyOnly
-		? z.union([schema, AgileCRMEmptyResponseSchema])
-		: schema;
+	if (!operation.emptyOk) return schema;
+	if (!bodyOnly) return z.union([schema, AgileCRMEmptyResponseSchema]);
+	// A body that came back is never the marker that stands for no body.
+	return schema.refine(
+		(value) => !AgileCRMEmptyResponseSchema.safeParse(value).success,
+		'the body is the empty-answer marker { success: true }, not the documented response',
+	);
 }
 
 export function getAgileCRMOutputSchema(id: string): z.ZodType {
