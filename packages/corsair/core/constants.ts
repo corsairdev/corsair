@@ -108,6 +108,7 @@ export const BaseProviders = [
 	'bigmailer',
 	'bigml',
 	'bigpictureio',
+	'bingwebmaster',
 	'bird',
 	'bitbucket',
 	'bitwarden',
@@ -1102,6 +1103,7 @@ export const ProviderDisplayNames = {
 	bigmailer: 'BigMailer',
 	bigml: 'BigML',
 	bigpictureio: 'BigPicture.io',
+	bingwebmaster: 'Bing Webmaster',
 	bird: 'Bird',
 	bitbucket: 'Bitbucket',
 	bitwarden: 'Bitwarden',
@@ -2103,6 +2105,7 @@ export type AllProviders =
 	| 'bigmailer'
 	| 'bigml'
 	| 'bigpictureio'
+	| 'bingwebmaster'
 	| 'bird'
 	| 'bitbucket'
 	| 'bitwarden'
