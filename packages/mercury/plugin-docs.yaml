@@ -8,7 +8,7 @@ recommendedAuth: api_key
 overviewNote: |
   Use the Mercury API Tokens settings to create a token scoped to the endpoints you need. For the default tenant, set `sandbox` with a sandbox token. For named tenants, store `api_domain` with the token and set it to `https://api-sandbox.mercury.com` for sandbox or `https://api.mercury.com` for production. Direct disbursements require a write token and an approved source IP. Payment requests use Mercury's dashboard approval workflow.
 
-  Register the initial callback with `webhooks.create` using the bare HTTPS URL. Store the returned ID and secret on the receiving tenant as `webhook_endpoint_id` and `webhook_signature`. Then call `webhooks.update` with that endpoint ID and the callback URL containing `?webhook_endpoint_id=<returned-id>`. Mercury returns the signing secret only at creation. Passing `webhookSecret` overrides the stored secret for the default tenant. Mercury does not deliver webhooks from its sandbox.
+  Register the initial callback with `webhooks.create` using the bare HTTPS URL. Store the returned ID and secret on the receiving tenant as `webhook_endpoint_id` and `webhook_signature`. Then call `webhooks.update` with that endpoint ID and the callback URL containing `?webhook_endpoint_id=<returned-id>`. Mercury returns the signing secret only at creation. Passing `webhookSecret` overrides the stored secret for the default tenant. Mercury does not deliver webhooks from its sandbox. Find Books counterparty IDs with `books.listVendors` and invoicing customer IDs with `customers.list`.
 examples:
   read:
     path: accounts.list
@@ -50,17 +50,17 @@ apiExamples:
   autoTransferRules.list:
     args: {}
   books.createBills:
-    args: {"dueDate": "2026-05-01", "effectiveDate": "2026-04-01", "lines": [{"ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199", "description": "April office supplies", "amount": 1}], "vendor": {"tag": "counterpartyId", "contents": "Invoice 1042, payment due May 1"}}
+    args: {"dueDate": "2026-05-01", "effectiveDate": "2026-04-01", "lines": [{"ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199", "description": "April office supplies", "amount": 1}], "vendor": {"tag": "counterpartyId", "contents": "9bf8a020-4bdb-4bc2-abd7-10814a42d78b"}}
   books.createCloses:
     args: {"closeDate": "2026-04-30"}
   books.createInvoices:
-    args: {"customer": "Northwind Labs", "dueDate": "2026-05-01", "effectiveDate": "2026-04-01", "lines": [{"ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199", "description": "April office supplies", "amount": 1}], "referenceNumber": "REF-1042"}
+    args: {"customer": "fdc81a9f-bc48-4936-aac2-44a6bb28be10", "dueDate": "2026-05-01", "effectiveDate": "2026-04-01", "lines": [{"ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199", "description": "April office supplies", "amount": 1}], "referenceNumber": "REF-1042"}
   books.createJournalEntries:
     args: {"body": [{"datetime": "2026-04-01T10:00:00Z", "description": "April office supplies", "lineEntries": [{"amount": 1, "debitCredit": "debit", "description": "April office supplies", "ledgerId": "4d60e2f3-41ed-510a-a429-f2b9fe368199"}]}]}
   books.createLedgers:
     args: {"ledgers": [{"name": "Northwind Labs", "type": "asset", "subType": "currentAssets", "debitCredit": "debit", "sortCode": "200000"}]}
   books.createLineEntryPaymentApplications:
-    args: {"lineEntryId": "362f3c77-e3ec-5e52-8f22-ab64a50d6cd0", "applications": [{"amount": 1}]}
+    args: {"lineEntryId": "362f3c77-e3ec-5e52-8f22-ab64a50d6cd0", "applications": [{"amount": 1, "billId": "26e67bc6-353e-4790-9bf4-393a43b32738"}]}
   books.createPayrollRunsPayments:
     args: {"applications": [{"payrollRunId": "de4e3179-536a-5432-aa06-3b6da9d7668b", "amount": 1}], "lineEntryId": "362f3c77-e3ec-5e52-8f22-ab64a50d6cd0"}
   books.createRules:
@@ -200,7 +200,7 @@ apiExamples:
   recipients.get:
     args: {"recipientId": "e159e118-f5e9-5ad7-afab-61faf9825b85"}
   recipientInvites.create:
-    args: {"contactEmail": "ada@example.com", "paymentMethods": ["ach"], "requireTaxDocument": true, "sendEmail": true}
+    args: {"contactEmail": "ada@example.com", "paymentMethods": ["ach"], "requireTaxDocument": true, "sendEmail": true, "name": "Northwind Office Supply"}
   recipientInvites.delete:
     args: {"inviteId": "2236dd05-ff15-5678-9f05-2f831db61efc"}
   recipients.create:
