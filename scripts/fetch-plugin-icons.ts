@@ -146,6 +146,19 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	// These products live on subdomains with no icon of their own, so the lookup
+	// found nothing. They take their company's mark, like the other Zoho and
+	// Microsoft plugins, or Google's own Merchant Center product mark.
+	businesscentral: 'https://twenty-icons.com/microsoft.com',
+	googlemerchantcenter:
+		'https://www.gstatic.com/images/branding/product/2x/merchant_center_96dp.png',
+	microsoftbookings: 'https://twenty-icons.com/microsoft.com',
+	zohoanalytics: 'https://twenty-icons.com/zoho.com',
+	zohobilling: 'https://twenty-icons.com/zoho.com',
+	zohocalendar: 'https://twenty-icons.com/zoho.com',
+	zohopeople: 'https://twenty-icons.com/zoho.com',
+	zohorecruit: 'https://twenty-icons.com/zoho.com',
+	zohosign: 'https://twenty-icons.com/zoho.com',
 	// Google's own Contacts product mark (the 192px branding PNG).
 	googlecontacts:
 		'https://www.gstatic.com/images/branding/product/2x/contacts_2022_96dp.png',
