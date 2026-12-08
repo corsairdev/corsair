@@ -1,0 +1,5360 @@
+---
+title: "Phrase Strings webhooks"
+sidebarTitle: "Webhooks"
+description: "Phrase Strings incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Phrase Strings plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/phrase/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `branches`
+  - `created` (`branches.created`)
+  - `mergeConflict` (`branches.mergeConflict`)
+  - `merged` (`branches.merged`)
+  - `mergeError` (`branches.mergeError`)
+  - `synced` (`branches.synced`)
+- `comments`
+  - `created` (`comments.created`)
+- `customMetadataValues`
+  - `batchUpdated` (`customMetadataValues.batchUpdated`)
+  - `updated` (`customMetadataValues.updated`)
+- `jobs`
+  - `completed` (`jobs.completed`)
+  - `created` (`jobs.created`)
+  - `localeCompleted` (`jobs.localeCompleted`)
+  - `localeReopened` (`jobs.localeReopened`)
+  - `localeReviewCompleted` (`jobs.localeReviewCompleted`)
+  - `localeReviewReopened` (`jobs.localeReviewReopened`)
+  - `reopened` (`jobs.reopened`)
+  - `started` (`jobs.started`)
+  - `updated` (`jobs.updated`)
+- `keyLinks`
+  - `created` (`keyLinks.created`)
+  - `deleted` (`keyLinks.deleted`)
+- `keys`
+  - `batchDeleted` (`keys.batchDeleted`)
+  - `created` (`keys.created`)
+  - `deleted` (`keys.deleted`)
+  - `tagsAdded` (`keys.tagsAdded`)
+  - `tagsBatchAdded` (`keys.tagsBatchAdded`)
+  - `updated` (`keys.updated`)
+- `locales`
+  - `created` (`locales.created`)
+  - `deleted` (`locales.deleted`)
+  - `updated` (`locales.updated`)
+- `projects`
+  - `updated` (`projects.updated`)
+- `releases`
+  - `created` (`releases.created`)
+  - `deleted` (`releases.deleted`)
+- `screenshots`
+  - `created` (`screenshots.created`)
+  - `deleted` (`screenshots.deleted`)
+  - `updated` (`screenshots.updated`)
+- `translations`
+  - `batchDeleted` (`translations.batchDeleted`)
+  - `batchIncluded` (`translations.batchIncluded`)
+  - `batchReviewed` (`translations.batchReviewed`)
+  - `batchUnreviewed` (`translations.batchUnreviewed`)
+  - `batchUnverified` (`translations.batchUnverified`)
+  - `batchVerified` (`translations.batchVerified`)
+  - `created` (`translations.created`)
+  - `delivered` (`translations.delivered`)
+  - `excluded` (`translations.excluded`)
+  - `included` (`translations.included`)
+  - `reviewed` (`translations.reviewed`)
+  - `unreviewed` (`translations.unreviewed`)
+  - `unverified` (`translations.unverified`)
+  - `updated` (`translations.updated`)
+  - `verified` (`translations.verified`)
+- `uploads`
+  - `created` (`uploads.created`)
+  - `processing` (`uploads.processing`)
+- `webhooks`
+  - `tested` (`webhooks.tested`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Branches
+
+### Created
+
+`branches.created`
+
+branches:create: A branch was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  base_project_id: string | null,
+  branch_project_id: string | null,
+  name: string,
+  created_at: string,
+  updated_at: string,
+  merged_at: string | null,
+  merged_by: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null,
+  created_by: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null,
+  state: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        branches: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Merge Conflict
+
+`branches.mergeConflict`
+
+branches:merge_conflict: A branch merge or sync failed because of a conflict.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  base_project_id: string | null,
+  branch_project_id: string | null,
+  name: string,
+  created_at: string,
+  updated_at: string,
+  merged_at: string | null,
+  merged_by: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null,
+  created_by: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null,
+  state: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        branches: {
+            mergeConflict: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Merged
+
+`branches.merged`
+
+branches:merge: A branch was merged.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  base_project_id: string | null,
+  branch_project_id: string | null,
+  name: string,
+  created_at: string,
+  updated_at: string,
+  merged_at: string | null,
+  merged_by: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null,
+  created_by: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null,
+  state: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        branches: {
+            merged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Merge Error
+
+`branches.mergeError`
+
+branches:merge_error: A branch merge or sync failed because of an unexpected error.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  base_project_id: string | null,
+  branch_project_id: string | null,
+  name: string,
+  created_at: string,
+  updated_at: string,
+  merged_at: string | null,
+  merged_by: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null,
+  created_by: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null,
+  state: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        branches: {
+            mergeError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Synced
+
+`branches.synced`
+
+branches:sync: A branch was synced.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string` | Yes | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string,
+  gravatar_uid: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug: string,
+  main_format: string,
+  project_image_url: null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact: null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string,
+  base_project_id: string,
+  branch_project_id: string,
+  created_at: string,
+  updated_at: string,
+  merged_at: null,
+  state: string,
+  child_branches: string[],
+  created_by: {
+    id: string,
+    username: string,
+    name: string,
+    gravatar_uid: string
+  },
+  merged_by: null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        branches: {
+            synced: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Comments
+
+### Created
+
+`comments.created`
+
+comments:create: A comment on a translation key was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `comment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```ts
+{
+  id: string,
+  message: string,
+  user: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null,
+  created_at: string,
+  updated_at: string,
+  mentioned_users: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  }[],
+  key?: {
+    id: string,
+    name: string,
+    description: string | null,
+    name_hash: string | null,
+    plural: boolean,
+    max_characters_allowed: number | null,
+    tags: string[],
+    created_at: string,
+    updated_at: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        comments: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Custom Metadata Values
+
+### Batch Updated
+
+`customMetadataValues.batchUpdated`
+
+custom_metadata_values:batch_update: A custom metadata field value has been updated in multiple keys.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+| `custom_metadata_value` | `object` | Yes | — |
+| `keys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string,
+  gravatar_uid: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug: string,
+  main_format: string,
+  project_image_url: null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact: null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_metadata_value full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="keys full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  plural: boolean,
+  data_type: string,
+  tags: any[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        customMetadataValues: {
+            batchUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`customMetadataValues.updated`
+
+custom_metadata_values:update: A custom metadata field value has been updated at the key level.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+| `custom_metadata_value` | `object` | Yes | — |
+| `key` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string,
+  gravatar_uid: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug: string,
+  main_format: string,
+  project_image_url: null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact: null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_metadata_value full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="key full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  plural: boolean,
+  data_type: string,
+  tags: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        customMetadataValues: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Jobs
+
+### Completed
+
+`jobs.completed`
+
+jobs:complete: A job was marked as complete.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```ts
+{
+  id: string,
+  name: string | null,
+  owner: {
+    id: string,
+    username: string,
+    name: string | null
+  },
+  briefing: string | null,
+  due_date: string | null,
+  review_due_date?: string | null | null,
+  state: string | null,
+  ticket_url: string | null,
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        jobs: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`jobs.created`
+
+jobs:create: A job is created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```ts
+{
+  id: string,
+  name: string | null,
+  owner: {
+    id: string,
+    username: string,
+    name: string | null
+  },
+  briefing: string | null,
+  due_date: string | null,
+  review_due_date?: string | null | null,
+  state: string | null,
+  ticket_url: string | null,
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        jobs: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Locale Completed
+
+`jobs.localeCompleted`
+
+jobs:locale:complete: A locale of a job was marked as completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `job` | `object` | Yes | — |
+| `locale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```ts
+{
+  id: string,
+  name: string | null,
+  owner: {
+    id: string,
+    username: string,
+    name: string | null
+  },
+  briefing: string | null,
+  due_date: string | null,
+  review_due_date?: string | null | null,
+  state: string | null,
+  ticket_url: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  code: string,
+  default: boolean,
+  main: boolean,
+  rtl: boolean,
+  plural_forms: string[],
+  source_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  fallback_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        jobs: {
+            localeCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Locale Reopened
+
+`jobs.localeReopened`
+
+jobs:locale:reopened: A locale of a job was reopened.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `job` | `object` | Yes | — |
+| `locale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```ts
+{
+  id: string,
+  name: string | null,
+  owner: {
+    id: string,
+    username: string,
+    name: string | null
+  },
+  briefing: string | null,
+  due_date: string | null,
+  review_due_date?: string | null | null,
+  state: string | null,
+  ticket_url: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  code: string,
+  default: boolean,
+  main: boolean,
+  rtl: boolean,
+  plural_forms: string[],
+  source_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  fallback_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        jobs: {
+            localeReopened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Locale Review Completed
+
+`jobs.localeReviewCompleted`
+
+jobs:locale:review:complete: A locale of a job was reviewed and marked as complete.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `job` | `object` | Yes | — |
+| `locale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```ts
+{
+  id: string,
+  name: string | null,
+  owner: {
+    id: string,
+    username: string,
+    name: string | null
+  },
+  briefing: string | null,
+  due_date: string | null,
+  review_due_date?: string | null | null,
+  state: string | null,
+  ticket_url: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  code: string,
+  default: boolean,
+  main: boolean,
+  rtl: boolean,
+  plural_forms: string[],
+  source_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  fallback_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        jobs: {
+            localeReviewCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Locale Review Reopened
+
+`jobs.localeReviewReopened`
+
+jobs:locale:review:reopen: A locale of a job was reviewed and reopened.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `job` | `object` | Yes | — |
+| `locale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```ts
+{
+  id: string,
+  name: string | null,
+  owner: {
+    id: string,
+    username: string,
+    name: string | null
+  },
+  briefing: string | null,
+  due_date: string | null,
+  review_due_date?: string | null | null,
+  state: string | null,
+  ticket_url: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  code: string,
+  default: boolean,
+  main: boolean,
+  rtl: boolean,
+  plural_forms: string[],
+  source_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  fallback_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        jobs: {
+            localeReviewReopened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reopened
+
+`jobs.reopened`
+
+jobs:reopened: A job was reopened.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```ts
+{
+  id: string,
+  name: string | null,
+  owner: {
+    id: string,
+    username: string,
+    name: string | null
+  },
+  briefing: string | null,
+  due_date: string | null,
+  review_due_date?: string | null | null,
+  state: string | null,
+  ticket_url: string | null,
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        jobs: {
+            reopened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`jobs.started`
+
+jobs:start: A job was started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```ts
+{
+  id: string,
+  name: string | null,
+  owner: {
+    id: string,
+    username: string,
+    name: string | null
+  },
+  briefing: string | null,
+  due_date: string | null,
+  review_due_date?: string | null | null,
+  state: string | null,
+  ticket_url: string | null,
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        jobs: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`jobs.updated`
+
+jobs:update: A job is updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```ts
+{
+  id: string,
+  name: string | null,
+  owner: {
+    id: string,
+    username: string,
+    name: string | null
+  },
+  briefing: string | null,
+  due_date: string | null,
+  review_due_date?: string | null | null,
+  state: string | null,
+  ticket_url: string | null,
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        jobs: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Key Links
+
+### Created
+
+`keyLinks.created`
+
+key_links:create: A child key is linked to a parent key.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string` | Yes | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `parent_key` | `object` | Yes | — |
+| `children` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug?: string | null,
+  main_format: string | null,
+  project_image_url?: string | null | null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact?: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parent_key full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  plural: boolean,
+  use_ordinal_rules: boolean,
+  data_type: string,
+  tags: string[]
+}
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```ts
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        keyLinks: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`keyLinks.deleted`
+
+key_links:delete: A child key is unlinked from a parent key.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string` | Yes | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `parent_key` | `object` | Yes | — |
+| `children` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug?: string | null,
+  main_format: string | null,
+  project_image_url?: string | null | null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact?: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parent_key full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  plural: boolean,
+  use_ordinal_rules: boolean,
+  data_type: string,
+  tags: string[]
+}
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```ts
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        keyLinks: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Keys
+
+### Batch Deleted
+
+`keys.batchDeleted`
+
+keys:batch_delete: Multiple keys were deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        keys: {
+            batchDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`keys.created`
+
+keys:create: A key was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `key` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="key full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string | null,
+  name_hash: string | null,
+  plural: boolean,
+  max_characters_allowed: number | null,
+  tags: string[],
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        keys: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`keys.deleted`
+
+keys:delete: A key was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `key` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="key full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string | null,
+  name_hash: string | null,
+  plural: boolean,
+  max_characters_allowed: number | null,
+  tags: string[],
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        keys: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tags Added
+
+`keys.tagsAdded`
+
+keys:tags:create: Tags were added to a key.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string` | Yes | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `key` | `object` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug?: string | null,
+  main_format: string | null,
+  project_image_url?: string | null | null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact?: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null | null
+```
+</Accordion>
+
+<Accordion title="key full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  plural: boolean,
+  use_ordinal_rules: boolean,
+  data_type: string,
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        keys: {
+            tagsAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tags Batch Added
+
+`keys.tagsBatchAdded`
+
+keys:tags:batch_create: Tags were added to multiple keys.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string` | Yes | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `keys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug?: string | null,
+  main_format: string | null,
+  project_image_url?: string | null | null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact?: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null | null
+```
+</Accordion>
+
+<Accordion title="keys full type">
+
+```ts
+{
+  id: string,
+  tags: {
+    name: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        keys: {
+            tagsBatchAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`keys.updated`
+
+keys:update: A key was renamed or changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `key` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="key full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string | null,
+  name_hash: string | null,
+  plural: boolean,
+  max_characters_allowed: number | null,
+  tags: string[],
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        keys: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Locales
+
+### Created
+
+`locales.created`
+
+locales:create: A new language version was created in a project.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `locale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  code: string,
+  default: boolean,
+  main: boolean,
+  rtl: boolean,
+  plural_forms: string[],
+  source_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  fallback_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        locales: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`locales.deleted`
+
+locales:delete: A language version was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `locale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  code: string,
+  default: boolean,
+  main: boolean,
+  rtl: boolean,
+  plural_forms: string[],
+  source_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  fallback_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        locales: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`locales.updated`
+
+locales:update: A language version was changed, renamed or reconfigured.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `locale` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  code: string,
+  default: boolean,
+  main: boolean,
+  rtl: boolean,
+  plural_forms: string[],
+  source_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  fallback_locale: {
+    id: string,
+    name: string,
+    code: string
+  } | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        locales: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Projects
+
+### Updated
+
+`projects.updated`
+
+project:update: A project was changed or reconfigured.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `any` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string,
+  gravatar_uid: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug: string | null,
+  main_format: string | null,
+  project_image_url: string | null,
+  created_at: string,
+  updated_at: string,
+  account: {
+    id: string,
+    name: string,
+    slug: string | null,
+    company: string | null,
+    created_at: string,
+    updated_at: string,
+    company_logo_url: string | null
+  },
+  space: {
+    id: string,
+    name: string,
+    slug: string,
+    created_at: string,
+    updated_at: string,
+    projects_count: number
+  } | null,
+  point_of_contact: {
+    id: string,
+    username: string,
+    name: string | null,
+    gravatar_uid: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        projects: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Releases
+
+### Created
+
+`releases.created`
+
+releases:create: An OTA release has been created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+| `release` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="release full type">
+
+```ts
+{
+  id: string,
+  version: number,
+  app_min_version: string,
+  app_max_version: string,
+  description?: string | null | null,
+  platforms: string[],
+  environments: string[],
+  locale_codes: string[],
+  tags: string[],
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        releases: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`releases.deleted`
+
+releases:delete: An OTA release has been deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+| `release` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="release full type">
+
+```ts
+{
+  id: string,
+  version: number,
+  app_min_version: string,
+  app_max_version: string,
+  description?: string | null | null,
+  platforms: string[],
+  environments: string[],
+  locale_codes: string[],
+  tags: string[],
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        releases: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Screenshots
+
+### Created
+
+`screenshots.created`
+
+screenshots:create: A screenshot was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `screenshot` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="screenshot full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string,
+  screenshot_url: string,
+  created_at: string,
+  updated_at: string,
+  markers_count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        screenshots: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`screenshots.deleted`
+
+screenshots:delete: A screenshot was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `screenshot` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="screenshot full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string,
+  screenshot_url: string,
+  created_at: string,
+  updated_at: string,
+  markers_count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        screenshots: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`screenshots.updated`
+
+screenshots:update: A screenshot was changed or renamed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `screenshot` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="screenshot full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string,
+  screenshot_url: string,
+  created_at: string,
+  updated_at: string,
+  markers_count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        screenshots: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Translations
+
+### Batch Deleted
+
+`translations.batchDeleted`
+
+translations:batch_delete: A list of translations has been deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `deleted_translations_count` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            batchDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Batch Included
+
+`translations.batchIncluded`
+
+translations:batch_include: A list of translations has been included.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+| `translations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string,
+  gravatar_uid: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug: string,
+  main_format: string,
+  project_image_url: null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null | null,
+    gravatar_uid?: string | null | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```ts
+{
+  id: string,
+  content: string,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string,
+  created_at: string,
+  updated_at: string,
+  placeholders: any[],
+  state: string,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean,
+    data_type: string,
+    tags: any[]
+  },
+  locale: {
+    id: string,
+    name: string,
+    code: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            batchIncluded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Batch Reviewed
+
+`translations.batchReviewed`
+
+translations:batch_review: A list of translations has been reviewed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+| `translations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string,
+  gravatar_uid: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug: string,
+  main_format: string,
+  project_image_url: null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null | null,
+    gravatar_uid?: string | null | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```ts
+{
+  id: string,
+  content: string,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string,
+  created_at: string,
+  updated_at: string,
+  placeholders: any[],
+  state: string,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean,
+    data_type: string,
+    tags: any[]
+  },
+  locale: {
+    id: string,
+    name: string,
+    code: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            batchReviewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Batch Unreviewed
+
+`translations.batchUnreviewed`
+
+translations:batch_unreview: A list of translations has been unreviewed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+| `translations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string,
+  gravatar_uid: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug: string,
+  main_format: string,
+  project_image_url: null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null | null,
+    gravatar_uid?: string | null | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```ts
+{
+  id: string,
+  content: string,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string,
+  created_at: string,
+  updated_at: string,
+  placeholders: any[],
+  state: string,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean,
+    data_type: string,
+    tags: any[]
+  },
+  locale: {
+    id: string,
+    name: string,
+    code: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            batchUnreviewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Batch Unverified
+
+`translations.batchUnverified`
+
+translations:batch_unverify: A list of translations has been unverified.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+| `translations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string,
+  gravatar_uid: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug: string,
+  main_format: string,
+  project_image_url: null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null | null,
+    gravatar_uid?: string | null | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```ts
+{
+  id: string,
+  content: string,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string,
+  created_at: string,
+  updated_at: string,
+  placeholders: any[],
+  state: string,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean,
+    data_type: string,
+    tags: any[]
+  },
+  locale: {
+    id: string,
+    name: string,
+    code: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            batchUnverified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Batch Verified
+
+`translations.batchVerified`
+
+translations:batch_verify: A list of translations has been verified.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object` | Yes | — |
+| `translations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string,
+  gravatar_uid: string
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  slug: string,
+  main_format: string,
+  project_image_url: null,
+  created_at: string,
+  updated_at: string,
+  point_of_contact: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null | null,
+    gravatar_uid?: string | null | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```ts
+{
+  id: string,
+  content: string,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string,
+  created_at: string,
+  updated_at: string,
+  placeholders: any[],
+  state: string,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean,
+    data_type: string,
+    tags: any[]
+  },
+  locale: {
+    id: string,
+    name: string,
+    code: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            batchVerified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`translations.created`
+
+translations:create: A translation of a key in a certain language version was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `translation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="translation full type">
+
+```ts
+{
+  id: string,
+  content: string | null,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string | null,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean
+  } | null,
+  locale: {
+    id: string,
+    name: string,
+    code: string | null
+  } | null,
+  placeholders: string[],
+  state: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delivered
+
+`translations.delivered`
+
+translations:deliver: A translation of a key in a certain language version was delivered by a language service provider.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `translation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="translation full type">
+
+```ts
+{
+  id: string,
+  content: string | null,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string | null,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean
+  } | null,
+  locale: {
+    id: string,
+    name: string,
+    code: string | null
+  } | null,
+  placeholders: string[],
+  state: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            delivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Excluded
+
+`translations.excluded`
+
+translations:exclude: A translation of a key in a certain language version was excluded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `translation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="translation full type">
+
+```ts
+{
+  id: string,
+  content: string | null,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string | null,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean
+  } | null,
+  locale: {
+    id: string,
+    name: string,
+    code: string | null
+  } | null,
+  placeholders: string[],
+  state: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            excluded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Included
+
+`translations.included`
+
+translations:include: A translation of a key in a certain language version was included.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `translation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="translation full type">
+
+```ts
+{
+  id: string,
+  content: string | null,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string | null,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean
+  } | null,
+  locale: {
+    id: string,
+    name: string,
+    code: string | null
+  } | null,
+  placeholders: string[],
+  state: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            included: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reviewed
+
+`translations.reviewed`
+
+translations:review: A translation of a key in a certain language version was reviewed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `translation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="translation full type">
+
+```ts
+{
+  id: string,
+  content: string | null,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string | null,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean
+  } | null,
+  locale: {
+    id: string,
+    name: string,
+    code: string | null
+  } | null,
+  placeholders: string[],
+  state: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            reviewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unreviewed
+
+`translations.unreviewed`
+
+translations:unreview: A translation of a key in a certain language version was unreviewed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `translation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="translation full type">
+
+```ts
+{
+  id: string,
+  content: string | null,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string | null,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean
+  } | null,
+  locale: {
+    id: string,
+    name: string,
+    code: string | null
+  } | null,
+  placeholders: string[],
+  state: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            unreviewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unverified
+
+`translations.unverified`
+
+translations:unverify: A translation of a key in a certain language version was unverified.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `translation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="translation full type">
+
+```ts
+{
+  id: string,
+  content: string | null,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string | null,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean
+  } | null,
+  locale: {
+    id: string,
+    name: string,
+    code: string | null
+  } | null,
+  placeholders: string[],
+  state: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            unverified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`translations.updated`
+
+translations:update: A translation of a key in a certain language version was edited.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `translation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="translation full type">
+
+```ts
+{
+  id: string,
+  content: string | null,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string | null,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean
+  } | null,
+  locale: {
+    id: string,
+    name: string,
+    code: string | null
+  } | null,
+  placeholders: string[],
+  state: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Verified
+
+`translations.verified`
+
+translations:verify: A translation of a key in a certain language version was verified.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `translation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="translation full type">
+
+```ts
+{
+  id: string,
+  content: string | null,
+  unverified: boolean,
+  excluded: boolean,
+  plural_suffix: string | null,
+  key: {
+    id: string,
+    name: string,
+    plural: boolean
+  } | null,
+  locale: {
+    id: string,
+    name: string,
+    code: string | null
+  } | null,
+  placeholders: string[],
+  state: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        translations: {
+            verified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Uploads
+
+### Created
+
+`uploads.created`
+
+uploads:create: A locale file was successfully processed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `upload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="upload full type">
+
+```ts
+{
+  id: string,
+  filename: string,
+  format: string,
+  state: string | null,
+  tag: string | null,
+  tags?: string[] | null,
+  summary: {
+    locales_created?: number | null,
+    translation_keys_created?: number | null,
+    translation_keys_updated?: number | null,
+    translation_keys_unmentioned?: number | null,
+    translations_created?: number | null,
+    translations_updated?: number | null,
+    tags_created?: number | null,
+    translation_keys_ignored?: number | null
+  } | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        uploads: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Processing
+
+`uploads.processing`
+
+uploads:processing: A locale file is being processed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+| `user` | `object` | Yes | — |
+| `project` | `object` | Yes | — |
+| `branch` | `object \| null` | No | — |
+| `upload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  name: string | null,
+  gravatar_uid: string | null
+}
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  main_format: string | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```ts
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="upload full type">
+
+```ts
+{
+  id: string,
+  filename: string,
+  format: string,
+  state: string | null,
+  tag: string | null,
+  tags?: string[] | null,
+  summary: {
+    locales_created?: number | null,
+    translation_keys_created?: number | null,
+    translation_keys_updated?: number | null,
+    translation_keys_unmentioned?: number | null,
+    translations_created?: number | null,
+    translations_updated?: number | null,
+    tags_created?: number | null,
+    translation_keys_ignored?: number | null
+  } | null,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        uploads: {
+            processing: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Webhooks
+
+### Tested
+
+`webhooks.tested`
+
+test:event: A test notification, sent by webhooks.test or Send Test-Notification in Phrase.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `sent_at` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+phrase({
+    webhookHooks: {
+        webhooks: {
+            tested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
