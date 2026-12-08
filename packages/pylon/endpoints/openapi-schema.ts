@@ -671,7 +671,9 @@ export function customerMapKeys(
 	value: unknown,
 	depth = 0,
 ): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
+	if (value === null || typeof value !== 'object') return [];
+	// Too deep to pair with its schema: every key below counts as customer data.
+	if (depth > 10) return everyKey(value);
 	const options = alternatives(schema);
 	if (Array.isArray(value)) {
 		const items = options.find((option) => option.items !== undefined)?.items;
@@ -702,6 +704,57 @@ export function customerMapKeys(
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
+/** Every key in a value, at any depth, found without recursion. */
+// `unknown` because the value is validated input of any shape.
+function everyKey(value: unknown): string[] {
+	const keys: string[] = [];
+	const stack: unknown[] = [value];
+	while (stack.length > 0) {
+		const next = stack.pop();
+		if (next === null || typeof next !== 'object') continue;
+		if (Array.isArray(next)) {
+			for (const item of next) stack.push(item);
+			continue;
+		}
+		for (const [key, inner] of Object.entries(next)) {
+			keys.push(key);
+			stack.push(inner);
+		}
+	}
+	return keys;
+}
+
+/** Pylon's limit on a filter tree: five levels, counting the top-level filter. */
+export const PYLON_FILTER_MAX_DEPTH = 5;
+
+/**
+ * How deep a filter tree goes, counting the top-level filter; `subfilters`
+ * and `related_object.filter` each add a level. Walked without recursion and
+ * stopped one level past the limit, so an over-deep tree is refused before
+ * zod parses it.
+ */
+// `unknown` because the filter is the caller's raw input.
+export function pylonFilterDepth(filter: unknown): number {
+	let deepest = 0;
+	const stack: Array<{ node: unknown; depth: number }> = [
+		{ node: filter, depth: 1 },
+	];
+	while (stack.length > 0) {
+		const { node, depth } = stack.pop() as { node: unknown; depth: number };
+		if (!isRecord(node)) continue;
+		deepest = Math.max(deepest, depth);
+		if (depth > PYLON_FILTER_MAX_DEPTH) return deepest;
+		if (Array.isArray(node.subfilters)) {
+			for (const sub of node.subfilters)
+				stack.push({ node: sub, depth: depth + 1 });
+		}
+		if (isRecord(node.related_object)) {
+			stack.push({ node: node.related_object.filter, depth: depth + 1 });
+		}
+	}
+	return deepest;
+}
+
 export const MASKED_KEY = '<key>';
 
 /** The schemas a value may match: the schema itself, or each union member. */

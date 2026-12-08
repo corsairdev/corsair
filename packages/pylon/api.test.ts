@@ -23,16 +23,37 @@ function context(): PylonContext {
 	} as unknown as PylonContext;
 }
 
-(key ? it : it.skip)(
-	"reads the token's organization, the issue statuses and the last month's issues",
+const live = key ? it : it.skip;
+/**
+ * Each read gets its own test and time: the client allows 60 seconds per HTTP
+ * attempt and retries a 429 up to three times, honouring Retry-After.
+ */
+const READ_TIMEOUT_MS = 150_000;
+
+live(
+	"reads the token's organization",
 	async () => {
 		const me = await createPylonOperation('me.get')(context(), {});
 		expect(me.data?.id).toEqual(expect.any(String));
+	},
+	READ_TIMEOUT_MS,
+);
+
+live(
+	'reads the issue statuses',
+	async () => {
 		const statuses = await createPylonOperation('issueStatuses.list')(
 			context(),
 			{},
 		);
 		expect(Array.isArray(statuses.data)).toBe(true);
+	},
+	READ_TIMEOUT_MS,
+);
+
+live(
+	"reads the last month's issues",
+	async () => {
 		const end = new Date();
 		const start = new Date(end.getTime() - 30 * 24 * 60 * 60 * 1000);
 		const issues = await createPylonOperation('issues.list')(context(), {
@@ -42,5 +63,5 @@ function context(): PylonContext {
 		});
 		expect(Array.isArray(issues.data)).toBe(true);
 	},
-	30_000,
+	READ_TIMEOUT_MS,
 );

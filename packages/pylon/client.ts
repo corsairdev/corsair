@@ -315,6 +315,12 @@ export function statusDescription(status: number): string {
 	);
 }
 
+/** A part of a validation entry's location: a field name or a list index. */
+// `unknown` because the location list is untrusted provider JSON.
+function isPathPart(part: unknown): part is string | number {
+	return typeof part === 'string' || typeof part === 'number';
+}
+
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
 function textOf(value: unknown): string | undefined {
 	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
@@ -332,11 +338,14 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(isPathPart)
+							.filter((part) => part !== 'body')
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path.filter(isPathPart).join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -457,9 +466,23 @@ function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** An email address: a provider's error text can name a person the call never sent. */
+/**
+ * An email address: a provider's error text can name a person the call never
+ * sent. The lookbehind starts a match only at the start of a local part, so a
+ * long run of letters with no `@` is scanned once, not from every position.
+ */
 const EMAIL =
-	/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+/**
+ * A URL's query string and fragment, where signed links carry their
+ * credentials: replaced, keeping the host and path (a wrong-region message
+ * still names the right host). A match starts only after a space, a quote,
+ * a bracket, `=` or `,`, which the URL itself can't contain, so the scan
+ * never restarts inside a URL it already read.
+ */
+const URL_QUERY =
+	/(?<=^|[\s"'(<[=,])(https?:\/\/[^\s"'<>()[\]=,?#]+)[?#][^\s"'<>]*/g;
 
 /**
  * Replaces every sent string inside an error body with [REDACTED], and every
@@ -469,7 +492,10 @@ const EMAIL =
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		// Emails first: a sent value inside an address would otherwise break it.
+		let text = value
+			.replace(EMAIL, '[email]')
+			.replace(URL_QUERY, '$1?[REDACTED]');
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -481,7 +507,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text.replace(EMAIL, '[email]');
+		return text;
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
@@ -489,11 +515,18 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
-			// A key can be caller data too (a field error keyed by an email).
+			// A key can be caller data too (a field error keyed by an email). A
+			// changed key becomes `[REDACTED]#n`, counted per object; a key that
+			// already looks like one is renamed too, so none overwrites another.
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			const kept = name === key && !key.startsWith(`${REDACTED}#`);
+			result[kept ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
 		}
 		return result;
 	}

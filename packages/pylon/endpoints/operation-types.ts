@@ -4306,9 +4306,9 @@ export type PylonOperationInputs = {
 		source: string;
 	};
 	'issues.list': {
-		/** The start of the time range, filtering on the issue's created_at (inclusive). Use RFC3339 with Z or a URL-encoded offset (%2B). The duration between start_time and end_time must be less than or equal to 365 days. */
+		/** The start of the time range, filtering on the issue's created_at (inclusive). Use RFC 3339 with Z or an offset such as +01:00 (the SDK URL-encodes it). The duration between start_time and end_time must be less than or equal to 365 days. */
 		start_time: string;
-		/** The end of the time range, filtering on the issue's created_at (exclusive). Use RFC3339 with Z or a URL-encoded offset (%2B). The duration between start_time and end_time must be less than or equal to 365 days. */
+		/** The end of the time range, filtering on the issue's created_at (exclusive). Use RFC 3339 with Z or an offset such as +01:00 (the SDK URL-encodes it). The duration between start_time and end_time must be less than or equal to 365 days. */
 		end_time: string;
 		/** The cursor to use for pagination. */
 		cursor?: string;

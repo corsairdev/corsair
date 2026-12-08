@@ -6,6 +6,8 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createPylonOperation } from './endpoints';
+import { PylonManifestSchema, pylonManifest } from './endpoints/manifest';
+import { customerMapKeys } from './endpoints/openapi-schema';
 import type { PylonContext } from './index';
 import { PYLON_API_BASES, pylon, pylonRegionOf } from './index';
 
@@ -519,5 +521,143 @@ describe('Pylon risk levels', () => {
 		expect(meta['issues.reply']?.description).toContain(
 			'30 requests per minute',
 		);
+	});
+
+	it('refuses a filter tree deeper than five levels before parsing it, and sends five', async () => {
+		respond([[200, { data: [ISSUE], request_id: 'req_20' }]]);
+		const leaf = { field: 'state', operator: 'equals', value: 'new' };
+		// `unknown` because the tree is built level by level.
+		const wrap = (inner: unknown, levels: number): unknown =>
+			levels === 0
+				? inner
+				: wrap({ operator: 'not', subfilters: [inner] }, levels - 1);
+		await createPylonOperation('issues.search')(context(US_TOKEN), {
+			filter: wrap(leaf, 4),
+		} as never);
+		expect(sent).toHaveLength(1);
+		for (const filter of [
+			wrap(leaf, 5),
+			// related_object.filter counts as a level too.
+			{ related_object: { relationship: 'account', filter: wrap(leaf, 4) } },
+		]) {
+			await expect(
+				createPylonOperation('issues.search')(context(US_TOKEN), {
+					filter,
+				} as never),
+			).rejects.toThrow('a filter tree can be at most 5 levels deep');
+		}
+		expect(sent).toHaveLength(1);
+	});
+
+	it('refuses an issue list window over 365 days, and sends exactly 365 with an offset', async () => {
+		respond([[200, { data: [ISSUE], request_id: 'req_21' }]]);
+		await expect(
+			createPylonOperation('issues.list')(context(US_TOKEN), {
+				start_time: '2025-01-01T00:00:00Z',
+				end_time: '2026-01-02T00:00:00Z',
+			}),
+		).rejects.toThrow('the window can be at most 365 days');
+		expect(sent).toHaveLength(0);
+		await createPylonOperation('issues.list')(context(US_TOKEN), {
+			start_time: '2025-01-01T00:00:00+01:00',
+			end_time: '2026-01-01T00:00:00+01:00',
+		});
+		expect(sent[0]?.url).toContain(
+			'start_time=2025-01-01T00%3A00%3A00%2B01%3A00',
+		);
+	});
+
+	it('refuses training metadata that does not match the files, and a batch over 100 MB', async () => {
+		respond([[200, { data: { id: 'td_1' }, request_id: 'req_22' }]]);
+		const file = {
+			base64: 'RXhwb3J0IHRvIENTViBpcyBsaW1pdGVkIHRvIDUwLDAwMCByb3dzLg==',
+			filename: 'export-limits.txt',
+			contentType: 'text/plain',
+		};
+		await expect(
+			createPylonOperation('trainingData.uploadFiles')(context(US_TOKEN), {
+				files: [file, file],
+				external_ids: ['export-limits'],
+				training_data_name: 'Export limits',
+			} as never),
+		).rejects.toThrow('external_ids: give one entry per file (2)');
+		await expect(
+			createPylonOperation('trainingData.uploadFiles')(context(US_TOKEN), {
+				files: Array.from({ length: 11 }, () => file),
+				training_data_name: 'Export limits',
+			} as never),
+		).rejects.toThrow(/Invalid input/);
+		// Three 40 MiB files: each is under the 50 MiB file limit, together over 100 MB.
+		const big = new Blob([new Uint8Array(40 * 1024 * 1024)], {
+			type: 'text/plain',
+		});
+		await expect(
+			createPylonOperation('trainingData.uploadFiles')(context(US_TOKEN), {
+				files: [big, big, big],
+				training_data_name: 'Export limits',
+			} as never),
+		).rejects.toThrow('larger than the 100 MB total for one upload');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('drops the query string of a signed link Pylon names in an error, keeping host and path', async () => {
+		respond([
+			[
+				404,
+				{
+					errors: [
+						'attachment https://assets.usepylon.com/att_9/export.csv?signature=5f1c9e2a&expires=1765000000 has expired',
+					],
+					request_id: 'req_23',
+				},
+			],
+		]);
+		const error = await createPylonOperation('issues.get')(context(US_TOKEN), {
+			id: ISSUE_ID,
+		}).catch((caught: unknown) => caught);
+		expect((error as ApiError).message).toContain(
+			'https://assets.usepylon.com/att_9/export.csv?[REDACTED]',
+		);
+		expect(JSON.stringify((error as ApiError).body)).not.toContain('5f1c9e2a');
+	});
+
+	it('keeps the 422 when a validation entry names its location with an object', async () => {
+		respond([
+			[
+				422,
+				{
+					detail: [
+						{ loc: ['body', { index: 0 }, 'title'], msg: 'field required' },
+					],
+					request_id: 'req_24',
+				},
+			],
+		]);
+		const error = await createPylonOperation('issues.get')(context(US_TOKEN), {
+			id: ISSUE_ID,
+		}).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(422);
+		expect((error as ApiError).message).toBe(
+			'Pylon 422: title: field required',
+		);
+	});
+
+	it('scrubs map keys at any depth, and needs an output schema on every JSON route', () => {
+		// `unknown` because the metadata is built level by level.
+		let metadata: Record<string, unknown> = { 'Northwind Traders': 'renewal' };
+		for (let level = 0; level < 15; level++)
+			metadata = { [`level${level}`]: metadata };
+		expect(customerMapKeys(undefined, metadata)).toContain('Northwind Traders');
+		const operation = pylonManifest.operations.find(
+			(entry) => entry.response === 'json',
+		);
+		const { output: _output, ...withoutOutput } = operation ?? {};
+		expect(
+			PylonManifestSchema.safeParse({
+				...pylonManifest,
+				operations: [withoutOutput],
+			}).success,
+		).toBe(false);
 	});
 });

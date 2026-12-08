@@ -44,7 +44,16 @@ const OperationSchema = z
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})
-	.strict();
+	.strict()
+	// A JSON route is checked against its documented answer, so it must have one.
+	.refine(
+		(operation) =>
+			operation.response !== 'json' || operation.output !== undefined,
+		{
+			message: 'a JSON route needs its output schema',
+			path: ['output'],
+		},
+	);
 
 export const PylonManifestSchema = z
 	.object({

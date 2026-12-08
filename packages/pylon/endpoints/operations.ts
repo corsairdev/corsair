@@ -11,6 +11,8 @@ import {
 	getPylonInputSchema,
 	getPylonOutputSchema,
 	maskedIssuePath,
+	PYLON_FILTER_MAX_DEPTH,
+	pylonFilterDepth,
 	pylonInputFields,
 	pylonOperationFor,
 } from './openapi-schema';
@@ -106,6 +108,57 @@ async function bytesOf(value: unknown, maxBytes = PYLON_UPLOAD_MAX_BYTES) {
 	});
 }
 
+/** Pylon's total for the files of one training upload: 100 MB. */
+const TOTAL_UPLOAD_BYTES: Partial<Record<string, number>> = {
+	'trainingData.uploadFiles': 100 * 1024 * 1024,
+};
+
+const DAY_MS = 86_400_000;
+
+/** A filter tree deeper than Pylon allows, checked before zod walks it. */
+// `unknown` because the input is the caller's object, not yet validated.
+function filterTooDeep(input: unknown): string | undefined {
+	const filter =
+		typeof input === 'object' && input !== null && !Array.isArray(input)
+			? (input as Record<string, unknown>).filter
+			: undefined;
+	if (filter === undefined) return undefined;
+	return pylonFilterDepth(filter) > PYLON_FILTER_MAX_DEPTH
+		? `filter: a filter tree can be at most ${PYLON_FILTER_MAX_DEPTH} levels deep, counting the top-level filter`
+		: undefined;
+}
+
+/**
+ * Rules Pylon states in prose, checked on the validated input before
+ * anything is sent: the issues.list window is at most 365 days, and a
+ * training upload's external_ids and file_names have one entry per file.
+ */
+// `unknown` because the fields differ per operation; each was just validated.
+function ruleBroken(
+	id: string,
+	input: Record<string, unknown>,
+): string | undefined {
+	if (id === 'issues.list') {
+		const start = Date.parse(String(input.start_time));
+		const end = Date.parse(String(input.end_time));
+		if (Number.isNaN(start) || Number.isNaN(end)) {
+			return 'start_time, end_time: use RFC 3339 times, such as 2026-12-01T00:00:00Z';
+		}
+		if (end - start > 365 * DAY_MS) {
+			return 'start_time, end_time: the window can be at most 365 days';
+		}
+	}
+	if (id === 'trainingData.uploadFiles' && Array.isArray(input.files)) {
+		for (const name of ['external_ids', 'file_names']) {
+			const list = input[name];
+			if (Array.isArray(list) && list.length !== input.files.length) {
+				return `${name}: give one entry per file (${input.files.length})`;
+			}
+		}
+	}
+	return undefined;
+}
+
 /**
  * The multipart form for an upload route. Each file field is turned into bytes
  * with core's `resolveFileInput` (a public URL is downloaded, base64 is
@@ -120,6 +173,10 @@ async function buildForm(
 ): Promise<FormData> {
 	const files = fileFields(operation);
 	const form = new FormData();
+	const total = TOTAL_UPLOAD_BYTES[operation.id];
+	// What is left of the route's total, applied as each file is read, so an
+	// oversized batch stops at the file that crosses it.
+	let left = total ?? Number.POSITIVE_INFINITY;
 	for (const [name, value] of Object.entries(body)) {
 		if (value === undefined || value === null) continue;
 		const key = wire(name);
@@ -127,7 +184,22 @@ async function buildForm(
 			const list = Array.isArray(value) ? value : [value];
 			for (const item of list) {
 				if (isFileValue(item) || typeof item === 'string') {
-					const resolved = await bytesOf(item, operation.maxUploadBytes);
+					const perFile = operation.maxUploadBytes ?? PYLON_UPLOAD_MAX_BYTES;
+					const overTotal = () =>
+						new Error(
+							`The files are larger than the ${Math.round((total ?? 0) / (1024 * 1024))} MB total for one upload.`,
+						);
+					if (left <= 0) throw overTotal();
+					const resolved = await bytesOf(item, Math.min(perFile, left)).catch(
+						(error: unknown) => {
+							const cappedByTotal =
+								left < perFile &&
+								error instanceof Error &&
+								error.message.startsWith('The file is larger than');
+							throw cappedByTotal ? overTotal() : error;
+						},
+					);
+					left -= resolved.bytes.byteLength;
 					form.append(key, resolved.file, resolved.filename);
 				}
 			}
@@ -176,6 +248,8 @@ export function createPylonOperation<Id extends PylonOperationId>(
 ): PylonOperationEndpoint<Id> {
 	return async (ctx, input) => {
 		const operation = pylonOperationFor(id);
+		const deep = filterTooDeep(input);
+		if (deep) throw new Error(`Invalid input for pylon ${id}: ${deep}`);
 		const parsedInput = getPylonInputSchema(id).safeParse(input ?? {});
 		if (!parsedInput.success) {
 			// Paths and messages only: zod's messages name what was expected, not the value sent.
@@ -183,6 +257,8 @@ export function createPylonOperation<Id extends PylonOperationId>(
 				`Invalid input for pylon ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
 			);
 		}
+		const broken = ruleBroken(id, parsedInput.data);
+		if (broken) throw new Error(`Invalid input for pylon ${id}: ${broken}`);
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
