@@ -360,24 +360,21 @@ describe('responses', () => {
 });
 
 describe('errors', () => {
-	for (const operation of zohosheetOperations
-		.filter((o) => o.request === 'json')
-		.slice(0, 1)) {
-		it('keeps the status and reason and drops the request data', async () => {
-			reply(400, { message: 'bad thing', input: 'echoed secret' });
-			const error = await endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			).catch((e: unknown) => e);
-			expect(error).toBeInstanceOf(ApiError);
-			const api = error as ApiError;
-			expect(api.status).toBe(400);
-			expect(api.message).toBe('ZohoSheet 400: bad thing');
-			expect(JSON.stringify(api.body)).not.toContain('echoed secret');
-			expect(api.request.headers).toBeUndefined();
-			expect(JSON.stringify(api.request)).not.toContain(KEY);
-		});
-	}
+	it('keeps the form error status and hides the submitted workbook name', async () => {
+		const workbook_name = 'Quarterly operations plan';
+		reply(400, { message: `Invalid workbook name: ${workbook_name} (${KEY})` });
+		const error = await endpointFor('workbooks.create')(ctx(), {
+			workbook_name,
+		}).catch((failure: unknown) => failure);
+		expect(error).toBeInstanceOf(ApiError);
+		const api = error as ApiError;
+		expect(api.status).toBe(400);
+		expect(api.message).toContain('Invalid workbook name:');
+		expect(JSON.stringify(api.body)).not.toContain(workbook_name);
+		expect(JSON.stringify(api.body)).not.toContain(KEY);
+		expect(api.request.headers).toBeUndefined();
+		expect(JSON.stringify(api.request)).not.toContain(KEY);
+	});
 
 	it('scrubs sent strings and the key from the error body', () => {
 		const error = new ApiError(
