@@ -367,6 +367,7 @@ export const BaseProviders = [
 	'freshsales',
 	'freshservice',
 	'front',
+	'fullstory',
 	'fundable',
 	'gagelist',
 	'gamma',
@@ -406,6 +407,7 @@ export const BaseProviders = [
 	'googlecloud',
 	'googledriveactivity',
 	'googleforms',
+	'googlemerchantcenter',
 	'googlephotos',
 	'googleclassroom',
 	'googlecloudvision',
@@ -417,6 +419,7 @@ export const BaseProviders = [
 	'googleplay',
 	'googlesheets',
 	'googlesearchconsole',
+	'googlesiteverification',
 	'googleslides',
 	'googletagmanager',
 	'googletasks',
@@ -445,6 +448,7 @@ export const BaseProviders = [
 	'heygen',
 	'heyreach',
 	'heyy',
+	'hibob',
 	'higgsfield',
 	'highlevel',
 	'honeybadger',
@@ -459,6 +463,7 @@ export const BaseProviders = [
 	'hunterio',
 	'hypeauditor',
 	'hyperbrowser',
+	'idealpostcodes',
 	'identitycheck',
 	'ignisign',
 	'imagekit',
@@ -699,6 +704,7 @@ export const BaseProviders = [
 	'postmark',
 	'postonce',
 	'powerbi',
+	'predictleads',
 	'prerender',
 	'printful',
 	'prismic',
@@ -992,6 +998,7 @@ export const BaseProviders = [
 	'zohobilling',
 	'zohobookings',
 	'zohobooks',
+	'zohobugtracker',
 	'zohocalendar',
 	'zohocampaigns',
 	'zohocreator',
@@ -999,10 +1006,13 @@ export const BaseProviders = [
 	'zohodesk',
 	'zohoexpense',
 	'zohoforms',
+	'zohofsm',
 	'zohoinventory',
 	'zohoinvoice',
 	'zohomail',
+	'zohomeeting',
 	'zohopeople',
+	'zohorecruit',
 	'zohosheet',
 	'zohosign',
 	'zohoworkdrive',
@@ -1365,6 +1375,7 @@ export const ProviderDisplayNames = {
 	freshsales: 'Freshsales',
 	freshservice: 'Freshservice',
 	front: 'Front',
+	fullstory: 'Fullstory',
 	fundable: 'Fundable',
 	gagelist: 'Gagelist',
 	gamma: 'Gamma',
@@ -1404,6 +1415,7 @@ export const ProviderDisplayNames = {
 	googlecloud: 'Google Cloud',
 	googledriveactivity: 'Google Drive Activity',
 	googleforms: 'Google Forms',
+	googlemerchantcenter: 'Google Merchant Center',
 	googlephotos: 'Google Photos',
 	googleclassroom: 'Google Classroom',
 	googlecloudvision: 'Google Cloud Vision',
@@ -1415,6 +1427,7 @@ export const ProviderDisplayNames = {
 	googleplay: 'Google Play',
 	googlesheets: 'Google Sheets',
 	googlesearchconsole: 'Google Search Console',
+	googlesiteverification: 'Google Site Verification',
 	googleslides: 'Google Slides',
 	googletagmanager: 'Google Tag Manager',
 	googletasks: 'Google Tasks',
@@ -1443,6 +1456,7 @@ export const ProviderDisplayNames = {
 	heygen: 'HeyGen',
 	heyreach: 'HeyReach',
 	heyy: 'Heyy',
+	hibob: 'HiBob',
 	higgsfield: 'Higgsfield',
 	highlevel: 'HighLevel',
 	honeybadger: 'Honeybadger',
@@ -1457,6 +1471,7 @@ export const ProviderDisplayNames = {
 	hunterio: 'Hunter.io',
 	hypeauditor: 'HypeAuditor',
 	hyperbrowser: 'Hyperbrowser',
+	idealpostcodes: 'Ideal Postcodes',
 	identitycheck: 'IdentityCheck',
 	ignisign: 'Ignisign',
 	imagekit: 'ImageKit',
@@ -1697,6 +1712,7 @@ export const ProviderDisplayNames = {
 	postmark: 'Postmark',
 	postonce: 'PostOnce',
 	powerbi: 'Power BI',
+	predictleads: 'PredictLeads',
 	prerender: 'Prerender',
 	printful: 'Printful',
 	prismic: 'Prismic',
@@ -1990,6 +2006,7 @@ export const ProviderDisplayNames = {
 	zohobilling: 'Zoho Billing',
 	zohobookings: 'Zoho Bookings',
 	zohobooks: 'Zoho Books',
+	zohobugtracker: 'Zoho BugTracker',
 	zohocalendar: 'Zoho Calendar',
 	zohocampaigns: 'Zoho Campaigns',
 	zohocreator: 'Zoho Creator',
@@ -1997,10 +2014,13 @@ export const ProviderDisplayNames = {
 	zohodesk: 'Zoho Desk',
 	zohoexpense: 'Zoho Expense',
 	zohoforms: 'Zoho Forms',
+	zohofsm: 'Zoho FSM',
 	zohoinventory: 'Zoho Inventory',
 	zohoinvoice: 'Zoho Invoice',
 	zohomail: 'Zoho Mail',
+	zohomeeting: 'Zoho Meeting',
 	zohopeople: 'Zoho People',
+	zohorecruit: 'Zoho Recruit',
 	zohosheet: 'Zoho Sheet',
 	zohosign: 'Zoho Sign',
 	zohoworkdrive: 'Zoho WorkDrive',
@@ -2370,6 +2390,7 @@ export type AllProviders =
 	| 'freshsales'
 	| 'freshservice'
 	| 'front'
+	| 'fullstory'
 	| 'fundable'
 	| 'gagelist'
 	| 'gamma'
@@ -2409,6 +2430,7 @@ export type AllProviders =
 	| 'googlecloud'
 	| 'googledriveactivity'
 	| 'googleforms'
+	| 'googlemerchantcenter'
 	| 'googlephotos'
 	| 'googleclassroom'
 	| 'googlecloudvision'
@@ -2420,6 +2442,7 @@ export type AllProviders =
 	| 'googleplay'
 	| 'googlesheets'
 	| 'googlesearchconsole'
+	| 'googlesiteverification'
 	| 'googleslides'
 	| 'googletagmanager'
 	| 'googletasks'
@@ -2448,6 +2471,7 @@ export type AllProviders =
 	| 'heypocket'
 	| 'heyreach'
 	| 'heyy'
+	| 'hibob'
 	| 'higgsfield'
 	| 'highlevel'
 	| 'honeybadger'
@@ -2462,6 +2486,7 @@ export type AllProviders =
 	| 'hunterio'
 	| 'hypeauditor'
 	| 'hyperbrowser'
+	| 'idealpostcodes'
 	| 'identitycheck'
 	| 'ignisign'
 	| 'imagekit'
@@ -2702,6 +2727,7 @@ export type AllProviders =
 	| 'postmark'
 	| 'postonce'
 	| 'powerbi'
+	| 'predictleads'
 	| 'prerender'
 	| 'printful'
 	| 'prismic'
@@ -2995,6 +3021,7 @@ export type AllProviders =
 	| 'zohobilling'
 	| 'zohobookings'
 	| 'zohobooks'
+	| 'zohobugtracker'
 	| 'zohocalendar'
 	| 'zohocampaigns'
 	| 'zohocreator'
@@ -3002,10 +3029,13 @@ export type AllProviders =
 	| 'zohodesk'
 	| 'zohoexpense'
 	| 'zohoforms'
+	| 'zohofsm'
 	| 'zohoinventory'
 	| 'zohoinvoice'
 	| 'zohomail'
+	| 'zohomeeting'
 	| 'zohopeople'
+	| 'zohorecruit'
 	| 'zohosheet'
 	| 'zohosign'
 	| 'zohoworkdrive'
