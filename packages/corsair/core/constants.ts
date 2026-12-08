@@ -576,6 +576,7 @@ export const BaseProviders = [
 	'ocrspace',
 	'ocrwebservice',
 	'octen',
+	'okta',
 	'ollama',
 	'omnisend',
 	'onedesk',
@@ -1494,6 +1495,7 @@ export const ProviderDisplayNames = {
 	ocrspace: 'OCR.space',
 	ocrwebservice: 'OcrWebService',
 	octen: 'Octen',
+	okta: 'Okta',
 	ollama: 'Ollama',
 	omnisend: 'Omnisend',
 	onedesk: 'OneDesk',
@@ -2419,6 +2421,7 @@ export type AllProviders =
 	| 'ocrspace'
 	| 'ocrwebservice'
 	| 'octen'
+	| 'okta'
 	| 'ollama'
 	| 'omnisend'
 	| 'onedesk'
