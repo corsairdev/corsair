@@ -450,3 +450,28 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('removes individual joined emails and numeric pickup coordinates from errors', () => {
+	const email = 'customer@example.test';
+	const latitude = 41.23815;
+	const error = new ApiError(
+		{
+			method: 'POST',
+			url: '/fixture',
+			query: { 'email:in': `${email},other@example.test` },
+			body: { latitude },
+		},
+		{
+			url: BASE,
+			ok: false,
+			status: 400,
+			statusText: 'Bad Request',
+			body: { message: `Invalid filter ${email} at ${latitude}`, latitude },
+		},
+		'Bad Request',
+	);
+	const clean = withoutRequestData(error, KEY, BASE);
+	expect(clean.message).toContain('Invalid filter [REDACTED] at [REDACTED]');
+	expect(JSON.stringify(clean.body)).not.toContain(String(latitude));
+	expect(JSON.stringify(clean.body)).not.toContain(email);
+});
