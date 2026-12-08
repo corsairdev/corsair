@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { accuweatherEndpointMeta } from './endpoints/catalog';
 import {
 	AccuweatherManifestSchema,
@@ -116,7 +117,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert.ok(operation);
 		const schema = getAccuweatherInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
