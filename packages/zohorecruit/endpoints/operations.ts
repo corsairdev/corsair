@@ -218,9 +218,6 @@ export function isUsableFile(
 	contentType: string | null | undefined,
 ): boolean {
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	if ((operation.fileTypes ?? []).some((t) => t.includes('html')))
-		return bytes.length > 0 || Boolean(type);
-	if (type.includes('html')) return false;
 	// An empty file is a file when it comes back with a type the route
 	// documents; an empty body without one is a proxy or a dropped answer.
 	if (bytes.byteLength === 0) {
@@ -228,6 +225,8 @@ export function isUsableFile(
 			(t) => t.toLowerCase() === type && type !== '',
 		);
 	}
+	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
+	if (type.includes('html')) return false;
 	const head = new TextDecoder()
 		.decode(bytes.subarray(0, 1024))
 		.replace(/^[\s﻿]+/, '');
