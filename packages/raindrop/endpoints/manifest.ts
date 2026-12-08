@@ -2,7 +2,7 @@ import { z } from 'zod';
 import raindropManifestJson from '../raindrop-manifest.json';
 
 /**
- * raindrop-manifest.json is Raindrop's published OpenAPI spec (https://developer.raindrop.io)
+ * raindrop-manifest.json is written from Raindrop's API documentation (https://developer.raindrop.io; Raindrop publishes no OpenAPI spec),
  * cut down to what this plugin uses: one entry per operation with a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the

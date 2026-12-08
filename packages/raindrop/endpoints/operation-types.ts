@@ -1,4 +1,4 @@
-// Generated from Raindrop's OpenAPI spec (https://developer.raindrop.io,
+// Generated from Raindrop's API documentation (https://developer.raindrop.io,
 // fetched 2026-12-08); raindrop-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
