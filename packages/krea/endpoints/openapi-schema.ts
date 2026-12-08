@@ -379,11 +379,19 @@ function schemaFromOpenApi(
 				if (strict && isRecord(property) && property.readOnly === true)
 					continue;
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
+				// A default Corsair sends when the caller leaves the field out
+				// (Krea's own default would outlast the client timeout).
+				const sendDefault =
+					strict && isRecord(property)
+						? property['x-corsair-send-default']
+						: undefined;
 				shape[name] =
 					strict && required.includes(name)
 						? propertySchema
 						: strict
-							? propertySchema.optional()
+							? sendDefault !== undefined
+								? propertySchema.default(sendDefault as never)
+								: propertySchema.optional()
 							: propertySchema.nullish();
 			}
 			// Unknown keys are kept (see SchemaMode), except in a request object the

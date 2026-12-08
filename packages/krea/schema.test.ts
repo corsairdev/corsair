@@ -147,7 +147,7 @@ describe('risk levels (R8)', () => {
 
 	it('marks every non-GET route other than the read POSTs as a change', () => {
 		// Routes that only read although they are not a GET (a search sent as POST).
-		const readPosts = ['agent.waitForSession'];
+		const readPosts: string[] = ['agent.waitForSession'];
 		const wrong = kreaOperations
 			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
 			.filter(

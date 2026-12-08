@@ -165,7 +165,7 @@ await corsair.krea.api.agent.sendMessage({ prompt: 'Make three square product sh
 
 `agent.waitForSession`
 
-Wait until the Agent turn finishes or `timeoutSeconds` elapses (default 60, maximum 300). Pass the `runId` returned by `send-message` so an earlier turn is not mistaken for this one. Call again when `timedOut` is `true` until `finished` is `true`. A timeout does not stop the turn.
+Wait until the Agent turn finishes or `timeoutSeconds` elapses (1-50 seconds here, default 30; Krea itself allows up to 300, but the client times out at 60 seconds). Pass the `runId` returned by `send-message` so an earlier turn is not mistaken for this one. Call again when `timedOut` is `true` until `finished` is `true`. A timeout does not stop the turn.
 
 **Risk:** `read`
 
@@ -178,7 +178,7 @@ await corsair.krea.api.agent.waitForSession({ sessionId: '5d0e8f3a-1b6c-4e9d-8a2
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `sessionId` | `string` | Yes | Session id returned by agent.sendMessage |
-| `timeoutSeconds` | `number` | No | Seconds to wait (1-50, default 30; Krea allows up to 300, capped here under the client timeout). Call again while `timedOut` is true. |
+| `timeoutSeconds` | `number` | No | Seconds to wait, 1-50 (default 30, sent when omitted). Krea allows up to 300 with a 60-second default, but the client times out at 60 seconds, so a larger value is refused before the call. Call again while `timedOut` is true. |
 | `runId` | `string` | No | runId from agent.sendMessage, so a previous turn's finished status is not mistaken for this one |
 
 
@@ -637,7 +637,7 @@ Generate with ElevenLabs Scribe v2 through Krea. Transcribe the speech in a vide
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.audio.elevenlabsScribe2({ media_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4', media_type: 'video' });
+await corsair.krea.api.audio.elevenlabsScribe2({ media_url: 'https://upload.wikimedia.org/wikipedia/commons/5/52/En-us-hello.ogg', media_type: 'audio' });
 ```
 
 **Input**
@@ -704,7 +704,7 @@ Generate with ElevenLabs Scribe v3 through Krea. Transcribe the speech in a vide
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.audio.elevenlabsScribe3({ media_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4', media_type: 'video' });
+await corsair.krea.api.audio.elevenlabsScribe3({ media_url: 'https://upload.wikimedia.org/wikipedia/commons/5/52/En-us-hello.ogg', media_type: 'audio' });
 ```
 
 **Input**
@@ -962,7 +962,7 @@ Generate with Seed Audio 1.5 (ByteDance) through Krea. Generate up to six minute
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.audio.seedAudio15({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' });
+await corsair.krea.api.audio.seedAudio15({ prompt: 'A calm narrator says: "Welcome to the cabin by the frozen lake." Soft wind in the background.' });
 ```
 
 **Input**
@@ -2110,7 +2110,7 @@ Remove the background of an image with BiRefNet v2 Remove Background. Remove the
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.image.birefnetRemoveBackground({ image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.image.birefnetRemoveBackground({ image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -3043,7 +3043,7 @@ Generate with Grok Imagine 2.0 (xAI) through Krea. xAI's image editing model wit
 ```ts
 await corsair.krea.api.image.grokImagine2Edit({
 	prompt: 'A cinematic glass cabin beside a frozen lake at sunrise',
-	image_urls: ['https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png'],
+	image_urls: ['https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg'],
 });
 ```
 
@@ -3257,7 +3257,7 @@ Generate with Ideogram 4.5 Precise through Krea. Precisely edit an image while p
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.image.ideogram45Precise({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise', image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.image.ideogram45Precise({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise', image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -3393,7 +3393,7 @@ Generate with Ideogram 4.6 Precise through Krea. Precisely edit an image up to 4
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.image.ideogram46Precise({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise', image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.image.ideogram46Precise({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise', image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -4494,7 +4494,7 @@ Remove the background of an image with Photoroom Remove Background. Remove the b
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.image.photoroomRemoveBackground({ image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.image.photoroomRemoveBackground({ image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -4924,7 +4924,7 @@ Generate with Runway Gen-4 Image through Krea. Cinematic image model with refere
 ```ts
 await corsair.krea.api.image.runwayGen4Image({
 	prompt: '@cabin beside a frozen lake at sunrise, cinematic',
-	reference_images: [{ url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png', tag: 'cabin' }],
+	reference_images: [{ url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg', tag: 'cabin' }],
 });
 ```
 
@@ -5003,7 +5003,7 @@ Generate with SeedEdit (ByteDance) through Krea. New frontier model designed for
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.image.seededit({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise', image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.image.seededit({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise', image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -5395,7 +5395,7 @@ Enhance or upscale with Krea Enhance. Cheap creative enhancer for adding new det
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.imageEnhance.krea({ image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.imageEnhance.krea({ image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -5465,7 +5465,7 @@ Enhance or upscale with Krea Enhance Legacy. Krea's generative legacy enhancer. 
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.imageEnhance.kreaLegacy({ image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.imageEnhance.kreaLegacy({ image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -5539,7 +5539,7 @@ Enhance or upscale with Magnific Creative. Best creative enhancer. Max 10K. Retu
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.imageEnhance.magnificCreative({ width: 1024, height: 576, image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.imageEnhance.magnificCreative({ width: 1024, height: 576, image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -5614,7 +5614,7 @@ Enhance or upscale with Magnific Precise. More faithful variant of Magnific. Max
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.imageEnhance.magnificPrecise({ width: 1024, height: 576, image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.imageEnhance.magnificPrecise({ width: 1024, height: 576, image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -5686,7 +5686,7 @@ Enhance or upscale with Topaz Bloom. Creative upscaler that adds new details. Ma
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.imageEnhance.topazBloom({ width: 1024, height: 576, image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.imageEnhance.topazBloom({ width: 1024, height: 576, image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -5759,7 +5759,7 @@ Enhance or upscale with Topaz Bloom 2. Creative upscaler for GenAI images, reima
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.imageEnhance.topazBloom2({ width: 1024, height: 576, image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.imageEnhance.topazBloom2({ width: 1024, height: 576, image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -5839,7 +5839,7 @@ Enhance or upscale with Topaz Image Upscale. Most powerful creative enhancer. Ma
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.imageEnhance.topazGenerative({ width: 1024, height: 576, image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png' });
+await corsair.krea.api.imageEnhance.topazGenerative({ width: 1024, height: 576, image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg' });
 ```
 
 **Input**
@@ -5922,7 +5922,7 @@ Enhance or upscale with Topaz Standard. Powerful faithful upscaler. Up to 22K re
 await corsair.krea.api.imageEnhance.topazStandard({
 	width: 1024,
 	height: 576,
-	image_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png',
+	image_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg',
 	model: 'Standard V2',
 });
 ```
@@ -6227,7 +6227,10 @@ Execute a node app by version ID. The request body should contain the input data
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.nodeApps.execute({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' });
+await corsair.krea.api.nodeApps.execute({
+	id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d',
+	inputs: { prompt: 'A cinematic glass cabin beside a frozen lake at sunrise' },
+});
 ```
 
 **Input**
@@ -6235,6 +6238,7 @@ await corsair.krea.api.nodeApps.execute({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | Node app version id: `node_app_version_id` in nodeApps.list or nodeApps.listVersions (not the app's `id`). |
+| `inputs` | `Record<string, any>` | No | The version's inputs, keyed by the names in its input schema (nodeApps.getVersion), sent as the request body. |
 
 
 
@@ -6714,8 +6718,9 @@ Train a custom style (LoRA) with simplified parameters. Uses intelligent default
 
 ```ts
 await corsair.krea.api.styles.train({
-	name: 'example',
-	urls: ['https://example.com/article'],
+	name: 'Frozen lake cabins',
+	type: 'Style',
+	urls: ['https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg', 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Lovely_Quiet_Lake_%287396351898%29.jpg/1280px-Lovely_Quiet_Lake_%287396351898%29.jpg'],
 });
 ```
 
@@ -8061,7 +8066,7 @@ Generate with Flux Video Edit (Black Forest Labs) through Krea. Edit any clip wi
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.video.fluxVideoEdit({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise', start_video: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4' });
+await corsair.krea.api.video.fluxVideoEdit({ prompt: 'A cinematic glass cabin beside a frozen lake at sunrise', start_video: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
 ```
 
 **Input**
@@ -8605,7 +8610,7 @@ Generate with minimax_h3max_camera through Krea. Returns a pending job: poll job
 ```ts
 await corsair.krea.api.video.h3MaxCameraControls({
 	prompt: 'A cinematic glass cabin beside a frozen lake at sunrise',
-	start_image: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png',
+	start_image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg',
 	camera_trajectory: [{
 		time: 1,
 		distance: 1,
@@ -9717,8 +9722,8 @@ Generate with Video Swap (Krea) through Krea. Replace people, outfits, objects, 
 
 ```ts
 await corsair.krea.api.video.kreaVideoSwap({
-	source_video: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4',
-	references: ['https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755886855-8c3e1f7a-2b9d-4a6e-b5c4-7d1e9f3a2b60-cabin.png'],
+	source_video: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+	references: ['https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg/1280px-Cabin_on_Lake_Side_DSCN1258_Thompson_244_%2847959866601%29.jpg'],
 });
 ```
 
@@ -11330,7 +11335,7 @@ Enhance or upscale with Flux Video Upscale (Black Forest Labs). Super-resolution
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.videoEnhance.fluxVideoUpscale({ video_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4' });
+await corsair.krea.api.videoEnhance.fluxVideoUpscale({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
 ```
 
 **Input**
@@ -11395,7 +11400,7 @@ Enhance or upscale with Runway Ruby. Runway's SDR→HDR converter. True HDR from
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.videoEnhance.runwayRuby({ video_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4' });
+await corsair.krea.api.videoEnhance.runwayRuby({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
 ```
 
 **Input**
@@ -11459,7 +11464,7 @@ Enhance or upscale with SeedVR 2 (ByteDance). Fast video upscaler. Max 4K. Retur
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.videoEnhance.seedvr2({ video_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4' });
+await corsair.krea.api.videoEnhance.seedvr2({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
 ```
 
 **Input**
@@ -11524,7 +11529,7 @@ Enhance or upscale with Topaz Astra 2. Creative diffusion-based video upscaler w
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.videoEnhance.topazAstra2({ video_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4' });
+await corsair.krea.api.videoEnhance.topazAstra2({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
 ```
 
 **Input**
@@ -11600,7 +11605,7 @@ Enhance or upscale with Topaz Hyperion 2.5. Topaz's SDR to HDR conversion model.
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.videoEnhance.topazHyperion({ video_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4' });
+await corsair.krea.api.videoEnhance.topazHyperion({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
 ```
 
 **Input**
@@ -11672,7 +11677,7 @@ Enhance or upscale with Topaz Starlight Fast 3. Fast diffusion-based AI upscaler
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.videoEnhance.topazStarlightFast3({ video_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4' });
+await corsair.krea.api.videoEnhance.topazStarlightFast3({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
 ```
 
 **Input**
@@ -11744,7 +11749,7 @@ Enhance or upscale with Topaz Starlight Precise 2.5. The latest diffusion-based 
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.videoEnhance.topazStarlightPrecise25({ video_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4' });
+await corsair.krea.api.videoEnhance.topazStarlightPrecise25({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
 ```
 
 **Input**
@@ -11816,7 +11821,7 @@ Enhance or upscale with Topaz Video Upscale. Topaz's powerful AI upscaler. Add f
 **Risk:** `destructive`
 
 ```ts
-await corsair.krea.api.videoEnhance.topazVideoUpscale({ video_url: 'https://app-uploads.krea.ai/5e2b9c4a-7d1f-4e8b-a3c6-9f0d2b4e6a17/1796755901412-3f7a2c9e-6b1d-4e8a-9c5f-0a2d7e4b1c83-cabin-flyover.mp4' });
+await corsair.krea.api.videoEnhance.topazVideoUpscale({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
 ```
 
 **Input**

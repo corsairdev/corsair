@@ -209,7 +209,10 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = kreaErrorMessage(error.status, error.statusText, body);
+	// A proxy can send its own reason phrase: it is scrubbed like the body.
+	const scrubbedStatus = scrubSent(error.statusText, sent);
+	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
+	const message = kreaErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -223,7 +226,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,

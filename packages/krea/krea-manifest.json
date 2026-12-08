@@ -327,7 +327,8 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 50,
-            "description": "Seconds to wait (1-50, default 30; Krea allows up to 300, capped here under the client timeout). Call again while `timedOut` is true."
+            "description": "Seconds to wait, 1-50 (default 30, sent when omitted). Krea allows up to 300 with a 60-second default, but the client times out at 60 seconds, so a larger value is refused before the call. Call again while `timedOut` is true.",
+            "x-corsair-send-default": 30
           },
           "runId": {
             "description": "runId from agent.sendMessage, so a previous turn's finished status is not mistaken for this one",
@@ -14459,6 +14460,7 @@
       "summary": "Execute a node app",
       "request": "json",
       "response": "json",
+      "bodyField": "inputs",
       "input": {
         "type": "object",
         "properties": {
@@ -14466,6 +14468,11 @@
             "type": "string",
             "description": "Node app version id: `node_app_version_id` in nodeApps.list or nodeApps.listVersions (not the app's `id`).",
             "x-corsair-in": "path"
+          },
+          "inputs": {
+            "additionalProperties": {},
+            "description": "The version's inputs, keyed by the names in its input schema (nodeApps.getVersion), sent as the request body.",
+            "x-corsair-in": "rawBody"
           }
         },
         "required": ["id"]

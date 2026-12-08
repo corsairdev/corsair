@@ -311,6 +311,36 @@ describe('webhooks', () => {
 		});
 	});
 
+	// The signed URL names the tenant it was sent for; another tenant can't replay it.
+	it.each([
+		['acme', 'https://hooks.example.com/krea?tenantId=acme', true],
+		['globex', 'https://hooks.example.com/krea?tenantId=acme', false],
+		['default', 'https://hooks.example.com/krea?tenantId=acme', false],
+		['acme', 'https://hooks.example.com/krea', false],
+		['default', 'https://hooks.example.com/krea', true],
+	] as const)(
+		'tenant %s, delivery signed for %s: accepted %s',
+		async (tenantId, url, accepted) => {
+			const request = signed(documented, { url });
+			const result = await kreaWebhooksNested.jobs.completed.handler(
+				{ tenantId, options: {} } as unknown as KreaContext,
+				{
+					...request,
+					payload: documented,
+				} as Parameters<typeof kreaWebhooksNested.jobs.completed.handler>[1],
+			);
+			expect(result).toEqual(
+				accepted
+					? { success: true, data: documented }
+					: {
+							success: false,
+							statusCode: 401,
+							error: 'Krea webhook was signed for another tenant',
+						},
+			);
+		},
+	);
+
 	it('throws when the keys cannot load, so Krea retries', async () => {
 		fetchMock.mockImplementation(async () => new Response('', { status: 502 }));
 		const request = signed(documented);

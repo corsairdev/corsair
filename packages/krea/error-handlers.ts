@@ -27,9 +27,9 @@ const READ_ROUTES = new Set(
 
 function isRead(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	// The catalog decides, not the method: a GET that creates a share link
+	// (styles.getShareLink) is not retried.
+	return READ_ROUTES.has(`${error.request?.method} ${error.request?.url}`);
 }
 
 export const errorHandlers = {

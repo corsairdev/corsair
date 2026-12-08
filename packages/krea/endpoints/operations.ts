@@ -264,7 +264,11 @@ export function createKreaOperation<Id extends KreaOperationId>(
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			// Header values too: a 400 can quote the caller's webhook URL.
+			sensitive: [
+				...customerMapKeys(operation.input, parsedInput.data),
+				...Object.values(headers),
+			],
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];

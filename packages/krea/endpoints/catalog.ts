@@ -419,7 +419,7 @@ export const kreaEndpointMeta = {
 	'agent.waitForSession': {
 		riskLevel: 'read',
 		description:
-			'Wait until the Agent turn finishes or `timeoutSeconds` elapses (default 60, maximum 300). Pass the `runId` returned by `send-message` so an earlier turn is not mistaken for this one. Call again when `timedOut` is `true` until `finished` is `true`. A timeout does not stop the turn.',
+			'Wait until the Agent turn finishes or `timeoutSeconds` elapses (1-50 seconds here, default 30; Krea itself allows up to 300, but the client times out at 60 seconds). Pass the `runId` returned by `send-message` so an earlier turn is not mistaken for this one. Call again when `timedOut` is `true` until `finished` is `true`. A timeout does not stop the turn.',
 	},
 	'assets.delete': {
 		riskLevel: 'destructive',

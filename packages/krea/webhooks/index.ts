@@ -179,11 +179,27 @@ export type KreaVerifyOptions = {
 	 * `X-Krea-Webhook-Url` must equal it exactly.
 	 */
 	webhookUrl?: string;
+	/**
+	 * The tenant handling the delivery. The signed `X-Krea-Webhook-Url` must
+	 * name it in its `tenantId` query parameter (no `tenantId`, or
+	 * `tenantId=default`, for the default tenant), so a delivery signed for
+	 * one tenant's URL can't be replayed under another tenant.
+	 */
+	tenantId?: string;
 	/** Keys to check against instead of fetching Krea's JWKS. */
 	jwks?: KreaJwk[];
 	/** Current time in ms, for the 5 minute timestamp window. */
 	now?: number;
 };
+
+/** The tenant a signed webhook URL names: its `tenantId` query parameter, else `default`. */
+function signedTenant(url: string): string | undefined {
+	try {
+		return new URL(url).searchParams.get('tenantId') || 'default';
+	} catch {
+		return undefined;
+	}
+}
 
 /**
  * Krea's check, as its docs give it: the hex SHA-256 of
@@ -222,6 +238,15 @@ export async function verifyKreaWebhookSignature(
 		return {
 			valid: false,
 			error: 'Krea webhook was sent for a different webhook URL',
+		};
+	}
+	if (
+		options.tenantId !== undefined &&
+		signedTenant(url) !== options.tenantId
+	) {
+		return {
+			valid: false,
+			error: 'Krea webhook was signed for another tenant',
 		};
 	}
 	const now = options.now ?? Date.now();
@@ -291,12 +316,14 @@ function webhook(
 					error: 'Invalid Krea job webhook',
 				};
 			}
+			const tenantId = ctx.tenantId ?? 'default';
 			const configured =
-				(ctx.tenantId ?? 'default') === 'default'
+				tenantId === 'default'
 					? ctx.options.webhookUrl?.trim() || undefined
 					: undefined;
 			const verification = await verifyKreaWebhookSignature(request, {
 				webhookUrl: configured,
+				tenantId,
 			});
 			if (verification.retryable) {
 				// Throwing answers 500, which Krea retries for about 10 minutes; a

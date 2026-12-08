@@ -221,3 +221,111 @@ it('caps the Agent wait under the client timeout', async () => {
 	).rejects.toThrow();
 	expect(fetchSpy).not.toHaveBeenCalled();
 });
+
+// The client times out at 60 seconds and Krea's own default wait is 60, so 30 is sent when
+// the caller leaves timeoutSeconds out; an explicit value still wins.
+it.each([
+	[undefined, 30],
+	[50, 50],
+])('sends timeoutSeconds %s as %s on the Agent wait', async (given, sent) => {
+	const session = '4680863c-8850-4cf3-9ace-b59fcdfc27b5';
+	expectCall(
+		'POST',
+		'https://api.krea.ai/agent/wait-for-session',
+		Response.json({
+			sessionId: session,
+			status: 'running',
+			finished: false,
+			timedOut: true,
+		}),
+		(init) => {
+			expect(JSON.parse(String(init?.body))).toEqual({
+				sessionId: session,
+				timeoutSeconds: sent,
+			});
+		},
+	);
+	await expect(
+		api.agent.waitForSession({
+			sessionId: session,
+			...(given === undefined ? {} : { timeoutSeconds: given }),
+		}),
+	).resolves.toMatchObject({ timedOut: true });
+});
+
+// A 400 that quotes the caller's webhook URL (sent as a header) or a proxy reason phrase that
+// repeats a sent value: neither reaches the rebuilt error.
+it('scrubs header values and the status text from an error', async () => {
+	const hook = 'https://hooks.acme-studio.dev/krea/7f3c2a10?tenantId=acme';
+	const prompt = 'A cinematic glass cabin beside a frozen lake at sunrise';
+	expectCall(
+		'POST',
+		'https://api.krea.ai/generate/image/krea/krea-2/medium',
+		Response.json(
+			{ status: 400, message: `Webhook URL ${hook} is not reachable` },
+			{ status: 400, statusText: `Rejected: ${prompt}` },
+		),
+	);
+	const error = await failure(
+		api.image.krea2Medium({
+			webhookUrl: hook,
+			prompt,
+			aspect_ratio: '16:9',
+			resolution: '1K',
+		}),
+	);
+	expect(error.status).toBe(400);
+	expect(error.message).not.toContain(hook);
+	expect(JSON.stringify(error.body)).not.toContain(hook);
+	expect(error.statusText).not.toContain(prompt);
+	expect(error.message).toContain('is not reachable');
+});
+
+// styles.getShareLink is a GET that makes a share link (destructive): a 5xx is not retried.
+it('does not retry a share link GET after a 503', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json(
+				{ status: 503, message: 'Service unavailable' },
+				{ status: 503 },
+			),
+		);
+	await expect(
+		api.styles.getShareLink({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' }),
+	).rejects.toThrow();
+	expect(fetchSpy).toHaveBeenCalledTimes(1);
+});
+
+// A node app's inputs are its own JSON body, keyed by the names nodeApps.getVersion lists.
+it('sends a node app version its inputs as the body', async () => {
+	expectCall(
+		'POST',
+		'https://api.krea.ai/node-apps/cb4a6ec6-2557-4b48-8dd2-44924f865e2d/execute',
+		// The route answers a list of the jobs the run started.
+		Response.json([
+			{
+				job_id: '550e8400-e29b-41d4-a716-446655440000',
+				status: 'queued',
+				created_at: '2026-12-08T19:10:00.000Z',
+				completed_at: null,
+				type: 'node-app',
+				result: null,
+				progress: null,
+			},
+		]),
+		(init) => {
+			expect(JSON.parse(String(init?.body))).toEqual({
+				prompt: 'A cinematic glass cabin beside a frozen lake at sunrise',
+			});
+		},
+	);
+	await expect(
+		api.nodeApps.execute({
+			id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d',
+			inputs: {
+				prompt: 'A cinematic glass cabin beside a frozen lake at sunrise',
+			},
+		}),
+	).resolves.toMatchObject([{ status: 'queued' }]);
+});

@@ -250,7 +250,7 @@ export type KreaOperationInputs = {
 	'agent.waitForSession': {
 		/** Session id returned by agent.sendMessage */
 		sessionId: string;
-		/** Seconds to wait (1-50, default 30; Krea allows up to 300, capped here under the client timeout). Call again while `timedOut` is true. */
+		/** Seconds to wait, 1-50 (default 30, sent when omitted). Krea allows up to 300 with a 60-second default, but the client times out at 60 seconds, so a larger value is refused before the call. Call again while `timedOut` is true. */
 		timeoutSeconds?: number;
 		/** runId from agent.sendMessage, so a previous turn's finished status is not mistaken for this one */
 		runId?: string;
@@ -2312,6 +2312,8 @@ export type KreaOperationInputs = {
 	'nodeApps.execute': {
 		/** Node app version id: `node_app_version_id` in nodeApps.list or nodeApps.listVersions (not the app's `id`). */
 		id: string;
+		/** The version's inputs, keyed by the names in its input schema (nodeApps.getVersion), sent as the request body. */
+		inputs?: Record<string, KreaJsonValue>;
 	};
 	'nodeApps.getVersion': {
 		/** Node app version id: `node_app_version_id` in nodeApps.list or nodeApps.listVersions (not the app's `id`). */
