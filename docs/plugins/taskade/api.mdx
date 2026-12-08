@@ -1,0 +1,802 @@
+---
+title: "Taskade API reference"
+sidebarTitle: "API"
+description: "API reference for the Taskade plugin in Corsair: every `taskade.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Agents
+
+### list
+
+`agents.list`
+
+List the AI agents in a Taskade workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.taskade.api.agents.list({ spaceId: '<workspace id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | The workspace to list agents for. |
+| `filterBy` | `object` | No | Keep only the items whose name contains or equals `value`. |
+
+<AccordionGroup>
+<Accordion title="filterBy full type">
+
+```ts
+{
+  name: {
+    operator: contains | equals,
+    value: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `items` | `object[]` | Yes | The agents, each with its ID, name, description and tools. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string,
+  tools: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### prompt
+
+`agents.prompt`
+
+Send a prompt to a Taskade AI agent and return the agent's reply
+
+**Risk:** `destructive`
+
+```ts
+await corsair.taskade.api.agents.prompt({ spaceId: '<workspace id>', agentId: '<agent id>', prompt: 'Which tasks are overdue?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | The workspace that holds the agent. |
+| `agentId` | `string` | Yes | The agent ID (from `agents.list`). |
+| `prompt` | `string` | Yes | The prompt to send to the agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `summary` | `string` | Yes | The agent's reply. |
+
+
+
+---
+
+## Projects
+
+### archive
+
+`projects.archive`
+
+Archive a Taskade project (projects.restore undoes it)
+
+**Risk:** `write`
+
+```ts
+await corsair.taskade.api.projects.archive({ projectId: '<project id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project ID (from `projects.list`). |
+
+Archived projects leave `projects.list`. `projects.restore` brings one back.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `item` | `object` | Yes | The project ID and name. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  id: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`projects.create`
+
+Create a Taskade project from Markdown
+
+**Risk:** `write`
+
+```ts
+await corsair.taskade.api.projects.create({ spaceId: '<workspace id>', content: '# Launch plan\n\n- Write the brief\n- Review the draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | The workspace to create the project in. |
+| `content` | `string` | Yes | Markdown content for the project. |
+| `view` | `list \| table \| board \| calendar \| mindmap` | No | The view the project opens in. Taskade uses `list` when it is left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `item` | `object` | Yes | The project ID and name. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  id: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Get a Taskade project by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.taskade.api.projects.get({ projectId: '<project id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project ID (from `projects.list`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `item` | `object` | Yes | The project. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  id: string,
+  name?: string,
+  icon?: {
+    type: emoji,
+    value: string
+  } | null,
+  completed?: boolean,
+  archived?: boolean,
+  color?: string | null,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List the projects in a Taskade workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.taskade.api.projects.list({ spaceId: '<workspace id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | The workspace to list projects for. |
+| `completed` | `boolean` | No | `false` lists open projects only, `true` completed ones only. Leave it out for both. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `items` | `object[]` | Yes | The projects of the workspace. Archived projects are left out. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  id: string,
+  name?: string,
+  icon?: {
+    type: emoji,
+    value: string
+  } | null,
+  completed?: boolean,
+  archived?: boolean,
+  color?: string | null,
+  tags?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restore
+
+`projects.restore`
+
+Restore an archived Taskade project
+
+**Risk:** `write`
+
+```ts
+await corsair.taskade.api.projects.restore({ projectId: '<project id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project ID (from `projects.list`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `item` | `object` | Yes | The project ID and name. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  id: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### complete
+
+`tasks.complete`
+
+Mark a Taskade task as complete
+
+**Risk:** `write`
+
+```ts
+await corsair.taskade.api.tasks.complete({ projectId: '<project id>', taskId: '<task id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project ID (from `projects.list`). |
+| `taskId` | `string` | Yes | The task ID (from `tasks.list`). |
+
+A repeating task moves its due date forward instead. `item.recurred` says which one happened.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `item` | `object` | Yes | The task. `recurred` is true when the task repeats: Taskade moved its due date forward instead of checking it off. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  id: string,
+  text?: string,
+  completed?: boolean,
+  recurred: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`tasks.create`
+
+Create 1 to 20 tasks in a Taskade project
+
+**Risk:** `write`
+
+```ts
+await corsair.taskade.api.tasks.create({
+	projectId: '<project id>',
+	tasks: [{ content: 'Send the weekly report' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project ID (from `projects.list`). |
+| `tasks` | `object[]` | Yes | 1 to 20 tasks. Each has `content` (at most 2000 characters). A task with `taskId` goes before, after or inside that task, by `placement`. Any other task goes at the end of the project. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```ts
+(
+  {
+    content: string,
+    contentType?: text/markdown | text/plain,
+    taskId: string,
+    placement: beforebegin | afterbegin | beforeend | afterend,
+    fields?: Record<string, any>
+  } | {
+    content: string,
+    contentType?: text/markdown | text/plain,
+    placement?: afterbegin | beforeend,
+    fields?: Record<string, any>
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `items` | `object[]` | Yes | The new tasks. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  id: string,
+  text?: string,
+  completed?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`tasks.list`
+
+List the tasks in a Taskade project, with cursor pagination and field filters
+
+**Risk:** `read`
+
+```ts
+await corsair.taskade.api.tasks.list({ projectId: '<project id>', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project ID (from `projects.list`). |
+| `limit` | `number` | No | Tasks per page, 1 to 1000. Taskade returns 100 when it is left out. |
+| `after` | `string` | No | Cursor: the task ID to list after. Do not combine with `before`. |
+| `before` | `string` | No | Cursor: the task ID to list before. Do not combine with `after`. |
+| `completed` | `boolean` | No | `false` lists open tasks only, `true` completed ones only. Leave it out for both. |
+| `fields` | `boolean` | No | `true` adds each task's custom field values in `fields`, and `fieldIds` to the reply. |
+| `filter` | `Record<string, any>` | No | Rows to keep, keyed by field name or `text`, for example `{ Value: { $gte: 5000 } }`. |
+| `taskIds` | `string[]` | No | Return only these tasks (1 to 100 IDs). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `items` | `object[]` | Yes | The tasks. A subtask has the `parentId` of its parent. |
+| `fieldIds` | `Record<string, string>` | No | Field name to field ID. Only when the call sets `fields: true`. |
+| `hasNextPage` | `boolean` | No | True when more tasks follow. Only when the call sets `fields`, `filter` or `taskIds`. |
+| `nextCursor` | `string \| null` | No | Pass it as `after` for the next page. Only when the call sets `fields`, `filter` or `taskIds`. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  id: string,
+  text: string,
+  parentId?: string,
+  completed: boolean,
+  fields?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### uncomplete
+
+`tasks.uncomplete`
+
+Mark a Taskade task as incomplete
+
+**Risk:** `write`
+
+```ts
+await corsair.taskade.api.tasks.uncomplete({ projectId: '<project id>', taskId: '<task id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project ID (from `projects.list`). |
+| `taskId` | `string` | Yes | The task ID (from `tasks.list`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `item` | `object` | Yes | The task. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  id: string,
+  text?: string,
+  completed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`tasks.update`
+
+Replace a Taskade task's text
+
+**Risk:** `write`
+
+```ts
+await corsair.taskade.api.tasks.update({ projectId: '<project id>', taskId: '<task id>', content: 'Send the weekly report on Friday' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project ID (from `projects.list`). |
+| `taskId` | `string` | Yes | The task ID (from `tasks.list`). |
+| `content` | `string` | Yes | The new text: one line, 1 to 2000 characters. |
+| `contentType` | `text/markdown \| text/plain` | No | How Taskade reads `content`. The plugin sends `text/markdown` when it is left out. |
+
+Replaces the text only. The text is one line of 1 to 2000 characters.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `item` | `object` | Yes | The task. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  id: string,
+  text?: string,
+  completed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Register a signed Taskade webhook for one or more events (Pro plan or higher)
+
+**Risk:** `write`
+
+```ts
+await corsair.taskade.api.webhooks.create({
+	targetUrl: 'https://example.com/webhooks/taskade',
+	events: ['task.due', 'task.assigned'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetUrl` | `string` | Yes | The HTTPS URL that receives the deliveries. It is also the registration ID. |
+| `events` | `(task.due \| comment.created \| task.assigned \| project.created \| project.assigned \| project.joined)[]` | Yes | The events to send to `targetUrl`. |
+| `spaceIds` | `string[]` | No | The workspaces to receive events from. Empty or left out means all of them. |
+
+Needs the Pro plan or higher (402 otherwise) and a verified account email. The target URL must use https.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `webhook` | `object` | Yes | The registration. |
+| `secret` | `string` | Yes | The signing secret. Taskade shows it once: store it as the webhook secret. |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```ts
+{
+  id: string,
+  url: string,
+  events: (task.due | comment.created | task.assigned | project.created | project.assigned | project.joined)[],
+  spaceIds: string[],
+  createdAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a signed Taskade webhook by its target URL
+
+**Risk:** `destructive`
+
+```ts
+await corsair.taskade.api.webhooks.delete({ id: 'https://example.com/webhooks/taskade' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The registration ID, which is its target URL (not encoded). |
+
+The id is the target URL. `deleted` is false when no registration had that id.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `deleted` | `boolean` | Yes | False when no registration had that ID. |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List the signed Taskade webhooks of the account
+
+**Risk:** `read`
+
+```ts
+await corsair.taskade.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `items` | `object[]` | Yes | The registrations of the account. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  id: string,
+  url: string,
+  events: (task.due | comment.created | task.assigned | project.created | project.assigned | project.joined)[],
+  spaceIds: string[],
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspaces
+
+### list
+
+`workspaces.list`
+
+List the Taskade workspaces the token can reach
+
+**Risk:** `read`
+
+```ts
+await corsair.taskade.api.workspaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterBy` | `object` | No | Keep only the items whose name contains or equals `value`. |
+
+<AccordionGroup>
+<Accordion title="filterBy full type">
+
+```ts
+{
+  name: {
+    operator: contains | equals,
+    value: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | Always `true` on success. |
+| `items` | `object[]` | Yes | The workspaces, each with its ID and name. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

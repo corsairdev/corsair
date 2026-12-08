@@ -1,0 +1,446 @@
+---
+title: "Taskade webhooks"
+sidebarTitle: "Webhooks"
+description: "Taskade incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Taskade plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/taskade/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `comments`
+  - `created` (`comments.created`)
+- `projects`
+  - `assigned` (`projects.assigned`)
+  - `created` (`projects.created`)
+  - `joined` (`projects.joined`)
+- `tasks`
+  - `assigned` (`tasks.assigned`)
+  - `due` (`tasks.due`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Comments
+
+### Created
+
+`comments.created`
+
+A comment is added to a task
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectName` | `string \| null` | No | The project name. |
+| `projectId` | `string \| null` | No | The project ID. |
+| `nodeId` | `string \| null` | No | The ID of the task that got the comment. |
+| `nodeText` | `string \| null` | No | The text of the task that got the comment. |
+| `commenterDisplayName` | `string \| null` | No | The display name of the commenter. |
+| `commenterHandle` | `string \| null` | No | The handle of the commenter. |
+| `commentBody` | `string` | Yes | The comment. |
+| `commentBodyType` | `string \| null` | No | The format of `commentBody`. |
+| `assignees` | `any[] \| null` | No | The assignees of the task. |
+| `mentionedHandles` | `any[] \| null` | No | The handles that the comment mentions. |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  projectName?: string | null,
+  projectId?: string | null,
+  nodeId?: string | null,
+  nodeText?: string | null,
+  commenterDisplayName?: string | null,
+  commenterHandle?: string | null,
+  commentBody: string,
+  commentBodyType?: string | null,
+  assignees?: any[] | null,
+  mentionedHandles?: any[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+taskade({
+    webhookHooks: {
+        comments: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Projects
+
+### Assigned
+
+`projects.assigned`
+
+A project is assigned to someone
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceName` | `string \| null` | No | The workspace name. |
+| `spaceId` | `string \| null` | No | The workspace ID. |
+| `projectName` | `string \| null` | No | The project name. |
+| `projectId` | `string \| null` | No | The project ID. |
+| `assignerName` | `string \| null` | No | The name of the person who assigned the project. |
+| `assigneeName` | `string \| null` | No | The name of the assignee. |
+| `assigneeId` | `string` | Yes | The user ID of the assignee. |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  spaceName?: string | null,
+  spaceId?: string | null,
+  projectName?: string | null,
+  projectId?: string | null,
+  assignerName?: string | null,
+  assigneeName?: string | null,
+  assigneeId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+taskade({
+    webhookHooks: {
+        projects: {
+            assigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`projects.created`
+
+A project is created
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceName` | `string \| null` | No | The workspace name. |
+| `spaceId` | `string \| null` | No | The workspace ID. |
+| `projectName` | `string \| null` | No | The project name. |
+| `projectId` | `string \| null` | No | The project ID. |
+| `creatorName` | `string` | Yes | The name of the person who created the project. |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  spaceName?: string | null,
+  spaceId?: string | null,
+  projectName?: string | null,
+  projectId?: string | null,
+  creatorName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+taskade({
+    webhookHooks: {
+        projects: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Joined
+
+`projects.joined`
+
+Someone joins a project
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| null` | No | The workspace ID. |
+| `projectName` | `string \| null` | No | The project name. |
+| `projectId` | `string \| null` | No | The project ID. |
+| `joinerName` | `string \| null` | No | The name of the person who joined. |
+| `joinerUserId` | `string` | Yes | The user ID of the person who joined. |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  spaceId?: string | null,
+  projectName?: string | null,
+  projectId?: string | null,
+  joinerName?: string | null,
+  joinerUserId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+taskade({
+    webhookHooks: {
+        projects: {
+            joined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tasks
+
+### Assigned
+
+`tasks.assigned`
+
+A task is assigned to someone
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectName` | `string \| null` | No | The project name. |
+| `projectId` | `string \| null` | No | The project ID. |
+| `assignerName` | `string \| null` | No | The name of the person who assigned the task. |
+| `assignedNodes` | `object[]` | Yes | The assigned tasks, each with `nodeId`, `nodeText`, `isCompleted` and `assignees`. |
+| `nodes` | `object[] \| null` | No | A copy of `assignedNodes`. |
+
+<AccordionGroup>
+<Accordion title="assignedNodes full type">
+
+```ts
+{
+  nodeId?: string | null,
+  nodeText?: string | null,
+  isCompleted?: boolean | null,
+  assignees?: any[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```ts
+{
+  nodeId?: string | null,
+  nodeText?: string | null,
+  isCompleted?: boolean | null,
+  assignees?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  projectName?: string | null,
+  projectId?: string | null,
+  assignerName?: string | null,
+  assignedNodes: {
+    nodeId?: string | null,
+    nodeText?: string | null,
+    isCompleted?: boolean | null,
+    assignees?: any[] | null
+  }[],
+  nodes?: {
+    nodeId?: string | null,
+    nodeText?: string | null,
+    isCompleted?: boolean | null,
+    assignees?: any[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+taskade({
+    webhookHooks: {
+        tasks: {
+            assigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Due
+
+`tasks.due`
+
+A task's due date arrives
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceName` | `string \| null` | No | The workspace name. |
+| `spaceId` | `string \| null` | No | The workspace ID. |
+| `projectName` | `string \| null` | No | The project name. |
+| `projectId` | `string \| null` | No | The project ID. |
+| `id` | `string \| null` | No | The task ID. |
+| `text` | `string` | Yes | The task text. |
+| `isCompleted` | `boolean` | Yes | True when the task is complete. |
+| `assignees` | `any[] \| null` | No | The assignees of the task. |
+| `taskStartDate` | `string \| null` | No | The start date of the task. |
+| `taskStartTime` | `string \| null` | No | The start time of the task. |
+| `taskStartTimezone` | `string \| null` | No | The time zone of the start time. |
+| `taskEndDate` | `string \| null` | No | The end date of the task. |
+| `taskEndTime` | `string \| null` | No | The end time of the task. |
+| `taskEndTimezone` | `string \| null` | No | The time zone of the end time. |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  spaceName?: string | null,
+  spaceId?: string | null,
+  projectName?: string | null,
+  projectId?: string | null,
+  id?: string | null,
+  text: string,
+  isCompleted: boolean,
+  assignees?: any[] | null,
+  taskStartDate?: string | null,
+  taskStartTime?: string | null,
+  taskStartTimezone?: string | null,
+  taskEndDate?: string | null,
+  taskEndTime?: string | null,
+  taskEndTimezone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+taskade({
+    webhookHooks: {
+        tasks: {
+            due: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

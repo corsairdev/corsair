@@ -1,0 +1,65 @@
+displayName: Taskade
+domain: taskade.com
+description: List Taskade workspaces and projects, create projects from Markdown, create, update and complete tasks, prompt AI agents, and receive signed webhooks.
+recommendedAuth: api_key
+overviewNote: |
+  Create a personal access token in Taskade under Settings > API. The plugin sends it as `Authorization: Bearer <token>` to `https://www.taskade.com/api/v2`. A token with a space, a line break or a non-ASCII character is refused before any request, and no error message contains the token.
+
+  - **Ids.** `workspaces.list` gives the `spaceId` for `projects.list`, `projects.create` and `agents.list`. `projects.list` gives the `projectId` for the task operations.
+  - **Pagination.** `tasks.list` returns up to `limit` tasks (default 100, at most 1000). Pass the last task id as `after` for the next page. With `fields`, `filter` or `taskIds`, the reply also has `hasNextPage` and `nextCursor`.
+  - **Rate limit.** Taskade allows 40 requests per 60 seconds for each IP address. Core retries a 429 and waits for `Retry-After`.
+  - **Agents.** Each `agents.prompt` call spends AI credits on the Taskade account, so it is marked `destructive`.
+  - **Webhooks.** `webhooks.create` needs the Pro plan or higher and returns the signing secret once. Pass it to `taskade({ webhookSecret })` or store it as the account's `webhook_signature`. Each delivery is checked against `X-Taskade-Signature-V2` and `X-Taskade-Timestamp`, and a timestamp older than 5 minutes is refused. A delivery has no event name, so each handler matches on a field that only its event carries.
+examples:
+  read:
+    path: tasks.list
+    title: List the open tasks in a project
+    args: {"projectId": "<project id>", "completed": false}
+  write:
+    path: tasks.create
+    title: Add a task to a project
+    args: {"projectId": "<project id>", "tasks": [{"content": "Send the weekly report"}]}
+exampleWebhook:
+  path: tasks.due
+  note: React when the due date of a Taskade task arrives.
+  after: |
+    console.log('Task due:', result.data?.text);
+apiExamples:
+  workspaces.list:
+    args: {}
+  projects.list:
+    args: {"spaceId": "<workspace id>"}
+  projects.get:
+    args: {"projectId": "<project id>"}
+  projects.create:
+    args: {"spaceId": "<workspace id>", "content": "# Launch plan\n\n- Write the brief\n- Review the draft"}
+  projects.archive:
+    args: {"projectId": "<project id>"}
+  projects.restore:
+    args: {"projectId": "<project id>"}
+  tasks.list:
+    args: {"projectId": "<project id>", "limit": 50}
+  tasks.create:
+    args: {"projectId": "<project id>", "tasks": [{"content": "Send the weekly report"}]}
+  tasks.update:
+    args: {"projectId": "<project id>", "taskId": "<task id>", "content": "Send the weekly report on Friday"}
+  tasks.complete:
+    args: {"projectId": "<project id>", "taskId": "<task id>"}
+  tasks.uncomplete:
+    args: {"projectId": "<project id>", "taskId": "<task id>"}
+  agents.list:
+    args: {"spaceId": "<workspace id>"}
+  agents.prompt:
+    args: {"spaceId": "<workspace id>", "agentId": "<agent id>", "prompt": "Which tasks are overdue?"}
+  webhooks.create:
+    args: {"targetUrl": "https://example.com/webhooks/taskade", "events": ["task.due", "task.assigned"]}
+  webhooks.list:
+    args: {}
+  webhooks.delete:
+    args: {"id": "https://example.com/webhooks/taskade"}
+apiNotes:
+  projects.archive: 'Archived projects leave `projects.list`. `projects.restore` brings one back.'
+  tasks.complete: 'A repeating task moves its due date forward instead. `item.recurred` says which one happened.'
+  tasks.update: 'Replaces the text only. The text is one line of 1 to 2000 characters.'
+  webhooks.create: 'Needs the Pro plan or higher (402 otherwise) and a verified account email. The target URL must use https.'
+  webhooks.delete: 'The id is the target URL. `deleted` is false when no registration had that id.'
