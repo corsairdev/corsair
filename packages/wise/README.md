@@ -45,6 +45,7 @@ pnpm add @corsair-dev/wise
 | `profiles.updatePersonal` | `wise.api.profiles.updatePersonal` | `write` | Update a personal profile. Wise PUT /profiles/{profileId}/personal-profile. |
 | `quotes.compare` | `wise.api.quotes.compare` | `read` | Request a comparison quote. Wise GET /comparisons. |
 | `quotes.create` | `wise.api.quotes.create` | `read` | Create a quote (unauthenticated). Wise POST /quotes. |
+| `quotes.createForProfile` | `wise.api.quotes.createForProfile` | `write` | Create a profile quote for a transfer. Wise POST /profiles/{profileId}/quotes. |
 | `rates.list` | `wise.api.rates.list` | `read` | Retrieve current rates. Wise GET /rates. |
 | `transfers.cancel` | `wise.api.transfers.cancel` | `destructive` | Cancel a transfer. Wise PUT /transfers/{transferId}/cancel. |
 | `transfers.create` | `wise.api.transfers.create` | `destructive` | Create a transfer. Wise POST /transfers. |

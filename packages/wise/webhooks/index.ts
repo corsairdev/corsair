@@ -5,6 +5,7 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
+import { resolveWiseConnection } from '../auth';
 import type { InternalWisePlugin, WiseContext } from '../index';
 import { wiseEventTypes } from './event-types';
 import { wiseSigningKeys } from './public-keys';
@@ -59,16 +60,15 @@ export function verifyWiseSignature(
 	return verify('RSA-SHA256', Buffer.from(rawBody), publicKey, signed);
 }
 
-function authenticated(
+async function authenticated(
 	ctx: WiseContext,
 	request: import('corsair/core').WebhookRequest<Event>,
 ) {
 	if (request.hubVerified === true) return true;
 	const signed = signature(request.headers);
 	const raw = request.rawBody;
-	const key = ctx.options.sandbox
-		? wiseSigningKeys.sandbox
-		: wiseSigningKeys.production;
+	const { sandbox } = await resolveWiseConnection(ctx);
+	const key = sandbox ? wiseSigningKeys.sandbox : wiseSigningKeys.production;
 	return Boolean(signed && raw && verifyWiseSignature(raw, signed, key));
 }
 
@@ -81,8 +81,8 @@ export function protectWiseWebhookHooks(hooks: Hooks): Hooks {
 	return {
 		events: {
 			receive: {
-				before(ctx, request) {
-					return authenticated(ctx, request)
+				async before(ctx, request) {
+					return (await authenticated(ctx, request))
 						? before.call(hook, ctx, request)
 						: { ctx, args: request, continue: true };
 				},
@@ -95,7 +95,7 @@ export function protectWiseWebhookHooks(hooks: Hooks): Hooks {
 const receive: CorsairWebhook<WiseContext, Event, Event> = {
 	match: matchWiseWebhook,
 	handler: async (ctx, request) => {
-		if (!authenticated(ctx, request)) {
+		if (!(await authenticated(ctx, request))) {
 			return {
 				success: false,
 				statusCode: 401,

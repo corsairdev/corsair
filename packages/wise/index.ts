@@ -135,9 +135,10 @@ export function wise<const T extends WisePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: WiseKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source !== 'endpoint' || ctx.meteredOperationId === 'quotes.create')
 				return '';
-			if (options.key) return options.key;
+			if (isDefaultTenant && options.key) return options.key;
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (!storedKey) throw new AuthMissingError('wise', 'api_key');
 			return storedKey;
