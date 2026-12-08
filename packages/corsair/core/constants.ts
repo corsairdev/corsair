@@ -231,6 +231,7 @@ export const BaseProviders = [
 	'craftmypdf',
 	'crawl4ai',
 	'crisp',
+	'crowdin',
 	'crowterminal',
 	'currencyapi',
 	'currencyscoop',
@@ -1219,6 +1220,7 @@ export const ProviderDisplayNames = {
 	craftmypdf: 'CraftMyPDF',
 	crawl4ai: 'Crawl4AI',
 	crisp: 'Crisp',
+	crowdin: 'Crowdin',
 	crowterminal: 'CrowTerminal',
 	currencyapi: 'currencyapi',
 	currencyscoop: 'CurrencyScoop',
@@ -2214,6 +2216,7 @@ export type AllProviders =
 	| 'craftmypdf'
 	| 'crawl4ai'
 	| 'crisp'
+	| 'crowdin'
 	| 'crowterminal'
 	| 'currencyapi'
 	| 'currencyscoop'
