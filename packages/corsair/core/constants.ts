@@ -75,6 +75,7 @@ export const BaseProviders = [
 	'attio',
 	'auth0',
 	'autom',
+	'avoma',
 	'aws',
 	'ayrshare',
 	'azuredevops',
@@ -1002,6 +1003,7 @@ export const ProviderDisplayNames = {
 	attio: 'Attio',
 	auth0: 'Auth0',
 	autom: 'Autom',
+	avoma: 'Avoma',
 	aws: 'AWS',
 	ayrshare: 'Ayrshare',
 	azuredevops: 'Azure DevOps',
@@ -1936,6 +1938,7 @@ export type AllProviders =
 	| 'attio'
 	| 'auth0'
 	| 'autom'
+	| 'avoma'
 	| 'aws'
 	| 'ayrshare'
 	| 'azuredevops'
