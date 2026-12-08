@@ -121,8 +121,12 @@ export function coinranking<const T extends CoinrankingPluginOptions>(
 			const { DEFAULT: callerDefault, ...callerHandlers } =
 				options.errorHandlers || {};
 			return {
-				...specificDefaults,
 				...callerHandlers,
+				...Object.fromEntries(
+					Object.entries(specificDefaults).filter(
+						([name]) => !Object.hasOwn(callerHandlers, name),
+					),
+				),
 				DEFAULT: callerDefault || builtInDefault,
 			};
 		})(),

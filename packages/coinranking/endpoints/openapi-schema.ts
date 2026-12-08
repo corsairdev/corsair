@@ -473,9 +473,23 @@ function buildInputSchema(
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	const input =
+		operation.request === 'none' && schema instanceof z.ZodObject
+			? schema.strict()
+			: schema;
+	if (operation.id !== 'coins.ohlcv') return input;
+	return input.refine(
+		(args) =>
+			isRecord(args) &&
+			(args.to === undefined ||
+				(typeof args.from === 'number' &&
+					typeof args.to === 'number' &&
+					args.to > args.from)),
+		{
+			path: ['to'],
+			message: 'The to timestamp requires an earlier from timestamp',
+		},
+	);
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

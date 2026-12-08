@@ -14,6 +14,16 @@ const api = createCorsair({
 
 afterEach(() => jest.restoreAllMocks());
 
+let fetchSpy: jest.SpyInstance<
+	ReturnType<typeof fetch>,
+	Parameters<typeof fetch>
+>;
+beforeEach(() => {
+	fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected fetch'));
+});
+
 function expectGet(
 	url: string,
 	body: object,
@@ -161,4 +171,42 @@ it('returns an exhausted credit response after one request', async () => {
 		rateLimitLimit: 100,
 	});
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('keeps documented missing asset prices and historical paging', async () => {
+	const assets = {
+		data: { stocks: [{ symbol: 'AAPL', sparkline: ['235.74', null] }] },
+	};
+	expectGet(
+		'https://api.coinranking.com/v2/assets?types%5B%5D=stocks&limit=1',
+		assets,
+	);
+	await expect(
+		api.assets.list({ types: ['stocks'], limit: 1 }),
+	).resolves.toEqual(assets);
+
+	const page = { data: { ohlc: [], paging: { next: 1609545600 } } };
+	expectGet(
+		'https://api.coinranking.com/v2/coin/Qwsogvtv82FCd/ohlcv?from=1609459200&to=1609632000',
+		page,
+	);
+	await expect(
+		api.coins.ohlcv({
+			uuid: 'Qwsogvtv82FCd',
+			from: 1609459200,
+			to: 1609632000,
+		}),
+	).resolves.toEqual(page);
+
+	await expect(
+		api.coins.ohlcv({ uuid: 'Qwsogvtv82FCd', to: 1609459200 }),
+	).rejects.toThrow(/Invalid input/);
+	await expect(
+		api.coins.ohlcv({
+			uuid: 'Qwsogvtv82FCd',
+			from: 1609459200,
+			to: 1609459200,
+		}),
+	).rejects.toThrow(/Invalid input/);
+	expect(fetchSpy).toHaveBeenCalledTimes(2);
 });

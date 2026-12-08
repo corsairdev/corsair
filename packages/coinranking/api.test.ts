@@ -15,6 +15,6 @@ if (!key)
 			symbols: ['BTC'],
 			limit: 1,
 		});
-		expect(result.data).toBeDefined();
+		expect(result.data?.coins?.[0]?.symbol).toBe('BTC');
 	});
 });

@@ -487,12 +487,14 @@ export function createCoinrankingOperation<Id extends CoinrankingOperationId>(
 		}
 
 		// Inputs and results hold cryptocurrency and market data: log only which operation ran.
-		await logEventFromContext(
-			ctx,
-			'coinranking.operation',
-			{ operationId: id },
-			'completed',
-		);
+		if (ctx.database) {
+			await logEventFromContext(
+				ctx,
+				'coinranking.operation',
+				{ operationId: id },
+				'completed',
+			);
+		}
 		return parsedOutput.data as CoinrankingOperationOutputs[Id];
 	};
 }

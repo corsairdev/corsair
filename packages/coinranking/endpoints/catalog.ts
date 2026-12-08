@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from Coinranking's REST reference:
+// Generated with endpoints/operation-types.ts from Coinranking's OpenAPI spec:
 // one entry per operation in coinranking-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {

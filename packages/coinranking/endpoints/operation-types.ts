@@ -1,8 +1,8 @@
-// Generated from Coinranking's REST reference (https://coinranking.com/api/documentation/export/full.md,
+// Generated from Coinranking's OpenAPI spec (https://coinranking.com/api/documentation/export/full.md,
 // fetched 2026-12-08); coinranking-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
-// make every field optional and nullable and keep unknown fields, matching how
-// the zod output schemas parse. Regenerate rather than edit.
+// make every declared field optional and nullable. Zod preserves additional
+// response fields at runtime. Regenerate rather than edit.
 
 export type CoinrankingJsonValue =
 	| null
@@ -815,8 +815,8 @@ export type CoinrankingOperationInputs = {
 			| '5y';
 		/** UUIDs to filter the list on. If you know the UUIDs of the coins you want to fetch, you can use this filter to get the specific coins. Uuids does not work in combination with tag. If you use both filters, the tag filter takes precedence. */
 		uuids?: Array<string>;
-		/** Tag to filter the list on. If you provide a tag, this takes precedence over the uuids filter. We have many tags you can check out. Allowed values: defi stablecoin nft many more... */
-		tag?: 'defi' | 'stablecoin' | 'nft' | 'many' | 'more...';
+		/** Filter the list by a tag slug such as defi, stablecoin, or nft. When supplied, the tag takes precedence over the UUID filter. */
+		tag?: string;
 	};
 	'stats.get': {
 		/** UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
@@ -905,7 +905,7 @@ export type CoinrankingOperationOutputs = {
 				price?: string | null;
 				listedAt?: number | null;
 				change?: string | null;
-				sparkline?: Array<string> | null;
+				sparkline?: Array<string | null> | null;
 				allTimeHigh?: {
 					price?: string | null;
 					timestamp?: number | null;
@@ -924,7 +924,7 @@ export type CoinrankingOperationOutputs = {
 				price?: string | null;
 				listedAt?: number | null;
 				change?: string | null;
-				sparkline?: Array<string> | null;
+				sparkline?: Array<string | null> | null;
 				allTimeHigh?: {
 					price?: string | null;
 					timestamp?: number | null;
@@ -943,7 +943,7 @@ export type CoinrankingOperationOutputs = {
 				price?: string | null;
 				listedAt?: number | null;
 				change?: string | null;
-				sparkline?: Array<string> | null;
+				sparkline?: Array<string | null> | null;
 				allTimeHigh?: {
 					price?: string | null;
 					timestamp?: number | null;
@@ -962,7 +962,7 @@ export type CoinrankingOperationOutputs = {
 				price?: string | null;
 				listedAt?: number | null;
 				change?: string | null;
-				sparkline?: Array<string> | null;
+				sparkline?: Array<string | null> | null;
 				allTimeHigh?: {
 					price?: string | null;
 					timestamp?: number | null;
@@ -981,7 +981,7 @@ export type CoinrankingOperationOutputs = {
 				price?: string | null;
 				listedAt?: number | null;
 				change?: string | null;
-				sparkline?: Array<string> | null;
+				sparkline?: Array<string | null> | null;
 				allTimeHigh?: {
 					price?: string | null;
 					timestamp?: number | null;
@@ -1000,7 +1000,7 @@ export type CoinrankingOperationOutputs = {
 				price?: string | null;
 				listedAt?: number | null;
 				change?: string | null;
-				sparkline?: Array<string> | null;
+				sparkline?: Array<string | null> | null;
 				allTimeHigh?: {
 					price?: string | null;
 					timestamp?: number | null;
@@ -1316,6 +1316,10 @@ export type CoinrankingOperationOutputs = {
 				'24hVolume'?: string | null;
 				intervalVolume?: string | null;
 			}> | null;
+			paging?: {
+				/** Use as from to continue this historical window. Null on the last page. */
+				next?: number | null;
+			} | null;
 		} | null;
 	};
 	'coins.price': {
@@ -2255,6 +2259,9 @@ export type CoinrankingOperationOutputs = {
 				iconUrl?: string | null;
 				numberOfCoins?: number | null;
 			}> | null;
+			commodities?: Array<Record<string, CoinrankingJsonValue>> | null;
+			indices?: Array<Record<string, CoinrankingJsonValue>> | null;
+			stocks?: Array<Record<string, CoinrankingJsonValue>> | null;
 		} | null;
 	};
 	'stats.bitcoinDominanceHistory': {

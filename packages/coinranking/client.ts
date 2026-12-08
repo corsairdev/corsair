@@ -99,8 +99,15 @@ export function baseUrlOf(ctx: CoinrankingCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return COINRANKING_API_BASE;
 	const url = new URL(configured);
-	if (url.href.includes('?') || url.href.includes('#')) {
-		throw new Error('Coinranking baseUrl cannot include a query or fragment');
+	if (
+		url.username ||
+		url.password ||
+		url.href.includes('?') ||
+		url.href.includes('#')
+	) {
+		throw new Error(
+			'Coinranking baseUrl cannot include credentials, a query or a fragment',
+		);
 	}
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
@@ -378,9 +385,9 @@ export function coinrankingRequestUrl(
 
 function retryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
-	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+	if (/^\d+$/.test(value.trim())) return Number(value) * 1000;
+	const date = Date.parse(value);
+	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
 }
 
 /**
