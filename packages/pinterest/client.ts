@@ -322,7 +322,6 @@ export function pinterestErrorMessage(
 			: {};
 	let reason =
 		textOf(fields.message) ??
-		textOf(fields.message) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??
