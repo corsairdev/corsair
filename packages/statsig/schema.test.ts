@@ -1,3 +1,4 @@
+import { createCorsair, getStructuredSchema } from 'corsair';
 import { statsigEndpointMeta } from './endpoints/catalog';
 import {
 	StatsigManifestSchema,
@@ -10,6 +11,7 @@ import {
 	getStatsigOutputSchema,
 } from './endpoints/openapi-schema';
 import { STATSIG_OPERATION_IDS } from './endpoints/operation-types';
+import { statsig } from './index';
 
 const ids = statsigOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 371;
@@ -200,4 +202,31 @@ describe('risk levels (R8)', () => {
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+it('exposes editable rule members while dropping a returned rollout field', () => {
+	const schema = getStructuredSchema(
+		createCorsair({ plugins: [statsig()] }),
+		'statsig.dynamicConfigs.update',
+	);
+	expect(schema?.input).toMatchObject({
+		kind: 'object',
+		fields: {
+			rules: {
+				kind: 'array',
+				items: { kind: 'object', fields: { name: { kind: 'string' } } },
+			},
+		},
+	});
+	const parsed = getStatsigInputSchema('dynamicConfigs.update').parse({
+		id: 'config-fixture',
+		rules: [
+			{
+				name: 'fixture',
+				conditions: [],
+				completedAutomatedRollouts: [{ passPercent: 100 }],
+			},
+		],
+	});
+	expect(parsed.rules).toEqual([{ name: 'fixture', conditions: [] }]);
 });

@@ -450,3 +450,27 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('redacts an entire sent value that overlaps an email address', () => {
+	const privateValue = 'alice@example.test fixture-private-text';
+	const error = new ApiError(
+		{
+			method: 'POST',
+			url: '/fixture',
+			body: { name: privateValue, domain: 'example' },
+		},
+		{
+			url: 'https://statsigapi.net/fixture',
+			ok: false,
+			status: 400,
+			statusText: 'Bad Request',
+			body: { message: `Invalid name ${privateValue}; owner bob@example.test` },
+		},
+		'Bad Request',
+	);
+	const clean = withoutRequestData(error, KEY, BASE);
+	expect(clean.message).toContain('Invalid name [REDACTED]; owner [REDACTED]');
+	expect(clean.body).toEqual({
+		message: 'Invalid name [REDACTED]; owner [REDACTED]',
+	});
+});

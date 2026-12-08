@@ -437,7 +437,7 @@ function schemaFromOpenApi(
 			schema =
 				serverFields.length === 0
 					? objectSchema
-					: objectSchema.transform((input) => {
+					: objectSchema.overwrite((input) => {
 							const output = { ...input };
 							for (const field of serverFields) delete output[field];
 							return output;
