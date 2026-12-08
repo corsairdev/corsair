@@ -558,6 +558,7 @@ export const BaseProviders = [
 	'microsoftbookings',
 	'microsoftclarity',
 	'microsoftentraid',
+	'microsoftintune',
 	'microsoftplanner',
 	'microsofttodo',
 	'minerstat',
@@ -1538,6 +1539,7 @@ export const ProviderDisplayNames = {
 	microsoftbookings: 'Microsoft Bookings',
 	microsoftclarity: 'Microsoft Clarity',
 	microsoftentraid: 'Microsoft Entra ID',
+	microsoftintune: 'Microsoft Intune',
 	microsoftplanner: 'Microsoft Planner',
 	microsofttodo: 'Microsoft To Do',
 	minerstat: 'Minerstat',
@@ -2525,6 +2527,7 @@ export type AllProviders =
 	| 'microsoftbookings'
 	| 'microsoftclarity'
 	| 'microsoftentraid'
+	| 'microsoftintune'
 	| 'microsoftplanner'
 	| 'microsofttodo'
 	| 'minerstat'
