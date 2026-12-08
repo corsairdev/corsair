@@ -165,16 +165,17 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
-		const wrong = personioOperations
-			.filter((o) => o.method === 'GET')
-			.filter(
-				(o) =>
-					personioEndpointMeta[o.id as keyof typeof personioEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+	it('requires approval for the documented credential-revealing GETs', () => {
+		const secretReads = new Set<string>(['webhooks.get', 'webhooks.list']);
+		for (const operation of personioOperations) {
+			if (operation.method !== 'GET') continue;
+			const metadata =
+				personioEndpointMeta[operation.id as keyof typeof personioEndpointMeta];
+			expect([operation.id, metadata.riskLevel]).toEqual([
+				operation.id,
+				secretReads.has(operation.id) ? 'destructive' : 'read',
+			]);
+		}
 	});
 
 	it('gives every operation a description', () => {
