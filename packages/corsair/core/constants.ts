@@ -18,6 +18,7 @@ export const BaseProviders = [
 	'abuseipdb',
 	'abyssale',
 	'accrediblecertificates',
+	'accuweather',
 	'activecampaign',
 	'activetrail',
 	'addressfinder',
@@ -72,6 +73,7 @@ export const BaseProviders = [
 	'ascora',
 	'ashby',
 	'asindataapi',
+	'assemblyai',
 	'asticaai',
 	'asyncinterview',
 	'attio',
@@ -169,6 +171,7 @@ export const BaseProviders = [
 	'certifier',
 	'certspotter',
 	'chargebee',
+	'chartmogul',
 	'chaser',
 	'chatbotkit',
 	'chatfai',
@@ -324,6 +327,7 @@ export const BaseProviders = [
 	'fibery',
 	'fidel',
 	'figma',
+	'filescom',
 	'filevine',
 	'filloutforms',
 	'finage',
@@ -353,6 +357,7 @@ export const BaseProviders = [
 	'freeagent',
 	'freshbooks',
 	'freshdesk',
+	'freshsales',
 	'front',
 	'fundable',
 	'gagelist',
@@ -427,6 +432,7 @@ export const BaseProviders = [
 	'heypocket',
 	'hex',
 	'heygen',
+	'heyreach',
 	'heyy',
 	'higgsfield',
 	'highlevel',
@@ -469,6 +475,7 @@ export const BaseProviders = [
 	'jira',
 	'jobnimbus',
 	'jotform',
+	'judgeme',
 	'jumpcloud',
 	'junglescout',
 	'kadoa',
@@ -494,8 +501,10 @@ export const BaseProviders = [
 	'krakenio',
 	'kroger',
 	'labs64netlicensing',
+	'langfuse',
 	'laposta',
 	'launchdarkly',
+	'leadmagic',
 	'leexi',
 	'leiga',
 	'lemlist',
@@ -526,6 +535,7 @@ export const BaseProviders = [
 	'magicpatterns',
 	'mailbluster',
 	'mailboxlayer',
+	'mailboxvalidator',
 	'mailcheck',
 	'mailchimp',
 	'mailcoach',
@@ -603,12 +613,14 @@ export const BaseProviders = [
 	'octen',
 	'okta',
 	'ollama',
+	'olostep',
 	'omnisend',
 	'onedesk',
 	'onedrive',
 	'onenote',
 	'onepassword',
 	'openai',
+	'opencage',
 	'opengraph',
 	'openrouter',
 	'opensea',
@@ -643,6 +655,7 @@ export const BaseProviders = [
 	'personio',
 	'phantombuster',
 	'piggy',
+	'pinata',
 	'pingdom',
 	'pinecone',
 	'pipedrive',
@@ -670,6 +683,7 @@ export const BaseProviders = [
 	'postiz',
 	'postmark',
 	'postonce',
+	'powerbi',
 	'prerender',
 	'printful',
 	'prismic',
@@ -679,6 +693,7 @@ export const BaseProviders = [
 	'prisma',
 	'productboard',
 	'proofly',
+	'prospeo',
 	'publora',
 	'pushbullet',
 	'pushover',
@@ -802,6 +817,7 @@ export const BaseProviders = [
 	'stackexchange',
 	'stannp',
 	'starton',
+	'statsig',
 	'statuscake',
 	'steel',
 	'storeganise',
@@ -848,6 +864,7 @@ export const BaseProviders = [
 	'telegram',
 	'textit',
 	'textrazor',
+	'theirstack',
 	'theoddsapi',
 	'thinkific',
 	'ticketmaster',
@@ -869,8 +886,10 @@ export const BaseProviders = [
 	'tokenmetrics',
 	'toneden',
 	'tpscheck',
+	'transloadit',
 	'trello',
 	'triggercmd',
+	'triggerdev',
 	'tripadvisor',
 	'trustpilot',
 	'truvera',
@@ -953,7 +972,9 @@ export const BaseProviders = [
 	'zenserp',
 	'zep',
 	'zernio',
+	'zohoanalytics',
 	'zohobigin',
+	'zohobookings',
 	'zohobooks',
 	'zohocreator',
 	'zohocrm',
@@ -975,6 +996,7 @@ export const ProviderDisplayNames = {
 	abuseipdb: 'AbuseIPDB',
 	abyssale: 'Abyssale',
 	accrediblecertificates: 'Accredible Certificates',
+	accuweather: 'AccuWeather',
 	activecampaign: 'ActiveCampaign',
 	activetrail: 'Active Trail',
 	addressfinder: 'Addressfinder',
@@ -1029,6 +1051,7 @@ export const ProviderDisplayNames = {
 	ascora: 'Ascora',
 	ashby: 'Ashby',
 	asindataapi: 'ASIN Data API',
+	assemblyai: 'AssemblyAI',
 	asticaai: 'Astica AI',
 	asyncinterview: 'Async Interview',
 	attio: 'Attio',
@@ -1126,6 +1149,7 @@ export const ProviderDisplayNames = {
 	certifier: 'Certifier',
 	certspotter: 'SSLMate Cert Spotter',
 	chargebee: 'Chargebee',
+	chartmogul: 'ChartMogul',
 	chaser: 'Chaser',
 	chatbotkit: 'ChatBotKit',
 	chatfai: 'ChatFAI',
@@ -1281,6 +1305,7 @@ export const ProviderDisplayNames = {
 	fibery: 'Fibery',
 	fidel: 'Fidel',
 	figma: 'Figma',
+	filescom: 'Files.com',
 	filevine: 'Filevine',
 	filloutforms: 'FilloutForms',
 	finage: 'Finage',
@@ -1310,6 +1335,7 @@ export const ProviderDisplayNames = {
 	freeagent: 'FreeAgent',
 	freshbooks: 'FreshBooks',
 	freshdesk: 'Freshdesk',
+	freshsales: 'Freshsales',
 	front: 'Front',
 	fundable: 'Fundable',
 	gagelist: 'Gagelist',
@@ -1384,6 +1410,7 @@ export const ProviderDisplayNames = {
 	heypocket: 'Pocket',
 	hex: 'Hex',
 	heygen: 'HeyGen',
+	heyreach: 'HeyReach',
 	heyy: 'Heyy',
 	higgsfield: 'Higgsfield',
 	highlevel: 'HighLevel',
@@ -1426,6 +1453,7 @@ export const ProviderDisplayNames = {
 	jira: 'Jira',
 	jobnimbus: 'JobNimbus',
 	jotform: 'Jotform',
+	judgeme: 'Judge.me',
 	jumpcloud: 'JumpCloud',
 	junglescout: 'Jungle Scout',
 	kadoa: 'Kadoa',
@@ -1451,8 +1479,10 @@ export const ProviderDisplayNames = {
 	krakenio: 'Kraken.io',
 	kroger: 'Kroger',
 	labs64netlicensing: 'Labs64 NetLicensing',
+	langfuse: 'Langfuse',
 	laposta: 'Laposta',
 	launchdarkly: 'LaunchDarkly',
+	leadmagic: 'LeadMagic',
 	leexi: 'Leexi',
 	leiga: 'Leiga',
 	lemlist: 'Lemlist',
@@ -1483,6 +1513,7 @@ export const ProviderDisplayNames = {
 	lusha: 'Lusha',
 	mailbluster: 'MailBluster',
 	mailboxlayer: 'MailboxLayer',
+	mailboxvalidator: 'MailboxValidator',
 	mailcheck: 'Mailcheck',
 	mailchimp: 'Mailchimp',
 	mailcoach: 'Mailcoach',
@@ -1560,12 +1591,14 @@ export const ProviderDisplayNames = {
 	octen: 'Octen',
 	okta: 'Okta',
 	ollama: 'Ollama',
+	olostep: 'Olostep',
 	omnisend: 'Omnisend',
 	onedesk: 'OneDesk',
 	onedrive: 'OneDrive',
 	onenote: 'OneNote',
 	onepassword: '1Password',
 	openai: 'OpenAI',
+	opencage: 'OpenCage',
 	opengraph: 'OpenGraph.io',
 	openrouter: 'OpenRouter',
 	opensea: 'OpenSea',
@@ -1600,6 +1633,7 @@ export const ProviderDisplayNames = {
 	personio: 'Personio',
 	phantombuster: 'PhantomBuster',
 	piggy: 'Piggy',
+	pinata: 'Pinata',
 	pingdom: 'Pingdom',
 	pinecone: 'Pinecone',
 	pipedrive: 'Pipedrive',
@@ -1627,6 +1661,7 @@ export const ProviderDisplayNames = {
 	postiz: 'Postiz',
 	postmark: 'Postmark',
 	postonce: 'PostOnce',
+	powerbi: 'Power BI',
 	prerender: 'Prerender',
 	printful: 'Printful',
 	prismic: 'Prismic',
@@ -1636,6 +1671,7 @@ export const ProviderDisplayNames = {
 	prisma: 'Prisma',
 	productboard: 'Productboard',
 	proofly: 'Proofly',
+	prospeo: 'Prospeo',
 	publora: 'Publora',
 	pushbullet: 'Pushbullet',
 	pushover: 'Pushover',
@@ -1759,6 +1795,7 @@ export const ProviderDisplayNames = {
 	stackexchange: 'Stack Exchange',
 	stannp: 'Stannp',
 	starton: 'Starton',
+	statsig: 'Statsig',
 	statuscake: 'StatusCake',
 	steel: 'Steel',
 	storeganise: 'Storeganise',
@@ -1804,6 +1841,7 @@ export const ProviderDisplayNames = {
 	teamwork: 'Teamwork',
 	telegram: 'Telegram',
 	textit: 'TextIt',
+	theirstack: 'TheirStack',
 	theoddsapi: 'The Odds API',
 	textrazor: 'TextRazor',
 	thinkific: 'Thinkific',
@@ -1826,8 +1864,10 @@ export const ProviderDisplayNames = {
 	tokenmetrics: 'Token Metrics',
 	toneden: 'ToneDen',
 	tpscheck: 'TPSCheck',
+	transloadit: 'Transloadit',
 	trello: 'Trello',
 	triggercmd: 'TRIGGERcmd',
+	triggerdev: 'Trigger.dev',
 	tripadvisor: 'Tripadvisor',
 	trustpilot: 'Trustpilot',
 	truvera: 'Truvera',
@@ -1910,7 +1950,9 @@ export const ProviderDisplayNames = {
 	zenserp: 'Zenserp',
 	zep: 'Zep',
 	zernio: 'Zernio',
+	zohoanalytics: 'Zoho Analytics',
 	zohobigin: 'Zoho Bigin',
+	zohobookings: 'Zoho Bookings',
 	zohobooks: 'Zoho Books',
 	zohocreator: 'Zoho Creator',
 	zohocrm: 'Zoho CRM',
@@ -1939,6 +1981,7 @@ export type AllProviders =
 	| 'abuseipdb'
 	| 'abyssale'
 	| 'accrediblecertificates'
+	| 'accuweather'
 	| 'activecampaign'
 	| 'activetrail'
 	| 'addressfinder'
@@ -1993,6 +2036,7 @@ export type AllProviders =
 	| 'ascora'
 	| 'ashby'
 	| 'asindataapi'
+	| 'assemblyai'
 	| 'asticaai'
 	| 'asyncinterview'
 	| 'attio'
@@ -2090,6 +2134,7 @@ export type AllProviders =
 	| 'certifier'
 	| 'certspotter'
 	| 'chargebee'
+	| 'chartmogul'
 	| 'chaser'
 	| 'chatbotkit'
 	| 'chatfai'
@@ -2245,6 +2290,7 @@ export type AllProviders =
 	| 'fibery'
 	| 'fidel'
 	| 'figma'
+	| 'filescom'
 	| 'filevine'
 	| 'filloutforms'
 	| 'finage'
@@ -2274,6 +2320,7 @@ export type AllProviders =
 	| 'freeagent'
 	| 'freshbooks'
 	| 'freshdesk'
+	| 'freshsales'
 	| 'front'
 	| 'fundable'
 	| 'gagelist'
@@ -2348,6 +2395,7 @@ export type AllProviders =
 	| 'hex'
 	| 'heygen'
 	| 'heypocket'
+	| 'heyreach'
 	| 'heyy'
 	| 'higgsfield'
 	| 'highlevel'
@@ -2390,6 +2438,7 @@ export type AllProviders =
 	| 'jira'
 	| 'jobnimbus'
 	| 'jotform'
+	| 'judgeme'
 	| 'jumpcloud'
 	| 'junglescout'
 	| 'kadoa'
@@ -2415,8 +2464,10 @@ export type AllProviders =
 	| 'krakenio'
 	| 'kroger'
 	| 'labs64netlicensing'
+	| 'langfuse'
 	| 'laposta'
 	| 'launchdarkly'
+	| 'leadmagic'
 	| 'leexi'
 	| 'leiga'
 	| 'lemlist'
@@ -2447,6 +2498,7 @@ export type AllProviders =
 	| 'lusha'
 	| 'mailbluster'
 	| 'mailboxlayer'
+	| 'mailboxvalidator'
 	| 'mailcheck'
 	| 'mailchimp'
 	| 'mailcoach'
@@ -2524,12 +2576,14 @@ export type AllProviders =
 	| 'octen'
 	| 'okta'
 	| 'ollama'
+	| 'olostep'
 	| 'omnisend'
 	| 'onedesk'
 	| 'onedrive'
 	| 'onenote'
 	| 'onepassword'
 	| 'openai'
+	| 'opencage'
 	| 'opengraph'
 	| 'openrouter'
 	| 'opensea'
@@ -2564,6 +2618,7 @@ export type AllProviders =
 	| 'personio'
 	| 'phantombuster'
 	| 'piggy'
+	| 'pinata'
 	| 'pinecone'
 	| 'pingdom'
 	| 'pipedrive'
@@ -2591,6 +2646,7 @@ export type AllProviders =
 	| 'postiz'
 	| 'postmark'
 	| 'postonce'
+	| 'powerbi'
 	| 'prerender'
 	| 'printful'
 	| 'prismic'
@@ -2600,6 +2656,7 @@ export type AllProviders =
 	| 'prisma'
 	| 'productboard'
 	| 'proofly'
+	| 'prospeo'
 	| 'publora'
 	| 'pushbullet'
 	| 'pushover'
@@ -2723,6 +2780,7 @@ export type AllProviders =
 	| 'stackexchange'
 	| 'stannp'
 	| 'starton'
+	| 'statsig'
 	| 'statuscake'
 	| 'steel'
 	| 'storeganise'
@@ -2769,6 +2827,7 @@ export type AllProviders =
 	| 'telegram'
 	| 'textit'
 	| 'textrazor'
+	| 'theirstack'
 	| 'theoddsapi'
 	| 'thinkific'
 	| 'ticketmaster'
@@ -2790,8 +2849,10 @@ export type AllProviders =
 	| 'tokenmetrics'
 	| 'toneden'
 	| 'tpscheck'
+	| 'transloadit'
 	| 'trello'
 	| 'triggercmd'
+	| 'triggerdev'
 	| 'tripadvisor'
 	| 'trustpilot'
 	| 'truvera'
@@ -2874,7 +2935,9 @@ export type AllProviders =
 	| 'zenserp'
 	| 'zep'
 	| 'zernio'
+	| 'zohoanalytics'
 	| 'zohobigin'
+	| 'zohobookings'
 	| 'zohobooks'
 	| 'zohocreator'
 	| 'zohocrm'
