@@ -74,7 +74,7 @@ const bindingSchema = z.object({
 });
 
 function bind(origin: string, key: string) {
-	const authorization = /^Bearer \S+$/.test(key) ? key : `SSWS ${key}`;
+	const authorization = !key || /^Bearer \S+$/.test(key) ? key : `SSWS ${key}`;
 	return boundPrefix + JSON.stringify({ origin, authorization });
 }
 
@@ -98,7 +98,9 @@ export async function resolveOktaTarget(
 			: bindingSchema.parse(JSON.parse(encoded));
 	return {
 		base: orgOrigin(binding.origin),
-		headers: { Authorization: binding.authorization },
+		headers: binding.authorization
+			? { Authorization: binding.authorization }
+			: ({} as Record<string, string>),
 		query: {},
 		secrets: [
 			binding.authorization,
@@ -224,15 +226,16 @@ export function createOktaTokenResolver() {
 		tenant: string,
 		credential: Credential,
 	): Promise<string> {
-		const current = cache.get(tenant);
+		const cacheKey = JSON.stringify([tenant, credential.scope]);
+		const current = cache.get(cacheKey);
 		if (current && sameCredential(current.credential, credential)) {
 			const token = await current.pending;
 			if (token.renewAt > Date.now()) return token.accessToken;
-			if (cache.get(tenant) !== current) return resolve(tenant, credential);
+			if (cache.get(cacheKey) !== current) return resolve(tenant, credential);
 		}
 		const pending = mint(credential);
-		cache.delete(tenant);
-		cache.set(tenant, { credential, pending });
+		cache.delete(cacheKey);
+		cache.set(cacheKey, { credential, pending });
 		if (cache.size > 256) {
 			const oldest = cache.keys().next().value;
 			if (oldest !== undefined) cache.delete(oldest);
@@ -240,7 +243,7 @@ export function createOktaTokenResolver() {
 		try {
 			return (await pending).accessToken;
 		} catch (error) {
-			if (cache.get(tenant)?.pending === pending) cache.delete(tenant);
+			if (cache.get(cacheKey)?.pending === pending) cache.delete(cacheKey);
 			throw error;
 		}
 	}
@@ -249,37 +252,64 @@ export function createOktaTokenResolver() {
 		tenant: string,
 		options: OktaAuthOptions & { key?: string },
 		keys?: OktaStoredKeys & { get_api_key?: StoredGetter },
-		defaultScopes: readonly string[] = ['okta.users.read'],
+		defaultScopes: readonly string[] | false | null = ['okta.users.read'],
 	) => {
 		if (tenant !== undefined && tenant !== 'default') options = {};
+		const [
+			storedOrigin,
+			storedKey,
+			storedClient,
+			storedPrivateKey,
+			storedKid,
+			storedScope,
+		] = await Promise.all([
+			read(keys?.get_instance_url),
+			read(keys?.get_api_key),
+			read(keys?.get_client_id),
+			read(keys?.get_private_key),
+			read(keys?.get_key_id),
+			read(keys?.get_oauth_scopes),
+		]);
+		if (defaultScopes === null)
+			return bind(orgOrigin(options.instanceUrl ?? storedOrigin), '');
+		if (defaultScopes === false) {
+			const key = options.key ?? storedKey;
+			if (!key || /^Bearer /i.test(key))
+				throw authError('This operation requires an Okta SSWS token.');
+			return bind(
+				orgOrigin(options.key ? options.instanceUrl : storedOrigin),
+				key,
+			);
+		}
 		const useAppOptions = Boolean(
 			options.clientId || options.privateKey || options.keyId || options.scopes,
 		);
 		if (useAppOptions || options.key) orgOrigin(options.instanceUrl);
-		else await checkOktaStoredPairing(options, keys);
-		const origin = orgOrigin(
-			options.instanceUrl ?? (await read(keys?.get_instance_url)),
-		);
-		if (options.key && !useAppOptions) return bind(origin, options.key);
-		const [clientId, privateKey, kid, storedScope] = useAppOptions
-			? [options.clientId, options.privateKey, options.keyId, undefined]
-			: await Promise.all([
-					read(keys?.get_client_id),
-					read(keys?.get_private_key),
-					read(keys?.get_key_id),
-					read(keys?.get_oauth_scopes),
-				]);
-		if (!useAppOptions && !clientId && !privateKey && !kid) {
-			const key = await read(keys?.get_api_key);
-			if (key) return bind(origin, key);
+		else if (
+			options.instanceUrl &&
+			orgOrigin(options.instanceUrl) !== orgOrigin(storedOrigin)
+		) {
+			throw authError(
+				'The stored credential belongs to a different Okta organization.',
+			);
 		}
+		const origin = orgOrigin(options.instanceUrl ?? storedOrigin);
+		if (options.key && !useAppOptions) return bind(origin, options.key);
+		const [clientId, privateKey, kid] = useAppOptions
+			? [options.clientId, options.privateKey, options.keyId]
+			: [storedClient, storedPrivateKey, storedKid];
+		if (!useAppOptions && !clientId && !privateKey && !kid && storedKey)
+			return bind(origin, storedKey);
+
 		if (!clientId || !privateKey || !kid) {
 			throw authError(
 				'Set the SSWS token or the service app client ID, RSA private key and key ID.',
 			);
 		}
 		const scopes =
-			options.scopes ?? storedScope?.trim().split(/\s+/) ?? defaultScopes;
+			options.scopes ??
+			(!useAppOptions ? storedScope?.trim().split(/\s+/) : undefined) ??
+			defaultScopes;
 		if (
 			!scopes.length ||
 			scopes.some(

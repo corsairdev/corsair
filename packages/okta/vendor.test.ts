@@ -419,3 +419,35 @@ it('waits for the Okta reset on a paginated 429 before retrying', async () => {
 		jest.useRealTimers();
 	}
 });
+
+it('sends an unauthenticated discovery request without minting a token', async () => {
+	request.mockResolvedValueOnce(json({}));
+	const token = await createOktaTokenResolver()(
+		'default',
+		{ instanceUrl: origin },
+		undefined,
+		null,
+	);
+	await createOktaOperation('wellKnown.oktaOrganization.get')(
+		{ ...ctx, key: token },
+		{},
+	);
+	expect(request).toHaveBeenCalledTimes(1);
+	expect(
+		new Headers(request.mock.calls[0]?.[1]?.headers).has('authorization'),
+	).toBe(false);
+});
+
+it('requires SSWS for a route the spec does not authorize with OAuth', async () => {
+	await expect(
+		createOktaTokenResolver()(
+			'default',
+			{
+				instanceUrl: origin,
+				key: 'Bearer mock-token',
+			},
+			undefined,
+			false,
+		),
+	).rejects.toThrow(/requires an Okta SSWS token/);
+});

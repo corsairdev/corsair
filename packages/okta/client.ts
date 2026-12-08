@@ -328,7 +328,7 @@ export function oktaErrorMessage(
 		textOf(fields.code) ??
 		textOf(fields.errorType) ??
 		(typeof fields.code === 'number' ? String(fields.code) : undefined);
-	const text = `Okta ${status}: ${[code, reason || statusText].filter(Boolean).join(' ')}`;
+	const text = `Okta ${status}: ${[code, reason || statusText].filter(Boolean).join(' ') || 'No error detail returned'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -669,12 +669,11 @@ export async function makeOktaHeaderRequest(
 			...(sent === undefined ? {} : { body: JSON.stringify(sent) }),
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
-		const reset = Number(response.headers.get('x-rate-limit-reset'));
+		const resetDelay =
+			Number(response.headers.get('x-rate-limit-reset')) * 1000 - Date.now();
 		const retryAfter =
 			retryAfterMs(response.headers.get('retry-after')) ??
-			(Number.isFinite(reset) && reset > 0
-				? Math.max(0, reset * 1000 - Date.now())
-				: undefined);
+			(Number.isFinite(resetDelay) && resetDelay > 0 ? resetDelay : undefined);
 		if (response.status === 429 && attempt <= maxRetries) {
 			await response.body?.cancel().catch(() => undefined);
 			await new Promise((done) =>
