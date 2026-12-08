@@ -119,20 +119,42 @@ export type InternalTikTokPlugin = BaseTikTokPlugin<TikTokPluginOptions>;
 export type ExternalTikTokPlugin<T extends TikTokPluginOptions> =
 	BaseTikTokPlugin<T>;
 
-/** The auth type the factory picks: the one passed, `api_key` when a `key` is passed, otherwise {@link defaultAuthType}. */
+/**
+ * The auth type a `key` option picks: `api_key` for a non-empty key, the
+ * default for an empty one, and either for a key typed only as `string`.
+ */
+type TikTokKeyAuthType<T> = T extends { key: infer Key }
+	? Key extends ''
+		? typeof defaultAuthType
+		: string extends Key
+			? 'api_key' | typeof defaultAuthType
+			: Key extends string
+				? 'api_key'
+				: typeof defaultAuthType
+	: typeof defaultAuthType;
+
+/**
+ * The auth type the factory picks: the one passed, `api_key` when a non-empty
+ * `key` is passed, otherwise {@link defaultAuthType}. An `authType` that may be
+ * left out keeps both of its outcomes; one no narrower than the options type
+ * (nothing passed, or an explicit `undefined`) counts as unset.
+ */
 export type TikTokAuthTypeFor<T extends TikTokPluginOptions> = T extends {
 	authType: infer Chosen extends NonNullable<TikTokPluginOptions['authType']>;
 }
 	? Chosen
-	: T extends { key: string }
-		? 'api_key'
-		: typeof defaultAuthType;
+	: TikTokPluginOptions['authType'] extends T['authType']
+		? TikTokKeyAuthType<T>
+		: NonNullable<T['authType']> | TikTokKeyAuthType<T>;
 
 export function tiktok<const T extends TikTokPluginOptions>(
 	// Safe: every TikTokPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: TikTokPluginOptions & T = {} as TikTokPluginOptions & T,
-): ExternalTikTokPlugin<T & { authType: TikTokAuthTypeFor<T> }> {
-	// The runtime choice below is the one TikTokAuthTypeFor<T> names.
+): ExternalTikTokPlugin<
+	Omit<T, 'authType'> & { authType: TikTokAuthTypeFor<T> }
+> {
+	// The runtime choice below is the one TikTokAuthTypeFor<T> names; the
+	// picked type replaces the passed `authType` rather than intersecting it.
 	const options = {
 		...incomingOptions,
 		authType:

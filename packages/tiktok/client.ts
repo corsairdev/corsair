@@ -205,9 +205,21 @@ const REDACTED = '[REDACTED]';
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
-/** An email address anywhere in a string (the shape core masks in its own messages). */
+/**
+ * An email address anywhere in a string (the shape core masks in its own
+ * messages). A match only starts where a run of address characters starts,
+ * so a long run without `@` is scanned once, not once per character.
+ */
 const EMAIL_ADDRESS =
-	/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+/** Strings (and keys) longer than this are replaced whole, before any matching. */
+const MAX_MASKED_LENGTH = 4_096;
+
+function maskText(text: string): string {
+	if (text.length > MAX_MASKED_LENGTH) return REDACTED;
+	return text.replace(EMAIL_ADDRESS, '[email]');
+}
 
 /**
  * Masks every email address left in an error body, keys included. A call can
@@ -217,7 +229,7 @@ const EMAIL_ADDRESS =
 // `unknown` because error bodies are untrusted provider JSON.
 function maskEmails(value: unknown, depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
-	if (typeof value === 'string') return value.replace(EMAIL_ADDRESS, '[email]');
+	if (typeof value === 'string') return maskText(value);
 	if (Array.isArray(value)) {
 		return value.map((item) => maskEmails(item, depth + 1));
 	}
@@ -225,7 +237,7 @@ function maskEmails(value: unknown, depth = 0): unknown {
 		// `unknown` because each field is masked by its own type.
 		const result: Record<string, unknown> = {};
 		for (const [key, inner] of Object.entries(value)) {
-			const name = key.replace(EMAIL_ADDRESS, '[email]');
+			const name = maskText(key);
 			result[name === key ? key : `${name}#${Object.keys(result).length}`] =
 				maskEmails(inner, depth + 1);
 		}
