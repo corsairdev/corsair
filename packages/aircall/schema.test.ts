@@ -165,16 +165,21 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
-		const wrong = aircallOperations
-			.filter((o) => o.method === 'GET')
-			.filter(
-				(o) =>
-					aircallEndpointMeta[o.id as keyof typeof aircallEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+	it('requires approval for the documented credential-revealing GETs', () => {
+		const secretReads = new Set<string>([
+			'configuration.list',
+			'webhooks.get',
+			'webhooks.list',
+		]);
+		for (const operation of aircallOperations) {
+			if (operation.method !== 'GET') continue;
+			const metadata =
+				aircallEndpointMeta[operation.id as keyof typeof aircallEndpointMeta];
+			expect([operation.id, metadata.riskLevel]).toEqual([
+				operation.id,
+				secretReads.has(operation.id) ? 'destructive' : 'read',
+			]);
+		}
 	});
 
 	it('gives every operation a description', () => {
