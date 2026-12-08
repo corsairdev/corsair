@@ -120,3 +120,29 @@ export async function applyChanges(
 	if (failed.length) throw new ApplyChangesError(failed);
 	return result;
 }
+
+export type SaveChangesResult =
+	| { corsairEntityId: string }
+	| { success: false; statusCode: 500; error: string };
+
+/**
+ * applyChanges for webhook handlers. With no database configured (ctx.database
+ * is undefined, so ctx.db holds throwing stubs) nothing is persisted and the
+ * delivery still succeeds; a failure with a database configured returns 500.
+ */
+export async function saveChanges(
+	ctx: { database?: unknown; db: Record<string, EntityStore> },
+	changes: EntityChange[],
+): Promise<SaveChangesResult> {
+	if (!ctx.database) return { corsairEntityId: '' };
+	try {
+		const result = await applyChanges(ctx, changes);
+		return { corsairEntityId: result.ids[0] ?? '' };
+	} catch (error) {
+		return {
+			success: false,
+			statusCode: 500,
+			error: error instanceof Error ? error.message : String(error),
+		};
+	}
+}

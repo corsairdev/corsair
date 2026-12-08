@@ -6,6 +6,7 @@ import {
 	ApplyChangesError,
 	applyChanges,
 	isNewerTime,
+	saveChanges,
 } from '../core/webhooks/changes';
 import type { CorsairKyselyDatabase } from '../db/kysely/database';
 import { SqliteDatePlugin } from '../db/kysely/sqlite-date-plugin';
@@ -268,5 +269,58 @@ describe('applyChanges on sealed rows (sqlite)', () => {
 		]);
 		expect(deleted).toEqual({ written: 0, deleted: 1, skipped: 0, ids: [] });
 		expect(await raw()).toHaveLength(0);
+	});
+});
+
+describe('saveChanges through a bound webhook', () => {
+	const schema = {
+		version: '1',
+		entities: { messages: z.object({ text: z.string(), ts: z.string() }) },
+	};
+	const change = {
+		type: 'messages',
+		id: 'm1',
+		data: { text: 'hi', ts: '1' },
+	};
+
+	function build(database: unknown, after: jest.Mock) {
+		const plugin = {
+			id: 'slack' as const,
+			options: { authType: 'api_key' as const },
+			schema,
+			webhooks: {
+				msg: {
+					match: () => true,
+					handler: async (ctx: any) => {
+						const saved = await saveChanges(ctx, [change]);
+						return 'statusCode' in saved
+							? saved
+							: { success: true, data: saved };
+					},
+				},
+			},
+			webhookHooks: { msg: { after } },
+		};
+		return createCorsair({ plugins: [plugin], database } as any) as any;
+	}
+
+	it('succeeds and runs the after hook when no database is configured', async () => {
+		const after = jest.fn();
+		const res = await build(undefined, after).slack.webhooks.msg.handler({});
+		expect(res.success).toBe(true);
+		expect(after).toHaveBeenCalledTimes(1);
+	});
+
+	it('returns 500 and skips the after hook when a configured database fails', async () => {
+		const after = jest.fn();
+		const sqlite = new Database(':memory:');
+		const db = new Kysely<CorsairKyselyDatabase>({
+			dialect: new SqliteDialect({ database: sqlite }),
+			plugins: [new SqliteDatePlugin()],
+		});
+		const res = await build(db, after).slack.webhooks.msg.handler({});
+		await db.destroy();
+		expect(res).toMatchObject({ success: false, statusCode: 500 });
+		expect(after).not.toHaveBeenCalled();
 	});
 });
