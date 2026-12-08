@@ -320,8 +320,9 @@ export function pluginWebhookMatcher(request: RawWebhookRequest) {
 /**
  * Routes a delivery by the Workspace Events subscription in `ce-source`, which
  * one tenant created, never by the Pub/Sub push subscription, which Hub may
- * share across tenants. Each subscription a tenant creates is one
- * `events_subscription` link, so a tenant can have several.
+ * share across tenants. Core keeps one `events_subscription` link per
+ * account (a second replaces the first), so a tenant with several
+ * subscriptions connects one account per subscription.
  */
 export function pluginTenantWebhookMatcher(request: RawWebhookRequest) {
 	const push = envelope.safeParse(readPayload(request));
