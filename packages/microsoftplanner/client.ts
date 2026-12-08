@@ -44,6 +44,7 @@ export async function tryGetStoredKey(
 export type MicrosoftPlannerCallContext = {
 	key: string;
 	options: { baseUrl?: string };
+	tenantId?: string;
 };
 
 /**
@@ -103,7 +104,10 @@ export type MicrosoftPlannerRequest = {
 
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else MicrosoftPlanner's own. */
 export function baseUrlOf(ctx: MicrosoftPlannerCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
+	const configured =
+		(ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.baseUrl?.trim()
+			: undefined;
 	if (!configured) return MICROSOFTPLANNER_API_BASE;
 	const url = new URL(configured);
 	if (/[?#]/.test(configured))
