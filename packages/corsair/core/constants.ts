@@ -264,6 +264,7 @@ export const BaseProviders = [
 	'dropcontact',
 	'dub',
 	'dynapictures',
+	'dynatrace',
 	'e2b',
 	'echtpost',
 	'ecologi',
@@ -1158,6 +1159,7 @@ export const ProviderDisplayNames = {
 	dropcontact: 'Dropcontact',
 	dub: 'Dub',
 	dynapictures: 'Dynapictures',
+	dynatrace: 'Dynatrace',
 	e2b: 'E2B',
 	echtpost: 'Echtpost',
 	ecologi: 'Ecologi',
@@ -2059,6 +2061,7 @@ export type AllProviders =
 	| 'dropcontact'
 	| 'dub'
 	| 'dynapictures'
+	| 'dynatrace'
 	| 'e2b'
 	| 'echtpost'
 	| 'ecologi'
