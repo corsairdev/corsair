@@ -7,13 +7,13 @@
 const GAINS = [
 	{
 		label: 'More context',
-		title: 'Context in <300\u00a0ms',
+		title: 'Search in <300\u00a0ms',
 		body: 'A full index of your apps, so your agent finds what it needs in one search.',
 	},
 	{
 		label: 'More capable',
 		title: 'Every operation',
-		body: 'Anything you can do in the app, your agent can do too. Like using the app itself.',
+		body: 'Directly available, not the trimmed-down set the provider exposes.',
 	},
 	{
 		label: 'Fewer tokens',
@@ -27,7 +27,6 @@ export function HomeMetrics() {
 		<ul className="mx-grid">
 			{GAINS.map((g) => (
 				<li key={g.label}>
-					<span className="mx-label">{g.label}</span>
 					<p className="mx-figure">{g.title}</p>
 					<p className="mx-body">{g.body}</p>
 				</li>
