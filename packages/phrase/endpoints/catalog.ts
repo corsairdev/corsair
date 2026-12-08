@@ -1361,9 +1361,9 @@ export const phraseEndpointMeta = {
 		description: 'Update an existing job template.',
 	},
 	'jobs.complete': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Marks a job as completed (optionally on a branch) and returns it. jobs.reopen marks it uncompleted again.',
+			'Marks a job as completed (optionally on a branch) and returns it. With a Repo Sync whose export_triggers include job_completed, completing the job also exports translations to the connected repository. jobs.reopen marks it uncompleted again; it does not undo an export.',
 	},
 	'jobs.create': {
 		riskLevel: 'destructive',

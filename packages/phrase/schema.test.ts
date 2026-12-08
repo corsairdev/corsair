@@ -80,6 +80,18 @@ describe('phrase-manifest.json', () => {
 					loose.push(`${operation.id}.${name}`);
 				}
 			}
+			// The reverse: a path field with no placeholder in the route is dropped.
+			const holes = new Set(
+				[...operation.path.matchAll(/\{(\w+)\}/g)].map((match) => match[1]),
+			);
+			for (const [name, schema] of Object.entries(properties)) {
+				const wire = (schema['x-corsair-name'] as string | undefined) ?? name;
+				if (schema['x-corsair-in'] === 'path' && !holes.has(wire)) {
+					loose.push(
+						`${operation.id}.${name}: no {${wire}} in ${operation.path}`,
+					);
+				}
+			}
 			for (const match of operation.path.matchAll(/\{(\w+)\}/g)) {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(

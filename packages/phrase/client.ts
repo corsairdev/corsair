@@ -106,8 +106,9 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429 three times, after `Retry-After` (whole seconds) or
+ * `X-Rate-Limit-Reset` (a UNIX timestamp), with a backoff of 1, 2 and 4
+ * seconds when neither is there.
  */
 export const PHRASE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -200,7 +201,11 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = phraseErrorMessage(error.status, error.statusText, body);
+	const message = phraseErrorMessage(
+		error.status,
+		reasonPhrase(error.status),
+		body,
+	);
 	return new ApiError(
 		{
 			...error.request,
@@ -214,7 +219,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText: reasonPhrase(error.status),
 			body,
 		},
 		message,
@@ -312,6 +317,38 @@ export function phraseErrorMessage(
 	}
 	const text = `Phrase Strings ${status}: ${reason || statusText || 'request failed'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
+}
+
+/**
+ * Standard reason phrases. The response's own reason phrase is never kept: it
+ * can echo what the request carried (an email address).
+ */
+const REASON_PHRASES: Record<number, string> = {
+	400: 'Bad Request',
+	401: 'Unauthorized',
+	402: 'Payment Required',
+	403: 'Forbidden',
+	404: 'Not Found',
+	405: 'Method Not Allowed',
+	406: 'Not Acceptable',
+	408: 'Request Timeout',
+	409: 'Conflict',
+	410: 'Gone',
+	412: 'Precondition Failed',
+	413: 'Content Too Large',
+	415: 'Unsupported Media Type',
+	422: 'Unprocessable Entity',
+	423: 'Locked',
+	429: 'Too Many Requests',
+	500: 'Internal Server Error',
+	501: 'Not Implemented',
+	502: 'Bad Gateway',
+	503: 'Service Unavailable',
+	504: 'Gateway Timeout',
+};
+
+function reasonPhrase(status: number): string {
+	return REASON_PHRASES[status] ?? '';
 }
 
 /** Strings shorter than this are matched as whole words only... */

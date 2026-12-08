@@ -1294,7 +1294,7 @@ export const localesUpdatePayload = z.looseObject({
 });
 
 export const projectUpdatePayload = z.looseObject({
-	event: z.unknown(),
+	event: z.literal('project:update'),
 	message: z.string(),
 	sent_at: z.string().nullish(),
 	user: z.looseObject({

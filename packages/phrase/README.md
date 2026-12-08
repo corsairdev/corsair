@@ -120,7 +120,7 @@ pnpm add @corsair-dev/phrase
 | `jobLocales.list` | `phrase.api.jobLocales.list` | `read` | List all target locales for a given job. |
 | `jobLocales.reopen` | `phrase.api.jobLocales.reopen` | `destructive` | Mark a job locale as uncompleted. |
 | `jobLocales.update` | `phrase.api.jobLocales.update` | `write` | Update an existing job target locale. |
-| `jobs.complete` | `phrase.api.jobs.complete` | `write` | Marks a job as completed (optionally on a branch) and returns it. jobs.reopen marks it uncompleted again. |
+| `jobs.complete` | `phrase.api.jobs.complete` | `destructive` | Marks a job as completed (optionally on a branch) and returns it. With a Repo Sync whose export_triggers include job_completed, completing the job also exports translations to the connected repository. jobs.reopen marks it uncompleted again; it does not undo an export. |
 | `jobs.create` | `phrase.api.jobs.create` | `destructive` | Creates a translation job in draft state: a name, the source locale, the keys (translation_key_ids, or every key carrying the given tags), target locales, briefing, due dates, a ticket URL or a job template to start from. autotranslate fills it with machine translation (it uses the account's machine translation allowance). Returns the job; jobs.start sends it to its translators. |
 | `jobs.delete` | `phrase.api.jobs.delete` | `destructive` | Deletes a job and its job locales. The keys and translations it covered stay in the project. |
 | `jobs.get` | `phrase.api.jobs.get` | `read` | Get details on a single job for a given project. |

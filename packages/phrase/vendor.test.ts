@@ -1,6 +1,8 @@
 import { createHmac } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { phraseEndpointMeta } from './endpoints/catalog';
+import { phraseOutputSchemas } from './endpoints/openapi-schema';
 import type { PhraseContext, PhraseKeyBuilderContext } from './index';
 import { createPhraseOperation, phrase } from './index';
 import {
@@ -9,6 +11,7 @@ import {
 	phraseWebhooks,
 	verifyPhraseSignature,
 } from './webhooks';
+import { projectUpdatePayload } from './webhooks/events';
 
 // Hand-written wire cases with literal URLs, bodies and answers from Phrase's
 // Strings API docs (https://developers.phrase.com/en/api/strings/getting-started)
@@ -203,8 +206,11 @@ it("puts Phrase's field validation errors in the message and leaves the token ou
 	expect(JSON.stringify(outcome)).not.toContain(TOKEN);
 });
 
-it('waits for X-Rate-Limit-Reset (a UNIX timestamp) after a 429, then retries', async () => {
-	const reset = Math.ceil(Date.now() / 1000) + 1;
+it('waits for X-Rate-Limit-Reset (a UNIX timestamp) after a 429, not the 1-second fallback, then retries', async () => {
+	// 980 ms into a second: the reset two seconds on is 1,020 ms away, so a
+	// request that ignored it and waited the 1,000 ms fallback would differ.
+	jest.useFakeTimers({ now: 1796741126 * 1000 + 980 });
+	const reset = 1796741126 + 2;
 	const fetch = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(
@@ -222,13 +228,84 @@ it('waits for X-Rate-Limit-Reset (a UNIX timestamp) after a 429, then retries', 
 			),
 		)
 		.mockResolvedValueOnce(Response.json([]));
-	const started = Date.now();
-	await expect(
-		createPhraseOperation('projects.list')(ctx(), {}),
-	).resolves.toEqual([]);
+	const pending = createPhraseOperation('projects.list')(ctx(), {});
+	await jest.advanceTimersByTimeAsync(1_000);
+	// Past the fallback's deadline, before the reset: no retry yet.
+	expect(fetch).toHaveBeenCalledTimes(1);
+	await jest.advanceTimersByTimeAsync(20);
+	await expect(pending).resolves.toEqual([]);
 	expect(fetch).toHaveBeenCalledTimes(2);
-	expect(Date.now()).toBeGreaterThanOrEqual(reset * 1000 - 50);
-	expect(Date.now() - started).toBeLessThan(5_000);
+});
+
+it('keeps the HTTP reason phrase out of errors: a fixed label for the status', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('{}', {
+			status: 422,
+			statusText: 'Rejected ana@acme-corp.test',
+			headers: { 'content-type': 'application/json' },
+		}),
+	);
+	const outcome = await createPhraseOperation('projects.list')(ctx(), {}).catch(
+		(error: unknown) => error,
+	);
+	expect(outcome).toBeInstanceOf(ApiError);
+	expect((outcome as Error).message).toBe(
+		'Phrase Strings 422: Unprocessable Entity',
+	);
+	expect((outcome as ApiError).statusText).toBe('Unprocessable Entity');
+	expect(JSON.stringify(outcome)).not.toContain('ana@acme-corp.test');
+});
+
+it('attaches a Figma attachment to a key: the key ID goes in the body (the route has no {id})', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await createPhraseOperation('figmaAttachments.attachToKey')(ctx(), {
+		project_id: PROJECT_ID,
+		figma_attachment_id: '5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a5c',
+		id: KEY.id,
+	});
+	const [url, init] = fetch.mock.calls[0] ?? [];
+	expect(String(url)).toBe(
+		`${EU}/projects/${PROJECT_ID}/figma_attachments/5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a5c/keys`,
+	);
+	expect((init as RequestInit).method).toBe('POST');
+	expect(JSON.parse(String((init as RequestInit).body))).toEqual({
+		id: KEY.id,
+	});
+});
+
+it('reads quality scores as numbers, and an error answer only when it has `error`', () => {
+	const schema = phraseOutputSchemas['translations.getQualityScores'];
+	expect(
+		schema?.safeParse({
+			data: {
+				translations: [{ id: 'a1b2c3d4', engine: 'phrase-qps', score: 0.92 }],
+			},
+			errors: [],
+		}).success,
+	).toBe(true);
+	expect(
+		schema?.safeParse({
+			error: { message: 'Quality scoring is not enabled', code: 'forbidden' },
+		}).success,
+	).toBe(true);
+	expect(
+		schema?.safeParse({
+			data: { translations: [{ id: 'a1b2c3d4', score: 'high' }] },
+		}).success,
+	).toBe(false);
+});
+
+it('rates jobs.complete destructive: a Repo Sync with the job_completed trigger exports on completion', () => {
+	expect(phraseEndpointMeta['jobs.complete'].riskLevel).toBe('destructive');
+});
+
+it("accepts only Phrase's project:update event name in the projects.updated payload", () => {
+	expect(
+		projectUpdatePayload.shape.event.safeParse('project:update').success,
+	).toBe(true);
+	expect(projectUpdatePayload.shape.event.safeParse(42).success).toBe(false);
 });
 
 it('reports whether a comment is read: Phrase answers 204 when read and 404 when unread', async () => {

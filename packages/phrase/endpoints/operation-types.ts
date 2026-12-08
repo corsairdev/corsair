@@ -2157,10 +2157,10 @@ export type PhraseOperationInputs = {
 		project_id: string;
 		/** Figma attachment ID */
 		figma_attachment_id: string;
-		/** ID */
-		id: string;
 		/** specify the branch to use */
 		branch?: string;
+		/** ID of the key to attach the Figma attachment to */
+		id: string;
 	};
 	'figmaAttachments.create': {
 		/** Project ID */

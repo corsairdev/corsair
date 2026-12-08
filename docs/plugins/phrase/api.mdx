@@ -3602,8 +3602,8 @@ await corsair.phrase.api.figmaAttachments.attachToKey({ project_id: '1a2b3c4d5e6
 |------|------|----------|-------------|
 | `project_id` | `string` | Yes | Project ID |
 | `figma_attachment_id` | `string` | Yes | Figma attachment ID |
-| `id` | `string` | Yes | ID |
 | `branch` | `string` | No | specify the branch to use |
+| `id` | `string` | Yes | ID of the key to attach the Figma attachment to |
 
 
 
@@ -4722,7 +4722,10 @@ Generates ICU (International Components for Unicode) message format skeletons fo
 **Risk:** `read`
 
 ```ts
-await corsair.phrase.api.icu.buildSkeletons({});
+await corsair.phrase.api.icu.buildSkeletons({
+	content: '{count, plural, one {# item} other {# items}}',
+	locale_codes: ['en', 'de'],
+});
 ```
 
 **Input**
@@ -6869,9 +6872,9 @@ await corsair.phrase.api.jobLocales.update({ project_id: '1a2b3c4d5e6f7a8b9c0d1e
 
 `jobs.complete`
 
-Marks a job as completed (optionally on a branch) and returns it. jobs.reopen marks it uncompleted again.
+Marks a job as completed (optionally on a branch) and returns it. With a Repo Sync whose export_triggers include job_completed, completing the job also exports translations to the connected repository. jobs.reopen marks it uncompleted again; it does not undo an export.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.phrase.api.jobs.complete({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
@@ -16003,7 +16006,8 @@ Creates a screenshot in a project to provide visual context for in-context trans
 ```ts
 await corsair.phrase.api.screenshots.create({
 	project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d',
-	filename: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	name: 'Checkout page',
+	filename: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', filename: 'checkout.png', contentType: 'image/png' },
 });
 ```
 
@@ -18236,6 +18240,9 @@ await corsair.phrase.api.translations.getQualityScores({ project_id: '1a2b3c4d5e
     message?: string | null,
     code?: string | null
   } | null
+}& {
+  error: {
+  }
 } | {
   data?: {
     translations?: {
@@ -19509,8 +19516,8 @@ Upload a new language file. Creates necessary resources in your project. The upl
 ```ts
 await corsair.phrase.api.uploads.create({
 	project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d',
-	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
-	file_format: 'json',
+	file: { base64: 'eyJjaGVja291dCI6IHsidGl0bGUiOiAiS2Fzc2UifX0K', filename: 'de.json', contentType: 'application/json' },
+	file_format: 'nested_json',
 	locale_id: 'de',
 });
 ```

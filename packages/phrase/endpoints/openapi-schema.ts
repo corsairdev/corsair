@@ -496,8 +496,34 @@ export function getPhraseInputSchema(
 	return schema;
 }
 
+/**
+ * translations.getQualityScores answers `{error}` when the whole request fails,
+ * else `{data, errors}`. Response parsing leaves every field optional, which
+ * would let the error member take any object (a string score too), so it
+ * matches only an answer that has `error`.
+ */
+function qualityScoresOutput(operation: PhraseOperationDefinition): z.ZodType {
+	const members =
+		isRecord(operation.output) && Array.isArray(operation.output.anyOf)
+			? operation.output.anyOf
+			: [];
+	const [failed, scored] = members;
+	if (!failed || !scored) {
+		throw new Error('Phrase quality score schema is unavailable');
+	}
+	return z.union([
+		z.intersection(
+			schemaFromOpenApi(failed, 'response', definitionCache),
+			z.object({ error: z.object({}).passthrough() }).passthrough(),
+		),
+		schemaFromOpenApi(scored, 'response', definitionCache),
+	]);
+}
+
 function buildOutputSchema(operation: PhraseOperationDefinition): z.ZodType {
 	if (operation.id === 'comments.checkRead') return PhraseCommentReadSchema;
+	if (operation.id === 'translations.getQualityScores')
+		return qualityScoresOutput(operation);
 	if (operation.response === 'empty') return PhraseEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed.
@@ -640,14 +666,20 @@ export function customerMapKeys(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+			for (const found of customerMapKeys(
+				declared.properties[key],
+				inner,
+				depth + 1,
+			))
+				keys.push(found);
 			continue;
 		}
 		keys.push(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		for (const found of customerMapKeys(map, inner, depth + 1))
+			keys.push(found);
 	}
 	return keys;
 }
