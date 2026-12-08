@@ -387,3 +387,18 @@ describe('errors', () => {
 		).rejects.toThrow(/not text/);
 	});
 });
+
+it('rejects a malformed subscription success and accepts numeric credits', async () => {
+	reply(200, { credits: '100' });
+	await expect(
+		endpointFor('account.getSubscription')(ctx(), {
+			email: 'fixture@example.test',
+		}),
+	).rejects.toThrow('documented schema');
+	reply(200, { credits: 100 });
+	await expect(
+		endpointFor('account.getSubscription')(ctx(), {
+			email: 'fixture@example.test',
+		}),
+	).resolves.toEqual({ credits: 100 });
+});

@@ -230,266 +230,186 @@ export type IcypeasOperationInputs = {
 };
 
 export type IcypeasOperationOutputs = {
-	'account.getSubscription':
-		| {
-				/** Icypeas user ID */
-				userId?: string | null;
-				/** Stripe user ID */
-				customerId?: string | null;
-				/** Status of the user's payment */
-				status?: string | null;
-				/** Number of credits */
-				credits?: number | null;
-				/** Name of the user's plan */
-				plan?: string | null;
-				/** ID of the price the user subscribed to */
-				priceId?: string | null;
-				/** URL for the user's last invoice */
-				lastInvoiceUrl?: string | null;
-				/** Stripe checkout session */
-				checkoutSession?: string | null;
-				/** Chosen currency of the user. It is an empty string is the user has never had a plan */
+	'account.getSubscription': {
+		/** Icypeas user ID */
+		userId?: string | null;
+		/** Stripe user ID */
+		customerId?: string | null;
+		/** Status of the user's payment */
+		status?: string | null;
+		/** Number of credits */
+		credits?: number | null;
+		/** Name of the user's plan */
+		plan?: string | null;
+		/** ID of the price the user subscribed to */
+		priceId?: string | null;
+		/** URL for the user's last invoice */
+		lastInvoiceUrl?: string | null;
+		/** Stripe checkout session */
+		checkoutSession?: string | null;
+		/** Chosen currency of the user. It is an empty string is the user has never had a plan */
+		currency?: string | null;
+		/** Quotas available in Icypeas */
+		quotas?: {
+			/** Deprecated: Not used anymore. The value is still returned for backward compatibility but has no effect: ignore it. Daily quota that was used by the SalesNav extractor. */
+			daily?: number | null;
+		} | null;
+	};
+	'bulkJobs.listProgress': {
+		/** This field lets you know if your request was successful */
+		success?: boolean | null;
+		/** Array of your files */
+		files?: Array<{
+			/** Unique ID of your file */
+			file?: string | null;
+			/** Information concerning the search. */
+			system?: {
+				/** ISO String Date representing the creation date of the search. */
+				createdAt?: string | null;
+				/** ISO String Date representing the last modification date of the search. */
+				modifiedAt?: string | null;
+			} | null;
+			/** Name of your file */
+			name?: string | null;
+			/** Number of found items in your bulk search */
+			found?: number | null;
+			/** Number of items that are already processed */
+			done?: number | null;
+			/** Number of items that you have cancelled */
+			aborted?: number | null;
+			/** Number of items that have been cancelled by the system because you do not have enough credits */
+			'credits-missing'?: number | null;
+			/** Number of items that are currently in progress */
+			'in-progress'?: number | null;
+			/** Number of items that cannot be analyzed because they are invalid (missing data, ...) */
+			'bad-input'?: number | null;
+			/** Total number of items in your bulk search */
+			total?: number | null;
+			/** Set to true when the bulk search has been entirely processed */
+			finished?: boolean | null;
+			/** Task for the bulk search (email-verification, domain-search, ...) */
+			task?: string | null;
+			/** Exposed for internal use only, please do not use */
+			generationInProgress?: boolean | null;
+			/** Exposed for internal use only, please do not use */
+			exported?: boolean | null;
+		}> | null;
+		/** Array used to paginate your files, it is this item you need to pass in your requests if you want to paginate further */
+		sorts?: Array<
+			| Array<number | string>
+			| {
+					/** Unix timestamp */
+					creationDate?: number | null;
+			  }
+		> | null;
+		/** Total number of bulk searches */
+		total?: number | null;
+	};
+	'bulkJobs.start': {
+		/** This field lets you know if your request was successful */
+		success?: boolean | null;
+		/** The status of the bulk search. */
+		status?: string | null;
+		/** The new file's id. */
+		file?: string | null;
+	};
+	'companies.count': {
+		/** true means that your search succeeded (no error was raised on our side) */
+		success?: boolean | null;
+		/** The number of companies */
+		total?: number | null;
+	};
+	'companies.find': {
+		/** true means that your search succeeded (no error was raised on our side) */
+		success?: boolean | null;
+		/** The number of companies */
+		total?: number | null;
+		/** This is used if you want to retrieve more companies than the first page. */
+		pagination?: {
+			/** Token to request the next page. Valid 15 minutes from this response: request the next page before it expires. */
+			token?: string | null;
+			/** The number of companies returned per page */
+			size?: number | null;
+		} | null;
+		/** An array containing the companies information */
+		leads?: Array<{
+			/** Icypeas unique identifier. */
+			_id?: string | null;
+			/** Company name */
+			name?: string | null;
+			/** LinkedIn company URL. */
+			url?: string | null;
+			/** LinkedIn company URN. */
+			urn?: string | null;
+			/** Company website */
+			website?: string | null;
+			/** Main phone number given by the company (unnormalized, we keep what was given) */
+			phone?: string | null;
+			/** Company industry */
+			industry?: string | null;
+			/** Company founded year (-1 when not known) */
+			foundedYear?: number | null;
+			/** Company specialties */
+			specialties?: Array<{
+				/** Data value. */
+				value?: string | null;
+			}> | null;
+			/** LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id). */
+			lid?: string | null;
+			/** Company description. */
+			description?: string | null;
+			/** Company image URL. */
+			pictureUrl?: string | null;
+			/** Company legal form (LLC, SAS, SARL, GmbH, ...) */
+			type?: string | null;
+			/** Company headquarters address */
+			address?: string | null;
+			/** Number of employees (-1 when not known). */
+			numberOfEmployees?: number | null;
+			/** Declarative headcount range (e.g. 1-10 or 50-100) */
+			headcountRange?: string | null;
+			/** Estimated revenue */
+			estimatedRevenuRange?: {
+				/** Estimation of max revenue */
+				estimatedMaxRevenue?: {
+					/** Amount */
+					amount?: number | null;
+					/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
+					unit?: string | null;
+					/** Amount currency (three letters) */
+					currency?: string | null;
+				} | null;
+				/** Estimation of min revenue */
+				estimatedMinRevenue?: {
+					/** Amount */
+					amount?: number | null;
+					/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
+					unit?: string | null;
+					/** Amount currency (three letters) */
+					currency?: string | null;
+				} | null;
+			} | null;
+			/** When the revenue is known (because the company has to disclose it, for instance) */
+			revenue?: {
+				/** Amount */
+				amount?: number | null;
+				/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
+				unit?: string | null;
+				/** Amount currency (three letters) */
 				currency?: string | null;
-				/** Quotas available in Icypeas */
-				quotas?: {
-					/** Deprecated: Not used anymore. The value is still returned for backward compatibility but has no effect: ignore it. Daily quota that was used by the SalesNav extractor. */
-					daily?: number | null;
+			} | null;
+			/** Employee growth over the year */
+			employeeGrowth?: Array<{
+				/** employee growth for a given timespan */
+				growth?: {
+					/** Employee growth percentage */
+					percentage?: number | null;
+					/** Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...) */
+					timespan?: string | null;
 				} | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
-	'bulkJobs.listProgress':
-		| {
-				/** This field lets you know if your request was successful */
-				success?: boolean | null;
-				/** Array of your files */
-				files?: Array<{
-					/** Unique ID of your file */
-					file?: string | null;
-					/** Information concerning the search. */
-					system?: {
-						/** ISO String Date representing the creation date of the search. */
-						createdAt?: string | null;
-						/** ISO String Date representing the last modification date of the search. */
-						modifiedAt?: string | null;
-					} | null;
-					/** Name of your file */
-					name?: string | null;
-					/** Number of found items in your bulk search */
-					found?: number | null;
-					/** Number of items that are already processed */
-					done?: number | null;
-					/** Number of items that you have cancelled */
-					aborted?: number | null;
-					/** Number of items that have been cancelled by the system because you do not have enough credits */
-					'credits-missing'?: number | null;
-					/** Number of items that are currently in progress */
-					'in-progress'?: number | null;
-					/** Number of items that cannot be analyzed because they are invalid (missing data, ...) */
-					'bad-input'?: number | null;
-					/** Total number of items in your bulk search */
-					total?: number | null;
-					/** Set to true when the bulk search has been entirely processed */
-					finished?: boolean | null;
-					/** Task for the bulk search (email-verification, domain-search, ...) */
-					task?: string | null;
-					/** Exposed for internal use only, please do not use */
-					generationInProgress?: boolean | null;
-					/** Exposed for internal use only, please do not use */
-					exported?: boolean | null;
-				}> | null;
-				/** Array used to paginate your files, it is this item you need to pass in your requests if you want to paginate further */
-				sorts?: Array<
-					| Array<number | string>
-					| {
-							/** Unix timestamp */
-							creationDate?: number | null;
-					  }
-				> | null;
-				/** Total number of bulk searches */
-				total?: number | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
-	'bulkJobs.start':
-		| {
-				/** This field lets you know if your request was successful */
-				success?: boolean | null;
-				/** The status of the bulk search. */
-				status?: string | null;
-				/** The new file's id. */
-				file?: string | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
-	'companies.count':
-		| {
-				/** true means that your search succeeded (no error was raised on our side) */
-				success?: boolean | null;
-				/** The number of companies */
-				total?: number | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
-	'companies.find':
-		| {
-				/** true means that your search succeeded (no error was raised on our side) */
-				success?: boolean | null;
-				/** The number of companies */
-				total?: number | null;
-				/** This is used if you want to retrieve more companies than the first page. */
-				pagination?: {
-					/** Token to request the next page. Valid 15 minutes from this response: request the next page before it expires. */
-					token?: string | null;
-					/** The number of companies returned per page */
-					size?: number | null;
-				} | null;
-				/** An array containing the companies information */
-				leads?: Array<{
-					/** Icypeas unique identifier. */
-					_id?: string | null;
-					/** Company name */
-					name?: string | null;
-					/** LinkedIn company URL. */
-					url?: string | null;
-					/** LinkedIn company URN. */
-					urn?: string | null;
-					/** Company website */
-					website?: string | null;
-					/** Main phone number given by the company (unnormalized, we keep what was given) */
-					phone?: string | null;
-					/** Company industry */
-					industry?: string | null;
-					/** Company founded year (-1 when not known) */
-					foundedYear?: number | null;
-					/** Company specialties */
-					specialties?: Array<{
-						/** Data value. */
-						value?: string | null;
-					}> | null;
-					/** LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id). */
-					lid?: string | null;
-					/** Company description. */
-					description?: string | null;
-					/** Company image URL. */
-					pictureUrl?: string | null;
-					/** Company legal form (LLC, SAS, SARL, GmbH, ...) */
-					type?: string | null;
-					/** Company headquarters address */
-					address?: string | null;
-					/** Number of employees (-1 when not known). */
-					numberOfEmployees?: number | null;
-					/** Declarative headcount range (e.g. 1-10 or 50-100) */
-					headcountRange?: string | null;
-					/** Estimated revenue */
-					estimatedRevenuRange?: {
-						/** Estimation of max revenue */
-						estimatedMaxRevenue?: {
-							/** Amount */
-							amount?: number | null;
-							/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
-							unit?: string | null;
-							/** Amount currency (three letters) */
-							currency?: string | null;
-						} | null;
-						/** Estimation of min revenue */
-						estimatedMinRevenue?: {
-							/** Amount */
-							amount?: number | null;
-							/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
-							unit?: string | null;
-							/** Amount currency (three letters) */
-							currency?: string | null;
-						} | null;
-					} | null;
-					/** When the revenue is known (because the company has to disclose it, for instance) */
-					revenue?: {
-						/** Amount */
-						amount?: number | null;
-						/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
-						unit?: string | null;
-						/** Amount currency (three letters) */
-						currency?: string | null;
-					} | null;
-					/** Employee growth over the year */
-					employeeGrowth?: Array<{
-						/** employee growth for a given timespan */
-						growth?: {
-							/** Employee growth percentage */
-							percentage?: number | null;
-							/** Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...) */
-							timespan?: string | null;
-						} | null;
-					}> | null;
-				}> | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
+			}> | null;
+		}> | null;
+	};
 	'companies.scrape':
 		| {
 				/** true means that your search succeeded (no error was raised on our side) */
@@ -603,21 +523,6 @@ export type IcypeasOperationOutputs = {
 				status?: string | null;
 				/** The field is null */
 				result?: Record<string, IcypeasJsonValue> | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
 		  };
 	'companyUrls.find':
 		| {
@@ -639,21 +544,6 @@ export type IcypeasOperationOutputs = {
 				status?: string | null;
 				/** The field is an empty string */
 				result?: string | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
 		  };
 	'emails.reverseLookup':
 		| {
@@ -675,245 +565,118 @@ export type IcypeasOperationOutputs = {
 				status?: string | null;
 				/** An empty string, because nothing was found */
 				result?: string | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
 		  };
-	'emails.reverseLookupMany':
-		| {
-				/** true means that your search succeeded (no error was raised on our side) */
-				success?: boolean | null;
-				data?: Array<{
-					/** The id of the search item (if you need to fetch the result later using the dedicated route) */
-					searchId?: string | null;
-					/** FOUND if the profile URL was found. NOT_FOUND otherwise */
-					status?: string | null;
-					/** The profile URL (if FOUND). An empty string otherwise */
-					result?: string | null;
-				}> | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
-	'emails.search':
-		| {
-				/** true means that your search has been taken into account */
-				success?: boolean | null;
-				/** Information about your search */
-				item?: {
-					/** Search id to follow its progression */
-					_id?: string | null;
-					/** Status of this search (NONE right after creation). See the Result statuses page. */
-					status?: string | null;
-				} | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
-	'emails.searchByDomain':
-		| {
-				/** true means that your search has been taken into account */
-				success?: boolean | null;
-				/** Information about your search */
-				item?: {
-					/** Search id to follow its progression */
-					_id?: string | null;
-					/** Status of this search (NONE right after creation). See the Result statuses page. */
-					status?: string | null;
-				} | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
-	'emails.verify':
-		| {
-				/** true means that your search has been taken into account */
-				success?: boolean | null;
-				/** Information about your search */
-				item?: {
-					/** Search id to follow its progression */
-					_id?: string | null;
-					/** Status of this search (NONE right after creation). See the Result statuses page. */
-					status?: string | null;
-				} | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
-	'people.count':
-		| {
-				/** true means that your search succeeded (no error was raised on our side) */
-				success?: boolean | null;
-				/** The number of people */
-				total?: number | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
-	'people.find':
-		| {
-				/** true means that your search succeeded (no error was raised on our side) */
-				success?: boolean | null;
-				/** The number of people */
-				total?: number | null;
-				/** This is used if you want to retrieve more people than the first page. */
-				pagination?: {
-					/** Token to request the next page. Valid 15 minutes from this response: request the next page before it expires. */
-					token?: string | null;
-					/** The number of people returned per page */
-					size?: number | null;
-				} | null;
-				/** An array containing the people information */
-				leads?: Array<{
-					/** The firstname of the lead */
-					firstname?: string | null;
-					/** The lastname of the lead */
-					lastname?: string | null;
-					/** A brief summary or description of the lead's professional identity or role */
-					headline?: string | null;
-					/** Detailed information about the lead's background, experience, and accomplishments */
-					description?: string | null;
-					/** The URL to the lead's LinkedIn profile */
-					profileUrl?: string | null;
-					/** The title of the lead's most recent job position */
-					lastJobTitle?: string | null;
-					/** A more detailed description about his/her most recent position */
-					lastJobDescription?: string | null;
-					/** The start date of the lead's most recent job position */
-					lastJobStartDate?: string | null;
-					/** The geographical location or address associated with the lead */
-					address?: string | null;
-					/** The name of the company where the lead was most recently employed */
-					lastCompanyName?: string | null;
-					/** The unique identifier (URN) of the most recent company on LinkedIn */
-					lastCompanyUrn?: string | null;
-					/** The URL to the LinkedIn page of the lead's most recent company */
-					lastCompanyUrl?: string | null;
-					/** The website address of the lead's most recent company */
-					lastCompanyWebsite?: string | null;
-					/** A brief description or overview of the lead's most recent company */
-					lastCompanyDescription?: string | null;
-					/** The number of employees inside the lead's most recent company */
-					lastCompanySize?: number | null;
-					/** The industry in which the lead's most recent company operates */
-					lastCompanyIndustry?: string | null;
-					/** The geographical location or address of the lead's most recent company */
-					lastCompanyAddress?: string | null;
-				}> | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
-	'phones.search':
-		| {
-				/** true when the search ran. false when the phone search service was unavailable: nothing is charged and you can retry. */
-				success?: boolean | null;
-				/** FOUND if at least one phone number was found. NOT_FOUND otherwise. */
-				status?: string | null;
-				/** The phone numbers found. Several numbers can be returned, the first one is always the best candidate. Most are in the international E.164 format (`+33600000000`), but a number that cannot be converted is returned in its local form. Empty when nothing is found. */
-				phones?: Array<IcypeasJsonValue> | null;
-				/** The id of the search item (if you need to fetch the result later using the dedicated route). */
-				searchId?: string | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
+	'emails.reverseLookupMany': {
+		/** true means that your search succeeded (no error was raised on our side) */
+		success?: boolean | null;
+		data?: Array<{
+			/** The id of the search item (if you need to fetch the result later using the dedicated route) */
+			searchId?: string | null;
+			/** FOUND if the profile URL was found. NOT_FOUND otherwise */
+			status?: string | null;
+			/** The profile URL (if FOUND). An empty string otherwise */
+			result?: string | null;
+		}> | null;
+	};
+	'emails.search': {
+		/** true means that your search has been taken into account */
+		success?: boolean | null;
+		/** Information about your search */
+		item?: {
+			/** Search id to follow its progression */
+			_id?: string | null;
+			/** Status of this search (NONE right after creation). See the Result statuses page. */
+			status?: string | null;
+		} | null;
+	};
+	'emails.searchByDomain': {
+		/** true means that your search has been taken into account */
+		success?: boolean | null;
+		/** Information about your search */
+		item?: {
+			/** Search id to follow its progression */
+			_id?: string | null;
+			/** Status of this search (NONE right after creation). See the Result statuses page. */
+			status?: string | null;
+		} | null;
+	};
+	'emails.verify': {
+		/** true means that your search has been taken into account */
+		success?: boolean | null;
+		/** Information about your search */
+		item?: {
+			/** Search id to follow its progression */
+			_id?: string | null;
+			/** Status of this search (NONE right after creation). See the Result statuses page. */
+			status?: string | null;
+		} | null;
+	};
+	'people.count': {
+		/** true means that your search succeeded (no error was raised on our side) */
+		success?: boolean | null;
+		/** The number of people */
+		total?: number | null;
+	};
+	'people.find': {
+		/** true means that your search succeeded (no error was raised on our side) */
+		success?: boolean | null;
+		/** The number of people */
+		total?: number | null;
+		/** This is used if you want to retrieve more people than the first page. */
+		pagination?: {
+			/** Token to request the next page. Valid 15 minutes from this response: request the next page before it expires. */
+			token?: string | null;
+			/** The number of people returned per page */
+			size?: number | null;
+		} | null;
+		/** An array containing the people information */
+		leads?: Array<{
+			/** The firstname of the lead */
+			firstname?: string | null;
+			/** The lastname of the lead */
+			lastname?: string | null;
+			/** A brief summary or description of the lead's professional identity or role */
+			headline?: string | null;
+			/** Detailed information about the lead's background, experience, and accomplishments */
+			description?: string | null;
+			/** The URL to the lead's LinkedIn profile */
+			profileUrl?: string | null;
+			/** The title of the lead's most recent job position */
+			lastJobTitle?: string | null;
+			/** A more detailed description about his/her most recent position */
+			lastJobDescription?: string | null;
+			/** The start date of the lead's most recent job position */
+			lastJobStartDate?: string | null;
+			/** The geographical location or address associated with the lead */
+			address?: string | null;
+			/** The name of the company where the lead was most recently employed */
+			lastCompanyName?: string | null;
+			/** The unique identifier (URN) of the most recent company on LinkedIn */
+			lastCompanyUrn?: string | null;
+			/** The URL to the LinkedIn page of the lead's most recent company */
+			lastCompanyUrl?: string | null;
+			/** The website address of the lead's most recent company */
+			lastCompanyWebsite?: string | null;
+			/** A brief description or overview of the lead's most recent company */
+			lastCompanyDescription?: string | null;
+			/** The number of employees inside the lead's most recent company */
+			lastCompanySize?: number | null;
+			/** The industry in which the lead's most recent company operates */
+			lastCompanyIndustry?: string | null;
+			/** The geographical location or address of the lead's most recent company */
+			lastCompanyAddress?: string | null;
+		}> | null;
+	};
+	'phones.search': {
+		/** true when the search ran. false when the phone search service was unavailable: nothing is charged and you can retry. */
+		success?: boolean | null;
+		/** FOUND if at least one phone number was found. NOT_FOUND otherwise. */
+		status?: string | null;
+		/** The phone numbers found. Several numbers can be returned, the first one is always the best candidate. Most are in the international E.164 format (`+33600000000`), but a number that cannot be converted is returned in its local form. Empty when nothing is found. */
+		phones?: Array<IcypeasJsonValue> | null;
+		/** The id of the search item (if you need to fetch the result later using the dedicated route). */
+		searchId?: string | null;
+	};
 	'phones.searchMany':
 		| {
 				/** true when the search ran. */
@@ -933,21 +696,6 @@ export type IcypeasOperationOutputs = {
 				success?: boolean | null;
 				/** An empty array. */
 				data?: Array<IcypeasJsonValue> | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
 		  };
 	'profileUrls.find':
 		| {
@@ -969,21 +717,6 @@ export type IcypeasOperationOutputs = {
 				status?: string | null;
 				/** The field is an empty string */
 				result?: string | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
 		  };
 	'profiles.scrape':
 		| {
@@ -1424,246 +1157,183 @@ export type IcypeasOperationOutputs = {
 				status?: string | null;
 				/** The field is null */
 				result?: Record<string, IcypeasJsonValue> | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
 		  };
-	'results.list':
-		| {
-				/** This field lets you know if your request was successful */
-				success?: boolean | null;
-				/** Array of results */
-				items?: Array<{
-					/** Name of the search ('__icypeas__individual' if it is a single search). */
-					name?: string | null;
-					/** User ID of the user linked to this search. */
-					user?: string | null;
-					/** File id when it is a bulk search */
-					file?: string | null;
-					/** Object containing the results of your search. */
-					results?: {
-						/** First name found during the search, if any. */
-						firstname?: string | null;
-						/** Last name found during the search, if any. */
-						lastname?: string | null;
-						/** Concatenation of the user's first and last names, if any. */
-						fullname?: string | null;
-						/** Array of the found email addresses. */
-						emails?: Array<{
-							/** Email address found during the search. */
-							email?: string | null;
-							/** How sure Icypeas is that this address exists: ultra_sure, very_sure, probable, undeliverable or not_found. See the Email certainty page. */
-							certainty?: string | null;
-							/** Who hosts the mailbox (google, microsoft, ovh…). See the MX providers page. */
-							mxProvider?: string | null;
-							/** Array of MX records. Those are strings */
-							mxRecords?: Array<IcypeasJsonValue> | null;
-						}> | null;
-						/** Currently empty. */
-						phones?: Array<IcypeasJsonValue> | null;
-						/** Currently empty. */
-						saasServices?: Array<IcypeasJsonValue> | null;
-					} | null;
-					/** If in bulk search mode, it is the row of the file it was in. */
-					order?: number | null;
-					/** Status of this search. */
-					status?: string | null;
-					/** Information concerning the search. */
-					system?: {
-						/** ISO String Date representing the creation date of the search. */
-						createdAt?: string | null;
-						/** ISO String Date representing the last modification date of the search. */
-						modifiedAt?: string | null;
-					} | null;
-					/** Custom data that were passed when running either the bulk search or the single search */
-					userData?: {
-						/** Custom webhook URL that will be called for this search (the field is empty if no URL has been passed when running the single/bulk search) */
-						webhookUrl?: string | null;
-						/** Custom id provided by the user (the field is empty if not custom id was passed when running the single/bulk search) */
-						externalId?: string | null;
-					} | null;
-					/** ID of the search. */
-					_id?: string | null;
+	'results.list': {
+		/** This field lets you know if your request was successful */
+		success?: boolean | null;
+		/** Array of results */
+		items?: Array<{
+			/** Name of the search ('__icypeas__individual' if it is a single search). */
+			name?: string | null;
+			/** User ID of the user linked to this search. */
+			user?: string | null;
+			/** File id when it is a bulk search */
+			file?: string | null;
+			/** Object containing the results of your search. */
+			results?: {
+				/** First name found during the search, if any. */
+				firstname?: string | null;
+				/** Last name found during the search, if any. */
+				lastname?: string | null;
+				/** Concatenation of the user's first and last names, if any. */
+				fullname?: string | null;
+				/** Array of the found email addresses. */
+				emails?: Array<{
+					/** Email address found during the search. */
+					email?: string | null;
+					/** How sure Icypeas is that this address exists: ultra_sure, very_sure, probable, undeliverable or not_found. See the Email certainty page. */
+					certainty?: string | null;
+					/** Who hosts the mailbox (google, microsoft, ovh…). See the MX providers page. */
+					mxProvider?: string | null;
+					/** Array of MX records. Those are strings */
+					mxRecords?: Array<IcypeasJsonValue> | null;
 				}> | null;
-				/** Total number of results */
-				total?: number | null;
-				/** Array used to paginate your files, it is this item you need to pass to your requests to fetch the next page */
-				sorts?: Array<Array<number | string>> | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
+				/** Currently empty. */
+				phones?: Array<IcypeasJsonValue> | null;
+				/** Currently empty. */
+				saasServices?: Array<IcypeasJsonValue> | null;
+			} | null;
+			/** If in bulk search mode, it is the row of the file it was in. */
+			order?: number | null;
+			/** Status of this search. */
+			status?: string | null;
+			/** Information concerning the search. */
+			system?: {
+				/** ISO String Date representing the creation date of the search. */
+				createdAt?: string | null;
+				/** ISO String Date representing the last modification date of the search. */
+				modifiedAt?: string | null;
+			} | null;
+			/** Custom data that were passed when running either the bulk search or the single search */
+			userData?: {
+				/** Custom webhook URL that will be called for this search (the field is empty if no URL has been passed when running the single/bulk search) */
+				webhookUrl?: string | null;
+				/** Custom id provided by the user (the field is empty if not custom id was passed when running the single/bulk search) */
+				externalId?: string | null;
+			} | null;
+			/** ID of the search. */
+			_id?: string | null;
+		}> | null;
+		/** Total number of results */
+		total?: number | null;
+		/** Array used to paginate your files, it is this item you need to pass to your requests to fetch the next page */
+		sorts?: Array<Array<number | string>> | null;
+	};
+	'scrapes.lookupMany': {
+		/** true means that your search succeeded (no error was raised on our side) */
+		success?: boolean | null;
+		data?: Array<{
+			/** The id of each search item (if you need to fetch the result later using the dedicated route) */
+			searchId?: string | null;
+			/** FOUND when the company was found & NOT_FOUND when not */
+			status?: string | null;
+			/** The company or null if no company was found */
+			result?: {
+				/** Icypeas unique identifier. */
+				id?: string | null;
+				/** Company name */
+				name?: string | null;
+				/** LinkedIn company URL. */
+				url?: string | null;
+				/** LinkedIn company URN. */
+				urn?: string | null;
+				/** Company website */
+				website?: string | null;
+				/** Main phone number given by the company (unnormalized, we keep what was given) */
+				phone?: string | null;
+				/** Company slogan */
+				slogan?: string | null;
+				/** Company industry */
+				industry?: string | null;
+				/** Company founded year (-1 when not known) */
+				foundedYear?: number | null;
+				/** Company specialties */
+				specialties?: Array<{
+					/** Data value. */
+					value?: string | null;
 				}> | null;
-		  };
-	'scrapes.lookupMany':
-		| {
-				/** true means that your search succeeded (no error was raised on our side) */
-				success?: boolean | null;
-				data?: Array<{
-					/** The id of each search item (if you need to fetch the result later using the dedicated route) */
-					searchId?: string | null;
-					/** FOUND when the company was found & NOT_FOUND when not */
-					status?: string | null;
-					/** The company or null if no company was found */
-					result?: {
-						/** Icypeas unique identifier. */
-						id?: string | null;
-						/** Company name */
-						name?: string | null;
-						/** LinkedIn company URL. */
-						url?: string | null;
-						/** LinkedIn company URN. */
-						urn?: string | null;
-						/** Company website */
-						website?: string | null;
-						/** Main phone number given by the company (unnormalized, we keep what was given) */
-						phone?: string | null;
-						/** Company slogan */
-						slogan?: string | null;
-						/** Company industry */
-						industry?: string | null;
-						/** Company founded year (-1 when not known) */
-						foundedYear?: number | null;
-						/** Company specialties */
-						specialties?: Array<{
-							/** Data value. */
-							value?: string | null;
-						}> | null;
-						/** LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id). */
-						lid?: string | null;
-						/** Company description. */
-						description?: string | null;
-						/** Company image URL. */
-						pictureUrl?: string | null;
-						/** Company legal form (LLC, SAS, SARL, GmbH, ...) */
-						type?: string | null;
-						/** Address information. */
-						address?: {
-							/** Street address. */
-							streetAddress?: string | null;
-							/** Address locality. */
-							addressLocality?: string | null;
-							/** Address region. */
-							addressRegion?: string | null;
-							/** Postal code. */
-							postalCode?: string | null;
-							/** Address country. */
-							addressCountry?: string | null;
-							/** Address country code (ISO Alpha 2 or UNK). */
-							addressCountryCode?: string | null;
-						} | null;
-						/** Indicates if the company has been deleted. */
-						deleted?: boolean | null;
-						/** Number of employees (-1 when not known). */
-						numberOfEmployees?: number | null;
-						/** Declarative headcount range (e.g. 1-10 or 50-100) */
-						headcountRange?: string | null;
-						/** Estimated revenue */
-						estimatedRevenuRange?: {
-							/** Estimation of max revenue */
-							estimatedMaxRevenue?: {
-								/** Amount */
-								amount?: number | null;
-								/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
-								unit?: string | null;
-								/** Amount currency (three letters) */
-								currency?: string | null;
-							} | null;
-							/** Estimation of min revenue */
-							estimatedMinRevenue?: {
-								/** Amount */
-								amount?: number | null;
-								/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
-								unit?: string | null;
-								/** Amount currency (three letters) */
-								currency?: string | null;
-							} | null;
-						} | null;
-						/** When the revenue is known (because the company has to disclose it, for instance) */
-						revenue?: {
-							/** Amount */
-							amount?: number | null;
-							/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
-							unit?: string | null;
-							/** Amount currency (three letters) */
-							currency?: string | null;
-						} | null;
-						/** Employee growth over the year */
-						employeeGrowth?: Array<{
-							/** employee growth for a given timespan */
-							growth?: {
-								/** Employee growth percentage */
-								percentage?: number | null;
-								/** Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...) */
-								timespan?: string | null;
-							} | null;
-						}> | null;
+				/** LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id). */
+				lid?: string | null;
+				/** Company description. */
+				description?: string | null;
+				/** Company image URL. */
+				pictureUrl?: string | null;
+				/** Company legal form (LLC, SAS, SARL, GmbH, ...) */
+				type?: string | null;
+				/** Address information. */
+				address?: {
+					/** Street address. */
+					streetAddress?: string | null;
+					/** Address locality. */
+					addressLocality?: string | null;
+					/** Address region. */
+					addressRegion?: string | null;
+					/** Postal code. */
+					postalCode?: string | null;
+					/** Address country. */
+					addressCountry?: string | null;
+					/** Address country code (ISO Alpha 2 or UNK). */
+					addressCountryCode?: string | null;
+				} | null;
+				/** Indicates if the company has been deleted. */
+				deleted?: boolean | null;
+				/** Number of employees (-1 when not known). */
+				numberOfEmployees?: number | null;
+				/** Declarative headcount range (e.g. 1-10 or 50-100) */
+				headcountRange?: string | null;
+				/** Estimated revenue */
+				estimatedRevenuRange?: {
+					/** Estimation of max revenue */
+					estimatedMaxRevenue?: {
+						/** Amount */
+						amount?: number | null;
+						/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
+						unit?: string | null;
+						/** Amount currency (three letters) */
+						currency?: string | null;
+					} | null;
+					/** Estimation of min revenue */
+					estimatedMinRevenue?: {
+						/** Amount */
+						amount?: number | null;
+						/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
+						unit?: string | null;
+						/** Amount currency (three letters) */
+						currency?: string | null;
+					} | null;
+				} | null;
+				/** When the revenue is known (because the company has to disclose it, for instance) */
+				revenue?: {
+					/** Amount */
+					amount?: number | null;
+					/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
+					unit?: string | null;
+					/** Amount currency (three letters) */
+					currency?: string | null;
+				} | null;
+				/** Employee growth over the year */
+				employeeGrowth?: Array<{
+					/** employee growth for a given timespan */
+					growth?: {
+						/** Employee growth percentage */
+						percentage?: number | null;
+						/** Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...) */
+						timespan?: string | null;
 					} | null;
 				}> | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
-	'urls.findMany':
-		| {
-				/** true means that your search succeeded (no error was raised on our side) */
-				success?: boolean | null;
-				data?: Array<{
-					/** The id of each search item (if you need to fetch the result later using the dedicated route) */
-					searchId?: string | null;
-					/** FOUND when the company was found & NOT_FOUND when not */
-					status?: string | null;
-					/** The company URL or an empty string is the company page is not found */
-					result?: string | null;
-				}> | null;
-		  }
-		| {
-				success?: boolean | null;
-				validationErrors?: Array<{
-					/** What the API expected (for example `string`). */
-					expected?: IcypeasJsonValue | null;
-					/** The value that was received. */
-					actual?: IcypeasJsonValue | null;
-					/** Validation error type, for example `required`. */
-					type?: string | null;
-					/** The field in error. */
-					field?: string | null;
-					/** Stable machine-readable code, for example `validation_required`. */
-					message?: string | null;
-				}> | null;
-		  };
+			} | null;
+		}> | null;
+	};
+	'urls.findMany': {
+		/** true means that your search succeeded (no error was raised on our side) */
+		success?: boolean | null;
+		data?: Array<{
+			/** The id of each search item (if you need to fetch the result later using the dedicated route) */
+			searchId?: string | null;
+			/** FOUND when the company was found & NOT_FOUND when not */
+			status?: string | null;
+			/** The company URL or an empty string is the company page is not found */
+			result?: string | null;
+		}> | null;
+	};
 };
