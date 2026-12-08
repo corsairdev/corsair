@@ -202,7 +202,7 @@ export const freshsalesEndpointMeta = {
 	},
 	'contacts.listViews': {
 		riskLevel: 'read',
-		description: 'List All Contacts in Freshsales.',
+		description: 'List saved views for contacts',
 	},
 	'contacts.update': {
 		riskLevel: 'write',
@@ -248,7 +248,7 @@ export const freshsalesEndpointMeta = {
 	},
 	'deals.listViews': {
 		riskLevel: 'read',
-		description: 'List All Deals in Freshsales.',
+		description: 'List saved views for deals',
 	},
 	'deals.update': {
 		riskLevel: 'write',
@@ -315,7 +315,7 @@ export const freshsalesEndpointMeta = {
 	},
 	'salesAccounts.listViews': {
 		riskLevel: 'read',
-		description: 'List All Accounts in Freshsales.',
+		description: 'List saved views for sales accounts',
 	},
 	'salesAccounts.update': {
 		riskLevel: 'write',

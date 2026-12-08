@@ -115,7 +115,13 @@ async function baseUrlOf(ctx: FreshsalesCallContext): Promise<string> {
 		throw new Error('Freshsales credential belongs to a different company');
 	}
 	const company = stored ?? configured;
-	if (!company) throw new AuthMissingError('freshsales', 'api_key');
+	if (!company) {
+		throw new AuthMissingError(
+			'freshsales',
+			'api_key',
+			'Missing Freshsales company subdomain',
+		);
+	}
 	return `https://${companySlug(company)}.myfreshworks.com/crm/sales`;
 }
 
@@ -269,7 +275,7 @@ export function withoutRequestData(error: ApiError): ApiError {
 	return new ApiError(
 		{ method: error.request.method, url: error.request.url },
 		{
-			url: `${FRESHSALES_API_BASE}${error.request.url}`,
+			url: error.request.url,
 			ok: false,
 			status: error.status,
 			statusText: '',

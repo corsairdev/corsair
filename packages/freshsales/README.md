@@ -27,7 +27,7 @@ pnpm add @corsair-dev/freshsales
 | `contacts.listByView` | `freshsales.api.contacts.listByView` | `read` | List All Contacts in Freshsales. |
 | `contacts.listDocuments` | `freshsales.api.contacts.listDocuments` | `read` | List all Files and Links |
 | `contacts.listFields` | `freshsales.api.contacts.listFields` | `read` | List All Contact Fields |
-| `contacts.listViews` | `freshsales.api.contacts.listViews` | `read` | List All Contacts in Freshsales. |
+| `contacts.listViews` | `freshsales.api.contacts.listViews` | `read` | List saved views for contacts |
 | `contacts.update` | `freshsales.api.contacts.update` | `write` | Update a Contact in Freshsales. |
 | `contacts.updateTeam` | `freshsales.api.contacts.updateTeam` | `write` | Update Contact Team in Freshsales. |
 | `contacts.upsert` | `freshsales.api.contacts.upsert` | `write` | Upsert a Contact in Freshsales. |
@@ -38,7 +38,7 @@ pnpm add @corsair-dev/freshsales
 | `deals.get` | `freshsales.api.deals.get` | `read` | View a Deal in Freshsales. |
 | `deals.listByView` | `freshsales.api.deals.listByView` | `read` | List All Deals in Freshsales. |
 | `deals.listFields` | `freshsales.api.deals.listFields` | `read` | List All Deal Fields |
-| `deals.listViews` | `freshsales.api.deals.listViews` | `read` | List All Deals in Freshsales. |
+| `deals.listViews` | `freshsales.api.deals.listViews` | `read` | List saved views for deals |
 | `deals.update` | `freshsales.api.deals.update` | `write` | Update a Deal in Freshsales. |
 | `deals.updateTeam` | `freshsales.api.deals.updateTeam` | `write` | Update Deal Team in Freshsales. |
 | `deals.upsert` | `freshsales.api.deals.upsert` | `write` | Upsert a Deal in Freshsales. |
@@ -54,7 +54,7 @@ pnpm add @corsair-dev/freshsales
 | `salesAccounts.get` | `freshsales.api.salesAccounts.get` | `read` | View an Account in Freshsales. |
 | `salesAccounts.listByView` | `freshsales.api.salesAccounts.listByView` | `read` | List All Accounts in Freshsales. |
 | `salesAccounts.listFields` | `freshsales.api.salesAccounts.listFields` | `read` | List All Account Fields |
-| `salesAccounts.listViews` | `freshsales.api.salesAccounts.listViews` | `read` | List All Accounts in Freshsales. |
+| `salesAccounts.listViews` | `freshsales.api.salesAccounts.listViews` | `read` | List saved views for sales accounts |
 | `salesAccounts.update` | `freshsales.api.salesAccounts.update` | `write` | Update an Account in Freshsales. |
 | `salesAccounts.updateTeam` | `freshsales.api.salesAccounts.updateTeam` | `write` | Update Account Team in Freshsales. |
 | `salesAccounts.upsert` | `freshsales.api.salesAccounts.upsert` | `write` | Upsert an Account in Freshsales. |

@@ -329,7 +329,7 @@ describe('errors', () => {
 		expect(text).not.toContain('my private memory');
 		expect(text).not.toContain('thing-42');
 		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${FRESHSALES_API_BASE}/things/{id}`);
+		expect(clean.url).toBe('/things/{id}');
 		expect(clean.status).toBe(422);
 	});
 
@@ -410,4 +410,31 @@ describe('errors', () => {
 			),
 		).rejects.toThrow(/not text/);
 	});
+});
+
+it('sends fractional deal amounts without rounding', async () => {
+	reply(200, { deal: { id: 12 } });
+	await freshsalesEndpointsNested.deals.create(ctx(), {
+		deal: { name: 'Renewal', amount: 125.5, sales_account_id: 12 },
+	});
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({
+		deal: { name: 'Renewal', amount: 125.5, sales_account_id: 12 },
+	});
+});
+
+it('sends contact sorting and grouping as query parameters', async () => {
+	reply(200, {});
+	await freshsalesEndpointsNested.contacts.listByView(ctx(), {
+		view_id: 1,
+		sort: 'updated_at',
+		sort_type: 'desc',
+	});
+	await freshsalesEndpointsNested.contacts.listFields(ctx(), {
+		include: 'field_group',
+	});
+	const first = new URL(calls[0]?.url ?? '');
+	const second = new URL(calls[1]?.url ?? '');
+	expect(first.searchParams.get('sort')).toBe('updated_at');
+	expect(first.searchParams.get('sort_type')).toBe('desc');
+	expect(second.searchParams.get('include')).toBe('field_group');
 });

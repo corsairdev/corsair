@@ -469,6 +469,9 @@ export function createFreshsalesOperation<Id extends FreshsalesOperationId>(
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}
+			if (result === undefined) {
+				throw new Error(`Freshsales ${id} answered without a valid JSON body`);
+			}
 			response = result === EMPTY ? { success: true } : result;
 		}
 

@@ -162,6 +162,8 @@ export type FreshsalesOperationInputs = {
 	'contacts.listByView': {
 		view_id: number;
 		page?: number;
+		sort?: string;
+		sort_type?: 'asc' | 'desc';
 	};
 	'contacts.listDocuments': {
 		id: number;
@@ -169,6 +171,7 @@ export type FreshsalesOperationInputs = {
 	};
 	'contacts.listFields': {
 		page?: number;
+		include?: 'field_group';
 	};
 	'contacts.listViews': {
 		page?: number;
@@ -180,6 +183,7 @@ export type FreshsalesOperationInputs = {
 			custom_field?: {
 				cf_is_active?: boolean;
 			};
+			first_name?: string;
 		};
 	};
 	'contacts.updateTeam': {
@@ -236,6 +240,7 @@ export type FreshsalesOperationInputs = {
 	};
 	'deals.listFields': {
 		page?: number;
+		include?: 'field_group';
 	};
 	'deals.listViews': {
 		page?: number;
@@ -326,6 +331,7 @@ export type FreshsalesOperationInputs = {
 	};
 	'salesAccounts.listFields': {
 		page?: number;
+		include?: 'field_group';
 	};
 	'salesAccounts.listViews': {
 		page?: number;
@@ -393,6 +399,7 @@ export type FreshsalesOperationInputs = {
 			task_users_attributes?: Array<{
 				user_id?: string;
 			}>;
+			status?: number;
 		};
 	};
 };
@@ -718,7 +725,10 @@ export type FreshsalesOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'contacts.listActivities': FreshsalesJsonValue;
+	'contacts.listActivities': {
+		users?: Array<Record<string, FreshsalesJsonValue>> | null;
+		activities?: Array<Record<string, FreshsalesJsonValue>> | null;
+	};
 	'contacts.listByView': {
 		contacts?: Array<{
 			partial?: boolean | null;
@@ -776,7 +786,13 @@ export type FreshsalesOperationOutputs = {
 			creater_id?: number | null;
 		}> | null;
 	};
-	'contacts.listFields': FreshsalesJsonValue;
+	'contacts.listFields': {
+		fields?: Array<{
+			id?: number | null;
+			label?: string | null;
+			name?: string | null;
+		}> | null;
+	};
 	'contacts.listViews': {
 		filters?: Array<{
 			id?: number | null;
@@ -957,7 +973,13 @@ export type FreshsalesOperationOutputs = {
 			total?: number | null;
 		} | null;
 	};
-	'deals.listFields': FreshsalesJsonValue;
+	'deals.listFields': {
+		fields?: Array<{
+			id?: number | null;
+			label?: string | null;
+			name?: string | null;
+		}> | null;
+	};
 	'deals.listViews': {
 		filters?: Array<{
 			id?: number | null;
@@ -1224,7 +1246,13 @@ export type FreshsalesOperationOutputs = {
 			total?: number | null;
 		} | null;
 	};
-	'salesAccounts.listFields': FreshsalesJsonValue;
+	'salesAccounts.listFields': {
+		fields?: Array<{
+			id?: number | null;
+			label?: string | null;
+			name?: string | null;
+		}> | null;
+	};
 	'salesAccounts.listViews': {
 		filters?: Array<{
 			id?: number | null;
