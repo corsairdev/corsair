@@ -79,7 +79,7 @@ export const fullenrichEndpointMeta = {
 			'Search for companies based on various filters. Values within one filter combine with OR (a result matches any of them); different filters combine with AND (a result matches every filter given).',
 	},
 	'contacts.cancelEnrichment': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Stop a contact enrichment that is in progress. Contacts that are not finished are canceled. Results found before the cancel stay available with the Get Enrichment Result endpoint.',
 	},

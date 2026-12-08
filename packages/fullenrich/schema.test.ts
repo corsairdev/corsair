@@ -196,7 +196,7 @@ describe('risk levels (R8)', () => {
 				]),
 		);
 		expect(levels).toEqual({
-			'contacts.cancelEnrichment': 'write',
+			'contacts.cancelEnrichment': 'destructive',
 			'subAccounts.create': 'write',
 			'subAccounts.update': 'write',
 		});

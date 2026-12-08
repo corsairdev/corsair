@@ -4,7 +4,7 @@
 // phone check refused our test number.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { makeFullEnrichRequest } from './client';
+import { makeFullEnrichRequest, withoutRequestData } from './client';
 import { fullenrichOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { fullenrich } from './index';
@@ -338,6 +338,23 @@ describe('enrichment', () => {
 		).rejects.toThrow(/did not match its documented schema/);
 	});
 
+	it('refuses a start answer whose enrichment_id the get route could not use', async () => {
+		for (const enrichment_id of ['', '.', '..']) {
+			respond([200, { enrichment_id }]);
+			await expect(
+				api.contacts.enrich({ name: 'x', data: [TEST_CONTACT] }),
+			).rejects.toThrow(/did not match its documented schema/);
+			jest.restoreAllMocks();
+		}
+		respond([200, { enrichment_id: ENRICHMENT_ID }]);
+		await expect(
+			api.contacts.reverseLookup({
+				name: 'x',
+				data: [{ email: 'john.snow@fullenrich.com' }],
+			}),
+		).resolves.toEqual({ enrichment_id: ENRICHMENT_ID });
+	});
+
 	it('returns the partial result a 402 carries when credits ran out', async () => {
 		const partial = {
 			id: ENRICHMENT_ID,
@@ -409,35 +426,50 @@ describe('enrichment', () => {
 });
 
 describe('search paging', () => {
-	it('pages people by offset and companies by search_after', async () => {
-		const cursor =
+	it('pages people by offset, and each search by the cursor it returned', async () => {
+		const people =
 			'WzE1LjUzNDU2MywiYjQ5MDBiYmQtOTg5MS01Mzk1LWIyODUtOWEyOGNiZThjOTM3Il0=';
+		const companies = 'WzEyLjEsImZ1bGxlbnJpY2guY29tIl0=';
 		const seen = respond(
-			[200, { people: [], metadata: { search_after: cursor } }],
+			[200, { people: [], metadata: { search_after: people } }],
+			[200, { people: [], metadata: { search_after: null } }],
+			[200, { companies: [], metadata: { search_after: companies } }],
 			[200, { companies: [] }],
 		);
-		await api.people.search({
+		const firstPeople = await api.people.search({
 			current_company_domains: [{ value: 'fullenrich.com' }],
 			offset: 10_000,
 			limit: 100,
 		});
-		await api.companies.search({
+		// The returned cursor is typed as the string the next request takes.
+		const peopleCursor = firstPeople.metadata?.search_after;
+		if (!peopleCursor) throw new Error('expected a people cursor');
+		const lastPeople = await api.people.search({ search_after: peopleCursor });
+		expect(lastPeople.metadata?.search_after).toBeNull();
+		const firstCompanies = await api.companies.search({
 			keywords: [{ value: 'contact enrichment' }],
-			search_after: cursor,
 			limit: 20,
 		});
+		const companyCursor = firstCompanies.metadata?.search_after;
+		if (!companyCursor) throw new Error('expected a company cursor');
+		await api.companies.search({ search_after: companyCursor, limit: 20 });
 		expect(seen.map((call) => call.body)).toEqual([
 			{
 				current_company_domains: [{ value: 'fullenrich.com' }],
 				offset: 10_000,
 				limit: 100,
 			},
-			{
-				keywords: [{ value: 'contact enrichment' }],
-				search_after: cursor,
-				limit: 20,
-			},
+			{ search_after: people },
+			{ keywords: [{ value: 'contact enrichment' }], limit: 20 },
+			{ search_after: companies, limit: 20 },
 		]);
+	});
+
+	it('refuses a search answer whose cursor is not a string', async () => {
+		respond([200, { people: [], metadata: { search_after: [15.5, 'x'] } }]);
+		await expect(api.people.search({ limit: 1 })).rejects.toThrow(
+			/did not match its documented schema/,
+		);
 	});
 
 	it('refuses a limit over 100 or an offset over 10,000, with no call', async () => {
@@ -553,6 +585,67 @@ describe('errors', () => {
 		await expect(errorHandlers.SERVER_ERROR.handler(cancel)).resolves.toEqual({
 			maxRetries: 0,
 		});
+	});
+
+	it('uses a fixed status phrase, not the one the response carried', async () => {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(
+			async () =>
+				new Response('', {
+					status: 400,
+					statusText: 'Rejected private@example.test',
+				}),
+		);
+		const error = await rejection(api.account.getCredits({}));
+		expect(error.status).toBe(400);
+		expect(error.statusText).toBe('Bad Request');
+		expect(error.message).toBe('FullEnrich 400: Bad Request');
+		expect(JSON.stringify(error)).not.toContain('private@example.test');
+	});
+
+	it('keeps the ApiError when a validation location is malformed', async () => {
+		respond([
+			422,
+			{
+				errors: [
+					{ msg: 'Invalid field', loc: [{ toString: null }] },
+					{ msg: 'Too long', path: ['data', 0, 'name'] },
+				],
+			},
+		]);
+		const error = await rejection(api.account.getCredits({}));
+		expect(error.status).toBe(422);
+		expect(error.message).toBe(
+			'FullEnrich 422: [REDACTED]: Invalid field; data.0.name: Too long',
+		);
+	});
+
+	it('withholds an error body too large to copy, keeping the status and retry', () => {
+		const huge = Array.from({ length: 20_000 }, (_, index) => ({
+			message: `item ${index}`,
+		}));
+		const error = withoutRequestData(
+			new ApiError(
+				{ method: 'GET', url: '/account/credits' },
+				{
+					url: `${BASE}/account/credits`,
+					ok: false,
+					status: 429,
+					statusText: 'Too Many Requests',
+					body: { message: 'Too many requests', errors: huge },
+				},
+				'Too Many Requests',
+				{ retryAfter: 7000, rateLimitRemaining: 0, rateLimitLimit: 60 },
+			),
+			KEY,
+		);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(7000);
+		expect(error.rateLimitRemaining).toBe(0);
+		expect(error.rateLimitLimit).toBe(60);
+		expect(error.body).toBe('[REDACTED]');
+		expect(error.message).toBe(
+			'FullEnrich 429: error details withheld (the error body is too large to check)',
+		);
 	});
 
 	it('does not retry a 429 again after core', async () => {

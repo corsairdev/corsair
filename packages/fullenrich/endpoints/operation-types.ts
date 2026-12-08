@@ -753,7 +753,7 @@ export type FullEnrichOperationOutputs = {
 			/** Number of results skipped (for pagination) */
 			offset?: FullEnrichJsonValue | null;
 			/** The cursor value returned by the previous page. Use this to paginate through the results. */
-			search_after?: FullEnrichJsonValue | null;
+			search_after?: string | null;
 		} | null;
 	};
 	'contacts.cancelEnrichment': {
@@ -1953,7 +1953,7 @@ export type FullEnrichOperationOutputs = {
 			/** Number of results skipped (for pagination) */
 			offset?: FullEnrichJsonValue | null;
 			/** The cursor value returned by the previous page. Use this to paginate through the results. */
-			search_after?: FullEnrichJsonValue | null;
+			search_after?: string | null;
 		} | null;
 	};
 	'subAccounts.create': {

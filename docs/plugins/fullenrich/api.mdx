@@ -423,7 +423,7 @@ await corsair.fullenrich.api.companies.search({
   total?: any | null,
   credits?: any | null,
   offset?: any | null,
-  search_after?: any | null
+  search_after?: string | null | null
 } | null
 ```
 </Accordion>
@@ -441,7 +441,7 @@ await corsair.fullenrich.api.companies.search({
 
 Stop a contact enrichment that is in progress. Contacts that are not finished are canceled. Results found before the cancel stay available with the Get Enrichment Result endpoint.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.fullenrich.api.contacts.cancelEnrichment({ enrichment_id: '2db5ea61-1752-42cf-8ea1-ab1da060cd0a' });
@@ -511,7 +511,7 @@ await corsair.fullenrich.api.contacts.enrich({
 | `name` | `string` | Yes | A readable name for this enrichment (visible in your dashboard) |
 | `data` | `object[]` | Yes | — |
 
-Each contact needs `linkedin_url`, or `first_name` and `last_name` with `domain` or `company_name`; without `silentFail` one such contact fails the call before it is sent. Results go to the `webhookUrl` and `contactWebhookUrl` plugin options, with `?tenantId=` added for any tenant but the default.
+Each contact needs `linkedin_url`, or `first_name` and `last_name` with `domain` or `company_name`. Without `silentFail`, any contact missing these fails the whole call before it is sent; with `silentFail: true` the call is sent and FullEnrich skips that contact. Results go to the `webhookUrl` and `contactWebhookUrl` plugin options, with `?tenantId=` added for any tenant but the default.
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -1834,7 +1834,7 @@ await corsair.fullenrich.api.people.search({
   total?: any | null,
   credits?: any | null,
   offset?: any | null,
-  search_after?: any | null
+  search_after?: string | null | null
 } | null
 ```
 </Accordion>

@@ -208,6 +208,13 @@ export function createFullEnrichOperation<Id extends FullEnrichOperationId>(
 				`FullEnrich ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
+		// A start answer's job id goes into the matching get's path, which
+		// refuses an empty, `.` or `..` id: such an answer is not a usable job.
+		if (JOB_OPERATIONS.has(id) && !usableJobId(parsedOutput.data)) {
+			throw new Error(
+				`FullEnrich ${id} response did not match its documented schema: enrichment_id is not a usable job id`,
+			);
+		}
 
 		// Inputs and results hold contact data: names, work and personal emails, phone numbers and employment: log only which operation ran.
 		await logEventFromContext(
@@ -218,6 +225,18 @@ export function createFullEnrichOperation<Id extends FullEnrichOperationId>(
 		);
 		return parsedOutput.data as FullEnrichOperationOutputs[Id];
 	};
+}
+
+/** False when a start answer carries an enrichment_id the get route would refuse. */
+// `unknown` because the answer was parsed with the lenient output schema.
+function usableJobId(answer: unknown): boolean {
+	if (typeof answer !== 'object' || answer === null) return true;
+	// `unknown` because the answer's fields are narrowed one by one.
+	const jobId = (answer as Record<string, unknown>).enrichment_id;
+	return (
+		typeof jobId !== 'string' ||
+		(jobId !== '' && jobId !== '.' && jobId !== '..')
+	);
 }
 
 /**
