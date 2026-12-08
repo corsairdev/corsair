@@ -19,13 +19,14 @@ const W = 640;
 const SCENES: readonly {
 	id: string;
 	client: string;
+	tone: 'light' | 'dark';
 	Art: () => ReactNode;
 }[] = [
-	{ id: 'claude', client: 'Claude', Art: ClaudeWeb },
-	{ id: 'claude-code', client: 'Claude Code', Art: ClaudeCode },
-	{ id: 'chatgpt', client: 'ChatGPT', Art: ChatGPTWeb },
-	{ id: 'cursor', client: 'Cursor', Art: CursorApp },
-	{ id: 'opencode', client: 'OpenCode', Art: OpenCode },
+	{ id: 'claude', tone: 'light', client: 'Claude', Art: ClaudeWeb },
+	{ id: 'claude-code', tone: 'dark', client: 'Claude Code', Art: ClaudeCode },
+	{ id: 'chatgpt', tone: 'light', client: 'ChatGPT', Art: ChatGPTWeb },
+	{ id: 'cursor', tone: 'dark', client: 'Cursor', Art: CursorApp },
+	{ id: 'opencode', tone: 'dark', client: 'OpenCode', Art: OpenCode },
 ];
 
 export function HomeHow() {
@@ -76,6 +77,7 @@ export function HomeHow() {
 				<div className="mk-box" ref={box}>
 					<div
 						className="mk-canvas"
+						data-tone={SCENES[at].tone}
 						style={{ transform: `scale(${scale})` }}
 						aria-hidden="true"
 					>
@@ -89,7 +91,6 @@ export function HomeHow() {
 						))}
 						{/* the one constant: the same URL, in the same place, over every window */}
 						<div className="mk-url">
-							<span className="mk-url-dot" />
 							{URL}
 							<i className="mk-caret" />
 						</div>
