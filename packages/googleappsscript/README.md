@@ -18,7 +18,7 @@ pnpm add @corsair-dev/googleappsscript
 | `deployments.list` | `googleappsscript.api.deployments.list` | `read` | Lists the deployments of an Apps Script project. |
 | `deployments.update` | `googleappsscript.api.deployments.update` | `destructive` | Updates a deployment of an Apps Script project. |
 | `processes.list` | `googleappsscript.api.processes.list` | `read` | List information about processes made by or on behalf of a user, such as process type and current status. |
-| `processes.listScriptProcesses` | `googleappsscript.api.processes.listScriptProcesses` | `read` | List information about a script's executed processes, such as process type and current status. |
+| `processes.listForScript` | `googleappsscript.api.processes.listForScript` | `read` | List information about a script's executed processes, such as process type and current status. |
 | `projects.create` | `googleappsscript.api.projects.create` | `write` | Creates a new, empty script project with no script files and a base manifest file. |
 | `projects.get` | `googleappsscript.api.projects.get` | `read` | Gets a script project's metadata. |
 | `projects.getContent` | `googleappsscript.api.projects.getContent` | `read` | Gets the content of the script project, including the code source and metadata for each script file. |

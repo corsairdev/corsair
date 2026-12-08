@@ -1,10 +1,20 @@
 import { execute } from './endpoints/execute';
 
-it('reports an execution failure without exposing the provider stack', async () => {
+it('keeps an execution error message and excludes the provider stack', async () => {
 	const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 		Response.json({
 			done: true,
-			error: { code: 3, message: 'sample private provider detail' },
+			error: {
+				code: 3,
+				message: 'Execution arguments could not be parsed.',
+				details: [
+					{
+						scriptStackTraceElements: [
+							{ function: 'internalLaunch', lineNumber: 42 },
+						],
+					},
+				],
+			},
 		}),
 	);
 	try {
@@ -17,7 +27,9 @@ it('reports an execution failure without exposing the provider stack', async () 
 					body: { function: 'readSummary' },
 				},
 			),
-		).rejects.toThrow(/^Google operation scripts.run reported a failure$/);
+		).rejects.toThrow(
+			/^Google operation scripts\.run reported a failure: 3: Execution arguments could not be parsed\.$/,
+		);
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	} finally {
 		fetchMock.mockRestore();

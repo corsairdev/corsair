@@ -87,7 +87,7 @@ export type GoogleAppsScriptEndpointInputs = {
 		'userProcessFilter.projectName'?: string;
 		pageToken?: string;
 	};
-	'processes.listScriptProcesses': {
+	'processes.listForScript': {
 		'scriptProcessFilter.functionName'?: string;
 		'scriptProcessFilter.endTime'?: string;
 		scriptId?: string;
@@ -317,7 +317,7 @@ export type GoogleAppsScriptEndpointOutputs = {
 	'deployments.list': Out_script_ListDeploymentsResponse | null;
 	'deployments.update': Out_script_Deployment | null;
 	'processes.list': Out_script_ListUserProcessesResponse | null;
-	'processes.listScriptProcesses': Out_script_ListScriptProcessesResponse | null;
+	'processes.listForScript': Out_script_ListScriptProcessesResponse | null;
 	'projects.create': Out_script_Project | null;
 	'projects.get': Out_script_Project | null;
 	'projects.getContent': Out_script_Content | null;

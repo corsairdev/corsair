@@ -52,7 +52,7 @@ it('preserves Google service-disabled reason without the project details', async
 		body: undefined,
 		request: { method: 'GET', url: '/' },
 		message:
-			'Google API request failed with HTTP 403: PERMISSION_DENIED: SERVICE_DISABLED',
+			'Google API request failed with HTTP 403: PERMISSION_DENIED: SERVICE_DISABLED: The service is temporarily unavailable.',
 	});
 	expectRequest(
 		http,

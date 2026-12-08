@@ -13,7 +13,7 @@ export const endpoints = {
 	},
 	processes: {
 		list: createEndpoint('processes.list'),
-		listScriptProcesses: createEndpoint('processes.listScriptProcesses'),
+		listForScript: createEndpoint('processes.listForScript'),
 	},
 	projects: {
 		create: createEndpoint('projects.create'),
@@ -39,7 +39,7 @@ export const endpointMeta = {
 	'deployments.list': metaFor('deployments.list'),
 	'deployments.update': metaFor('deployments.update'),
 	'processes.list': metaFor('processes.list'),
-	'processes.listScriptProcesses': metaFor('processes.listScriptProcesses'),
+	'processes.listForScript': metaFor('processes.listForScript'),
 	'projects.create': metaFor('projects.create'),
 	'projects.get': metaFor('projects.get'),
 	'projects.getContent': metaFor('projects.getContent'),
