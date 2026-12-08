@@ -187,12 +187,14 @@ it('preserves Retry-After on a token endpoint failure and allows a later exchang
 			Response.json({ access_token: 'fixture-access', expires_in: 60 }),
 		);
 	const headers = createHeaderBuilder();
-	await expect(headers('client', 'token', true)).rejects.toMatchObject({
+	await expect(
+		headers('default', 'client', 'token', true),
+	).rejects.toMatchObject({
 		status: 429,
 		retryAfter: 30_000,
 	});
 	expect(fetchMock).toHaveBeenCalledTimes(1);
-	await expect(headers('client', 'token', true)).resolves.toBe(
+	await expect(headers('default', 'client', 'token', true)).resolves.toBe(
 		JSON.stringify({ Authorization: 'Bearer fixture-access' }),
 	);
 });
@@ -209,12 +211,49 @@ it('shares a pending token exchange while the resolved cache fills', async () =>
 			Response.json({ access_token: 'fixture-other', expires_in: 60 }),
 		);
 	const headers = createHeaderBuilder();
-	const original = headers('client-pending', 'token', true);
+	const original = headers('pending', 'client-pending', 'token', true);
 	await Promise.all(
-		Array.from({ length: 256 }, (_, i) => headers('other-' + i, 'token', true)),
+		Array.from({ length: 256 }, (_, i) =>
+			headers('tenant-' + i, 'other-client', 'token', true),
+		),
 	);
-	const joined = headers('client-pending', 'token', true);
+	const joined = headers('pending', 'client-pending', 'token', true);
 	finish?.(Response.json({ access_token: 'fixture-shared', expires_in: 60 }));
 	await expect(joined).resolves.toBe(await original);
 	expect(fetchMock).toHaveBeenCalledTimes(257);
+});
+
+it('keeps OAuth cache entries isolated by tenant and replaces rotated credentials', async () => {
+	let finishOld!: (response: Response) => void;
+	const old = new Promise<Response>((resolve) => {
+		finishOld = resolve;
+	});
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockReturnValueOnce(old)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'fixture-other-tenant', expires_in: 60 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'fixture-rotated', expires_in: 60 }),
+		);
+	const headers = createHeaderBuilder();
+	const original = headers(
+		'northwind',
+		'shared-client',
+		'original-token',
+		true,
+	);
+	await expect(
+		headers('contoso', 'shared-client', 'original-token', true),
+	).resolves.toContain('fixture-other-tenant');
+	await expect(
+		headers('northwind', 'shared-client', 'new-token', true),
+	).resolves.toContain('fixture-rotated');
+	finishOld(Response.json({ access_token: 'fixture-old', expires_in: 60 }));
+	await expect(original).resolves.toContain('fixture-old');
+	await expect(
+		headers('northwind', 'shared-client', 'new-token', true),
+	).resolves.toContain('fixture-rotated');
+	expect(fetchMock).toHaveBeenCalledTimes(3);
 });

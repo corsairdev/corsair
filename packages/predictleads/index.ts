@@ -148,8 +148,8 @@ export function predictleads<const T extends PredictleadsPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: PredictleadsKeyBuilderContext, source) => {
-			const local =
-				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
+			const tenantId = ctx.tenantId ?? 'default';
+			const local = tenantId === 'default' ? options : undefined;
 			if (source === 'webhook') {
 				if (local?.webhookSecret) return local.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
@@ -166,6 +166,7 @@ export function predictleads<const T extends PredictleadsPluginOptions>(
 			]);
 			const credentials = requireCredentials(key, token);
 			return buildHeaders(
+				tenantId,
 				credentials.key,
 				credentials.token,
 				local?.authMode === 'client_credentials',

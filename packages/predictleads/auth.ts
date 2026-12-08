@@ -1,4 +1,3 @@
-import { createHmac, randomBytes } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
@@ -65,41 +64,48 @@ async function fetchToken(key: string, token: string) {
 }
 
 export function createHeaderBuilder() {
-	// A single plugin instance can serve multiple connected accounts. Never use
-	// an access token from a different or rotated credential pair.
-	type Token = { value: string; expiresAt: number };
-	const cacheKeySecret = randomBytes(32);
-	const tokens = new Map<string, Token>();
-	const pending = new Map<string, Promise<Token>>();
+	type Token = Awaited<ReturnType<typeof fetchToken>>;
+	type Credentials = { key: string; token: string };
+	const tokens = new Map<string, Credentials & Token>();
+	const pending = new Map<string, Credentials & { exchange: Promise<Token> }>();
 	return async (
+		tenantId: string,
 		key: string,
 		token: string,
 		oauth: boolean,
 	): Promise<string> => {
-		if (!oauth)
+		if (!oauth) {
 			return JSON.stringify({ 'X-Api-Key': key, 'X-Api-Token': token });
-		const cacheKey = createHmac('sha256', cacheKeySecret)
-			.update(JSON.stringify([key, token]))
-			.digest('hex');
-		const cached = tokens.get(cacheKey);
-		if (cached && cached.expiresAt > Date.now() + 5000) {
+		}
+		const cached = tokens.get(tenantId);
+		if (
+			cached?.key === key &&
+			cached.token === token &&
+			cached.expiresAt > Date.now() + 5000
+		) {
 			return JSON.stringify({ Authorization: 'Bearer ' + cached.value });
 		}
-		let exchange = pending.get(cacheKey);
-		if (!exchange) {
-			exchange = fetchToken(key, token)
-				.then((result) => {
-					if (tokens.size >= 256 && !tokens.has(cacheKey)) {
+		tokens.delete(tenantId);
+		let active = pending.get(tenantId);
+		if (active?.key !== key || active.token !== token) {
+			const entry = { key, token, exchange: fetchToken(key, token) };
+			pending.set(tenantId, entry);
+			active = entry;
+			try {
+				const result = await entry.exchange;
+				// A credential rotation can start another exchange before this one finishes.
+				if (pending.get(tenantId) === entry) {
+					if (tokens.size >= 256) {
 						const oldest = tokens.keys().next().value;
 						if (oldest !== undefined) tokens.delete(oldest);
 					}
-					tokens.set(cacheKey, result);
-					return result;
-				})
-				.finally(() => pending.delete(cacheKey));
-			pending.set(cacheKey, exchange);
+					tokens.set(tenantId, { key, token, ...result });
+				}
+			} finally {
+				if (pending.get(tenantId) === entry) pending.delete(tenantId);
+			}
 		}
-		const result = await exchange;
+		const result = await active.exchange;
 		return JSON.stringify({ Authorization: 'Bearer ' + result.value });
 	};
 }
