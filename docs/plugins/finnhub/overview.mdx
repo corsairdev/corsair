@@ -1,0 +1,131 @@
+---
+title: "Finnhub plugin"
+sidebarTitle: "Overview"
+description: "Finnhub market data, company financials, filings, economic series and news (116 operations)."
+---
+
+Use **Finnhub** through Corsair: one client, typed API calls.
+
+Get a key from the [Finnhub dashboard](https://finnhub.io/dashboard). The plugin sends it in the X-Finnhub-Token header. Some data requires a paid plan. Use the documented offset for tick, bid/offer and holdings lookups, or minId for market news. The Copilot operation requests a complete JSON response. Finnhub provides live events through WebSocket streams.
+
+**What you get:**
+
+- 116 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/finnhub better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/finnhub better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/finnhub better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/finnhub better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { finnhub } from '@corsair-dev/finnhub';
+
+export const corsair = createCorsair({
+	plugins: [
+		finnhub(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Finnhub API key before the first call: `pnpm corsair setup --plugin=finnhub --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+finnhub()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'finnhub',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get a US stock quote**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.finnhub.api.stocks.getQuote({ symbol: 'AAPL' });
+```
+
+
+**Ask Finnhub Copilot a question**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.finnhub.api.copilot.chat({
+	messages: [{ role: 'user', content: 'What is operating income?' }],
+});
+```
+
+
+See the full list on the [API](/plugins/finnhub/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/finnhub/api">
+    Every `finnhub.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
