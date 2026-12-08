@@ -14,7 +14,7 @@ description: "API reference for the Pinterest plugin in Corsair: every `pinteres
 
 `abTests.create`
 
-Create AB test and associate experiment campaigns.
+Create a new ab test and an experiment according to the test version configuration. Associate the given campaigns on version groups. Accepts an array and returns per-item `{ data, exceptions }` results, matching V4: a request can partially succeed, and callers rely on the per-item `error_code` to distinguish blocking validation failures from non-blocking warnings.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -109,7 +109,7 @@ await corsair.pinterest.api.abTests.create({
 
 `abTests.get`
 
-Get AB test data and experiment campaign association data.
+Get a specific ab test given the ab test ID. Reused for external partner integrations too, rather than a dedicated endpoint -- gatedFeature dropped at the operation level so a partner's OAuth token can reach it. The handler still verifies ownership and filters drafts itself for an external caller. Rate limit: READ.
 
 **Risk:** `read`
 
@@ -172,7 +172,7 @@ await corsair.pinterest.api.abTests.get({ ab_test_id: '7802312354291', ad_accoun
 
 `abTests.list`
 
-List AB tests for an ad account.
+Get all AB tests for the given ad account ID. Reused for external partner integrations too -- gatedFeature dropped at the operation level. The handler force-excludes draft rows for an external caller regardless of the requested status filter. Rate limit: READ.
 
 **Risk:** `read`
 
@@ -239,7 +239,7 @@ await corsair.pinterest.api.abTests.list({ ad_account_id: '549755885175' });
 
 `abTests.update`
 
-Update an existing ab test and, when versions change, its experiment cell / campaign associations.
+Update an existing ab test and, when versions change, its experiment cell / campaign associations. Setting the status to COMPLETED or CANCELLED schedules the associated experiment for deletion. Setting the status of a DRAFT test to ACTIVE publishes it: the experiment is provisioned and the full create validation runs.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -337,7 +337,7 @@ await corsair.pinterest.api.abTests.update({
 
 `adAccountRequests.accept`
 
-Accept AOAA requests.
+Bulk accept agency owned ad account (AOAA) requests on behalf of the requesting business. Each accepted request transitions to ACCEPTED and the owning business's biz admins/owner are notified by email.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -413,7 +413,7 @@ await corsair.pinterest.api.adAccountRequests.create({
 
 `adAccountRequests.delete`
 
-Deletes the Agency Owned Ad Account (AOAA) request created by the business.
+Deletes the Agency Owned Ad Account (AOAA) request created by the business. The underlying request transitions to CANCELED rather than being hard-deleted, preserving history.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -504,7 +504,7 @@ await corsair.pinterest.api.adAccountRequests.list({ business_id: '6896138990997
 
 `adAccountRequests.reject`
 
-Reject AOAA requests.
+Bulk reject agency owned ad account (AOAA) requests on behalf of the requesting business. Each rejected request transitions to DECLINED and the owning business's biz admins/owner are notified by email.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -538,7 +538,7 @@ await corsair.pinterest.api.adAccountRequests.reject({
 
 `adAccountRequests.update`
 
-Update a request for an Agency Owned Ad Account (AOAA).
+Update a request for an Agency Owned Ad Account (AOAA). If status is updated to PENDING, the invite will be resent. Provide either business_request_status or business_id_to_permissions, but not both.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -574,7 +574,7 @@ await corsair.pinterest.api.adAccountRequests.update({ business_id: '68961389909
 
 `adAccounts.create`
 
-Create a new ad account.
+Create a new ad account. Different ad accounts can support different currencies, payment methods, etc. An ad account is needed to create campaigns, ad groups, and ads; other accounts (your employees or partners) can be assigned business access and appropriate roles to access an ad account. You can set up up to 50 ad accounts per user. (The user must have a business account to create an ad account.) For more, see Create an advertiser account.
 
 **Risk:** `write`
 
@@ -629,7 +629,7 @@ await corsair.pinterest.api.adAccounts.create({});
 
 `adAccounts.deleteSandbox`
 
-Delete ads data for ad account in API Sandbox.
+Delete an ad account and all the ads data associated with that account. A string message is returned indicating the status of the delete operation. Note: This endpoint is only allowed in the Pinterest API Sandbox (https://api-sandbox.pinterest.com/v5). Go to /docs/developer-tools/sandbox/ for more information.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -654,7 +654,7 @@ await corsair.pinterest.api.adAccounts.deleteSandbox({ ad_account_id: '549755885
 
 `adAccounts.get`
 
-Get ad account in Pinterest.
+Reads one ad account by id: name, owner (id and username), country, currency, time zone, the caller's permissions on it, and created and updated times.
 
 **Risk:** `read`
 
@@ -705,7 +705,7 @@ await corsair.pinterest.api.adAccounts.get({ ad_account_id: '549755885175' });
 
 `adAccounts.getAnalytics`
 
-Get ad account analytics.
+Get analytics for the specified `ad_account_id`, filtered by the specified options. - The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager. - If granularity is not HOUR, you can pull data from up to 90 days before the current date in UTC time, with a maximum time range of 90 days.
 
 **Risk:** `read`
 
@@ -757,7 +757,7 @@ await corsair.pinterest.api.adAccounts.getAnalytics({
 
 `adAccounts.getAudienceInsights`
 
-Get audience insights.
+Get Audience Insights for an ad account. The response will return insights for 3 types of audiences: the ad account's engaged audience on Pinterest, the ad account's total audience on Pinterest and Pinterest's total audience. Learn more about Audience Insights.
 
 **Risk:** `read`
 
@@ -848,7 +848,7 @@ await corsair.pinterest.api.adAccounts.getAudienceInsights({ ad_account_id: '549
 
 `adAccounts.getAudienceInsightTypes`
 
-Get audience insights scope and type.
+Get the scope and type of available audiences, which along with a date, is an audience that has recently had an interaction (referred to here as a type) on pins. Interacted pins can belong to at least the most common partner or Pinterest scopes. This means that user interactions made on advertiser or partner pins will have the partner scope. You can also have user interactions performed in general on Pinterest with the Pinterest scope.
 
 **Risk:** `read`
 
@@ -891,7 +891,7 @@ await corsair.pinterest.api.adAccounts.getAudienceInsightTypes({ ad_account_id: 
 
 `adAccounts.getPinAnalytics`
 
-Get analytics for the pins given a campaign and pins in the specified `ad_account_id`, filtered by the specified options.
+Get analytics for the pins given a campaign and pins in the specified `ad_account_id`, filtered by the specified options. - The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager.
 
 **Risk:** `read`
 
@@ -946,7 +946,7 @@ await corsair.pinterest.api.adAccounts.getPinAnalytics({
 
 `adAccounts.getProductGroupAnalytics`
 
-Get product group analytics.
+Get analytics for the specified product groups in the specified `ad_account_id`, filtered by the specified options. - The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager. - If granularity is not HOUR, you can pull data from up to 90 days before the current date in UTC time, with a maximum time range of 90 days.
 
 **Risk:** `read`
 
@@ -1000,7 +1000,7 @@ await corsair.pinterest.api.adAccounts.getProductGroupAnalytics({
 
 `adAccounts.getPublisherBlocklist`
 
-Get ad account publisher blocklist.
+Get the publisher blocklist for an ad account included in the offsite placement advertiser allowlist.
 
 **Risk:** `read`
 
@@ -1030,7 +1030,7 @@ await corsair.pinterest.api.adAccounts.getPublisherBlocklist({ ad_account_id: '5
 
 `adAccounts.getTargetingAnalytics`
 
-Get targeting analytics for an ad account.
+Get targeting analytics for an ad account. For the requested account and metrics, the response will include the requested metric information (e.g. SPEND_IN_DOLLAR) for the requested target type (e.g. "age_bucket") for applicable values (e.g. "45-49"). * The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager.
 
 **Risk:** `read`
 
@@ -1092,7 +1092,7 @@ await corsair.pinterest.api.adAccounts.getTargetingAnalytics({
 
 `adAccounts.getTermsOfService`
 
-Get terms of service.
+Get the text of the terms of service and see whether the advertiser has accepted the terms of service.
 
 **Risk:** `read`
 
@@ -1127,7 +1127,7 @@ await corsair.pinterest.api.adAccounts.getTermsOfService({ ad_account_id: '54975
 
 `adAccounts.list`
 
-Get a list of the ad_accounts that the "operation user_account" has access to.
+Get a list of the ad_accounts that the "operation user_account" has access to. - This includes ad_accounts they own and ad_accounts that are owned by others who have granted them Business Access.
 
 **Risk:** `read`
 
@@ -1183,7 +1183,7 @@ await corsair.pinterest.api.adAccounts.list({});
 
 `adAccounts.listEntityHistory`
 
-Get ad entities change history.
+Closed beta. Reads the change history of an ad entity (`entity_id`, or several `entity_ids`) between `start_time` and `end_time` (Unix seconds): each change's time, entity type and name, operation, changed fields and the user who made it, with bookmark paging. Filter by `user_id_filter` or `field_filters`; `order` defaults to oldest first.
 
 **Risk:** `read`
 
@@ -1260,7 +1260,7 @@ await corsair.pinterest.api.adAccounts.listEntityHistory({
 
 `adAccounts.updatePublisherBlocklist`
 
-Update ad account publisher blocklist.
+Replace the publisher blocklist for an ad account included in the offsite placement advertiser allowlist.
 
 **Risk:** `write`
 
@@ -1293,7 +1293,7 @@ await corsair.pinterest.api.adAccounts.updatePublisherBlocklist({ ad_account_id:
 
 `adGroups.create`
 
-Create multiple new ad groups.
+Create multiple new ad groups. All ads in a given ad group will have the same budget, bid, run dates, targeting, and placement (search, browse, other). For more information, click here. Notes: - `bid_in_micro_currency` and `budget_in_micro_currency` should be expressed in microcurrency amounts based on the currency field set in the advertiser's profile. Microcurrency is used to track very small transactions, based on the currency set in the advertiser's profile.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1547,7 +1547,7 @@ await corsair.pinterest.api.adGroups.create({
 
 `adGroups.downloadDynamicTitles`
 
-Get dynamic titles CSV download URL.
+Get a presigned S3 download URL for the dynamic titles review CSV. Returns 400 if titles have not been generated yet.
 
 **Risk:** `read`
 
@@ -1578,7 +1578,7 @@ await corsair.pinterest.api.adGroups.downloadDynamicTitles({ ad_account_id: '549
 
 `adGroups.get`
 
-Get a specific ad group given the ad group ID.
+Reads one ad group by id: campaign, status, budget and bid in micro currency, bid strategy, billable event, start and end times, targeting spec, tracking URLs, and created and updated times.
 
 **Risk:** `read`
 
@@ -1753,7 +1753,7 @@ await corsair.pinterest.api.adGroups.get({ ad_group_id: '2680060704746', ad_acco
 
 `adGroups.getAnalytics`
 
-Get ad group analytics.
+Get analytics for the specified ad groups in the specified `ad_account_id`, filtered by the specified options. - The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager. - If granularity is not HOUR, you can pull data from up to 90 days before the current date in UTC time, with a maximum time range of 90 days.
 
 **Risk:** `read`
 
@@ -1808,7 +1808,7 @@ await corsair.pinterest.api.adGroups.getAnalytics({
 
 `adGroups.getAudienceSizing`
 
-Get potential audience size for an ad group with given targeting criteria.
+Get potential audience size for an ad group with given targeting criteria. Potential audience size estimates the number of people you may be able to reach per month with your campaign. It is based on historical advertising data and the targeting criteria you select. It does not guarantee results or take into account factors such as bid, budget, schedule, seasonality or product experiments.
 
 **Risk:** `read`
 
@@ -1886,7 +1886,7 @@ await corsair.pinterest.api.adGroups.getAudienceSizing({ ad_account_id: '5497558
 
 `adGroups.getBidFloor`
 
-List bid floors for your campaign configuration.
+List bid floors for your campaign configuration. Bid floors are given in microcurrency values based on the currency in the bid floor specification. Microcurrency is used to track very small transactions, based on the currency set in the advertiser's profile. A microcurrency unit is 10^(-6) of the standard unit of currency selected in the advertiser's profile.
 
 **Risk:** `read`
 
@@ -1986,7 +1986,7 @@ await corsair.pinterest.api.adGroups.getBidFloor({
 
 `adGroups.getDynamicTitlesStatus`
 
-Get dynamic titles status.
+Get dynamic titles generation status for an ad group, including whether titles are ready for review and counts of generated and reviewed titles.
 
 **Risk:** `read`
 
@@ -2019,7 +2019,7 @@ await corsair.pinterest.api.adGroups.getDynamicTitlesStatus({ ad_account_id: '54
 
 `adGroups.getDynamicTitlesUploadUrl`
 
-Get dynamic titles upload URL.
+Get a presigned S3 upload URL for the dynamic titles review CSV and a request_id for submission.
 
 **Risk:** `read`
 
@@ -2052,7 +2052,7 @@ await corsair.pinterest.api.adGroups.getDynamicTitlesUploadUrl({ ad_account_id: 
 
 `adGroups.getPublisherBlocklist`
 
-Get ad group publisher blocklist.
+Get the publisher blocklist for an ad group whose owning ad account is included in the offsite placement advertiser allowlist.
 
 **Risk:** `read`
 
@@ -2083,7 +2083,7 @@ await corsair.pinterest.api.adGroups.getPublisherBlocklist({ ad_account_id: '549
 
 `adGroups.getTargetingAnalytics`
 
-Get targeting analytics for ad groups.
+Get targeting analytics for one or more ad groups. For the requested ad group(s) and metrics, the response will include the requested metric information (e.g. SPEND_IN_DOLLAR) for the requested target type (e.g. "age_bucket") for applicable values (e.g. "45-49"). - The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager.
 
 **Risk:** `read`
 
@@ -2149,7 +2149,7 @@ await corsair.pinterest.api.adGroups.getTargetingAnalytics({
 
 `adGroups.list`
 
-List ad groups based on provided campaign IDs or ad group IDs.(campaign_ids or ad_group_ids).
+List ad groups based on provided campaign IDs or ad group IDs.(campaign_ids or ad_group_ids). Note: Provide only campaign_id or ad_group_id. Do not provide both.
 
 **Risk:** `read`
 
@@ -2298,7 +2298,7 @@ await corsair.pinterest.api.adGroups.list({ ad_account_id: '549755885175' });
 
 `adGroups.processDynamicTitles`
 
-Process dynamic titles CSV.
+Validate and process the uploaded dynamic titles review CSV. Returns validation errors if the CSV is invalid.
 
 **Risk:** `write`
 
@@ -2343,7 +2343,7 @@ await corsair.pinterest.api.adGroups.processDynamicTitles({ ad_account_id: '5497
 
 `adGroups.update`
 
-Update multiple existing ad groups.
+Updates up to 30 existing ad groups in one call; each item names its `id` and the fields to change (status, budget, bid, start and end times, targeting, tracking URLs). Only draft ad groups can change their billable event. Returns each updated ad group or the exception for it.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -2661,7 +2661,7 @@ await corsair.pinterest.api.adGroups.update({
 
 `adGroups.updatePublisherBlocklist`
 
-Update ad group publisher blocklist.
+Replace the publisher blocklist for an ad group whose owning ad account is included in the offsite placement advertiser allowlist.
 
 **Risk:** `write`
 
@@ -2695,7 +2695,7 @@ await corsair.pinterest.api.adGroups.updatePublisherBlocklist({ ad_account_id: '
 
 `ads.create`
 
-Create multiple new ads.
+Create multiple new ads. Request must contain ad_group_id, creative_type, and the source Pin pin_id.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -2907,7 +2907,7 @@ await corsair.pinterest.api.ads.create({
 
 `ads.createPreview`
 
-Create ad preview with pin or image.
+Create an ad preview given an ad account ID and either an existing organic pin ID or the URL for an image to be used to create the Pin and the ad. If you are creating a preview from an existing Pin, that Pin must be promotable: that is, it must have a clickthrough link and meet other requirements. (See Ads Overview.) You can view the returned preview URL on a webpage or iframe for 7 days, after which the URL expires. Collection ads are not currently supported ad preview.
 
 **Risk:** `read`
 
@@ -2952,7 +2952,7 @@ await corsair.pinterest.api.ads.createPreview({ ad_account_id: '549755885175' })
 
 `ads.get`
 
-Get a specific ad given the ad ID.
+Get a specific ad given the ad ID. If your pin is rejected, rejected_reasons will contain additional information from the Ad Review process. For more information about our policies and rejection reasons see the Pinterest advertising standards.
 
 **Risk:** `read`
 
@@ -3092,7 +3092,7 @@ await corsair.pinterest.api.ads.get({ ad_id: '687201361754', ad_account_id: '549
 
 `ads.getAnalytics`
 
-Get analytics for the specified ads in the specified `ad_account_id`, filtered by the specified options.
+Get analytics for the specified ads in the specified `ad_account_id`, filtered by the specified options. - The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager. - The request must contain either ad_ids or both campaign_ids and pin_ids.
 
 **Risk:** `read`
 
@@ -3147,7 +3147,7 @@ await corsair.pinterest.api.ads.getAnalytics({
 
 `ads.getTargetingAnalytics`
 
-Get targeting analytics for ads.
+Get targeting analytics for one or more ads. For the requested ad(s) and metrics, the response will include the requested metric information (e.g. SPEND_IN_DOLLAR) for the requested target type (e.g. "age_bucket") for applicable values (e.g. "45-49"). * The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager.
 
 **Risk:** `read`
 
@@ -3213,7 +3213,7 @@ await corsair.pinterest.api.ads.getTargetingAnalytics({
 
 `ads.list`
 
-List ads that meet the filters provided: - Listed campaign ids or ad group ids or ad ids - Listed entity statuses If no filter is provided, all ads in the ad account are returned.
+List ads that meet the filters provided: - Listed campaign ids or ad group ids or ad ids - Listed entity statuses If no filter is provided, all ads in the ad account are returned. Note: Provide only `campaign_id` or `ad_group_id` or `ad_id`. Do not provide more than one type. Review status is provided for each ad; if `review_status` is `REJECTED`, the `rejected_reasons` field will contain additional information. For more, see Pinterest advertising standards.
 
 **Risk:** `read`
 
@@ -3348,7 +3348,7 @@ await corsair.pinterest.api.ads.list({ ad_account_id: '549755885175' });
 
 `ads.update`
 
-Update multiple existing ads.
+Updates up to 30 existing ads in one call; each item names its `id` and the fields to change (status, name, destination URL, deep links, CTA, tracking URLs). Returns each updated ad or the exception for it.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -3563,7 +3563,7 @@ await corsair.pinterest.api.ads.update({
 
 `adsCredit.listDiscounts`
 
-Get ads credit discounts.
+Returns the list of discounts applied to the account. This endpoint might not be available to all apps.
 
 **Risk:** `read`
 
@@ -3613,7 +3613,7 @@ await corsair.pinterest.api.adsCredit.listDiscounts({ ad_account_id: '5497558851
 
 `adsCredit.redeem`
 
-Redeem ads credit on behalf of the ad account id and apply it towards billing.
+Redeem ads credit on behalf of the ad account id and apply it towards billing. This endpoint might not be available to all apps.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -3649,7 +3649,7 @@ await corsair.pinterest.api.adsCredit.redeem({ ad_account_id: '549755885175', of
 
 `advancedAuction.getItems`
 
-Get item bid options (POST).
+Get the bid options for a batch of retail catalog items. The catalog must be owned by the "operation user_account". See detailed documentation here. By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -3720,7 +3720,7 @@ await corsair.pinterest.api.advancedAuction.getItems({
 
 `advancedAuction.submitItems`
 
-Operate on item level bid options.
+This endpoint supports multiple operations on a set of one or more bid options (bid price and bid adjustments for targeting categories) for retail catalog items. These advanced auction settings are applied in campaigns using objective_type `CATALOG_SALES` and ad groups using bid_strategy_type `MAX_BID`. The catalog must be owned by the "operation user_account". See detailed documentation here. By default, the "operation user_account" is the token user_account.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -3843,7 +3843,7 @@ await corsair.pinterest.api.advancedAuction.submitItems({
 
 `advertiserEvents.create`
 
-Create advertiser defined events.
+Map advertiser defined events to standard events for the given ad account.
 
 **Risk:** `write`
 
@@ -3902,7 +3902,7 @@ await corsair.pinterest.api.advertiserEvents.create({
 
 `advertiserEvents.deleteMany`
 
-Delete advertiser defined events.
+Untrack advertiser defined events for the given ad account.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -3949,7 +3949,7 @@ await corsair.pinterest.api.advertiserEvents.deleteMany({
 
 `advertiserEvents.list`
 
-Get advertiser defined events.
+Get advertiser defined events for the given ad account.
 
 **Risk:** `read`
 
@@ -3991,7 +3991,7 @@ await corsair.pinterest.api.advertiserEvents.list({ ad_account_id: '549755885175
 
 `advertiserEvents.update`
 
-Update advertiser defined events.
+Update advertiser defined event names or mappings for the given ad account.
 
 **Risk:** `write`
 
@@ -4052,7 +4052,7 @@ await corsair.pinterest.api.advertiserEvents.update({
 
 `assetGroups.create`
 
-Create a new asset group.
+Create a new asset group with the specified parameters. - An asset group is a custom group of assets based on how you would like to manage your accounts.
 
 **Risk:** `write`
 
@@ -4149,7 +4149,7 @@ await corsair.pinterest.api.assetGroups.create({
 
 `assetGroups.deleteMany`
 
-Delete asset groups.
+Deletes several asset groups of a business (`asset_groups_to_delete`, a list of ids) and returns the deleted ids plus an exception for each id that failed.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -4197,7 +4197,7 @@ await corsair.pinterest.api.assetGroups.deleteMany({
 
 `assetGroups.update`
 
-Update asset groups.
+Update a batch of asset groups with the specified parameters.
 
 **Risk:** `write`
 
@@ -4444,7 +4444,7 @@ await corsair.pinterest.api.audiences.create({ ad_account_id: '549755885175' });
 
 `audiences.get`
 
-Get a specific audience given the audience ID.
+Reads one audience by id: name, type, status, size, the rule that defines it (customer list, engagement filters, visitor event), geography, data source and created time.
 
 **Risk:** `read`
 
@@ -4545,7 +4545,7 @@ await corsair.pinterest.api.audiences.get({ audience_id: '2542621871096', ad_acc
 
 `audiences.list`
 
-Get list of audiences for the ad account.
+Lists the ad account's audiences (customer list, engagement, visitor and actalike): name, type, status (READY, INITIALIZING, TOO_SMALL), size, rule and created time, with bookmark paging. `ownership_type` filters by owner and `exclude_nca` leaves out new-customer-acquisition audiences.
 
 **Risk:** `read`
 
@@ -4653,7 +4653,7 @@ await corsair.pinterest.api.audiences.list({ ad_account_id: '549755885175' });
 
 `audiences.listSharedAccounts`
 
-List accounts with access to an audience owned by an ad account.
+List all ad accounts and/or businesses that have access to a specific audience. The audience must be owned by the requesting ad account.
 
 **Risk:** `read`
 
@@ -4702,7 +4702,7 @@ await corsair.pinterest.api.audiences.listSharedAccounts({ audience_id: '2542621
 
 `audiences.shareWithAdAccounts`
 
-Update audience sharing between ad accounts.
+From an ad account, share a specific audience with another ad account, or revoke access to a previously shared audience. Only the audience owner account can share the audience. The recipient ad account(s) must be in the same Pinterest Business Hierarchy as the business owner of the ad account. This endpoint is not available to all apps.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -4742,7 +4742,7 @@ await corsair.pinterest.api.audiences.shareWithAdAccounts({
 
 `audiences.shareWithBusinesses`
 
-Update audience sharing from an ad account to businesses.
+From an ad account, share a specific audience with a business account, or revoke access to a previously shared audience. Only the audience owner account can share the audience. The recipient business account must be in the same business hierarchy as the business owner of the ad account. This endpoint is not available to all apps.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -4948,7 +4948,7 @@ await corsair.pinterest.api.audiences.update({ audience_id: '2542621871096', ad_
 
 `autoLocalization.create`
 
-Create auto-localization config.
+Create an auto-localization config for a Pinterest international product catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `write`
 
@@ -5024,7 +5024,7 @@ await corsair.pinterest.api.autoLocalization.create({
 
 `autoLocalization.get`
 
-Get auto-localization config.
+Get a single auto-localization config owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `read`
 
@@ -5079,7 +5079,7 @@ await corsair.pinterest.api.autoLocalization.get({ catalog_id: '4836859046874', 
 
 `autoLocalization.listTranslations`
 
-List translations produced for an auto-localization config owned by the "operation user_account".
+List translations produced for an auto-localization config owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `read`
 
@@ -5144,7 +5144,7 @@ await corsair.pinterest.api.autoLocalization.listTranslations({ catalog_id: '483
 
 `autoLocalization.reviewTranslations`
 
-Approve or reject translations for an auto-localization config owned by the "operation user_account".
+Approve or reject translations for an auto-localization config owned by the "operation user_account". This is a bulk operation scoped by target locales, merchant item ids, and/or current status. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `write`
 
@@ -5210,7 +5210,7 @@ await corsair.pinterest.api.autoLocalization.reviewTranslations({
 
 `autoLocalization.update`
 
-Update auto-localization config.
+Update an auto-localization config owned by the "operation user_account". This is a full-state write (PUT semantics). - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `write`
 
@@ -5282,7 +5282,7 @@ await corsair.pinterest.api.autoLocalization.update({ catalog_id: '4836859046874
 
 `billing.downloadInvoice`
 
-Get download url for a billing invoice.
+Returns a `download_url` for one billing invoice of the ad account.
 
 **Risk:** `read`
 
@@ -5314,7 +5314,7 @@ await corsair.pinterest.api.billing.downloadInvoice({ ad_account_id: '5497558851
 
 `billing.listInvoices`
 
-Get billing invoices.
+Lists the ad account's billing invoices: billing period, amounts billed, discount, tax and net in micro currency, currency, document type, payment terms, status and due date, with bookmark paging. Filter by `status`, `document_type` or a due-date range (`start_due_date`, `end_due_date`, YYYY-MM-DD).
 
 **Risk:** `read`
 
@@ -5378,7 +5378,7 @@ await corsair.pinterest.api.billing.listInvoices({ ad_account_id: '549755885175'
 
 `billing.listProfiles`
 
-Get billing profiles.
+Get billing profiles in the advertiser account. This endpoint might not be available to all apps.
 
 **Risk:** `read`
 
@@ -5430,7 +5430,7 @@ await corsair.pinterest.api.billing.listProfiles({ is_active: true, ad_account_i
 
 `boards.create`
 
-Create a board owned by the "operation user_account".
+Create a board owned by the "operation user_account". Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". * By default, the "operation user_account" is the token user_account.
 
 **Risk:** `write`
 
@@ -5496,7 +5496,7 @@ await corsair.pinterest.api.boards.create({ name: 'Summer collection' });
 
 `boards.delete`
 
-Delete a board owned by the "operation user_account".
+Delete a board owned by the "operation user_account". * Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". * By default, the "operation user_account" is the token user_account.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -5551,7 +5551,7 @@ await corsair.pinterest.api.boards.delete({ board_id: '549755885175' });
 
 `boards.get`
 
-Get a board owned by the operation user_account - or a group board that has been shared with this account.
+Get a board owned by the operation user_account - or a group board that has been shared with this account. * Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". * By default, the "operation user_account" is the token user_account.
 
 **Risk:** `read`
 
@@ -5614,7 +5614,7 @@ await corsair.pinterest.api.boards.get({ board_id: '549755885175' });
 
 `boards.list`
 
-List boards in Pinterest.
+Get a list of the boards owned by the "operation user_account" + group boards where this account is a collaborator Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". Optional: Specify a privacy type (public, protected, or secret) to indicate which boards to return.
 
 **Risk:** `read`
 
@@ -5675,7 +5675,7 @@ await corsair.pinterest.api.boards.list({});
 
 `boards.listPins`
 
-Get a list of the Pins on a board owned by the "operation user_account" - or on a group board that has been shared with this account.
+Get a list of the Pins on a board owned by the "operation user_account" - or on a group board that has been shared with this account. - Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". - By default, the "operation user_account" is the token user_account.
 
 **Risk:** `read`
 
@@ -5881,7 +5881,7 @@ await corsair.pinterest.api.boards.listPins({ board_id: '549755885175' });
 
 `boards.search`
 
-Search user's boards.
+Search for boards for the "operation user_account". This includes boards of all board types. - By default, the "operation user_account" is the token user_account. If using Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". See Understanding Business Access for more information.
 
 **Risk:** `read`
 
@@ -5942,7 +5942,7 @@ await corsair.pinterest.api.boards.search({});
 
 `boards.update`
 
-Update a board owned by the "operating user_account".
+Update a board owned by the "operating user_account". * Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". * By default, the "operation user_account" is the token user_account.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -6010,7 +6010,7 @@ await corsair.pinterest.api.boards.update({ board_id: '549755885175' });
 
 `boardSections.create`
 
-Create board section.
+Create a board section on a board owned by the "operation user_account" - or on a group board that has been shared with this account. Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". - By default, the "operation user_account" is the token user_account.
 
 **Risk:** `write`
 
@@ -6044,7 +6044,7 @@ await corsair.pinterest.api.boardSections.create({ board_id: '549755885175', nam
 
 `boardSections.delete`
 
-Delete board section.
+Delete a board section on a board owned by the "operation user_account" - or on a group board that has been shared with this account. Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". - By default, the "operation user_account" is the token user_account.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -6085,7 +6085,7 @@ await corsair.pinterest.api.boardSections.delete({ board_id: '549755885175', sec
 
 `boardSections.list`
 
-Get a list of all board sections from a board owned by the "operation user_account" - or a group board that has been shared with this account.
+Get a list of all board sections from a board owned by the "operation user_account" - or a group board that has been shared with this account. Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". - By default, the "operation user_account" is the token user_account.
 
 **Risk:** `read`
 
@@ -6131,7 +6131,7 @@ await corsair.pinterest.api.boardSections.list({ board_id: '549755885175' });
 
 `boardSections.listPins`
 
-List Pins on board section.
+Get a list of the Pins on a board section of a board owned by the "operation user_account" - or on a group board that has been shared with this account. Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". - By default, the "operation user_account" is the token user_account.
 
 **Risk:** `read`
 
@@ -6336,7 +6336,7 @@ await corsair.pinterest.api.boardSections.listPins({ board_id: '549755885175', s
 
 `boardSections.update`
 
-Update board section.
+Update a board section on a board owned by the "operation user_account" - or on a group board that has been shared with this account. Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". - By default, the "operation user_account" is the token user_account.
 
 **Risk:** `write`
 
@@ -6373,7 +6373,7 @@ await corsair.pinterest.api.boardSections.update({ board_id: '549755885175', sec
 
 `bulk.createDownload`
 
-Get advertiser entities in bulk.
+Create an asynchronous report that may include information on campaigns, ad groups, product groups, ads, keywords, schedules, labels, and/or entity change history; can filter by campaigns. Though the entities may be active, archived, or paused, only active entities will return data. When `ENTITY_HISTORY` is requested, the report returns audit-log change events for the ad account regardless of entity status.
 
 **Risk:** `write`
 
@@ -6423,7 +6423,7 @@ await corsair.pinterest.api.bulk.createDownload({ ad_account_id: '549755885175' 
 
 `bulk.get`
 
-Download advertiser entities in bulk.
+Get the status of a bulk request by `request_id`, along with a download URL that will allow you to download the new or updated entity data (campaigns, ad groups, product groups, ads, schedules, keywords) or entity change history.
 
 **Risk:** `read`
 
@@ -6457,7 +6457,7 @@ await corsair.pinterest.api.bulk.get({ ad_account_id: '549755885175', bulk_reque
 
 `bulk.upsert`
 
-Create/update ad entities in bulk.
+Either create or update any combination of campaigns, ad groups, product groups, ads, keywords, schedules, or labels. Note that this request will be processed asynchronously; the response will include a `request_id` that can be used to obtain the status of the request.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -9320,7 +9320,7 @@ await corsair.pinterest.api.bulk.upsert({ ad_account_id: '549755885175' });
 
 `businessAssets.list`
 
-List business assets.
+Get all the assets the requesting business has access to. This includes assets the business owns and assets the business has access to through partnerships.
 
 **Risk:** `read`
 
@@ -9404,7 +9404,7 @@ await corsair.pinterest.api.businessAssets.list({ business_id: '6896138990997656
 
 `businessAssets.listMembers`
 
-Get members with access to asset.
+Get all the members the requesting business has granted access to on the given asset.
 
 **Risk:** `read`
 
@@ -9457,7 +9457,7 @@ await corsair.pinterest.api.businessAssets.listMembers({ business_id: '689613899
 
 `businessAssets.listPartners`
 
-Get partners with access to asset.
+Get all the partners the requesting business has granted access to on the given asset. Note: If the asset has been shared with you, an empty array will be returned. This is because an asset shared with you cannot be shared with a different partner.
 
 **Risk:** `read`
 
@@ -9511,7 +9511,7 @@ await corsair.pinterest.api.businessAssets.listPartners({ business_id: '68961389
 
 `businessAudiences.list`
 
-List received audiences for a business.
+Lists the audiences other businesses have shared with this business: name, type, status, size, rule and created time, with bookmark paging.
 
 **Risk:** `read`
 
@@ -9617,7 +9617,7 @@ await corsair.pinterest.api.businessAudiences.list({ business_id: '6896138990997
 
 `businessAudiences.listSharedAccounts`
 
-List accounts with access to an audience owned by a business.
+List all ad accounts and/or businesses that have access to a specific audience. The audience must either be owned by an ad account in the requesting business, or it must have been shared with the requesting business. If the requesting business is not the owner of the audience, only ad accounts owned by the requesting business will be returned.
 
 **Risk:** `read`
 
@@ -9666,7 +9666,7 @@ await corsair.pinterest.api.businessAudiences.listSharedAccounts({ business_id: 
 
 `businessAudiences.shareWithAdAccounts`
 
-Update audience sharing from a business to ad accounts.
+From a business, share a specific audience with other ad account(s), or revoke access to a previously shared audience. - If the business is the owner of the audience, it can share with any ad account within the same business hierarchy. - If the business is the recipient of the audience, it can share with any of its owned ad accounts. This endpoint is not available to all apps.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -9706,7 +9706,7 @@ await corsair.pinterest.api.businessAudiences.shareWithAdAccounts({
 
 `businessAudiences.shareWithBusinesses`
 
-Update audience sharing between businesses.
+From a business, share a specific audience with another business account, or revoke access to a previously shared audience. Only the audience owner can share the audience with other businesses, and the recipient business must be within the same business hierarchy. This endpoint is not available to all apps.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -9748,7 +9748,7 @@ await corsair.pinterest.api.businessAudiences.shareWithBusinesses({
 
 `businesses.getAggregatedTimeline`
 
-Get aggregated timeline business analytics.
+This endpoint is currently in beta and not available to all apps. Get aggregated analytics across business entities over a timeline.
 
 **Risk:** `read`
 
@@ -9832,7 +9832,7 @@ await corsair.pinterest.api.businesses.getAggregatedTimeline({
 
 `businesses.getAnalytics`
 
-Get business analytics.
+This endpoint is currently in beta and not available to all apps. Get analytics broken down by the requested entity type per entity over the requested time window.
 
 **Risk:** `read`
 
@@ -9930,7 +9930,7 @@ await corsair.pinterest.api.businesses.getAnalytics({
 
 `businesses.listEmployers`
 
-List business employers for user.
+Lists the businesses the connected user works for: the business, the user's role (EMPLOYEE, BIZ_ADMIN or PARTNER), partner type and when the relationship began, with an assets summary of the ad accounts and profiles they can reach (`assets_summary`, default true) and bookmark paging.
 
 **Risk:** `read`
 
@@ -10003,7 +10003,7 @@ await corsair.pinterest.api.businesses.listEmployers({});
 
 `businesses.updateSystemUser`
 
-Update a system user information.
+Update a system user information such as name.
 
 **Risk:** `write`
 
@@ -10037,7 +10037,7 @@ await corsair.pinterest.api.businesses.updateSystemUser({ business_id: '68961389
 
 `businessHierarchy.createBrandAccount`
 
-Create a Brand Account.
+Create a Brand Account that will be a child business of a business hierarchy. Request must contain name, username, and country.
 
 **Risk:** `write`
 
@@ -10117,7 +10117,7 @@ await corsair.pinterest.api.businessHierarchy.createBrandAccount({
 
 `businessHierarchy.updateBrandAccount`
 
-Update a Brand Account.
+Updates a brand account in a business hierarchy: name, about text, profile image, public contact email and phone, country, profile address and whether it shows, and impressum URL (required in DE/AT/CH). Returns the updated brand account.
 
 **Risk:** `write`
 
@@ -10215,7 +10215,7 @@ await corsair.pinterest.api.businessHierarchy.updateBrandAccount({ brand_account
 
 `businessInvites.assignAssets`
 
-Update invite/request with an asset permission.
+Assign asset permissions information to an existing invite/request. Can be used to: - Request access to a partner's asset. Note: This is only for when no existing partnership exists. If an existing partnership exists, use "Create a request to access an existing partner's assets" to request access to your partner's assets. - invite_type="PARTNER_REQUEST" - Invite a partner to access your business assets. Note: This is only for when there is no existing partnership.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -10296,7 +10296,7 @@ await corsair.pinterest.api.businessInvites.assignAssets({
 
 `businessInvites.cancel`
 
-Cancel invites/requests.
+Cancels membership or partnership invites and requests the business sent (`invite_ids`) and returns each cancelled invite or the exception for it.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -10360,7 +10360,7 @@ await corsair.pinterest.api.businessInvites.cancel({
 
 `businessInvites.create`
 
-Create invites or requests.
+Create batch invites or requests. Can create batch invites or requests as described below. - Invite members to join the business. This would required specifying the following: - invite_type="MEMBER_INVITE" - business_role="EMPLOYEE" OR business_role="BIZ_ADMIN" (To learn more about business roles, visit https://help.pinterest.com/en/business/article/profile-permissions-in-business-access.) - members - Invite partners to access your business assets.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -10428,7 +10428,7 @@ await corsair.pinterest.api.businessInvites.create({ business_id: '6896138990997
 
 `businessInvites.list`
 
-Get invites/requests.
+Get the membership/partnership invites and/or requests for the authorized user.
 
 **Risk:** `read`
 
@@ -10531,7 +10531,7 @@ await corsair.pinterest.api.businessInvites.list({ business_id: '689613899099765
 
 `businessInvites.respond`
 
-Accept or decline an invite/request.
+Accepts or declines invites or requests sent to the connected user: each item names its `invite_id` and `accept_invite` (true or false), optionally with asset permissions. Returns each invite or the exception for it.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -10615,7 +10615,7 @@ await corsair.pinterest.api.businessInvites.respond({
 
 `businessMembers.deleteAssetAccess`
 
-Delete member access to asset.
+Terminate multiple members' access to an asset.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -10673,7 +10673,7 @@ await corsair.pinterest.api.businessMembers.deleteAssetAccess({
 
 `businessMembers.deleteMany`
 
-Terminate business memberships.
+Terminate memberships between the specified members and your business.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -10719,7 +10719,7 @@ await corsair.pinterest.api.businessMembers.deleteMany({
 
 `businessMembers.list`
 
-Get business members.
+Get all members of the specified business. The return response will include the member's business_role and assets they have access to if assets_summary=TRUE.
 
 **Risk:** `read`
 
@@ -10797,7 +10797,7 @@ await corsair.pinterest.api.businessMembers.list({ business_id: '689613899099765
 
 `businessMembers.listAssets`
 
-Get assets assigned to a member.
+Get assets on which you assigned asset permissions to the given member. Can be used to: - get all assets, regardless of asset type or - get assets of one asset type by using the asset_type query. The return response will include the permissions the member has to that asset and the asset type.
 
 **Risk:** `read`
 
@@ -10886,7 +10886,7 @@ await corsair.pinterest.api.businessMembers.listAssets({ business_id: '689613899
 
 `businessMembers.update`
 
-Update member's business role.
+Changes members' roles in the business: each item names its `member_id` and `business_role`, EMPLOYEE (sees only the assets assigned to them) or BIZ_ADMIN (full control of roles, employees, partners and asset access).
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -10944,7 +10944,7 @@ await corsair.pinterest.api.businessMembers.update({
 
 `businessMembers.updateAssetAccess`
 
-Assign/Update member asset permissions.
+Grant multiple members access to assets and/or update multiple member's exisiting permissions to an asset. Note: Not all listed permissions are applicable to each asset type. For example, PROFILE_PUBLISHER would not be applicable to an asset of type AD_ACCOUNT. The permission level PROFILE_PUBLISHER is only available to an asset of the type PROFILE.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -11005,7 +11005,7 @@ await corsair.pinterest.api.businessMembers.updateAssetAccess({ business_id: '68
 
 `businessPartners.deleteAssetAccess`
 
-Delete partner access to asset.
+Terminate multiple partners' access to an asset. If - partner_type=INTERNAL: You will terminate a partner's asset access to your business assets. - partner_type=EXTERNAL: You will terminate your own access to your partner's business assets.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -11067,7 +11067,7 @@ await corsair.pinterest.api.businessPartners.deleteAssetAccess({
 
 `businessPartners.deleteMany`
 
-Terminate business partnerships.
+Terminate partnerships between the specified partners and your business. Note: You may only batch terminate partners of the same partner type.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -11102,7 +11102,7 @@ await corsair.pinterest.api.businessPartners.deleteMany({
 
 `businessPartners.list`
 
-Get business partners.
+Get all partners of the specified business. If the assets_summary=TRUE and: - partner_type=INTERNAL, the business assets returned are your business assets the partner has access to. - partner_type=EXTERNAL, the business assets returned are your partner's business assets the partner has granted you access to.
 
 **Risk:** `read`
 
@@ -11181,7 +11181,7 @@ await corsair.pinterest.api.businessPartners.list({ business_id: '68961389909976
 
 `businessPartners.listAssets`
 
-Get assets assigned to a partner or assets assigned by a partner.
+Can be used to get the business assets your partner has granted you access to or the business assets you have granted your partner access to. If you specify: - partner_type=INTERNAL, you will retrieve your business assets that the partner has access to. - partner_type=EXTERNAL, you will retrieve the partner's business assets that the partner has granted you access to.
 
 **Risk:** `read`
 
@@ -11256,7 +11256,7 @@ await corsair.pinterest.api.businessPartners.listAssets({ business_id: '68961389
 
 `businessPartners.requestAssetAccess`
 
-Create a request to access an existing partner's assets.
+Create a request to access an existing partner's assets with the specified permissions. The request will be sent to the partner for approval. The assets that can be requested are ad accounts and profiles.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -11318,7 +11318,7 @@ await corsair.pinterest.api.businessPartners.requestAssetAccess({
 
 `businessPartners.updateAssetAccess`
 
-Assign/Update partner asset permissions.
+Grant multiple partners access to assets and/or update multiple partner's exisiting permissions to an asset. If your partner already had permissions on the asset, they will be overriden with the new permissions you assign to them. To learn more about permission levels, visit https://help.pinterest.com/en/business/article/business-manager-overview Note: Not all listed permissions are applicable to each asset type.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -11386,7 +11386,7 @@ await corsair.pinterest.api.businessPartners.updateAssetAccess({
 
 `campaigns.create`
 
-Create multiple new campaigns.
+Create multiple new campaigns. Every campaign has its own campaign_id and houses one or more ad groups, which contain one or more ads. For more, see Set up your campaign. Campaign objective types are changing! As part of objective simplification, `WEB_CONVERSION` and `CATALOG_SALES` objectives are being deprecated and replaced by `SALES` and `LEADS`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -11554,7 +11554,7 @@ await corsair.pinterest.api.campaigns.create({
 
 `campaigns.createAdPreview`
 
-Create ad preview records for one or more ad groups.
+Create ad preview records for one or more ad groups that can be shared. Each ad group is processed independently; individual failures do not block other previews.
 
 **Risk:** `read`
 
@@ -11635,7 +11635,7 @@ await corsair.pinterest.api.campaigns.createAdPreview({
 
 `campaigns.deleteAdPreview`
 
-Delete ad preview records for one or more ad groups.
+Delete ad preview records for one or more ad groups. All ad groups are validated before deleting any records.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -11682,7 +11682,7 @@ await corsair.pinterest.api.campaigns.deleteAdPreview({
 
 `campaigns.get`
 
-Get a specific campaign given the campaign ID.
+Reads one campaign by id: name, status, objective type, lifetime and daily spend caps, budget optimization, bid options, start and end times, tracking URLs, and created and updated times.
 
 **Risk:** `read`
 
@@ -11794,7 +11794,7 @@ await corsair.pinterest.api.campaigns.get({ campaign_id: '626736533506', ad_acco
 
 `campaigns.getAdPreview`
 
-Fetch ad preview records for one or more ad groups.
+Fetch ad preview records for one or more ad groups. Returns all active previews associated with the provided ad group IDs.
 
 **Risk:** `read`
 
@@ -11844,7 +11844,7 @@ await corsair.pinterest.api.campaigns.getAdPreview({
 
 `campaigns.getAnalytics`
 
-Get campaign analytics.
+Get analytics for the specified campaigns in the specified `ad_account_id`, filtered by the specified options. - The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager. - If granularity is not HOUR, you can pull data from up to 90 days before the current date in UTC time, with a maximum time range of 90 days.
 
 **Risk:** `read`
 
@@ -11899,7 +11899,7 @@ await corsair.pinterest.api.campaigns.getAnalytics({
 
 `campaigns.getDeliveryEstimates`
 
-Get campaign delivery estimates.
+Get delivery estimates for an ads campaign This endpoint is currently in beta and is not available to all apps.
 
 **Risk:** `read`
 
@@ -12072,7 +12072,7 @@ await corsair.pinterest.api.campaigns.getDeliveryEstimates({
 
 `campaigns.getTargetingAnalytics`
 
-Get targeting analytics for campaigns.
+Get targeting analytics for one or more campaigns. For the requested account and metrics, the response will include the requested metric information (e.g. SPEND_IN_DOLLAR) for the requested target type (e.g. "age_bucket") for applicable values (e.g. "45-49"). * The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager.
 
 **Risk:** `read`
 
@@ -12136,7 +12136,7 @@ await corsair.pinterest.api.campaigns.getTargetingAnalytics({
 
 `campaigns.list`
 
-Get a list of the campaigns in the specified `ad_account_id`, filtered by the specified options.
+Get a list of the campaigns in the specified `ad_account_id`, filtered by the specified options. - The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager.
 
 **Risk:** `read`
 
@@ -12241,7 +12241,7 @@ await corsair.pinterest.api.campaigns.list({ ad_account_id: '549755885175' });
 
 `campaigns.update`
 
-Update multiple ad campaigns based on campaign_ids.
+Update multiple ad campaigns based on campaign_ids. Campaign objective types are changing! As part of objective simplification, `WEB_CONVERSION` and `CATALOG_SALES` objectives are being deprecated and replaced by `SALES` and `LEADS`. A new optional `intended_promotion_type` parameter is also being introduced, allowing you to create ads from either Pins or product catalog under the `SALES` and `CONSIDERATION` objectives.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -12417,7 +12417,7 @@ await corsair.pinterest.api.campaigns.update({
 
 `catalogFeeds.create`
 
-Create a new feed owned by the "operation user_account".
+Create a new feed owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Please, be aware that "default_country" and "default_locale" are not required in the spec for forward compatibility but for now the API will not accept requests without those fields. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -12547,7 +12547,7 @@ await corsair.pinterest.api.catalogFeeds.create({ format: 'TSV', location: 'http
 
 `catalogFeeds.delete`
 
-Delete a feed owned by the "operation user_account".
+Delete a feed owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -12646,7 +12646,7 @@ await corsair.pinterest.api.catalogFeeds.delete({ feed_id: '2680059592705' });
 
 `catalogFeeds.get`
 
-Get a single feed owned by the "operation user_account".
+Get a single feed owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `destructive`
 
@@ -12743,7 +12743,7 @@ await corsair.pinterest.api.catalogFeeds.get({ feed_id: '2680059592705' });
 
 `catalogFeeds.ingest`
 
-Ingest items for a given feed owned by the "operation user_account".
+Ingest items for a given feed owned by the "operation user_account". Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager. Learn more Note: This endpoint is restricted to a specific group of users.
 
 **Risk:** `write`
 
@@ -12777,7 +12777,7 @@ await corsair.pinterest.api.catalogFeeds.ingest({ feed_id: '2680059592705' });
 
 `catalogFeeds.list`
 
-Fetch feeds owned by the "operation user_account".
+Fetch feeds owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `destructive`
 
@@ -12884,7 +12884,7 @@ await corsair.pinterest.api.catalogFeeds.list({});
 
 `catalogFeeds.listProcessingResults`
 
-List feed processing results.
+Fetch a feed processing results owned by the "operation user_account". Please note that for now the bookmark parameter is not functional and only the first page will be available until it is implemented in some release in the near future. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -13297,7 +13297,7 @@ await corsair.pinterest.api.catalogFeeds.listProcessingResults({ feed_id: '26800
 
 `catalogFeeds.update`
 
-Update a feed owned by the "operation user_account".
+Update a feed owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -13427,7 +13427,7 @@ await corsair.pinterest.api.catalogFeeds.update({ feed_id: '2680059592705' });
 
 `catalogItems.getBatch`
 
-Get item batch status.
+Get a single catalogs items batch owned by the "operating user_account". See detailed documentation here. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `read`
 
@@ -13522,7 +13522,7 @@ await corsair.pinterest.api.catalogItems.getBatch({ batch_id: '59595310059927925
 
 `catalogItems.list`
 
-Get catalogs items (POST).
+Get the items of the catalog owned by the "operation user_account". See detailed documentation here. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `read`
 
@@ -14295,7 +14295,7 @@ await corsair.pinterest.api.catalogItems.list({
 
 `catalogItems.listIssues`
 
-List item validation issues for a given feed processing result owned by the "operation user_account".
+List item validation issues for a given feed processing result owned by the "operation user_account". Up to 20 random samples of affected items are returned for each error and warning code. Please note that for now query parameters 'item_numbers' and 'item_validation_issue' cannot be used simultaneously until it is implemented in some release in the future. - By default, the "operation user_account" is the token user_account.
 
 **Risk:** `read`
 
@@ -15263,7 +15263,7 @@ await corsair.pinterest.api.catalogItems.listIssues({ processing_result_id: '527
 
 `catalogItems.runBatch`
 
-Operate on item batch.
+This endpoint supports multiple operations on a set of one or more catalog items owned by the "operation user_account". See detailed documentation here. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -16277,7 +16277,7 @@ await corsair.pinterest.api.catalogItems.runBatch({
 
 `catalogReports.create`
 
-Build catalogs report.
+Async request to create a report of the catalog owned by the "operation user_account". This endpoint generates a report upon receiving the first approved request of the day. Any following requests with identical parameters will yield the same report even if data has changed. - By default, the "operation user_account" is the token user_account.
 
 **Risk:** `write`
 
@@ -16339,7 +16339,7 @@ await corsair.pinterest.api.catalogReports.create({
 
 `catalogReports.get`
 
-This returns a URL to a report given a token returned from [Build catalogs report](/docs/api/v5/#operation/reports/create).
+This returns a URL to a report given a token returned from Build catalogs report. You can use the URL to download the report. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -16372,7 +16372,7 @@ await corsair.pinterest.api.catalogReports.get({ token: 'pinr.eyJhbGciOiJS...' }
 
 `catalogReports.getStats`
 
-List aggregated numbers of issues for a catalog owned by the "operation user_account".
+List aggregated numbers of issues for a catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `read`
 
@@ -16470,7 +16470,7 @@ await corsair.pinterest.api.catalogReports.getStats({
 
 `catalogs.create`
 
-Create a new catalog owned by the "operation user_account".
+Create a new catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `write`
 
@@ -16508,7 +16508,7 @@ await corsair.pinterest.api.catalogs.create({ name: 'Summer collection', catalog
 
 `catalogs.deleteCountryLocaleMapping`
 
-Delete country/locale mapping.
+Delete (soft-clear) the country/locale mapping for a Pinterest international product catalog owned by the "operation user_account". The mapping is cleared in place; the underlying catalog and items are preserved. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -16539,7 +16539,7 @@ await corsair.pinterest.api.catalogs.deleteCountryLocaleMapping({ catalog_id: '4
 
 `catalogs.getCountryLocaleMapping`
 
-Get country/locale mapping.
+Get the country/locale mapping for a Pinterest international product catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -16587,7 +16587,7 @@ await corsair.pinterest.api.catalogs.getCountryLocaleMapping({ catalog_id: '4836
 
 `catalogs.list`
 
-Fetch catalogs owned by the "operation user_account".
+Fetch catalogs owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager. Learn more.
 
 **Risk:** `read`
 
@@ -16637,7 +16637,7 @@ await corsair.pinterest.api.catalogs.list({});
 
 `catalogs.listFilterValues`
 
-List available filter values.
+Get the available filter attributes and values associated with a given feed or catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. - `country`, `language`, and `feed_id` are only used in retail catalogs. - Note: It is not guaranteed that all available filter values will be returned. Instead this endpoint will return values from a sample of up to 1000 items.
 
 **Risk:** `read`
 
@@ -16730,7 +16730,7 @@ await corsair.pinterest.api.catalogs.listFilterValues({ catalog_id: '48368590468
 
 `catalogs.replaceCountryLocaleMapping`
 
-Replace country/locale mapping.
+Replace the country/locale mapping for a Pinterest international product catalog owned by the "operation user_account". The supplied `country_to_locales` payload replaces any existing mapping in full (PUT semantics). - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -16791,7 +16791,7 @@ await corsair.pinterest.api.catalogs.replaceCountryLocaleMapping({ catalog_id: '
 
 `catalogs.update`
 
-Update catalog default country and locale.
+Update default country and locale on an existing RETAIL catalog owned by the "operation user_account" for international (INTL) supplemental feeds (M2.1). Both `country` and `locale` must be sent together; partial updates with only one field are not supported. `catalog_type` must match the existing catalog (currently only `RETAIL` is supported for INTL localization). - By default, the "operation user_account" is the token user_account.
 
 **Risk:** `write`
 
@@ -16834,7 +16834,7 @@ await corsair.pinterest.api.catalogs.update({ catalog_id: '4836859046874' });
 
 `conversionDeletionRequests.create`
 
-Create a conversion deletion request.
+This endpoint is currently in beta and not available to all apps. Create a request to delete conversion data for a list of user emails and/or EPIKs, limited to the specified `ad_account_id`. After 72 hours the request is processed and submitted to our deletion process. Then the deletion process ensures deletion within a 30 days period, once the request is submitted to the deletion process it cannot be canceled.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -16886,7 +16886,7 @@ await corsair.pinterest.api.conversionDeletionRequests.create({
 
 `conversionDeletionRequests.delete`
 
-Delete a conversion deletion request.
+This endpoint is currently in beta and not available to all apps. Delete a conversion deletion request from `ad_account_id` with `request_id`. This will cancel the request and prevent it from being processed. This can only be done if the request is in the `PENDING` status and before the 72 hours mark.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -16928,7 +16928,7 @@ await corsair.pinterest.api.conversionDeletionRequests.delete({ request_id: '268
 
 `conversionDeletionRequests.get`
 
-Get a single conversion deletion request.
+This endpoint is currently in beta and not available to all apps. Get a single conversion deletion request from `ad_account_id` with `request_id`.
 
 **Risk:** `read`
 
@@ -16962,7 +16962,7 @@ await corsair.pinterest.api.conversionDeletionRequests.get({ request_id: '268005
 
 `conversionDeletionRequests.list`
 
-List conversion deletion requests.
+This endpoint is currently in beta and not available to all apps. Get a list of the conversion deletion requests for the specified `ad_account_id`.
 
 **Risk:** `read`
 
@@ -17012,7 +17012,7 @@ await corsair.pinterest.api.conversionDeletionRequests.list({ ad_account_id: '54
 
 `conversions.getEventQualityScore`
 
-Get event quality score (EQS).
+Get the Event Quality Score (EQS) of your conversion signals. Event Quality Score indicates how effective the customer information and event insights (metadata) passed with your web, app and offline conversion events may be at matching to a Pinterest user.
 
 **Risk:** `read`
 
@@ -17155,7 +17155,7 @@ await corsair.pinterest.api.conversions.getEventQualityScore({ lookback_period: 
 
 `conversions.sendEvents`
 
-The Pinterest API offers advertisers a way to send Pinterest their conversion information (including web conversions, in-app conversions, or even offline conversions) based on their `ad_account_id`.
+The Pinterest API offers advertisers a way to send Pinterest their conversion information (including web conversions, in-app conversions, or even offline conversions) based on their `ad_account_id`. The request body should be a JSON object. - This endpoint requires an `access_token` be generated through Ads Manager. Review the Conversions Guide for more details. (Note that the authorization header required is `Authorization: Bearer `).
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -17322,7 +17322,7 @@ await corsair.pinterest.api.conversions.sendEvents({
 
 `conversionSegments.create`
 
-Create conversion segment.
+This endpoint is currently in beta and not available to all apps. Create a conversion segment.
 
 **Risk:** `write`
 
@@ -17505,7 +17505,7 @@ await corsair.pinterest.api.conversionSegments.create({
 
 `conversionSegments.delete`
 
-Delete conversion segment.
+Deletes a conversion segment from the ad account and returns the deleted segment.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -17612,7 +17612,7 @@ await corsair.pinterest.api.conversionSegments.delete({ ad_account_id: '54975588
 
 `conversionSegments.update`
 
-Update conversion segment.
+Updates a conversion segment: its name, conversion types, and the products it covers (`product_ids`, or `catalog_id` with `filters`). Returns the updated segment.
 
 **Risk:** `write`
 
@@ -17794,7 +17794,7 @@ await corsair.pinterest.api.conversionSegments.update({ ad_account_id: '54975588
 
 `conversionTags.create`
 
-Create conversion tag.
+Create a conversion tag, also known as Pinterest tag, with the option to enable enhanced match. The Pinterest Tag tracks actions people take on the ad account's website after they view the ad account's ad on Pinterest. The advertiser needs to customize this tag to track conversions. For more information, see: Set up the Pinterest tag Pinterest Tag Enhanced match.
 
 **Risk:** `write`
 
@@ -17921,7 +17921,7 @@ await corsair.pinterest.api.conversionTags.get({ ad_account_id: '549755885175', 
 
 `conversionTags.list`
 
-List conversion tags.
+List conversion tags associated with an ad account.
 
 **Risk:** `read`
 
@@ -17982,7 +17982,7 @@ await corsair.pinterest.api.conversionTags.list({ ad_account_id: '549755885175' 
 
 `conversionTags.listOcpmEligible`
 
-Get Ocpm eligible conversion tags.
+Get Ocpm eligible conversion tag events for an ad account.
 
 **Risk:** `read`
 
@@ -18022,7 +18022,7 @@ Record<string, {
 
 `conversionTags.listPageVisit`
 
-Get page visit conversion tags.
+Get all page visit conversion tag events for an ad account.
 
 **Risk:** `read`
 
@@ -18073,7 +18073,7 @@ await corsair.pinterest.api.conversionTags.listPageVisit({ ad_account_id: '54975
 
 `customerLists.create`
 
-Create customer lists.
+Create a customer list from your records (hashed or plain-text email addresses, or hashed MAIDs or IDFAs). A customer list is one of the four types of Pinterest audiences: for more information, see Audience targeting or the Audiences section of the ads management guide. Please review our requirements for what type of information is allowed when uploading a customer list.
 
 **Risk:** `write`
 
@@ -18147,7 +18147,7 @@ await corsair.pinterest.api.customerLists.create({ ad_account_id: '549755885175'
 
 `customerLists.createUpload`
 
-Create customer list upload.
+Create a customer list upload request for multipart S3 upload. Note: Each part must be at least 5mb; however the last part can be any size greater than 0. Clients with smaller files can request a single part count. This minimal part size restriction is defined by the AWS S3 API. Please review the update customer list endpoint documentation for additional information.
 
 **Risk:** `write`
 
@@ -18277,7 +18277,7 @@ await corsair.pinterest.api.customerLists.get({ ad_account_id: '549755885175', c
 
 `customerLists.getUpload`
 
-Get customer list upload.
+Get the metadata for a given upload by its ID.
 
 **Risk:** `read`
 
@@ -18341,7 +18341,7 @@ await corsair.pinterest.api.customerLists.getUpload({ ad_account_id: '5497558851
 
 `customerLists.list`
 
-Get a set of customer lists including id and name based on the filters provided.
+Get a set of customer lists including id and name based on the filters provided. (Customer lists are a type of audience.) For more information, see Audience targeting or the Audiences section of the ads management guide.
 
 **Risk:** `read`
 
@@ -18399,7 +18399,7 @@ await corsair.pinterest.api.customerLists.list({ ad_account_id: '549755885175' }
 
 `customerLists.runUpload`
 
-Run customer list upload.
+Starts processing a customer list upload (adding or removing records) and returns its state with record and error counts. The call takes no body.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -18463,7 +18463,7 @@ await corsair.pinterest.api.customerLists.runUpload({ ad_account_id: '5497558851
 
 `customerLists.update`
 
-Update customer list.
+Append or remove records to/from an existing customer list. (A customer list is one of the four types of Pinterest audiences.) When you add records to an existing customer list, the system scans the additions for existing Pinterest accounts; those are the records that will be added to your "CUSTOMER_LIST" audience. Your original list of records to add will be deleted when the matching process is complete.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -18538,7 +18538,7 @@ await corsair.pinterest.api.customerLists.update({ ad_account_id: '549755885175'
 
 `customerSegments.create`
 
-Create customer segments.
+Customer segments allow advertisers to define existing customers for Pinterest Performance+ campaigns. Customer segments are made up of audience lists.
 
 **Risk:** `write`
 
@@ -18580,7 +18580,7 @@ await corsair.pinterest.api.customerSegments.create({
 
 `customerSegments.list`
 
-List customer segments.
+Get a list of the customer segments in the specified `ad_account_id`.
 
 **Risk:** `read`
 
@@ -18633,7 +18633,7 @@ await corsair.pinterest.api.customerSegments.list({ ad_account_id: '549755885175
 
 `customerSegments.update`
 
-Update customer segments.
+Update the customer segment given advertiser ID and customer segment ID.
 
 **Risk:** `write`
 
@@ -18668,7 +18668,7 @@ await corsair.pinterest.api.customerSegments.update({ ad_account_id: '5497558851
 
 `keywords.create`
 
-Create keywords for the following entity types (advertiser, campaign, ad group, or ad).
+Create keywords for the following entity types (advertiser, campaign, ad group, or ad). For more information, see Keyword targeting. Notes: - Advertisers and campaigns can only be assigned keywords with excluding (`_NEGATIVE`). - All keyword match types are available for ad groups. For more information on match types, see match type enums. Returns: - A successful call returns an object containing an array of new keyword objects and an empty `errors` object array.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -18757,7 +18757,7 @@ await corsair.pinterest.api.keywords.create({
 
 `keywords.getCountryMetrics`
 
-Get country's keyword metrics.
+See keyword metrics for a specified country, aggregated across all of Pinterest. (Definitions are available from the "Get delivery metrics definitions" API endpoint).
 
 **Risk:** `read`
 
@@ -18807,7 +18807,7 @@ await corsair.pinterest.api.keywords.getCountryMetrics({
 
 `keywords.list`
 
-Get a list of keywords based on the filters provided.
+Get a list of keywords based on the filters provided. If no filter is provided, it will default to the `ad_account_id` filter, which means it will only return keywords that specifically have `parent_id` set to the `ad_account_id`. Note: Keywords can have `ad_account_ids`, `campaign_ids`, and `ad_group_ids` set as their `parent_ids`. Keywords created through Ads Manager will have their `parent_id` set to an `ad_group_id`, not `ad_account_id`.
 
 **Risk:** `read`
 
@@ -18863,7 +18863,7 @@ await corsair.pinterest.api.keywords.list({ ad_account_id: '549755885175' });
 
 `keywords.update`
 
-Update one or more keywords' bid and archived fields.
+Update one or more keywords' bid and archived fields. Archiving a keyword effectively deletes it - keywords no longer receive metrics and are no longer visible within the parent entity's keywords list.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -18949,7 +18949,7 @@ await corsair.pinterest.api.keywords.update({ ad_account_id: '549755885175' });
 
 `labels.apply`
 
-Apply label to entity.
+Closed beta Apply a label to one or more campaigns. Future releases may support labels for other entities in addition to campaigns. Currently, you can apply brand and custom labels. Future releases will provide more options. Note: You can only apply one brand label to a campaign. You can apply up to 30 custom labels to a campaign.
 
 **Risk:** `write`
 
@@ -19015,7 +19015,7 @@ await corsair.pinterest.api.labels.apply({
 
 `labels.create`
 
-[Closed beta](/docs/getting-started/using-beta-and-restricted-features/) Apply one or more labels to a campaign.
+Closed beta Apply one or more labels to a campaign. Future releases may support labels for other entities. Currently, you can apply brand and custom labels. Future releases will provide more options. Note: You can only apply one brand label to a campaign. You can apply 30 custom labels to a campaign.
 
 **Risk:** `write`
 
@@ -19091,7 +19091,7 @@ await corsair.pinterest.api.labels.create({
 
 `labels.list`
 
-[Closed beta](/docs/getting-started/using-beta-and-restricted-features/) See a list of labels for assets that your account owns, and filter the list by different criteria.
+Closed beta See a list of labels for assets that your account owns, and filter the list by different criteria. If no filter is provided, it will default to labels associated with the ad account id.
 
 **Risk:** `read`
 
@@ -19142,7 +19142,7 @@ await corsair.pinterest.api.labels.list({ ad_account_id: '549755885175' });
 
 `labels.remove`
 
-Remove label from entities.
+Closed beta Remove a label from one or more entities.
 
 **Risk:** `write`
 
@@ -19208,7 +19208,7 @@ await corsair.pinterest.api.labels.remove({
 
 `labels.update`
 
-[Closed beta](/docs/getting-started/using-beta-and-restricted-features/) Change the properties of one or more labels.
+Closed beta Change the properties of one or more labels.
 
 **Risk:** `write`
 
@@ -19287,7 +19287,7 @@ await corsair.pinterest.api.labels.update({
 
 `leadForms.create`
 
-**This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager.** Create lead forms.
+This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager. Create lead forms. Lead forms are used in lead ads and allow you to control what text appears on the lead form's description, questions and confirmation sections. For more, see Lead ads.
 
 **Risk:** `write`
 
@@ -19389,7 +19389,7 @@ await corsair.pinterest.api.leadForms.create({
 
 `leadForms.createTest`
 
-Create lead form test data.
+Create lead form test data based on the list of answers provided as part of the body. - List of answers should follow the questions creation order.
 
 **Risk:** `write`
 
@@ -19425,7 +19425,7 @@ await corsair.pinterest.api.leadForms.createTest({
 
 `leadForms.get`
 
-**This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager.** Gets a lead form given it's ID.
+This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager. Gets a lead form given it's ID. It must also be associated with the provided ad account ID. For more, see Lead ads.
 
 **Risk:** `read`
 
@@ -19491,7 +19491,7 @@ await corsair.pinterest.api.leadForms.get({ lead_form_id: '1001234567890', ad_ac
 
 `leadForms.list`
 
-**This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager.** List lead forms associated with an ad account ID.
+This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager. List lead forms associated with an ad account ID. For more, see Lead ads.
 
 **Risk:** `read`
 
@@ -19555,7 +19555,7 @@ await corsair.pinterest.api.leadForms.list({ ad_account_id: '549755885175' });
 
 `leadForms.update`
 
-**This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager.** Update lead forms.
+This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager. Update lead forms. Lead ads help you reach people who are actively looking for, and interested in, your goods and services. The lead form can be associated with an ad to allow people to fill out the form. For more, see Lead ads.
 
 **Risk:** `write`
 
@@ -19654,7 +19654,7 @@ await corsair.pinterest.api.leadForms.update({
 
 `leadsExports.create`
 
-Create a request to export leads collected from a lead ad.
+This feature is currently in beta and not available to all apps. If you're interested in joining the beta, please reach out to your Pinterest account manager. Create an export of leads collected from a lead ad. This returns a `leads_export_id` token that you can use to download the export when it is ready. Note: Lead ad data will be available up to 30 days after the lead has been submitted. For more, see Lead ads.
 
 **Risk:** `write`
 
@@ -19692,7 +19692,7 @@ await corsair.pinterest.api.leadsExports.create({
 
 `leadsExports.get`
 
-Get the lead export from the lead export create call.
+This feature is currently in beta and not available to all apps. If you're interested in joining the beta, please reach out to your Pinterest account manager. Get the export of leads collected from a lead ad. This returns a URL to a list of lead export given a lead_export_id token returned from the create a lead export call. You can use the URL to download the report. Note: Lead ad data will be available up to 30 days after the lead has been submitted. For more, see Lead ads.
 
 **Risk:** `read`
 
@@ -19726,7 +19726,7 @@ await corsair.pinterest.api.leadsExports.get({ ad_account_id: '549755885175', le
 
 `leadSubscriptions.create`
 
-Create lead ads subscription.
+Create a lead ads webhook subscription. Subscriptions allow Pinterest to deliver lead data from Ads Manager directly to the subscriber. Subscriptions can exist for a specific lead form or at ad account level. - Only requests for the OWNER or ADMIN of the ad_account will be allowed. - Advertisers can set up multiple integrations using ad_account_id + lead_form_id but only one integration per unique records. - For data security, egress lead data is encrypted with AES-256-GCM.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -19780,7 +19780,7 @@ await corsair.pinterest.api.leadSubscriptions.create({ ad_account_id: '549755885
 
 `leadSubscriptions.delete`
 
-Delete lead ads subscription.
+Delete an existing lead ads webhook subscription by ID. - Only requests for the OWNER or ADMIN of the ad_account will be allowed.'.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -19827,7 +19827,7 @@ await corsair.pinterest.api.leadSubscriptions.delete({ ad_account_id: '549755885
 
 `leadSubscriptions.get`
 
-Get lead ads subscription by ID.
+Get an existing lead ads webhook subscription by ID. - Only requests for the OWNER or ADMIN of the ad_account will be allowed.'.
 
 **Risk:** `destructive`
 
@@ -19866,7 +19866,7 @@ await corsair.pinterest.api.leadSubscriptions.get({ ad_account_id: '549755885175
 
 `leadSubscriptions.list`
 
-Get lead ads subscriptions.
+Get the advertiser's list of lead ads subscriptions. Only requests for the OWNER or ADMIN of the ad_account will be allowed.
 
 **Risk:** `destructive`
 
@@ -19920,7 +19920,7 @@ await corsair.pinterest.api.leadSubscriptions.list({ ad_account_id: '54975588517
 
 `localInventory.query`
 
-Get local inventory items (POST).
+Get local inventory items for a catalog owned by the "operation user_account". - Must provide an array of &#123;item_id, store_code&#125; pairs in item filters to identify local inventory items. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -19992,7 +19992,7 @@ await corsair.pinterest.api.localInventory.query({
 
 `localInventory.runBatch`
 
-Operate on local inventory item batch.
+Managing local inventory information in batches supporting CREATE, UPDATE, UPSERT, DELETE operations. Up to 1000 items per request to match catalogs/items. - Must provide both item_id and store_code to identify a local inventory item. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -20125,7 +20125,7 @@ await corsair.pinterest.api.localInventory.runBatch({
 
 `localStores.create`
 
-Create a local store for a catalog owned by the "operation user_account".
+Create a local store for a catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. - Supports optional filtering by store codes. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `write`
 
@@ -20220,7 +20220,7 @@ await corsair.pinterest.api.localStores.create({
 
 `localStores.deleteMany`
 
-Delete multiple local stores for a catalog owned by the "operation user_account".
+Delete multiple local stores for a catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. - Supports optional filtering by store codes. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -20269,7 +20269,7 @@ await corsair.pinterest.api.localStores.deleteMany({
 
 `localStores.list`
 
-Fetch local stores for a catalog owned by the "operation user_account".
+Fetch local stores for a catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. - Supports optional filtering by store codes. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -20327,7 +20327,7 @@ await corsair.pinterest.api.localStores.list({ catalog_id: '4836859046874' });
 
 `localStores.update`
 
-Update a local store for a catalog owned by the "operation user_account".
+Update a local store for a catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. - Supports optional filtering by store codes. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `write`
 
@@ -20411,7 +20411,7 @@ await corsair.pinterest.api.localStores.update({
 
 `media.get`
 
-Get media upload details.
+Get details for a registered media upload, including its current status. Learn more about video Pin creation.
 
 **Risk:** `read`
 
@@ -20443,7 +20443,7 @@ await corsair.pinterest.api.media.get({ media_id: '12345' });
 
 `media.list`
 
-List media uploads filtered by given parameters.
+List media uploads filtered by given parameters. Learn more about video Pin creation.
 
 **Risk:** `read`
 
@@ -20488,7 +20488,7 @@ await corsair.pinterest.api.media.list({});
 
 `media.registerUpload`
 
-Register media upload.
+Register your intent to upload media. The response includes all of the information needed to upload the media to Pinterest. To upload the media, make an HTTP POST request (using `curl`, for example) to `upload_url` using the `Content-Type` header value. Send the media file's contents as the request's `file` parameter and also include all of the parameters from `upload_parameters`. Learn more about video Pin creation.
 
 **Risk:** `write`
 
@@ -20541,7 +20541,7 @@ await corsair.pinterest.api.media.registerUpload({ media_type: 'tvsci_ads_video'
 
 `mediaLibrary.create`
 
-Create one or more media library assets for a business.
+Create one or more media library assets for a business. Assets are reusable image or video creatives at the business level, not Pins. Use them later in ads without creating a Pin first. Before creating a media library asset: - Register the media upload. - Upload the asset file to the Pinterest Media AWS bucket using the URL and metadata returned to you in the preceding step. - Confirm the upload. Get detailed steps for uploading assets.
 
 **Risk:** `write`
 
@@ -20607,7 +20607,7 @@ await corsair.pinterest.api.mediaLibrary.create({
 
 `mediaLibrary.deleteMany`
 
-Delete one or more media library assets for a business.
+Delete one or more media library assets for a business. Assets are reusable image or video creatives at the business level, not Pins. At most 100 assets per request. Duplicate IDs in the same request are counted once, and an ID that is already deleted counts as a success. After a successful delete, GET for that `asset_id` returns 404.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -20657,7 +20657,7 @@ await corsair.pinterest.api.mediaLibrary.deleteMany({
 
 `mediaLibrary.get`
 
-Get a single media library asset for a business.
+Get a single media library asset for a business. Assets are reusable image or video creatives at the business level, not Pins. Use this to retrieve one asset from Media library. The asset must belong to the owner business in the path. The response is an `IMAGE` or `VIDEO` asset. Access requires the token user to be the business owner or to have a Business Access role with media library read access: Admin, Campaign Manager, Analyst, Profile Publisher, or Restricted Owner.
 
 **Risk:** `read`
 
@@ -20764,7 +20764,7 @@ await corsair.pinterest.api.mediaLibrary.get({ business_id: '689613899099765649'
 
 `mediaLibrary.list`
 
-Get media library assets for a business.
+Get media library assets for a business. Assets are reusable image or video creatives at the business level, not Pins. Use this to browse, search, and filter assets from Media library. Results are paginated. The default `page_size` is 25 and the maximum is 250. When more assets remain, the response includes a `pagination_token`; pass it back unchanged to fetch the next page. A request whose filters match nothing returns HTTP 200 with an empty `assets` array, not a 404.
 
 **Risk:** `read`
 
@@ -20888,7 +20888,7 @@ await corsair.pinterest.api.mediaLibrary.list({ business_id: '689613899099765649
 
 `mediaLibrary.update`
 
-Edit one or more media library assets for a business.
+Edit one or more media library assets for a business. Assets are reusable image or video creatives at the business level, not Pins. Use this to rename assets and update their tags in Media library. This does not replace the image or video file. The editable fields are `name` and `tags`. Omitting a field, or sending it as `null`, leaves it unchanged. To change tags, send the full replacement list; send an empty list (`[]`) to remove all tags.
 
 **Risk:** `write`
 
@@ -21097,7 +21097,7 @@ await corsair.pinterest.api.orderLines.list({ ad_account_id: '549755885175' });
 
 `overlayRules.create`
 
-Create overlay assignment rule.
+Create an overlay assignment rule. Overlay assignment rules define which overlays should be applied to catalog products based on filter criteria. To apply a rule to an ad account's products, create it with the ad account owner's access token. This endpoint allows you to: - Define filter criteria to match specific products in your catalog - Assign an overlay to be applied to those matching products - Reference overlays by either merchant-provided IDs or global overlay IDs.
 
 **Risk:** `write`
 
@@ -21930,7 +21930,7 @@ await corsair.pinterest.api.overlayRules.create({
 
 `overlayRules.delete`
 
-Delete overlay assignment rule.
+Delete an overlay assignment rule by ID. This will stop applying the specified overlays to matching products.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -22358,7 +22358,7 @@ await corsair.pinterest.api.overlayRules.delete({ id: '1106385754497' });
 
 `overlayRules.get`
 
-Get overlay assignment rule.
+Get an overlay assignment rule by ID. Overlay assignment rules define which overlays should be applied to catalog products based on filter criteria.
 
 **Risk:** `read`
 
@@ -22787,7 +22787,7 @@ await corsair.pinterest.api.overlayRules.get({ id: '1106385754497' });
 
 `overlayRules.list`
 
-Get overlay assignment rules.
+Get a list of overlay assignment rules. Overlay assignment rules define which overlays should be applied to catalog products based on filter criteria.
 
 **Risk:** `read`
 
@@ -23208,7 +23208,7 @@ await corsair.pinterest.api.overlayRules.list({});
 
 `overlayRules.update`
 
-Update overlay assignment rule.
+Update an overlay assignment rule by ID. You can update the name, overlay references, and filter criteria.
 
 **Risk:** `write`
 
@@ -24034,7 +24034,7 @@ await corsair.pinterest.api.overlayRules.update({ id: '1106385754497' });
 
 `overlays.create`
 
-Create a new overlay.
+Create a new overlay. Overlays are transparent PNG images that Pinterest draws on product images in shopping ads during specific time periods. To use an overlay in an ad account's ad groups, create it with the ad account owner's access token.
 
 **Risk:** `write`
 
@@ -24121,7 +24121,7 @@ await corsair.pinterest.api.overlays.create({
 
 `overlays.delete`
 
-Delete an overlay by ID.
+Delete an overlay by ID. Overlays are transparent PNG images that Pinterest draws on product images in shopping ads during specific time periods.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -24174,7 +24174,7 @@ await corsair.pinterest.api.overlays.delete({ id: '1106385754497' });
 
 `overlays.get`
 
-Get an overlay by ID.
+Get an overlay by ID. Overlays are transparent PNG images that Pinterest draws on product images in shopping ads during specific time periods.
 
 **Risk:** `read`
 
@@ -24228,7 +24228,7 @@ await corsair.pinterest.api.overlays.get({ id: '1106385754497' });
 
 `overlays.list`
 
-Get a list of overlays.
+Get a list of overlays. Overlays are transparent PNG images that Pinterest draws on product images in shopping ads during specific time periods.
 
 **Risk:** `read`
 
@@ -24286,7 +24286,7 @@ await corsair.pinterest.api.overlays.list({});
 
 `overlays.update`
 
-Update an overlay by ID.
+Update an overlay by ID. Overlays are transparent PNG images that Pinterest draws on product images in shopping ads during specific time periods.
 
 **Risk:** `write`
 
@@ -24368,7 +24368,7 @@ await corsair.pinterest.api.overlays.update({ id: '1106385754497' });
 
 `pins.addProductTags`
 
-Add product tags to pin.
+Add product tags to a pin. Product tags allow you to tag product pins onto a hero pin. - Maximum 24 product tags can be added in a single request. - Duplicate pin_ids in the request will result in an error. - If any product tag fails eligibility check, the entire request fails (all-or-nothing). - If a product tag is already tagged on the pin, it is treated as a no-op success.
 
 **Risk:** `write`
 
@@ -24425,7 +24425,7 @@ await corsair.pinterest.api.pins.addProductTags({
 
 `pins.create`
 
-Create a Pin on a board or board section owned by the "operation user_account".
+Create a Pin on a board or board section owned by the "operation user_account". Note: If the current "operation user_account" (defined by the access token) has access to another user's Ad Accounts via Pinterest Business Access, you can modify your request to make use of the current operation_user_account's permissions to those Ad Accounts by including the ad_account_id in the path parameters for the request (e.g. .../?ad_account_id=12345&...).
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -24713,7 +24713,7 @@ await corsair.pinterest.api.pins.create({});
 
 `pins.delete`
 
-Delete a Pins owned by the "operation user_account" - or on a group board that has been shared with this account.
+Delete a Pins owned by the "operation user_account" - or on a group board that has been shared with this account. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -24911,7 +24911,7 @@ await corsair.pinterest.api.pins.delete({ pin_id: '813744226420795884' });
 
 `pins.deleteProductTags`
 
-Delete product tags from pin.
+Delete product tags from a pin. - If a product tag is not found on the pin, it is treated as a no-op success.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -24957,7 +24957,7 @@ await corsair.pinterest.api.pins.deleteProductTags({
 
 `pins.get`
 
-Get a Pin owned by the "operation user_account" - or on a group board that has been shared with this account.
+Get a Pin owned by the "operation user_account" - or on a group board that has been shared with this account. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -25178,7 +25178,7 @@ await corsair.pinterest.api.pins.get({ pin_id: '813744226420795884' });
 
 `pins.getAnalytics`
 
-Get analytics for a Pin owned by the "operation user_account" - or on a group board that has been shared with this account.
+Get analytics for a Pin owned by the "operation user_account" - or on a group board that has been shared with this account. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -25231,7 +25231,7 @@ Record<string, {
 
 `pins.getManyAnalytics`
 
-Get multiple Pin analytics.
+This endpoint is currently in beta and not available to all apps. Get analytics for multiple pins owned by the "operation user_account" - or on a group board that has been shared with this account. - The maximum number of pins supported in a single request is 100. - By default, the "operation user_account" is the token user_account.
 
 **Risk:** `read`
 
@@ -25283,7 +25283,7 @@ Record<string, Record<string, {
 
 `pins.list`
 
-Get a list of the Pins owned by the "operation user_account".
+Get a list of the Pins owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. - All Pins owned by the "operation user_account" are included, regardless of who owns the board they are on. Optional: Business Access: Specify an `ad_account_id` to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -25494,7 +25494,7 @@ await corsair.pinterest.api.pins.list({});
 
 `pins.listProductTags`
 
-Get product tags for pin.
+Retrieve all product tags for a pin. - Returns an empty array if the pin has no product tags.
 
 **Risk:** `read`
 
@@ -25536,7 +25536,7 @@ await corsair.pinterest.api.pins.listProductTags({ pin_id: '813744226420795884' 
 
 `pins.save`
 
-Save a Pin on a board or board section owned by the "operation user_account".
+Save a Pin on a board or board section owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -25758,7 +25758,7 @@ await corsair.pinterest.api.pins.save({ pin_id: '813744226420795884' });
 
 `pins.search`
 
-Search for pins for the "operation user_account".
+Search for pins for the "operation user_account". - By default, the "operation user_account" is the token user_account. If using Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". See Understanding Business Access for more information.
 
 **Risk:** `read`
 
@@ -25961,7 +25961,7 @@ await corsair.pinterest.api.pins.search({ query: 'canvas tote' });
 
 `pins.searchPartner`
 
-Search pins by a given search term.
+This endpoint is currently in beta and not available to all apps. Get the top 10 Pins by a given search term.
 
 **Risk:** `read`
 
@@ -26147,7 +26147,7 @@ await corsair.pinterest.api.pins.searchPartner({ term: 'northwind-term', country
 
 `pins.update`
 
-Update a pin owned by the "operating user_account".
+Update a pin owned by the "operating user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: - For Pins on public or protected boards: Owner, Admin, Analyst, Campaign Manager.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -26399,7 +26399,7 @@ await corsair.pinterest.api.pins.update({ pin_id: '813744226420795884' });
 
 `productGroupPromotions.create`
 
-Create product group promotions.
+Add one or more product groups from your catalog to an existing ad group. (Product groups added to an ad group are a 'product group promotion.').
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -26522,7 +26522,7 @@ await corsair.pinterest.api.productGroupPromotions.create({
 
 `productGroupPromotions.get`
 
-Get a product group promotion by id.
+Reads one product group promotion by id: its ad group, the catalog product group it promotes, bid in micro currency, status, creative type, CTA and collections settings, and tracking URLs.
 
 **Risk:** `read`
 
@@ -26583,7 +26583,7 @@ await corsair.pinterest.api.productGroupPromotions.get({ ad_account_id: '5497558
 
 `productGroupPromotions.list`
 
-Get product group promotions.
+List existing product group promotions associated with an ad account. Include either ad_group_id or product_group_promotion_ids in your request. Note: ad_group_ids and product_group_promotion_ids are mutually exclusive parameters. Only provide one. If multiple options are provided, product_group_promotion_ids takes precedence over ad_group_ids. If none are provided, the endpoint returns an error.
 
 **Risk:** `read`
 
@@ -26661,7 +26661,7 @@ await corsair.pinterest.api.productGroupPromotions.list({ ad_account_id: '549755
 
 `productGroupPromotions.update`
 
-Update product group promotions.
+Updates several product group promotions of one ad group (`ad_group_id`), matched by product group: bid in micro currency, status, creative type, CTA and collections settings, tracking URLs. Returns each updated promotion or the exception for it.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -26786,7 +26786,7 @@ await corsair.pinterest.api.productGroupPromotions.update({
 
 `productGroups.create`
 
-Create product group.
+Create product group to use in Catalogs owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `write`
 
@@ -28659,7 +28659,7 @@ await corsair.pinterest.api.productGroups.create({
 
 `productGroups.createMany`
 
-Create product groups.
+Create product group to use in Catalogs owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `write`
 
@@ -29821,7 +29821,7 @@ await corsair.pinterest.api.productGroups.createMany({
 
 `productGroups.delete`
 
-Delete product group.
+Delete a product group owned by the "operation user_account" from being in use in Catalogs. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager. Learn more.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -30586,7 +30586,7 @@ await corsair.pinterest.api.productGroups.delete({ product_group_id: '4437271939
 
 `productGroups.deleteMany`
 
-Delete product groups.
+Delete product groups owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager. Learn more.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -30619,7 +30619,7 @@ await corsair.pinterest.api.productGroups.deleteMany({
 
 `productGroups.get`
 
-Get a single product group for a given Catalogs Product Group Id owned by the "operation user_account".
+Get a single product group for a given Catalogs Product Group Id owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `read`
 
@@ -31382,7 +31382,7 @@ await corsair.pinterest.api.productGroups.get({ product_group_id: '443727193917'
 
 `productGroups.getProductCounts`
 
-Get a product counts for a given Catalogs Product Group owned by the "operation user_account".
+Get a product counts for a given Catalogs Product Group owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager. Learn more.
 
 **Risk:** `read`
 
@@ -31434,7 +31434,7 @@ await corsair.pinterest.api.productGroups.getProductCounts({ product_group_id: '
 
 `productGroups.list`
 
-Get a list of product groups for a given Catalogs Feed Id owned by the "operation user_account".
+Get a list of product groups for a given Catalogs Feed Id owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager. Learn more.
 
 **Risk:** `read`
 
@@ -32209,7 +32209,7 @@ await corsair.pinterest.api.productGroups.list({});
 
 `productGroups.listProducts`
 
-List products by product group.
+Get a list of product pins for a given Catalogs Product Group Id owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `read`
 
@@ -32762,7 +32762,7 @@ await corsair.pinterest.api.productGroups.listProducts({ product_group_id: '4437
 
 `productGroups.listProductsByFilter`
 
-List products by filter.
+List products Pins owned by the "operation user_account" that meet the criteria specified in the Catalogs Product Group Filter given in the request. - This endpoint has been implemented in POST to allow for complex filters. This specific POST endpoint is designed to be idempotent. - By default, the "operation user_account" is the token user_account.
 
 **Risk:** `read`
 
@@ -34421,7 +34421,7 @@ await corsair.pinterest.api.productGroups.listProductsByFilter({
 
 `productGroups.update`
 
-Update single product group.
+Update product group owned by the "operation user_account" to use in Catalogs. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `write`
 
@@ -36288,7 +36288,7 @@ await corsair.pinterest.api.productGroups.update({ product_group_id: '4437271939
 
 `promotions.create`
 
-Create multiple new promotions.
+Creates up to 30 promotions (discount offers shown on ads); each needs `promotion_type` and `promotion_title`, with optional promotion code, start and end times and template values. Returns each created promotion or the exception for it.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -36381,7 +36381,7 @@ await corsair.pinterest.api.promotions.create({
 
 `promotions.delete`
 
-Delete promotion by id.
+Deletes one promotion from the ad account and returns the deleted promotion.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -36437,7 +36437,7 @@ await corsair.pinterest.api.promotions.delete({ promotion_id: '7834020347906', a
 
 `promotions.get`
 
-Get a promotion by its Pinterest-specific id.
+Get a promotion by its Pinterest-specific id. It must be associated with the provided ad account id.
 
 **Risk:** `read`
 
@@ -36494,7 +36494,7 @@ await corsair.pinterest.api.promotions.get({ promotion_id: '7834020347906', ad_a
 
 `promotions.list`
 
-Gets all promotions associated with an ad account ID that can be applied to an ad group.
+Gets all promotions associated with an ad account ID that can be applied to an ad group. Can be either internally-saved promotions or external promotions imported from a commerce integration.
 
 **Risk:** `read`
 
@@ -36556,7 +36556,7 @@ await corsair.pinterest.api.promotions.list({ ad_account_id: '549755885175' });
 
 `promotions.listAppliedEntities`
 
-List of ad groups using promotions IDs.
+Get a list of ad groups that are associated with those promotion ids.
 
 **Risk:** `read`
 
@@ -36705,7 +36705,7 @@ await corsair.pinterest.api.promotions.listAppliedEntities({
 
 `promotions.update`
 
-Update multiple promotions.
+Updates up to 30 promotions; each item names its `id` and the fields to change (title, code, type, start and end times, template values). Returns each updated promotion or the exception for it.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -36801,7 +36801,7 @@ await corsair.pinterest.api.promotions.update({
 
 `reports.create`
 
-Create async request for an account analytics report.
+This returns a token that you can use to download the report when it is ready. Note that this endpoint requires the parameters to be passed as JSON-formatted in the request body. This endpoint does not support URL query parameters. - The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager.
 
 **Risk:** `write`
 
@@ -36894,7 +36894,7 @@ await corsair.pinterest.api.reports.create({
 
 `reports.createBrandCategorySku`
 
-Create a request for a brand, category, SKU report.
+Restricted This creates an asynchronous brand, category, SKU report based on the given request. This request returns a token that you can use to download the report when it is ready.
 
 **Risk:** `write`
 
@@ -36951,7 +36951,7 @@ await corsair.pinterest.api.reports.createBrandCategorySku({
 
 `reports.createMmm`
 
-Create a request for a Marketing Mix Modeling (MMM) report.
+This creates an asynchronous mmm report based on the given request. It returns a token that you can use to download the report when it is ready. NOTE: An additional limit of 5 queries per minute per advertiser applies to this endpoint while it's in beta release.
 
 **Risk:** `write`
 
@@ -37005,7 +37005,7 @@ await corsair.pinterest.api.reports.createMmm({
 
 `reports.get`
 
-Get the account analytics report created by the async call.
+This returns a URL to an analytics report given a token returned from the post request report creation call. You can use the URL to download the report. The link is valid for five minutes and the report is valid for one hour. - The token's user_account must either be the Owner of the specified ad account, or have one of the necessary roles granted to them via Business Access: Admin, Analyst, Campaign Manager.
 
 **Risk:** `read`
 
@@ -37038,7 +37038,7 @@ await corsair.pinterest.api.reports.get({ ad_account_id: '549755885175', token: 
 
 `reports.getBrandCategorySku`
 
-Get advertiser brand, category, SKU report.
+Restricted Get a brand, category, SKU report for an ad account. This call returns the URL for the report that matches the token returned in the request to the Create brand, category, SKU report endpoint.
 
 **Risk:** `read`
 
@@ -37073,7 +37073,7 @@ await corsair.pinterest.api.reports.getBrandCategorySku({ ad_account_id: '549755
 
 `reports.getMmm`
 
-Get advertiser Marketing Mix Modeling (MMM) report.
+Get an mmm report for an ad account. This returns a URL to an mmm metrics report given a token returned from the create mmm report endpoint.
 
 **Risk:** `read`
 
@@ -37111,7 +37111,7 @@ await corsair.pinterest.api.reports.getMmm({ ad_account_id: '549755885175', toke
 
 `reportTemplates.createReport`
 
-Create async request for an analytics report using a template.
+This takes a template ID and an optional custom timeframe and constructs an asynchronous report based on the template. It returns a token that you can use to download the report when it is ready.
 
 **Risk:** `write`
 
@@ -37224,7 +37224,7 @@ await corsair.pinterest.api.reportTemplates.list({ ad_account_id: '549755885175'
 
 `resources.getInterest`
 
-Get interest details.
+Get details of a specific interest given interest ID. Click here for a spreadsheet listing interests and their IDs.
 
 **Risk:** `read`
 
@@ -37257,7 +37257,7 @@ await corsair.pinterest.api.resources.getInterest({ interest_id: '935249274030' 
 
 `resources.getMetricsReadyState`
 
-Get metrics ready state.
+Learn whether conversion or non-conversion metrics are finalized and ready to query.
 
 **Risk:** `read`
 
@@ -37288,7 +37288,7 @@ await corsair.pinterest.api.resources.getMetricsReadyState({ date: '2026-11-01' 
 
 `resources.listAdAccountCountries`
 
-Get ad accounts countries.
+Lists the countries an ad account can be created in, each with its code, name and currency.
 
 **Risk:** `read`
 
@@ -37327,7 +37327,7 @@ await corsair.pinterest.api.resources.listAdAccountCountries({});
 
 `resources.listDeliveryMetrics`
 
-Get available metrics' definitions.
+Get the definitions for ads and organic metrics available across both synchronous and asynchronous report endpoints. The `display_name` attribute will match how the metric is named in our native tools like Ads Manager. See Organic Analytics and Ads Analytics for more information.
 
 **Risk:** `read`
 
@@ -37371,7 +37371,7 @@ await corsair.pinterest.api.resources.listDeliveryMetrics({});
 
 `resources.listLeadFormQuestions`
 
-Get lead form questions.
+Get a list of all lead form question type names. Some questions might not be used. This endpoint is currently in beta and not available to all apps.
 
 **Risk:** `read`
 
@@ -37396,7 +37396,7 @@ await corsair.pinterest.api.resources.listLeadFormQuestions({});
 
 `resources.listTargetingOptions`
 
-Get targeting options.
+You can use targeting values in ads placement to define your intended audience. Targeting metrics are organized around targeting specifications. For more information on ads targeting, see Audience targeting.
 
 **Risk:** `read`
 
@@ -37437,7 +37437,7 @@ await corsair.pinterest.api.resources.listTargetingOptions({ targeting_type: 'AP
 
 `schedules.create`
 
-Batch create schedules.
+Creates scheduled changes for campaigns: each item names its `entity_id`, the type (CAMPAIGN_BUDGET_CHANGE or CAMPAIGN_BID_MULTIPLIERS), the action (INCREASE_BY_VALUE or INCREASE_BY_PERCENT), the value, and start and end times. Returns the created schedules.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -37618,7 +37618,7 @@ await corsair.pinterest.api.schedules.create({
 
 `schedules.list`
 
-Get schedules for a specific advertiser.
+Lists the scheduled budget and bid-multiplier changes for the given campaigns (`entity_ids`, required): name, type (CAMPAIGN_BUDGET_CHANGE, CAMPAIGN_BID_MULTIPLIERS), action, value, status and start and end times, with bookmark paging. Filter by `schedule_statuses` or `schedule_type`.
 
 **Risk:** `read`
 
@@ -37709,7 +37709,7 @@ await corsair.pinterest.api.schedules.list({
 
 `schedules.update`
 
-Update one or more schedules.
+Updates scheduled budget or bid-multiplier changes; each item names its `schedule_id` and the fields to change (value, action, status, start and end times). Returns each updated schedule or its error.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -37852,7 +37852,7 @@ await corsair.pinterest.api.schedules.update({
 
 `ssio.createInsertionOrder`
 
-Create insertion order through SSIO.
+Create insertion order through SSIO for `ad_account_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -37922,7 +37922,7 @@ await corsair.pinterest.api.ssio.createInsertionOrder({
 
 `ssio.getAccount`
 
-Get Salesforce account details including bill-to information.
+Get Salesforce account details including bill-to information to be used in insertion orders process for `ad_account_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
 
 **Risk:** `read`
 
@@ -37991,7 +37991,7 @@ await corsair.pinterest.api.ssio.getAccount({ ad_account_id: '549755885175' });
 
 `ssio.getInsertionOrderStatus`
 
-Get insertion order status by pin order id.
+Get insertion order status for `pin_order_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
 
 **Risk:** `read`
 
@@ -38024,7 +38024,7 @@ await corsair.pinterest.api.ssio.getInsertionOrderStatus({ ad_account_id: '54975
 
 `ssio.listInsertionOrderStatuses`
 
-Get insertion order status by ad account id.
+Get insertion order status for `ad_account_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
 
 **Risk:** `read`
 
@@ -38070,7 +38070,7 @@ await corsair.pinterest.api.ssio.listInsertionOrderStatuses({ ad_account_id: '54
 
 `ssio.listOrderLines`
 
-Get Salesforce order lines by ad account id.
+Get Salesforce order lines for account id `ad_account_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
 
 **Risk:** `read`
 
@@ -38136,7 +38136,7 @@ await corsair.pinterest.api.ssio.listOrderLines({ ad_account_id: '549755885175' 
 
 `ssio.updateInsertionOrder`
 
-Edit insertion order through SSIO.
+Edit insertion order through SSIO for `ad_account_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -38184,7 +38184,7 @@ await corsair.pinterest.api.ssio.updateInsertionOrder({ ad_account_id: '54975588
 
 `supplementalFeeds.create`
 
-Create supplemental feed.
+Create a supplemental feed for a RETAIL catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager. Learn more.
 
 **Risk:** `write`
 
@@ -38330,7 +38330,7 @@ await corsair.pinterest.api.supplementalFeeds.create({
 
 `supplementalFeeds.delete`
 
-Delete supplemental feed.
+Delete a supplemental feed owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -38414,7 +38414,7 @@ await corsair.pinterest.api.supplementalFeeds.delete({ feed_id: '2680059592705' 
 
 `supplementalFeeds.get`
 
-Get supplemental feed.
+Get a single supplemental feed owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `read`
 
@@ -38499,7 +38499,7 @@ await corsair.pinterest.api.supplementalFeeds.get({ feed_id: '2680059592705' });
 
 `supplementalFeeds.getItemsBatch`
 
-Get supplemental items batch status.
+Fetch the status and results of a supplemental items batch operation. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager. Learn more.
 
 **Risk:** `read`
 
@@ -38559,7 +38559,7 @@ await corsair.pinterest.api.supplementalFeeds.getItemsBatch({ catalog_id: '48368
 
 `supplementalFeeds.list`
 
-List supplemental feeds.
+List supplemental feeds for a RETAIL catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager. Learn more.
 
 **Risk:** `read`
 
@@ -38642,7 +38642,7 @@ await corsair.pinterest.api.supplementalFeeds.list({ catalog_id: '4836859046874'
 
 `supplementalFeeds.update`
 
-Update supplemental feed.
+Update a supplemental feed owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
 
 **Risk:** `write`
 
@@ -38771,7 +38771,7 @@ await corsair.pinterest.api.supplementalFeeds.update({ feed_id: '2680059592705' 
 
 `targetingTemplates.create`
 
-Create targeting templates.
+Targeting templates allow advertisers to save a set of targeting details including audience lists, keywords & interest, demographics, and placements to use more than once during the campaign creation process. Templates can be used to build out basic targeting criteria that you plan to use across campaigns and to reuse performance targeting from prior campaigns for new campaigns.
 
 **Risk:** `write`
 
@@ -38940,7 +38940,7 @@ await corsair.pinterest.api.targetingTemplates.create({
 
 `targetingTemplates.list`
 
-List targeting templates.
+Get a list of the targeting templates in the specified `ad_account_id`.
 
 **Risk:** `read`
 
@@ -39034,7 +39034,7 @@ await corsair.pinterest.api.targetingTemplates.list({ ad_account_id: '5497558851
 
 `targetingTemplates.update`
 
-Update targeting templates.
+Update the targeting template given advertiser ID and targeting template ID.
 
 **Risk:** `write`
 
@@ -39098,7 +39098,7 @@ await corsair.pinterest.api.targetingTemplates.update({ ad_account_id: '54975588
 
 `terms.listRelated`
 
-Get a list of terms logically related to each input term.
+Get a list of terms logically related to each input term. Example: the term 'workout' would list related terms like 'one song workout', 'yoga workout', 'workout motivation', etc.
 
 **Risk:** `read`
 
@@ -39144,7 +39144,7 @@ await corsair.pinterest.api.terms.listRelated({
 
 `terms.listSuggested`
 
-List suggested terms.
+Get popular search terms that begin with your input term. Example: 'sport' would return popular terms like 'sports bar' and 'sportswear', but not 'motor sports' since the phrase does not begin with the given term.
 
 **Risk:** `read`
 
@@ -39172,7 +39172,7 @@ await corsair.pinterest.api.terms.listSuggested({ term: 'northwind-term' });
 
 `trends.listEditorialArticles`
 
-Returns editorial articles for a given region.
+Get a list of published editorial articles. Translations of the editorials will be provided if available; otherwise, the default language will be English.
 
 **Risk:** `read`
 
@@ -39271,7 +39271,7 @@ await corsair.pinterest.api.trends.listFeaturedTopics({ region: 'US' });
 
 `trends.listKeywords`
 
-List trending keywords.
+Get the top trending search keywords among the Pinterest user audience. Trending keywords can be used to inform ad targeting, budget strategy, and creative decisions about which products and Pins will resonate with your audience. Geographic, demographic and interest-based filters are available to narrow down to the top trends among a specific audience. Multiple trend types are supported that can be used to identify newly-popular, evergreen or seasonal keywords.
 
 **Risk:** `read`
 
@@ -39338,7 +39338,7 @@ await corsair.pinterest.api.trends.listKeywords({ region: 'US', trend_type: 'gro
 
 `trends.listProductCategoryDetails`
 
-Get product category details.
+Enables advertisers to retrieve demographic information, related pins, and trend lines for specified product categories.
 
 **Risk:** `read`
 
@@ -39403,7 +39403,7 @@ await corsair.pinterest.api.trends.listProductCategoryDetails({
 
 `trends.listTrendingProductCategories`
 
-Get a list of growing Shopping Product Categories.
+Get a list of growing Shopping Product Categories in ranked order allowing filtering by engagement type, vertical, age, and gender.
 
 **Risk:** `read`
 
@@ -39482,7 +39482,7 @@ await corsair.pinterest.api.userAccount.follow({ username: 'carpmedia' });
 
 `userAccount.get`
 
-Get account information for the "operation user_account" - By default, the "operation user_account" is the token user_account.
+Get account information for the "operation user_account" - By default, the "operation user_account" is the token user_account. If using Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". See Understanding Business Access for more information.
 
 **Risk:** `read`
 
@@ -39523,7 +39523,7 @@ await corsair.pinterest.api.userAccount.get({});
 
 `userAccount.getAnalytics`
 
-Get user account analytics.
+Get analytics for the "operation user_account" - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -39573,7 +39573,7 @@ Record<string, {
 
 `userAccount.getTopPins`
 
-Get user account top pins analytics.
+Gets analytics data about a user's top pins (limited to the top 50). - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -39639,7 +39639,7 @@ await corsair.pinterest.api.userAccount.getTopPins({ start_date: '2026-11-01', e
 
 `userAccount.getTopVideoPins`
 
-Get user account top video pins analytics.
+Gets analytics data about a user's top video pins (limited to the top 50). - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account".
 
 **Risk:** `read`
 
@@ -39705,7 +39705,7 @@ await corsair.pinterest.api.userAccount.getTopVideoPins({ start_date: '2026-11-0
 
 `userAccount.getWebsiteVerificationCode`
 
-Get user verification code for website claiming.
+Get verification code for user to install on the website to claim it.
 
 **Risk:** `read`
 
@@ -39739,7 +39739,7 @@ await corsair.pinterest.api.userAccount.getWebsiteVerificationCode({});
 
 `userAccount.listBusinesses`
 
-List linked businesses.
+Get a list of your linked business accounts.
 
 **Risk:** `read`
 
@@ -39774,7 +39774,7 @@ await corsair.pinterest.api.userAccount.listBusinesses({});
 
 `userAccount.listFollowedBoards`
 
-List following boards.
+Get a list of the boards a user follows. The request returns a board summary object array.
 
 **Risk:** `read`
 
@@ -39835,7 +39835,7 @@ await corsair.pinterest.api.userAccount.listFollowedBoards({});
 
 `userAccount.listFollowers`
 
-Get a list of your followers.
+Lists the usernames of the connected user's followers, with bookmark paging.
 
 **Risk:** `read`
 
@@ -39926,7 +39926,7 @@ await corsair.pinterest.api.userAccount.listFollowing({});
 
 `userAccount.listWebsites`
 
-Get user websites, claimed or not.
+Lists the websites on the connected user's account, claimed or not, each with its verification status and when it was verified, with bookmark paging.
 
 **Risk:** `read`
 
@@ -40047,7 +40047,7 @@ await corsair.pinterest.api.userAccount.verifyWebsite({});
 
 `users.listFollowedInterests`
 
-List following interests.
+Get a list of a user's following interests in one place.
 
 **Risk:** `read`
 
