@@ -142,7 +142,7 @@ it('keeps a plugin option key on the default Cloud origin when the connected acc
 		get_instance_url: async () => 'https://tenant-instance.example.com',
 	};
 	const key = await plugin.keyBuilder!(
-		{ tenantId: 'test', keys } as LangfuseKeyBuilderContext,
+		{ tenantId: 'default', keys } as LangfuseKeyBuilderContext,
 		'endpoint',
 	);
 	await createLangfuseOperation('projects.list')(

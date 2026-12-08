@@ -36,4 +36,14 @@ it('authenticates the documented prompt webhook and routes by project ID', async
 			rawBody: rawBody + ' ',
 		}),
 	).resolves.toMatchObject({ statusCode: 401 });
+	const verified = await langfuseWebhooks.promptVersions.changed.handler(
+		{} as LangfuseContext,
+		{
+			headers: {},
+			payload: payload,
+			hubVerified: true,
+		},
+	);
+	expect(verified).toMatchObject({ success: true, data: payload });
+	expect(verified.statusCode ?? 200).toBe(200);
 });

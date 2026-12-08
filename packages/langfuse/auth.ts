@@ -35,9 +35,16 @@ async function storedUrl(keys?: LangfuseStoredKeys) {
 }
 
 export async function resolveLangfuseTarget(
-	ctx: { key: string; options: LangfuseAuthOptions; keys?: LangfuseStoredKeys },
+	ctx: {
+		key: string;
+		tenantId?: string;
+		options: LangfuseAuthOptions;
+		keys?: LangfuseStoredKeys;
+	},
 	path?: string,
 ) {
+	const options: typeof ctx.options =
+		ctx.tenantId === undefined || ctx.tenantId === 'default' ? ctx.options : {};
 	const divider = ctx.key.indexOf(':');
 	if (divider < 1 || divider === ctx.key.length - 1) {
 		throw new AuthMissingError(
@@ -49,7 +56,7 @@ export async function resolveLangfuseTarget(
 	const encoded = Buffer.from(ctx.key).toString('base64');
 	return {
 		base: baseUrl(
-			ctx.options.instanceUrl ?? (await storedUrl(ctx.keys)) ?? cloudDefault,
+			options.instanceUrl ?? (await storedUrl(ctx.keys)) ?? cloudDefault,
 		),
 		headers: {
 			Authorization: `Basic ${encoded}`,

@@ -149,8 +149,10 @@ export function langfuse<const T extends LangfusePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: LangfuseKeyBuilderContext, source) => {
+			const tenantOptions: LangfusePluginOptions =
+				ctx.tenantId === undefined || ctx.tenantId === 'default' ? options : {};
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (tenantOptions.webhookSecret) return tenantOptions.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -159,14 +161,14 @@ export function langfuse<const T extends LangfusePluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) {
+			if (tenantOptions.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveLangfuseTarget({
-					key: options.key,
-					options,
+					key: tenantOptions.key,
+					options: tenantOptions,
 					keys: ctx.keys,
 				});
-				return options.key;
+				return tenantOptions.key;
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
@@ -174,8 +176,12 @@ export function langfuse<const T extends LangfusePluginOptions>(
 			if (!storedKey) throw new AuthMissingError('langfuse', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkLangfuseStoredPairing(options, ctx.keys);
-			await resolveLangfuseTarget({ key: storedKey, options, keys: ctx.keys });
+			await checkLangfuseStoredPairing(tenantOptions, ctx.keys);
+			await resolveLangfuseTarget({
+				key: storedKey,
+				options: tenantOptions,
+				keys: ctx.keys,
+			});
 			return storedKey;
 		},
 	} satisfies InternalLangfusePlugin;
