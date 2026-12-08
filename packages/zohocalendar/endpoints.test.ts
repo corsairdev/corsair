@@ -119,6 +119,18 @@ it('returns an empty group list when Zoho responds with an empty body', async ()
 	});
 });
 
+it('preserves the literal at sign in a Zoho Calendar event UID', async () => {
+	reply(200, { events: [] });
+	await endpointFor('events.get')(ctx({ region: 'in' }), {
+		calendar_uid: 'test-calendar',
+		event_uid: 'test-event@zoho.com',
+	});
+
+	expect(new URL(String(calls[0]?.url)).pathname).toBe(
+		'/api/v1/calendars/test-calendar/events/test-event@zoho.com',
+	);
+});
+
 describe('every operation', () => {
 	it.each(zohocalendarOperations.map((o) => [o.id, o] as const))(
 		'%s sends its documented method, route and auth',

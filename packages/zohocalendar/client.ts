@@ -58,7 +58,9 @@ export function encodeZohoCalendarPathValue(value: string): string {
 	if (value === '' || value === '.' || value === '..') {
 		throw new Error('Invalid ZohoCalendar path value');
 	}
-	return encodeURIComponent(value);
+	// The Calendar router matches event UIDs containing a literal @. Encoding
+	// it as %40 sends the request to the gateway's generic HTML 404 page.
+	return encodeURIComponent(value).replaceAll('%40', '@');
 }
 
 export type ZohoCalendarHttpMethod =

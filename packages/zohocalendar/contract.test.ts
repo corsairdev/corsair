@@ -148,7 +148,7 @@ it('requires an ETag and sends the current ETag header on DELETE', async () => {
 	).resolves.toEqual(body);
 	const [url, request] = fetch.mock.calls[0] ?? [];
 	expect(url).toBe(
-		'https://calendar.zoho.com/api/v1/calendars/l9WWZCf_SJWcr3uIuBOq5g%3D%3D/events/d8510b3d19dd477db6777191147efc1e%40zoho.com',
+		'https://calendar.zoho.com/api/v1/calendars/l9WWZCf_SJWcr3uIuBOq5g%3D%3D/events/d8510b3d19dd477db6777191147efc1e@zoho.com',
 	);
 	expect(request?.method).toBe('DELETE');
 	expect(request?.body).toBeUndefined();
@@ -257,7 +257,7 @@ it('patches only attendee data through the documented query parameter', async ()
 	const url = new URL(String(fetch.mock.calls[0]?.[0]));
 	expect(url.origin).toBe('https://calendar.zoho.com');
 	expect(url.pathname).toBe(
-		'/api/v1/calendars/1683be4ab6c74d2ab02e6440a0b34d4a/events/00ddd721fa414033bf127e9e74aac381%40zoho.com',
+		'/api/v1/calendars/1683be4ab6c74d2ab02e6440a0b34d4a/events/00ddd721fa414033bf127e9e74aac381@zoho.com',
 	);
 	expect(JSON.parse(String(url.searchParams.get('attendeedata')))).toEqual(
 		attendeedata,
