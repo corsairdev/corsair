@@ -1,0 +1,171 @@
+---
+title: "Zoho Sign plugin"
+sidebarTitle: "Overview"
+description: "Prepare and send signature requests, manage templates, and download signed documents with Zoho Sign."
+---
+
+Use **Zoho Sign** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Zoho Sign uses OAuth 2.0. Corsair uses the account's stored Zoho API domain to choose the regional Sign host. Set the plugin region explicitly for a custom OAuth client outside the US before you connect. Custom code exchange uses the configured Zoho Accounts server.
+
+Use request IDs as strings. Paginated list operations accept Zoho Sign's data.page_context object. Uploads accept a file and the data object that Zoho Sign expects in its multipart form.
+
+Zoho Sign charges credits for production API sends. The vendor documents a testing flag for test envelopes. Enable HMAC signature verification in Zoho Sign and store that organization's secret as webhook_signature on the Corsair account. Link the Zoho organization to the tenant with link type org_id. Use the raw-body signature mode with the optional timestamp setting off.
+
+**What you get:**
+
+- 35 typed API operations
+- 8 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zohosign better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zohosign better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zohosign better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zohosign better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zohosign } from '@corsair-dev/zohosign';
+
+export const corsair = createCorsair({
+	plugins: [
+		zohosign(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Zoho Sign OAuth app.
+
+```ts
+zohosign()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Zoho Sign** — your tenants connect through Hub when they sign in.
+
+```ts
+zohosign({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zohosign',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List signature requests**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohosign.api.documents.list({
+	data: {
+		page_context: {
+			start_index: 1,
+			row_count: 25,
+			sort_order: 'DESC',
+			sort_column: 'created_time',
+		},
+	},
+});
+```
+
+
+**Create a draft signature request**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohosign.api.documents.create({
+	file: { base64: 'JVBERi0xLjQKJSVFT0Y=', filename: 'agreement.pdf', contentType: 'application/pdf' },
+	data: {
+		requests: { request_name: 'Project agreement', is_sequential: true },
+	},
+	testing: true,
+});
+```
+
+
+See the full list on the [API](/plugins/zohosign/api) page.
+
+## Webhooks
+
+This plugin registers **8** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/zohosign/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zohosign/api">
+    Every `zohosign.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/zohosign/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
