@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { breezyhrEndpointMeta } from './endpoints/catalog';
 import {
 	BreezyHRManifestSchema,
@@ -115,7 +116,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert.ok(operation);
 		const schema = getBreezyHRInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
