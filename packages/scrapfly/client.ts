@@ -522,6 +522,35 @@ export type ScrapflyMeteredAnswer = {
 	headers: Headers;
 };
 
+/** An HTTP header name (RFC 9110 token). */
+const HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+
+/** False for a value fetch refuses: NUL, CR, LF or a character above U+00FF. */
+function sendableHeaderValue(value: string): boolean {
+	for (let index = 0; index < value.length; index++) {
+		const code = value.charCodeAt(index);
+		if (code === 0 || code === 10 || code === 13 || code > 255) return false;
+	}
+	return true;
+}
+
+/**
+ * fetch refuses a bad header with a TypeError that quotes the whole value, so
+ * check the headers first (the forwarded body's content type comes from the
+ * caller) and name neither the header nor its value.
+ */
+function assertSendableHeaders(
+	headers: Record<string, string> | undefined,
+): void {
+	for (const [name, value] of Object.entries(headers ?? {})) {
+		if (!HEADER_NAME.test(name) || !sendableHeaderValue(value)) {
+			throw new Error(
+				'scrapfly: a header has a name or value HTTP cannot carry (a line break, NUL or a character above U+00FF); nothing was sent',
+			);
+		}
+	}
+}
+
 /**
  * Sends a call that spends credits (scrapes, screenshots, extraction,
  * classify, crawl search and prompts) with `fetch`. Core's `request()` returns
@@ -566,6 +595,7 @@ export async function makeScrapflyMeteredRequest(
 	const mediaType = isBlob
 		? (options.body as Blob).type || undefined
 		: mediaTypeFor(options);
+	assertSendableHeaders(options.headers);
 	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(url, {
 			method: options.method,

@@ -2671,7 +2671,7 @@ export type ScrapflyOperationOutputs = {
 	'screenshots.capture': {
 		contentType?: string | null;
 		/** The screenshot image. */
-		file?: Record<string, ScrapflyJsonValue> | null;
+		file?: FileOutput | null;
 		/** The JSON answer when the screenshot was queued with webhook_name. */
 		json?: ScrapflyJsonValue | null;
 		/** API credits the call spent (the X-Scrapfly-Api-Cost header). */

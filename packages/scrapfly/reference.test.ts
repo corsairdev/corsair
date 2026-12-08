@@ -226,6 +226,88 @@ it('forwards a POST body to the target with its content type', async () => {
 	await expect(bodyText(call)).resolves.toBe('{"query":"chocolate"}');
 });
 
+// A Blob lowercases its type, so the content type also goes as its own header:
+// a multipart boundary is case-sensitive.
+it('keeps the case of a multipart boundary in the forwarded content type', async () => {
+	const seen = respond(
+		Response.json(scrapeAnswer(), { headers: cost(1, 978) }),
+	);
+	const body =
+		'--MyBoundary\r\nContent-Disposition: form-data; name="query"\r\n\r\nchocolate\r\n--MyBoundary--\r\n';
+	await api.scrape.post({
+		url: 'https://httpbin.dev/anything',
+		body,
+		content_type: 'multipart/form-data; boundary=MyBoundary',
+	});
+	const call = only(seen);
+	expect(call.headers.get('content-type')).toBe(
+		'multipart/form-data; boundary=MyBoundary',
+	);
+	await expect(bodyText(call)).resolves.toBe(body);
+});
+
+it('keeps the forwarded body text out of an error', async () => {
+	respond(
+		Response.json(
+			{
+				http_code: 422,
+				code: 'ERR::SCRAPE::BAD_UPSTREAM_RESPONSE',
+				message: 'Upstream refused account=acme-77&pin=9931',
+				error_id: 'e4',
+			},
+			{ status: 422 },
+		),
+	);
+	const error = await rejection(
+		api.scrape.post({
+			url: 'https://httpbin.dev/anything',
+			body: 'account=acme-77&pin=9931',
+		}),
+	);
+	expect(error.status).toBe(422);
+	const shown = `${error.message} ${JSON.stringify(error.body ?? null)}`;
+	expect(shown).toContain('Upstream refused');
+	expect(shown).not.toContain('pin=9931');
+});
+
+// fetch refuses a header value with a line break by quoting it in a TypeError.
+it('refuses a content type fetch cannot send, without quoting it', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
+	const error = await rejection(
+		api.scrape.post({
+			url: 'https://httpbin.dev/anything',
+			body: 'a=1',
+			content_type: 'text/plain\nX-Injected: private-value',
+		}),
+	);
+	expect(error.message).toContain('nothing was sent');
+	expect(error.message).not.toContain('private-value');
+	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+it('refuses a js_scenario that is not JSON before any request', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
+	type Scenario = NonNullable<
+		Parameters<typeof api.scrape.get>[0]['js_scenario']
+	>;
+	const step: Scenario[number] = { click: { selector: '#submit' } };
+	// A cyclic object: only code can build one, JSON input cannot.
+	Reflect.set(step, 'again', step);
+	await expect(
+		api.scrape.get({
+			url: 'https://web-scraping.dev/product/1',
+			js_scenario: [step],
+		}),
+	).rejects.toThrow(
+		'Invalid input for scrapfly scrape.get: js_scenario is not JSON',
+	);
+	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
 it('forwards a form body by default and sends it once when Scrapfly answers 500', async () => {
 	const seen = respond(
 		Response.json(

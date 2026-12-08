@@ -192,6 +192,55 @@ describe('risk levels (R8)', () => {
 		}
 	});
 
+	it('pins the risk level of every operation that is not a read', () => {
+		const levels = Object.fromEntries(
+			scrapflyOperations
+				.filter(
+					(o) =>
+						String(
+							scrapflyEndpointMeta[o.id as keyof typeof scrapflyEndpointMeta]
+								.riskLevel,
+						) !== 'read',
+				)
+				.map((o) => [
+					o.id,
+					String(
+						scrapflyEndpointMeta[o.id as keyof typeof scrapflyEndpointMeta]
+							.riskLevel,
+					),
+				]),
+		);
+		expect(levels).toEqual({
+			'alerts.get': 'destructive',
+			'alerts.test': 'destructive',
+			'crawlSchedules.cancel': 'destructive',
+			'crawlSchedules.create': 'destructive',
+			'crawlSchedules.execute': 'destructive',
+			'crawlSchedules.pause': 'write',
+			'crawlSchedules.resume': 'destructive',
+			'crawlSchedules.update': 'destructive',
+			'crawls.cancel': 'write',
+			'crawls.create': 'destructive',
+			'crawls.refresh': 'destructive',
+			'crawls.updateRefresh': 'destructive',
+			'scrape.patch': 'destructive',
+			'scrape.post': 'destructive',
+			'scrape.put': 'destructive',
+			'scrapeSchedules.cancel': 'destructive',
+			'scrapeSchedules.create': 'destructive',
+			'scrapeSchedules.execute': 'destructive',
+			'scrapeSchedules.pause': 'write',
+			'scrapeSchedules.resume': 'destructive',
+			'scrapeSchedules.update': 'destructive',
+			'screenshotSchedules.cancel': 'destructive',
+			'screenshotSchedules.create': 'destructive',
+			'screenshotSchedules.execute': 'destructive',
+			'screenshotSchedules.pause': 'write',
+			'screenshotSchedules.resume': 'destructive',
+			'screenshotSchedules.update': 'destructive',
+		});
+	});
+
 	it('gives every operation a description', () => {
 		const missing = ids.filter(
 			(id) =>

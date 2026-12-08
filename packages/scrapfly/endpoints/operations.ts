@@ -232,6 +232,8 @@ export function createScrapflyOperation<Id extends ScrapflyOperationId>(
 		const headers: Record<string, string> = {};
 		let forwardedBody: string | undefined;
 		let forwardedType: string | undefined;
+		// The forwarded body text, scrubbed from errors like the key.
+		const forwardedValues: string[] = [];
 		for (const field of fields) {
 			if (field.in === 'body') continue;
 			const value = valid[field.name];
@@ -245,15 +247,23 @@ export function createScrapflyOperation<Id extends ScrapflyOperationId>(
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);
 					break;
-				case 'base64Query':
+				case 'base64Query': {
 					// Scrapfly takes js and js_scenario base64url-encoded (no padding).
-					query[field.wire] = Buffer.from(
-						typeof value === 'string' ? value : JSON.stringify(value),
-						'utf8',
-					).toString('base64url');
+					let text: string;
+					try {
+						text = typeof value === 'string' ? value : JSON.stringify(value);
+					} catch {
+						// Only code can pass a cyclic object; JSON input cannot.
+						throw new Error(
+							`Invalid input for scrapfly ${id}: ${field.name} is not JSON`,
+						);
+					}
+					query[field.wire] = Buffer.from(text, 'utf8').toString('base64url');
 					break;
+				}
 				case 'bodyText':
 					forwardedBody = String(value);
+					forwardedValues.push(forwardedBody);
 					break;
 				case 'queryBodyType':
 					query[field.wire] = String(value);
@@ -278,7 +288,10 @@ export function createScrapflyOperation<Id extends ScrapflyOperationId>(
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			sensitive: [
+				...customerMapKeys(operation.input, parsedInput.data),
+				...forwardedValues,
+			],
 		};
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
@@ -295,10 +308,12 @@ export function createScrapflyOperation<Id extends ScrapflyOperationId>(
 					: fixed;
 		}
 		if (forwardedBody !== undefined) {
-			// Sent as a Blob so the bytes go out as they are, with their type.
-			request.body = new Blob([forwardedBody], {
-				type: forwardedType ?? 'application/x-www-form-urlencoded',
-			});
+			// Sent as a Blob so the bytes go as they are. The type also goes as its
+			// own header, because a Blob lowercases its type (a multipart boundary
+			// is case-sensitive).
+			const type = forwardedType ?? 'application/x-www-form-urlencoded';
+			request.body = new Blob([forwardedBody], { type });
+			request.headers = { ...request.headers, 'Content-Type': type };
 		} else if (operation.request === 'json') {
 			request.body = body;
 		}
