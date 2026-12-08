@@ -111,6 +111,7 @@ export const BaseProviders = [
 	'bingwebmaster',
 	'bird',
 	'bitbucket',
+	'bitly',
 	'bitwarden',
 	'blackbaud',
 	'blazemeter',
@@ -1129,6 +1130,7 @@ export const ProviderDisplayNames = {
 	bingwebmaster: 'Bing Webmaster',
 	bird: 'Bird',
 	bitbucket: 'Bitbucket',
+	bitly: 'Bitly',
 	bitwarden: 'Bitwarden',
 	blackbaud: 'Blackbaud',
 	blazemeter: 'BlazeMeter',
@@ -2154,6 +2156,7 @@ export type AllProviders =
 	| 'bingwebmaster'
 	| 'bird'
 	| 'bitbucket'
+	| 'bitly'
 	| 'bitwarden'
 	| 'blackbaud'
 	| 'blazemeter'

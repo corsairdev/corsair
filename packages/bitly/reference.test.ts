@@ -1,0 +1,364 @@
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { bitlyErrorMessage } from './client';
+import { errorHandlers } from './error-handlers';
+import { BITLY_DEFAULT_SCOPES, bitly } from './index';
+
+// Literal requests and responses from Bitly's API v4 docs (dev.bitly.com:
+// Getting started's shorten call, the Bitlink id `bit.ly/12a4b6c`, group
+// `Ba1bc23dE4F`, the Error object and the rate-limit page), independent of the
+// generated route table.
+const originalFetch = global.fetch;
+afterEach(() => {
+	global.fetch = originalFetch;
+});
+
+const token = 'fixture-access-token';
+
+type Call = { url: string; method?: string; headers: Headers; body?: string };
+function record(response: (call: Call) => Response) {
+	const calls: Call[] = [];
+	global.fetch = jest.fn(async (input, init) => {
+		const call = {
+			url: String(input),
+			method: init?.method,
+			headers: new Headers(init?.headers),
+			body: init?.body === undefined ? undefined : String(init.body),
+		};
+		calls.push(call);
+		return response(call);
+	});
+	return calls;
+}
+
+const api = () => createCorsair({ plugins: [bitly({ key: token })] }).bitly.api;
+
+const bitlink = {
+	created_at: '1970-01-01T00:00:00+0000',
+	id: 'bit.ly/12a4b6c',
+	link: 'https://bit.ly/12a4b6c',
+	custom_bitlinks: [],
+	long_url: 'https://dev.bitly.com',
+	archived: false,
+	tags: [],
+	deeplinks: [],
+	references: { group: 'https://api-ssl.bitly.com/v4/groups/Ba1bc23dE4F' },
+};
+
+const failure = async (promise: Promise<unknown>) =>
+	promise.then(
+		() => undefined,
+		(reason: Error) => reason,
+	);
+
+describe('Bitly requests', () => {
+	it("shortens a link as Bitly's getting-started call does", async () => {
+		const calls = record(() => Response.json(bitlink));
+		const result = await api().bitlinks.shorten({
+			long_url: 'https://dev.bitly.com',
+			domain: 'bit.ly',
+			group_guid: 'Ba1bc23dE4F',
+		});
+		expect(result).toMatchObject({
+			id: 'bit.ly/12a4b6c',
+			link: 'https://bit.ly/12a4b6c',
+		});
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.method).toBe('POST');
+		expect(calls[0]?.url).toBe('https://api-ssl.bitly.com/v4/shorten');
+		expect(calls[0]?.headers.get('authorization')).toBe(`Bearer ${token}`);
+		expect(calls[0]?.headers.get('content-type')).toContain('application/json');
+		expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual({
+			long_url: 'https://dev.bitly.com',
+			domain: 'bit.ly',
+			group_guid: 'Ba1bc23dE4F',
+		});
+	});
+
+	it('keeps the slash of a bitlink id in the route', async () => {
+		const calls = record(() => Response.json(bitlink));
+		await api().bitlinks.get({ bitlink: 'bit.ly/12a4b6c' });
+		expect(calls[0]?.url).toBe(
+			'https://api-ssl.bitly.com/v4/bitlinks/bit.ly/12a4b6c',
+		);
+	});
+
+	it('takes a full short link and drops its scheme', async () => {
+		const calls = record(() => Response.json(bitlink));
+		await api().bitlinks.get({ bitlink: 'https://bit.ly/12a4b6c' });
+		await api().bitlinks.get({ bitlink: 'HTTP://bit.ly/12a4b6c' });
+		expect(calls.map((call) => call.url)).toEqual([
+			'https://api-ssl.bitly.com/v4/bitlinks/bit.ly/12a4b6c',
+			'https://api-ssl.bitly.com/v4/bitlinks/bit.ly/12a4b6c',
+		]);
+	});
+
+	it('encodes each part of a bitlink id and refuses one that climbs out of the route', async () => {
+		const calls = record(() => Response.json(bitlink));
+		await api().customBitlinks.get({
+			custom_bitlink: 'chauncey.ly/spring sale?',
+		});
+		expect(calls[0]?.url).toBe(
+			'https://api-ssl.bitly.com/v4/custom_bitlinks/chauncey.ly/spring%20sale%3F',
+		);
+		for (const id of ['bit.ly/../user', 'bit.ly//12a4b6c', 'bit.ly/']) {
+			await expect(api().bitlinks.get({ bitlink: id })).rejects.toThrow(
+				'Invalid Bitly link id',
+			);
+		}
+		expect(calls).toHaveLength(1);
+	});
+
+	it('reads clicks per unit of time', async () => {
+		const calls = record(() =>
+			Response.json({
+				link_clicks: [{ clicks: 3, date: '2026-12-01T00:00:00+0000' }],
+				units: 7,
+				unit: 'day',
+				unit_reference: '2026-12-08T00:00:00+0000',
+			}),
+		);
+		await api().bitlinks.getClicks({
+			bitlink: 'bit.ly/12a4b6c',
+			unit: 'day',
+			units: 7,
+		});
+		const url = new URL(calls[0]?.url ?? '');
+		expect(url.pathname).toBe('/v4/bitlinks/bit.ly/12a4b6c/clicks');
+		expect(url.searchParams.get('unit')).toBe('day');
+		expect(url.searchParams.get('units')).toBe('7');
+	});
+});
+
+// Answers from the live sweep on a Bitly Free account (12-08), trimmed: Bitly's
+// public site templates, a new site's metrics, and a deleted link.
+describe('Bitly answers that differ from the spec', () => {
+	it('reads site templates whose button shape and shadow are numbers', async () => {
+		record(() =>
+			Response.json([
+				{
+					template_guid: 'Tp4i0GcGmf0',
+					content: { display_name: '', description: '' },
+					appearance: {
+						layout_v2: 4,
+						theme_id: 0,
+						font: 'Lora',
+						background_color: '#FFFFFF',
+						default_button_shape: 3,
+						default_button_shadow: 0,
+					},
+				},
+			]),
+		);
+		await expect(api().sites.listTemplates({})).resolves.toMatchObject([
+			{ appearance: { default_button_shape: 3, default_button_shadow: 0 } },
+		]);
+	});
+
+	it('reads site metrics over time whose dates are timestamps', async () => {
+		const calls = record(() =>
+			Response.json({
+				unit_reference: '2026-12-08T20:44:59+0000',
+				unit: 'month',
+				units: 1,
+				clicks: [{ date: '2026-12-01T00:00:00+0000', clicks: 0 }],
+			}),
+		);
+		await expect(
+			api().siteMetrics.getViewsOverTime({
+				site: ['M0123456789'],
+				unit: 'month',
+				units: 1,
+			}),
+		).resolves.toMatchObject({
+			clicks: [{ date: '2026-12-01T00:00:00+0000', clicks: 0 }],
+		});
+		const url = new URL(calls[0]?.url ?? '');
+		expect(url.pathname).toBe('/v4/aggregate/sites/views/over_time');
+		expect(url.searchParams.getAll('site')).toEqual(['M0123456789']);
+	});
+
+	it('takes the 204 a site without links answers for its link performance', async () => {
+		record(() => new Response(null, { status: 204 }));
+		await expect(
+			api().sites.getLinkPerformance({
+				site_id: 'M0123456789',
+				unit: 'month',
+				units: 1,
+			}),
+		).resolves.toEqual({ success: true });
+	});
+
+	it('reads a deleted link (410 LINK_IS_DELETED) as not found', async () => {
+		record(() =>
+			Response.json(
+				{
+					message: 'LINK_IS_DELETED',
+					resource: 'bitlinks',
+					description: 'The link provided is deleted.',
+				},
+				{ status: 410 },
+			),
+		);
+		const error = await failure(
+			api().bitlinks.get({ bitlink: 'bit.ly/12a4b6c' }),
+		);
+		expect(error?.message).toBe(
+			'Bitly 410: LINK_IS_DELETED: The link provided is deleted.',
+		);
+		expect(errorHandlers.NOT_FOUND_ERROR.match(error as Error)).toBe(true);
+	});
+});
+
+describe('Bitly errors', () => {
+	it('keeps the code, the description and each field error of an Error body', () => {
+		expect(
+			bitlyErrorMessage(400, 'Bad Request', {
+				message: 'INVALID_ARG_LONG_URL',
+				resource: 'bitlinks',
+				description: 'The value provided is invalid.',
+				errors: [{ field: 'long_url', error_code: 'invalid' }],
+			}),
+		).toBe(
+			'Bitly 400: INVALID_ARG_LONG_URL: The value provided is invalid. (long_url: invalid)',
+		);
+		expect(
+			bitlyErrorMessage(403, 'Forbidden', {
+				message: 'FORBIDDEN',
+				resource: 'bitlinks',
+				description: 'You are currently forbidden to access this resource.',
+			}),
+		).toBe(
+			'Bitly 403: FORBIDDEN: You are currently forbidden to access this resource.',
+		);
+	});
+
+	it.each([
+		['RATE_LIMIT_EXCEEDED', 'You have exceeded your rate limit.'],
+		['API_USAGE_LIMIT_EXCEEDED', undefined],
+	])('raises a 429 %s at once, without retrying', async (code, description) => {
+		const calls = record(() =>
+			Response.json(
+				{ message: code, ...(description ? { description } : {}) },
+				{ status: 429 },
+			),
+		);
+		const error = await failure(
+			api().bitlinks.shorten({ long_url: 'https://dev.bitly.com' }),
+		);
+		expect(error?.message).toContain(code);
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(error as Error)).toBe(true);
+		expect(calls).toHaveLength(1);
+	});
+
+	it.each([
+		[410, 'NOT_FOUND_ERROR', 'GONE'],
+		[417, 'BAD_REQUEST_ERROR', 'DNS_CONFIGURATION_ERROR'],
+	] as const)('maps Bitly %s to %s', (status, handler, message) => {
+		const error = new ApiError(
+			{ method: 'GET', url: '/bitlinks/{bitlink}' },
+			{
+				url: 'https://api-ssl.bitly.com/v4/bitlinks/bit.ly/12a4b6c',
+				ok: false,
+				status,
+				statusText: '',
+				body: { message },
+			},
+			`Bitly ${status}: ${message}`,
+		);
+		expect(errorHandlers[handler].match(error)).toBe(true);
+	});
+
+	it('keeps the token out of the error', async () => {
+		record(() =>
+			Response.json(
+				{ message: 'FORBIDDEN', description: `Token ${token} is not allowed.` },
+				{ status: 403 },
+			),
+		);
+		const error = await failure(api().user.get({}));
+		expect(error?.message).toContain('FORBIDDEN');
+		expect(JSON.stringify(error)).not.toContain(token);
+		expect(error?.message).not.toContain(token);
+	});
+});
+
+describe('Bitly accounts and sign-in', () => {
+	type KeyBuilder = (
+		ctx: Record<string, unknown>,
+		source: string,
+	) => Promise<string>;
+	const keyBuilderOf = (plugin: ReturnType<typeof bitly>) =>
+		plugin.keyBuilder as unknown as KeyBuilder;
+
+	it("uses the key option for the default tenant and a named tenant's stored token", async () => {
+		const keyBuilder = keyBuilderOf(bitly({ key: token }));
+		const keys = { get_api_key: jest.fn(async () => 'fixture-tenant-token') };
+		await expect(
+			keyBuilder(
+				{ authType: 'api_key', tenantId: 'default', keys },
+				'endpoint',
+			),
+		).resolves.toBe(token);
+		await expect(
+			keyBuilder(
+				{ authType: 'api_key', tenantId: 'northwind', keys },
+				'endpoint',
+			),
+		).resolves.toBe('fixture-tenant-token');
+	});
+
+	it('uses a Bitly OAuth token as is: it has no expiry and no refresh token', async () => {
+		const calls = record(() => Response.json({}));
+		const keys = {
+			get_integration_credentials: async () => ({
+				client_id: 'fixture-client-id',
+				client_secret: 'fixture-client-secret',
+			}),
+			get_access_token: async () => token,
+			get_expires_at: async () => null,
+			get_refresh_token: async () => null,
+		};
+		await expect(
+			keyBuilderOf(bitly())(
+				{ authType: 'oauth_2', tenantId: 'northwind', keys },
+				'endpoint',
+			),
+		).resolves.toBe(token);
+		expect(calls).toHaveLength(0);
+	});
+
+	it("uses Bitly's authorize and token URLs with no scopes", () => {
+		expect(BITLY_DEFAULT_SCOPES).toEqual([]);
+		expect(bitly().oauthConfig).toMatchObject({
+			providerName: 'Bitly',
+			authUrl: 'https://bitly.com/oauth/authorize',
+			tokenUrl: 'https://api-ssl.bitly.com/oauth/access_token',
+			tokenAuthMethod: 'body',
+			scopes: [],
+		});
+	});
+});
+
+describe('Bitly risk levels', () => {
+	it.each([
+		['bitlinks.expand', 'read'],
+		['groups.createExport', 'read'],
+		['bitlinks.shorten', 'write'],
+		['bitlinks.update', 'destructive'],
+		['bitlinks.updateMany', 'destructive'],
+		['customBitlinks.update', 'destructive'],
+		['qrCodes.redirect', 'destructive'],
+		['domains.purchase', 'destructive'],
+		['sites.publish', 'destructive'],
+		['webhooks.get', 'destructive'],
+		['webhooks.list', 'destructive'],
+		['webhooks.create', 'destructive'],
+	])('%s is %s', (path, risk) => {
+		const meta = bitly().endpointMeta as unknown as Record<
+			string,
+			{ riskLevel: string }
+		>;
+		expect(meta[path]?.riskLevel).toBe(risk);
+	});
+});
