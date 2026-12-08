@@ -47,7 +47,9 @@ describe('addressfinder plugin', () => {
 			key: 'from-options',
 			apiSecret: 'fixture-secret',
 		});
-		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+		).resolves.toBe(
 			JSON.stringify({ key: 'from-options', authorization: 'fixture-secret' }),
 		);
 	});
