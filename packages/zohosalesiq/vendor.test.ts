@@ -183,3 +183,32 @@ test('verifies RSA-SHA256 for the documented department deletion payload', async
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });
+
+test('keeps large call attachment IDs exact and safe IDs numeric', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(
+				'{"data":{"id":"32308000000002013","attachment":{"message":{"file":{"attachment_id":9007199254740993}}}}}',
+				{ headers: { 'content-type': 'application/json' } },
+			),
+		)
+		.mockResolvedValueOnce(
+			new Response(
+				'{"data":{"id":"32308000000002013","attachment":{"message":{"file":{"attachment_id":678123}}}}}',
+				{ headers: { 'content-type': 'application/json' } },
+			),
+		);
+	const input = { screenname: 'zylker_inc', call_id: '32308000000002013' };
+	await expect(api().calls.get(input)).resolves.toMatchObject({
+		data: {
+			attachment: { message: { file: { attachment_id: '9007199254740993' } } },
+		},
+	});
+	await expect(api().calls.get(input)).resolves.toMatchObject({
+		data: { attachment: { message: { file: { attachment_id: 678123 } } } },
+	});
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://salesiq.zoho.com/api/v2/zylker_inc/calls/32308000000002013',
+	);
+});
