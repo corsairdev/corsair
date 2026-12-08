@@ -374,7 +374,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		if (typeof value === 'number' && secret) {
+		if (typeof value === 'number') {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
@@ -437,6 +437,11 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		}
 		return text;
 	}
+	if (
+		typeof value === 'number' &&
+		sent.some((item) => item.text === String(value))
+	)
+		return REDACTED;
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}

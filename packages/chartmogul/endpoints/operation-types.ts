@@ -563,7 +563,10 @@ export type ChartMogulOperationInputs = {
 		data_source_uuid?: string;
 		/** Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. */
 		handle_as_user_edit?: boolean;
-	};
+	} & (
+		| { invoice_uuid: string }
+		| { external_id: string; data_source_uuid: string }
+	);
 	'invoices.deleteAll': {
 		data_source_uuid: string;
 		customer_uuid: string;
@@ -578,7 +581,10 @@ export type ChartMogulOperationInputs = {
 		handle_as_user_edit?: boolean;
 		/** Specifies whether an invoice should be disabled or enabled. Set this to true to disable an invoice. Set this to false to enable a previously disabled invoice. */
 		disabled: boolean;
-	};
+	} & (
+		| { invoice_uuid: string }
+		| { external_id: string; data_source_uuid: string }
+	);
 	'invoices.get': {
 		invoice_uuid: string;
 		/** The validation type of the invoices to be retrieved. Accepts the following values: valid , invalid , and all . Based on this value, returns valid, invalid or both valid and invalid invoices. The default value is valid . This parameter applies to read (GET) requests only. For update and delete… */
@@ -622,7 +628,10 @@ export type ChartMogulOperationInputs = {
 		currency?: string;
 		/** Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g.,… */
 		collection_method?: string;
-	};
+	} & (
+		| { invoice_uuid: string }
+		| { external_id: string; data_source_uuid: string }
+	);
 	'invoices.updateStatus': {
 		data_source_uuid: string;
 		invoice_external_id: string;
@@ -1132,7 +1141,10 @@ export type ChartMogulOperationInputs = {
 		data_source_uuid?: string;
 		/** Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. */
 		handle_as_user_edit?: boolean;
-	};
+	} & (
+		| { transaction_uuid: string }
+		| { external_id: string; data_source_uuid: string }
+	);
 	'transactions.disable': {
 		transaction_uuid?: string;
 		/** A unique external identifier of the transaction that you want to disable. Required together with data_source_uuid if transaction_uuid is not provided. */
@@ -1143,7 +1155,10 @@ export type ChartMogulOperationInputs = {
 		handle_as_user_edit?: boolean;
 		/** Specifies whether a transaction should be disabled or enabled. Set this to true to disable a transaction. Set this to false to enable a previously disabled transaction. */
 		disabled: boolean;
-	};
+	} & (
+		| { transaction_uuid: string }
+		| { external_id: string; data_source_uuid: string }
+	);
 	'transactions.get': {
 		transaction_uuid?: string;
 		/** A unique external identifier of the transaction that you want to retrieve. Required together with data_source_uuid if transaction_uuid is not provided. */
@@ -1156,7 +1171,10 @@ export type ChartMogulOperationInputs = {
 		include_edit_histories?: boolean;
 		/** Specifies whether the response should contain disabled transaction. */
 		with_disabled?: boolean;
-	};
+	} & (
+		| { transaction_uuid: string }
+		| { external_id: string; data_source_uuid: string }
+	);
 	'transactions.update': {
 		transaction_uuid?: string;
 		/** A unique external identifier of the transaction that you want to update. Required together with data_source_uuid if transaction_uuid is not provided. */
@@ -1177,7 +1195,10 @@ export type ChartMogulOperationInputs = {
 		transaction_fees_in_cents?: number;
 		/** The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . */
 		transaction_fees_currency?: string;
-	};
+	} & (
+		| { transaction_uuid: string }
+		| { external_id: string; data_source_uuid: string }
+	);
 };
 
 export type ChartMogulOperationOutputs = {
@@ -1486,6 +1507,8 @@ export type ChartMogulOperationOutputs = {
 	'customers.listInvoices': {
 		customer_uuid?: string | null;
 		invoices?: Array<Record<string, ChartMogulJsonValue>> | null;
+		cursor?: string | null;
+		has_more?: boolean | null;
 	};
 	'customers.merge': Record<string, ChartMogulJsonValue>;
 	'customers.tags': {

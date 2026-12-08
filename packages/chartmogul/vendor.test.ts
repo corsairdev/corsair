@@ -141,8 +141,16 @@ it('uses the UUID-less route only with a complete external selector', async () =
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValue(Response.json({ disabled: true }));
 	await expect(
+		// @ts-expect-error Missing the required data-source selector.
 		api.transactions.disable({ external_id: 'trans_00241', disabled: true }),
 	).rejects.toThrow(/data_source_uuid/);
+	await expect(
+		api.transactions.disable({
+			external_id: '',
+			data_source_uuid: source,
+			disabled: true,
+		}),
+	).rejects.toThrow(/external_id/);
 	expect(fetch).not.toHaveBeenCalled();
 	await api.transactions.disable({
 		external_id: 'trans_00241',
@@ -200,4 +208,26 @@ it('requires each custom attribute value and accepts numeric values', async () =
 			body: JSON.stringify({ custom }),
 		}),
 	);
+});
+
+it('masks numeric custom attributes echoed by ChartMogul', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json(
+				{ message: 'Attribute age cannot be 8', age: 8 },
+				{ status: 422 },
+			),
+		);
+	const failure = await api.customers
+		.attributes({
+			customer_uuid: customer,
+			custom: [{ type: 'Integer', key: 'age', value: 8 }],
+		})
+		.catch((error: unknown) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	const error = failure as ApiError;
+	expect(error.status).toBe(422);
+	expect(Object.values(error.body as Record<string, unknown>)).not.toContain(8);
+	expect(error.message).toContain('cannot be [REDACTED]');
 });
