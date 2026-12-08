@@ -190,7 +190,7 @@ describe('MaintainX HTTP client', () => {
 			body: {
 				file: {
 					base64: 'Zg==',
-					contentType: 'Audio/OGG; CODECS=opus',
+					contentType: 'Audio/OGG; CODECS="opus"',
 				},
 			},
 		});

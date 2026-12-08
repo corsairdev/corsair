@@ -98,7 +98,12 @@ function normalizedMediaType(contentType: string): string {
 			if (index === 0) return parameter.toLowerCase();
 			const equalsIndex = parameter.indexOf('=');
 			if (equalsIndex === -1) return parameter;
-			return `${parameter.slice(0, equalsIndex).trim().toLowerCase()}=${parameter.slice(equalsIndex + 1).trim()}`;
+			const value = parameter.slice(equalsIndex + 1).trim();
+			const unquoted =
+				value.startsWith('"') && value.endsWith('"')
+					? value.slice(1, -1)
+					: value;
+			return `${parameter.slice(0, equalsIndex).trim().toLowerCase()}=${unquoted}`;
 		})
 		.join('; ');
 }
