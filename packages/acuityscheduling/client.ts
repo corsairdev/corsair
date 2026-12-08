@@ -156,20 +156,43 @@ function configFor(base: string, credential: AcuitySchedulingCredential) {
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
  * Acuity allows 10 requests a second and 20 concurrent connections per IP and
- * sends no rate-limit headers.
+ * sends no rate-limit headers. Core sleeps any `Retry-After` in full, however
+ * long (an hourly or daily reset), so it sends each request once
+ * (`maxRetries: 0`) and `makeAcuitySchedulingRequest` retries a 429 itself: up
+ * to three times, after `Retry-After` (seconds) or 1, 2 and 4 seconds, and
+ * never when the wait would pass a minute. That 429 reaches the caller at once
+ * with its `retryAfter`.
  */
 export const ACUITYSCHEDULING_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 3,
+	maxRetries: 0,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
 		retryAfter: 'retry-after',
 	},
 };
+
+/** How many times a 429 is retried. */
+export const ACUITYSCHEDULING_MAX_RETRIES = 3;
+
+/** The longest wait before a retry; a longer `Retry-After` fails at once. */
+export const ACUITYSCHEDULING_MAX_RETRY_WAIT_MS = 60_000;
+
+/**
+ * The wait before retrying a failed call, or undefined when it must not be
+ * retried: not a 429, out of retries, a wait past a minute.
+ */
+export function acuitySchedulingRetryWaitMs(
+	error: ApiError,
+	attempt: number,
+): number | undefined {
+	if (error.status !== 429 || attempt > ACUITYSCHEDULING_MAX_RETRIES)
+		return undefined;
+	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
+	return wait > ACUITYSCHEDULING_MAX_RETRY_WAIT_MS ? undefined : wait;
+}
 
 function mediaTypeFor(options: AcuitySchedulingRequest): string | undefined {
 	if (options.mediaType) return options.mediaType;
@@ -179,8 +202,8 @@ function mediaTypeFor(options: AcuitySchedulingRequest): string | undefined {
 }
 
 /**
- * Sends one AcuityScheduling call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends one AcuityScheduling call through core's transport; retries a 429 as
+ * `acuitySchedulingRetryWaitMs` allows and raises `ApiError` with the status.
  */
 export async function makeAcuitySchedulingRequest(
 	ctx: AcuitySchedulingCallContext,
@@ -202,18 +225,28 @@ export async function makeAcuitySchedulingRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
-	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: ACUITYSCHEDULING_RATE_LIMIT_CONFIG,
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, credential.key, base, [
-				...(options.sensitive ?? []),
-				credential.userId,
-			]);
+	for (let attempt = 1; ; attempt++) {
+		try {
+			return await request<unknown>(config, requestOptions, {
+				rateLimitConfig: ACUITYSCHEDULING_RATE_LIMIT_CONFIG,
+			});
+		} catch (error) {
+			const wait =
+				error instanceof ApiError
+					? acuitySchedulingRetryWaitMs(error, attempt)
+					: undefined;
+			if (wait !== undefined) {
+				await new Promise((done) => setTimeout(done, wait));
+				continue;
+			}
+			if (error instanceof ApiError) {
+				throw withoutRequestData(error, credential.key, base, [
+					...(options.sensitive ?? []),
+					credential.userId,
+				]);
+			}
+			throw error;
 		}
-		throw error;
 	}
 }
 
@@ -422,6 +455,18 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
+		// A multipart upload: every field and each file's name was sent.
+		if (typeof FormData !== 'undefined' && value instanceof FormData) {
+			for (const [name, part] of value.entries()) {
+				visit(
+					typeof part === 'string' ? part : part.name,
+					depth + 1,
+					secret || SECRET_KEY.test(name),
+					sentBody,
+				);
+			}
+			return;
+		}
 		if (Array.isArray(value)) {
 			for (const item of value) visit(item, depth + 1, secret, sentBody);
 			return;
@@ -433,6 +478,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false, true);
+	visit(request.formData, 0, false, true);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -453,15 +499,24 @@ const EMAIL =
 	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 
 /**
+ * A phone number: `+` and 7 to 15 digits, or ten digits written
+ * `(415) 555-0142`, `415-555-0142` or `415.555.0142`. A provider's error text
+ * can quote a number the call never sent (a matched contact's phone). Each
+ * step takes one digit, so a long run of digits is scanned once.
+ */
+const PHONE =
+	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[.-])\d{3}[ .-]\d{4}(?![\w])/g;
+
+/**
  * Replaces every sent string inside an error body with [REDACTED], and every
- * email address with [email], sent or not.
+ * email address and phone number with [email] / [phone], sent or not.
  */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		// Emails first: a sent value inside an address would otherwise break it.
-		let text = value.replace(EMAIL, '[email]');
+		// Emails and phones first: a sent value inside one would otherwise break it.
+		let text = value.replace(EMAIL, '[email]').replace(PHONE, '[phone]');
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
