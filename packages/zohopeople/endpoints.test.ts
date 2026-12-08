@@ -263,69 +263,73 @@ describe('requests', () => {
 		);
 	});
 
-	it('rejects bad input before sending anything', async () => {
-		const operation = zohopeopleOperations.find(
-			(o) => (o.input.required as string[] | undefined)?.length,
-		);
-		if (!operation) return;
-		reply(200, {});
-		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
-			/Invalid input/,
-		);
-		expect(calls).toHaveLength(0);
-	});
+	for (const operation of zohopeopleOperations
+		.filter((o) => (o.input.required as string[] | undefined)?.length)
+		.slice(0, 1)) {
+		it('rejects bad input before sending anything', async () => {
+			reply(200, {});
+			await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
+				/Invalid input/,
+			);
+			expect(calls).toHaveLength(0);
+		});
+	}
 });
 
 describe('responses', () => {
-	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = zohopeopleOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
-		if (!operation) return;
-		reply(200, '<html>proxy</html>', 'text/html');
-		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not JSON/);
-	});
+	for (const operation of zohopeopleOperations
+		.filter((o) => o.response === 'json' && o.emptyOk)
+		.slice(0, 1)) {
+		it('refuses a JSON route that answers something other than JSON', async () => {
+			reply(200, '<html>proxy</html>', 'text/html');
+			await expect(
+				endpointFor(operation.id)(
+					ctx(),
+					docs.apiExamples[operation.id]?.args ?? {},
+				),
+			).rejects.toThrow(/not JSON/);
+		});
+	}
 
-	it('refuses an object route that answers a list', async () => {
-		const operation = zohopeopleOperations.find(
+	for (const operation of zohopeopleOperations
+		.filter(
 			(o) =>
 				o.response === 'json' &&
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',
-		);
-		if (!operation) return;
-		reply(200, [1, 2]);
-		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/did not match its documented schema/);
-	});
+		)
+		.slice(0, 1)) {
+		it('refuses an object route that answers a list', async () => {
+			reply(200, [1, 2]);
+			await expect(
+				endpointFor(operation.id)(
+					ctx(),
+					docs.apiExamples[operation.id]?.args ?? {},
+				),
+			).rejects.toThrow(/did not match its documented schema/);
+		});
+	}
 });
 
 describe('errors', () => {
-	it('keeps the status and reason and drops the request data', async () => {
-		const operation = zohopeopleOperations.find((o) => o.request === 'json');
-		if (!operation) return;
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		const api = error as ApiError;
-		expect(api.status).toBe(400);
-		expect(api.message).toBe('ZohoPeople 400: bad thing');
-		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
-		expect(api.request.headers).toBeUndefined();
-		expect(JSON.stringify(api.request)).not.toContain(KEY);
-	});
+	for (const operation of zohopeopleOperations
+		.filter((o) => o.request === 'json')
+		.slice(0, 1)) {
+		it('keeps the status and reason and drops the request data', async () => {
+			reply(400, { message: 'bad thing', input: 'echoed secret' });
+			const error = await endpointFor(operation.id)(
+				ctx(),
+				docs.apiExamples[operation.id]?.args ?? {},
+			).catch((e: unknown) => e);
+			expect(error).toBeInstanceOf(ApiError);
+			const api = error as ApiError;
+			expect(api.status).toBe(400);
+			expect(api.message).toBe('ZohoPeople 400: bad thing');
+			expect(JSON.stringify(api.body)).not.toContain('echoed secret');
+			expect(api.request.headers).toBeUndefined();
+			expect(JSON.stringify(api.request)).not.toContain(KEY);
+		});
+	}
 
 	it('scrubs sent strings and the key from the error body', () => {
 		const error = new ApiError(
@@ -411,29 +415,33 @@ describe('errors', () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = zohopeopleOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
-
-	it('refuses an HTML page on a text route', async () => {
-		const operation = zohopeopleOperations.find((o) => o.response === 'text');
-		if (!operation) return;
-		reply(200, '<html>login</html>', 'text/html');
-		await expect(
-			endpointFor(operation.id)(
+	for (const operation of zohopeopleOperations
+		.filter((o) => o.singleAttempt)
+		.slice(0, 1)) {
+		it('marks every single-attempt route in the manifest', async () => {
+			reply(429, { message: 'daily limit reached' });
+			const error = await endpointFor(operation.id)(
 				ctx(),
 				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not text/);
-	});
+			).catch((e: unknown) => e);
+			expect((error as ApiError).status).toBe(429);
+			expect(calls).toHaveLength(1);
+		});
+	}
+
+	for (const operation of zohopeopleOperations
+		.filter((o) => o.response === 'text')
+		.slice(0, 1)) {
+		it('refuses an HTML page on a text route', async () => {
+			reply(200, '<html>login</html>', 'text/html');
+			await expect(
+				endpointFor(operation.id)(
+					ctx(),
+					docs.apiExamples[operation.id]?.args ?? {},
+				),
+			).rejects.toThrow(/not text/);
+		});
+	}
 
 	it('reads the common error body shapes', () => {
 		expect(zohopeopleErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(

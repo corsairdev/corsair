@@ -61,7 +61,7 @@ function event(): CorsairWebhook<ZohoPeopleContext, Event, Event> {
 		match: (request) => matchZohoPeopleWebhook(request),
 		handler: async (ctx, request) => {
 			if (
-				!request.hubVerified &&
+				request.hubVerified !== true &&
 				!verifySecret(ctx.key, getHeader(request.headers, secretHeader))
 			) {
 				return {
