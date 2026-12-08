@@ -54,6 +54,7 @@ const optOutAddMessage = z
 	.object({
 		gender: z.enum(['M', 'F']),
 		message: z.literal('optnotreceive').optional(),
+		when: z.enum(['beginning', 'end']).optional(),
 	})
 	.strict();
 const listenAddMessage = z

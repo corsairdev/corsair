@@ -52,6 +52,10 @@ describe('DialMyCalls endpoint schemas', () => {
 			DialMyCallsEndpointInputSchemas.createCall.safeParse({
 				...base,
 				add_ons: [
+					...['beginning', 'end'].map((when) => ({
+						type: 'optout',
+						add_message: { gender: 'F', message: 'optnotreceive', when },
+					})),
 					{ type: 'record', add_message: { gender: 'F', message: 'record' } },
 					{
 						type: 'ptt',
