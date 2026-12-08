@@ -484,6 +484,7 @@ export const BaseProviders = [
 	'jigsawstack',
 	'jina',
 	'jira',
+	'jobber',
 	'jobnimbus',
 	'jotform',
 	'judgeme',
@@ -1480,6 +1481,7 @@ export const ProviderDisplayNames = {
 	jigsawstack: 'JigsawStack',
 	jina: 'Jina',
 	jira: 'Jira',
+	jobber: 'Jobber',
 	jobnimbus: 'JobNimbus',
 	jotform: 'Jotform',
 	judgeme: 'Judge.me',
@@ -2483,6 +2485,7 @@ export type AllProviders =
 	| 'jigsawstack'
 	| 'jina'
 	| 'jira'
+	| 'jobber'
 	| 'jobnimbus'
 	| 'jotform'
 	| 'judgeme'
