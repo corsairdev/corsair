@@ -56,11 +56,18 @@ export function bindWebhooksRecursively({
 				const call = (callCtx: Record<string, unknown>, callRequest: unknown) =>
 					value.handler(callCtx, callRequest);
 
-				const key =
-					keyBuilder &&
-					(request as { hubVerified?: boolean })?.hubVerified !== true
-						? await keyBuilder(ctx, 'webhook')
-						: undefined;
+				// A hub-verified event skips signature verification, but the key may be
+				// the account's OAuth token the handler needs (Gmail, Calendar, Drive,
+				// Outlook). A missing signing secret must not fail such an event.
+				let key: unknown;
+				if (keyBuilder) {
+					try {
+						key = await keyBuilder(ctx, 'webhook');
+					} catch (err) {
+						if ((request as { hubVerified?: boolean })?.hubVerified !== true)
+							throw err;
+					}
+				}
 
 				if (!webhookHooks?.before && !webhookHooks?.after) {
 					return call({ ...ctx, key }, request);
