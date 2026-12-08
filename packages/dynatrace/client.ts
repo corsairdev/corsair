@@ -6,7 +6,7 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import type { DynatraceAuthOptions, DynatraceStoredKeys } from './auth';
-import { resolveDynatraceTarget } from './auth';
+import { dynatraceCallInstance, resolveDynatraceTarget } from './auth';
 
 /**
  * Dynatrace's HTTP API (https://docs.dynatrace.com/docs/dynatrace-api/environment-api). Dynatrace authenticates Environment API v2 calls with a scoped Api-Token. The API base and the
@@ -45,6 +45,7 @@ export type DynatraceCallContext = {
 	key: string;
 	options: DynatraceAuthOptions;
 	keys?: DynatraceStoredKeys;
+	[dynatraceCallInstance]?: string;
 };
 
 /**

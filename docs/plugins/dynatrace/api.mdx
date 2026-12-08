@@ -183,14 +183,14 @@ Entities list (GET /api/v2/entities).
 **Risk:** `read`
 
 ```ts
-await corsair.dynatrace.api.entities.list({});
+await corsair.dynatrace.api.entities.list({ entitySelector: 'type(HOST)' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `nextPageKey` | `string` | No | The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters. |
+| `nextPageKey` | `string` | No | Cursor from the previous response. Omit all other query parameters, including pageSize, when setting nextPageKey. |
 | `pageSize` | `number` | No | The amount of entities. If not set, 50 is used. |
 | `entitySelector` | `string` | No | Defines the scope of the query. Only entities matching the specified criteria are included into response. You must set one of these criteria: Entity type: type("TYPE")Dynatrace entity ID: entityId("id"). You can specify several IDs, separated by a comma (entityId("id-1","id-2")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag("value"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName("value")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals("value")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState("HEALTHY")First seen timestamp: firstSeenTms.&lt;operator&gt;(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: &lt;attribute&gt;("value1","value2") and &lt;attribute&gt;.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.&lt;relationshipName&gt;() and toRelationships.&lt;relationshipName&gt;(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(&lt;criterion&gt;). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type("HOST"),healthState("HEALTHY"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. The field is required when you're querying the first page of results. |
 | `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of three days is used (now-3d). |
@@ -263,7 +263,7 @@ Entity type (GET /api/v2/entityTypes/&#123;type&#125;).
 **Risk:** `read`
 
 ```ts
-await corsair.dynatrace.api.entityTypes.get({ type: 'example' });
+await corsair.dynatrace.api.entityTypes.get({ type: 'HOST' });
 ```
 
 **Input**
@@ -575,7 +575,7 @@ An event (POST /api/v2/events/ingest).
 **Risk:** `destructive`
 
 ```ts
-await corsair.dynatrace.api.events.ingest({ eventType: 'example', title: 'example' });
+await corsair.dynatrace.api.events.ingest({ eventType: 'CUSTOM_INFO', title: 'Checkout deployment completed' });
 ```
 
 **Input**
@@ -717,7 +717,7 @@ An event type (GET /api/v2/eventTypes/&#123;eventType&#125;).
 **Risk:** `read`
 
 ```ts
-await corsair.dynatrace.api.eventTypes.get({ eventType: 'example' });
+await corsair.dynatrace.api.eventTypes.get({ eventType: 'CUSTOM_INFO' });
 ```
 
 **Input**
@@ -1018,7 +1018,7 @@ An ingested metric (DELETE /api/v2/metrics/&#123;metricKey&#125;).
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dynatrace.api.metrics.delete({ metricKey: 'builtin:host.cpu.usage' });
+await corsair.dynatrace.api.metrics.delete({ metricKey: 'custom.checkout.latency' });
 ```
 
 **Input**
@@ -2233,7 +2233,7 @@ Effective values (GET /api/v2/settings/effectiveValues).
 **Risk:** `read`
 
 ```ts
-await corsair.dynatrace.api.settings.listEffectiveValues({});
+await corsair.dynatrace.api.settings.listEffectiveValues({ scope: 'environment' });
 ```
 
 **Input**
@@ -2243,7 +2243,7 @@ await corsair.dynatrace.api.settings.listEffectiveValues({});
 | `schemaIds` | `string` | No | A list of comma-separated schema IDs to which the requested objects belong. Only considered on load of the first page, when the nextPageKey is not set. |
 | `scope` | `string` | No | The scope that the requested objects target. The selection only matches objects directly targeting the specified scope. For example, environment will not match objects that target a host within environment. For more details, please see Dynatrace Documentation﻿. To load the first page, when the nextPageKey is not set, this parameter is required. |
 | `fields` | `string` | No | A list of fields to be included to the response. The provided set of fields replaces the default set. Specify the required top-level fields, separated by commas (for example, origin,value). Supported fields: summary, searchSummary, created, modified, createdBy, modifiedBy, author, origin, schemaId, schemaVersion, value, externalId. |
-| `nextPageKey` | `string` | No | The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters. |
+| `nextPageKey` | `string` | No | Cursor from the previous response. Omit all other query parameters, including pageSize, when setting nextPageKey. |
 | `pageSize` | `number` | No | The amount of settings objects in a single response payload. The maximal allowed page size is 500. If not set, 100 is used. |
 | `adminAccess` | `boolean` | No | If set to true and user has settings:objects:admin permission, the endpoint will act as if the user is the owner of all objects |
 
@@ -2272,7 +2272,9 @@ await corsair.dynatrace.api.settings.listEffectiveValues({});
   schemaVersion?: string | null,
   searchSummary?: string | null,
   summary?: string | null,
-  value?: any | null
+  value?: any | null,
+  createdBy?: string | null,
+  modifiedBy?: string | null
 }[] | null
 ```
 </Accordion>
@@ -2465,7 +2467,7 @@ Objects (GET /api/v2/settings/objects).
 **Risk:** `read`
 
 ```ts
-await corsair.dynatrace.api.settings.objects.list({});
+await corsair.dynatrace.api.settings.objects.list({ scopes: 'environment' });
 ```
 
 **Input**
@@ -2478,7 +2480,7 @@ await corsair.dynatrace.api.settings.objects.list({});
 | `fields` | `string` | No | A list of fields to be included to the response. The provided set of fields replaces the default set. Specify the required top-level fields, separated by commas (for example, objectId,value). Supported fields: objectId, summary, searchSummary, created, modified, createdBy, modifiedBy, author, updateToken, scope, modificationInfo (deprecated), resourceContext, owner, schemaId, schemaVersion, value, externalId. |
 | `filter` | `string` | No | The filter parameter, as explained here﻿. Filtering is supported on the following fields: createdmodifiedcreatedBymodifiedByauthor (deprecated, will not work for future schemas)value with properties and sub-properties separated by dot (for example, value.owningApp = 'Notebooks') If this parameter is omitted, all settings objects will be returned. The maximum nesting depth (via parentheses) is 5. The maximum expression length is 1024 characters. Note that only fields included to the response via fields can be used for filtering. |
 | `sort` | `string` | No | The sort parameter, as explained here﻿. Sorting is supported on the following fields: createdmodifiedcreatedBymodifiedByauthor (deprecated, will not work for future schemas)value with properties and sub-properties separated by dot (for example, value.owningApp) Note that only fields included to the response via fields can be used for sorting. |
-| `nextPageKey` | `string` | No | The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters. |
+| `nextPageKey` | `string` | No | Cursor from the previous response. Omit all other query parameters, including pageSize, when setting nextPageKey. |
 | `pageSize` | `number` | No | The amount of settings objects in a single response payload. The maximal allowed page size is 500. If not set, 100 is used. |
 | `adminAccess` | `boolean` | No | If set to true and user has settings:objects:admin permission, the endpoint will act as if the user is the owner of all objects |
 
@@ -2873,7 +2875,7 @@ await corsair.dynatrace.api.tags.create({
 ```ts
 {
   key: string,
-  value?: string
+  value?: string | null
 }[]
 ```
 </Accordion>

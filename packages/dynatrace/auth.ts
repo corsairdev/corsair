@@ -1,6 +1,8 @@
 import { AuthMissingError } from 'corsair/core';
 import { tryGetStoredKey } from './client';
 
+export const dynatraceCallInstance = Symbol('dynatraceCallInstance');
+
 export const dynatraceAccountFields = ['instance_url'] as const;
 
 export type DynatraceAuthOptions = {
@@ -45,7 +47,7 @@ function baseUrl(input: string): string {
 	);
 }
 
-async function storedInstance(keys?: DynatraceStoredKeys) {
+export async function storedInstance(keys?: DynatraceStoredKeys) {
 	return keys?.get_instance_url
 		? (await tryGetStoredKey(keys.get_instance_url))?.trim()
 		: undefined;
@@ -56,11 +58,13 @@ export async function resolveDynatraceTarget(
 		key: string;
 		options: DynatraceAuthOptions;
 		keys?: DynatraceStoredKeys;
+		[dynatraceCallInstance]?: string;
 	},
 	_host?: string,
 ) {
 	const instance =
-		ctx.options.instanceUrl?.trim() || (await storedInstance(ctx.keys));
+		ctx[dynatraceCallInstance] ??
+		(ctx.options.instanceUrl?.trim() || (await storedInstance(ctx.keys)));
 	if (!instance)
 		throw new AuthMissingError(
 			'dynatrace',
@@ -75,13 +79,12 @@ export async function resolveDynatraceTarget(
 	};
 }
 
-export async function checkDynatraceStoredPairing(
+export function checkDynatraceStoredPairing(
 	options: DynatraceAuthOptions,
-	keys?: DynatraceStoredKeys,
+	instance: string | undefined,
 ) {
 	const override = options.instanceUrl?.trim();
 	if (!override) return;
-	const instance = await storedInstance(keys);
 	if (!instance || baseUrl(instance) !== baseUrl(override)) {
 		throw new AuthMissingError(
 			'dynatrace',

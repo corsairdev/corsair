@@ -128,16 +128,19 @@ it('combines a stored ActiveGate environment and scoped token on the wire', asyn
 	);
 	const keys = {
 		get_api_key: async () => 'bound-test-token',
-		get_instance_url: async () =>
-			'https://activegate.example.com:9999/e/ab12345',
+		get_instance_url: jest
+			.fn()
+			.mockResolvedValueOnce('https://activegate.example.com:9999/e/ab12345')
+			.mockResolvedValue('https://other.example.com/e/ab12345'),
 	};
 	const keyBuilder = dynatrace<DynatracePluginOptions>().keyBuilder!;
-	const key = await keyBuilder(
-		{ keys, tenantId: 'test' } as DynatraceKeyBuilderContext,
-		'endpoint',
-	);
+	const keyContext = {
+		keys,
+		tenantId: 'test',
+	} as unknown as DynatraceKeyBuilderContext;
+	const key = await keyBuilder(keyContext, 'endpoint');
 	await createDynatraceOperation('problems.list')(
-		{ ...ctx, key, keys, options: {} } as DynatraceContext,
+		{ ...ctx, ...keyContext, key, options: {} } as DynatraceContext,
 		{ pageSize: 1 },
 	);
 	expect(fetch).toHaveBeenCalledWith(
@@ -147,6 +150,7 @@ it('combines a stored ActiveGate environment and scoped token on the wire', asyn
 	expect(
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('Authorization'),
 	).toBe('Api-Token bound-test-token');
+	expect(keys.get_instance_url).toHaveBeenCalledTimes(1);
 });
 
 it('requires a fixed destination for the operator’s option key', async () => {
@@ -214,4 +218,33 @@ it('sends a documented message-style log record as JSON', async () => {
 			body: '[{"message":"Checkout worker started","service":"checkout"}]',
 		}),
 	);
+});
+
+it('preserves explicit null in tag creation', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ matchedEntitiesCount: 1 }));
+	await createDynatraceOperation('tags.create')(ctx, {
+		entitySelector: 'type(HOST)',
+		tags: [{ key: 'production', value: null }],
+	});
+	expect(fetch).toHaveBeenCalledWith(
+		'https://ab12345.live.dynatrace.com/api/v2/tags?entitySelector=type(HOST)',
+		expect.objectContaining({
+			method: 'POST',
+			body: '{"tags":[{"key":"production","value":null}]}',
+		}),
+	);
+});
+
+it('rejects a JSON payload on a bodyless comment deletion', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ error: 'Deletion failed' }));
+	await expect(
+		createDynatraceOperation('problems.comments.delete')(ctx, {
+			problemId: '8300055566410775116_1693057854000V2',
+			commentId: 'c-123',
+		}),
+	).rejects.toThrow(/unexpected response body/);
 });

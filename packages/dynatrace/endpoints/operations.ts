@@ -471,11 +471,11 @@ export function createDynatraceOperation<Id extends DynatraceOperationId>(
 				contentType: binary.contentType ?? null,
 			};
 		} else if (operation.response === 'empty') {
-			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: JSON is fine, but bytes that aren't JSON point at
-			// something other than Dynatrace (a proxy page) and throw instead of
-			// counting as a success.
-			decodeMaybeEmpty(id, await makeDynatraceRequest(ctx, request));
+			if (
+				decodeMaybeEmpty(id, await makeDynatraceRequest(ctx, request)) !== EMPTY
+			) {
+				throw new Error(`Dynatrace ${id} returned an unexpected response body`);
+			}
 			response = { success: true };
 		} else if (operation.responseHeader) {
 			const kept = operation.responseHeader;

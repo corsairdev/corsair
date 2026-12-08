@@ -15,7 +15,9 @@ import type { DynatraceAuthOptions } from './auth';
 import {
 	checkDynatraceStoredPairing,
 	dynatraceAccountFields,
+	dynatraceCallInstance,
 	resolveDynatraceTarget,
+	storedInstance,
 } from './auth';
 import { tryGetStoredKey } from './client';
 import {
@@ -71,6 +73,10 @@ export type DynatraceKeyBuilderContext = KeyBuilderContext<
 	DynatracePluginOptions,
 	typeof dynatraceAuthConfig
 >;
+
+type DynatraceCallKeyContext = DynatraceKeyBuilderContext & {
+	[dynatraceCallInstance]?: string;
+};
 
 export type DynatraceBoundEndpoints = BindEndpoints<
 	typeof dynatraceEndpointsNested
@@ -146,7 +152,7 @@ export function dynatrace<const T extends DynatracePluginOptions>(
 				DEFAULT: callerDefault || builtInDefault,
 			};
 		})(),
-		keyBuilder: async (ctx: DynatraceKeyBuilderContext, source) => {
+		keyBuilder: async (ctx: DynatraceCallKeyContext, source) => {
 			if (source === 'webhook') {
 				if (options.webhookSecret) return options.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
@@ -175,12 +181,18 @@ export function dynatrace<const T extends DynatracePluginOptions>(
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			// Concurrent getters share one account-row read in core.
+			const [storedKey, instance] = await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key()),
+				storedInstance(ctx.keys),
+			]);
 			if (!storedKey) throw new AuthMissingError('dynatrace', 'api_key');
-			// A stored key belongs to the stored site: a site option pointing
-			// elsewhere would hand it to another host, so that needs its own key.
-			await checkDynatraceStoredPairing(options, ctx.keys);
-			await resolveDynatraceTarget({ key: storedKey, options, keys: ctx.keys });
+			checkDynatraceStoredPairing(options, instance);
+			const target = await resolveDynatraceTarget({
+				key: storedKey,
+				options: { instanceUrl: instance },
+			});
+			ctx[dynatraceCallInstance] = target.base;
 			return storedKey;
 		},
 	} satisfies InternalDynatracePlugin;

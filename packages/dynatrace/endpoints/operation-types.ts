@@ -70,7 +70,7 @@ export type DynatraceCustomTagsPostTagsAddEntityTagInput = {
 	/** The key of the custom tag to be added to monitored entities. */
 	key: string;
 	/** The value of the custom tag to be added to monitored entities. May be null */
-	value?: string;
+	value?: string | null;
 };
 
 export type DynatraceSettingsObjectsPostObjectSettingsObjectCreateInput = {
@@ -1440,6 +1440,8 @@ export type DynatraceSettingsObjectsGetEffectiveValuesEffectiveSettingsValue = {
 	summary?: string | null;
 	/** The value of the setting. It defines the actual values of settings' parameters. The actual content depends on the object's schema. */
 	value?: DynatraceJsonValue | null;
+	createdBy?: string | null;
+	modifiedBy?: string | null;
 };
 
 export type DynatraceSettingsObjectsGetEffectiveValuesEffectiveSettingsValuesList =
@@ -1921,7 +1923,7 @@ export type DynatraceOperationInputs = {
 		fields?: string;
 	};
 	'entities.list': {
-		/** The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters. */
+		/** Cursor from the previous response. Omit all other query parameters, including pageSize, when setting nextPageKey. */
 		nextPageKey?: string;
 		/** The amount of entities. If not set, 50 is used. */
 		pageSize?: number;
