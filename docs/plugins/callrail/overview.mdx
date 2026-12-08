@@ -1,0 +1,143 @@
+---
+title: "CallRail plugin"
+sidebarTitle: "Overview"
+description: "Manage CallRail calls, trackers, companies, messages, and forms (70 operations)."
+---
+
+Use **CallRail** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Generate a key in the CallRail dashboard. The key has the same account and company access as the user who created it. Offset-paginated routes use `page` and `per_page`. For relative call pagination, pass the returned `next_page` URL as `nextPageUrl` with the same `account_id`.
+
+For webhooks, register the CallRail company as `company_id` and store its signing key as `webhook_signature`. The receiver verifies `Signature-256` on the raw body. Call tracking webhooks share one CallRail payload across lifecycle stages. The plugin groups those deliveries and detects call modifications by their documented `changes` field. If a Convert Assist callback has no company identifier, route its URL to the tenant that holds the company's signing key.
+
+Recording and transcript fields stay out of emitted webhook data. Use the authenticated call details or recording endpoints when your workflow needs that data. Transcript access requires Premium Conversation Intelligence. For MMS, supply a public `media_url` or upload a `media_file`. The plugin uses multipart only for file uploads.
+
+**What you get:**
+
+- 70 typed API operations
+- 6 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/callrail better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/callrail better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/callrail better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/callrail better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { callrail } from '@corsair-dev/callrail';
+
+export const corsair = createCorsair({
+	plugins: [
+		callrail(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the CallRail API key before the first call: `pnpm corsair setup --plugin=callrail --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+callrail()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'callrail',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List CallRail accounts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.callrail.api.accounts.list({});
+```
+
+
+**Create a company tag**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.callrail.api.tags.create({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', name: 'Follow up', company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+
+See the full list on the [API](/plugins/callrail/api) page.
+
+## Webhooks
+
+This plugin registers **6** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/callrail/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/callrail/api">
+    Every `callrail.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/callrail/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

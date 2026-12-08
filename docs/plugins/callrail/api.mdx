@@ -1,0 +1,4166 @@
+---
+title: "CallRail API reference"
+sidebarTitle: "API"
+description: "API reference for the CallRail plugin in Corsair: every `callrail.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### get
+
+`accounts.get`
+
+Retrieving A Single Account in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.accounts.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `outbound_recording_enabled` | `boolean \| null` | No | — |
+| `hipaa_account` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`accounts.list`
+
+Listing All Accounts in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hipaa_account` | `boolean` | No | `true` or `false` |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  outbound_recording_enabled?: boolean | null,
+  hipaa_account?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Caller Ids
+
+### create
+
+`callerIds.create`
+
+Creating an Outbound Caller ID in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.callerIds.create({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
+	phone_number: 'example',
+	name: 'Follow up',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `phone_number` | `string` | Yes | The telephone number to be verified with the Outbound Caller ID feature. |
+| `name` | `string` | Yes | A descriptive name for the Outbound Caller ID being created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `validation_code` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`callerIds.delete`
+
+Deleting an Outbound Caller ID in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.callerIds.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', caller_ids_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `caller_ids_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`callerIds.get`
+
+Retrieving a Single Outbound Caller ID in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.callerIds.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', caller_ids_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `caller_ids_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`callerIds.list`
+
+Listing All Outbound Caller ID's in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.callerIds.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | If provided, only the caller IDs to belonging to this company will be returned. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `caller_ids` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caller_ids full type">
+
+```ts
+{
+  id?: number | null,
+  phone_number?: string | null,
+  name?: string | null,
+  verified?: boolean | null,
+  created_at?: string | null,
+  validation_code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Calls
+
+### get
+
+`calls.get`
+
+Retrieving a Single Call in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.calls.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', call_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `call_id` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answered` | `boolean \| null` | No | — |
+| `business_phone_number` | `any \| null` | No | — |
+| `customer_city` | `string \| null` | No | — |
+| `customer_country` | `string \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `customer_phone_number` | `string \| null` | No | — |
+| `customer_state` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `recording` | `string \| null` | No | — |
+| `recording_duration` | `string \| null` | No | — |
+| `recording_player` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `tracking_phone_number` | `string \| null` | No | — |
+| `voicemail` | `boolean \| null` | No | — |
+| `agent_email` | `string \| null` | No | — |
+
+
+
+---
+
+### getRecording
+
+`calls.getRecording`
+
+Retrieving a Single Call Recording in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.calls.getRecording({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', call_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `call_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### getTimeSeries
+
+`calls.getTimeSeries`
+
+Summarizing Call Data by Time Series in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.calls.getTimeSeries({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Accepts a Company ID. If provided, show results for calls to a single Company. |
+| `fields` | `string` | No | Specify which data to return in request. Comma-separated list of the following: `total_calls`, `missed_calls`, `answered_calls`, `first_time_callers`, `formatted_average_duration`, `leads`. Defaults to `total_calls`. |
+| `device` | `string` | No | If provided, show results for a specific device type. One of `desktop`, `mobile` or `all`. |
+| `interval` | `string` | No | Specify the time interval to group response data. Should be one of `hour`, `day`, `week`, `month`, or `year`. Defaults to `day`. |
+| `min_duration` | `number` | No | If provided, only include time series data for calls lasting at least the specified duration. An integer representing seconds should be passed. |
+| `max_duration` | `number` | No | If provided, only include time series data for calls lasting at most the specified duration. An integer representing seconds should be passed. |
+| `tags` | `string` | No | If provided, only return calls that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`. |
+| `tracker_ids` | `string` | No | If provided, only return calls made to specific Trackers. This parameter must be provided as one or more array parameters. For example, `tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662f4f&tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662d5d`. |
+| `direction` | `string` | No | If provided, show results for a specific call direction. One of `inbound`, `outbound` or `all`. |
+| `answer_status` | `string` | No | If provided, show results for a specific answer status. One of `answered`, `missed`, `voicemail`, or `all`. |
+| `first_time_callers` | `boolean` | No | If provided, show results for either all first time callers, or for all non-first time callers. |
+| `lead_status` | `string` | No | Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`. |
+| `agent` | `number` | No | Accepts a User ID. If provided, show results for calls to a specific Agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `total_results` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="total_results full type">
+
+```ts
+{
+  total_calls?: number | null,
+  missed_calls?: number | null,
+  answered_calls?: number | null,
+  first_time_callers?: number | null,
+  average_duration?: number | null,
+  formatted_average_duration?: string | null,
+  leads?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```ts
+{
+  date?: string | null,
+  total_calls?: number | null,
+  missed_calls?: number | null,
+  answered_calls?: number | null,
+  first_time_callers?: number | null,
+  average_duration?: number | null,
+  formatted_average_duration?: string | null,
+  leads?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`calls.list`
+
+Listing All Calls in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.calls.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | If provided, only return calls to tracking numbers belonging to this company. |
+| `tracker_id` | `string` | No | If provided, only return calls to this specific tracking number. |
+| `date_range` | `string` | No | See [Filtering by Date](https://apidocs.callrail.com/v3/filtering.md) for more info. |
+| `call_type` | `string` | No | `first_call`, `missed`, `abandoned`, `voicemails`, `inbound`, `outbound`, or `voice_assist` |
+| `answer_status` | `string` | No | `answered`, `missed`, or `voicemail` |
+| `device` | `string` | No | `desktop` or `mobile` |
+| `direction` | `string` | No | `inbound` or `outbound` |
+| `lead_status` | `string` | No | `good_lead`, `not_a_lead`, or `not_scored` |
+| `min_duration` | `string` | No | Only return calls lasting at least this many seconds. A non-negative integer. |
+| `max_duration` | `string` | No | Only return calls lasting at most this many seconds. A non-negative integer. |
+| `tags` | `string` | No | This parameter can be provided as `tags=A` for a single tag, or `tags[]=A&tags[]=B` to return calls tagged with either tag A or tag B. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `relative_pagination` | `boolean` | No | — |
+| `offset` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `fields` | `string` | No | — |
+| `search` | `string` | No | — |
+| `nextPageUrl` | `string` | No | The complete next_page URL returned by CallRail for relative pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `calls` | `object[] \| null` | No | — |
+| `next_page` | `string \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="calls full type">
+
+```ts
+{
+  answered?: boolean | null,
+  business_phone_number?: any | null,
+  customer_city?: string | null,
+  customer_country?: string | null,
+  customer_name?: string | null,
+  customer_phone_number?: string | null,
+  customer_state?: string | null,
+  direction?: string | null,
+  duration?: number | null,
+  id?: string | null,
+  recording?: string | null,
+  recording_duration?: string | null,
+  recording_player?: string | null,
+  start_time?: string | null,
+  tracking_phone_number?: string | null,
+  voicemail?: boolean | null,
+  agent_email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### place
+
+`calls.place`
+
+Creating an Outbound Phone Call in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.calls.place({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	caller_id: '2025550159',
+	customer_phone_number: '2025550143',
+	business_phone_number: '2025550114',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `caller_id` | `string \| number` | Yes | — |
+| `customer_phone_number` | `string` | Yes | The customer’s phone number that will receive the outbound phone call once the business is connected. Must be a valid 10 digit US or Canadian number. |
+| `business_phone_number` | `string` | Yes | The phone number belonging to the business that is initially connected to the call before dialing the customer. Must be a valid 10 digit US or Canadian number. |
+| `recording_enabled` | `boolean` | No | Specifies whether or not to record the call being created. |
+| `outbound_greeting_recording_url` | `string` | No | A URL referencing an audio file that will be played for the customer when the call is answered. |
+| `outbound_greeting_text` | `string` | No | A string of text that will be read to the customer when the call is answered. |
+| `agent_id` | `string` | No | The user ID of the agent to be assigned to the call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answered` | `any \| null` | No | — |
+| `business_phone_number` | `string \| null` | No | — |
+| `customer_city` | `string \| null` | No | — |
+| `customer_country` | `string \| null` | No | — |
+| `customer_name` | `any \| null` | No | — |
+| `customer_phone_number` | `string \| null` | No | — |
+| `customer_state` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `duration` | `any \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `recording` | `any \| null` | No | — |
+| `recording_duration` | `any \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `tracking_phone_number` | `string \| null` | No | — |
+| `voicemail` | `boolean \| null` | No | — |
+
+
+
+---
+
+### summarize
+
+`calls.summarize`
+
+Summarizing Call Data in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.calls.summarize({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Accepts a Company ID. If provided, show results for calls to a single Company. |
+| `group_by` | `string` | No | If provided, group call summary data by specific characteristic. One of `source`, `tracker`, `keywords`, `campaign`, `referrer`, `landing_page`, `company` or `company_id`. |
+| `fields` | `string` | No | Specify which data to return in request. Comma-separated list of the following: `total_calls`, `missed_calls`, `answered_calls`, `first_time_callers`, `average_duration`, `formatted_average_duration`, `leads`. Defaults to `total_calls` |
+| `device` | `string` | No | If provided, show results for a specific device type. One of `desktop`, `mobile` or `all`. |
+| `min_duration` | `number` | No | If provided, only include summary data for calls lasting at least the specified duration. An integer representing seconds should be passed. |
+| `max_duration` | `number` | No | If provided, only include summary data for calls lasting at most the specified duration. An integer representing seconds should be passed. |
+| `tags` | `string` | No | If provided, only return calls that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`. |
+| `tracker_ids` | `string` | No | If provided, only return calls made to specific Trackers. This parameter must be provided as one or more array parameters. For example, `tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662f4f&tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662d5d`. |
+| `direction` | `string` | No | If provided, show results for a specific call direction. One of `inbound`, `outbound` or `all`. |
+| `answer_status` | `string` | No | If provided, show results for a specific answer status. One of `answered`, `missed`, `voicemail`, or `all`. |
+| `first_time_callers` | `boolean` | No | If provided, show results for either all first time callers, or for all non-first time callers. |
+| `lead_status` | `string` | No | Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`. |
+| `agent` | `number` | No | Accepts a User ID. If provided, show results for calls to a specific Agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `total_results` | `object \| null` | No | — |
+| `grouped_by` | `string \| null` | No | — |
+| `grouped_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="total_results full type">
+
+```ts
+{
+  total_calls?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grouped_results full type">
+
+```ts
+{
+  key?: string | null,
+  total_calls?: number | null,
+  missed_calls?: number | null,
+  answered_calls?: number | null,
+  first_time_callers?: number | null,
+  average_duration?: number | null,
+  formatted_average_duration?: string | null,
+  leads?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`calls.update`
+
+Updating a Call in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.calls.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', call_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `call_id` | `string` | Yes | — |
+| `tags` | `string[]` | No | Array of tag names to associate with this call. See the documentation for [Tag](https://apidocs.callrail.com/v3/tags.md). New tags will be created if the request contains a tag that doesn't exist in the company currently. |
+| `note` | `string` | No | Any text notes to associate with this call. |
+| `value` | `string` | No | A number representing the monetary value of this call. This can be formatted with or without a dollar sign. Both "$1.00" and "1.00" are acceptable. |
+| `lead_status` | `string` | No | A string representing a valid lead status. One of `"good_lead"`, `"not_a_lead"`, or `null`. If a call has a lead status of `"previously_marked_good_lead"`, attempting to set the lead_status to `"good_lead"` will result in a 400 error. |
+| `append_tags` | `boolean` | No | When set to true, any tags passed in the parameters will be added to the tags already present on the call. When set to false or not specified, any tags passed in the parameters will replace tags already present on the call. |
+| `customer_name` | `string` | No | Updates the name of the lead associated with the call. |
+| `spam` | `boolean` | No | When set to true, this marks the specified call as spam. If the call is in the current billing cycle, it will remove the call from your call log, and also from your reports and billing. It will also "challenge" the caller in the future. You cannot remove spam status via the API. You can remove the caller from the Challenge list by visiting the Blocked Numbers page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answered` | `boolean \| null` | No | — |
+| `business_phone_number` | `any \| null` | No | — |
+| `customer_city` | `string \| null` | No | — |
+| `customer_country` | `string \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `customer_phone_number` | `string \| null` | No | — |
+| `customer_state` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `recording` | `string \| null` | No | — |
+| `recording_duration` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `tracking_phone_number` | `string \| null` | No | — |
+| `voicemail` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Companies
+
+### create
+
+`companies.create`
+
+Creating a Company in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.companies.create({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', name: 'Follow up' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Company name. |
+| `time_zone` | `string` | No | Time Zone configured for this company. [See List of Timezones](https://apidocs.callrail.com/v3/time-zones.md). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `dni_active` | `any \| null` | No | — |
+| `script_url` | `string \| null` | No | — |
+| `callscribe_enabled` | `boolean \| null` | No | — |
+| `lead_scoring_enabled` | `boolean \| null` | No | — |
+| `swap_exclude_jquery` | `any \| null` | No | — |
+| `swap_ppc_override` | `any \| null` | No | — |
+| `swap_landing_override` | `any \| null` | No | — |
+| `swap_cookie_duration` | `number \| null` | No | — |
+| `swap_cookie_duration_unit` | `string \| null` | No | — |
+| `callscore_enabled` | `boolean \| null` | No | — |
+| `keyword_spotting_enabled` | `boolean \| null` | No | — |
+| `premium_ci_enabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`companies.delete`
+
+Disabling a Company in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.companies.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`companies.get`
+
+Retrieving a Single Company in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.companies.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `dni_active` | `boolean \| null` | No | — |
+| `script_url` | `string \| null` | No | — |
+| `callscore_enabled` | `boolean \| null` | No | — |
+| `lead_scoring_enabled` | `boolean \| null` | No | — |
+| `swap_exclude_jquery` | `any \| null` | No | — |
+| `swap_ppc_override` | `any \| null` | No | — |
+| `swap_landing_override` | `any \| null` | No | — |
+| `swap_cookie_duration` | `number \| null` | No | — |
+| `swap_cookie_duration_unit` | `string \| null` | No | — |
+| `callscribe_enabled` | `boolean \| null` | No | — |
+| `keyword_spotting_enabled` | `boolean \| null` | No | — |
+| `form_capture` | `boolean \| null` | No | — |
+| `premium_ci_enabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`companies.list`
+
+Listing All Companies in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.companies.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `status` | `string` | No | `active` or `disabled` |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `companies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  time_zone?: string | null,
+  created_at?: string | null,
+  disabled_at?: any | null,
+  dni_active?: boolean | null,
+  script_url?: string | null,
+  callscribe_enabled?: boolean | null,
+  lead_scoring_enabled?: boolean | null,
+  swap_exclude_jquery?: any | null,
+  swap_ppc_override?: any | null,
+  swap_landing_override?: any | null,
+  swap_cookie_duration?: number | null,
+  swap_cookie_duration_unit?: string | null,
+  callscore_enabled?: boolean | null,
+  keyword_spotting_enabled?: boolean | null,
+  form_capture?: boolean | null,
+  premium_ci_enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateMany
+
+`companies.updateMany`
+
+Update Multiple Companies in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.companies.updateMany({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `external_form_capture` | `boolean` | No | Turns external form capture feature on or off for this company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_records` | `number \| null` | No | — |
+
+
+
+---
+
+## Conversations
+
+### get
+
+`conversations.get`
+
+Retrieving A Single Text Conversation in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.conversations.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', conversation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `conversation_id` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`conversations.list`
+
+Listing All Conversations in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.conversations.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Limit response to conversations belonging to a single company. |
+| `date_range` | `string` | No | See [Filtering by Date](https://apidocs.callrail.com/v3/filtering.md) for more info. |
+| `state` | `string` | No | `active`, `archived`, `spam`, or `inbox`. Spam conversations are excluded unless you filter for them by name. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `fields` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `conversations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversations full type">
+
+```ts
+{
+  id?: string | null,
+  company_id?: string | null,
+  initial_tracker_id?: string | null,
+  current_tracker_id?: string | null,
+  customer_name?: string | null,
+  customer_phone_number?: string | null,
+  initial_tracking_number?: string | null,
+  current_tracking_number?: string | null,
+  last_message_at?: string | null,
+  state?: string | null,
+  company_time_zone?: string | null,
+  formatted_customer_phone_number?: string | null,
+  formatted_initial_tracking_number?: string | null,
+  formatted_current_tracking_number?: string | null,
+  formatted_customer_name?: string | null,
+  recent_messages?: {
+    direction?: string | null,
+    content?: string | null,
+    created_at?: string | null,
+    type?: string | null,
+    media_urls?: any[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Form Submissions
+
+### create
+
+`formSubmissions.create`
+
+Creating a form submission in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.formSubmissions.create({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
+	referrer: 'example',
+	referring_url: 'https://example.com/callback',
+	landing_page_url: 'https://example.com/callback',
+	form_url: 'https://example.com/callback',
+	form_data: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | Unique identifier for the company associated with the form submission. |
+| `referrer` | `string` | Yes | Name of the referring entity, e.g. google_paid. |
+| `referring_url` | `string` | Yes | URL for the referring entity |
+| `landing_page_url` | `string` | Yes | The page that user landed on from the referring entity |
+| `form_url` | `string` | Yes | The URL that the form was submitted to |
+| `form_data` | `object` | Yes | Object that captures all of the form fields and values |
+| `session_id` | `string` | No | Unique identifier for the session related to the form submission. A session_id can be provided instead of the referrer, referring_url, and landing_page_url |
+
+<AccordionGroup>
+<Accordion title="form_data full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `person_id` | `string \| null` | No | — |
+| `form_data` | `object \| null` | No | — |
+| `form_url` | `string \| null` | No | — |
+| `landing_page_url` | `string \| null` | No | — |
+| `referrer` | `string \| null` | No | — |
+| `referring_url` | `string \| null` | No | — |
+| `submitted_at` | `string \| null` | No | — |
+| `first_form` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form_data full type">
+
+```ts
+{
+  phone_number?: string | null,
+  report?: string | null,
+  last_sighting?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### ignoreFields
+
+`formSubmissions.ignoreFields`
+
+Ignoring Form Fields in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.formSubmissions.ignoreFields({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	company_ids: ['COM8154748ae6bd4e278a7cddd38a662f4f'],
+	field_names: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_ids` | `string[]` | Yes | List of string company ids to configure the ignored fields for. Passing `["all"]` instead of ids will apply the ignored fields to all companies in the target account |
+| `field_names` | `any[]` | Yes | List of field names to ignore when capturing form submissions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`formSubmissions.list`
+
+Listing All Form Submissions in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.formSubmissions.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `date_range` | `string` | No | See [Filtering by Date](https://apidocs.callrail.com/v3/filtering.md) for more info. |
+| `company_id` | `string` | No | any valid company id for which you have access |
+| `person_lead` | `string` | No | set this to true to return only form submissions that have a lead associated with them |
+| `lead_status` | `string` | No | `good_lead`, `not_a_lead`, or `not_scored` |
+| `tags` | `string` | No | This parameter can be provided as `tags=A` for a single tag, or `tags[]=A&tags[]=B` to return forms tagged with either tag A or tag B. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `form_submissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form_submissions full type">
+
+```ts
+{
+  id?: string | null,
+  company_id?: string | null,
+  person_id?: string | null,
+  form_data?: {
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    contact_method?: string | null,
+    best_time_to_call?: string | null
+  } | null,
+  form_url?: string | null,
+  landing_page_url?: string | null,
+  referrer?: string | null,
+  referring_url?: string | null,
+  submitted_at?: string | null,
+  first_form?: boolean | null,
+  customer_phone_number?: string | null,
+  customer_name?: string | null,
+  customer_email?: string | null,
+  formatted_customer_phone_number?: string | null,
+  formatted_customer_name?: string | null,
+  source?: string | null,
+  keywords?: string | null,
+  campaign?: string | null,
+  medium?: string | null,
+  milestones?: {
+    first_touch?: {
+      event_date?: string | null,
+      ad_position?: any | null,
+      campaign?: string | null,
+      device?: string | null,
+      keywords?: string | null,
+      landing?: string | null,
+      landing_page_url_params?: {
+        campaign?: string | null,
+        keywords?: string | null,
+        gclid?: string | null
+      } | null,
+      match_type?: any | null,
+      medium?: string | null,
+      referrer?: string | null,
+      referrer_url_params?: {
+      } | null,
+      session_browser?: string | null,
+      url_utm_params?: {
+      } | null,
+      source?: string | null
+    } | null,
+    lead_created?: {
+      event_date?: string | null,
+      ad_position?: any | null,
+      campaign?: string | null,
+      device?: string | null,
+      keywords?: string | null,
+      landing?: string | null,
+      landing_page_url_params?: {
+        campaign?: string | null,
+        keywords?: string | null,
+        gclid?: string | null
+      } | null,
+      match_type?: any | null,
+      medium?: string | null,
+      referrer?: string | null,
+      referrer_url_params?: {
+      } | null,
+      session_browser?: string | null,
+      url_utm_params?: {
+      } | null,
+      source?: string | null
+    } | null,
+    qualified?: {
+      event_date?: string | null,
+      ad_position?: any | null,
+      campaign?: string | null,
+      device?: string | null,
+      keywords?: string | null,
+      landing?: string | null,
+      landing_page_url_params?: {
+        campaign?: string | null,
+        keywords?: string | null,
+        gclid?: string | null
+      } | null,
+      match_type?: any | null,
+      medium?: string | null,
+      referrer?: string | null,
+      referrer_url_params?: {
+      } | null,
+      session_browser?: string | null,
+      url_utm_params?: {
+      } | null,
+      source?: string | null
+    } | null,
+    last_touch?: {
+      event_date?: string | null,
+      ad_position?: any | null,
+      campaign?: any | null,
+      device?: string | null,
+      keywords?: any | null,
+      landing?: string | null,
+      landing_page_url_params?: {
+      } | null,
+      match_type?: any | null,
+      medium?: string | null,
+      referrer?: string | null,
+      referrer_url_params?: {
+      } | null,
+      session_browser?: string | null,
+      url_utm_params?: {
+      } | null,
+      source?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### summarize
+
+`formSubmissions.summarize`
+
+Summarizing Form Data in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.formSubmissions.summarize({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Accepts a Company ID. If provided, show results for forms to a single Company. |
+| `group_by` | `string` | No | If provided, group call summary data by specific characteristic. One of `source`, `keywords`, `campaign`, `referrer`, `landing_page`, `form_name` or `company` (Note: `company` is only available for the Agency-level endpoint) |
+| `fields` | `string` | No | Specify which data to return in request. Comma-separated list of the following: `total_forms`, `first_forms`, `leads`. Defaults to `total_forms` |
+| `tags` | `string` | No | If provided, only return forms that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`. |
+| `custom_form_ids` | `string` | No | If provided, only return forms made to specific custom forms. This parameter can be provided as one or more comma-separated values `custom_form_ids=FORca9e613babbb48b5b984a8732a25d1f8,FORca0e724babbb59b5b984a8733a36d2f0`, or one or more array parameters `custom_form_ids[]=FORca9e613babbb48b5b984a8732a25d1f8&custom_form_ids[]=FORca0e724babbb59b5b984a8733a36d2f0`. |
+| `form_URL` | `string` | No | The URL the form was submitted to. |
+| `lead_status` | `string` | No | Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `total_results` | `object \| null` | No | — |
+| `grouped_by` | `string \| null` | No | — |
+| `grouped_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="total_results full type">
+
+```ts
+{
+  total_forms?: number | null,
+  first_forms?: number | null,
+  leads?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grouped_results full type">
+
+```ts
+{
+  key?: string | null,
+  total_forms?: number | null,
+  first_forms?: number | null,
+  leads?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`formSubmissions.update`
+
+Updating a Form Submission in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.formSubmissions.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', form_submission_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `form_submission_id` | `string` | Yes | — |
+| `tags` | `string[]` | No | Array of tag names to associate with this form submission. See the documentation for [Tag](https://apidocs.callrail.com/v3/tags.md). New tags will be created if the request contains a tag that doesn't exist in the company currently. |
+| `note` | `string` | No | Any text notes to associate with this form submission. |
+| `value` | `string` | No | A number representing the monetary value of this form submission. This can be formatted with or without a dollar sign. Both "$1.00" and "1.00" are acceptable. |
+| `lead_status` | `string` | No | A string representing a valid lead status. One of `"good_lead"`, `"not_a_lead"`, or `null`. If a form submission has a lead status of `"previously_marked_good_lead"`, attempting to set the lead_status to `"good_lead"` will result in a 400 error. |
+| `append_tags` | `boolean` | No | When set to true, any tags passed in the parameters will be added to the tags already present on the form submission. When set to false or not specified, any tags passed in the parameters will replace tags already present on the form submission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `person_id` | `string \| null` | No | — |
+| `form_data` | `object \| null` | No | — |
+| `form_url` | `string \| null` | No | — |
+| `landing_page_url` | `string \| null` | No | — |
+| `referrer` | `string \| null` | No | — |
+| `referring_url` | `string \| null` | No | — |
+| `submitted_at` | `string \| null` | No | — |
+| `first_form` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form_data full type">
+
+```ts
+{
+  phone_number?: string | null,
+  report?: string | null,
+  last_sighting?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Integration Filters
+
+### create
+
+`integrationFilters.create`
+
+Creating an Integration Filter in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.integrationFilters.create({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | The unique ID for the company associated with the integration filter. |
+| `integration_id` | `number` | No | The unique ID for the integration associated with the integration filter. |
+| `tracker_ids` | `any[]` | No | The list of tracker IDs the integration filter is scoped to, if applicable. |
+| `call_type` | `string` | No | The type of calls which will activate the integration filter. Can be one of: `null`, `first_call`, `vm`, `missed_and_vm`. (vm =&gt; voicemail) |
+| `min_duration` | `number` | No | The minimum duration in seconds that will activate the integration filter. |
+| `max_duration` | `number` | No | The maximum duration in seconds that will activate the integration filter. |
+| `lead_status` | `number` | No | The lead status that will activate the integration filter. Can be either `good_lead` or `not_a_lead`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `integration_id` | `number \| null` | No | — |
+| `tracker_ids` | `string[] \| null` | No | — |
+| `call_type` | `string \| null` | No | — |
+| `min_duration` | `number \| null` | No | — |
+| `max_duration` | `any \| null` | No | — |
+| `lead_status` | `any \| null` | No | — |
+| `integration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integration full type">
+
+```ts
+{
+  id?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`integrationFilters.delete`
+
+Deleting an Integration Filter in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.integrationFilters.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', integration_triggers_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `integration_triggers_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`integrationFilters.get`
+
+Retrieving a Single Integration Filter in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.integrationFilters.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', integration_triggers_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `integration_triggers_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`integrationFilters.list`
+
+Listing All Integration Filters in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.integrationFilters.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | Ensures results contain integration filters and integrations belonging to a single company. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `integration_criteria` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integration_criteria full type">
+
+```ts
+{
+  id?: number | null,
+  company_id?: string | null,
+  integration_id?: any | null,
+  tracker_ids?: any[] | null,
+  call_type?: any | null,
+  min_duration?: any | null,
+  max_duration?: any | null,
+  lead_status?: number | null,
+  integration?: {
+    id?: any | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`integrationFilters.update`
+
+Updating an Integration Filter in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.integrationFilters.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', integration_trigger_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `integration_trigger_id` | `string` | Yes | — |
+| `tracker_ids` | `any[]` | No | The integration filter is scoped to the tracker ids present in this array. |
+| `call_type` | `string` | No | The type of calls which will activate the integration filter. Can be one of: `null`, `first_call`, `vm`, `missed_and_vm`. (vm =&gt; voicemail) |
+| `min_duration` | `string` | No | The minimum duration in seconds that will activate the integration filter. |
+| `max_duration` | `string` | No | The maximum duration in seconds that will activate the integration filter. |
+| `lead_status` | `number` | No | The lead status that will activate the integration filter. Can be either `good_lead` or `not_a_lead`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `integration_id` | `number \| null` | No | — |
+| `tracker_ids` | `string[] \| null` | No | — |
+| `call_type` | `string \| null` | No | — |
+| `min_duration` | `number \| null` | No | — |
+| `max_duration` | `any \| null` | No | — |
+| `lead_status` | `any \| null` | No | — |
+| `integration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integration full type">
+
+```ts
+{
+  id?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Integrations
+
+### create
+
+`integrations.create`
+
+Creating an Integration in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.integrations.create({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Unique identifier for the integration object. |
+| `type` | `string` | No | The type of integration represented by the object. One of "Webhooks" or "Custom". |
+| `config` | `object` | No | An object containing specific information about the configuration for the integration. The contents of this object will vary depending on the integration `type`. See the documentation for [Integration Configuration](https://apidocs.callrail.com/v3/configuring-integrations.md). |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `signing_key` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+  pre_call_webhook?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`integrations.delete`
+
+Disabling an Integration in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.integrations.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', integration_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `integration_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`integrations.get`
+
+Retrieving a Single Integration in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.integrations.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', integration_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `integration_id` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`integrations.list`
+
+Listing All Integrations in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.integrations.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | Ensures results contain integrations belonging to a single company. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `integrations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```ts
+{
+  id?: number | null,
+  config?: {
+    api_key?: string | null
+  } | null,
+  state?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`integrations.update`
+
+Updating an Integration in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.integrations.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', integration_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `integration_id` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+| `state` | `string` | No | A valid integration state. One of "active", or "disabled". |
+| `config` | `object` | No | An object containing specific information about the configuration for the integration. The contents of this object will vary depending on the integration `type`. See the documentation for [Integration Configuration](https://apidocs.callrail.com/v3/configuring-integrations.md). |
+| `rotate_signing_key` | `boolean` | No | Optional. When `true`, generates a new `signing_key` for the company and replaces the existing one. **Consult [Rotating the Signing Key](https://apidocs.callrail.com/v3/rotating-the-signing-key.md) before executing**. Only valid for Webhooks integrations and returns `400` for other types. Defaults to `false`. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+  pre_call_webhook?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Leads
+
+### getTimeline
+
+`leads.getTimeline`
+
+Retrieving a Single Lead Timeline in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.leads.getTimeline({ agency_id: 'example', lead_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agency_id` | `string` | Yes | — |
+| `lead_id` | `string` | Yes | — |
+| `page` | `number` | No | Page number for pagination. Default: 1 |
+| `per_page` | `number` | No | Number of records per page. Default: 100, Min: 1, Max: 250 |
+| `fields` | `string` | No | Comma-separated list of fields to include in timeline events. |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `lead` | `object \| null` | No | — |
+| `timeline` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lead full type">
+
+```ts
+{
+  customer_name?: string | null,
+  customer_phone_number?: string | null,
+  total_interactions?: number | null,
+  first_touch?: {
+    touchpoint_type?: string | null,
+    source?: string | null,
+    medium?: string | null,
+    created_at?: string | null
+  } | null,
+  last_touch?: {
+    touchpoint_type?: string | null,
+    created_at?: string | null
+  } | null,
+  lead_creation?: {
+    touchpoint_type?: string | null,
+    source?: string | null,
+    lead_creation_time?: string | null
+  } | null,
+  lead_qualification?: {
+    touchpoint_type?: string | null,
+    source?: string | null,
+    created_at?: string | null
+  } | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null
+  }[] | null,
+  convert_assist?: {
+    id?: string | null,
+    created_at?: string | null,
+    last_interaction_id?: string | null,
+    last_interaction_type?: string | null,
+    interaction_count?: number | null,
+    status?: string | null,
+    answers?: {
+      answer_key?: string | null,
+      answer_text?: string | null
+    }[] | null
+  } | null,
+  voice_assist?: boolean | null,
+  transcript?: boolean | null,
+  source?: string | null,
+  medium?: string | null,
+  campaign?: any | null,
+  landing_page_url?: string | null,
+  referrer_url?: any | null,
+  click_id?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timeline full type">
+
+```ts
+{
+  type?: string | null,
+  id?: string | null,
+  event_date?: string | null,
+  customer_name?: string | null,
+  customer_phone_number?: string | null,
+  direction?: string | null,
+  duration?: number | null,
+  answered?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`leads.list`
+
+Listing All Leads in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.leads.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Limit results to leads belonging to a single company. |
+| `phone_number` | `string` | No | Only return leads with exactly this phone number, for example `+14045551234`. Must be a valid E.164 phone number; an invalid number returns `400 Bad Request`. A phone number can match one lead in each company. |
+| `email` | `string` | No | Only return leads with exactly this email address. Matching ignores case and leading or trailing whitespace. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `leads` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  created_at?: string | null,
+  company_id?: string | null,
+  company_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Message Flows
+
+### create
+
+`messageFlows.create`
+
+Creating a message flow in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.messageFlows.create({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
+	name: 'Follow up',
+	initial_step_id: 'example',
+	steps: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | Unique identifier for the company that owns the message flow. |
+| `name` | `string` | Yes | The name of the message flow. Must be unique. |
+| `initial_step_id` | `string` | Yes | A string ID of the first step in the message flow. |
+| `steps` | `object` | Yes | An object where the key of each object attribute is the same value as the `id` of the step. Each step type has its own distinct format. See the documentation for [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md) for more details. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `tracker_ids` | `any[] \| null` | No | — |
+| `initial_step_id` | `string \| null` | No | — |
+| `steps` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```ts
+{
+  MFS6fa29e4c8b1347fcbf2e8d9731b7061d?: {
+    id?: string | null,
+    type?: string | null,
+    initial_step?: boolean | null,
+    next_step_id?: string | null,
+    tag_ids?: number[] | null
+  } | null,
+  MFS0dcb13a29ae64f14a8c9eaf4e932b5d7?: {
+    id?: string | null,
+    type?: string | null,
+    initial_step?: boolean | null,
+    next_step_id?: any | null,
+    message?: string | null,
+    first_text?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`messageFlows.delete`
+
+Deleting a message flow in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.messageFlows.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', message_flow_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `message_flow_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`messageFlows.get`
+
+Retrieving a single message flow in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.messageFlows.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', message_flow_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `message_flow_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `tracker_ids` | `string[] \| null` | No | — |
+| `initial_step_id` | `string \| null` | No | — |
+| `steps` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```ts
+{
+  MFS6fa29e4c8b1347fcbf2e8d9731b7061d?: {
+    id?: string | null,
+    type?: string | null,
+    initial_step?: boolean | null,
+    next_step_id?: string | null,
+    branches?: {
+      times?: {
+        day?: string | null,
+        end_time?: string | null,
+        start_time?: string | null
+      }[] | null,
+      next_step_id?: string | null
+    }[] | null
+  } | null,
+  MFS0dcb13a29ae64f14a8c9eaf4e932b5d7?: {
+    id?: string | null,
+    type?: string | null,
+    initial_step?: boolean | null,
+    next_step_id?: string | null,
+    message?: string | null,
+    first_text?: boolean | null
+  } | null,
+  MFSab81c45d290947e1b6ec18f0cd3a9b23?: {
+    id?: string | null,
+    type?: string | null,
+    initial_step?: boolean | null,
+    next_step_id?: any | null,
+    tag_ids?: number[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`messageFlows.list`
+
+Listing all message flows in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.messageFlows.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Unique identifier for the company that owns the message flows. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `message-flows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message-flows full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  updated_at?: string | null,
+  tracker_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`messageFlows.update`
+
+Updating a message flow in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.messageFlows.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', message_flow_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `message_flow_id` | `string` | Yes | — |
+| `name` | `string` | No | The name of the message flow. Must be unique. |
+| `initial_step_id` | `string` | No | A string ID of the first step in the message flow. |
+| `steps` | `object` | No | An object where the key of each object attribute is the same value as the `id` of the step. Each step type has its own distinct format. See the documentation for [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md). |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `tracker_ids` | `any[] \| null` | No | — |
+| `initial_step_id` | `string \| null` | No | — |
+| `steps` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```ts
+{
+  MFS6fa29e4c8b1347fcbf2e8d9731b7061d?: {
+    id?: string | null,
+    type?: string | null,
+    initial_step?: boolean | null,
+    next_step_id?: string | null,
+    tag_ids?: number[] | null
+  } | null,
+  MFS0dcb13a29ae64f14a8c9eaf4e932b5d7?: {
+    id?: string | null,
+    type?: string | null,
+    initial_step?: boolean | null,
+    next_step_id?: any | null,
+    message?: string | null,
+    first_text?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Messages
+
+### send
+
+`messages.send`
+
+Send a Text Message in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.messages.send({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
+	tracking_number: '2025550159',
+	customer_phone_number: '2025550143',
+	content: 'Thanks for contacting Acme.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | An ID indicating which company the message belongs to. |
+| `tracking_number` | `string` | Yes | Tracking phone number used to send this message to the customer. Must be a valid 10 digit US or Canadian number. Note: `tracking_number` is optional if there is an existing conversation with the `customer_phone_number` specified in the request. |
+| `customer_phone_number` | `string` | Yes | The customer’s phone number this message will be delivered to. Must be a valid 10 digit US or Canadian number. |
+| `content` | `string` | Yes | Message body being sent to the customer. This string must be limited to 140 characters. |
+| `media_url` | `string` | No | A publicly accessible URL pointing to the media file to attach to the message. When provided, the message will be sent as MMS. Supported media types are JPEG, PNG, and GIF. Maximum file size is 5MB. |
+| `media_file` | `string \| object \| custom` | No | A media file uploaded via `multipart/form-data` to attach to the message. When provided, the message will be sent as MMS. Supported media types are JPEG, PNG, and GIF. Maximum file size is 5MB. |
+
+<AccordionGroup>
+<Accordion title="media_file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `initial_tracker_id` | `string \| null` | No | — |
+| `current_tracker_id` | `string \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `customer_phone_number` | `string \| null` | No | — |
+| `initial_tracking_number` | `string \| null` | No | — |
+| `current_tracking_number` | `string \| null` | No | — |
+| `last_message_at` | `any \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `company_time_zone` | `string \| null` | No | — |
+| `formatted_customer_phone_number` | `string \| null` | No | — |
+| `formatted_initial_tracking_number` | `string \| null` | No | — |
+| `formatted_current_tracking_number` | `string \| null` | No | — |
+| `formatted_customer_name` | `string \| null` | No | — |
+| `recent_messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recent_messages full type">
+
+```ts
+{
+  direction?: string | null,
+  content?: string | null,
+  created_at?: string | null,
+  type?: string | null,
+  media_urls?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Notifications
+
+### create
+
+`notifications.create`
+
+Creating a Notification in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.notifications.create({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `user_id` | `string` | No | Indicates the user to receive these notifications. If neither an `email` or `user_id` is specified in the request, the notification will be assigned to the authorized user. |
+| `email` | `string` | No | Indicates the email-only user to receive these notifications. If the notification is being created for an email-only user, a `company_id` or `tracker_id` must also be specified and only a type of `send_email` is allowed. If neither an `email` or `user_id` is specified in the request, the notification will be assigned to the authorized user. |
+| `agent_id` | `string` | No | Limit this notification to calls/sms to the specified agent. If not specified, this notification is not limited by agent. This field does not assign the notification to the agent. To assign a notification to a specific user, use the `user_id` field. |
+| `company_id` | `string` | No | Limit this notification to the specified company. If not specified, this notification is not limited by company. |
+| `tracker_id` | `string` | No | Limit this notification to the specified tracker. If not specified, this notification is not limited by tracker. |
+| `call_enabled` | `boolean` | No | Whether or not notifications are enabled for incoming calls. When enabled, `alert_type` becomes required. |
+| `sms_enabled` | `boolean` | No | Whether or not notifications are enabled for incoming text messages. |
+| `alert_type` | `string` | No | Selects the type of call that triggers this notification. One of "all", "first_call", "missed_and_vm", "vm_only". Required when `call_enabled` is true. |
+| `send_desktop` | `boolean` | No | Whether or not notifications will be sent via the desktop web application. |
+| `send_email` | `boolean` | No | Whether or not notifications will be sent via email. |
+| `send_push` | `boolean` | No | Whether or not notifications will be sent via mobile push notification. |
+| `tags` | `string[]` | No | Limit call notifications to calls matching any of the specified tag names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `alert_type` | `string \| null` | No | — |
+| `call_enabled` | `boolean \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `send_desktop` | `boolean \| null` | No | — |
+| `send_email` | `boolean \| null` | No | — |
+| `send_push` | `boolean \| null` | No | — |
+| `sms_enabled` | `boolean \| null` | No | — |
+| `tracker_id` | `string \| null` | No | — |
+| `tracker_name` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`notifications.delete`
+
+Removing a Notification in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.notifications.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', notification_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `notification_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`notifications.list`
+
+Listing All Notifications in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.notifications.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `notification_type` | `string` | No | `send_desktop`, `send_email`, or `send_push` |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `user_id` | `string` | No | List notifications for the specified user. |
+| `email` | `string` | No | List notifications for the specified email-only user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `notifications` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```ts
+{
+  id?: number | null,
+  user_id?: string | null,
+  alert_type?: string | null,
+  call_enabled?: boolean | null,
+  company_id?: string | null,
+  name?: string | null,
+  send_desktop?: boolean | null,
+  send_email?: boolean | null,
+  send_push?: boolean | null,
+  sms_enabled?: boolean | null,
+  tracker_id?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`notifications.update`
+
+Updating a Notification in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.notifications.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', notification_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `notification_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Limit this notification to the specified company. If not specified, this notification is not limited by company. |
+| `tracker_id` | `string` | No | Limit this notification to the specified tracker. If not specified, this notification is not limited by tracker. |
+| `call_enabled` | `boolean` | No | Whether or not notifications are enabled for incoming calls. When enabled, "alert_type" becomes required. |
+| `sms_enabled` | `boolean` | No | Whether or not notifications are enabled for incoming text messages. |
+| `alert_type` | `string` | No | Selects the type of call that triggers this notification. One of "all", "first_call", "missed_and_vm", "vm_only". Required when `call_enabled` is true. |
+| `send_desktop` | `boolean` | No | Whether or not notifications will be sent via the desktop web application. |
+| `send_email` | `boolean` | No | Whether or not notifications will be sent via email. |
+| `send_push` | `boolean` | No | Whether or not notifications will be sent via mobile push notification. |
+| `tags` | `string[]` | No | Limit call notifications to calls matching any of the specified tag names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `alert_type` | `string \| null` | No | — |
+| `call_enabled` | `boolean \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `send_desktop` | `boolean \| null` | No | — |
+| `send_email` | `boolean \| null` | No | — |
+| `send_push` | `boolean \| null` | No | — |
+| `sms_enabled` | `boolean \| null` | No | — |
+| `tracker_id` | `string \| null` | No | — |
+| `tracker_name` | `string \| null` | No | — |
+
+
+
+---
+
+## Page Views
+
+### listForCall
+
+`pageViews.listForCall`
+
+Retrieving All Page Views For A Call in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.pageViews.listForCall({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', call_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `call_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `page_views` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_views full type">
+
+```ts
+{
+  referrer_url?: string | null,
+  page_url?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sms Threads
+
+### get
+
+`smsThreads.get`
+
+Retrieving A Single SMS Thread in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.smsThreads.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', thread_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `page` | `number` | No | Page number to retrieve (default: 1). |
+| `per_page` | `number` | No | Number of messages per page (default: 100, max: 100). |
+| `with_msg_errors` | `boolean` | No | If `true`, includes error details for messages that failed. |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `value` | `number \| null` | No | — |
+| `lead_qualification` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `initial_tracker_id` | `string \| null` | No | — |
+| `current_tracker_id` | `string \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `customer_phone_number` | `string \| null` | No | — |
+| `initial_tracking_number` | `string \| null` | No | — |
+| `current_tracking_number` | `string \| null` | No | — |
+| `last_message_at` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `company_time_zone` | `string \| null` | No | — |
+| `formatted_customer_phone_number` | `string \| null` | No | — |
+| `formatted_initial_tracking_number` | `string \| null` | No | — |
+| `formatted_current_tracking_number` | `string \| null` | No | — |
+| `formatted_customer_name` | `string \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: string | null,
+  content?: string | null,
+  created_at?: string | null,
+  status?: any | null,
+  direction?: string | null,
+  message_type?: string | null,
+  media_urls?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`smsThreads.list`
+
+Listing All SMS Threads in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.smsThreads.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Limit response to threads belonging to a single company. |
+| `date_range` | `string` | No | Filter threads by date range. Valid values: `recent`, `today`, `yesterday`, `last_7_days`, `last_30_days`, `this_month`, `last_month`, `this_year`, `last_year`, `all_time`. |
+| `start_date` | `string` | No | Filter threads starting from this date (YYYY-MM-DD format). Must be used with `end_date`. |
+| `end_date` | `string` | No | Filter threads up to this date (YYYY-MM-DD format). Must be used with `start_date`. |
+| `search` | `string` | No | Search threads by customer phone number, customer name, or tag name. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `sms_threads` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sms_threads full type">
+
+```ts
+{
+  id?: string | null,
+  notes?: any | null,
+  tags?: string[] | null,
+  value?: number | null,
+  lead_qualification?: string | null,
+  company_id?: string | null,
+  initial_tracker_id?: string | null,
+  current_tracker_id?: string | null,
+  customer_name?: string | null,
+  customer_phone_number?: string | null,
+  initial_tracking_number?: string | null,
+  current_tracking_number?: string | null,
+  state?: string | null,
+  company_time_zone?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`smsThreads.update`
+
+Update an SMS Thread in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.smsThreads.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', thread_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `notes` | `string` | No | Notes associated with the SMS thread. |
+| `value` | `string` | No | Value associated with the SMS thread (e.g., "$5.00"). |
+| `tags` | `string[]` | No | Array of tag names to assign to the SMS thread. If `append_tags` is not set, this will replace all existing tags. |
+| `append_tags` | `boolean` | No | If `true`, the tags provided will be appended to existing tags. If `false` or not provided, tags will replace existing tags. |
+| `lead_qualification` | `string` | No | Lead qualification status. One of "good_lead", "not_a_lead", or `null`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `value` | `number \| null` | No | — |
+| `lead_qualification` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `initial_tracker_id` | `string \| null` | No | — |
+| `current_tracker_id` | `string \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `customer_phone_number` | `string \| null` | No | — |
+| `initial_tracking_number` | `string \| null` | No | — |
+| `current_tracking_number` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `company_time_zone` | `string \| null` | No | — |
+
+
+
+---
+
+## Summary Emails
+
+### create
+
+`summaryEmails.create`
+
+Create a Summary Email Subscription in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.summaryEmails.create({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	frequency: ['example'],
+	config: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Unique identifier for the company. If left blank for a email only user, an error will be returned; otherwise, the summary email settings will be assigned to the Account for the specified account's/company's summary emails. |
+| `frequency` | `any[]` | Yes | The frequency at which the emails are sent. Can be one of "daily", "weekly", or "monthly". |
+| `config` | `object` | Yes | An object that contains further configuration for the specified companies summary emails. This object has keys for at least one of `summary_statistics`, `top_sources`, `top_keywords`, and `call_log`, with boolean values set to true or false. |
+| `user_id` | `string` | No | Indicates the user to receive these summary emails. |
+| `email` | `string` | No | Indicates the email-only user to receive these summary emails. Either an `email` or `user_id` is required. |
+| `filters` | `object` | No | Lead status can be one of 'Lead', 'Not a Lead', 'Not Scored', or 'All'. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `scope` | `object \| null` | No | — |
+| `frequency` | `string[] \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```ts
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+  lead_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```ts
+{
+  summary_statistics?: boolean | null,
+  top_sources?: boolean | null,
+  top_keywords?: boolean | null,
+  call_log?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`summaryEmails.delete`
+
+Delete a Summary Email Subscription in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.summaryEmails.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', summary_email_id: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `summary_email_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`summaryEmails.get`
+
+Retrieving a Summary Email Subscription in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.summaryEmails.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', summary_email_id: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `summary_email_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `scope` | `object \| null` | No | — |
+| `frequency` | `string[] \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```ts
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```ts
+{
+  summary_statistics?: boolean | null,
+  top_sources?: boolean | null,
+  top_keywords?: boolean | null,
+  call_log?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`summaryEmails.list`
+
+Listing All Summary Email Subscriptions in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.summaryEmails.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `frequency` | `any[]` | No | If provided, only return summary email records configured for the specified frequency. ("daily", "weekly", or "monthly") |
+| `company_id` | `string` | No | Unique identifier for the company. If left blank, Account summary email settings will be fetched. |
+| `user_id` | `string` | No | If provided, only return summary email records configured for the specified email-only user. |
+| `email` | `string` | No | If provided, only return summary email records configured for the specified user. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `summary_emails` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary_emails full type">
+
+```ts
+{
+  id?: string | null,
+  scope?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  frequency?: string[] | null,
+  config?: {
+    summary_statistics?: boolean | null,
+    top_sources?: boolean | null,
+    top_keywords?: boolean | null,
+    call_log?: boolean | null
+  } | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`summaryEmails.update`
+
+Update a Summary Email Subscription in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.summaryEmails.update({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	summary_email_id: 'ada@example.com',
+	config: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `summary_email_id` | `string` | Yes | — |
+| `frequency` | `any[]` | No | The frequency at which the emails are sent. An array that can include any value of "daily", "weekly", or "monthly". If present, only the frequencies listed in the call will be subscribed to, other frequencies will be unsubscribed from. If omitted, the update parameters will apply to the current summary email frequencies. |
+| `config` | `object` | Yes | An object that contains further configuration for the specified companies summary emails. This object has keys for at least one of `summary_statistics`, `top_sources`, `top_keywords`, and `call_log`, with boolean values set to true or false. |
+| `filters` | `object` | No | Lead status can be one of 'Lead', 'Not a Lead', 'Not Scored', or 'All'. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `scope` | `object \| null` | No | — |
+| `frequency` | `string[] \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```ts
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+  lead_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```ts
+{
+  summary_statistics?: boolean | null,
+  top_sources?: boolean | null,
+  top_keywords?: boolean | null,
+  call_log?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tags
+
+### create
+
+`tags.create`
+
+Creating a Tag in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.tags.create({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', name: 'Follow up' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `name` | `string` | Yes | The name of the tag formatted for display. |
+| `company_id` | `string` | No | Unique identifier for the company. Required if `tag_level=company` or if `tag_level` is left blank. |
+| `color` | `string` | No | The name reference from the available colors. See [Available Colors](https://apidocs.callrail.com/v3/available-colors.md). |
+| `tag_level` | `string` | No | If `tag_level=account`, creates a tag that applies to all companies in the target account. These tags can only be created and edited by administrators since these tag settings apply to all companies. If left blank, a company-level tag will be created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tag_level` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `background_color` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`tags.delete`
+
+Removing a Tag in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.tags.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tag_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `tag_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`tags.list`
+
+Retrieving All Tags in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.tags.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | If provided, only return tags belonging to this company. |
+| `status` | `string` | No | If provided, only return tags that are `enabled` or `disabled`. |
+| `tag_level` | `string` | No | If provided, only return tags at the specified level (`company` or `account`). You cannot use a filter of `tag_level=account` and a `company_id` filter in the same request. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  tag_level?: string | null,
+  color?: string | null,
+  background_color?: string | null,
+  company_id?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`tags.update`
+
+Updating a Tag in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.tags.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tag_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `tag_id` | `string` | Yes | — |
+| `name` | `string` | No | The name of the tag formatted for display. Editing a tag will change the tag in every place it’s currently assigned. |
+| `color` | `string` | No | The name reference from the available colors. See [Available Colors](https://apidocs.callrail.com/v3/available-colors.md). |
+| `disabled` | `string` | No | Indicates whether the tag should be available for use (`false`) or not (`true`). Once you disable a tag, it can't be applied to any new interactions. It will not be removed from any interactions it's already been applied to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tag_level` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `background_color` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## Trackers
+
+### create
+
+`trackers.create`
+
+Create a source or session tracking number in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.trackers.create({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	name: 'Follow up',
+	type: 'session',
+	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
+	call_flow: {},
+	source: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `name` | `string \| string` | Yes | — |
+| `type` | `session \| source` | Yes | — |
+| `company_id` | `string` | Yes | An ID indicating which company the tracker belongs to. |
+| `call_flow` | `object` | Yes | — |
+| `message_flow` | `object` | No | An object describing what happens when a tracking number receives a new inbound text message. `sms_enabled` must be `true` to use a message flow. See [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md) for more information. |
+| `pool_size` | `number` | No | How many phone numbers to allocate to this tracker. Must be between 4 and 50. |
+| `pool_numbers` | `object` | No | An object describing constraints for provisioning tracking phone numbers. See [Requesting a Number](https://apidocs.callrail.com/v3/requesting-a-number.md). |
+| `source` | `string \| object` | Yes | — |
+| `swap_targets` | `string[]` | No | The telephone number(s) to target for replacement on your website. When this Tracker applies, this number will be replaced with a tracking phone number. No formatting is required, as the script will search for all possible formats. If no swap targets are provided, the destination number will be used. |
+| `whisper_message` | `string \| string` | No | — |
+| `sms_enabled` | `boolean` | No | Allows text messages to be sent and received by this tracker. This setting is currently only supported for local phone numbers in the US and Canada. |
+| `tracking_number` | `object` | No | An object describing what constraints the tracking phone number should have. See [Requesting a Number](https://apidocs.callrail.com/v3/requesting-a-number.md). |
+| `campaign_name` | `string` | No | The Campaign Name for this tracker. This can only be set for source trackers. |
+
+<AccordionGroup>
+<Accordion title="call_flow full type">
+
+```ts
+{
+} | {
+}
+```
+</Accordion>
+
+<Accordion title="message_flow full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="pool_numbers full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```ts
+string | {
+} | {
+}
+```
+</Accordion>
+
+<Accordion title="tracking_number full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `destination_number` | `string \| null` | No | — |
+| `tracking_numbers` | `string[] \| null` | No | — |
+| `whisper_message` | `string \| null` | No | — |
+| `sms_supported` | `boolean \| null` | No | — |
+| `sms_enabled` | `boolean \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `call_flow` | `object \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="call_flow full type">
+
+```ts
+{
+  type?: string | null,
+  recording_enabled?: boolean | null,
+  destination_number?: string | null,
+  greeting_text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```ts
+{
+  google?: string[] | null,
+  bing?: string[] | null,
+  yahoo?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`trackers.delete`
+
+Disabling a Tracker in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.trackers.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tracker_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `tracker_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`trackers.get`
+
+Retrieving a Single Tracker in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.trackers.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tracker_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `tracker_id` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `destination_number` | `string \| null` | No | — |
+| `tracking_numbers` | `string[] \| null` | No | — |
+| `whisper_message` | `string \| null` | No | — |
+| `sms_enabled` | `boolean \| null` | No | — |
+| `sms_supported` | `boolean \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `call_flow` | `object \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="call_flow full type">
+
+```ts
+{
+  type?: string | null,
+  recording_enabled?: boolean | null,
+  destination_number?: string | null,
+  greeting_text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```ts
+{
+  type?: string | null,
+  search_engine?: string | null,
+  search_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`trackers.list`
+
+Listing All Trackers in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.trackers.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Limit response to trackers belonging to a single company. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `fields` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `trackers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trackers full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  destination_number?: string | null,
+  tracking_numbers?: string[] | null,
+  whisper_message?: any | null,
+  sms_enabled?: boolean | null,
+  sms_supported?: boolean | null,
+  company?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  call_flow?: {
+    type?: string | null,
+    recording_enabled?: boolean | null,
+    destination_number?: string | null,
+    greeting_text?: string | null
+  } | null,
+  source?: {
+    type?: string | null,
+    search_engine?: string | null,
+    search_type?: string | null
+  } | null,
+  created_at?: string | null,
+  disabled_at?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`trackers.update`
+
+Update a source or session tracking number in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.trackers.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tracker_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `tracker_id` | `string` | Yes | — |
+| `name` | `string` | No | Name of the tracker. |
+| `pool_size` | `number` | No | The count of phone numbers to allocate to this pool. To prevent unexpected loss of live phone numbers, this size can only be increased. *Numbers may not be available immediately after updating pool size. |
+| `whisper_message` | `string` | No | A 'Whisper Message' is a short message that plays to the call recipient before the call is connected. The caller does not hear this message. If the whisper message contains `[source]`, it will whisper the detected source of the caller. |
+| `swap_targets` | `string[]` | No | The telephone number(s) to target for replacement on your website. When this Tracker applies, this number will be replaced with a tracking phone number. No formatting is required, as the script will search for all possible formats. If no swap targets are provided, the destination number will be used. |
+| `call_flow` | `object` | No | An object describing what happens to the customer's call. See [Configuring Call Flows](https://apidocs.callrail.com/v3/configuring-call-flows.md). |
+| `message_flow` | `object` | No | An object describing what happens when a tracking number receives a new inbound text message. `sms_enabled` must be `true` to use a message flow. See [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md) for more information. |
+| `source` | `string \| object` | No | — |
+| `sms_enabled` | `boolean` | No | Allows text messages to be sent and received by this tracker. This setting is currently only supported for local phone numbers in the US and Canada. |
+| `replace_tracking_number` | `string \| string` | No | — |
+| `campaign_name` | `string` | No | The Campaign Name for this tracker. This can only be set for source trackers. |
+
+<AccordionGroup>
+<Accordion title="call_flow full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="message_flow full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```ts
+string | {
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `destination_number` | `string \| null` | No | — |
+| `tracking_numbers` | `string[] \| null` | No | — |
+| `whisper_message` | `string \| null` | No | — |
+| `sms_supported` | `boolean \| null` | No | — |
+| `sms_enabled` | `boolean \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `call_flow` | `object \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="call_flow full type">
+
+```ts
+{
+  type?: string | null,
+  recording_enabled?: boolean | null,
+  destination_number?: string | null,
+  greeting_text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```ts
+{
+  google?: string[] | null,
+  bing?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### create
+
+`users.create`
+
+Creating a User in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.users.create({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	first_name: 'example',
+	last_name: 'example',
+	email: 'agent@example.com',
+	role: 'example',
+	companies: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `first_name` | `string` | Yes | The user’s first name. |
+| `last_name` | `string` | Yes | The user’s last name. |
+| `email` | `string` | Yes | The email address the user will use to log in to CallRail and receive call or text message notifications. |
+| `role` | `string` | Yes | What level of access the user should have to your CallRail Account or Companies. One of "admin", "reporting", or "manager". |
+| `companies` | `any[]` | Yes | A list of company IDs that the user should be able to access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `companies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`users.delete`
+
+Deleting a User in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.users.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', user_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`users.get`
+
+Retrieving a Single User in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.users.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', user_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `companies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`users.list`
+
+Listing All Users in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.users.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Limit response to users belonging to a single company. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```ts
+{
+  email?: string | null,
+  id?: string | null,
+  created_at?: string | null,
+  role?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  companies?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`users.update`
+
+Updating a User in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.users.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', user_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `first_name` | `string` | No | The user’s first name. Names can only be managed for the user associated with the API Key used in the request. API requests to manage other user's names will result in an error. |
+| `last_name` | `string` | No | The user’s last name. Names can only be managed for the user associated with the API Key used in the request. API requests to manage other user's names will result in an error. |
+| `email` | `string` | No | The email address the user will use to log in to CallRail and receive call or text message notifications. The user's `current_password` must be provided in the request in order to update their email address. Email can only be managed for the user associated with the API Key used in the request. API requests to manage other user's email will result in an error. |
+| `current_password` | `string` | No | The password used to log in to CallRail. Passwords cannot be updated via the API - they can only be reset or changed in the app UI. Please refer to our support articles for instructions on how to [change](https://support.callrail.com/hc/en-us/articles/5711755805197-Updating-your-login-information) or [reset](https://support.callrail.com/hc/en-us/articles/8828006066829) your password. |
+| `companies` | `any[]` | No | A list of company IDs that the user should be able to access. To remove a user from one or more companies, only include company IDs the user should be able to access. Account Administrator users have access to all companies in the account. Company access can only be managed for users with roles of manager, reporting, or notification. See [User Roles](https://apidocs.callrail.com/v3/user-roles.md) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `companies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
