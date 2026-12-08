@@ -31,6 +31,7 @@ export const BaseProviders = [
 	'agenty',
 	'agiled',
 	'agilitycms',
+	'aha',
 	'ahrefs',
 	'aimlapi',
 	'airtable',
@@ -911,6 +912,7 @@ export const ProviderDisplayNames = {
 	agenty: 'Agenty',
 	agiled: 'Agiled',
 	agilitycms: 'Agility CMS',
+	aha: 'Aha!',
 	ahrefs: 'Ahrefs',
 	aimlapi: 'AI/ML API',
 	airtable: 'Airtable',
@@ -1798,6 +1800,7 @@ export type AllProviders =
 	| 'agenty'
 	| 'agiled'
 	| 'agilitycms'
+	| 'aha'
 	| 'ahrefs'
 	| 'aimlapi'
 	| 'airtable'
