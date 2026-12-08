@@ -360,6 +360,7 @@ export const BaseProviders = [
 	'freshbooks',
 	'freshdesk',
 	'freshsales',
+	'freshservice',
 	'front',
 	'fundable',
 	'gagelist',
@@ -1346,6 +1347,7 @@ export const ProviderDisplayNames = {
 	freshbooks: 'FreshBooks',
 	freshdesk: 'Freshdesk',
 	freshsales: 'Freshsales',
+	freshservice: 'Freshservice',
 	front: 'Front',
 	fundable: 'Fundable',
 	gagelist: 'Gagelist',
@@ -2339,6 +2341,7 @@ export type AllProviders =
 	| 'freshbooks'
 	| 'freshdesk'
 	| 'freshsales'
+	| 'freshservice'
 	| 'front'
 	| 'fundable'
 	| 'gagelist'
