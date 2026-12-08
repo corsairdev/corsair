@@ -56,7 +56,7 @@ export type PredictleadsPluginOptions = {
 
 /** Each connected account has an API key and its corresponding token. */
 export const predictleadsAuthConfig = {
-	api_key: { account: ['api_token'] },
+	api_key: { account: ['api_token', 'auth_mode'] },
 } as const satisfies PluginAuthConfig;
 
 export type PredictleadsContext = CorsairPluginContext<
@@ -148,8 +148,10 @@ export function predictleads<const T extends PredictleadsPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: PredictleadsKeyBuilderContext, source) => {
+			const local =
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (local?.webhookSecret) return local.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -158,15 +160,16 @@ export function predictleads<const T extends PredictleadsPluginOptions>(
 				}
 				return secret;
 			}
-			const [key, token] = await Promise.all([
-				options.key ?? tryGetStoredKey(() => ctx.keys?.get_api_key()),
-				options.apiToken ?? tryGetStoredKey(() => ctx.keys?.get_api_token?.()),
+			const [key, token, authMode] = await Promise.all([
+				local?.key ?? tryGetStoredKey(() => ctx.keys?.get_api_key()),
+				local?.apiToken ?? tryGetStoredKey(() => ctx.keys?.get_api_token?.()),
+				local?.authMode ?? tryGetStoredKey(() => ctx.keys?.get_auth_mode?.()),
 			]);
 			const credentials = requireCredentials(key, token);
 			return buildHeaders(
 				credentials.key,
 				credentials.token,
-				options.authMode === 'client_credentials',
+				authMode === 'client_credentials',
 			);
 		},
 	} satisfies InternalPredictleadsPlugin;

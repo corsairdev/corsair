@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
@@ -68,6 +68,7 @@ export function createHeaderBuilder() {
 	// A single plugin instance can serve multiple connected accounts. Never use
 	// an access token from a different or rotated credential pair.
 	type Token = { value: string; expiresAt: number };
+	const cacheKeySecret = randomBytes(32);
 	const tokens = new Map<string, Token>();
 	const pending = new Map<string, Promise<Token>>();
 	return async (
@@ -77,7 +78,7 @@ export function createHeaderBuilder() {
 	): Promise<string> => {
 		if (!oauth)
 			return JSON.stringify({ 'X-Api-Key': key, 'X-Api-Token': token });
-		const cacheKey = createHash('sha256')
+		const cacheKey = createHmac('sha256', cacheKeySecret)
 			.update(JSON.stringify([key, token]))
 			.digest('hex');
 		const cached = tokens.get(cacheKey);

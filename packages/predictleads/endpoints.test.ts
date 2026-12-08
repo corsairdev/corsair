@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
 import {
 	baseUrlOf,
@@ -237,7 +238,7 @@ describe('requests', () => {
 				break;
 			}
 		}
-		if (!found) return;
+		assert.ok(found);
 		const [id, field] = found;
 		reply(200, {});
 		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
@@ -299,7 +300,7 @@ describe('requests', () => {
 		const operation = predictleadsOperations.find(
 			(o) => (o.input.required as string[] | undefined)?.length,
 		);
-		if (!operation) return;
+		assert.ok(operation);
 		reply(200, {});
 		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
 			/Invalid input/,
@@ -324,7 +325,7 @@ describe('responses', () => {
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',
 		);
-		if (!operation) return;
+		assert.ok(operation);
 		reply(200, [1, 2]);
 		await expect(
 			endpointFor(operation.id)(
@@ -361,7 +362,7 @@ describe('errors', () => {
 		expect(clean.retryAfter).toBe(2000);
 		expect(clean.body).toBeUndefined();
 		expect(clean.request).toEqual({ method: 'POST', url: '/contacts/{id}' });
-		expect(clean.message).toBe('PredictLeads HTTP 429: request failed');
+		expect(clean.message).toBe('PredictLeads HTTP 429: Too Many Requests');
 		expect(clean.url).toBe(`${PREDICTLEADS_API_BASE}/contacts/{id}?[REDACTED]`);
 		expect(JSON.stringify(clean)).not.toMatch(
 			/customer-id|example[.]test|mock-/,

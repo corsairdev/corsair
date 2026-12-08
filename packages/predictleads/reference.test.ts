@@ -68,7 +68,8 @@ it('keeps a credit exhaustion status while suppressing the provider error body',
 	expect(error).toBeInstanceOf(ApiError);
 	expect(error).toMatchObject({
 		status: 402,
-		message: 'PredictLeads HTTP 402: request failed',
+		message: 'PredictLeads HTTP 402: Payment Required',
+		body: { code: 'payment_required' },
 	});
 	expect(JSON.stringify(error)).not.toContain('fixture-token');
 });

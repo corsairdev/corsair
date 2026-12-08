@@ -471,13 +471,17 @@ function buildInputSchema(
 	operation: PredictleadsOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	const strictSchema =
+		operation.request === 'none' && schema instanceof z.ZodObject
+			? schema.strict()
+			: schema;
 	const properties = operation.input.properties;
 	const usesCompanyFilters =
 		isRecord(properties) &&
 		'company_ids' in properties &&
 		'company_domains' in properties;
 	if (usesCompanyFilters || operation.id === 'technologies.list') {
-		return schema.superRefine((value, ctx) => {
+		return strictSchema.superRefine((value, ctx) => {
 			if (!isRecord(value)) return;
 			if (
 				usesCompanyFilters &&
@@ -502,11 +506,7 @@ function buildInputSchema(
 			}
 		});
 	}
-	// With no body every field is a path, query or header parameter, so an
-	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	return strictSchema;
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

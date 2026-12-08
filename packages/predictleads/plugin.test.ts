@@ -37,7 +37,9 @@ describe('predictleads plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig).toEqual({ api_key: { account: ['api_token'] } });
+		expect(plugin.authConfig).toEqual({
+			api_key: { account: ['api_token', 'auth_mode'] },
+		});
 	});
 
 	it('prefers the key from options', async () => {
