@@ -170,6 +170,100 @@ describe('Etsy request shapes', () => {
 		expect(calls).toHaveLength(0);
 	});
 
+	const run = (id: Parameters<typeof createEtsyOperation>[0]) =>
+		createEtsyOperation(id) as unknown as (
+			ctx: unknown,
+			input: unknown,
+		) => Promise<unknown>;
+
+	it('clears a field sent as null with a JSON body, which a form body cannot carry', async () => {
+		const calls = record(() =>
+			Response.json({ listing_id: 192837465, shop_id: 12345678 }),
+		);
+		// The GPSR tutorial's request: clear the serial number, manufacturer back to the seller.
+		await run('listings.update')(oauthCtx, {
+			shop_id: 12345678,
+			listing_id: 192837465,
+			who_made: 'i_did',
+			gpsr_manufacturer_type: 'seller',
+			gpsr_serial_number: null,
+		});
+		expect(calls[0]?.method).toBe('PATCH');
+		expect(calls[0]?.headers.get('content-type')).toContain('application/json');
+		expect(JSON.parse(calls[0]?.body ?? '')).toEqual({
+			who_made: 'i_did',
+			gpsr_manufacturer_type: 'seller',
+			gpsr_serial_number: null,
+		});
+
+		await run('economicOperators.update')(oauthCtx, {
+			shop_id: 12345678,
+			economic_operator_id: 7841209387,
+			second_line: null,
+		});
+		expect(JSON.parse(calls[1]?.body ?? '')).toEqual({ second_line: null });
+
+		// Without a null the update stays a form.
+		await run('economicOperators.update')(oauthCtx, {
+			shop_id: 12345678,
+			economic_operator_id: 7841209387,
+			email: 'product-safety@muster-gmbh.example',
+		});
+		expect(calls[2]?.headers.get('content-type')).toBe(
+			'application/x-www-form-urlencoded',
+		);
+		expect(calls[2]?.body).toBe('email=product-safety%40muster-gmbh.example');
+	});
+
+	it('refuses a text_input personalization question without max_allowed_characters', async () => {
+		const calls = record(() =>
+			Response.json({ personalization_questions: [] }),
+		);
+		const question = {
+			question_text: 'Which initials should we engrave?',
+			question_type: 'text_input',
+			required: true,
+		};
+		const update = run('listingPersonalization.update');
+		const input = (q: Record<string, unknown>) => ({
+			shop_id: 12345678,
+			listing_id: 192837465,
+			personalization_questions: [q],
+		});
+		await expect(update(oauthCtx, input(question))).rejects.toThrow(
+			'max_allowed_characters',
+		);
+		expect(calls).toHaveLength(0);
+		await update(oauthCtx, input({ ...question, max_allowed_characters: 3 }));
+		await update(
+			oauthCtx,
+			input({
+				question_text: 'Pick a color',
+				question_type: 'dropdown',
+				required: true,
+				options: [{ label: 'Red' }],
+			}),
+		);
+		expect(calls).toHaveLength(2);
+	});
+
+	it('refuses more than 100 listing ids in one batch', async () => {
+		const calls = record(() => Response.json({ count: 0, results: [] }));
+		const ids = (n: number) =>
+			Array.from({ length: n }, (_, i) => 192837465 + i);
+		for (const id of [
+			'listings.getMany',
+			'listings.getManyInventory',
+			'listings.getManyShipping',
+		] as const) {
+			const op = run(id);
+			await expect(op(oauthCtx, { listing_ids: ids(101) })).rejects.toThrow();
+		}
+		expect(calls).toHaveLength(0);
+		await run('listings.getMany')(oauthCtx, { listing_ids: ids(100) });
+		expect(calls).toHaveLength(1);
+	});
+
 	it('sends listing ids as one comma-separated query value', async () => {
 		const calls = record(() => Response.json({ count: 0, results: [] }));
 		await createCorsair({
@@ -222,6 +316,63 @@ describe('Etsy rate limits and errors', () => {
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(error as ApiError)).toBe(true);
 	});
 
+	it('raises a 429 at once when the daily quota is spent, even with a short retry-after', async () => {
+		const calls = record(() =>
+			Response.json(
+				{ error: 'Rate limit exceeded' },
+				{
+					status: 429,
+					headers: { 'retry-after': '30', 'x-remaining-today': '0' },
+				},
+			),
+		);
+		const error = await ping().catch((e: unknown) => e);
+		expect(calls).toHaveLength(1);
+		expect((error as ApiError).status).toBe(429);
+	});
+
+	it('scrubs a single form value the error quotes back (the token sent to app.getTokenScopes)', async () => {
+		const other = '87654321.otherTokenSentInTheFormBodyOnly_abcdefghijklmnop';
+		const calls = record(() =>
+			Response.json({ error: `Token ${other} is not valid.` }, { status: 400 }),
+		);
+		const error = await createCorsair({
+			plugins: [etsy({ authType: 'api_key', key: appKey })],
+		})
+			.etsy.api.app.getTokenScopes({ token: other })
+			.catch((e: unknown) => e);
+		expect(calls[0]?.body).toBe(`token=${encodeURIComponent(other)}`);
+		expect(error).toBeInstanceOf(ApiError);
+		const text = `${(error as Error).message} ${JSON.stringify((error as ApiError).body)}`;
+		expect(text).toContain('is not valid');
+		expect(text).not.toContain(other);
+	});
+
+	it('keeps the ApiError when a validation location has a segment that is not text', async () => {
+		record(() =>
+			Response.json(
+				{ detail: [{ loc: ['body', { toString: 1 }], msg: 'Field required' }] },
+				{ status: 503 },
+			),
+		);
+		const error = await ping().catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(503);
+		expect((error as Error).message).toContain('Field required');
+	});
+
+	it('masks email keys in an error body with numbered names', async () => {
+		record(() =>
+			Response.json(
+				{ errors: { 'a@example.com': 'taken', 'b@example.com': 'taken' } },
+				{ status: 400 },
+			),
+		);
+		const error = await ping().catch((e: unknown) => e);
+		const body = (error as ApiError).body as { errors: Record<string, string> };
+		expect(Object.keys(body.errors)).toEqual(['[email]#0', '[email]#1']);
+	});
+
 	it("keeps Etsy's error text and never repeats the shared secret", async () => {
 		record(() =>
 			Response.json(
@@ -249,10 +400,11 @@ describe('Etsy sign-in', () => {
 			['expires_at', String(Math.floor(Date.now() / 1000) + 3600)],
 			['refresh_token', null],
 			['shop_id', null],
+			['shop_user_id', null],
 			...Object.entries(overrides),
 		]);
 		const get = (name: string) => async () => stored.get(name) ?? null;
-		const set = (name: string) => async (value: string) =>
+		const set = (name: string) => async (value: string | null) =>
 			void stored.set(name, value);
 		return {
 			stored,
@@ -262,11 +414,13 @@ describe('Etsy sign-in', () => {
 				get_expires_at: get('expires_at'),
 				get_refresh_token: get('refresh_token'),
 				get_shop_id: get('shop_id'),
+				get_shop_user_id: get('shop_user_id'),
 				set_access_token: set('access_token'),
 				set_expires_at: set('expires_at'),
 				set_refresh_token: set('refresh_token'),
 				set_scope: set('scope'),
 				set_shop_id: jest.fn(set('shop_id')),
+				set_shop_user_id: jest.fn(set('shop_user_id')),
 			},
 		};
 	}
@@ -300,6 +454,36 @@ describe('Etsy sign-in', () => {
 		expect(calls[0]?.headers.get('authorization')).toBe(`Bearer ${token}`);
 		expect(keys.set_shop_id).toHaveBeenCalledWith('12345678');
 		expect(stored.get('shop_id')).toBe('12345678');
+		// The token's user (`12345678.`), so a reconnect as another user is seen.
+		expect(stored.get('shop_user_id')).toBe('12345678');
+	});
+
+	it('looks the shop up again after a reconnect as another Etsy user', async () => {
+		const keyBuilder = keyBuilderOf(etsy());
+		// Linked for user 99990000; the account now holds user 12345678's token.
+		const moved = accountKeys({
+			shop_id: '87654321',
+			shop_user_id: '99990000',
+		});
+		const calls = record(() =>
+			Response.json({ user_id: 12345678, shop_id: 12345678 }),
+		);
+		await keyBuilder({ authType: 'oauth_2', keys: moved.keys }, 'endpoint');
+		expect(calls).toHaveLength(1);
+		expect(moved.stored.get('shop_id')).toBe('12345678');
+		expect(moved.stored.get('shop_user_id')).toBe('12345678');
+
+		// The new user has no shop: the old user's link is dropped, so that
+		// shop's deliveries stop routing to this account.
+		resetEtsyShopLookups();
+		const noShop = accountKeys({
+			shop_id: '87654321',
+			shop_user_id: '99990000',
+		});
+		record(() => Response.json({ user_id: 12345678 }));
+		await keyBuilder({ authType: 'oauth_2', keys: noShop.keys }, 'endpoint');
+		expect(noShop.stored.get('shop_id')).toBeNull();
+		expect(noShop.stored.get('shop_user_id')).toBeNull();
 	});
 
 	it('stores nothing for a user without a shop, and a failed lookup never fails the call', async () => {
@@ -320,7 +504,10 @@ describe('Etsy sign-in', () => {
 		expect(down.keys.set_shop_id).not.toHaveBeenCalled();
 
 		resetEtsyShopLookups();
-		const linked = accountKeys({ shop_id: '87654321' });
+		const linked = accountKeys({
+			shop_id: '87654321',
+			shop_user_id: '12345678',
+		});
 		const calls = record(() => Response.json({}));
 		await keyBuilder({ authType: 'oauth_2', keys: linked.keys }, 'endpoint');
 		expect(calls).toHaveLength(0);
@@ -335,6 +522,7 @@ describe('Etsy sign-in', () => {
 			expires_at: '1',
 			refresh_token: refresh,
 			shop_id: '12345678',
+			shop_user_id: '12345678',
 		});
 		const calls = record(() =>
 			Response.json({
@@ -369,6 +557,8 @@ describe('Etsy risk levels', () => {
 		'listingFiles.upload',
 		// Replaces every product and offering; prices change on a live listing.
 		'listingInventory.update',
+		// Replaces every personalization question; one left out is deleted.
+		'listingPersonalization.update',
 		'listings.update',
 		'receipts.createShipment',
 	])('%s is destructive', (path) => {

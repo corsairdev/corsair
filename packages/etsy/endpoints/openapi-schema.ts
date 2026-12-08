@@ -432,6 +432,31 @@ function schemaFromOpenApi(
 					}
 				});
 			}
+			// Etsy requires `max_allowed_characters` on a `text_input`
+			// personalization question (its personalization tutorial); the
+			// other question types don't take it.
+			if (
+				strict &&
+				isRecord(value.properties) &&
+				'question_type' in value.properties &&
+				'max_allowed_characters' in value.properties
+			) {
+				objectSchema = objectSchema.superRefine((input, ctx) => {
+					const given = input as Record<string, unknown>;
+					if (
+						given.question_type === 'text_input' &&
+						(given.max_allowed_characters === undefined ||
+							given.max_allowed_characters === null)
+					) {
+						ctx.addIssue({
+							code: 'custom',
+							path: ['max_allowed_characters'],
+							message:
+								'Etsy needs max_allowed_characters for a text_input question',
+						});
+					}
+				});
+			}
 			// An open object would keep a server-set field a caller passes back
 			// (an object it read): it is dropped, unknown keys are kept.
 			if (readOnlyNames.length > 0 && value.additionalProperties !== false) {

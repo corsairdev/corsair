@@ -218,14 +218,19 @@ export const ETSY_MAX_RATE_LIMIT_WAIT_MS = 60_000;
 /**
  * The wait before retry `retry` (0-based) of a failed call, or undefined to
  * raise it: only a 429 is retried, after `retry-after` (1, 2 and 4 s when the
- * header is missing), and never when that is more than a minute away. A 429
- * means Etsy refused the call, so a write is retried too.
+ * header is missing), and never when that is more than a minute away or the
+ * response says the daily quota is spent (`x-remaining-today: 0`). A 429 means
+ * Etsy refused the call, so a write is retried too.
  */
 export function etsyRateLimitWait(
 	error: ApiError,
 	retry: number,
 ): number | undefined {
-	if (error.status !== 429 || retry >= ETSY_RATE_LIMIT_RETRIES) {
+	if (
+		error.status !== 429 ||
+		retry >= ETSY_RATE_LIMIT_RETRIES ||
+		error.rateLimitRemaining === 0
+	) {
 		return undefined;
 	}
 	const wait =
@@ -328,10 +333,13 @@ function maskEmails(value: unknown, depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is masked by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			const name = maskText(key);
-			result[name === key ? key : `${name}#${Object.keys(result).length}`] =
-				maskEmails(inner, depth + 1);
+			result[name === key ? key : `${name}#${renamed++}`] = maskEmails(
+				inner,
+				depth + 1,
+			);
 		}
 		return result;
 	}
@@ -393,6 +401,19 @@ export function withoutRequestData(
 	);
 }
 
+/**
+ * A validation entry's location (`loc` or `path` segments), or undefined when a
+ * segment isn't a string or number.
+ */
+// `unknown` because the segments come from untrusted provider JSON.
+function locationText(parts: unknown[]): string | undefined {
+	return parts.every(
+		(part) => typeof part === 'string' || typeof part === 'number',
+	)
+		? parts.join('.')
+		: undefined;
+}
+
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
 function textOf(value: unknown): string | undefined {
 	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
@@ -410,11 +431,11 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? locationText(entry.loc.filter((part) => part !== 'body'))
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? locationText(entry.path)
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -512,7 +533,19 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 		}
 	};
-	visit(request.body, 0, false);
+	if (
+		typeof request.body === 'string' &&
+		request.mediaType === 'application/x-www-form-urlencoded'
+	) {
+		for (const [key, value] of new URLSearchParams(request.body)) {
+			const secret = SECRET_KEY.test(key);
+			visit(value, 1, secret);
+			// A list is sent as one comma-separated value.
+			if (value.includes(',')) visit(value.split(','), 1, secret);
+		}
+	} else {
+		visit(request.body, 0, false);
+	}
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -550,11 +583,15 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
 		}
 		return result;
 	}

@@ -349,7 +349,7 @@ await corsair.etsy.api.economicOperators.list({ shop_id: 12345678 });
 
 `economicOperators.update`
 
-Updates an existing economic operator for a specific shop. Every field is optional and only the fields you send are changed. Send `null` for `trademark_name`, `second_line`, `state`, or `phone_country_iso` to clear it. `operator_name` can be at most 50 characters. `state` is required for some countries. The change applies to every listing that references this operator. Returns `404` if the economic operator does not exist in the shop.
+Updates an EU economic operator (GPSR) of the shop by `economic_operator_id`; only the fields sent change. Send `null` for `trademark_name`, `second_line`, `state` or `phone_country_iso` to clear it. The plugin then sends the update as JSON, because a form body can't carry `null`; fields left out stay unchanged. `operator_name` is at most 50 characters; `state` is required for some countries. The change applies to every listing that names this operator.
 
 **Risk:** `write`
 
@@ -651,7 +651,7 @@ await corsair.etsy.api.ledgerEntries.list({ shop_id: 12345678, min_created: 9466
 
 `listingFiles.delete`
 
-Deletes a file from a specific listing. When you delete the final file for a digital listing, the listing converts into a physical listing. The response to a delete request returns a list of the remaining file records associated with the given listing.
+Deletes a file from a digital listing by `listing_file_id`. Deleting a listing's last file turns it into a physical listing. Returns `{ success: true }` once Etsy accepts the delete; call listingFiles.list for the files that remain. Needs `listings_w`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1482,15 +1482,20 @@ await corsair.etsy.api.listingPersonalization.get({ listing_id: 192837465 });
 
 `listingPersonalization.update`
 
-Creates or updates personalization settings for a listing, allowing the seller to collect personalization from the buyer. This endpoint will fully replace any existing personalization on the listing.
+Sets a listing's personalization questions (1 to 5: `text_input`, `dropdown`, `unlabeled_upload` or `labeled_upload`), so buyers answer them at checkout. The questions sent replace all of the listing's existing ones: a question left out is deleted (Etsy refuses that with 409 unless `supports_multiple_personalization_questions` is true).
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.etsy.api.listingPersonalization.update({
 	shop_id: 12345678,
 	listing_id: 192837465,
-	personalization_questions: [{ question_text: 'Which initials should we engrave?', question_type: 'text_input', required: true }],
+	personalization_questions: [{
+		question_text: 'Which initials should we engrave?',
+		question_type: 'text_input',
+		required: true,
+		max_allowed_characters: 3,
+	}],
 });
 ```
 
@@ -4879,7 +4884,7 @@ await corsair.etsy.api.listings.listFeaturedByShop({ shop_id: 12345678 });
 
 `listings.update`
 
-Updates a listing, identified by a listing ID, for a specific shop identified by a shop ID. Note that this is a PATCH method type. When activating, or manually renewing a physical listing, the shipping profile referenced by the `shipping_profile_id`, and all of its fields, along with its entries and upgrades must be complete and valid.
+Updates a listing of the shop by `listing_id`; only the fields sent change. A field sent as `null` is cleared: the plugin then sends the update as JSON, because a form body can't carry `null`; fields left out stay unchanged. For example, `gpsr_serial_number: null` clears the serial number. Activating or manually renewing a physical listing needs a complete, valid shipping profile (`shipping_profile_id`) with its destinations and upgrades. Needs `listings_w`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -5394,12 +5399,7 @@ Uploads a new video for a listing, or associates an existing video with a specif
 **Risk:** `write`
 
 ```ts
-await corsair.etsy.api.listingVideos.upload({
-	shop_id: 12345678,
-	listing_id: 192837465,
-	video: { base64: 'AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDE=', filename: 'leather-wallet.mp4', contentType: 'video/mp4' },
-	name: 'leather-wallet.mp4',
-});
+await corsair.etsy.api.listingVideos.upload({ shop_id: 12345678, listing_id: 192837465, video_id: 5544332211 });
 ```
 
 **Input**
@@ -5896,7 +5896,7 @@ await corsair.etsy.api.productionPartners.list({ shop_id: 12345678 });
 
 `readinessStates.create`
 
-Creates a new ReadinessStateDefinition. If an existing definition matches the input values, this endpoint will throw a Conflict error, please refer to the Content-Location header to obtain the get endpoint url for the values of the existing definition. Does not affect the product offering-readiness states definition relationship.
+Creates a processing profile (readiness state definition): whether products are `ready_to_ship` or `made_to_order`, and the processing time range (`min_processing_time`, `max_processing_time`, in `processing_time_unit`).
 
 **Risk:** `write`
 
@@ -6056,7 +6056,7 @@ await corsair.etsy.api.readinessStates.list({ shop_id: 12345678 });
 
 `readinessStates.update`
 
-Updates an existing ReadinessStateDefinition. If an existing definition matches the input values, this endpoint will throw a Conflict error, please refer to the Content-Location header to obtain the get endpoint url for the values of the existing definition. Does not affect the product offering-readiness states definition relationship.
+Updates a processing profile (readiness state definition) by `readiness_state_definition_id`: its readiness state and processing time range. If a definition with the same values already exists, Etsy answers 409 Conflict and points to it only in a response header this plugin doesn't return: call readinessStates.list and pick the definition with the same `readiness_state`, `min_processing_time`, `max_processing_time` and `processing_time_unit`.
 
 **Risk:** `write`
 
@@ -7121,7 +7121,12 @@ Creates a new Return Policy. Note: if either accepts_returns or accepts_exchange
 **Risk:** `write`
 
 ```ts
-await corsair.etsy.api.returnPolicies.create({ shop_id: 12345678, accepts_returns: true, accepts_exchanges: true });
+await corsair.etsy.api.returnPolicies.create({
+	shop_id: 12345678,
+	accepts_returns: true,
+	accepts_exchanges: true,
+	return_deadline: 30,
+});
 ```
 
 **Input**
@@ -7275,6 +7280,7 @@ await corsair.etsy.api.returnPolicies.update({
 	return_policy_id: 1,
 	accepts_returns: true,
 	accepts_exchanges: true,
+	return_deadline: 30,
 });
 ```
 
@@ -7603,10 +7609,15 @@ Creates a new ShippingProfile. You can pass a country iso code or a region when 
 ```ts
 await corsair.etsy.api.shippingProfiles.create({
 	shop_id: 12345678,
-	title: 'Spring collection',
+	title: 'Standard shipping',
 	origin_country_iso: 'US',
-	primary_cost: 1,
+	destination_country_iso: 'US',
+	primary_cost: 4.5,
 	secondary_cost: 1,
+	min_processing_time: 1,
+	max_processing_time: 3,
+	min_delivery_days: 3,
+	max_delivery_days: 5,
 });
 ```
 
@@ -7721,8 +7732,11 @@ Creates a new shipping destination, which sets the shipping cost, carrier, and c
 await corsair.etsy.api.shippingProfiles.createDestination({
 	shop_id: 12345678,
 	shipping_profile_id: 6722757781,
-	primary_cost: 1,
-	secondary_cost: 1,
+	destination_country_iso: 'CA',
+	primary_cost: 12,
+	secondary_cost: 3,
+	min_delivery_days: 5,
+	max_delivery_days: 10,
 });
 ```
 
@@ -7803,6 +7817,8 @@ await corsair.etsy.api.shippingProfiles.createUpgrade({
 	upgrade_name: 'Priority shipping',
 	price: 5,
 	secondary_price: 2,
+	min_delivery_days: 1,
+	max_delivery_days: 2,
 });
 ```
 

@@ -4,6 +4,7 @@ import type { EtsyContext } from '../index';
 import { etsy } from '../index';
 import type { EtsyWebhookEvent } from './index';
 import {
+	ETSY_FOREIGN_SHOP_ERROR,
 	ETSY_WEBHOOK_EVENTS,
 	etsySigningSecrets,
 	etsyWebhookEvent,
@@ -130,8 +131,30 @@ type AnyWebhook = {
 const webhookFor = (event: EtsyWebhookEvent) =>
 	etsyWebhooks[ETSY_WEBHOOK_EVENTS[event]] as unknown as AnyWebhook;
 
-// The account stores both endpoints' secrets, separated by a space.
-const ctx = { key: `${firstSecret} ${secondSecret}` } as unknown as EtsyContext;
+// An oauth_2 account whose first call linked shop 12345678 for Etsy user
+// 88001234 (the prefix of the token it holds). `key` is the app's two
+// Webhook Portal secrets, separated by a space.
+function accountCtx(
+	stored: Partial<
+		Record<'shop_id' | 'shop_user_id' | 'access_token', string | null>
+	> = {},
+	authType: 'oauth_2' | 'api_key' = 'oauth_2',
+): EtsyContext {
+	const value = (name: keyof typeof stored, fallback: string) => async () =>
+		name in stored ? (stored[name] ?? null) : fallback;
+	return {
+		key: `${firstSecret} ${secondSecret}`,
+		options: { authType },
+		keys: {
+			get_shop_id: value('shop_id', shop),
+			get_shop_user_id: value('shop_user_id', '88001234'),
+			...(authType === 'oauth_2'
+				? { get_access_token: value('access_token', '88001234.tokentail') }
+				: {}),
+		},
+	} as unknown as EtsyContext;
+}
+const ctx = accountCtx();
 
 beforeEach(() => {
 	jest.useFakeTimers({ now: now * 1000 });
@@ -318,6 +341,58 @@ describe('Etsy webhook events', () => {
 	});
 });
 
+describe("Etsy webhook shop check (oauth_2 accounts share the app's secrets)", () => {
+	const payload = deliveries['order.paid'];
+	const rawBody = JSON.stringify(payload);
+	const deliver = (account: EtsyContext, extra: Record<string, unknown> = {}) =>
+		webhookFor('order.paid').handler(account, {
+			headers: sign(rawBody),
+			payload,
+			rawBody,
+			...extra,
+		});
+	const refused = {
+		success: false,
+		statusCode: 403,
+		error: ETSY_FOREIGN_SHOP_ERROR,
+	};
+
+	it("refuses a signed delivery for a shop other than the account's (a callback URL naming another tenant)", async () => {
+		await expect(deliver(accountCtx({ shop_id: '87654321' }))).resolves.toEqual(
+			refused,
+		);
+		// Hub verified the signature, but the shop still has to be this account's.
+		await expect(
+			deliver(accountCtx({ shop_id: '87654321' }), { hubVerified: true }),
+		).resolves.toEqual(refused);
+	});
+
+	it('refuses a delivery before the account has linked its shop (Etsy retries it for about 28 hours)', async () => {
+		await expect(deliver(accountCtx({ shop_id: null }))).resolves.toEqual(
+			refused,
+		);
+	});
+
+	it('refuses a delivery for the shop of an earlier Etsy user after a reconnect, until a call links the new one', async () => {
+		await expect(
+			deliver(accountCtx({ access_token: '99990000.othertoken' })),
+		).resolves.toEqual(refused);
+		await expect(deliver(accountCtx({ shop_user_id: null }))).resolves.toEqual(
+			refused,
+		);
+		await expect(deliver(accountCtx())).resolves.toEqual({
+			success: true,
+			data: payload,
+		});
+	});
+
+	it("doesn't check an api_key account, which signs with its own secrets", async () => {
+		await expect(
+			deliver(accountCtx({ shop_id: null }, 'api_key')),
+		).resolves.toEqual({ success: true, data: payload });
+	});
+});
+
 describe('Etsy webhook hooks', () => {
 	it('runs a before hook only for a signed delivery', async () => {
 		const before = jest.fn((hookCtx, request) => ({
@@ -342,6 +417,24 @@ describe('Etsy webhook hooks', () => {
 		expect(before).toHaveBeenCalledTimes(1);
 		await hook?.before?.(ctx, { headers: {}, payload, hubVerified: true });
 		expect(before).toHaveBeenCalledTimes(2);
+	});
+
+	it("runs a before hook only for a delivery naming the account's own shop", async () => {
+		const before = jest.fn((hookCtx, request) => ({
+			ctx: hookCtx,
+			args: request,
+			continue: true,
+		}));
+		const hook = protectEtsyWebhookHooks({ orderPaid: { before } })?.orderPaid;
+		const payload = deliveries['order.paid'] as never;
+		const rawBody = JSON.stringify(payload);
+		const other = accountCtx({ shop_id: '87654321' });
+
+		await hook?.before?.(other, { headers: sign(rawBody), payload, rawBody });
+		await hook?.before?.(other, { headers: {}, payload, hubVerified: true });
+		expect(before).not.toHaveBeenCalled();
+		await hook?.before?.(ctx, { headers: sign(rawBody), payload, rawBody });
+		expect(before).toHaveBeenCalledTimes(1);
 	});
 });
 

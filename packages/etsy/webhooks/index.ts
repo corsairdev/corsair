@@ -6,7 +6,9 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
+import { tryGetStoredKey } from '../client';
 import type { EtsyContext, InternalEtsyPlugin } from '../index';
+import { etsyTokenUser } from '../shop-link';
 
 /**
  * Etsy webhooks (developers.etsy.com/documentation/essentials/webhooks).
@@ -210,6 +212,43 @@ export function verifyEtsySignature(
 	});
 }
 
+/** Why a signed delivery is refused for this account (see `etsyForeignShop`). */
+export const ETSY_FOREIGN_SHOP_ERROR =
+	'This Etsy delivery names a shop that is not linked to this account. An oauth_2 account links its shop (shop_id) on its first API call after connecting.';
+
+/**
+ * An `oauth_2` account checks deliveries with the app's Webhook Portal
+ * secrets, which every shop connected to the app shares, so a valid signature
+ * doesn't show the delivery belongs to this account: a delivery for shop A
+ * that reaches a callback URL naming tenant B would pass it. Returns the
+ * refusal when the delivery's `shop_id` isn't the shop stored on the account,
+ * or the stored link was made for an Etsy user other than the one whose token
+ * the account holds now (a reconnect as another seller, before its first
+ * call looks the new shop up). Deliveries that arrive before the shop is
+ * linked are refused too; Etsy retries them for about 28 hours. An `api_key`
+ * account checks with its own secrets and is not refused here.
+ */
+export async function etsyForeignShop(
+	ctx: EtsyContext,
+	body: unknown,
+): Promise<string | undefined> {
+	if ((ctx.options?.authType ?? 'oauth_2') !== 'oauth_2') return undefined;
+	const keys = ctx.keys;
+	const named = idText(bodyObject(body)?.shop_id);
+	const linked = keys
+		? await tryGetStoredKey(() => keys.get_shop_id())
+		: undefined;
+	if (!named || !linked || linked !== named) return ETSY_FOREIGN_SHOP_ERROR;
+	if (keys && 'get_access_token' in keys) {
+		const user = etsyTokenUser(
+			await tryGetStoredKey(() => keys.get_access_token()),
+		);
+		const owner = await tryGetStoredKey(() => keys.get_shop_user_id());
+		if (user !== undefined && owner !== user) return ETSY_FOREIGN_SHOP_ERROR;
+	}
+	return undefined;
+}
+
 function eventWebhook<E extends EtsyWebhookEvent>(
 	event: E,
 ): CorsairWebhook<EtsyContext, EtsyWebhookPayloads[E], EtsyWebhookPayloads[E]> {
@@ -227,9 +266,12 @@ function eventWebhook<E extends EtsyWebhookEvent>(
 					error: 'Invalid Etsy webhook signature',
 				};
 			}
-			const parsed = schema.safeParse(
-				bodyObject(request.rawBody ?? request.payload),
-			);
+			const body = bodyObject(request.rawBody ?? request.payload);
+			const foreign = await etsyForeignShop(ctx, body);
+			if (foreign) {
+				return { success: false, statusCode: 403, error: foreign };
+			}
+			const parsed = schema.safeParse(body);
 			if (!parsed.success) {
 				return {
 					success: false,
@@ -301,8 +343,9 @@ type Hooks = InternalEtsyPlugin['webhookHooks'];
 
 /**
  * Core runs a webhook's `before` hook ahead of its handler, so an unsigned
- * request would reach a caller's hook before the handler refuses it. Each
- * `before` runs only for a delivery the handler would accept.
+ * request, or a signed one for another account's shop, would reach a
+ * caller's hook before the handler refuses it. Each `before` runs only for a
+ * delivery that passes the handler's signature and shop checks.
  */
 export function protectEtsyWebhookHooks(hooks: Hooks): Hooks {
 	if (!hooks) return hooks;
@@ -314,10 +357,16 @@ export function protectEtsyWebhookHooks(hooks: Hooks): Hooks {
 				name,
 				{
 					...hook,
-					before(ctx: EtsyContext, request: WebhookRequest<never>) {
-						const trusted =
+					async before(ctx: EtsyContext, request: WebhookRequest<never>) {
+						const signed =
 							request.hubVerified === true ||
 							verifyEtsySignature(request, ctx.key);
+						const trusted =
+							signed &&
+							!(await etsyForeignShop(
+								ctx,
+								bodyObject(request.rawBody ?? request.payload),
+							));
 						return trusted
 							? before(ctx, request)
 							: { ctx, args: request, continue: true };

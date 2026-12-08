@@ -296,6 +296,16 @@ export function createEtsyOperation<Id extends EtsyOperationId>(
 			request.body = body;
 		} else if (operation.request === 'multipart') {
 			request.body = await buildForm(operation, valid, wire);
+		} else if (
+			operation.request === 'form' &&
+			operation.method === 'PATCH' &&
+			Object.values(body).some((value) => value === null)
+		) {
+			// Etsy clears a field sent as `null`, which a form body can't say
+			// ("send the request as `application/json` when you need to clear a
+			// field", its GPSR tutorial), so an update that clears one goes as
+			// JSON. Fields left out stay out, so Etsy leaves them unchanged.
+			request.body = body;
 		} else if (operation.request === 'form') {
 			const form = new URLSearchParams();
 			for (const [name, value] of Object.entries(body)) {

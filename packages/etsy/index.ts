@@ -58,11 +58,13 @@ export type EtsyPluginOptions = {
 };
 
 /**
- * The shop the account is connected to: webhook deliveries route by it. OAuth
- * accounts store it from `users.getMe` on their first call; set it yourself
- * for an `api_key` account that receives webhooks.
+ * The shop the account is connected to (`shop_id`): webhook deliveries route
+ * by it. An `oauth_2` account stores it from `users.getMe` on its first call,
+ * with the Etsy user it belongs to (`shop_user_id`), and looks it up again
+ * when a reconnect brings another user. Set `shop_id` yourself for an
+ * `api_key` account that receives webhooks.
  */
-export const ETSY_ACCOUNT_FIELDS = ['shop_id'] as const;
+export const ETSY_ACCOUNT_FIELDS = ['shop_id', 'shop_user_id'] as const;
 
 /** OAuth authorization code with PKCE and your own Etsy app (`oauth_2`), or the app key alone for Etsy's public routes (`api_key`). */
 export const etsyAuthConfig = {

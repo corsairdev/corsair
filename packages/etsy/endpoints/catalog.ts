@@ -348,7 +348,7 @@ export const etsyEndpointMeta = {
 	'economicOperators.update': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing economic operator for a specific shop. Every field is optional and only the fields you send are changed. Send `null` for `trademark_name`, `second_line`, `state`, or `phone_country_iso` to clear it. `operator_name` can be at most 50 characters. `state` is required for some countries. The change applies to every listing that references this operator. Returns `404` if the economic operator does not exist in the shop.',
+			"Updates an EU economic operator (GPSR) of the shop by `economic_operator_id`; only the fields sent change. Send `null` for `trademark_name`, `second_line`, `state` or `phone_country_iso` to clear it. The plugin then sends the update as JSON, because a form body can't carry `null`; fields left out stay unchanged. `operator_name` is at most 50 characters; `state` is required for some countries. The change applies to every listing that names this operator.",
 	},
 	'holidayPreferences.list': {
 		riskLevel: 'read',
@@ -374,7 +374,7 @@ export const etsyEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a file from a specific listing. When you delete the final file for a digital listing, the listing converts into a physical listing. The response to a delete request returns a list of the remaining file records associated with the given listing.',
+			"Deletes a file from a digital listing by `listing_file_id`. Deleting a listing's last file turns it into a physical listing. Returns `{ success: true }` once Etsy accepts the delete; call listingFiles.list for the files that remain. Needs `listings_w`.",
 	},
 	'listingFiles.get': {
 		riskLevel: 'read',
@@ -440,9 +440,10 @@ export const etsyEndpointMeta = {
 			"Retrieves a listing's personalization questions by listing ID.",
 	},
 	'listingPersonalization.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Creates or updates personalization settings for a listing, allowing the seller to collect personalization from the buyer. This endpoint will fully replace any existing personalization on the listing.',
+			"Sets a listing's personalization questions (1 to 5: `text_input`, `dropdown`, `unlabeled_upload` or `labeled_upload`), so buyers answer them at checkout. The questions sent replace all of the listing's existing ones: a question left out is deleted (Etsy refuses that with 409 unless `supports_multiple_personalization_questions` is true).",
 	},
 	'listingProperties.delete': {
 		riskLevel: 'destructive',
@@ -571,7 +572,7 @@ export const etsyEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Updates a listing, identified by a listing ID, for a specific shop identified by a shop ID. Note that this is a PATCH method type. When activating, or manually renewing a physical listing, the shipping profile referenced by the `shipping_profile_id`, and all of its fields, along with its entries and upgrades must be complete and valid.',
+			"Updates a listing of the shop by `listing_id`; only the fields sent change. A field sent as `null` is cleared: the plugin then sends the update as JSON, because a form body can't carry `null`; fields left out stay unchanged. For example, `gpsr_serial_number: null` clears the serial number. Activating or manually renewing a physical listing needs a complete, valid shipping profile (`shipping_profile_id`) with its destinations and upgrades. Needs `listings_w`.",
 	},
 	'payments.list': {
 		riskLevel: 'read',
@@ -596,7 +597,7 @@ export const etsyEndpointMeta = {
 	'readinessStates.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a new ReadinessStateDefinition. If an existing definition matches the input values, this endpoint will throw a Conflict error, please refer to the Content-Location header to obtain the get endpoint url for the values of the existing definition. Does not affect the product offering-readiness states definition relationship.',
+			'Creates a processing profile (readiness state definition): whether products are `ready_to_ship` or `made_to_order`, and the processing time range (`min_processing_time`, `max_processing_time`, in `processing_time_unit`).',
 	},
 	'readinessStates.delete': {
 		riskLevel: 'destructive',
@@ -617,7 +618,7 @@ export const etsyEndpointMeta = {
 	'readinessStates.update': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing ReadinessStateDefinition. If an existing definition matches the input values, this endpoint will throw a Conflict error, please refer to the Content-Location header to obtain the get endpoint url for the values of the existing definition. Does not affect the product offering-readiness states definition relationship.',
+			"Updates a processing profile (readiness state definition) by `readiness_state_definition_id`: its readiness state and processing time range. If a definition with the same values already exists, Etsy answers 409 Conflict and points to it only in a response header this plugin doesn't return: call readinessStates.list and pick the definition with the same `readiness_state`, `min_processing_time`, `max_processing_time` and `processing_time_unit`.",
 	},
 	'receipts.createShipment': {
 		riskLevel: 'destructive',

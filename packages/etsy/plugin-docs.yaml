@@ -6,7 +6,7 @@ domain: etsy.com
 description: "Manage an Etsy shop through the Open API v3: listings, inventory, images, videos and digital files, orders (receipts, transactions, shipments), payments and ledger entries, shipping and return policies, sections, reviews and taxonomy."
 recommendedAuth: oauth_2
 overviewNote: |
-  Covers Etsy's Open API v3 for one connected seller: listings (drafts, updates, inventory and products, images, videos, digital files, personalization, properties, translations, variation images), orders (receipts, transactions, shipments with tracking), payments and payment account ledger entries, shipping profiles with destinations and upgrades, return policies, processing profiles (readiness states), shop sections, holiday preferences, EU economic operators, reviews, the user's addresses, and the public catalogue (active listing search, shops, buyer and seller taxonomy, shipping carriers). Every request carries Etsy's app key, `x-api-key: <keystring>:<shared_secret>`. Connect with your own Etsy app (`oauth_2`, the default): authorization code with PKCE, one-hour access tokens and 90-day refresh tokens; the app's keystring and shared secret are the client id and client secret, and they also make the `x-api-key` header. With `api_key`, pass `keystring:shared_secret` as the key: only Etsy's public routes (marked "no OAuth scope" below) answer without a user token. New Etsy apps are Seller Apps: approved within minutes for a seller with an active shop, and they can only connect that seller's own shop; an app other sellers connect needs Etsy's manual Commercial Access review. Webhooks (Etsy's order, listing and inventory events) route by `shop_id`, which the plugin stores from `users.getMe` on the account's first call, so an account receives webhooks once it has made one call (or once you set `shop_id`). Each Webhook Portal endpoint has its own `whsec_` signing secret; they belong to the app, so `oauth_2` stores them on the integration as `webhook_secret` (several separated by spaces), and an `api_key` account stores them as its `webhook_signature`. The webhooks work with processWebhook (self-hosted); Hub delivery needs Hub support. The `x-api-key` header needs the shared secret where the plugin runs: a sign-in brokered by Corsair Hub that keeps the client secret leaves the plugin no way to build it, so each call is refused until Hub passes the secret or sets the header.
+  Covers Etsy's Open API v3 for one connected seller: listings (drafts, updates, inventory and products, images, videos, digital files, personalization, properties, translations, variation images), orders (receipts, transactions, shipments with tracking), payments and payment account ledger entries, shipping profiles with destinations and upgrades, return policies, processing profiles (readiness states), shop sections, holiday preferences, EU economic operators, reviews, the user's addresses, and the public catalogue (active listing search, shops, buyer and seller taxonomy, shipping carriers). Every request carries Etsy's app key, `x-api-key: <keystring>:<shared_secret>`. Connect with your own Etsy app (`oauth_2`, the default): authorization code with PKCE, one-hour access tokens and 90-day refresh tokens; the app's keystring and shared secret are the client id and client secret, and they also make the `x-api-key` header. With `api_key`, pass `keystring:shared_secret` as the key: only Etsy's public routes (marked "no OAuth scope" below) answer without a user token. New Etsy apps are Seller Apps: approved within minutes for a seller with an active shop, and they can only connect that seller's own shop; an app other sellers connect needs Etsy's manual Commercial Access review. Webhooks (Etsy's order, listing and inventory events) route by the account's `shop_id`. An `oauth_2` account stores it from `users.getMe` on an API call, with the Etsy user it belongs to, so it receives webhooks only after a call has linked its shop (a lookup that fails leaves it unlinked and is retried an hour later); a reconnect as another Etsy user links the new user's shop on the next call. An `api_key` account never looks its shop up: set its `shop_id` yourself. An `oauth_2` account refuses a delivery for any shop other than its linked one (403), because the app's signing secrets are shared by every shop on the app. Each Webhook Portal endpoint has its own `whsec_` signing secret; they belong to the app, so `oauth_2` stores them on the integration as `webhook_secret` (several separated by spaces), and an `api_key` account stores them as its `webhook_signature`. The webhooks work with processWebhook (self-hosted); Hub delivery needs Hub support. The `x-api-key` header needs the shared secret where the plugin runs: a sign-in brokered by Corsair Hub that keeps the client secret leaves the plugin no way to build it, so each call is refused until Hub passes the secret or sets the header.
 examples:
   read:
     path: receipts.list
@@ -68,7 +68,7 @@ apiExamples:
   listingPersonalization.get:
     args: {"listing_id": 192837465}
   listingPersonalization.update:
-    args: {"shop_id": 12345678, "listing_id": 192837465, "personalization_questions": [{"question_text": "Which initials should we engrave?", "question_type": "text_input", "required": true}]}
+    args: {"shop_id": 12345678, "listing_id": 192837465, "personalization_questions": [{"question_text": "Which initials should we engrave?", "question_type": "text_input", "required": true, "max_allowed_characters": 3}]}
   listingProperties.delete:
     args: {"shop_id": 12345678, "listing_id": 192837465, "property_id": 1}
   listingProperties.list:
@@ -92,7 +92,7 @@ apiExamples:
   listingVideos.list:
     args: {"listing_id": 192837465}
   listingVideos.upload:
-    args: {"shop_id": 12345678, "listing_id": 192837465, "video": {"base64": "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDE=", "filename": "leather-wallet.mp4", "contentType": "video/mp4"}, "name": "leather-wallet.mp4"}
+    args: {"shop_id": 12345678, "listing_id": 192837465, "video_id": 5544332211}
   listings.createDraft:
     args: {"shop_id": 12345678, "quantity": 1, "title": "Spring collection", "description": "Spring collection inventory", "price": 1, "who_made": "i_did", "when_made": "made_to_order", "taxonomy_id": 1}
   listings.delete:
@@ -150,7 +150,7 @@ apiExamples:
   returnPolicies.consolidate:
     args: {"shop_id": 12345678, "source_return_policy_id": 1, "destination_return_policy_id": 1}
   returnPolicies.create:
-    args: {"shop_id": 12345678, "accepts_returns": true, "accepts_exchanges": true}
+    args: {"shop_id": 12345678, "accepts_returns": true, "accepts_exchanges": true, "return_deadline": 30}
   returnPolicies.delete:
     args: {"shop_id": 12345678, "return_policy_id": 1}
   returnPolicies.get:
@@ -158,7 +158,7 @@ apiExamples:
   returnPolicies.list:
     args: {"shop_id": 12345678}
   returnPolicies.update:
-    args: {"shop_id": 12345678, "return_policy_id": 1, "accepts_returns": true, "accepts_exchanges": true}
+    args: {"shop_id": 12345678, "return_policy_id": 1, "accepts_returns": true, "accepts_exchanges": true, "return_deadline": 30}
   reviews.listByListing:
     args: {"listing_id": 192837465}
   reviews.listByShop:
@@ -170,11 +170,11 @@ apiExamples:
   shippingCarriers.list:
     args: {"origin_country_iso": "US"}
   shippingProfiles.create:
-    args: {"shop_id": 12345678, "title": "Spring collection", "origin_country_iso": "US", "primary_cost": 1, "secondary_cost": 1}
+    args: {"shop_id": 12345678, "title": "Standard shipping", "origin_country_iso": "US", "destination_country_iso": "US", "primary_cost": 4.5, "secondary_cost": 1, "min_processing_time": 1, "max_processing_time": 3, "min_delivery_days": 3, "max_delivery_days": 5}
   shippingProfiles.createDestination:
-    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "primary_cost": 1, "secondary_cost": 1}
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "destination_country_iso": "CA", "primary_cost": 12, "secondary_cost": 3, "min_delivery_days": 5, "max_delivery_days": 10}
   shippingProfiles.createUpgrade:
-    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "type": 0, "upgrade_name": "Priority shipping", "price": 5, "secondary_price": 2}
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "type": 0, "upgrade_name": "Priority shipping", "price": 5, "secondary_price": 2, "min_delivery_days": 1, "max_delivery_days": 2}
   shippingProfiles.delete:
     args: {"shop_id": 12345678, "shipping_profile_id": 6722757781}
   shippingProfiles.deleteDestination:
