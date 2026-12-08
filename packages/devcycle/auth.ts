@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { z } from 'zod';
 
@@ -30,8 +29,8 @@ const tokenAnswer = z.object({
 type Token = { accessToken: string; expiresAt: number };
 
 /**
- * Minted tokens, keyed by a hash of the client credentials they came from, so
- * a token is only ever reused for the same client ID and secret.
+ * Minted tokens, keyed by the client credentials they came from (in memory
+ * only), so a token is only ever reused for the same client ID and secret.
  */
 const tokens = new Map<string, Promise<Token>>();
 
@@ -52,10 +51,6 @@ export function devcycleCredentials(key: string) {
 		clientId: key.slice(0, divider),
 		clientSecret: key.slice(divider + 1),
 	};
-}
-
-function cacheKey(key: string) {
-	return createHash('sha256').update(key).digest('hex');
 }
 
 async function mint(key: string): Promise<Token> {
@@ -109,20 +104,19 @@ async function mint(key: string): Promise<Token> {
  */
 export async function devcycleAccessToken(key: string): Promise<string> {
 	devcycleCredentials(key);
-	const id = cacheKey(key);
 	for (;;) {
-		const cached = tokens.get(id);
+		const cached = tokens.get(key);
 		if (cached) {
 			const token = await cached.catch(() => undefined);
 			if (token && token.expiresAt - RENEW_BEFORE_MS > Date.now()) {
 				return token.accessToken;
 			}
 			// Another call already replaced the entry: use that one.
-			if (tokens.get(id) !== cached) continue;
+			if (tokens.get(key) !== cached) continue;
 		}
 		const next = mint(key);
-		tokens.delete(id);
-		tokens.set(id, next);
+		tokens.delete(key);
+		tokens.set(key, next);
 		if (tokens.size > MAX_CACHED) {
 			const oldest = tokens.keys().next().value;
 			if (oldest !== undefined) tokens.delete(oldest);
@@ -130,7 +124,7 @@ export async function devcycleAccessToken(key: string): Promise<string> {
 		try {
 			return (await next).accessToken;
 		} catch (error) {
-			if (tokens.get(id) === next) tokens.delete(id);
+			if (tokens.get(key) === next) tokens.delete(key);
 			throw error;
 		}
 	}
@@ -138,7 +132,7 @@ export async function devcycleAccessToken(key: string): Promise<string> {
 
 /** Drops the cached token for these credentials (DevCycle rejected it), so the next call mints a new one. */
 export function forgetDevCycleToken(key: string) {
-	tokens.delete(cacheKey(key));
+	tokens.delete(key);
 }
 
 /** Clears every cached token (tests). */
@@ -165,3 +159,9 @@ export async function resolveDevCycleTarget(
 		secrets: [ctx.key, clientId, clientSecret, token],
 	};
 }
+
+/** DevCycle has one host, so a stored key can never be sent elsewhere. */
+export function checkDevCycleStoredPairing(
+	_options: DevCycleAuthOptions,
+	_keys?: DevCycleStoredKeys,
+) {}
