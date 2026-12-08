@@ -1,0 +1,1248 @@
+---
+title: "Judge.me API reference"
+sidebarTitle: "API"
+description: "API reference for the Judge.me plugin in Corsair: every `judgeme.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Private Replies
+
+### send
+
+`privateReplies.send`
+
+Create. Judge.me POST /private_replies.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.judgeme.api.privateReplies.send({
+	review_id: 1,
+	private_reply: { email_subject: 'ada@example.com', email_body: 'ada@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `number` | Yes | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+| `send_private_email` | `boolean` | No | To indicate whether to send email to reviewer. Default is true |
+| `private_reply` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="private_reply full type">
+
+```ts
+{
+  email_subject: string,
+  email_body: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Judge.me accepted the call; it answered with no body. |
+
+
+
+---
+
+## Replies
+
+### create
+
+`replies.create`
+
+Create. Judge.me POST /replies.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.judgeme.api.replies.create({
+	review_id: 1,
+	reply: { content: 'Thanks for the review! We are glad that you like it.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `number` | Yes | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+| `send_reply_email` | `boolean` | No | To indicate whether to send email to reviewer. Default is `true` |
+| `reply` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reply full type">
+
+```ts
+{
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Judge.me accepted the call; it answered with no body. |
+
+
+
+---
+
+## Reviewers
+
+### get
+
+`reviewers.get`
+
+Get. Judge.me GET /reviewers/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.reviewers.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Judge.me internal ID of the Reviewer. Set to `-1` and use `external_id` or `email` param to find Reviewer by external (Shopify) ID or by email of the Reviewer. |
+| `external_id` | `number` | No | External (Shopify) ID of the resource. Note: this is NOT internal ID of Judge.me. |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviewer full type">
+
+```ts
+{
+  id?: number | null,
+  email?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  tags?: string[] | null,
+  accepts_marketing?: boolean | null,
+  unsubscribed_at?: string | null,
+  external_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### requestData
+
+`reviewers.requestData`
+
+Data Request. Judge.me POST /reviewers/data_request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.judgeme.api.reviewers.requestData({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Judge.me accepted the call; it answered with no body. |
+
+
+
+---
+
+### update
+
+`reviewers.update`
+
+Update. Judge.me PUT /reviewers/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.judgeme.api.reviewers.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Judge.me internal ID of the Reviewer. Set to `-1` and use `external_id` or `email` param to find Reviewer by external (Shopify) ID or by email of the Reviewer. |
+| `external_id` | `number` | No | External (Shopify) ID of the resource. Note: this is NOT internal ID of Judge.me. |
+| `email` | `string` | No | — |
+| `reviewer` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviewer full type">
+
+```ts
+{
+  id: number & number,
+  email: string,
+  name: string,
+  phone?: string,
+  accepts_marketing?: boolean,
+  unsubscribed_at?: string,
+  tags?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviewer full type">
+
+```ts
+{
+  id?: number | null,
+  email?: string | null,
+  name?: string | null,
+  phone?: string | null,
+  tags?: string[] | null,
+  accepts_marketing?: boolean | null,
+  unsubscribed_at?: string | null,
+  external_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Review Requests
+
+### send
+
+`reviewRequests.send`
+
+Send a manual review request. Judge.me POST /api/orders/send_manual_review_request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.judgeme.api.reviewRequests.send({
+	reviewer_name: 'northwind-reviewername',
+	reviewer_email: 'ada@example.com',
+	shopify_product_id: '20c793f8-08b5-53e7-a5ad-3a3461f35736',
+	product_handle: 'northwind-producthandle',
+	fulfilled_at: '2026-04-09T10:00:00Z',
+	quantity: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewer_name` | `string` | Yes | — |
+| `reviewer_email` | `string` | Yes | — |
+| `shopify_product_id` | `string` | Yes | — |
+| `product_handle` | `string` | Yes | — |
+| `fulfilled_at` | `string` | Yes | — |
+| `processed_at` | `string` | No | Optional send date in dd/mm/yyyy format. Blank uses the default schedule. |
+| `quantity` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Reviews
+
+### count
+
+`reviews.count`
+
+Count. Judge.me GET /reviews/count.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.reviews.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewer_id` | `number` | No | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+| `product_id` | `number` | No | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+| `rating` | `1 \| 2 \| 3 \| 4 \| 5` | No | Only include reviews with this rating |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+### create
+
+`reviews.create`
+
+Create. Judge.me POST /reviews.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.judgeme.api.reviews.create({
+	shop_domain: 'example.myshopify.com',
+	platform: 'shopify',
+	email: 'ada@example.com',
+	name: '#1234',
+	rating: 1,
+	body: 'Raw review body. This is not sanitized yet so do not print it out as-is in frontend.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_domain` | `string` | Yes | Domain of the shop |
+| `platform` | `shopify \| woocommerce \| bigcommerce` | Yes | Platform of the shop |
+| `id` | `number` | No | External (Shopify) ID of the Product. Note: this is NOT internal Product ID of Judge.me. If blank, the review is considered as a shop-level review. |
+| `email` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `reviewer_name_format` | `"" \| last_initial \| all_initials \| anonymous` | No | How the `reviewers` want to show their name publicly. Default is showing full name. `Stores` can also choose how they want to display reviewer’s names in all reviews on their stores. When showing reviews, Judge.me will choose the most restrictive option between reviewer's option and store’s option. For example, if a reviewer set their display format as all_initials while the store sets the format as last_initial, we will show the reviewer’s name as all initials, which is J.S., not John S.. |
+| `rating` | `1 \| 2 \| 3 \| 4 \| 5` | Yes | — |
+| `title` | `string` | No | — |
+| `body` | `string` | Yes | — |
+| `cf_answers` | `object[]` | No | Answers to the shop's custom forms |
+| `picture_urls` | `string[]` | No | — |
+| `ip_addr` | `string` | No | IP address of the reviewer, used to display location of the review. If blank, Judge.me will use IP address that makes the API request |
+
+<AccordionGroup>
+<Accordion title="cf_answers full type">
+
+```ts
+{
+  cf_question_id: number,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Judge.me accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`reviews.get`
+
+Get. Judge.me GET /reviews/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.reviews.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Judge.me internal ID of the Review |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="review full type">
+
+```ts
+{
+  id?: number | null,
+  title?: string | null,
+  body?: string | null,
+  rating?: number | null,
+  pinned?: boolean | null,
+  product_external_id?: number | null,
+  product_title?: string | null,
+  product_handle?: string | null,
+  reviewer?: {
+    id?: number | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    tags?: string[] | null,
+    accepts_marketing?: boolean | null,
+    unsubscribed_at?: string | null,
+    external_id?: number | null
+  } | null,
+  source?: string | null,
+  curated?: string | null,
+  hidden?: boolean | null,
+  verified?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ip_address?: string | null,
+  has_published_pictures?: boolean | null,
+  has_published_videos?: boolean | null,
+  pictures?: {
+    hidden?: boolean | null,
+    urls?: {
+      small?: string | null,
+      compact?: string | null,
+      huge?: string | null,
+      original?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`reviews.list`
+
+Index. Judge.me GET /reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.reviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | For pagination |
+| `page` | `number` | No | For pagination |
+| `reviewer_id` | `number` | No | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+| `product_id` | `number` | No | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+| `rating` | `1 \| 2 \| 3 \| 4 \| 5` | No | Only include reviews with this rating |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `reviews` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```ts
+{
+  id?: number | null,
+  title?: string | null,
+  body?: string | null,
+  rating?: number | null,
+  pinned?: boolean | null,
+  product_external_id?: number | null,
+  product_title?: string | null,
+  product_handle?: string | null,
+  reviewer?: {
+    id?: number | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    tags?: string[] | null,
+    accepts_marketing?: boolean | null,
+    unsubscribed_at?: string | null,
+    external_id?: number | null
+  } | null,
+  source?: string | null,
+  curated?: string | null,
+  hidden?: boolean | null,
+  verified?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ip_address?: string | null,
+  has_published_pictures?: boolean | null,
+  has_published_videos?: boolean | null,
+  pictures?: {
+    hidden?: boolean | null,
+    urls?: {
+      small?: string | null,
+      compact?: string | null,
+      huge?: string | null,
+      original?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`reviews.update`
+
+Update. Judge.me PUT /reviews/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.judgeme.api.reviews.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Judge.me internal ID of the Review |
+| `curated` | `string` | No | value is either ok or spam: ok is for publish reviews, spam is for hide review |
+| `hidden` | `boolean` | No | Whether the review is archived (moved to the Archived tab in the Reviews dashboard). An archived review is never published on the storefront, so the two fields move together: - `hidden: true` on its own also sets **curated** to `spam`. - `curated: "ok"` on its own also sets **hidden** to `false`. - Sending `hidden: true` together with `curated: "ok"` is contradictory and returns a 422. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## Settings
+
+### get
+
+`settings.get`
+
+Index. Judge.me GET /settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.settings.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setting_keys[]` | `string[]` | No | Array of keys of settings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings` | `object \| null` | No | An key-value-pair object whose keys are setting keys, values are the value of each setting |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Shops
+
+### delete
+
+`shops.delete`
+
+Uninstall shop from Judge.me. Judge.me DELETE /shops.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.judgeme.api.shops.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+### get
+
+`shops.get`
+
+Get current shop's info. Judge.me GET /shops/info.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.shops.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+### update
+
+`shops.update`
+
+Update current shop. Judge.me PUT /shops.
+
+**Risk:** `write`
+
+```ts
+await corsair.judgeme.api.shops.update({ body: 'Raw review body. This is not sanitized yet so do not print it out as-is in frontend.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Create. Judge.me POST /webhooks.
+
+**Risk:** `write`
+
+```ts
+await corsair.judgeme.api.webhooks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | No | After a webhook consumer (i.e. a 3rd-party app) create a webhook in Judge.me with a `key` and a `url`, Judge.me will send a POST request to the webhook's `url` when an event associated with `key` happens. |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```ts
+{
+  key: widget/settings/updated | widget/review_widget/updated | widget/preview_badge/updated | widget/all_reviews_count/updated | widget/all_reviews_rating/updated | widget/shop_reviews_count/updated | widget/shop_reviews_rating/updated | widget/verified_badge/updated | widget/all_reviews_page/updated | widget/featured_carousel/updated | widget/reviews_tab/updated | widget/html_miracle/updated | review/created | review/updated | review/created_fail,
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number \| null` | No | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+| `shop_domain` | `string \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```ts
+{
+  id?: number | null,
+  failure_count?: number | null,
+  key?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createMany
+
+`webhooks.createMany`
+
+Bulk Create. Judge.me POST /webhooks/bulk_create.
+
+**Risk:** `write`
+
+```ts
+await corsair.judgeme.api.webhooks.createMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```ts
+{
+  key: widget/settings/updated | widget/review_widget/updated | widget/preview_badge/updated | widget/all_reviews_count/updated | widget/all_reviews_rating/updated | widget/shop_reviews_count/updated | widget/shop_reviews_rating/updated | widget/verified_badge/updated | widget/all_reviews_page/updated | widget/featured_carousel/updated | widget/reviews_tab/updated | widget/html_miracle/updated | review/created | review/updated | review/created_fail,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Judge.me accepted the call; it answered with no body. |
+
+
+
+---
+
+### deleteMany
+
+`webhooks.deleteMany`
+
+Delete. Judge.me DELETE /webhooks.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.judgeme.api.webhooks.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `widget/settings/updated \| widget/review_widget/updated \| widget/preview_badge/updated \| widget/all_reviews_count/updated \| widget/all_reviews_rating/updated \| widget/shop_reviews_count/updated \| widget/shop_reviews_rating/updated \| widget/verified_badge/updated \| widget/all_reviews_page/updated \| widget/featured_carousel/updated \| widget/reviews_tab/updated \| widget/html_miracle/updated \| review/created \| review/updated \| review/created_fail` | No | — |
+| `url` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Get. Judge.me GET /webhooks/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.webhooks.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Judge.me internal ID of the Webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number \| null` | No | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+| `shop_domain` | `string \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```ts
+{
+  id?: number | null,
+  failure_count?: number | null,
+  key?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+Index. Judge.me GET /webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number \| null` | No | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+| `shop_domain` | `string \| null` | No | — |
+| `webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```ts
+{
+  id?: number | null,
+  failure_count?: number | null,
+  key?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Update. Judge.me PUT /webhooks/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.judgeme.api.webhooks.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Judge.me internal ID of the Webhook |
+| `webhook` | `object` | No | After a webhook consumer (i.e. a 3rd-party app) create a webhook in Judge.me with a `key` and a `url`, Judge.me will send a POST request to the webhook's `url` when an event associated with `key` happens. |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```ts
+{
+  key: widget/settings/updated | widget/review_widget/updated | widget/preview_badge/updated | widget/all_reviews_count/updated | widget/all_reviews_rating/updated | widget/shop_reviews_count/updated | widget/shop_reviews_rating/updated | widget/verified_badge/updated | widget/all_reviews_page/updated | widget/featured_carousel/updated | widget/reviews_tab/updated | widget/html_miracle/updated | review/created | review/updated | review/created_fail,
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number \| null` | No | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+| `shop_domain` | `string \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```ts
+{
+  id?: number | null,
+  failure_count?: number | null,
+  key?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Widgets
+
+### countAllReviews
+
+`widgets.countAllReviews`
+
+Total number of all reviews. Judge.me GET /widgets/all_reviews_count.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.countAllReviews({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+### countShopReviews
+
+`widgets.countShopReviews`
+
+Total number of shop-level reviews. Judge.me GET /widgets/shop_reviews_count.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.countShopReviews({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+### getAllReviewsPage
+
+`widgets.getAllReviewsPage`
+
+All Reviews Page. Judge.me GET /widgets/all_reviews_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.getAllReviewsPage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | For pagination |
+| `review_type` | `product-reviews \| shop-reviews` | No | Whether to show product reviews, or shop reviews, default to product reviews |
+
+
+
+**Output:** `any`
+
+
+---
+
+### getAllReviewsRating
+
+`widgets.getAllReviewsRating`
+
+Average rating of all reviews. Judge.me GET /widgets/all_reviews_rating.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.getAllReviewsRating({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+### getFeaturedCarousel
+
+`widgets.getFeaturedCarousel`
+
+Featured Reviews Carousel. Judge.me GET /widgets/featured_carousel.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.getFeaturedCarousel({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+### getPreviewBadge
+
+`widgets.getPreviewBadge`
+
+Product Preview Badge. Judge.me GET /widgets/preview_badge.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.getPreviewBadge({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | No | — |
+| `external_id` | `number` | No | External (Shopify) ID of the Product. Note: this is NOT internal Product ID of Judge.me. |
+| `id` | `number` | No | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Judge.me answered with. |
+
+
+
+---
+
+### getProductReviews
+
+`widgets.getProductReviews`
+
+Product Review Widget. Judge.me GET /widgets/product_review.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.getProductReviews({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | No | — |
+| `external_id` | `number` | No | External (Shopify) ID of the Product. Note: this is NOT internal Product ID of Judge.me. |
+| `id` | `number` | No | Judge.me internal ID of the resource. Note: this ID is from Judge.me internally. |
+| `page` | `number` | No | For pagination |
+| `per_page` | `number` | No | For pagination |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Judge.me answered with. |
+
+
+
+---
+
+### getReviewsTab
+
+`widgets.getReviewsTab`
+
+Floating Reviews Tab. Judge.me GET /widgets/reviews_tab.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.getReviewsTab({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | For pagination |
+| `per_page` | `number` | No | For pagination |
+| `review_type` | `product-reviews \| shop-reviews` | No | Whether to show product reviews, or shop reviews, default to product reviews |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Judge.me answered with. |
+
+
+
+---
+
+### getSettings
+
+`widgets.getSettings`
+
+Widget settings of the shop. Judge.me GET /widgets/settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+### getShopReviewsRating
+
+`widgets.getShopReviewsRating`
+
+Average rating of shop-level reviews. Judge.me GET /widgets/shop_reviews_rating.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.getShopReviewsRating({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+### getVerifiedBadge
+
+`widgets.getVerifiedBadge`
+
+Verified Reviews Count Badge. Judge.me GET /widgets/verified_badge.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.getVerifiedBadge({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+### renderHtml
+
+`widgets.renderHtml`
+
+Miracle HTML 🪄. Judge.me GET /widgets/html_miracle.
+
+**Risk:** `read`
+
+```ts
+await corsair.judgeme.api.widgets.renderHtml({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
