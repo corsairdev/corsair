@@ -36,28 +36,54 @@ const inbound = signature
 		Boolean(payload.sender || payload.recipient || payload['message-url']),
 	);
 
-/** Decode form posts before handing them to Corsair's JSON webhook entry point. */
+// Allow for Mailgun's message size and the surrounding HTTP encoding.
+const MAX_WEBHOOK_BODY_BYTES = 40 * 1024 * 1024;
+
+export class MailgunWebhookBodyTooLargeError extends Error {
+	constructor() {
+		super('Mailgun webhook body exceeds 40 MiB');
+		this.name = 'MailgunWebhookBodyTooLargeError';
+	}
+}
+
+/** Decode a bounded Mailgun webhook body before Corsair matches it. */
 export async function parseMailgunWebhookBody(
 	request: Request,
 ): Promise<string | Record<string, string | Blob | Array<string | Blob>>> {
-	const mediaType = request.headers
-		.get('content-type')
-		?.split(';', 1)[0]
-		?.trim()
-		.toLowerCase();
+	if (Number(request.headers.get('content-length')) > MAX_WEBHOOK_BODY_BYTES) {
+		throw new MailgunWebhookBodyTooLargeError();
+	}
+	let bytes = 0;
+	const stream = request.body?.pipeThrough(
+		new TransformStream<Uint8Array, Uint8Array>({
+			transform(chunk, controller) {
+				bytes += chunk.byteLength;
+				if (bytes > MAX_WEBHOOK_BODY_BYTES) {
+					controller.error(new MailgunWebhookBodyTooLargeError());
+					return;
+				}
+				controller.enqueue(chunk);
+			},
+		}),
+	);
+	const contentType = request.headers.get('content-type') ?? '';
+	const input = new Response(stream, {
+		headers: { 'content-type': contentType },
+	});
+	const mediaType = contentType.split(';', 1)[0]?.trim().toLowerCase();
 	if (
 		mediaType !== 'multipart/form-data' &&
 		mediaType !== 'application/x-www-form-urlencoded'
 	) {
-		return request.text();
+		return input.text();
 	}
-	const form = await request.formData();
-	return Object.fromEntries(
-		[...new Set(form.keys())].map((name) => {
-			const values = form.getAll(name);
-			return [name, values.length === 1 ? (values[0] ?? values) : values];
-		}),
-	);
+	const fields = new Map<string, string | Blob | Array<string | Blob>>();
+	for (const [name, value] of await input.formData()) {
+		const previous = fields.get(name);
+		if (Array.isArray(previous)) previous.push(value);
+		else fields.set(name, previous === undefined ? value : [previous, value]);
+	}
+	return Object.fromEntries(fields);
 }
 
 function decode(payload: unknown): unknown {

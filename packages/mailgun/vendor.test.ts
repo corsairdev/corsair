@@ -4,7 +4,11 @@ import { ApiError } from 'corsair/http';
 import { createMailgunOperation } from './endpoints';
 import { mailgunEndpointMeta } from './endpoints/catalog';
 import type { MailgunContext } from './index';
-import { mailgun, parseMailgunWebhookBody } from './index';
+import {
+	MailgunWebhookBodyTooLargeError,
+	mailgun,
+	parseMailgunWebhookBody,
+} from './index';
 import { mailgunWebhooks, matchMailgunTenant } from './webhooks';
 
 const context = {
@@ -201,6 +205,8 @@ it('parses both provider form formats before webhook matching', async () => {
 		new File(['invoice'], 'invoice.txt', { type: 'text/plain' }),
 	);
 	for (const body of [new URLSearchParams(entries), multipart]) {
+		body.append('tag', 'invoices');
+		body.append('tag', 'receipts');
 		const http = new Request('https://northwind.test/webhook', {
 			method: 'POST',
 			body,
@@ -212,6 +218,7 @@ it('parses both provider form formats before webhook matching', async () => {
 		);
 		expect(result).toMatchObject({
 			action: 'routes.forward',
+			body: { tag: ['invoices', 'receipts'] },
 			response: { success: true },
 		});
 		if (body === multipart) {
@@ -222,6 +229,29 @@ it('parses both provider form formats before webhook matching', async () => {
 			await expect((attachment as File).text()).resolves.toBe('invoice');
 		}
 	}
+});
+
+it('rejects oversized webhook bodies even when Content-Length understates the size', async () => {
+	const chunk = new Uint8Array(1024 * 1024);
+	let remaining = 41;
+	const body = new ReadableStream<Uint8Array>({
+		pull(controller) {
+			if (remaining-- > 0) controller.enqueue(chunk);
+			else controller.close();
+		},
+	});
+	const request = new Request('https://northwind.test/webhook', {
+		method: 'POST',
+		headers: {
+			'content-type': 'application/x-www-form-urlencoded',
+			'content-length': '1',
+		},
+		body,
+		duplex: 'half',
+	} as RequestInit & { duplex: 'half' });
+	await expect(parseMailgunWebhookBody(request)).rejects.toBeInstanceOf(
+		MailgunWebhookBodyTooLargeError,
+	);
 });
 
 it('sends repeated route fields and redacts echoed form values', async () => {
