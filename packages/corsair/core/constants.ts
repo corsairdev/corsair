@@ -18,6 +18,7 @@ export const BaseProviders = [
 	'abuseipdb',
 	'abyssale',
 	'accrediblecertificates',
+	'accuweather',
 	'activecampaign',
 	'activetrail',
 	'addressfinder',
@@ -975,6 +976,7 @@ export const ProviderDisplayNames = {
 	abuseipdb: 'AbuseIPDB',
 	abyssale: 'Abyssale',
 	accrediblecertificates: 'Accredible Certificates',
+	accuweather: 'AccuWeather',
 	activecampaign: 'ActiveCampaign',
 	activetrail: 'Active Trail',
 	addressfinder: 'Addressfinder',
@@ -1939,6 +1941,7 @@ export type AllProviders =
 	| 'abuseipdb'
 	| 'abyssale'
 	| 'accrediblecertificates'
+	| 'accuweather'
 	| 'activecampaign'
 	| 'activetrail'
 	| 'addressfinder'
