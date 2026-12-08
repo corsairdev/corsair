@@ -19,22 +19,45 @@ const headersOnly = {
 	payload: { headers: [{ name: 'Subject', value: 'Hi' }] },
 };
 
-function setup(stored: boolean) {
+const stored = {
+	id: 'm1',
+	subject: 'Hi',
+	body: 'hello body',
+	labelIds: ['INBOX', 'UNREAD'],
+	snippet: 'old',
+};
+
+function setup(isStored: boolean) {
 	const messages = {
-		existsByEntityId: jest.fn(async () => stored),
+		findByEntityId: jest.fn(async () => (isStored ? { data: stored } : null)),
 		upsertByEntityId: jest.fn(),
 	};
 	return { messages, ctx: { db: { messages } } as never };
 }
 
 describe('messages.get write-through', () => {
-	it.each(['metadata', 'minimal'] as const)(
-		'%s get leaves a stored row intact',
-		async (format) => {
-			request.mockResolvedValueOnce(headersOnly as never);
+	it.each([
+		['metadata', headersOnly],
+		['minimal', headersOnly],
+		['raw', { id: 'm1', raw: 'abc', labelIds: ['INBOX'], snippet: 'new' }],
+	] as const)(
+		'%s get keeps the stored body and refreshes labels',
+		async (format, response) => {
+			request.mockResolvedValueOnce({
+				...response,
+				labelIds: ['INBOX'],
+				snippet: 'new',
+			} as never);
 			const { messages, ctx } = setup(true);
 			await get(ctx, { id: 'm1', format });
-			expect(messages.upsertByEntityId).not.toHaveBeenCalled();
+			expect(messages.upsertByEntityId).toHaveBeenCalledWith(
+				'm1',
+				expect.objectContaining({
+					body: 'hello body',
+					labelIds: ['INBOX'],
+					snippet: 'new',
+				}),
+			);
 		},
 	);
 
