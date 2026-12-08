@@ -1,0 +1,4965 @@
+---
+title: "ChartMogul API reference"
+sidebarTitle: "API"
+description: "API reference for the ChartMogul plugin in Corsair: every `chartmogul.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### ping
+
+`account.ping`
+
+Check API credentials. ChartMogul GET /v1/ping.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.account.ping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## Contacts
+
+### create
+
+`contacts.create`
+
+Create a Contact. ChartMogul POST /v1/contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.contacts.create({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | The ChartMogul UUID of the customer for the contact you’re creating |
+| `data_source_uuid` | `string` | Yes | The custom source UUID where you want to store this contact record. If an associated customer record does not exist in the defined custom source, ChartMogul creates one automatically and merges it into the customer you're adding the contact to. This allows you to add contacts to any custom source in your ChartMogul account, even sources where the customer you're adding the contact to has no prior relationship. |
+| `external_id` | `string` | No | A unique identifier specified by you for the contact. Typically an identifier from your internal system. Accepts alphanumeric characters. |
+| `position` | `number` | No | Sets the position of the contact in the UI. The first contact has a position of 1. If the number is higher than the number of contacts associated with this customer then the position itself is used as-is. |
+| `first_name` | `string` | No | The first name of the contact |
+| `last_name` | `string` | No | The last name of the contact |
+| `title` | `string` | No | The job title of the contact, e.g. “CEO” |
+| `email` | `string` | No | The contact’s email address. Needs to be unique for the customer. |
+| `phone` | `string` | No | The contact’s phone number |
+| `linked_in` | `string` | No | The URL of the contact’s LinkedIn profile |
+| `twitter` | `string` | No | The URL of the contact’s Twitter profile |
+| `notes` | `string` | No | Additional notes or comments about the contact. Newline can be appended with \\n in the string. |
+| `last_seen` | `string` | No | A timestamp of when the contact was last active, in the ISO 8601 format. Currently unavailable for our client libraries . |
+| `custom` | `object[]` | No | — |
+| `overrides` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  title?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `linked_in` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  Facebook?: string | null,
+  date_of_birth?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  title?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`contacts.delete`
+
+Delete a Contact. ChartMogul DELETE /v1/contacts/&#123;contact_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.contacts.delete({ contact_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`contacts.get`
+
+Retrieve a Contact. ChartMogul GET /v1/contacts/&#123;contact_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.contacts.get({ contact_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+| `with_overrides` | `boolean` | No | When true , the response includes an overrides object flagging the contact’s currently overridden fields. |
+| `attributes_with_history` | `string` | No | A comma-separated list of contact field names: first_name , last_name , email , title , phone , linked_in , twitter , or notes . The response then includes a historical_values object with the edit history of each listed field. Contact custom attributes are not supported. Unknown names fail the request with a 422. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `linked_in` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+| `historical_values` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  Facebook?: string | null,
+  date_of_birth?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  title?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="historical_values full type">
+
+```ts
+{
+  title?: {
+    value?: string | null,
+    update_performed_at?: string | null,
+    update_performed_by?: string | null,
+    initial?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`contacts.list`
+
+List Contacts. ChartMogul GET /v1/contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email address of the contact you want to retrieve. |
+| `customer_external_id` | `string` | No | The unique external identifier of the customer whose contacts you want to retrieve. |
+| `customer_uuid` | `string` | No | The UUID of the customer to whom the contacts belong. Use this to only include contacts for a specific customer. |
+| `data_source_uuid` | `string` | No | The UUID of the source which the contacts belong to. Use this only include contacts that belong to a specific source. |
+| `cursor` | `string` | No | A value that fetches the next page of contacts. To fetch the next page of contacts, set cursor to the value received in the previous page response. |
+| `per_page` | `string` | No | A limit on the number of contacts to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### merge
+
+`contacts.merge`
+
+Merge Contacts. ChartMogul POST /v1/contacts/&#123;contact_uuid_into&#125;/merge/&#123;contact_uuid_from&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.contacts.merge({ contact_uuid_into: 'northwind-contactuuidinto', contact_uuid_from: 'northwind-contactuuidfrom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid_into` | `string` | Yes | — |
+| `contact_uuid_from` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `linked_in` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  Facebook?: string | null,
+  date_of_birth?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`contacts.update`
+
+Update a Contact. ChartMogul PATCH /v1/contacts/&#123;contact_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.contacts.update({ contact_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+| `external_id` | `string` | No | A unique identifier specified by you for the contact. Typically an identifier from your internal system. Accepts alphanumeric characters. |
+| `first_name` | `string` | No | The first name of the contact |
+| `last_name` | `string` | No | The last name of the contact |
+| `position` | `number` | No | Sets the position of the contact in the UI. The first contact has a position of 1. If the number is higher than the number of contacts associated with this customer then the position itself is used as-is. |
+| `title` | `string` | No | The job title of the contact, e.g. "CEO" |
+| `email` | `string` | No | The contact's email address. Needs to be unique for the customer. |
+| `phone` | `string` | No | The contact's phone number |
+| `linked_in` | `string` | No | The URL of the contact's LinkedIn profile |
+| `twitter` | `string` | No | The URL of the contact's Twitter profile |
+| `notes` | `string` | No | Additional notes or comments about the contact. Newline can be appended with \\n in the string. |
+| `last_seen` | `string` | No | A timestamp of when the contact was last active, in the ISO 8601 format. Currently unavailable for our client libraries . |
+| `custom` | `object[]` | No | — |
+| `overrides` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  title?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `linked_in` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `custom` | `object[] \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  title?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Customers
+
+### addContact
+
+`customers.addContact`
+
+Add a Contact to Customer. ChartMogul POST /v1/customers/&#123;customer_uuid&#125;/contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.customers.addContact({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `data_source_uuid` | `string` | Yes | The custom source UUID of the customer for the contact you’re creating. An error is returned if the customer isn’t associated with this source. |
+| `external_id` | `string` | No | A unique identifier specified by you for the contact. Typically an identifier from your internal system. Accepts alphanumeric characters. |
+| `position` | `number` | No | Sets the position of the contact in the UI. The first contact has a position of 1. If the number is higher than the number of contacts associated with this customer then the position itself is used as-is. |
+| `first_name` | `string` | No | The first name of the contact |
+| `last_name` | `string` | No | The last name of the contact |
+| `title` | `string` | No | The job title of the contact, e.g. "CEO" |
+| `email` | `string` | No | The contact's email address. Needs to be unique for the customer. |
+| `phone` | `string` | No | The contact's phone number |
+| `linked_in` | `string` | No | The URL of the contact's LinkedIn profile |
+| `twitter` | `string` | No | The URL of the contact's Twitter profile |
+| `notes` | `string` | No | Additional notes or comments about the contact. Newline can be appended with \\n in the string. |
+| `custom` | `object[]` | No | — |
+| `overrides` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  title?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `linked_in` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  Facebook?: string | null,
+  date_of_birth?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  title?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### attributes
+
+`customers.attributes`
+
+Add Custom Attributes to a Customer. ChartMogul POST /v1/customers/&#123;customer_uuid&#125;/attributes/custom.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.customers.attributes({
+	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	custom: [{ type: 'String', key: 'channel', value: 'Facebook' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `custom` | `object[]` | Yes | — |
+| `overrides` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  type: string,
+  key: string,
+  value: string | number | boolean,
+  source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  custom?: {
+    channel?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom` | `object \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  CAC?: number | null,
+  utmCampaign?: string | null,
+  convertedAt?: string | null,
+  pro?: boolean | null,
+  salesRep?: string | null,
+  channel?: string | null,
+  age?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  custom?: {
+    channel?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`customers.create`
+
+Create a Customer. ChartMogul POST /v1/customers.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.customers.create({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', external_id: '0bcb0cd1-5dd2-5ec0-a360-c5f28e79ae63' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | The ChartMogul UUID of the source that this customer is from. |
+| `external_id` | `string` | Yes | A unique identifier specified by you, typically one from your internal system. Accepts alphanumeric characters only. |
+| `company` | `string` | No | The customer’s company or organisation. |
+| `country` | `string` | No | Country code of customer’s location as per ISO-3166 alpha-2 standard, e.g. US or DE . |
+| `state` | `string` | No | The US state where the customer is located—the US state code as per the ISO-3166-2 standard. For example, US-CA or US-NY . |
+| `city` | `string` | No | City of the customer’s location. |
+| `zip` | `string` | No | Zip code of the customer’s location. |
+| `lead_created_at` | `string` | No | Time at which this customer was established as a lead. Must be an ISO 8601 -formatted time, in the past. The timezone defaults to UTC unless otherwise specified. |
+| `free_trial_started_at` | `string` | No | Time at which this customer started a free trial of your product or service. Must be an ISO 8601 -formatted time, in the past. The timezone defaults to UTC unless otherwise specified. This is expected to be the same as or after the lead_created_at value. |
+| `attributes` | `object` | No | — |
+| `owner` | `string` | No | The email address of the team member who owns this customer. A team member with this email must already exist. |
+| `primary_contact` | `object` | No | — |
+| `lead_status` | `string` | No | The customer’s lead status . One of New Lead , Working Lead , Qualified Lead , or Unqualified Lead . If you send both status and lead_status , ChartMogul uses lead_status . |
+| `website_url` | `string` | No | The URL of the customer’s website. The protocol is optional and defaults to https:// . |
+| `overrides` | `object` | No | — |
+| `name` | `string` | No | — |
+| `email` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```ts
+{
+  tags?: string[],
+  custom?: {
+    type?: string,
+    key?: string,
+    value?: string,
+    source?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="primary_contact full type">
+
+```ts
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  title?: string,
+  phone?: string,
+  linked_in?: string,
+  twitter?: string,
+  notes?: string
+}
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  company?: boolean,
+  address?: boolean,
+  attributes?: {
+    custom?: {
+      channel?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `external_ids` | `string[] \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `data_source_uuids` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `lead_status` | `string \| null` | No | — |
+| `free_subscriber_status` | `string \| null` | No | — |
+| `trial_subscriber_status` | `string \| null` | No | — |
+| `paid_subscriber_status` | `string \| null` | No | — |
+| `lead_created_at` | `string \| null` | No | — |
+| `free_trial_started_at` | `string \| null` | No | — |
+| `customer-since` | `any \| null` | No | — |
+| `zip` | `any \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `attributes` | `object \| null` | No | — |
+| `mrr` | `number \| null` | No | — |
+| `arr` | `number \| null` | No | — |
+| `billing-system-type` | `string \| null` | No | — |
+| `billing-system-url` | `any \| null` | No | — |
+| `chartmogul-url` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `currency-sign` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `website_url` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```ts
+{
+  address_zip?: any | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```ts
+{
+  tags?: string[] | null,
+  custom?: {
+    channel?: string | null,
+    age?: number | null
+  } | null,
+  stripe?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  company?: boolean | null,
+  address?: boolean | null,
+  attributes?: {
+    custom?: {
+      channel?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`customers.delete`
+
+Delete a Customer. ChartMogul DELETE /v1/customers/&#123;customer_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.customers.delete({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `exclude` | `boolean` | No | If true , also adds the customer to your account's exclude list, so the customer isn't imported again from any of their data sources. You can see excluded customers with List Excluded Customers and bring them back with Re-include an Excluded Customer . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+### findByEmail
+
+`customers.findByEmail`
+
+List Customers by Email. ChartMogul GET /v1/customers/search.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.customers.findByEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email address of the customer you are searching for. Specified as a query parameter in the request URL. |
+| `with_associated_emails` | `boolean` | No | When set to true , include not only customers that have the specified email on the customer record itself, but also customers that have any associated contact with the specified email address. If omitted or set to false , only customers whose email matches the query email are returned. |
+| `cursor` | `string` | No | A value that fetches the next page of Customers. To fetch the next page of Customers, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of customers to return per page. The default and maximum value is 200 . |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`customers.get`
+
+Retrieve a Customer. ChartMogul GET /v1/customers/&#123;customer_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.customers.get({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `with_overrides` | `boolean` | No | When true , the response includes an overrides object flagging the customer’s currently overridden fields. |
+| `attributes_with_history` | `string` | No | A comma-separated list of attribute names. The response then includes a historical_values object with the edit history of each listed attribute. Standard fields are named as in this reference — company , owner , website_url , lead_created_at , free_trial_started_at , status , and address , which covers city , state , country , and zip as one attribute; custom attributes go by their namespaced name, e.g. custom.channel . Unknown names fail the request with a 422. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `external_ids` | `string[] \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `data_source_uuids` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `lead_created_at` | `any \| null` | No | — |
+| `free_trial_started_at` | `any \| null` | No | — |
+| `lead_status` | `string \| null` | No | — |
+| `free_subscriber_status` | `string \| null` | No | — |
+| `trial_subscriber_status` | `string \| null` | No | — |
+| `paid_subscriber_status` | `string \| null` | No | — |
+| `customer-since` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `attributes` | `object \| null` | No | — |
+| `mrr` | `number \| null` | No | — |
+| `arr` | `number \| null` | No | — |
+| `billing-system-type` | `string \| null` | No | — |
+| `billing-system-url` | `string \| null` | No | — |
+| `chartmogul-url` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `currency-sign` | `string \| null` | No | — |
+| `owner` | `any \| null` | No | — |
+| `website_url` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+| `historical_values` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```ts
+{
+  address_zip?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```ts
+{
+  tags?: string[] | null,
+  custom?: {
+    CAC?: number | null,
+    utmCampaign?: string | null,
+    convertedAt?: string | null,
+    pro?: boolean | null,
+    salesRep?: string | null
+  } | null,
+  stripe?: {
+    uid?: number | null,
+    coupon?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  website_url?: boolean | null,
+  attributes?: {
+    custom?: {
+      salesRep?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="historical_values full type">
+
+```ts
+{
+  website_url?: {
+    value?: string | null,
+    update_performed_at?: string | null,
+    update_performed_by?: string | null,
+    initial?: boolean | null
+  }[] | null,
+  attributes?: {
+    custom?: {
+      salesRep?: {
+        value?: string | null,
+        update_performed_at?: string | null,
+        update_performed_by?: string | null,
+        initial?: boolean | null
+      }[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`customers.list`
+
+List Customers. ChartMogul GET /v1/customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source with which you want to filter this customer list. |
+| `external_id` | `string` | No | A unique external identifier of the customer that you want to retrieve. |
+| `email` | `string` | No | The email address of the customer you are searching for. Specified as a query parameter in the request URL. |
+| `with_associated_emails` | `boolean` | No | When set to true , include not only customers that have the specified email on the customer record itself, but also customers that have any associated contact with the specified email address. If omitted or set to false , only customers whose email matches the query email are returned. |
+| `status` | `string` | No | A combined field reflecting either the customer’s lead status or subscription status. For leads, use one of New_Lead , Working_Lead , Qualified_Lead , or Unqualified_Lead . For customers, use Active , Past_Due , or Cancelled . |
+| `system` | `string` | No | The billing system that the customers belong to. For example, Stripe , Recurly , or Custom . Returns all customers that have billing data from the specified system. This parameter is case-sensitive. |
+| `cursor` | `string` | No | A value that fetches the next page of Customers. To fetch the next page of Customers, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of customers to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listActivities
+
+`customers.listActivities`
+
+List Customer Activities. ChartMogul GET /v1/customers/&#123;customer_uuid&#125;/activities.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.customers.listActivities({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `cursor` | `string` | No | A value that fetches the next page of Customer Activities. To fetch the next page of Customer Activities, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of customers to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listInvoices
+
+`customers.listInvoices`
+
+List Customer’s Invoices. ChartMogul GET /v1/import/customers/&#123;customer_uuid&#125;/invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.customers.listInvoices({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `cursor` | `string` | No | A value that fetches the next page of Customer's Invoices. To fetch the next page of Customer's Invoices, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of subscriptions to return per page. The default and maximum value is 200 . |
+| `validation_type` | `string` | No | The validation type of the invoices to be retrieved. Accepts the following values: valid , invalid , and all . Based on this value, returns valid, invalid, or both valid and invalid invoices. The default value is valid . This parameter applies to read (GET) requests only. For update and delete operations, the value defaults to all , so records with validation errors can always be found and modified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string \| null` | No | — |
+| `invoices` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### merge
+
+`customers.merge`
+
+Merge Customers. ChartMogul POST /v1/customers/merges.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.customers.merge({
+	from: { customer_uuid: 'cus_f466e33d-ff2b-4a11-8f85-417eb02157a7' },
+	into: { customer_uuid: 'cus_2123290f-09c8-4628-a205-db5596bd58f7' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `object` | Yes | — |
+| `into` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```ts
+{
+  customer_uuid: string
+} | {
+  data_source_uuid: string,
+  external_id: string
+}
+```
+</Accordion>
+
+<Accordion title="into full type">
+
+```ts
+{
+  customer_uuid: string
+} | {
+  data_source_uuid: string,
+  external_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### tags
+
+`customers.tags`
+
+Add Tags to a Customer. ChartMogul POST /v1/customers/&#123;customer_uuid&#125;/attributes/tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.customers.tags({
+	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	tags: ['northwind-tags'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+### unmerge
+
+`customers.unmerge`
+
+Unmerge Customers. ChartMogul POST /v1/customers/unmerges.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.customers.unmerge({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', external_id: '0bcb0cd1-5dd2-5ec0-a360-c5f28e79ae63' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | The ChartMogul UUID of the customer you want to unmerge a data source customer from. |
+| `data_source_uuid` | `string` | Yes | The source UUID of the customer you want to unmerge into their own record. |
+| `external_id` | `string` | Yes | The external ID of the customer you want to unmerge into their own record. |
+| `move_to_new_customer` | `string[]` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### update
+
+`customers.update`
+
+Update a Customer. ChartMogul PATCH /v1/customers/&#123;customer_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.customers.update({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `company` | `string` | No | The customer’s company or organization. |
+| `lead_created_at` | `string` | No | Time at which this customer was established as a lead. Must be an ISO 8601 -formatted time in the past. The timezone defaults to UTC unless otherwise specified. |
+| `free_trial_started_at` | `string` | No | Time at which this customer started a free trial of your product or service. Must be an ISO 8601 -formatted time in the past. The timezone defaults to UTC unless otherwise specified. This is expected to be the same as or after the lead_created_at value. |
+| `zip` | `string` | No | Zip code of the customer’s location. |
+| `city` | `string` | No | City of the customer’s location. |
+| `state` | `string` | No | The US state where the customer is located—the US state code as per the ISO-3166-2 standard. For example, US-CA or US-NY . |
+| `country` | `string` | No | Country code of customer’s location as per ISO-3166 alpha-2 standard. |
+| `attributes` | `object` | No | — |
+| `owner` | `string` | No | Email address of the team member. |
+| `primary_contact` | `object` | No | — |
+| `lead_status` | `string` | No | The customer’s lead status . One of New Lead , Working Lead , Qualified Lead , or Unqualified Lead . If you send both status and lead_status , ChartMogul uses lead_status . |
+| `website_url` | `string` | No | The URL of the customer’s website, starting with either “https://” or “http://”. If you provide the domain name only, such as “example.com”, ChartMogul will add “https://” at the beginning. |
+| `overrides` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```ts
+{
+  tags?: string[],
+  custom?: {
+    CAC?: number,
+    channel?: {
+      value?: string,
+      source?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="primary_contact full type">
+
+```ts
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  title?: string,
+  phone?: string,
+  linked_in?: string,
+  twitter?: string,
+  notes?: string
+}
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  owner?: boolean,
+  address?: boolean,
+  attributes?: {
+    custom?: {
+      channel?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `data_source_uuids` | `string[] \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `external_ids` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `lead_created_at` | `string \| null` | No | — |
+| `free_trial_started_at` | `string \| null` | No | — |
+| `customer-since` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `lead_status` | `string \| null` | No | — |
+| `free_subscriber_status` | `string \| null` | No | — |
+| `trial_subscriber_status` | `string \| null` | No | — |
+| `paid_subscriber_status` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `attributes` | `object \| null` | No | — |
+| `mrr` | `number \| null` | No | — |
+| `arr` | `number \| null` | No | — |
+| `billing-system-url` | `string \| null` | No | — |
+| `chartmogul-url` | `string \| null` | No | — |
+| `billing-system-type` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `currency-sign` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `website_url` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```ts
+{
+  address_zip?: string | null,
+  city?: string | null,
+  country?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```ts
+{
+  custom?: {
+    CAC?: number | null,
+    SalesRep?: string | null
+  } | null,
+  stripe?: {
+  } | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```ts
+{
+  owner?: boolean | null,
+  address?: boolean | null,
+  attributes?: {
+    custom?: {
+      channel?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Invoices
+
+### create
+
+`invoices.create`
+
+Import Invoices. ChartMogul POST /v1/import/customers/&#123;customer_uuid&#125;/invoices.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.invoices.create({
+	customer_uuid: 'cus_f466e33d-ff2b-4a11-8f85-417eb02157a7',
+	invoices: [{
+		external_id: 'inv_0001',
+		date: '2025-11-10 00:00:00',
+		currency: 'USD',
+		customer_external_id: 'cus_0001',
+		data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430',
+		line_items: [{
+			type: 'one_time',
+			description: 'Setup Fees',
+			amount_in_cents: 2500,
+			quantity: 1,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `invoices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```ts
+{
+  external_id: string,
+  date: string,
+  currency: string,
+  due_date?: string,
+  customer_external_id?: string,
+  data_source_uuid?: string,
+  line_items: {
+    type: string,
+    subscription_external_id?: string,
+    subscription_set_external_id?: string,
+    plan_uuid?: string,
+    service_period_start?: string,
+    service_period_end?: string,
+    amount_in_cents: number,
+    prorated?: boolean,
+    proration_type?: string,
+    quantity?: number,
+    discount_code?: string,
+    discount_amount_in_cents?: number,
+    tax_amount_in_cents?: number,
+    transaction_fees_in_cents?: number,
+    transaction_fees_currency?: string,
+    discount_description?: string,
+    event_order?: number,
+    account_code?: string,
+    usage_quantity?: number,
+    plan_external_id?: string,
+    cancelled_at?: string,
+    description?: string,
+    external_id?: string
+  }[],
+  transactions?: {
+    date: string,
+    type: string,
+    result: string,
+    external_id?: string,
+    amount_in_cents?: number,
+    transaction_fees_in_cents?: number,
+    transaction_fees_currency?: string
+  }[],
+  collection_method?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```ts
+{
+  uuid?: string | null,
+  external_id?: string | null,
+  date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  customer_external_id?: string | null,
+  collection_method?: any | null,
+  status?: string | null,
+  errors?: {
+  } | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null,
+  line_items?: {
+    uuid?: string | null,
+    external_id?: any | null,
+    type?: string | null,
+    amount_in_cents?: number | null,
+    quantity?: number | null,
+    discount_code?: string | null,
+    discount_amount_in_cents?: number | null,
+    tax_amount_in_cents?: number | null,
+    transaction_fees_in_cents?: number | null,
+    account_code?: any | null,
+    plan_uuid?: string | null,
+    plan_external_id?: string | null,
+    transaction_fees_currency?: string | null,
+    discount_description?: string | null,
+    event_order?: number | null,
+    balance_transfer?: any | null,
+    subscription_uuid?: string | null,
+    subscription_external_id?: string | null,
+    subscription_set_external_id?: string | null,
+    prorated?: boolean | null,
+    proration_type?: string | null,
+    service_period_start?: string | null,
+    service_period_end?: string | null,
+    disabled?: boolean | null,
+    disabled_at?: any | null,
+    disabled_by?: any | null,
+    user_created?: boolean | null
+  }[] | null,
+  transactions?: {
+    uuid?: string | null,
+    external_id?: any | null,
+    type?: string | null,
+    date?: string | null,
+    result?: string | null,
+    amount_in_cents?: any | null,
+    transaction_fees_in_cents?: any | null,
+    transaction_fees_currency?: any | null,
+    disabled?: boolean | null,
+    disabled_at?: any | null,
+    disabled_by?: any | null,
+    user_created?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createById
+
+`invoices.createById`
+
+Import Invoices by External ID. ChartMogul POST /v1/import/invoices.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.invoices.createById({
+	invoices: [{
+		external_id: 'inv_0001',
+		date: '2025-11-10 00:00:00',
+		currency: 'USD',
+		customer_external_id: 'cus_0001',
+		data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430',
+		line_items: [{
+			type: 'one_time',
+			description: 'Setup Fees',
+			amount_in_cents: 2500,
+			quantity: 1,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `invoices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```ts
+{
+  customer_external_id: string,
+  data_source_uuid: string,
+  external_id: string,
+  date: string,
+  currency: string,
+  due_date?: string,
+  line_items: {
+    type: string,
+    subscription_external_id?: string,
+    subscription_set_external_id?: string,
+    plan_uuid?: string,
+    service_period_start?: string,
+    service_period_end?: string,
+    amount_in_cents: number,
+    prorated?: boolean,
+    proration_type?: string,
+    quantity?: number,
+    discount_code?: string,
+    discount_amount_in_cents?: number,
+    tax_amount_in_cents?: number,
+    transaction_fees_in_cents?: number,
+    transaction_fees_currency?: string,
+    discount_description?: string,
+    event_order?: number,
+    account_code?: string,
+    usage_quantity?: number,
+    plan_external_id?: string,
+    cancelled_at?: string,
+    description?: string,
+    external_id?: string
+  }[],
+  transactions?: {
+    date: string,
+    type: string,
+    result: string,
+    external_id?: string,
+    amount_in_cents?: number,
+    transaction_fees_in_cents?: number,
+    transaction_fees_currency?: string
+  }[],
+  collection_method?: string,
+  billing_cycle_start?: string,
+  billing_cycle_end?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```ts
+{
+  uuid?: string | null,
+  external_id?: string | null,
+  date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  customer_external_id?: string | null,
+  collection_method?: any | null,
+  status?: string | null,
+  errors?: {
+  } | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null,
+  line_items?: {
+    uuid?: string | null,
+    external_id?: any | null,
+    type?: string | null,
+    amount_in_cents?: number | null,
+    quantity?: number | null,
+    discount_code?: string | null,
+    discount_amount_in_cents?: number | null,
+    tax_amount_in_cents?: number | null,
+    transaction_fees_in_cents?: number | null,
+    account_code?: any | null,
+    plan_uuid?: string | null,
+    plan_external_id?: string | null,
+    transaction_fees_currency?: string | null,
+    discount_description?: string | null,
+    event_order?: number | null,
+    balance_transfer?: any | null,
+    subscription_uuid?: string | null,
+    subscription_external_id?: string | null,
+    subscription_set_external_id?: string | null,
+    prorated?: boolean | null,
+    proration_type?: string | null,
+    service_period_start?: string | null,
+    service_period_end?: string | null,
+    disabled?: boolean | null,
+    disabled_at?: any | null,
+    disabled_by?: any | null,
+    user_created?: boolean | null
+  }[] | null,
+  transactions?: {
+    uuid?: string | null,
+    external_id?: any | null,
+    type?: string | null,
+    date?: string | null,
+    result?: string | null,
+    amount_in_cents?: any | null,
+    transaction_fees_in_cents?: any | null,
+    transaction_fees_currency?: any | null,
+    disabled?: boolean | null,
+    disabled_at?: any | null,
+    disabled_by?: any | null,
+    user_created?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`invoices.delete`
+
+Delete an Invoice. ChartMogul DELETE /v1/invoices/&#123;invoice_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.invoices.delete({ invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+### deleteAll
+
+`invoices.deleteAll`
+
+Delete All Customer’s Invoices. ChartMogul DELETE /v1/data_sources/&#123;data_source_uuid&#125;/customers/&#123;customer_uuid&#125;/invoices.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.invoices.deleteAll({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | — |
+| `customer_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+### disable
+
+`invoices.disable`
+
+Disable an Invoice. ChartMogul PATCH /v1/invoices/&#123;invoice_uuid&#125;/disabled_state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chartmogul.api.invoices.disable({ invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', disabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `disabled` | `boolean` | Yes | Specifies whether an invoice should be disabled or enabled. Set this to true to disable an invoice. Set this to false to enable a previously disabled invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `collection_method` | `any \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errors` | `object \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `string \| null` | No | — |
+| `disabled_by` | `string \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+| `line_items` | `any[] \| null` | No | — |
+| `transactions` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`invoices.get`
+
+Retrieve an Invoice. ChartMogul GET /v1/invoices/&#123;invoice_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.invoices.get({ invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_uuid` | `string` | Yes | — |
+| `validation_type` | `string` | No | The validation type of the invoices to be retrieved. Accepts the following values: valid , invalid , and all . Based on this value, returns valid, invalid or both valid and invalid invoices. The default value is valid . This parameter applies to read (GET) requests only. For update and delete operations, the value defaults to all , so records with validation errors can always be found and modified. |
+| `include_edit_histories` | `boolean` | No | Specifies whether the response should contain the edit_history_summary object with a summary of user edits for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ) |
+| `with_disabled` | `boolean` | No | Specifies whether the response should contain disabled invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `collection_method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errors` | `object \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+| `edit_history_summary` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="edit_history_summary full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```ts
+{
+  uuid?: string | null,
+  external_id?: any | null,
+  type?: string | null,
+  amount_in_cents?: number | null,
+  quantity?: number | null,
+  discount_code?: string | null,
+  discount_amount_in_cents?: number | null,
+  tax_amount_in_cents?: number | null,
+  transaction_fees_in_cents?: number | null,
+  account_code?: any | null,
+  plan_uuid?: string | null,
+  plan_external_id?: string | null,
+  transaction_fees_currency?: string | null,
+  discount_description?: string | null,
+  event_order?: number | null,
+  balance_transfer?: boolean | null,
+  subscription_uuid?: string | null,
+  subscription_external_id?: string | null,
+  prorated?: boolean | null,
+  proration_type?: string | null,
+  service_period_start?: string | null,
+  service_period_end?: string | null,
+  subscription_set_external_id?: string | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null,
+  edit_history_summary?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```ts
+{
+  uuid?: string | null,
+  external_id?: any | null,
+  type?: string | null,
+  date?: string | null,
+  result?: string | null,
+  amount_in_cents?: any | null,
+  transaction_fees_in_cents?: number | null,
+  transaction_fees_currency?: string | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null,
+  edit_history_summary?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`invoices.list`
+
+List Invoices. ChartMogul GET /v1/invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source with which you want to filter this invoice list. |
+| `customer_uuid` | `string` | No | The ChartMogul UUID of the customer whose invoices you want to retrieve. |
+| `external_id` | `string` | No | A unique external identifier of the invoice that you want to retrieve. |
+| `per_page` | `number` | No | A limit on number of invoices to return per page. The default and maximum value is 200 . |
+| `validation_type` | `string` | No | The validation type of the invoices to be retrieved. Accepts the following values: valid , invalid , and all . Based on this value, returns valid, invalid or both valid and invalid invoices. The default value is valid . This parameter applies to read (GET) requests only. For update and delete operations, the value defaults to all , so records with validation errors can always be found and modified. |
+| `include_edit_histories` | `boolean` | No | Specifies whether the response should contain the edit_history_summary object with a summary of user edits for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ). |
+| `with_disabled` | `boolean` | No | Specifies whether the response should contain disabled invoice. |
+| `cursor` | `string` | No | A value that fetches the next page of Invoices. To fetch the next page of Customer's Invoices, set cursor to the value received in the previous page response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`invoices.update`
+
+Update an Invoice. ChartMogul PATCH /v1/invoices/&#123;invoice_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.invoices.update({ invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `date` | `string` | No | The date and time when this invoice was raised. Must be an ISO 8601 -formatted date and time. |
+| `due_date` | `string` | No | The date by which this invoice must be paid. Must be an ISO 8601 -formatted time. |
+| `currency` | `string` | No | The three-letter currency code of the currency in which this invoice is being billed, e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
+| `collection_method` | `string` | No | Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g., checks, manual bank transfers). s |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `collection_method` | `any \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errors` | `object \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```ts
+{
+  uuid?: string | null,
+  external_id?: any | null,
+  type?: string | null,
+  amount_in_cents?: number | null,
+  quantity?: number | null,
+  discount_code?: string | null,
+  discount_amount_in_cents?: number | null,
+  tax_amount_in_cents?: number | null,
+  transaction_fees_in_cents?: number | null,
+  account_code?: any | null,
+  plan_uuid?: string | null,
+  plan_external_id?: string | null,
+  transaction_fees_currency?: string | null,
+  discount_description?: string | null,
+  event_order?: number | null,
+  balance_transfer?: boolean | null,
+  subscription_uuid?: string | null,
+  subscription_external_id?: string | null,
+  prorated?: boolean | null,
+  proration_type?: string | null,
+  service_period_start?: string | null,
+  service_period_end?: string | null,
+  subscription_set_external_id?: string | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```ts
+{
+  uuid?: string | null,
+  external_id?: any | null,
+  type?: string | null,
+  date?: string | null,
+  result?: string | null,
+  amount_in_cents?: any | null,
+  transaction_fees_in_cents?: number | null,
+  transaction_fees_currency?: string | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateStatus
+
+`invoices.updateStatus`
+
+Update an Invoice Status. ChartMogul PUT /v1/data_sources/&#123;data_source_uuid&#125;/invoices/&#123;invoice_external_id&#125;/status.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.invoices.updateStatus({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', invoice_external_id: '2a64a35c-98ec-5726-b995-3f65d5e3b86e', status: 'voided' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | — |
+| `invoice_external_id` | `string` | Yes | — |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `status` | `string` | Yes | Updated invoice status. Possible invoice statuses are written_off or voided |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## Metrics
+
+### getActiveAccounts
+
+`metrics.getActiveAccounts`
+
+Active Accounts. ChartMogul GET /v2/metrics/active_accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getActiveAccounts({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+| `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```ts
+{
+  current?: number | null,
+  previous?: number | null,
+  percentage-change?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getActiveUsers
+
+`metrics.getActiveUsers`
+
+Active Users. ChartMogul GET /v2/metrics/active_users.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getActiveUsers({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+| `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```ts
+{
+  current?: number | null,
+  previous?: number | null,
+  percentage-change?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAllSubscriberChurn
+
+`metrics.getAllSubscriberChurn`
+
+All Subscriber Churn Rate. ChartMogul GET /v2/metrics/all_subscriber_churn.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getAllSubscriberChurn({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+| `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  value?: number | null,
+  change?: any | null,
+  starting_customers?: number | null,
+  net_churn_customer_count?: number | null,
+  net_new_to_churn_customer_count?: number | null,
+  net_churn_to_reactivation_customer_count?: number | null,
+  YoY_value?: number | null,
+  YoY_percentage_change?: number | null,
+  YoY_interval_start?: string | null,
+  YoY_interval_end?: string | null,
+  percentage-change?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```ts
+{
+  current?: number | null,
+  previous?: number | null,
+  percentage-change?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getArr
+
+`metrics.getArr`
+
+ARR. ChartMogul GET /v2/metrics/arr.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getArr({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+| `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
+| `include_data_table` | `boolean` | No | Set to true to add the data_table key to the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `data_table` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  value?: number | null,
+  value_in_usd?: number | null,
+  percentage-change?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```ts
+{
+  current?: number | null,
+  previous?: number | null,
+  percentage-change?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_table full type">
+
+```ts
+{
+  date?: string | null,
+  new_biz_mrr?: number | null,
+  new_biz_activity_count?: number | null,
+  new_biz_customer_count?: number | null,
+  expansion_mrr?: number | null,
+  expansion_activity_count?: number | null,
+  expansion_customer_count?: number | null,
+  contraction_mrr?: number | null,
+  contraction_activity_count?: number | null,
+  contraction_customer_count?: number | null,
+  churn_mrr?: number | null,
+  churn_activity_count?: number | null,
+  churn_customer_count?: number | null,
+  reactivation_mrr?: number | null,
+  reactivation_activity_count?: number | null,
+  reactivation_customer_count?: number | null,
+  entered_mrr?: number | null,
+  entered_activity_count?: number | null,
+  entered_customer_count?: number | null,
+  left_mrr?: number | null,
+  left_activity_count?: number | null,
+  left_customer_count?: number | null,
+  net_movement_mrr?: number | null,
+  net_movement_arr?: number | null,
+  original_new_biz_mrr?: number | null,
+  original_new_biz_activity_count?: number | null,
+  original_new_biz_customer_count?: number | null,
+  original_churn_mrr?: number | null,
+  original_churn_activity_count?: number | null,
+  original_churn_customer_count?: number | null,
+  original_reactivation_mrr?: number | null,
+  original_reactivation_activity_count?: number | null,
+  original_reactivation_customer_count?: number | null,
+  reclassified_new_biz_mrr?: number | null,
+  reclassified_new_biz_activity_count?: number | null,
+  reclassified_new_biz_customer_count?: number | null,
+  reclassified_churn_mrr?: number | null,
+  reclassified_churn_activity_count?: number | null,
+  reclassified_churn_customer_count?: number | null,
+  reclassified_reactivation_mrr?: number | null,
+  reclassified_reactivation_activity_count?: number | null,
+  reclassified_reactivation_customer_count?: number | null,
+  neutral_mrr?: number | null,
+  neutral_activity_count?: number | null,
+  neutral_customer_count?: number | null,
+  mrr?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getCmrr
+
+`metrics.getCmrr`
+
+CMRR. ChartMogul GET /v2/metrics/cmrr.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getCmrr({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of month or unlimited . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  new_biz_cmrr?: number | null,
+  new_biz_activity_count?: number | null,
+  new_biz_customer_count?: number | null,
+  expansion_cmrr?: number | null,
+  expansion_activity_count?: number | null,
+  expansion_customer_count?: number | null,
+  contraction_cmrr?: number | null,
+  contraction_activity_count?: number | null,
+  contraction_customer_count?: number | null,
+  churn_cmrr?: number | null,
+  churn_activity_count?: number | null,
+  churn_customer_count?: number | null,
+  reactivation_cmrr?: number | null,
+  reactivation_activity_count?: number | null,
+  reactivation_customer_count?: number | null,
+  net_movement_cmrr?: number | null,
+  net_movement_carr?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFreeSubscribers
+
+`metrics.getFreeSubscribers`
+
+Free Subscribers. ChartMogul GET /v2/metrics/free_subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getFreeSubscribers({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+| `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
+| `include_data_table` | `boolean` | No | Set to true to add the data_table key to the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `data_table` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  value?: number | null,
+  percentage-change?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```ts
+{
+  current?: number | null,
+  previous?: number | null,
+  percentage-change?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_table full type">
+
+```ts
+{
+  previous_subscribers?: number | null,
+  total_subscribers?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getGrossMrrChurn
+
+`metrics.getGrossMrrChurn`
+
+Gross MRR Churn Rate. ChartMogul GET /v2/metrics/gross_mrr_churn.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getGrossMrrChurn({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+| `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
+| `exclude_reactivations` | `boolean` | No | Set to true to leave Reactivation MRR out of the calculation. Affects only the net rates in the response; the gross rates never include Reactivation MRR. |
+| `exclude_contractions` | `boolean` | No | Set to true to leave Contraction MRR out of the calculation. |
+| `leaving_segment` | `string` | No | How to count MRR that moves out of the filtered segment, for example when a customer switches to a plan that the filter excludes. One of: proportional (default) — counts only the part of that MRR that the customer lost as a contraction. total_churn — counts all of that MRR as churned. total_retention — counts all of that MRR as retained. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  starting_mrr?: number | null,
+  expansion_mrr?: number | null,
+  expansion_customer_count?: number | null,
+  contraction_mrr?: number | null,
+  contraction_customer_count?: number | null,
+  churn_mrr?: number | null,
+  churn_customer_count?: number | null,
+  reactivation_mrr?: number | null,
+  reactivation_customer_count?: number | null,
+  net_mrr_retention?: number | null,
+  gross_mrr_retention?: number | null,
+  net_mrr_churn?: number | null,
+  gross_mrr_churn?: number | null,
+  entered_mrr?: number | null,
+  entered_customer_count?: number | null,
+  left_mrr?: number | null,
+  left_customer_count?: number | null,
+  expansion_left_mrr?: number | null,
+  expansion_left_movements_mrr?: number | null,
+  expansion_left_customer_count?: number | null,
+  contraction_left_mrr?: number | null,
+  contraction_left_movements_mrr?: number | null,
+  contraction_left_customer_count?: number | null,
+  currency_fluctuations_mrr?: any | null,
+  currency_fluctuations_customer_count?: any | null,
+  YoY_net_mrr_retention?: number | null,
+  YoY_gross_mrr_retention?: number | null,
+  YoY_net_mrr_churn?: number | null,
+  YoY_gross_mrr_churn?: number | null,
+  YoY_interval_start?: string | null,
+  YoY_interval_end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```ts
+{
+  current?: number | null,
+  previous?: number | null,
+  percentage-change?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getGrossMrrRetention
+
+`metrics.getGrossMrrRetention`
+
+Gross MRR Retention. ChartMogul GET /v2/metrics/gross_mrr_retention.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getGrossMrrRetention({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+| `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
+| `exclude_reactivations` | `boolean` | No | Set to true to leave Reactivation MRR out of the calculation. Affects only the net rates in the response; the gross rates never include Reactivation MRR. |
+| `exclude_contractions` | `boolean` | No | Set to true to leave Contraction MRR out of the calculation. |
+| `leaving_segment` | `string` | No | How to count MRR that moves out of the filtered segment, for example when a customer switches to a plan that the filter excludes. One of: proportional (default) — counts only the part of that MRR that the customer lost as a contraction. total_churn — counts all of that MRR as churned. total_retention — counts all of that MRR as retained. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  starting_mrr?: number | null,
+  expansion_mrr?: number | null,
+  expansion_customer_count?: number | null,
+  contraction_mrr?: number | null,
+  contraction_customer_count?: number | null,
+  churn_mrr?: number | null,
+  churn_customer_count?: number | null,
+  reactivation_mrr?: number | null,
+  reactivation_customer_count?: number | null,
+  net_mrr_retention?: number | null,
+  gross_mrr_retention?: number | null,
+  net_mrr_churn?: number | null,
+  gross_mrr_churn?: number | null,
+  entered_mrr?: number | null,
+  entered_customer_count?: number | null,
+  left_mrr?: number | null,
+  left_customer_count?: number | null,
+  expansion_left_mrr?: number | null,
+  expansion_left_movements_mrr?: number | null,
+  expansion_left_customer_count?: number | null,
+  contraction_left_mrr?: number | null,
+  contraction_left_movements_mrr?: number | null,
+  contraction_left_customer_count?: number | null,
+  currency_fluctuations_mrr?: any | null,
+  currency_fluctuations_customer_count?: any | null,
+  YoY_net_mrr_retention?: number | null,
+  YoY_gross_mrr_retention?: number | null,
+  YoY_net_mrr_churn?: number | null,
+  YoY_gross_mrr_churn?: number | null,
+  YoY_interval_start?: string | null,
+  YoY_interval_end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```ts
+{
+  current?: number | null,
+  previous?: number | null,
+  percentage-change?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMrr
+
+`metrics.getMrr`
+
+MRR. ChartMogul GET /v2/metrics/mrr.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getMrr({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+| `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
+| `include_data_table` | `boolean` | No | Set to true to add the data_table key to the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `data_table` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  value?: number | null,
+  reported_value?: any | null,
+  taken_at?: any | null,
+  percentage-change?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```ts
+{
+  current?: number | null,
+  previous?: number | null,
+  percentage-change?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_table full type">
+
+```ts
+{
+  date?: string | null,
+  new_biz_mrr?: number | null,
+  new_biz_activity_count?: number | null,
+  new_biz_customer_count?: number | null,
+  expansion_mrr?: number | null,
+  expansion_activity_count?: number | null,
+  expansion_customer_count?: number | null,
+  contraction_mrr?: number | null,
+  contraction_activity_count?: number | null,
+  contraction_customer_count?: number | null,
+  churn_mrr?: number | null,
+  churn_activity_count?: number | null,
+  churn_customer_count?: number | null,
+  reactivation_mrr?: number | null,
+  reactivation_activity_count?: number | null,
+  reactivation_customer_count?: number | null,
+  entered_mrr?: number | null,
+  entered_activity_count?: number | null,
+  entered_customer_count?: number | null,
+  left_mrr?: number | null,
+  left_activity_count?: number | null,
+  left_customer_count?: number | null,
+  net_movement_mrr?: number | null,
+  net_movement_arr?: number | null,
+  original_new_biz_mrr?: number | null,
+  original_new_biz_activity_count?: number | null,
+  original_new_biz_customer_count?: number | null,
+  original_churn_mrr?: number | null,
+  original_churn_activity_count?: number | null,
+  original_churn_customer_count?: number | null,
+  original_reactivation_mrr?: number | null,
+  original_reactivation_activity_count?: number | null,
+  original_reactivation_customer_count?: number | null,
+  reclassified_new_biz_mrr?: number | null,
+  reclassified_new_biz_activity_count?: number | null,
+  reclassified_new_biz_customer_count?: number | null,
+  reclassified_churn_mrr?: number | null,
+  reclassified_churn_activity_count?: number | null,
+  reclassified_churn_customer_count?: number | null,
+  reclassified_reactivation_mrr?: number | null,
+  reclassified_reactivation_activity_count?: number | null,
+  reclassified_reactivation_customer_count?: number | null,
+  neutral_mrr?: number | null,
+  neutral_activity_count?: number | null,
+  neutral_customer_count?: number | null,
+  mrr?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMrrMovements
+
+`metrics.getMrrMovements`
+
+MRR Movements. ChartMogul GET /v2/metrics/mrr_movements.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getMrrMovements({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  new_biz_mrr?: number | null,
+  new_biz_activity_count?: number | null,
+  new_biz_customer_count?: number | null,
+  expansion_mrr?: number | null,
+  expansion_activity_count?: number | null,
+  expansion_customer_count?: number | null,
+  contraction_mrr?: number | null,
+  contraction_activity_count?: number | null,
+  contraction_customer_count?: number | null,
+  churn_mrr?: number | null,
+  churn_activity_count?: number | null,
+  churn_customer_count?: number | null,
+  reactivation_mrr?: number | null,
+  reactivation_activity_count?: number | null,
+  reactivation_customer_count?: number | null,
+  entered_mrr?: number | null,
+  entered_activity_count?: number | null,
+  entered_customer_count?: number | null,
+  left_mrr?: number | null,
+  left_activity_count?: number | null,
+  left_customer_count?: number | null,
+  net_movement_mrr?: number | null,
+  net_movement_arr?: number | null,
+  original_new_biz_mrr?: number | null,
+  original_new_biz_activity_count?: number | null,
+  original_new_biz_customer_count?: number | null,
+  original_churn_mrr?: number | null,
+  original_churn_activity_count?: number | null,
+  original_churn_customer_count?: number | null,
+  original_reactivation_mrr?: number | null,
+  original_reactivation_activity_count?: number | null,
+  original_reactivation_customer_count?: number | null,
+  reclassified_new_biz_mrr?: number | null,
+  reclassified_new_biz_activity_count?: number | null,
+  reclassified_new_biz_customer_count?: number | null,
+  reclassified_churn_mrr?: number | null,
+  reclassified_churn_activity_count?: number | null,
+  reclassified_churn_customer_count?: number | null,
+  reclassified_reactivation_mrr?: number | null,
+  reclassified_reactivation_activity_count?: number | null,
+  reclassified_reactivation_customer_count?: number | null,
+  neutral_mrr?: number | null,
+  neutral_activity_count?: number | null,
+  neutral_customer_count?: number | null,
+  mrr?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getNetMrrChurn
+
+`metrics.getNetMrrChurn`
+
+Net MRR Churn Rate. ChartMogul GET /v2/metrics/net_mrr_churn.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getNetMrrChurn({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+| `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
+| `exclude_reactivations` | `boolean` | No | Set to true to leave Reactivation MRR out of the calculation. Affects only the net rates in the response; the gross rates never include Reactivation MRR. |
+| `exclude_contractions` | `boolean` | No | Set to true to leave Contraction MRR out of the calculation. |
+| `leaving_segment` | `string` | No | How to count MRR that moves out of the filtered segment, for example when a customer switches to a plan that the filter excludes. One of: proportional (default) — counts only the part of that MRR that the customer lost as a contraction. total_churn — counts all of that MRR as churned. total_retention — counts all of that MRR as retained. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  starting_mrr?: number | null,
+  expansion_mrr?: number | null,
+  expansion_customer_count?: number | null,
+  contraction_mrr?: number | null,
+  contraction_customer_count?: number | null,
+  churn_mrr?: number | null,
+  churn_customer_count?: number | null,
+  reactivation_mrr?: number | null,
+  reactivation_customer_count?: number | null,
+  net_mrr_retention?: number | null,
+  gross_mrr_retention?: number | null,
+  net_mrr_churn?: number | null,
+  gross_mrr_churn?: number | null,
+  entered_mrr?: number | null,
+  entered_customer_count?: number | null,
+  left_mrr?: number | null,
+  left_customer_count?: number | null,
+  expansion_left_mrr?: number | null,
+  expansion_left_movements_mrr?: number | null,
+  expansion_left_customer_count?: number | null,
+  contraction_left_mrr?: number | null,
+  contraction_left_movements_mrr?: number | null,
+  contraction_left_customer_count?: number | null,
+  currency_fluctuations_mrr?: any | null,
+  currency_fluctuations_customer_count?: any | null,
+  YoY_net_mrr_retention?: number | null,
+  YoY_gross_mrr_retention?: number | null,
+  YoY_net_mrr_churn?: number | null,
+  YoY_gross_mrr_churn?: number | null,
+  YoY_interval_start?: string | null,
+  YoY_interval_end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```ts
+{
+  current?: number | null,
+  previous?: number | null,
+  percentage-change?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getNetMrrMovements
+
+`metrics.getNetMrrMovements`
+
+Net MRR Movements. ChartMogul GET /v2/metrics/net_mrr_movements.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getNetMrrMovements({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  net_new_biz_mrr?: number | null,
+  net_new_biz_customer_count?: number | null,
+  net_expansion_mrr?: number | null,
+  net_expansion_customer_count?: number | null,
+  net_contraction_mrr?: number | null,
+  net_contraction_customer_count?: number | null,
+  net_churn_mrr?: number | null,
+  net_churn_customer_count?: number | null,
+  net_reactivation_mrr?: number | null,
+  net_reactivation_customer_count?: number | null,
+  net_new_to_churn_mrr?: number | null,
+  net_new_to_churn_customer_count?: number | null,
+  entered_mrr?: number | null,
+  entered_customer_count?: number | null,
+  left_mrr?: number | null,
+  left_customer_count?: number | null,
+  currency_fluctuations_mrr?: number | null,
+  currency_fluctuations_activity_count?: number | null,
+  currency_fluctuations_customer_count?: number | null,
+  net_mrr_movement?: number | null,
+  net_arr_movement?: number | null,
+  percentage_change?: any | null,
+  total_mrr?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getNetMrrRetention
+
+`metrics.getNetMrrRetention`
+
+Net MRR Retention. ChartMogul GET /v2/metrics/net_mrr_retention.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getNetMrrRetention({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+| `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
+| `exclude_reactivations` | `boolean` | No | Set to true to leave Reactivation MRR out of the calculation. Affects only the net rates in the response; the gross rates never include Reactivation MRR. |
+| `exclude_contractions` | `boolean` | No | Set to true to leave Contraction MRR out of the calculation. |
+| `leaving_segment` | `string` | No | How to count MRR that moves out of the filtered segment, for example when a customer switches to a plan that the filter excludes. One of: proportional (default) — counts only the part of that MRR that the customer lost as a contraction. total_churn — counts all of that MRR as churned. total_retention — counts all of that MRR as retained. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  starting_mrr?: number | null,
+  expansion_mrr?: number | null,
+  expansion_customer_count?: number | null,
+  contraction_mrr?: number | null,
+  contraction_customer_count?: number | null,
+  churn_mrr?: number | null,
+  churn_customer_count?: number | null,
+  reactivation_mrr?: number | null,
+  reactivation_customer_count?: number | null,
+  net_mrr_retention?: number | null,
+  gross_mrr_retention?: number | null,
+  net_mrr_churn?: number | null,
+  gross_mrr_churn?: number | null,
+  entered_mrr?: number | null,
+  entered_customer_count?: number | null,
+  left_mrr?: number | null,
+  left_customer_count?: number | null,
+  expansion_left_mrr?: number | null,
+  expansion_left_movements_mrr?: number | null,
+  expansion_left_customer_count?: number | null,
+  contraction_left_mrr?: number | null,
+  contraction_left_movements_mrr?: number | null,
+  contraction_left_customer_count?: number | null,
+  currency_fluctuations_mrr?: any | null,
+  currency_fluctuations_customer_count?: any | null,
+  YoY_net_mrr_retention?: number | null,
+  YoY_gross_mrr_retention?: number | null,
+  YoY_net_mrr_churn?: number | null,
+  YoY_gross_mrr_churn?: number | null,
+  YoY_interval_start?: string | null,
+  YoY_interval_end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```ts
+{
+  current?: number | null,
+  previous?: number | null,
+  percentage-change?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPaidSubscriberChurn
+
+`metrics.getPaidSubscriberChurn`
+
+Paid Subscriber Churn Rate. ChartMogul GET /v2/metrics/paid_subscriber_churn.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.metrics.getPaidSubscriberChurn({ start: '2026-08-01', end: '2026-10-31', interval: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The start date of the required period of data. An ISO-8601 formatted date, e.g. 2026-08-01 . Must not be later than end . |
+| `end` | `string` | Yes | The end date of the required period of data. An ISO-8601 formatted date, e.g. 2026-10-31 . |
+| `interval` | `string` | Yes | One of day , week , month , quarter , or year . |
+| `filters` | `string` | No | A raw CFL expression such as currency~ANY~'USD', or the encoded filters= pair copied from ChartMogul. |
+| `include_summary` | `boolean` | No | Set to true to add the summary key to the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+  date?: string | null,
+  value?: number | null,
+  change?: any | null,
+  starting_customers?: number | null,
+  net_churn_customer_count?: number | null,
+  net_new_to_churn_customer_count?: number | null,
+  net_churn_to_reactivation_customer_count?: number | null,
+  YoY_value?: number | null,
+  YoY_percentage_change?: number | null,
+  YoY_interval_start?: string | null,
+  YoY_interval_end?: string | null,
+  percentage-change?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```ts
+{
+  current?: number | null,
+  previous?: number | null,
+  percentage-change?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Opportunities
+
+### create
+
+`opportunities.create`
+
+Create an Opportunity. ChartMogul POST /v1/opportunities.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.opportunities.create({
+	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	owner: 'northwind-owner',
+	pipeline: 'northwind-pipeline',
+	pipeline_stage: 'northwind-pipelinestage',
+	estimated_close_date: '2024-04-21',
+	amount_in_cents: 1,
+	currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | The ChartMogul UUID of the customer associated with the opportunity. |
+| `owner` | `string` | Yes | The email address of the team member who is the primary salesperson responsible for this opportunity. |
+| `pipeline` | `string` | Yes | The sales pipeline name. The pipeline must already exist in ChartMogul. Use one of the default sales pipelines : New Business or Renewals , or set up a new one . |
+| `pipeline_stage` | `string` | Yes | The name of the current deal stage within the sales pipeline. Use one of the default pipeline stages : |
+| `estimated_close_date` | `string` | Yes | The date when the opportunity is expected to close. Must be an ISO 8601 -formatted date. |
+| `amount_in_cents` | `number` | Yes | Amount in cents (or pence for GBP, etc.) of expected close value of this opportunity. |
+| `currency` | `string` | Yes | The three-letter currency code of the currency of the expected close value, e.g. USD , EUR , or GBP . Read the full list of supported currencies . |
+| `type` | `string` | No | The opportunity type. Both recurring and arr represent recurring revenue opportunities—use recurring when the value is expressed as MRR, and arr when it is expressed as ARR. Use one-time for opportunities expected to convert into one-time deals. |
+| `forecast_category` | `string` | No | The opportunity’s grouping based on its likelihood of closing. One of five pre-defined forecast categories: pipeline , best_case , committed , lost , or won . If not provided, it is set to the default forecast category for a given pipeline stage. |
+| `win_likelihood` | `number` | No | An integer between 0 and 100 representing the likelihood (as a percentage) that this opportunity will successfully close. If not provided, it is set to the default win likelihood for a given pipeline stage. |
+| `custom` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  key?: string,
+  value?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `pipeline` | `string \| null` | No | — |
+| `pipeline_stage` | `string \| null` | No | — |
+| `estimated_close_date` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `forecast_category` | `string \| null` | No | — |
+| `win_likelihood` | `number \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  seats?: number | null,
+  marketing_campaign?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`opportunities.delete`
+
+Delete an Opportunity. ChartMogul DELETE /v1/opportunities/&#123;opportunity_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.opportunities.delete({ opportunity_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunity_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`opportunities.get`
+
+Retrieve an Opportunity. ChartMogul GET /v1/opportunities/&#123;opportunity_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.opportunities.get({ opportunity_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunity_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `pipeline` | `string \| null` | No | — |
+| `pipeline_stage` | `string \| null` | No | — |
+| `estimated_close_date` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `forecast_category` | `string \| null` | No | — |
+| `win_likelihood` | `number \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  seats?: number | null,
+  marketing_campaign?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`opportunities.list`
+
+List Opportunities. ChartMogul GET /v1/opportunities.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.opportunities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | No | The ChartMogul UUID of the customer associated with the opportunities. |
+| `owner` | `string` | No | The email address of the team member who is the primary salesperson responsible for this opportunity. |
+| `pipeline` | `string` | No | The sales pipeline name. |
+| `pipeline_stage` | `string` | No | The name of the current deal stage within the sales pipeline. |
+| `estimated_close_date_on_or_after` | `string` | No | The lower limit of the estimated close date range. Use this parameter to limit your results to opportunities expected to close on or after a certain date. Must be an ISO 8601 -formatted date. |
+| `estimated_close_date_on_or_before` | `string` | No | The upper limit of the estimated close date range. Use this parameter to limit your results to opportunities expected to close on or before a certain date. Must be an ISO 8601 -formatted date. |
+| `cursor` | `string` | No | A value that fetches the next page of opportunities. To fetch the next page of opportunities, set the cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on the number of opportunities to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`opportunities.update`
+
+Update an Opportunity. ChartMogul PATCH /v1/opportunities/&#123;opportunity_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.opportunities.update({ opportunity_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunity_uuid` | `string` | Yes | — |
+| `owner` | `string` | No | The email address of the team member who is the primary salesperson responsible for this opportunity. |
+| `pipeline` | `string` | No | The sales pipeline name. The pipeline must already exist in ChartMogul. Use one of the default sales pipelines : New Business or Renewals , or set up a new one . |
+| `pipeline_stage` | `string` | No | The name of the current deal stage within the sales pipeline. Use one of the default pipeline stages : |
+| `estimated_close_date` | `string` | No | The date when the opportunity is expected to close. Must be an ISO 8601 -formatted date. |
+| `amount_in_cents` | `number` | No | The amount in cents (or pence for GBP, etc.) of the expected close value of this opportunity. |
+| `currency` | `string` | No | The three-letter currency code for the expected close value, e.g. USD , EUR , or GBP . Read the full list of supported currencies . |
+| `type` | `string` | No | The opportunity type. Both recurring and arr represent recurring revenue opportunities—use recurring when the value is expressed as MRR, and arr when it is expressed as ARR. Use one-time for opportunities expected to convert into one-time deals. |
+| `forecast_category` | `string` | No | The opportunity’s grouping based on its likelihood of closing. One of five pre-defined categories: pipeline , best_case , committed , lost , or won . If not provided, it is set to the default forecast category for a given pipeline stage. |
+| `win_likelihood` | `number` | No | An integer between 0 and 100 representing the likelihood (as a percentage) that the opportunity will successfully close. If not provided, it is set to the default win likelihood for a given pipeline stage. |
+| `custom` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  key?: string,
+  value?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `pipeline` | `string \| null` | No | — |
+| `pipeline_stage` | `string \| null` | No | — |
+| `estimated_close_date` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `forecast_category` | `string \| null` | No | — |
+| `win_likelihood` | `number \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  seats?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Plan Groups
+
+### create
+
+`planGroups.create`
+
+Create a Plan Group. ChartMogul POST /v1/plan_groups.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.planGroups.create({
+	name: 'Spring collection',
+	plans: ['northwind-plans'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name of the plan. Accepts alphanumeric characters. |
+| `plans` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `plans_count` | `number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`planGroups.delete`
+
+Delete a Plan Group. ChartMogul DELETE /v1/plan_groups/&#123;plan_group_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.planGroups.delete({ plan_group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_group_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`planGroups.get`
+
+Retrieve a Plan Group. ChartMogul GET /v1/plan_groups/&#123;plan_group_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.planGroups.get({ plan_group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_group_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `plans_count` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`planGroups.list`
+
+List Plan Groups. ChartMogul GET /v1/plan_groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.planGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | A value that fetches the next page of Plans Groups. To fetch the next page of Plans Groups, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of plan groups to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_groups` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan_groups full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPlans
+
+`planGroups.listPlans`
+
+List Plans in a Plan Group. ChartMogul GET /v1/plan_groups/&#123;plan_group_uuid&#125;/plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.planGroups.listPlans({ plan_group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_group_uuid` | `string` | Yes | — |
+| `cursor` | `string` | No | A value that fetches the next page of Plans in a Plan Group. To fetch the next page of Plans in a Plan Group, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of plans to return per page. The default and maximum value is 200 . |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### update
+
+`planGroups.update`
+
+Update a Plan Group. ChartMogul PATCH /v1/plan_groups/&#123;plan_group_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.planGroups.update({ plan_group_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_group_uuid` | `string` | Yes | — |
+| `name` | `string` | No | Display name of the plan group. Accepts alphanumeric characters. |
+| `plans` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `plans_count` | `number \| null` | No | — |
+
+
+
+---
+
+## Plans
+
+### create
+
+`plans.create`
+
+Create a Plan. ChartMogul POST /v1/plans.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.plans.create({
+	data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	name: 'Spring collection',
+	interval_count: 1,
+	interval_unit: 'month',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | The ChartMogul UUID of the source for this subscription plan. |
+| `name` | `string` | Yes | Display name of the plan. Accepts alphanumeric characters. |
+| `interval_count` | `number` | Yes | The frequency of billing interval. Accepts integers greater than 0 , e.g., 6 for a half-yearly plan. |
+| `interval_unit` | `string` | Yes | The unit of billing interval. One of day , month , or year , e.g., month for the above half-yearly plan. |
+| `external_id` | `string` | No | A unique identifier specified by you for the plan. Typically an identifier from your internal system. Accepts alphanumeric characters. If not provided, ChartMogul will automatically generate one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `interval_count` | `number \| null` | No | — |
+| `interval_unit` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`plans.delete`
+
+Delete a Plan. ChartMogul DELETE /v1/plans/&#123;plan_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.plans.delete({ plan_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`plans.get`
+
+Retrieve a Plan. ChartMogul GET /v1/plans/&#123;plan_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.plans.get({ plan_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `interval_count` | `number \| null` | No | — |
+| `interval_unit` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`plans.list`
+
+List Plans. ChartMogul GET /v1/plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.plans.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | No | An optional filter parameter, for the ChartMogul UUID of the source to which the desired plans belong. |
+| `external_id` | `string` | No | An optional filter parameter, for the unique external identifier of the desired plan. |
+| `system` | `string` | No | An optional filter parameter, for the billing system that the plan belongs to. For example, Stripe , Recurly , or Custom . |
+| `cursor` | `string` | No | A value that fetches the next page of Plans. To fetch next page of Plans, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of plans to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plans` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plans full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`plans.update`
+
+Update a Plan. ChartMogul PATCH /v1/plans/&#123;plan_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.plans.update({ plan_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_uuid` | `string` | Yes | — |
+| `name` | `string` | No | Display name of the plan. Accepts alphanumeric characters. |
+| `interval_count` | `number` | No | The frequency of billing interval. Accepts integers greater than 0 , e.g., 6 for a half-yearly plan. Modifiable only if not already referenced by a subscription and/or invoice. |
+| `interval_unit` | `string` | No | The unit of billing interval. One of day , month , or year , e.g., month for the above half-yearly plan. Modifiable only if not already referenced by a subscription and/or invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `interval_count` | `number \| null` | No | — |
+| `interval_unit` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Sources
+
+### create
+
+`sources.create`
+
+Create a Source. ChartMogul POST /v1/data_sources.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.sources.create({ name: 'Spring collection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A unique name for this source of customer billing data. For example, In-house billing or Leads . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `system` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`sources.delete`
+
+Delete a Source. ChartMogul DELETE /v1/data_sources/&#123;data_source_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.sources.delete({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`sources.get`
+
+Retrieve a Source. ChartMogul GET /v1/data_sources/&#123;data_source_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.sources.get({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | — |
+| `with_auto_churn_subscription_setting` | `boolean` | No | If true , includes an additional object auto_churn_subscription_setting in the response, specifying the Handling Past-due Subscriptions configuration for the source. |
+| `with_invoice_handling_setting` | `boolean` | No | If true , includes an additional object invoice_handling_setting in the response, specifying the Invoice Handling configuration for the source. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `system` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### importCsv
+
+`sources.importCsv`
+
+Import CSV into a Source. ChartMogul POST /v1/data_sources/&#123;data_source_uuid&#125;/uploads/.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.sources.importCsv({
+	data_source_uuid: 'ds_f466e33d-ff2b-4a11-8f85-417eb02157a7',
+	type: 'customer',
+	file: { base64: 'aWQsbmFtZQoxLEFsaWNlCg==', filename: 'customers.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `type` | `string` | Yes | — |
+| `batch_name` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `error_count` | `number \| null` | No | — |
+| `processed_count` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`sources.list`
+
+List Sources. ChartMogul GET /v1/data_sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.sources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the source. eg. My source |
+| `system` | `string` | No | The type of system of the sources. For example, Stripe , Recurly , or Custom . |
+| `with_auto_churn_subscription_setting` | `boolean` | No | If true , includes an additional object auto_churn_subscription_setting in the response, specifying the Handling Past-due Subscriptions configuration for the source. |
+| `with_invoice_handling_setting` | `boolean` | No | If true , includes an additional object invoice_handling_setting in the response, specifying the Invoice Handling configuration for the source. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_sources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_sources full type">
+
+```ts
+{
+  uuid?: string | null,
+  name?: string | null,
+  system?: string | null,
+  created_at?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscriptions
+
+### attributes
+
+`subscriptions.attributes`
+
+Add Custom Attributes to a Subscription. ChartMogul POST /v1/subscriptions/&#123;subscription_uuid&#125;/attributes/custom.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.subscriptions.attributes({
+	subscription_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	custom: [{ type: 'String', key: 'channel', value: 'Facebook' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_uuid` | `string` | Yes | — |
+| `custom` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  type: string,
+  key: string,
+  value: string | number | boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```ts
+{
+  pre_sold?: boolean | null,
+  renewal_owner?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### connect
+
+`subscriptions.connect`
+
+Connect Subscriptions. ChartMogul POST /v1/customers/&#123;customer_uuid&#125;/connect_subscriptions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.subscriptions.connect({
+	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	subscriptions: [{ data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0001' }, { data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0002' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```ts
+(
+  {
+    data_source_uuid: string,
+    external_id: string
+  } | {
+    data_source_uuid: string,
+    uuid: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### disconnect
+
+`subscriptions.disconnect`
+
+Disconnect Subscriptions. ChartMogul POST /v1/customers/&#123;customer_uuid&#125;/disconnect_subscriptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.subscriptions.disconnect({
+	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	subscriptions: [{ data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0001' }, { data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430', external_id: 'sub_0002' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```ts
+(
+  {
+    data_source_uuid: string,
+    external_id: string
+  } | {
+    data_source_uuid: string,
+    uuid: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+List Customer Subscriptions. ChartMogul GET /v1/customers/&#123;customer_uuid&#125;/subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.subscriptions.list({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `cursor` | `string` | No | A value that fetches the next page of Customer Subscriptions. To fetch the next page of Customer Subscriptions, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of customers to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### create
+
+`tasks.create`
+
+Create a Task. ChartMogul POST /v1/tasks.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.tasks.create({
+	customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	task_details: 'northwind-taskdetails',
+	assignee: 'northwind-assignee',
+	due_date: '2026-04-10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | The ChartMogul UUID of the customer associated with the task. |
+| `task_details` | `string` | Yes | A description of the task up to 255 characters. |
+| `assignee` | `string` | Yes | The email address of the team member assigned to the task. |
+| `due_date` | `string` | Yes | The date when the task is due. Must be an ISO 8601 -formatted date. |
+| `completed_at` | `string` | No | The date when the task was completed. Must be an ISO 8601 -formatted date in the past. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `task_details` | `string \| null` | No | — |
+| `assignee` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`tasks.delete`
+
+Delete a Task. ChartMogul DELETE /v1/tasks/&#123;task_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.tasks.delete({ task_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`tasks.get`
+
+Retrieve a Task. ChartMogul GET /v1/tasks/&#123;task_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.tasks.get({ task_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `task_details` | `string \| null` | No | — |
+| `assignee` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`tasks.list`
+
+List Tasks. ChartMogul GET /v1/tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | No | The ChartMogul UUID of the customer for whom you want to list tasks. |
+| `assignee` | `string` | No | The email address of the team member whose tasks you want to list. |
+| `due_date_on_or_after` | `string` | No | The lower limit of the due date range. Use this parameter to limit your results to tasks due on or after a certain date. Must be an ISO 8601 -formatted date. |
+| `due_date_on_or_before` | `string` | No | The upper limit of the due date range. Use this parameter to limit your results to tasks due on or before a certain date. Must be an ISO 8601 -formatted date. |
+| `completed` | `boolean` | No | Allows you to fetch either completed ( true ) or ongoing ( false ) tasks. |
+| `cursor` | `string` | No | A value that fetches the next page of tasks. To fetch the next page of tasks, set the cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on the number of tasks to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`tasks.update`
+
+Update a Task. ChartMogul PATCH /v1/tasks/&#123;task_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.tasks.update({ task_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_uuid` | `string` | Yes | — |
+| `task_details` | `string` | No | A description of the task up to 255 characters. |
+| `assignee` | `string` | No | The email address of the team member assigned to the task. |
+| `due_date` | `string` | No | The date when the task is due. Must be an ISO 8601 -formatted date. |
+| `completed_at` | `string` | No | The date when the task was completed. Must be an ISO 8601 -formatted date in the past. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `task_details` | `string \| null` | No | — |
+| `assignee` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## Transactions
+
+### create
+
+`transactions.create`
+
+Create a Transaction. ChartMogul POST /v1/import/invoices/&#123;invoice_uuid&#125;/transactions.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.transactions.create({
+	invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	type: 'refund',
+	date: '2025-12-25 18:10:00',
+	result: 'successful',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_uuid` | `string` | Yes | — |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `external_id` | `string` | No | A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters. |
+| `type` | `string` | Yes | Either payment or refund . |
+| `date` | `string` | Yes | The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
+| `result` | `string` | Yes | Either successful or failed depending on the result of this attempted transaction. |
+| `amount_in_cents` | `number` | No | The partial amount in cents (or pence for GBP, etc.) paid/refunded for this invoice. Defaults to the full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. |
+| `transaction_fees_in_cents` | `number` | No | The amount of transaction fees in cents (or pence for GBP, etc.). Defaults to zero. |
+| `transaction_fees_currency` | `string` | No | The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `amount_in_cents` | `any \| null` | No | — |
+| `transaction_fees_in_cents` | `any \| null` | No | — |
+| `transaction_fees_currency` | `any \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+
+
+
+---
+
+### createById
+
+`transactions.createById`
+
+Create a Transaction by External ID. ChartMogul POST /v1/import/transactions.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.transactions.createById({
+	data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	invoice_external_id: '2a64a35c-98ec-5726-b995-3f65d5e3b86e',
+	type: 'refund',
+	date: '2025-12-25 18:10:00',
+	result: 'successful',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | The ChartMogul UUID of the data source the invoice belongs to. Used together with invoice_external_id to identify the invoice. |
+| `invoice_external_id` | `string` | Yes | The external ID of the invoice to which you’re adding the transaction. Used together with data_source_uuid to identify the invoice. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `external_id` | `string` | No | A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters. |
+| `type` | `string` | Yes | Either payment or refund . |
+| `date` | `string` | Yes | The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
+| `result` | `string` | Yes | Either successful or failed depending on the result of this attempted transaction. |
+| `amount_in_cents` | `number` | No | The partial amount in cents (or pence for GBP, etc.) paid/refunded for this invoice. Defaults to the full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. |
+| `transaction_fees_in_cents` | `number` | No | The amount of transaction fees in cents (or pence for GBP, etc.). Defaults to zero. |
+| `transaction_fees_currency` | `string` | No | The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `amount_in_cents` | `any \| null` | No | — |
+| `transaction_fees_in_cents` | `any \| null` | No | — |
+| `transaction_fees_currency` | `any \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`transactions.delete`
+
+Delete a Transaction. ChartMogul DELETE /v1/transactions/&#123;transaction_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.transactions.delete({ transaction_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the transaction that you want to delete. Required together with data_source_uuid if transaction_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+### disable
+
+`transactions.disable`
+
+Disable a Transaction. ChartMogul PATCH /v1/transactions/&#123;transaction_uuid&#125;/disabled_state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chartmogul.api.transactions.disable({ transaction_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', disabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the transaction that you want to disable. Required together with data_source_uuid if transaction_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `disabled` | `boolean` | Yes | Specifies whether a transaction should be disabled or enabled. Set this to true to disable a transaction. Set this to false to enable a previously disabled transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+| `transaction_fees_in_cents` | `number \| null` | No | — |
+| `transaction_fees_currency` | `string \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `string \| null` | No | — |
+| `disabled_by` | `string \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+
+
+
+---
+
+### get
+
+`transactions.get`
+
+Retrieve a Transaction. ChartMogul GET /v1/transactions/&#123;transaction_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.transactions.get({ transaction_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the transaction that you want to retrieve. Required together with data_source_uuid if transaction_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
+| `validation_type` | `string` | No | The validation type of the transactions to be retrieved. Accepts the following values: valid , invalid , and all . Based on this value, returns valid, invalid or both valid and invalid transactions. The default value is valid . This parameter applies to read (GET) requests only. For update and delete operations, the value defaults to all , so records with validation errors can always be found and modified. |
+| `include_edit_histories` | `boolean` | No | Specifies whether the response should contain the edit_history_summary object with a summary of user edits for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ). |
+| `with_disabled` | `boolean` | No | Specifies whether the response should contain disabled transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `transaction_fees_in_cents` | `any \| null` | No | — |
+| `transaction_fees_currency` | `any \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+| `edit_history_summary` | `object \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edit_history_summary full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`transactions.update`
+
+Update a Transaction. ChartMogul PATCH /v1/transactions/&#123;transaction_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.transactions.update({ transaction_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the transaction that you want to update. Required together with data_source_uuid if transaction_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `type` | `string` | No | Either payment or refund . |
+| `date` | `string` | No | The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
+| `result` | `string` | No | Either successful or failed depending on the result of this attempted transaction. |
+| `amount_in_cents` | `number` | No | The partial amount in cents (or pence for GBP, etc.) paid/refunded for this invoice. Defaults to the full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. |
+| `transaction_fees_in_cents` | `number` | No | The amount of transaction fees in cents (or pence for GBP, etc.). Defaults to zero. |
+| `transaction_fees_currency` | `string` | No | The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `any \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+| `transaction_fees_in_cents` | `number \| null` | No | — |
+| `transaction_fees_currency` | `any \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+
+
+
+---
+
