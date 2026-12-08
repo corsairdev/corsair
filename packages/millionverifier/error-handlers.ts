@@ -27,16 +27,12 @@ const READ_ROUTES = new Set(
 );
 
 /**
- * A read that starts a job: the same email verified twice is charged twice,
- * so a retried upload could be.
+ * By risk level, not method: files.stop and files.delete are GETs that change
+ * data, and an upload (destructive) is charged again if retried.
  */
-const JOB_ROUTES = new Set(['POST /bulkapi/v2/upload']);
-
-/** By risk level, not method: files.stop and files.delete are GETs that change data. */
 function isRead(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
-	const route = `${error.request?.method} ${error.request?.url}`;
-	return READ_ROUTES.has(route) && !JOB_ROUTES.has(route);
+	return READ_ROUTES.has(`${error.request?.method} ${error.request?.url}`);
 }
 
 export const errorHandlers = {

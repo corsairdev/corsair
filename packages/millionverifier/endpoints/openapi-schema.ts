@@ -395,16 +395,28 @@ function schemaFromOpenApi(
 					? z.object(shape).strict()
 					: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
-			// of those fields must be set.
-			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
+			// of those fields must be set; with `oneOf`, exactly one.
+			const exclusive = strict ? requiredAlternatives(value.oneOf) : [];
+			const alternatives = strict
+				? [...requiredAlternatives(value.anyOf), ...exclusive]
+				: [];
 			if (alternatives.length > 0) {
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
-					const met = alternatives.some((names) =>
+					const isSet = (names: string[]) =>
 						names.every(
 							(name) => given[name] !== undefined && given[name] !== null,
-						),
-					);
+						);
+					if (exclusive.filter(isSet).length > 1) {
+						ctx.addIssue({
+							code: 'custom',
+							message: `MillionVerifier takes only one of: ${exclusive
+								.map((names) => names.join(' + '))
+								.join(', ')}`,
+						});
+						return;
+					}
+					const met = alternatives.some(isSet);
 					if (!met) {
 						ctx.addIssue({
 							code: 'custom',

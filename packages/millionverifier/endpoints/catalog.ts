@@ -74,7 +74,7 @@ export const millionverifierEndpointMeta = {
 			'Stop a file that is being verified. Emails already verified stay in its report, which can be downloaded a few seconds later; the rest are not verified.',
 	},
 	'files.upload': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Upload a list of emails for bulk verification, as a list or as the text of a .txt/.csv file. Verification starts at once and spends up to 1 credit per unique email (risky results are not charged); the answer is the file record with its file_id.',
 	},

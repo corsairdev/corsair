@@ -104,43 +104,46 @@ export type MillionVerifierOperationInputs = {
 		emails?: Array<string>;
 		/** The text of a .txt or .csv file holding the emails; other CSV columns are kept in the report. */
 		content?: string;
-	};
+	} & (
+		| { emails: NonNullable<unknown>; content?: never }
+		| { content: NonNullable<unknown>; emails?: never }
+	);
 };
 
 export type MillionVerifierOperationOutputs = {
 	'account.getCredits': {
 		/** Remaining credits */
-		credits?: MillionVerifierJsonValue | null;
+		credits?: number | null;
 		/** Remaining credits, same as "credits" */
-		bulk_credits?: MillionVerifierJsonValue | null;
-		renewing_credits?: MillionVerifierJsonValue | null;
-		plan?: MillionVerifierJsonValue | null;
+		bulk_credits?: number | null;
+		renewing_credits?: number | null;
+		plan?: number | null;
 	};
 	'emails.verify': {
 		/** The verified email address. */
-		email?: MillionVerifierJsonValue | null;
+		email?: string | null;
 		/** The quality of the email address. */
-		quality?: MillionVerifierJsonValue | null;
+		quality?: string | null;
 		/** The result of email verification. */
-		result?: MillionVerifierJsonValue | null;
+		result?: string | null;
 		/** The result of email verification as an integer. 1 (ok), 2 (catch_all), 3 (unknown), 4 (error), 5 (disposable), 6 (invalid) */
-		resultcode?: MillionVerifierJsonValue | null;
+		resultcode?: number | null;
 		/** Subresult of email verification. */
-		subresult?: MillionVerifierJsonValue | null;
+		subresult?: string | null;
 		/** True if the email address is provided by a free email service such as Gmail or Yahoo. */
-		free?: MillionVerifierJsonValue | null;
+		free?: boolean | null;
 		/** True if the email address if linked to a role as opposed to a person. For example: admin@, sales@ */
-		role?: MillionVerifierJsonValue | null;
+		role?: boolean | null;
 		/** Autocorrection suggestion for common typos. */
-		didyoumean?: MillionVerifierJsonValue | null;
+		didyoumean?: string | null;
 		/** Remaining credits in your account. */
-		credits?: MillionVerifierJsonValue | null;
+		credits?: number | null;
 		/** The time in milliseconds for the email verification. */
-		executiontime?: MillionVerifierJsonValue | null;
+		executiontime?: number | null;
 		/** Error message displayed here if result is "error". */
-		error?: MillionVerifierJsonValue | null;
+		error?: string | null;
 		/** Whether the request was made with a real or demo API key */
-		livemode?: MillionVerifierJsonValue | null;
+		livemode?: boolean | null;
 	};
 	'files.delete': {
 		/** Result of the request */

@@ -3,7 +3,7 @@
 // (developer.millionverifier.com, 2026-12-08) and its documented demo keys.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { makeMillionVerifierRequest } from './client';
+import { makeMillionVerifierRequest, withoutRequestData } from './client';
 import { millionverifierOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { millionverifier } from './index';
@@ -188,9 +188,8 @@ describe('every operation', () => {
 				route,
 			]);
 			// The Single API reads the key from `api`, the Bulk API from `key`.
-			const [keyName, other] = route.startsWith(BULK)
-				? ['key', 'api']
-				: ['api', 'key'];
+			const [keyName, other] =
+				new URL(route).origin === BULK ? ['key', 'api'] : ['api', 'key'];
 			expect(call.url.searchParams.get(keyName)).toBe(KEY);
 			expect(call.url.searchParams.has(other)).toBe(false);
 			expect(queryWithout(call.url, keyName)).toEqual(query);
@@ -250,12 +249,28 @@ describe('bulk files', () => {
 				emails: ['support@millionverifier.com'],
 				url: 'x',
 			},
+			// Two addresses in one entry would be two lines in the file.
+			{
+				file_name: 'list.txt',
+				emails: ['support@millionverifier.com\ninfo@millionverifier.com'],
+			},
 		]) {
 			await expect(endpointFor(api, 'files.upload')(input)).rejects.toThrow(
 				/Invalid input for millionverifier files\.upload/,
 			);
 		}
 		expect(seen).toHaveLength(0);
+		// Both sources: the schema names the choice.
+		await expect(
+			endpointFor(
+				api,
+				'files.upload',
+			)({
+				file_name: 'list.txt',
+				emails: ['support@millionverifier.com'],
+				content: 'support@millionverifier.com',
+			}),
+		).rejects.toThrow('MillionVerifier takes only one of: emails, content');
 	});
 
 	it('sends list and report filters joined with commas', async () => {
@@ -412,6 +427,24 @@ describe('errors in 200 answers', () => {
 		});
 	});
 
+	it('raises a verification whose result is error even with no reason', async () => {
+		respond([200, { result: 'error', resultcode: 4, error: '' }]);
+		const error = await rejection(
+			api.emails.verify({ email: 'x@millionverifier.com' }),
+		);
+		expect(error.status).toBe(400);
+		expect(error.message).toBe(
+			'MillionVerifier 400: the verification failed with no reason given',
+		);
+	});
+
+	it('refuses a verification answer whose documented fields have the wrong type', async () => {
+		respond([200, { result: 'ok', resultcode: 'not-an-integer' }]);
+		await expect(
+			api.emails.verify({ email: 'x@millionverifier.com' }),
+		).rejects.toThrow(/did not match its documented schema/);
+	});
+
 	it('returns an invalid email as a result, not an error', async () => {
 		const answer = {
 			email: 'bademail@gmal.com',
@@ -440,6 +473,51 @@ describe('errors in 200 answers', () => {
 		);
 		expect(error.message).toBe(
 			'MillionVerifier 400: cannot read [REDACTED] in [REDACTED]',
+		);
+	});
+});
+
+describe('error text', () => {
+	it('uses a fixed status phrase, not the one the response carried', async () => {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(
+			async () =>
+				new Response('', {
+					status: 400,
+					statusText: 'Rejected private@example.test',
+				}),
+		);
+		const error = await rejection(api.account.getCredits({}));
+		expect(error.status).toBe(400);
+		expect(error.statusText).toBe('Bad Request');
+		expect(error.message).toBe('MillionVerifier 400: Bad Request');
+		expect(JSON.stringify(error)).not.toContain('private@example.test');
+	});
+
+	it('withholds an error body too large to copy, keeping the status and retry', () => {
+		const huge = Array.from({ length: 20_000 }, (_, index) => ({
+			[`field${index}`]: `value ${index}`,
+		}));
+		const error = withoutRequestData(
+			new ApiError(
+				{ method: 'GET', url: '/api/v3/credits' },
+				{
+					url: 'https://api.millionverifier.com/api/v3/credits',
+					ok: false,
+					status: 429,
+					statusText: 'Too Many Requests',
+					body: { error: 'Too many requests', details: huge },
+				},
+				'Too Many Requests',
+				{ retryAfter: 7000, rateLimitRemaining: 0 },
+			),
+			KEY,
+		);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(7000);
+		expect(error.rateLimitRemaining).toBe(0);
+		expect(error.body).toBe('[REDACTED]');
+		expect(error.message).toBe(
+			'MillionVerifier 429: error details withheld (the error body is too large to check)',
 		);
 	});
 });

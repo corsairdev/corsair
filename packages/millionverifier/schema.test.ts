@@ -125,7 +125,7 @@ describe('risk levels (R8)', () => {
 
 	it('marks every non-GET operation write or destructive, except the listed reads', () => {
 		// Reads sent as POST (they spend credit and change nothing), named so a new one is a decision.
-		const postReads = new Set<string>(['files.upload']);
+		const postReads = new Set<string>([]);
 		const wrong = millionverifierOperations
 			.filter((o) => o.method !== 'GET' && !postReads.has(o.id))
 			.filter(
@@ -170,6 +170,7 @@ describe('risk levels (R8)', () => {
 		expect(levels).toEqual({
 			'files.delete': 'destructive',
 			'files.stop': 'write',
+			'files.upload': 'destructive',
 		});
 	});
 
