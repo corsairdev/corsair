@@ -35,32 +35,32 @@ const contactAttributes = z
 const recordAddMessage = z
 	.object({
 		gender: z.enum(['M', 'F']),
-		message: z.literal('record').optional(),
+		message: z.literal('record'),
 	})
 	.strict();
 const pttAddMessage = z
 	.object({
 		gender: z.enum(['M', 'F']),
-		message: z.enum(['pttmessage', 'pttmessage2', 'pttmessage3']).optional(),
+		message: z.enum(['pttmessage', 'pttmessage2', 'pttmessage3']),
 	})
 	.strict();
 const pollingAddMessage = z
 	.object({
 		gender: z.enum(['M', 'F']),
-		message: z.literal('polling').optional(),
+		message: z.literal('polling'),
 	})
 	.strict();
 const optOutAddMessage = z
 	.object({
 		gender: z.enum(['M', 'F']),
-		message: z.literal('optnotreceive').optional(),
-		when: z.enum(['beginning', 'end']).optional(),
+		message: z.literal('optnotreceive'),
+		when: z.enum(['beginning', 'end']),
 	})
 	.strict();
 const listenAddMessage = z
 	.object({
 		gender: z.enum(['M', 'F']),
-		message: z.literal('repeat').optional(),
+		message: z.literal('repeat'),
 	})
 	.strict();
 
@@ -93,7 +93,7 @@ const callAddOn = z.discriminatedUnion('type', [
 		.object({
 			type: z.literal('polling'),
 			// The reference calls this a list but does not publish an item object; the official SDK models its items as strings.
-			options: z.array(z.string()).optional(),
+			options: z.array(z.string()),
 			add_message: pollingAddMessage.optional(),
 		})
 		.strict(),

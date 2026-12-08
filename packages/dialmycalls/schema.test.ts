@@ -52,6 +52,7 @@ describe('DialMyCalls endpoint schemas', () => {
 			DialMyCallsEndpointInputSchemas.createCall.safeParse({
 				...base,
 				add_ons: [
+					{ type: 'optout' },
 					...['beginning', 'end'].map((when) => ({
 						type: 'optout',
 						add_message: { gender: 'F', message: 'optnotreceive', when },
@@ -65,6 +66,22 @@ describe('DialMyCalls endpoint schemas', () => {
 				],
 			}).success,
 		).toBe(true);
+		for (const addOn of [
+			{
+				type: 'optout',
+				add_message: { gender: 'F', message: 'optnotreceive' },
+			},
+			{ type: 'optout', add_message: { gender: 'F', when: 'end' } },
+			{ type: 'record', add_message: { gender: 'F' } },
+			{ type: 'polling' },
+		]) {
+			expect(
+				DialMyCallsEndpointInputSchemas.createCall.safeParse({
+					...base,
+					add_ons: [addOn],
+				}).success,
+			).toBe(false);
+		}
 		expect(
 			DialMyCallsEndpointInputSchemas.createCall.safeParse({
 				...base,
