@@ -1,6 +1,6 @@
+import { saveChanges } from 'corsair/core';
 import type { GithubWebhooks } from '../index';
 import { toCommentChanges } from './changes';
-import { saveChanges } from './save';
 import { createGithubEventMatch, verifyGithubWebhookSignature } from './types';
 
 export const commentCreated: GithubWebhooks['commentCreated'] = {

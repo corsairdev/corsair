@@ -1,6 +1,6 @@
+import { saveChanges } from 'corsair/core';
 import type { GithubWebhooks } from '../index';
 import { toPullRequestChanges } from './changes';
-import { saveChanges } from './save';
 import { createGithubEventMatch, verifyGithubWebhookSignature } from './types';
 
 export const pullRequestOpened: GithubWebhooks['pullRequestOpened'] = {
