@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
@@ -11,7 +11,6 @@ export type LookerStoredKeys = {
 	get_api_key?: () => Promise<string | null | undefined>;
 };
 const keyPrefix = 'looker:';
-const cacheSecret = randomBytes(32);
 const invalidateByOptions = new WeakMap<
 	LookerAuthOptions,
 	(key: string) => void
@@ -50,15 +49,17 @@ function originOf(value?: string) {
 	return url.origin;
 }
 
+type CachedToken = {
+	clientSecret: string;
+	request: Promise<{ key: string; until: number }>;
+	key?: string;
+};
+
 export function createLookerKeyBuilder() {
-	const pending = new Map<string, Promise<{ key: string; until: number }>>();
-	const resolvedKeys = new WeakMap<
-		Promise<{ key: string; until: number }>,
-		string
-	>();
+	const pending = new Map<string, CachedToken>();
 	const invalidate = (key: string) => {
-		for (const [identity, request] of pending) {
-			if (resolvedKeys.get(request) === key) {
+		for (const [identity, entry] of pending) {
+			if (entry.key === key) {
 				pending.delete(identity);
 				return;
 			}
@@ -90,15 +91,19 @@ export function createLookerKeyBuilder() {
 						() => keys?.get_instance_url?.() ?? Promise.resolve(undefined),
 					),
 				);
-		const identity = createHmac('sha256', cacheSecret)
-			.update(JSON.stringify([tenantId, origin, clientId, clientSecret]))
-			.digest('base64url');
+		const identity = JSON.stringify([tenantId ?? 'default', origin, clientId]);
 		const cached = pending.get(identity);
-		if (cached) {
-			const value = await cached;
+		if (cached?.clientSecret === clientSecret) {
+			const value = await cached.request;
 			const current = pending.get(identity);
-			if (current && current !== cached) return (await current).key;
-			if (current === cached && value.until > Date.now()) return value.key;
+			if (
+				current &&
+				current !== cached &&
+				current.clientSecret === clientSecret
+			) {
+				return (await current.request).key;
+			}
+			if (current && value.until > Date.now()) return value.key;
 		}
 		const request = (async () => {
 			const response = await fetch(`${origin}/api/4.0/login`, {
@@ -147,17 +152,18 @@ export function createLookerKeyBuilder() {
 				until: Date.now() + Math.max(1, parsed.expires_in - 30) * 1000,
 			};
 		})();
-		pending.set(identity, request);
+		const entry: CachedToken = { clientSecret, request };
+		pending.set(identity, entry);
 		if (pending.size > 256) {
 			const oldest = pending.keys().next().value;
 			if (oldest !== undefined) pending.delete(oldest);
 		}
 		try {
 			const { key } = await request;
-			resolvedKeys.set(request, key);
+			entry.key = key;
 			return key;
 		} catch (error) {
-			if (pending.get(identity) === request) pending.delete(identity);
+			if (pending.get(identity) === entry) pending.delete(identity);
 			throw error;
 		}
 	};

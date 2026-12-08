@@ -106,6 +106,29 @@ it('retains the API error reason', async () => {
 	});
 });
 
+it('exchanges a new token when the same client rotates its secret', async () => {
+	const options = { instanceUrl: origin, key: 'client-id:before-rotation' };
+	const resolve = createLookerKeyBuilder();
+	request
+		.mockResolvedValueOnce(
+			json({ access_token: 'first-token', expires_in: 3600 }),
+		)
+		.mockResolvedValueOnce(
+			json({ access_token: 'new-token', expires_in: 3600 }),
+		);
+	const first = await resolve('default', options);
+	options.key = 'client-id:after-rotation';
+	const second = await resolve('default', options);
+	expect(second).not.toBe(first);
+	expect(await resolve('default', options)).toBe(second);
+	expect(
+		new URLSearchParams(String(request.mock.calls[1]?.[1]?.body)).get(
+			'client_secret',
+		),
+	).toBe('after-rotation');
+	expect(request).toHaveBeenCalledTimes(2);
+});
+
 it('renews a rejected token on the next call without replaying a write', async () => {
 	const options = {
 		instanceUrl: origin,
