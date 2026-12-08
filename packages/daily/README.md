@@ -54,7 +54,7 @@ pnpm add @corsair-dev/daily
 | `recordings.list` | `daily.api.recordings.list` | `read` | /recordings through the Daily API. |
 | `recordings.start` | `daily.api.recordings.start` | `destructive` | rooms/:name/recordings/start. |
 | `recordings.stop` | `daily.api.recordings.stop` | `destructive` | rooms/:name/recordings/stop. |
-| `recordings.testOciBucket` | `daily.api.recordings.testOciBucket` | `read` | /recordings/test-oci-bucket. |
+| `recordings.testOciBucket` | `daily.api.recordings.testOciBucket` | `write` | /recordings/test-oci-bucket. |
 | `recordings.update` | `daily.api.recordings.update` | `destructive` | rooms/:name/recordings/update. |
 | `rooms.create` | `daily.api.rooms.create` | `write` | /rooms through the Daily API. |
 | `rooms.createMany` | `daily.api.rooms.createMany` | `write` | /batch/rooms through the Daily API. |
@@ -85,10 +85,10 @@ pnpm add @corsair-dev/daily
 | `transcripts.start` | `daily.api.transcripts.start` | `destructive` | rooms/:name/transcription/start. |
 | `transcripts.stop` | `daily.api.transcripts.stop` | `destructive` | rooms/:name/transcription/stop. |
 | `transcripts.update` | `daily.api.transcripts.update` | `destructive` | rooms/:name/transcription/update. |
-| `webhooks.create` | `daily.api.webhooks.create` | `write` | /webhooks through the Daily API. |
+| `webhooks.create` | `daily.api.webhooks.create` | `destructive` | /webhooks through the Daily API. |
 | `webhooks.delete` | `daily.api.webhooks.delete` | `destructive` | webhooks/:id through the Daily API. |
-| `webhooks.get` | `daily.api.webhooks.get` | `read` | webhooks/:id through the Daily API. |
-| `webhooks.list` | `daily.api.webhooks.list` | `read` | /webhooks through the Daily API. |
+| `webhooks.get` | `daily.api.webhooks.get` | `destructive` | webhooks/:id through the Daily API. |
+| `webhooks.list` | `daily.api.webhooks.list` | `destructive` | /webhooks through the Daily API. |
 | `webhooks.update` | `daily.api.webhooks.update` | `destructive` | webhooks/:id through the Daily API. |
 
 ## Auth

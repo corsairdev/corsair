@@ -49,6 +49,14 @@ it.each(Object.entries(dailyEvents) as [keyof typeof dailyEvents, string][])(
 			data: payload,
 		});
 		await expect(
+			webhook.handler({ options: {} } as DailyContext, {
+				...request,
+				headers: {},
+				rawBody: undefined,
+				hubVerified: true,
+			}),
+		).resolves.toMatchObject({ success: true, statusCode: 200 });
+		await expect(
 			webhook.handler(ctx, { ...request, rawBody: '{}' }),
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
 	},
@@ -64,4 +72,20 @@ it('acknowledges exactly the signed setup test with HTTP 200', async () => {
 	await expect(
 		probe.handler(ctx, { ...request, headers: {} }),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
+});
+
+it('accepts the Hub-verified registration probe without a local key', async () => {
+	const inbound = delivery({ test: 'test' });
+	const request = {
+		...inbound,
+		headers: {},
+		rawBody: undefined,
+		hubVerified: true,
+	};
+	await expect(
+		dailyWebhooksNested.registration.probe.handler(
+			{ options: {} } as DailyContext,
+			request,
+		),
+	).resolves.toEqual({ success: true, statusCode: 200 });
 });

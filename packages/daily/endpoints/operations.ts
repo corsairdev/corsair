@@ -508,6 +508,9 @@ export function createDailyOperation<Id extends DailyOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
+		if (operation.response === 'json' && response === undefined) {
+			throw new Error(`Daily ${id} did not return JSON`);
+		}
 		const parsedOutput = getDailyOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(

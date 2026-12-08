@@ -8,7 +8,16 @@ Use **Daily** through Corsair: one client, typed API calls, and incoming webhook
 
 Create the domain API key in the Daily dashboard under Developers. Daily uses a Bearer header for that key. PSTN, recording, live streaming, and batch processing can require paid features. Starting those jobs requires destructive permissions.
 
-When creating a webhook, provide a base64-encoded HMAC secret and store it as `webhook_signature` on the tenant before Daily sends its signed setup request. Link the Daily domain ID as `domain_id` when a callback supplies one. Use a tenant-scoped callback URL for setup probes and event payloads that have no domain ID.
+When creating a webhook, provide a base64-encoded HMAC secret and store it as `webhook_signature` on the tenant before Daily sends its signed setup request. Use the tenant-specific callback URL for setup and subsequent deliveries. For a shared callback, use the SDK's `setWebhookTenantLink` with `pluginId: 'daily'`, the receiving tenant ID, and `link: { linkType: 'domain_id', externalId: dailyDomainId }`.
+
+Pass the pre-shared HMAC from configuration when registering. The following request assumes the tenant already has the same value stored as `webhook_signature`.
+
+```ts
+await api.daily.webhooks.create({
+  url: 'https://northwind.test/hooks/daily?tenantId=acme',
+  hmac: dailyWebhookHmac,
+});
+```
 
 **What you get:**
 

@@ -35,6 +35,7 @@ function verify(request: WebhookRequest, secret: string) {
 	const signature = header(request.headers, 'x-webhook-signature');
 	if (
 		!timestamp ||
+		!/^\d+$/.test(timestamp) ||
 		!signature ||
 		!request.rawBody ||
 		!/^[A-Za-z0-9+/]{43}=$/.test(signature) ||
@@ -71,6 +72,24 @@ function schemaFor<T extends Type>(type: T) {
 	});
 }
 type Event<T extends Type> = z.output<ReturnType<typeof schemaFor<T>>>;
+function removeMeetingContent<T>(value: T): T {
+	if (Array.isArray(value))
+		return value.map((entry) => removeMeetingContent(entry)) as T;
+	if (value && typeof value === 'object') {
+		return Object.fromEntries(
+			Object.entries(value)
+				.filter(
+					([key]) =>
+						!/recording_url|download_link|transcript(?:_url|_text)?$|^(?:email|user_name|phone_number|sip_uri|hmac)$/i.test(
+							key,
+						),
+				)
+				.map(([key, entry]) => [key, removeMeetingContent(entry)]),
+		) as T;
+	}
+	return value;
+}
+
 function eventFor<T extends Type>(
 	type: T,
 ): CorsairWebhook<DailyContext, unknown, Event<T>> {
@@ -88,7 +107,14 @@ function eventFor<T extends Type>(
 				decode(request.rawBody ?? request.payload),
 			);
 			return parsed.success
-				? { success: true, statusCode: 200, data: parsed.data }
+				? {
+						success: true,
+						statusCode: 200,
+						data: {
+							...parsed.data,
+							payload: removeMeetingContent(parsed.data.payload),
+						},
+					}
 				: { success: false, statusCode: 400, error: 'Invalid Daily event' };
 		},
 	};
@@ -141,7 +167,7 @@ export const dailyWebhookSchemas = {
 	'registration.probe': {
 		description: 'Acknowledge the signed Daily webhook setup test.',
 		get payload() {
-			return z.undefined();
+			return probeSchema;
 		},
 	},
 };

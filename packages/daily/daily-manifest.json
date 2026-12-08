@@ -423,7 +423,17 @@
         "additionalProperties": false,
         "required": ["room_name"]
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        }
+      }
     },
     {
       "id": "dialOut.stop",
@@ -1417,7 +1427,15 @@
             "x-corsair-in": "query"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": ["userSessionId"]
+          },
+          {
+            "required": ["mtgSessionId"]
+          }
+        ]
       },
       "output": {
         "type": "object",
@@ -2054,7 +2072,7 @@
           },
           "city": {
             "type": "string",
-            "description": "A specific City to search within. Example, New York. The string must be url encoded because it is a url parameter. Must be used in combination with region. Cannot be used in combination with areacode, starts_with, contains, or ends_with.",
+            "description": "City name such as New York. Use with region. Cannot be combined with areacode, starts_with, contains, or ends_with.",
             "x-corsair-in": "query"
           },
           "contains": {
@@ -2688,7 +2706,7 @@
             "type": "string"
           },
           "config": {
-            "$ref": "rooms-room_name-get-res"
+            "$ref": "daily-room-config"
           }
         }
       }
@@ -4467,6 +4485,335 @@
       "type": "object",
       "description": "Options to use when `auto_start_transcription` is true. See [`startTranscription()`](/products/daily-js/instance-methods/start-transcription) for available options."
     },
+    "daily-room-config": {
+      "type": "object",
+      "properties": {
+        "nbf": {
+          "type": "integer",
+          "description": "\"Not before\". This is a [unix timestamp](https://stackoverflow.com/questions/20822821/what-is-a-unix-timestamp-and-why-use-it) (seconds since the epoch.) Users cannot join a meeting in this room before this time."
+        },
+        "exp": {
+          "type": "integer",
+          "description": "\"Expires\". This is a unix timestamp (seconds since the epoch.) Users cannot join a meeting in this room after this time. More resources: - [Add advanced security to video chats with the Daily API](https://www.daily.co/blog/add-advanced-security-features-to-video-chats-with-the-daily-api/)"
+        },
+        "max_participants": {
+          "type": "integer",
+          "description": "How many people are allowed in a room at the same time. ⚠️ [Contact us](https://www.daily.co/contact) if you need to set the limit above 200.",
+          "default": 200
+        },
+        "enable_people_ui": {
+          "type": "boolean",
+          "description": "Determines if [Daily Prebuilt](/guides/products/prebuilt) displays the People UI. When set to true, a People button in the call tray reveals a People tab in the call sidebar. The tab lists all participants, and next to each name indicates audio status and an option to pin the participant. When `enable_people_ui` is set to false, the button and tab are hidden. ⚠️ Has no effect on custom calls built on the Daily [call object](/guides/products/call-object)."
+        },
+        "enable_cpu_warning_notifications": {
+          "type": "boolean",
+          "description": "Determines if [Daily Prebuilt](/guides/products/prebuilt) displays CPU warning notifications. When set to true, snackbar notifications appear when high CPU usage is detected. When set to false, these notifications are hidden. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
+        },
+        "enable_pip_ui": {
+          "type": "boolean",
+          "description": "Sets whether the room can use [Daily Prebuilt](https://www.daily.co/prebuilt)'s Picture in Picture controls. When set to `true`, an additional button will be available in Daily Prebuilt's UI to toggle the Picture in Picture feature. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
+        },
+        "enable_emoji_reactions": {
+          "type": "boolean",
+          "description": "Determines if [Daily Prebuilt](https://www.daily.co/prebuilt) displays the Emoji Reactions UI. When set to `true`, a Reactions button appears in the call tray. This button allows users to select and send a reaction into the call. When set to `false`, the Reactions button is hidden and the feature is disabled. Usage: This feature is a good fit for meetings when a host or presenter would benefit from receiving nonverbal cues from the audience. It's also great to keep meetings fun. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
+        },
+        "enable_hand_raising": {
+          "type": "boolean",
+          "description": "Sets whether the participants in the room can use [Daily Prebuilt](https://www.daily.co/prebuilt)'s hand raising controls. When set to `true`, an additional button will be available in Daily Prebuilt's UI to toggle a hand raise. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
+        },
+        "enable_prejoin_ui": {
+          "type": "boolean",
+          "description": "Determines whether participants enter a waiting room with a camera, mic, and browser check before joining a call. ⚠️ You must be using [Daily Prebuilt](https://daily.co/prebuilt) to use `enable_prejoin_ui`."
+        },
+        "enable_live_captions_ui": {
+          "type": "boolean",
+          "description": "Sets whether participants in a room see a closed captions button in their Daily Prebuilt call tray. When the closed caption button is clicked, closed captions are displayed locally. When set to `true`, a closed captions button appears in the call tray. When set to `false`, the closed captions button is hidden from the call tray. Note: Transcription must be enabled for the room or users must have permission to start transcription for this feature to be enabled. View the [transcription guide](/guides/products/transcription) for more details. ⚠️ You must be using [Daily Prebuilt](https://daily.co/blog/daily-prebuilt-video-chat) to use `enable_live_captions_ui`."
+        },
+        "enable_network_ui": {
+          "type": "boolean",
+          "description": "Determines whether the network button, and the network panel it reveals on click, appears in this room. ⚠️ You must be using [Daily Prebuilt](https://daily.co/prebuilt) to use `enable_network_ui`."
+        },
+        "enable_noise_cancellation_ui": {
+          "type": "boolean",
+          "description": "Determines whether Daily Prebuilt displays noise cancellation controls. When set to `true`, a participant can enable microphone noise cancellation during a Daily Prebuilt call. ⚠️ This flag only applies to [Daily Prebuilt](https://daily.co/prebuilt). It has no effect when building custom video applications with the Daily call object. To learn more about adding noise cancellation to a custom application, see the [`updateInputSettings()` docs](/products/daily-js/instance-methods/update-input-settings)."
+        },
+        "enable_breakout_rooms": {
+          "type": "boolean",
+          "description": "Sets whether [Daily Prebuilt](https://www.daily.co/prebuilt)’s breakout rooms feature is enabled. When set to `true`, an owner in a Prebuilt call can create breakout rooms to divide participants into smaller, private groups. ⚠️ You must be using [Daily Prebuilt](https://daily.co/blog/daily-prebuilt-video-chat) to use `enable_breakout_rooms`. ⚠️ This property is in beta."
+        },
+        "enable_knocking": {
+          "type": "boolean",
+          "description": "Turns on a lobby experience for private rooms. A participant without a corresponding [meeting token](/products/rest-api/meeting-tokens/config) can request to be admitted to the meeting with a \"knock\", and wait for the meeting owner to admit them."
+        },
+        "enable_screenshare": {
+          "type": "boolean",
+          "default": true,
+          "description": "Sets whether users in a room can screen share during a session. This property cannot be changed after a session starts. For dynamic control over permissions, use the [`updateParticipant()`](/products/daily-js/instance-methods/update-participant#param-update-permissions) method to control user permissions."
+        },
+        "enable_video_processing_ui": {
+          "type": "boolean",
+          "default": true,
+          "description": "Determines whether Daily Prebuilt displays background blur controls. When set to `true`, a participant can enable blur during a Daily Prebuilt call. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
+        },
+        "enable_chat": {
+          "type": "boolean",
+          "default": false,
+          "description": "This property is one of [multiple ways to add chat to Daily video calls](https://www.daily.co/blog/three-ways-to-add-chat-to-your-video-calls-with-the-daily-api/)."
+        },
+        "enable_shared_chat_history": {
+          "type": "boolean",
+          "default": true,
+          "description": "When enabled, newly joined participants in Prebuilt calls will request chat history from remote peers, in order to view chat messages from before they joined."
+        },
+        "start_video_off": {
+          "type": "boolean",
+          "default": false,
+          "description": "Disable the default behavior of automatically turning on a participant's camera on a direct `join()` (i.e. without `startCamera()` first)."
+        },
+        "start_audio_off": {
+          "type": "boolean",
+          "default": false,
+          "description": "Disable the default behavior of automatically turning on a participant's microphone on a direct `join()` (i.e. without `startCamera()` first)."
+        },
+        "enable_recording": {
+          "description": "Jump to [recording docs](/products/rest-api/recordings).",
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": ["cloud", "cloud-audio-only", "local", "raw-tracks"]
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["cloud", "cloud-audio-only", "local", "raw-tracks"]
+              }
+            }
+          ]
+        },
+        "enable_raw_tracks_transcoded_audio": {
+          "type": "string",
+          "enum": [
+            "aac",
+            "wav",
+            "wav-48k",
+            "wav-48k-stereo",
+            "wav-48k-mono",
+            "wav-44k1",
+            "wav-44k1-stereo",
+            "wav-44k1-mono",
+            ""
+          ],
+          "description": "Enable gapless transcoded audio for `raw-tracks` recordings. When set, each participant's audio track is decoded, gaps (muted mic, idle periods, packet loss) are filled with silence, and the track is re-encoded as a continuous file. Affects audio tracks only; video tracks still record as `.webm`. Can be set on a room or domain, and a room value takes priority over the domain value. Supported values: * `aac`: AAC at 160 kbps, 48 kHz stereo, in an MP4 container. * `wav-48k-stereo` (aliases `wav` and `wav-48k`): 16-bit PCM WAV, 48 kHz stereo. * `wav-48k-mono`: 16-bit PCM WAV, 48 kHz mono. * `wav-44k1-stereo` (alias `wav-44k1`): 16-bit PCM WAV, 44.1 kHz stereo. * `wav-44k1-mono`: 16-bit PCM WAV, 44.1 kHz mono. Leave unset to keep the default Opus audio in a `.webm` container. See the [recording guide](/docs/guides/features/recording#gapless-transcoded-audio)."
+        },
+        "eject_at_room_exp": {
+          "type": "boolean",
+          "default": false,
+          "description": "If there's a meeting going on at room `exp` time, end the meeting by kicking everyone out. This behavior can be overridden by setting `eject` properties of a [meeting token](/products/rest-api/meeting-tokens)."
+        },
+        "eject_after_elapsed": {
+          "type": "integer",
+          "description": "Eject a meeting participant this many seconds after the participant joins the meeting. You can use this is a default length limit to prevent long meetings. This can be overridden by setting `eject` properties of a [meeting token](/products/rest-api/meeting-tokens)."
+        },
+        "enable_advanced_chat": {
+          "type": "boolean",
+          "description": "Property that gives end users a richer chat experience. This includes: * Emoji reactions to chat messages * Emoji picker in the chat input form * Ability to send a Giphy chat message ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object.",
+          "default": false
+        },
+        "enable_hidden_participants": {
+          "type": "boolean",
+          "description": "When enabled, non-owner users join a meeting with a hidden presence, meaning they won't appear as a named participant in the meeting and have no [participant events](/reference/daily-js/events/participant-events) associated to them. Additionally, these participants can _only_ receive media tracks from owner participants. Hidden participants can be tracked using the [`participantCounts()`](/products/daily-js/instance-methods/participant-counts) method. Hidden participants do _not_ have entries in the [`participants()`](/products/daily-js/instance-methods/participants) method return value. When used with [Daily Prebuilt](/guides/products/prebuilt), hidden participants are included in the participant count available in the UI; however, are _not_ included in the People panel and can only read chat messages. This property should be used to support hosting large meetings. See our [guide on interactive live streaming](/guides/scaling-calls/interactive-live-streaming-rtmp-output#interactive-live-streaming-up-to-100-000-participants) for additional instruction.",
+          "default": false
+        },
+        "enable_mesh_sfu": {
+          "$ref": "enable_mesh_sfu"
+        },
+        "sfu_switchover": {
+          "$ref": "sfu_switchover"
+        },
+        "enable_adaptive_simulcast": {
+          "$ref": "enable_adaptive_simulcast"
+        },
+        "enable_multiparty_adaptive_simulcast": {
+          "$ref": "enable_multiparty_adaptive_simulcast"
+        },
+        "enforce_unique_user_ids": {
+          "$ref": "enforce_unique_user_ids"
+        },
+        "experimental_optimize_large_calls": {
+          "type": "boolean",
+          "description": "Enables Daily Prebuilt to support group calls of over 1,000 participants. When set to true, Daily Prebuilt will: - Automatically mute the local user on joining - Update grid view to show a maximum of 12 users in the grid at a time - Allow only 16 users to be unmuted at the same time. When more than 16 users are unmuted, the oldest active speaker will be automatically muted. See our [guide on large real-time calls](/guides/scaling-calls/large-real-time-calls) for additional instruction. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
+        },
+        "lang": {
+          "type": "string",
+          "description": "The default language of the [Daily prebuilt video call UI](/guides/products/prebuilt#daily-prebuilt-ui), for this room. Setting the language at the room level will override any domain-level language settings you have. `*` Norwegian `\"no\"` and Russian `\"ru\"` are only available in the new Daily Prebuilt. See [language settings](/products/prebuilt/language) for all supported values and priority order.",
+          "enum": [
+            "da",
+            "de",
+            "en",
+            "es",
+            "fi",
+            "fr",
+            "it",
+            "jp",
+            "ka",
+            "nl",
+            "no",
+            "pt",
+            "pt-BR",
+            "pl",
+            "ru",
+            "sv",
+            "tr",
+            "user"
+          ],
+          "default": "en"
+        },
+        "meeting_join_hook": {
+          "type": "string",
+          "description": "Sets a URL that will receive a webhook when a user joins a room. Default is NULL. Character limit for webhook URL is 255. ⚠️ In place of the `meeting_join_hook`, we recommend setting up a [webhook](/products/rest-api/webhooks) and listening for the [`participant.joined`](/products/rest-api/webhooks/events/participant-joined) event."
+        },
+        "geo": {
+          "$ref": "geo"
+        },
+        "rtmp_geo": {
+          "$ref": "rtmp_geo"
+        },
+        "disable_rtmp_geo_fallback": {
+          "$ref": "disable_rtmp_geo_fallback"
+        },
+        "recordings_bucket": {
+          "$ref": "recordings_bucket"
+        },
+        "enable_terse_logging": {
+          "$ref": "enable_terse_logging"
+        },
+        "auto_transcription_settings": {
+          "$ref": "auto_transcription_settings"
+        },
+        "enable_transcription_storage": {
+          "$ref": "enable_transcription_storage"
+        },
+        "transcription_bucket": {
+          "$ref": "transcription_bucket"
+        },
+        "recordings_template": {
+          "$ref": "recordings_template"
+        },
+        "transcription_template": {
+          "$ref": "transcription_template"
+        },
+        "enable_dialout": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow [dial-out](/products/daily-js/instance-methods/start-dial-out) API from the room."
+        },
+        "dialout_config": {
+          "type": "object",
+          "description": "Allow configuring [dial-out](/products/daily-js/instance-methods/start-dial-out) behaviour.",
+          "properties": {
+            "allow_room_start": {
+              "type": "boolean",
+              "description": "Setting this to true allows starting the room and initiating the dial-out even though there is no user present in the room. By default, initiating a [dial-out](/products/rest-api/rooms/dialout/start) via the REST API fails when the corresponding room is empty (without any participant).",
+              "default": false
+            },
+            "dialout_geo": {
+              "type": "string",
+              "description": "The region where SFU is selected to start the room. default is taken from [`room geo`](/products/rest-api/rooms/config#geo) else from [`domain geo`](/products/rest-api/your-domain/config#geo) and if both are not defined `us-west-2` is take as default."
+            },
+            "max_idle_timeout_sec": {
+              "type": "number",
+              "default": 0,
+              "description": "Number of seconds where dial-out user can be alone in the room. dial-out user can start the room and can remain in the room alone waiting for other participant for this duration, also when all the web users leave the room, room is automatically closed, this property allows dial-out user to remain in room after all web users leave the room."
+            },
+            "max_idle_timeout_post_conversation_sec": {
+              "type": "number",
+              "description": "Number of seconds the dial-out participant stays in the room after the other participants have left. Has no default: when unset, `max_idle_timeout_sec` applies to both waits, which is the behaviour from before this property existed. `max_idle_timeout_sec` controls how long the participant waits *for* someone to join; this controls how long it stays once they have gone. Set `0` to hang up as soon as the last remote participant leaves. A participant who joins and leaves counts even if the dial-out call was never answered."
+            }
+          }
+        },
+        "streaming_endpoints": {
+          "type": "array",
+          "description": "An array of stream endpoint configuration objects, which allows configurations to be pre-defined without having to pass them into [`startLiveStreaming()`](/products/daily-js/instance-methods/start-live-streaming) at runtime. For example, an RTMP endpoint can be set up for YouTube as a `streaming_endpoints` configuration along with another configuration for HLS storage. HLS output can only be stored on a customer's S3, not in Daily's storage infrastructure. The stream configuration defines which S3 bucket to store the HLS output. (See the [S3 bucket guide](/guides/products/live-streaming-recording/storing-recordings-in-a-custom-s3-bucket) for more information.) Example: ```json { \"properties\": { // ... add additional room properties here \"streaming_endpoints\": [ { \"name\": \"rtmp_youtube\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://exampleYouTubeServer.com:443/stream\" } }, { \"name\": \"rtmp_ivs\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://811111111111.global-contribute.live-video.net:443/app/\" } }, { \"name\": \"hls_akamai\", \"type\": \"hls\", \"hls_config\": { \"save_hls_recording\": true/false, \"storage\": { \"bucket_name\": \"daily-hls-streams\", \"bucket_region\": \"us-west-2\", \"assume_role_arn\": \"arn:aws:iam::999999999999:role/DailyS3AccessRole\", \"path_template\": \"testHarness/{live_streaming_id}/{instance_id}\" }, \"variant\" : [ { \"width\": 1920, \"height\": 1080, \"fps\": 30, \"bitrate\": 3500, \"iframe_only\": false }, { \"width\": 1280, \"height\": 720, \"fps\": 30, \"bitrate\": 2500, \"iframe_only\": false }, { \"width\": 640, \"height\": 360, \"fps\": 30, \"bitrate\": 780, \"iframe_only\": true } ] } } ] } } ``` To reset the `streaming_endpoints` property, pass `null` instead of an array. When calling `startLiveStreaming()`, the pre-defined `streaming_endpoints` `name` can be used: ```javascript await callObject.startLiveStreaming({ endpoints: [{\"endpoint\":\"rtmp_youtube\"},{\"endpoint\":\"rtmp_fb\"}], width: 1280, height: 720, }); ``` Properties:",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Used by the `startLiveStreaming()` API to reference which stream configuration to start."
+              },
+              "type": {
+                "type": "string",
+                "description": "Whether the streaming endpoint is `rtmp` or `hls`."
+              },
+              "hls_config['storage']['path']": {
+                "type": "string",
+                "description": "The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`.",
+                "deprecated": true
+              },
+              "hls_config['storage']['path_template']": {
+                "type": "string",
+                "description": "`path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) - `room_name`: The name of the room which is getting recorded (optional) - `mtg_session_id`: The ID of the meeting session which is getting recorded (optional) - `instance_id`: The instance ID of the recording (optional) - `live_streaming_id`: The ID of the live streaming in our DB (optional) The restrictions for defining a recording template are as follows: - The maximum size of the template is 1024 characters - Each replacement parameter should be placed within a curly bracket (e.g., `{domain_name}`) - Only alphanumeric characters `(0-9, A-Z, a-z)` and `.`, `/`, `-`, `_` are valid within the template Examples - Example domain: \"myDomain\" - Example room: \"myRoom\" - example hls bucket: \"HLS_S3_BUCKET\" Example 1: - Template: `my-hls-{domain_name}-{epoch_time}` - Resulting path of master.m3u8: `s3://HLS_S3_BUCKET/my-hls-myDomain-1675842936274/master.m3u8` Example 2: - Template: `{room_name}/{instance_id}/` - Resulting path of master.m3u8: `myRoom/d529cd2f-fbcc-4fb7-b2c0-c4995b1162b6/master.m3u8`"
+              },
+              "hls_config['save_hls_recording']": {
+                "type": "boolean",
+                "description": "If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live."
+              },
+              "hls_config['variants']": {
+                "type": "array",
+                "description": "An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution. All other variants must be less than or equal to 720p. - A maximum of four variants can be specified, other than iframe-only stream - We do not support iframe-only variant, at least one full-stream variant is required",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "number",
+                      "description": "Output width. Min: `32`. Max: `1920`."
+                    },
+                    "height": {
+                      "type": "number",
+                      "description": "Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width."
+                    },
+                    "fps": {
+                      "type": "number",
+                      "description": "Output FPS. Min: `1`. Max: `30`."
+                    },
+                    "bitrate": {
+                      "type": "number",
+                      "description": "Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`."
+                    },
+                    "iframe_only": {
+                      "type": "boolean",
+                      "description": "Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "permissions": {
+          "$ref": "permissions"
+        },
+        "sip_uri": {
+          "type": "object",
+          "readOnly": true,
+          "description": "Read-only. The SIP URI(s) provisioned for this room after setting the `sip` property. Use `endpoint` (and `extra_endpoints` when `num_endpoints > 1`) to route inbound SIP calls to this room.",
+          "properties": {
+            "endpoint": {
+              "type": "string",
+              "description": "The primary SIP URI for this room (e.g. `my-room.0@daily-abc123.sip.signalwire.com`)."
+            },
+            "extra_endpoints": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Additional SIP URIs when `num_endpoints > 1`."
+            }
+          }
+        }
+      }
+    },
     "disable_rtmp_geo_fallback": {
       "type": "boolean",
       "default": false,
@@ -4583,22 +4930,19 @@
           "items": {
             "type": "object",
             "properties": {
-              "id": {
+              "participant_id": {
                 "type": "string"
               },
-              "room": {
+              "user_id": {
                 "type": "string"
               },
-              "start_time": {
+              "user_name": {
+                "type": "string"
+              },
+              "join_time": {
                 "type": "integer"
               },
               "duration": {
-                "type": "integer"
-              },
-              "ongoing": {
-                "type": "boolean"
-              },
-              "max_participants": {
                 "type": "integer"
               }
             }
@@ -5227,7 +5571,8 @@
                 }
               }
             }
-          }
+          },
+          "nullable": true
         },
         "permissions": {
           "$ref": "permissions"
@@ -5329,333 +5674,7 @@
           "type": "string"
         },
         "config": {
-          "type": "object",
-          "properties": {
-            "nbf": {
-              "type": "integer",
-              "description": "\"Not before\". This is a [unix timestamp](https://stackoverflow.com/questions/20822821/what-is-a-unix-timestamp-and-why-use-it) (seconds since the epoch.) Users cannot join a meeting in this room before this time."
-            },
-            "exp": {
-              "type": "integer",
-              "description": "\"Expires\". This is a unix timestamp (seconds since the epoch.) Users cannot join a meeting in this room after this time. More resources: - [Add advanced security to video chats with the Daily API](https://www.daily.co/blog/add-advanced-security-features-to-video-chats-with-the-daily-api/)"
-            },
-            "max_participants": {
-              "type": "integer",
-              "description": "How many people are allowed in a room at the same time. ⚠️ [Contact us](https://www.daily.co/contact) if you need to set the limit above 200.",
-              "default": 200
-            },
-            "enable_people_ui": {
-              "type": "boolean",
-              "description": "Determines if [Daily Prebuilt](/guides/products/prebuilt) displays the People UI. When set to true, a People button in the call tray reveals a People tab in the call sidebar. The tab lists all participants, and next to each name indicates audio status and an option to pin the participant. When `enable_people_ui` is set to false, the button and tab are hidden. ⚠️ Has no effect on custom calls built on the Daily [call object](/guides/products/call-object)."
-            },
-            "enable_cpu_warning_notifications": {
-              "type": "boolean",
-              "description": "Determines if [Daily Prebuilt](/guides/products/prebuilt) displays CPU warning notifications. When set to true, snackbar notifications appear when high CPU usage is detected. When set to false, these notifications are hidden. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
-            },
-            "enable_pip_ui": {
-              "type": "boolean",
-              "description": "Sets whether the room can use [Daily Prebuilt](https://www.daily.co/prebuilt)'s Picture in Picture controls. When set to `true`, an additional button will be available in Daily Prebuilt's UI to toggle the Picture in Picture feature. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
-            },
-            "enable_emoji_reactions": {
-              "type": "boolean",
-              "description": "Determines if [Daily Prebuilt](https://www.daily.co/prebuilt) displays the Emoji Reactions UI. When set to `true`, a Reactions button appears in the call tray. This button allows users to select and send a reaction into the call. When set to `false`, the Reactions button is hidden and the feature is disabled. Usage: This feature is a good fit for meetings when a host or presenter would benefit from receiving nonverbal cues from the audience. It's also great to keep meetings fun. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
-            },
-            "enable_hand_raising": {
-              "type": "boolean",
-              "description": "Sets whether the participants in the room can use [Daily Prebuilt](https://www.daily.co/prebuilt)'s hand raising controls. When set to `true`, an additional button will be available in Daily Prebuilt's UI to toggle a hand raise. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
-            },
-            "enable_prejoin_ui": {
-              "type": "boolean",
-              "description": "Determines whether participants enter a waiting room with a camera, mic, and browser check before joining a call. ⚠️ You must be using [Daily Prebuilt](https://daily.co/prebuilt) to use `enable_prejoin_ui`."
-            },
-            "enable_live_captions_ui": {
-              "type": "boolean",
-              "description": "Sets whether participants in a room see a closed captions button in their Daily Prebuilt call tray. When the closed caption button is clicked, closed captions are displayed locally. When set to `true`, a closed captions button appears in the call tray. When set to `false`, the closed captions button is hidden from the call tray. Note: Transcription must be enabled for the room or users must have permission to start transcription for this feature to be enabled. View the [transcription guide](/guides/products/transcription) for more details. ⚠️ You must be using [Daily Prebuilt](https://daily.co/blog/daily-prebuilt-video-chat) to use `enable_live_captions_ui`."
-            },
-            "enable_network_ui": {
-              "type": "boolean",
-              "description": "Determines whether the network button, and the network panel it reveals on click, appears in this room. ⚠️ You must be using [Daily Prebuilt](https://daily.co/prebuilt) to use `enable_network_ui`."
-            },
-            "enable_noise_cancellation_ui": {
-              "type": "boolean",
-              "description": "Determines whether Daily Prebuilt displays noise cancellation controls. When set to `true`, a participant can enable microphone noise cancellation during a Daily Prebuilt call. ⚠️ This flag only applies to [Daily Prebuilt](https://daily.co/prebuilt). It has no effect when building custom video applications with the Daily call object. To learn more about adding noise cancellation to a custom application, see the [`updateInputSettings()` docs](/products/daily-js/instance-methods/update-input-settings)."
-            },
-            "enable_breakout_rooms": {
-              "type": "boolean",
-              "description": "Sets whether [Daily Prebuilt](https://www.daily.co/prebuilt)’s breakout rooms feature is enabled. When set to `true`, an owner in a Prebuilt call can create breakout rooms to divide participants into smaller, private groups. ⚠️ You must be using [Daily Prebuilt](https://daily.co/blog/daily-prebuilt-video-chat) to use `enable_breakout_rooms`. ⚠️ This property is in beta."
-            },
-            "enable_knocking": {
-              "type": "boolean",
-              "description": "Turns on a lobby experience for private rooms. A participant without a corresponding [meeting token](/products/rest-api/meeting-tokens/config) can request to be admitted to the meeting with a \"knock\", and wait for the meeting owner to admit them."
-            },
-            "enable_screenshare": {
-              "type": "boolean",
-              "default": true,
-              "description": "Sets whether users in a room can screen share during a session. This property cannot be changed after a session starts. For dynamic control over permissions, use the [`updateParticipant()`](/products/daily-js/instance-methods/update-participant#param-update-permissions) method to control user permissions."
-            },
-            "enable_video_processing_ui": {
-              "type": "boolean",
-              "default": true,
-              "description": "Determines whether Daily Prebuilt displays background blur controls. When set to `true`, a participant can enable blur during a Daily Prebuilt call. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
-            },
-            "enable_chat": {
-              "type": "boolean",
-              "default": false,
-              "description": "This property is one of [multiple ways to add chat to Daily video calls](https://www.daily.co/blog/three-ways-to-add-chat-to-your-video-calls-with-the-daily-api/)."
-            },
-            "enable_shared_chat_history": {
-              "type": "boolean",
-              "default": true,
-              "description": "When enabled, newly joined participants in Prebuilt calls will request chat history from remote peers, in order to view chat messages from before they joined."
-            },
-            "start_video_off": {
-              "type": "boolean",
-              "default": false,
-              "description": "Disable the default behavior of automatically turning on a participant's camera on a direct `join()` (i.e. without `startCamera()` first)."
-            },
-            "start_audio_off": {
-              "type": "boolean",
-              "default": false,
-              "description": "Disable the default behavior of automatically turning on a participant's microphone on a direct `join()` (i.e. without `startCamera()` first)."
-            },
-            "enable_recording": {
-              "description": "Jump to [recording docs](/products/rest-api/recordings).",
-              "oneOf": [
-                {
-                  "type": "string",
-                  "enum": ["cloud", "cloud-audio-only", "local", "raw-tracks"]
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "enum": ["cloud", "cloud-audio-only", "local", "raw-tracks"]
-                  }
-                }
-              ]
-            },
-            "enable_raw_tracks_transcoded_audio": {
-              "type": "string",
-              "enum": [
-                "aac",
-                "wav",
-                "wav-48k",
-                "wav-48k-stereo",
-                "wav-48k-mono",
-                "wav-44k1",
-                "wav-44k1-stereo",
-                "wav-44k1-mono",
-                ""
-              ],
-              "description": "Enable gapless transcoded audio for `raw-tracks` recordings. When set, each participant's audio track is decoded, gaps (muted mic, idle periods, packet loss) are filled with silence, and the track is re-encoded as a continuous file. Affects audio tracks only; video tracks still record as `.webm`. Can be set on a room or domain, and a room value takes priority over the domain value. Supported values: * `aac`: AAC at 160 kbps, 48 kHz stereo, in an MP4 container. * `wav-48k-stereo` (aliases `wav` and `wav-48k`): 16-bit PCM WAV, 48 kHz stereo. * `wav-48k-mono`: 16-bit PCM WAV, 48 kHz mono. * `wav-44k1-stereo` (alias `wav-44k1`): 16-bit PCM WAV, 44.1 kHz stereo. * `wav-44k1-mono`: 16-bit PCM WAV, 44.1 kHz mono. Leave unset to keep the default Opus audio in a `.webm` container. See the [recording guide](/docs/guides/features/recording#gapless-transcoded-audio)."
-            },
-            "eject_at_room_exp": {
-              "type": "boolean",
-              "default": false,
-              "description": "If there's a meeting going on at room `exp` time, end the meeting by kicking everyone out. This behavior can be overridden by setting `eject` properties of a [meeting token](/products/rest-api/meeting-tokens)."
-            },
-            "eject_after_elapsed": {
-              "type": "integer",
-              "description": "Eject a meeting participant this many seconds after the participant joins the meeting. You can use this is a default length limit to prevent long meetings. This can be overridden by setting `eject` properties of a [meeting token](/products/rest-api/meeting-tokens)."
-            },
-            "enable_advanced_chat": {
-              "type": "boolean",
-              "description": "Property that gives end users a richer chat experience. This includes: * Emoji reactions to chat messages * Emoji picker in the chat input form * Ability to send a Giphy chat message ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object.",
-              "default": false
-            },
-            "enable_hidden_participants": {
-              "type": "boolean",
-              "description": "When enabled, non-owner users join a meeting with a hidden presence, meaning they won't appear as a named participant in the meeting and have no [participant events](/reference/daily-js/events/participant-events) associated to them. Additionally, these participants can _only_ receive media tracks from owner participants. Hidden participants can be tracked using the [`participantCounts()`](/products/daily-js/instance-methods/participant-counts) method. Hidden participants do _not_ have entries in the [`participants()`](/products/daily-js/instance-methods/participants) method return value. When used with [Daily Prebuilt](/guides/products/prebuilt), hidden participants are included in the participant count available in the UI; however, are _not_ included in the People panel and can only read chat messages. This property should be used to support hosting large meetings. See our [guide on interactive live streaming](/guides/scaling-calls/interactive-live-streaming-rtmp-output#interactive-live-streaming-up-to-100-000-participants) for additional instruction.",
-              "default": false
-            },
-            "enable_mesh_sfu": {
-              "$ref": "enable_mesh_sfu"
-            },
-            "sfu_switchover": {
-              "$ref": "sfu_switchover"
-            },
-            "enable_adaptive_simulcast": {
-              "$ref": "enable_adaptive_simulcast"
-            },
-            "enable_multiparty_adaptive_simulcast": {
-              "$ref": "enable_multiparty_adaptive_simulcast"
-            },
-            "enforce_unique_user_ids": {
-              "$ref": "enforce_unique_user_ids"
-            },
-            "experimental_optimize_large_calls": {
-              "type": "boolean",
-              "description": "Enables Daily Prebuilt to support group calls of over 1,000 participants. When set to true, Daily Prebuilt will: - Automatically mute the local user on joining - Update grid view to show a maximum of 12 users in the grid at a time - Allow only 16 users to be unmuted at the same time. When more than 16 users are unmuted, the oldest active speaker will be automatically muted. See our [guide on large real-time calls](/guides/scaling-calls/large-real-time-calls) for additional instruction. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object."
-            },
-            "lang": {
-              "type": "string",
-              "description": "The default language of the [Daily prebuilt video call UI](/guides/products/prebuilt#daily-prebuilt-ui), for this room. Setting the language at the room level will override any domain-level language settings you have. `*` Norwegian `\"no\"` and Russian `\"ru\"` are only available in the new Daily Prebuilt. See [language settings](/products/prebuilt/language) for all supported values and priority order.",
-              "enum": [
-                "da",
-                "de",
-                "en",
-                "es",
-                "fi",
-                "fr",
-                "it",
-                "jp",
-                "ka",
-                "nl",
-                "no",
-                "pt",
-                "pt-BR",
-                "pl",
-                "ru",
-                "sv",
-                "tr",
-                "user"
-              ],
-              "default": "en"
-            },
-            "meeting_join_hook": {
-              "type": "string",
-              "description": "Sets a URL that will receive a webhook when a user joins a room. Default is NULL. Character limit for webhook URL is 255. ⚠️ In place of the `meeting_join_hook`, we recommend setting up a [webhook](/products/rest-api/webhooks) and listening for the [`participant.joined`](/products/rest-api/webhooks/events/participant-joined) event."
-            },
-            "geo": {
-              "$ref": "geo"
-            },
-            "rtmp_geo": {
-              "$ref": "rtmp_geo"
-            },
-            "disable_rtmp_geo_fallback": {
-              "$ref": "disable_rtmp_geo_fallback"
-            },
-            "recordings_bucket": {
-              "$ref": "recordings_bucket"
-            },
-            "enable_terse_logging": {
-              "$ref": "enable_terse_logging"
-            },
-            "auto_transcription_settings": {
-              "$ref": "auto_transcription_settings"
-            },
-            "enable_transcription_storage": {
-              "$ref": "enable_transcription_storage"
-            },
-            "transcription_bucket": {
-              "$ref": "transcription_bucket"
-            },
-            "recordings_template": {
-              "$ref": "recordings_template"
-            },
-            "transcription_template": {
-              "$ref": "transcription_template"
-            },
-            "enable_dialout": {
-              "type": "boolean",
-              "default": false,
-              "description": "Allow [dial-out](/products/daily-js/instance-methods/start-dial-out) API from the room."
-            },
-            "dialout_config": {
-              "type": "object",
-              "description": "Allow configuring [dial-out](/products/daily-js/instance-methods/start-dial-out) behaviour.",
-              "properties": {
-                "allow_room_start": {
-                  "type": "boolean",
-                  "description": "Setting this to true allows starting the room and initiating the dial-out even though there is no user present in the room. By default, initiating a [dial-out](/products/rest-api/rooms/dialout/start) via the REST API fails when the corresponding room is empty (without any participant).",
-                  "default": false
-                },
-                "dialout_geo": {
-                  "type": "string",
-                  "description": "The region where SFU is selected to start the room. default is taken from [`room geo`](/products/rest-api/rooms/config#geo) else from [`domain geo`](/products/rest-api/your-domain/config#geo) and if both are not defined `us-west-2` is take as default."
-                },
-                "max_idle_timeout_sec": {
-                  "type": "number",
-                  "default": 0,
-                  "description": "Number of seconds where dial-out user can be alone in the room. dial-out user can start the room and can remain in the room alone waiting for other participant for this duration, also when all the web users leave the room, room is automatically closed, this property allows dial-out user to remain in room after all web users leave the room."
-                },
-                "max_idle_timeout_post_conversation_sec": {
-                  "type": "number",
-                  "description": "Number of seconds the dial-out participant stays in the room after the other participants have left. Has no default: when unset, `max_idle_timeout_sec` applies to both waits, which is the behaviour from before this property existed. `max_idle_timeout_sec` controls how long the participant waits *for* someone to join; this controls how long it stays once they have gone. Set `0` to hang up as soon as the last remote participant leaves. A participant who joins and leaves counts even if the dial-out call was never answered."
-                }
-              }
-            },
-            "streaming_endpoints": {
-              "type": "array",
-              "description": "An array of stream endpoint configuration objects, which allows configurations to be pre-defined without having to pass them into [`startLiveStreaming()`](/products/daily-js/instance-methods/start-live-streaming) at runtime. For example, an RTMP endpoint can be set up for YouTube as a `streaming_endpoints` configuration along with another configuration for HLS storage. HLS output can only be stored on a customer's S3, not in Daily's storage infrastructure. The stream configuration defines which S3 bucket to store the HLS output. (See the [S3 bucket guide](/guides/products/live-streaming-recording/storing-recordings-in-a-custom-s3-bucket) for more information.) Example: ```json { \"properties\": { // ... add additional room properties here \"streaming_endpoints\": [ { \"name\": \"rtmp_youtube\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://exampleYouTubeServer.com:443/stream\" } }, { \"name\": \"rtmp_ivs\", \"type\": \"rtmp\", \"rtmp_config\": { \"url\": \"rtmps://811111111111.global-contribute.live-video.net:443/app/\" } }, { \"name\": \"hls_akamai\", \"type\": \"hls\", \"hls_config\": { \"save_hls_recording\": true/false, \"storage\": { \"bucket_name\": \"daily-hls-streams\", \"bucket_region\": \"us-west-2\", \"assume_role_arn\": \"arn:aws:iam::999999999999:role/DailyS3AccessRole\", \"path_template\": \"testHarness/{live_streaming_id}/{instance_id}\" }, \"variant\" : [ { \"width\": 1920, \"height\": 1080, \"fps\": 30, \"bitrate\": 3500, \"iframe_only\": false }, { \"width\": 1280, \"height\": 720, \"fps\": 30, \"bitrate\": 2500, \"iframe_only\": false }, { \"width\": 640, \"height\": 360, \"fps\": 30, \"bitrate\": 780, \"iframe_only\": true } ] } } ] } } ``` To reset the `streaming_endpoints` property, pass `null` instead of an array. When calling `startLiveStreaming()`, the pre-defined `streaming_endpoints` `name` can be used: ```javascript await callObject.startLiveStreaming({ endpoints: [{\"endpoint\":\"rtmp_youtube\"},{\"endpoint\":\"rtmp_fb\"}], width: 1280, height: 720, }); ``` Properties:",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "description": "Used by the `startLiveStreaming()` API to reference which stream configuration to start."
-                  },
-                  "type": {
-                    "type": "string",
-                    "description": "Whether the streaming endpoint is `rtmp` or `hls`."
-                  },
-                  "hls_config['storage']['path']": {
-                    "type": "string",
-                    "description": "The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`.",
-                    "deprecated": true
-                  },
-                  "hls_config['storage']['path_template']": {
-                    "type": "string",
-                    "description": "`path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) - `room_name`: The name of the room which is getting recorded (optional) - `mtg_session_id`: The ID of the meeting session which is getting recorded (optional) - `instance_id`: The instance ID of the recording (optional) - `live_streaming_id`: The ID of the live streaming in our DB (optional) The restrictions for defining a recording template are as follows: - The maximum size of the template is 1024 characters - Each replacement parameter should be placed within a curly bracket (e.g., `{domain_name}`) - Only alphanumeric characters `(0-9, A-Z, a-z)` and `.`, `/`, `-`, `_` are valid within the template Examples - Example domain: \"myDomain\" - Example room: \"myRoom\" - example hls bucket: \"HLS_S3_BUCKET\" Example 1: - Template: `my-hls-{domain_name}-{epoch_time}` - Resulting path of master.m3u8: `s3://HLS_S3_BUCKET/my-hls-myDomain-1675842936274/master.m3u8` Example 2: - Template: `{room_name}/{instance_id}/` - Resulting path of master.m3u8: `myRoom/d529cd2f-fbcc-4fb7-b2c0-c4995b1162b6/master.m3u8`"
-                  },
-                  "hls_config['save_hls_recording']": {
-                    "type": "boolean",
-                    "description": "If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live."
-                  },
-                  "hls_config['variants']": {
-                    "type": "array",
-                    "description": "An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution. All other variants must be less than or equal to 720p. - A maximum of four variants can be specified, other than iframe-only stream - We do not support iframe-only variant, at least one full-stream variant is required",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "width": {
-                          "type": "number",
-                          "description": "Output width. Min: `32`. Max: `1920`."
-                        },
-                        "height": {
-                          "type": "number",
-                          "description": "Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width."
-                        },
-                        "fps": {
-                          "type": "number",
-                          "description": "Output FPS. Min: `1`. Max: `30`."
-                        },
-                        "bitrate": {
-                          "type": "number",
-                          "description": "Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`."
-                        },
-                        "iframe_only": {
-                          "type": "boolean",
-                          "description": "Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored."
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            "permissions": {
-              "$ref": "permissions"
-            },
-            "sip_uri": {
-              "type": "object",
-              "readOnly": true,
-              "description": "Read-only. The SIP URI(s) provisioned for this room after setting the `sip` property. Use `endpoint` (and `extra_endpoints` when `num_endpoints > 1`) to route inbound SIP calls to this room.",
-              "properties": {
-                "endpoint": {
-                  "type": "string",
-                  "description": "The primary SIP URI for this room (e.g. `my-room.0@daily-abc123.sip.signalwire.com`)."
-                },
-                "extra_endpoints": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "description": "Additional SIP URIs when `num_endpoints > 1`."
-                }
-              }
-            }
-          }
+          "$ref": "daily-room-config"
         }
       }
     },

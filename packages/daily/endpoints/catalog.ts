@@ -390,7 +390,7 @@ export const dailyEndpointMeta = {
 		description: 'rooms/:name/recordings/stop.',
 	},
 	'recordings.testOciBucket': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description: '/recordings/test-oci-bucket.',
 	},
 	'recordings.update': {
@@ -520,7 +520,7 @@ export const dailyEndpointMeta = {
 		description: 'rooms/:name/transcription/update.',
 	},
 	'webhooks.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: '/webhooks through the Daily API.',
 	},
 	'webhooks.delete': {
@@ -529,11 +529,11 @@ export const dailyEndpointMeta = {
 		description: 'webhooks/:id through the Daily API.',
 	},
 	'webhooks.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'webhooks/:id through the Daily API.',
 	},
 	'webhooks.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: '/webhooks through the Daily API.',
 	},
 	'webhooks.update': {

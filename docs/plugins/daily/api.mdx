@@ -48,7 +48,7 @@ create new config through the Daily API.
 **Risk:** `write`
 
 ```ts
-await corsair.daily.api.dialInConfigs.create({ type: 'pin_dialin', phone_number: 'example' });
+await corsair.daily.api.dialInConfigs.create({ type: 'pin_dialin', phone_number: '+14155550100' });
 ```
 
 **Input**
@@ -360,7 +360,7 @@ rooms/:name/dialOut/sendDTMF.
 **Risk:** `destructive`
 
 ```ts
-await corsair.daily.api.dialOut.sendDtmf({ room_name: 'customer-kickoff', sessionId: 'example', tones: 'example' });
+await corsair.daily.api.dialOut.sendDtmf({ room_name: 'customer-kickoff', sessionId: '1cae9c89-38e8-41dc-94c6-fb2955b616fb', tones: '1234#' });
 ```
 
 **Input**
@@ -459,7 +459,13 @@ await corsair.daily.api.dialOut.start({ room_name: 'customer-kickoff' });
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `string \| null` | No | — |
+| `sessionId` | `string \| null` | No | — |
+
 
 
 ---
@@ -853,7 +859,7 @@ Submit a recording post-processing job.
 ```ts
 await corsair.daily.api.jobs.submit({
 	preset: 'transcript',
-	inParams: { sourceType: 'uri', uri: 'https://example.com/callback' },
+	inParams: { sourceType: 'uri', uri: 'https://northwind.test/callback' },
 	outParams: {},
 });
 ```
@@ -941,7 +947,7 @@ rooms/:name/live-streaming/add-endpoints.
 ```ts
 await corsair.daily.api.liveStreams.addDestinations({
 	room_name: 'customer-kickoff',
-	endpoints: [{ endpoint: 'example' }],
+	endpoints: [{ endpoint: 'Northwind' }],
 });
 ```
 
@@ -982,7 +988,7 @@ rooms/:name/live-streaming/remove-endpoints.
 ```ts
 await corsair.daily.api.liveStreams.removeDestinations({
 	room_name: 'customer-kickoff',
-	endpoints: [{ endpoint: 'example' }],
+	endpoints: [{ endpoint: 'Northwind' }],
 });
 ```
 
@@ -1196,7 +1202,7 @@ await corsair.daily.api.liveStreams.update({ room_name: 'customer-kickoff' });
 **Risk:** `read`
 
 ```ts
-await corsair.daily.api.logs.list({});
+await corsair.daily.api.logs.list({ mtgSessionId: 'f2aa1ade-ff80-464c-b46e-50ffa577d48d' });
 ```
 
 **Input**
@@ -1306,7 +1312,7 @@ await corsair.daily.api.logs.listApiRequests({});
 **Risk:** `read`
 
 ```ts
-await corsair.daily.api.meetings.get({ meeting: 'example' });
+await corsair.daily.api.meetings.get({ meeting: 'customer-kickoff' });
 ```
 
 **Input**
@@ -1402,7 +1408,7 @@ await corsair.daily.api.meetings.list({});
 **Risk:** `read`
 
 ```ts
-await corsair.daily.api.meetings.listParticipants({ meeting: 'example' });
+await corsair.daily.api.meetings.listParticipants({ meeting: 'customer-kickoff' });
 ```
 
 **Input**
@@ -1427,12 +1433,11 @@ await corsair.daily.api.meetings.listParticipants({ meeting: 'example' });
 
 ```ts
 {
-  id?: string | null,
-  room?: string | null,
-  start_time?: number | null,
-  duration?: number | null,
-  ongoing?: boolean | null,
-  max_participants?: number | null
+  participant_id?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  join_time?: number | null,
+  duration?: number | null
 }[] | null
 ```
 </Accordion>
@@ -1524,7 +1529,7 @@ meeting-tokens/:meeting_token.
 **Risk:** `read`
 
 ```ts
-await corsair.daily.api.meetingTokens.get({ meeting_token: 'fixture-token' });
+await corsair.daily.api.meetingTokens.get({ meeting_token: 'your-meeting-token' });
 ```
 
 **Input**
@@ -1752,7 +1757,7 @@ await corsair.daily.api.phoneNumbers.listAvailable({});
 |------|------|----------|-------------|
 | `areacode` | `string` | No | An areacode to search within. |
 | `region` | `string` | No | A region or state to search within. Must be an ISO 3166-2 alpha-2 code, i.e. CA for California. Cannot be used in combination with areacode. |
-| `city` | `string` | No | A specific City to search within. Example, New York. The string must be url encoded because it is a url parameter. Must be used in combination with region. Cannot be used in combination with areacode, starts_with, contains, or ends_with. |
+| `city` | `string` | No | City name such as New York. Use with region. Cannot be combined with areacode, starts_with, contains, or ends_with. |
 | `contains` | `string` | No | A string of 3 to 7 digits that should appear somewhere in the number. |
 | `starts_with` | `string` | No | A string of 3 to 7 digits that should be used as the start of a number. Cannot be used in combination with contains or ends_with. |
 | `ends_with` | `string` | No | A string of 3 to 7 digits that should be used as the end of a number. Cannot be used in combination with starts_with or contains. |
@@ -1844,7 +1849,7 @@ recordings/:id through the Daily API.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.daily.api.recordings.delete({ recording_id: 'example' });
+await corsair.daily.api.recordings.delete({ recording_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
 ```
 
 **Input**
@@ -1879,7 +1884,7 @@ recordings/:id through the Daily API.
 **Risk:** `read`
 
 ```ts
-await corsair.daily.api.recordings.get({ recording_id: 'example' });
+await corsair.daily.api.recordings.get({ recording_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
 ```
 
 **Input**
@@ -1932,7 +1937,7 @@ recordings/:id/access-link.
 **Risk:** `read`
 
 ```ts
-await corsair.daily.api.recordings.getAccessLink({ recording_id: 'example' });
+await corsair.daily.api.recordings.getAccessLink({ recording_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
 ```
 
 **Input**
@@ -2103,7 +2108,7 @@ await corsair.daily.api.recordings.stop({ room_name: 'customer-kickoff' });
 
 /recordings/test-oci-bucket.
 
-**Risk:** `read`
+**Risk:** `write`
 
 ```ts
 await corsair.daily.api.recordings.testOciBucket({});
@@ -2345,7 +2350,7 @@ await corsair.daily.api.rooms.create({});
       bitrate?: number,
       iframe_only?: boolean
     }[]
-  }[],
+  }[] | null,
   permissions?: {
     hasPresence?: boolean,
     canSend?: boolean | string[],
@@ -2412,117 +2417,109 @@ await corsair.daily.api.rooms.create({});
 
 ```ts
 {
-  id?: string | null,
-  name?: string | null,
-  api_created?: boolean | null,
-  privacy?: string | null,
-  url?: string | null,
-  created_at?: string | null,
-  config?: {
-    nbf?: number | null,
-    exp?: number | null,
-    max_participants?: number | null,
-    enable_people_ui?: boolean | null,
-    enable_cpu_warning_notifications?: boolean | null,
-    enable_pip_ui?: boolean | null,
-    enable_emoji_reactions?: boolean | null,
-    enable_hand_raising?: boolean | null,
-    enable_prejoin_ui?: boolean | null,
-    enable_live_captions_ui?: boolean | null,
-    enable_network_ui?: boolean | null,
-    enable_noise_cancellation_ui?: boolean | null,
-    enable_breakout_rooms?: boolean | null,
-    enable_knocking?: boolean | null,
-    enable_screenshare?: boolean | null,
-    enable_video_processing_ui?: boolean | null,
-    enable_chat?: boolean | null,
-    enable_shared_chat_history?: boolean | null,
-    start_video_off?: boolean | null,
-    start_audio_off?: boolean | null,
-    enable_recording?: string | string[] | null,
-    enable_raw_tracks_transcoded_audio?: string | null,
-    eject_at_room_exp?: boolean | null,
-    eject_after_elapsed?: number | null,
-    enable_advanced_chat?: boolean | null,
-    enable_hidden_participants?: boolean | null,
-    enable_mesh_sfu?: boolean | null,
-    sfu_switchover?: number | null,
-    enable_adaptive_simulcast?: boolean | null,
-    enable_multiparty_adaptive_simulcast?: boolean | null,
-    enforce_unique_user_ids?: boolean | null,
-    experimental_optimize_large_calls?: boolean | null,
-    lang?: string | null,
-    meeting_join_hook?: string | null,
-    geo?: string | null | null,
-    rtmp_geo?: string | null | null,
-    disable_rtmp_geo_fallback?: boolean | null,
-    recordings_bucket?: {
-      storage_provider?: string | null,
-      bucket_name?: string | null,
-      bucket_region?: string | null,
-      namespace?: string | null,
-      assume_role_arn?: string | null,
-      allow_api_access?: boolean | null,
-      allow_streaming_from_bucket?: boolean | null
+  nbf?: number | null,
+  exp?: number | null,
+  max_participants?: number | null,
+  enable_people_ui?: boolean | null,
+  enable_cpu_warning_notifications?: boolean | null,
+  enable_pip_ui?: boolean | null,
+  enable_emoji_reactions?: boolean | null,
+  enable_hand_raising?: boolean | null,
+  enable_prejoin_ui?: boolean | null,
+  enable_live_captions_ui?: boolean | null,
+  enable_network_ui?: boolean | null,
+  enable_noise_cancellation_ui?: boolean | null,
+  enable_breakout_rooms?: boolean | null,
+  enable_knocking?: boolean | null,
+  enable_screenshare?: boolean | null,
+  enable_video_processing_ui?: boolean | null,
+  enable_chat?: boolean | null,
+  enable_shared_chat_history?: boolean | null,
+  start_video_off?: boolean | null,
+  start_audio_off?: boolean | null,
+  enable_recording?: string | string[] | null,
+  enable_raw_tracks_transcoded_audio?: string | null,
+  eject_at_room_exp?: boolean | null,
+  eject_after_elapsed?: number | null,
+  enable_advanced_chat?: boolean | null,
+  enable_hidden_participants?: boolean | null,
+  enable_mesh_sfu?: boolean | null,
+  sfu_switchover?: number | null,
+  enable_adaptive_simulcast?: boolean | null,
+  enable_multiparty_adaptive_simulcast?: boolean | null,
+  enforce_unique_user_ids?: boolean | null,
+  experimental_optimize_large_calls?: boolean | null,
+  lang?: string | null,
+  meeting_join_hook?: string | null,
+  geo?: string | null | null,
+  rtmp_geo?: string | null | null,
+  disable_rtmp_geo_fallback?: boolean | null,
+  recordings_bucket?: {
+    storage_provider?: string | null,
+    bucket_name?: string | null,
+    bucket_region?: string | null,
+    namespace?: string | null,
+    assume_role_arn?: string | null,
+    allow_api_access?: boolean | null,
+    allow_streaming_from_bucket?: boolean | null
+  } | null,
+  enable_terse_logging?: boolean | null,
+  auto_transcription_settings?: {
+  } | null,
+  enable_transcription_storage?: boolean | null,
+  transcription_bucket?: {
+    storage_provider?: string | null,
+    bucket_name?: string | null,
+    bucket_region?: string | null,
+    namespace?: string | null,
+    assume_role_arn?: string | null,
+    allow_api_access?: boolean | null
+  } | null,
+  recordings_template?: string | null | null,
+  transcription_template?: string | null | null,
+  enable_dialout?: boolean | null,
+  dialout_config?: {
+    allow_room_start?: boolean | null,
+    dialout_geo?: string | null,
+    max_idle_timeout_sec?: number | null,
+    max_idle_timeout_post_conversation_sec?: number | null
+  } | null,
+  streaming_endpoints?: {
+    name?: string | null,
+    type?: string | null,
+    hls_config[
+      'storage'
+    ][
+      'path'
+    ]?: string | null,
+    hls_config[
+      'storage'
+    ][
+      'path_template'
+    ]?: string | null,
+    hls_config[
+      'save_hls_recording'
+    ]?: boolean | null,
+    hls_config[
+      'variants'
+    ]?: {
+      width?: number | null,
+      height?: number | null,
+      fps?: number | null,
+      bitrate?: number | null,
+      iframe_only?: boolean | null
+    }[] | null
+  }[] | null,
+  permissions?: {
+    hasPresence?: boolean | null,
+    canSend?: boolean | string[] | null,
+    canReceive?: {
     } | null,
-    enable_terse_logging?: boolean | null,
-    auto_transcription_settings?: {
-    } | null,
-    enable_transcription_storage?: boolean | null,
-    transcription_bucket?: {
-      storage_provider?: string | null,
-      bucket_name?: string | null,
-      bucket_region?: string | null,
-      namespace?: string | null,
-      assume_role_arn?: string | null,
-      allow_api_access?: boolean | null
-    } | null,
-    recordings_template?: string | null | null,
-    transcription_template?: string | null | null,
-    enable_dialout?: boolean | null,
-    dialout_config?: {
-      allow_room_start?: boolean | null,
-      dialout_geo?: string | null,
-      max_idle_timeout_sec?: number | null,
-      max_idle_timeout_post_conversation_sec?: number | null
-    } | null,
-    streaming_endpoints?: {
-      name?: string | null,
-      type?: string | null,
-      hls_config[
-        'storage'
-      ][
-        'path'
-      ]?: string | null,
-      hls_config[
-        'storage'
-      ][
-        'path_template'
-      ]?: string | null,
-      hls_config[
-        'save_hls_recording'
-      ]?: boolean | null,
-      hls_config[
-        'variants'
-      ]?: {
-        width?: number | null,
-        height?: number | null,
-        fps?: number | null,
-        bitrate?: number | null,
-        iframe_only?: boolean | null
-      }[] | null
-    }[] | null,
-    permissions?: {
-      hasPresence?: boolean | null,
-      canSend?: boolean | string[] | null,
-      canReceive?: {
-      } | null,
-      canAdmin?: boolean | string[] | null
-    } | null,
-    sip_uri?: {
-      endpoint?: string | null,
-      extra_endpoints?: string[] | null
-    } | null
+    canAdmin?: boolean | string[] | null
+  } | null,
+  sip_uri?: {
+    endpoint?: string | null,
+    extra_endpoints?: string[] | null
   } | null
 } | null
 ```
@@ -2651,7 +2648,7 @@ await corsair.daily.api.rooms.createMany({});
         bitrate?: number,
         iframe_only?: boolean
       }[]
-    }[],
+    }[] | null,
     permissions?: {
       hasPresence?: boolean,
       canSend?: boolean | string[],
@@ -3241,7 +3238,7 @@ await corsair.daily.api.rooms.update({ room_name: 'customer-kickoff' });
       bitrate?: number,
       iframe_only?: boolean
     }[]
-  }[],
+  }[] | null,
   permissions?: {
     hasPresence?: boolean,
     canSend?: boolean | string[],
@@ -3438,7 +3435,7 @@ await corsair.daily.api.sipCalls.transfer({ room_name: 'customer-kickoff' });
 **Risk:** `write`
 
 ```ts
-await corsair.daily.api.sipClients.create({ username: 'example' });
+await corsair.daily.api.sipClients.create({ username: 'myroom.0' });
 ```
 
 **Input**
@@ -3474,7 +3471,7 @@ await corsair.daily.api.sipClients.create({ username: 'example' });
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.daily.api.sipClients.delete({ username: 'example' });
+await corsair.daily.api.sipClients.delete({ username: 'Customer kickoff' });
 ```
 
 **Input**
@@ -3504,7 +3501,7 @@ await corsair.daily.api.sipClients.delete({ username: 'example' });
 **Risk:** `read`
 
 ```ts
-await corsair.daily.api.sipClients.get({ username: 'example' });
+await corsair.daily.api.sipClients.get({ username: 'Customer kickoff' });
 ```
 
 **Input**
@@ -3585,7 +3582,7 @@ await corsair.daily.api.sipClients.list({});
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.daily.api.sipClients.rotate({ username: 'example' });
+await corsair.daily.api.sipClients.rotate({ username: 'Customer kickoff' });
 ```
 
 **Input**
@@ -3623,9 +3620,9 @@ await corsair.daily.api.sipClients.rotate({ username: 'example' });
 
 ```ts
 await corsair.daily.api.sipTrunks.create({
-	trunk_name: 'example',
+	trunk_name: 'support',
 	room_template: {},
-	notification: { webhook_url: 'https://example.com/callback' },
+	notification: { webhook_url: 'https://northwind.test/callback' },
 });
 ```
 
@@ -3926,7 +3923,7 @@ transcript/:id through the Daily API.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.daily.api.transcripts.delete({ transcriptId: 'example' });
+await corsair.daily.api.transcripts.delete({ transcriptId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
 ```
 
 **Input**
@@ -3978,7 +3975,7 @@ transcript/:transcriptId.
 **Risk:** `read`
 
 ```ts
-await corsair.daily.api.transcripts.get({ transcriptId: 'example' });
+await corsair.daily.api.transcripts.get({ transcriptId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
 ```
 
 **Input**
@@ -4032,7 +4029,7 @@ transcript/:id/access-link.
 **Risk:** `read`
 
 ```ts
-await corsair.daily.api.transcripts.getAccessLink({ transcriptId: 'example' });
+await corsair.daily.api.transcripts.getAccessLink({ transcriptId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
 ```
 
 **Input**
@@ -4232,10 +4229,10 @@ await corsair.daily.api.transcripts.update({ room_name: 'customer-kickoff' });
 
 /webhooks through the Daily API.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.daily.api.webhooks.create({});
+await corsair.daily.api.webhooks.create({ url: 'https://northwind.test/hooks/daily?tenantId=acme' });
 ```
 
 **Input**
@@ -4307,7 +4304,7 @@ await corsair.daily.api.webhooks.delete({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f568
 
 webhooks/:id through the Daily API.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.daily.api.webhooks.get({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f5684f5' });
@@ -4354,7 +4351,7 @@ await corsair.daily.api.webhooks.get({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f5684f5
 
 /webhooks through the Daily API.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.daily.api.webhooks.list({});

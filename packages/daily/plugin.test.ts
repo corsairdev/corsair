@@ -45,9 +45,9 @@ describe('daily plugin', () => {
 
 	it('prefers the key from options', async () => {
 		const plugin = daily({ ...{}, key: 'from-options' });
-		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
-			'from-options',
-		);
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+		).resolves.toBe('from-options');
 	});
 
 	it('reads the stored key', async () => {
@@ -110,7 +110,7 @@ describe('error handlers', () => {
 
 	it('retries a 5xx only for reads', async () => {
 		await expect(
-			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
+			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET', '/rooms')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
 		const write = dailyOperations.find((o) => o.method === 'DELETE');
 		if (write) {

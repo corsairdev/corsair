@@ -450,7 +450,7 @@ export type DailyRoomPropertiesInput = {
 			/** Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored. */
 			iframe_only?: boolean;
 		}>;
-	}>;
+	}> | null;
 	permissions?: DailyPermissionsInput;
 	/** Configures SIP dial-in for the room. When set, Daily provisions a SIP endpoint and returns a `sip_uri` you can use to route inbound SIP calls into the room. */
 	sip?: {
@@ -548,6 +548,129 @@ export type DailyTranscriptionTemplateInput = string | null;
 /** Options to use when `auto_start_transcription` is true. See [`startTranscription()`](/products/daily-js/instance-methods/start-transcription) for available options. */
 export type DailyAutoTranscriptionSettings = Record<string, DailyJsonValue>;
 
+export type DailyDailyRoomConfig = {
+	/** "Not before". This is a [unix timestamp](https://stackoverflow.com/questions/20822821/what-is-a-unix-timestamp-and-why-use-it) (seconds since the epoch.) Users cannot join a meeting in this room before this time. */
+	nbf?: number | null;
+	/** "Expires". This is a unix timestamp (seconds since the epoch.) Users cannot join a meeting in this room after this time. More resources: - [Add advanced security to video chats with the Daily API](https://www.daily.co/blog/add-advanced-security-features-to-video-chats-with-the-daily-api/) */
+	exp?: number | null;
+	/** How many people are allowed in a room at the same time. ⚠️ [Contact us](https://www.daily.co/contact) if you need to set the limit above 200. */
+	max_participants?: number | null;
+	/** Determines if [Daily Prebuilt](/guides/products/prebuilt) displays the People UI. When set to true, a People button in the call tray reveals a People tab in the call sidebar. The tab lists all participants, and next to each name indicates audio status and an option to pin the participant. When… */
+	enable_people_ui?: boolean | null;
+	/** Determines if [Daily Prebuilt](/guides/products/prebuilt) displays CPU warning notifications. When set to true, snackbar notifications appear when high CPU usage is detected. When set to false, these notifications are hidden. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when… */
+	enable_cpu_warning_notifications?: boolean | null;
+	/** Sets whether the room can use [Daily Prebuilt](https://www.daily.co/prebuilt)'s Picture in Picture controls. When set to `true`, an additional button will be available in Daily Prebuilt's UI to toggle the Picture in Picture feature. ⚠️ This flag only applies to Daily Prebuilt. It has no effect… */
+	enable_pip_ui?: boolean | null;
+	/** Determines if [Daily Prebuilt](https://www.daily.co/prebuilt) displays the Emoji Reactions UI. When set to `true`, a Reactions button appears in the call tray. This button allows users to select and send a reaction into the call. When set to `false`, the Reactions button is hidden and the… */
+	enable_emoji_reactions?: boolean | null;
+	/** Sets whether the participants in the room can use [Daily Prebuilt](https://www.daily.co/prebuilt)'s hand raising controls. When set to `true`, an additional button will be available in Daily Prebuilt's UI to toggle a hand raise. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when… */
+	enable_hand_raising?: boolean | null;
+	/** Determines whether participants enter a waiting room with a camera, mic, and browser check before joining a call. ⚠️ You must be using [Daily Prebuilt](https://daily.co/prebuilt) to use `enable_prejoin_ui`. */
+	enable_prejoin_ui?: boolean | null;
+	/** Sets whether participants in a room see a closed captions button in their Daily Prebuilt call tray. When the closed caption button is clicked, closed captions are displayed locally. When set to `true`, a closed captions button appears in the call tray. When set to `false`, the closed captions… */
+	enable_live_captions_ui?: boolean | null;
+	/** Determines whether the network button, and the network panel it reveals on click, appears in this room. ⚠️ You must be using [Daily Prebuilt](https://daily.co/prebuilt) to use `enable_network_ui`. */
+	enable_network_ui?: boolean | null;
+	/** Determines whether Daily Prebuilt displays noise cancellation controls. When set to `true`, a participant can enable microphone noise cancellation during a Daily Prebuilt call. ⚠️ This flag only applies to [Daily Prebuilt](https://daily.co/prebuilt). It has no effect when building custom video… */
+	enable_noise_cancellation_ui?: boolean | null;
+	/** Sets whether [Daily Prebuilt](https://www.daily.co/prebuilt)’s breakout rooms feature is enabled. When set to `true`, an owner in a Prebuilt call can create breakout rooms to divide participants into smaller, private groups. ⚠️ You must be using [Daily… */
+	enable_breakout_rooms?: boolean | null;
+	/** Turns on a lobby experience for private rooms. A participant without a corresponding [meeting token](/products/rest-api/meeting-tokens/config) can request to be admitted to the meeting with a "knock", and wait for the meeting owner to admit them. */
+	enable_knocking?: boolean | null;
+	/** Sets whether users in a room can screen share during a session. This property cannot be changed after a session starts. For dynamic control over permissions, use the [`updateParticipant()`](/products/daily-js/instance-methods/update-participant#param-update-permissions) method to control user… */
+	enable_screenshare?: boolean | null;
+	/** Determines whether Daily Prebuilt displays background blur controls. When set to `true`, a participant can enable blur during a Daily Prebuilt call. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object. */
+	enable_video_processing_ui?: boolean | null;
+	/** This property is one of [multiple ways to add chat to Daily video calls](https://www.daily.co/blog/three-ways-to-add-chat-to-your-video-calls-with-the-daily-api/). */
+	enable_chat?: boolean | null;
+	/** When enabled, newly joined participants in Prebuilt calls will request chat history from remote peers, in order to view chat messages from before they joined. */
+	enable_shared_chat_history?: boolean | null;
+	/** Disable the default behavior of automatically turning on a participant's camera on a direct `join()` (i.e. without `startCamera()` first). */
+	start_video_off?: boolean | null;
+	/** Disable the default behavior of automatically turning on a participant's microphone on a direct `join()` (i.e. without `startCamera()` first). */
+	start_audio_off?: boolean | null;
+	/** Jump to [recording docs](/products/rest-api/recordings). */
+	enable_recording?: (string | Array<string>) | null;
+	/** Enable gapless transcoded audio for `raw-tracks` recordings. When set, each participant's audio track is decoded, gaps (muted mic, idle periods, packet loss) are filled with silence, and the track is re-encoded as a continuous file. Affects audio tracks only; video tracks still record as… */
+	enable_raw_tracks_transcoded_audio?: string | null;
+	/** If there's a meeting going on at room `exp` time, end the meeting by kicking everyone out. This behavior can be overridden by setting `eject` properties of a [meeting token](/products/rest-api/meeting-tokens). */
+	eject_at_room_exp?: boolean | null;
+	/** Eject a meeting participant this many seconds after the participant joins the meeting. You can use this is a default length limit to prevent long meetings. This can be overridden by setting `eject` properties of a [meeting token](/products/rest-api/meeting-tokens). */
+	eject_after_elapsed?: number | null;
+	/** Property that gives end users a richer chat experience. This includes: * Emoji reactions to chat messages * Emoji picker in the chat input form * Ability to send a Giphy chat message ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the… */
+	enable_advanced_chat?: boolean | null;
+	/** When enabled, non-owner users join a meeting with a hidden presence, meaning they won't appear as a named participant in the meeting and have no [participant events](/reference/daily-js/events/participant-events) associated to them. Additionally, these participants can _only_ receive media… */
+	enable_hidden_participants?: boolean | null;
+	enable_mesh_sfu?: DailyEnableMeshSfu | null;
+	sfu_switchover?: DailySfuSwitchover | null;
+	enable_adaptive_simulcast?: DailyEnableAdaptiveSimulcast | null;
+	enable_multiparty_adaptive_simulcast?: DailyEnableMultipartyAdaptiveSimulcast | null;
+	enforce_unique_user_ids?: DailyEnforceUniqueUserIds | null;
+	/** Enables Daily Prebuilt to support group calls of over 1,000 participants. When set to true, Daily Prebuilt will: - Automatically mute the local user on joining - Update grid view to show a maximum of 12 users in the grid at a time - Allow only 16 users to be unmuted at the same time. When more… */
+	experimental_optimize_large_calls?: boolean | null;
+	/** The default language of the [Daily prebuilt video call UI](/guides/products/prebuilt#daily-prebuilt-ui), for this room. Setting the language at the room level will override any domain-level language settings you have. `*` Norwegian `"no"` and Russian `"ru"` are only available in the new Daily… */
+	lang?: string | null;
+	/** Sets a URL that will receive a webhook when a user joins a room. Default is NULL. Character limit for webhook URL is 255. ⚠️ In place of the `meeting_join_hook`, we recommend setting up a [webhook](/products/rest-api/webhooks) and listening for the… */
+	meeting_join_hook?: string | null;
+	geo?: DailyGeo | null;
+	rtmp_geo?: DailyRtmpGeo | null;
+	disable_rtmp_geo_fallback?: DailyDisableRtmpGeoFallback | null;
+	recordings_bucket?: DailyRecordingsBucket | null;
+	enable_terse_logging?: DailyEnableTerseLogging | null;
+	auto_transcription_settings?: DailyAutoTranscriptionSettings | null;
+	enable_transcription_storage?: DailyEnableTranscriptionStorage | null;
+	transcription_bucket?: DailyTranscriptionBucket | null;
+	recordings_template?: DailyRecordingsTemplate | null;
+	transcription_template?: DailyTranscriptionTemplate | null;
+	/** Allow [dial-out](/products/daily-js/instance-methods/start-dial-out) API from the room. */
+	enable_dialout?: boolean | null;
+	/** Allow configuring [dial-out](/products/daily-js/instance-methods/start-dial-out) behaviour. */
+	dialout_config?: {
+		/** Setting this to true allows starting the room and initiating the dial-out even though there is no user present in the room. By default, initiating a [dial-out](/products/rest-api/rooms/dialout/start) via the REST API fails when the corresponding room is empty (without any participant). */
+		allow_room_start?: boolean | null;
+		/** The region where SFU is selected to start the room. default is taken from [`room geo`](/products/rest-api/rooms/config#geo) else from [`domain geo`](/products/rest-api/your-domain/config#geo) and if both are not defined `us-west-2` is take as default. */
+		dialout_geo?: string | null;
+		/** Number of seconds where dial-out user can be alone in the room. dial-out user can start the room and can remain in the room alone waiting for other participant for this duration, also when all the web users leave the room, room is automatically closed, this property allows dial-out user to… */
+		max_idle_timeout_sec?: number | null;
+		/** Number of seconds the dial-out participant stays in the room after the other participants have left. Has no default: when unset, `max_idle_timeout_sec` applies to both waits, which is the behaviour from before this property existed. `max_idle_timeout_sec` controls how long the participant waits… */
+		max_idle_timeout_post_conversation_sec?: number | null;
+	} | null;
+	/** An array of stream endpoint configuration objects, which allows configurations to be pre-defined without having to pass them into [`startLiveStreaming()`](/products/daily-js/instance-methods/start-live-streaming) at runtime. For example, an RTMP endpoint can be set up for YouTube as a… */
+	streaming_endpoints?: Array<{
+		/** Used by the `startLiveStreaming()` API to reference which stream configuration to start. */
+		name?: string | null;
+		/** Whether the streaming endpoint is `rtmp` or `hls`. */
+		type?: string | null;
+		/** The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`. */
+		"hls_config['storage']['path']"?: string | null;
+		/** `path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) -… */
+		"hls_config['storage']['path_template']"?: string | null;
+		/** If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live. */
+		"hls_config['save_hls_recording']"?: boolean | null;
+		/** An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution.… */
+		"hls_config['variants']"?: Array<{
+			/** Output width. Min: `32`. Max: `1920`. */
+			width?: number | null;
+			/** Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width. */
+			height?: number | null;
+			/** Output FPS. Min: `1`. Max: `30`. */
+			fps?: number | null;
+			/** Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`. */
+			bitrate?: number | null;
+			/** Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored. */
+			iframe_only?: boolean | null;
+		}> | null;
+	}> | null;
+	permissions?: DailyPermissions | null;
+	/** Read-only. The SIP URI(s) provisioned for this room after setting the `sip` property. Use `endpoint` (and `extra_endpoints` when `num_endpoints > 1`) to route inbound SIP calls to this room. */
+	sip_uri?: {
+		/** The primary SIP URI for this room (e.g. `my-room.0@daily-abc123.sip.signalwire.com`). */
+		endpoint?: string | null;
+		/** Additional SIP URIs when `num_endpoints > 1`. */
+		extra_endpoints?: Array<string> | null;
+	} | null;
+};
+
 /** Disable the fall back behavior of rtmp_geo. When rtmp_geo is set, we first try to connect to a media server in desired region. If a media server is not available in the desired region, we fall back to default region based on SFU's region. This property disables this automatic fall back. When… */
 export type DailyDisableRtmpGeoFallback = boolean;
 
@@ -608,12 +731,11 @@ export type DailyGeo = string | null;
 
 export type DailyMeetingParticipantsGetRes = {
 	data?: Array<{
-		id?: string | null;
-		room?: string | null;
-		start_time?: number | null;
+		participant_id?: string | null;
+		user_id?: string | null;
+		user_name?: string | null;
+		join_time?: number | null;
 		duration?: number | null;
-		ongoing?: boolean | null;
-		max_participants?: number | null;
 	}> | null;
 };
 
@@ -666,128 +788,7 @@ export type DailyRoomsRoomNameGetRes = {
 	privacy?: string | null;
 	url?: string | null;
 	created_at?: string | null;
-	config?: {
-		/** "Not before". This is a [unix timestamp](https://stackoverflow.com/questions/20822821/what-is-a-unix-timestamp-and-why-use-it) (seconds since the epoch.) Users cannot join a meeting in this room before this time. */
-		nbf?: number | null;
-		/** "Expires". This is a unix timestamp (seconds since the epoch.) Users cannot join a meeting in this room after this time. More resources: - [Add advanced security to video chats with the Daily API](https://www.daily.co/blog/add-advanced-security-features-to-video-chats-with-the-daily-api/) */
-		exp?: number | null;
-		/** How many people are allowed in a room at the same time. ⚠️ [Contact us](https://www.daily.co/contact) if you need to set the limit above 200. */
-		max_participants?: number | null;
-		/** Determines if [Daily Prebuilt](/guides/products/prebuilt) displays the People UI. When set to true, a People button in the call tray reveals a People tab in the call sidebar. The tab lists all participants, and next to each name indicates audio status and an option to pin the participant. When… */
-		enable_people_ui?: boolean | null;
-		/** Determines if [Daily Prebuilt](/guides/products/prebuilt) displays CPU warning notifications. When set to true, snackbar notifications appear when high CPU usage is detected. When set to false, these notifications are hidden. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when… */
-		enable_cpu_warning_notifications?: boolean | null;
-		/** Sets whether the room can use [Daily Prebuilt](https://www.daily.co/prebuilt)'s Picture in Picture controls. When set to `true`, an additional button will be available in Daily Prebuilt's UI to toggle the Picture in Picture feature. ⚠️ This flag only applies to Daily Prebuilt. It has no effect… */
-		enable_pip_ui?: boolean | null;
-		/** Determines if [Daily Prebuilt](https://www.daily.co/prebuilt) displays the Emoji Reactions UI. When set to `true`, a Reactions button appears in the call tray. This button allows users to select and send a reaction into the call. When set to `false`, the Reactions button is hidden and the… */
-		enable_emoji_reactions?: boolean | null;
-		/** Sets whether the participants in the room can use [Daily Prebuilt](https://www.daily.co/prebuilt)'s hand raising controls. When set to `true`, an additional button will be available in Daily Prebuilt's UI to toggle a hand raise. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when… */
-		enable_hand_raising?: boolean | null;
-		/** Determines whether participants enter a waiting room with a camera, mic, and browser check before joining a call. ⚠️ You must be using [Daily Prebuilt](https://daily.co/prebuilt) to use `enable_prejoin_ui`. */
-		enable_prejoin_ui?: boolean | null;
-		/** Sets whether participants in a room see a closed captions button in their Daily Prebuilt call tray. When the closed caption button is clicked, closed captions are displayed locally. When set to `true`, a closed captions button appears in the call tray. When set to `false`, the closed captions… */
-		enable_live_captions_ui?: boolean | null;
-		/** Determines whether the network button, and the network panel it reveals on click, appears in this room. ⚠️ You must be using [Daily Prebuilt](https://daily.co/prebuilt) to use `enable_network_ui`. */
-		enable_network_ui?: boolean | null;
-		/** Determines whether Daily Prebuilt displays noise cancellation controls. When set to `true`, a participant can enable microphone noise cancellation during a Daily Prebuilt call. ⚠️ This flag only applies to [Daily Prebuilt](https://daily.co/prebuilt). It has no effect when building custom video… */
-		enable_noise_cancellation_ui?: boolean | null;
-		/** Sets whether [Daily Prebuilt](https://www.daily.co/prebuilt)’s breakout rooms feature is enabled. When set to `true`, an owner in a Prebuilt call can create breakout rooms to divide participants into smaller, private groups. ⚠️ You must be using [Daily… */
-		enable_breakout_rooms?: boolean | null;
-		/** Turns on a lobby experience for private rooms. A participant without a corresponding [meeting token](/products/rest-api/meeting-tokens/config) can request to be admitted to the meeting with a "knock", and wait for the meeting owner to admit them. */
-		enable_knocking?: boolean | null;
-		/** Sets whether users in a room can screen share during a session. This property cannot be changed after a session starts. For dynamic control over permissions, use the [`updateParticipant()`](/products/daily-js/instance-methods/update-participant#param-update-permissions) method to control user… */
-		enable_screenshare?: boolean | null;
-		/** Determines whether Daily Prebuilt displays background blur controls. When set to `true`, a participant can enable blur during a Daily Prebuilt call. ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the Daily call object. */
-		enable_video_processing_ui?: boolean | null;
-		/** This property is one of [multiple ways to add chat to Daily video calls](https://www.daily.co/blog/three-ways-to-add-chat-to-your-video-calls-with-the-daily-api/). */
-		enable_chat?: boolean | null;
-		/** When enabled, newly joined participants in Prebuilt calls will request chat history from remote peers, in order to view chat messages from before they joined. */
-		enable_shared_chat_history?: boolean | null;
-		/** Disable the default behavior of automatically turning on a participant's camera on a direct `join()` (i.e. without `startCamera()` first). */
-		start_video_off?: boolean | null;
-		/** Disable the default behavior of automatically turning on a participant's microphone on a direct `join()` (i.e. without `startCamera()` first). */
-		start_audio_off?: boolean | null;
-		/** Jump to [recording docs](/products/rest-api/recordings). */
-		enable_recording?: (string | Array<string>) | null;
-		/** Enable gapless transcoded audio for `raw-tracks` recordings. When set, each participant's audio track is decoded, gaps (muted mic, idle periods, packet loss) are filled with silence, and the track is re-encoded as a continuous file. Affects audio tracks only; video tracks still record as… */
-		enable_raw_tracks_transcoded_audio?: string | null;
-		/** If there's a meeting going on at room `exp` time, end the meeting by kicking everyone out. This behavior can be overridden by setting `eject` properties of a [meeting token](/products/rest-api/meeting-tokens). */
-		eject_at_room_exp?: boolean | null;
-		/** Eject a meeting participant this many seconds after the participant joins the meeting. You can use this is a default length limit to prevent long meetings. This can be overridden by setting `eject` properties of a [meeting token](/products/rest-api/meeting-tokens). */
-		eject_after_elapsed?: number | null;
-		/** Property that gives end users a richer chat experience. This includes: * Emoji reactions to chat messages * Emoji picker in the chat input form * Ability to send a Giphy chat message ⚠️ This flag only applies to Daily Prebuilt. It has no effect when building custom video applications with the… */
-		enable_advanced_chat?: boolean | null;
-		/** When enabled, non-owner users join a meeting with a hidden presence, meaning they won't appear as a named participant in the meeting and have no [participant events](/reference/daily-js/events/participant-events) associated to them. Additionally, these participants can _only_ receive media… */
-		enable_hidden_participants?: boolean | null;
-		enable_mesh_sfu?: DailyEnableMeshSfu | null;
-		sfu_switchover?: DailySfuSwitchover | null;
-		enable_adaptive_simulcast?: DailyEnableAdaptiveSimulcast | null;
-		enable_multiparty_adaptive_simulcast?: DailyEnableMultipartyAdaptiveSimulcast | null;
-		enforce_unique_user_ids?: DailyEnforceUniqueUserIds | null;
-		/** Enables Daily Prebuilt to support group calls of over 1,000 participants. When set to true, Daily Prebuilt will: - Automatically mute the local user on joining - Update grid view to show a maximum of 12 users in the grid at a time - Allow only 16 users to be unmuted at the same time. When more… */
-		experimental_optimize_large_calls?: boolean | null;
-		/** The default language of the [Daily prebuilt video call UI](/guides/products/prebuilt#daily-prebuilt-ui), for this room. Setting the language at the room level will override any domain-level language settings you have. `*` Norwegian `"no"` and Russian `"ru"` are only available in the new Daily… */
-		lang?: string | null;
-		/** Sets a URL that will receive a webhook when a user joins a room. Default is NULL. Character limit for webhook URL is 255. ⚠️ In place of the `meeting_join_hook`, we recommend setting up a [webhook](/products/rest-api/webhooks) and listening for the… */
-		meeting_join_hook?: string | null;
-		geo?: DailyGeo | null;
-		rtmp_geo?: DailyRtmpGeo | null;
-		disable_rtmp_geo_fallback?: DailyDisableRtmpGeoFallback | null;
-		recordings_bucket?: DailyRecordingsBucket | null;
-		enable_terse_logging?: DailyEnableTerseLogging | null;
-		auto_transcription_settings?: DailyAutoTranscriptionSettings | null;
-		enable_transcription_storage?: DailyEnableTranscriptionStorage | null;
-		transcription_bucket?: DailyTranscriptionBucket | null;
-		recordings_template?: DailyRecordingsTemplate | null;
-		transcription_template?: DailyTranscriptionTemplate | null;
-		/** Allow [dial-out](/products/daily-js/instance-methods/start-dial-out) API from the room. */
-		enable_dialout?: boolean | null;
-		/** Allow configuring [dial-out](/products/daily-js/instance-methods/start-dial-out) behaviour. */
-		dialout_config?: {
-			/** Setting this to true allows starting the room and initiating the dial-out even though there is no user present in the room. By default, initiating a [dial-out](/products/rest-api/rooms/dialout/start) via the REST API fails when the corresponding room is empty (without any participant). */
-			allow_room_start?: boolean | null;
-			/** The region where SFU is selected to start the room. default is taken from [`room geo`](/products/rest-api/rooms/config#geo) else from [`domain geo`](/products/rest-api/your-domain/config#geo) and if both are not defined `us-west-2` is take as default. */
-			dialout_geo?: string | null;
-			/** Number of seconds where dial-out user can be alone in the room. dial-out user can start the room and can remain in the room alone waiting for other participant for this duration, also when all the web users leave the room, room is automatically closed, this property allows dial-out user to… */
-			max_idle_timeout_sec?: number | null;
-			/** Number of seconds the dial-out participant stays in the room after the other participants have left. Has no default: when unset, `max_idle_timeout_sec` applies to both waits, which is the behaviour from before this property existed. `max_idle_timeout_sec` controls how long the participant waits… */
-			max_idle_timeout_post_conversation_sec?: number | null;
-		} | null;
-		/** An array of stream endpoint configuration objects, which allows configurations to be pre-defined without having to pass them into [`startLiveStreaming()`](/products/daily-js/instance-methods/start-live-streaming) at runtime. For example, an RTMP endpoint can be set up for YouTube as a… */
-		streaming_endpoints?: Array<{
-			/** Used by the `startLiveStreaming()` API to reference which stream configuration to start. */
-			name?: string | null;
-			/** Whether the streaming endpoint is `rtmp` or `hls`. */
-			type?: string | null;
-			/** The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`. */
-			"hls_config['storage']['path']"?: string | null;
-			/** `path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) -… */
-			"hls_config['storage']['path_template']"?: string | null;
-			/** If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live. */
-			"hls_config['save_hls_recording']"?: boolean | null;
-			/** An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution.… */
-			"hls_config['variants']"?: Array<{
-				/** Output width. Min: `32`. Max: `1920`. */
-				width?: number | null;
-				/** Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width. */
-				height?: number | null;
-				/** Output FPS. Min: `1`. Max: `30`. */
-				fps?: number | null;
-				/** Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`. */
-				bitrate?: number | null;
-				/** Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored. */
-				iframe_only?: boolean | null;
-			}> | null;
-		}> | null;
-		permissions?: DailyPermissions | null;
-		/** Read-only. The SIP URI(s) provisioned for this room after setting the `sip` property. Use `endpoint` (and `extra_endpoints` when `num_endpoints > 1`) to route inbound SIP calls to this room. */
-		sip_uri?: {
-			/** The primary SIP URI for this room (e.g. `my-room.0@daily-abc123.sip.signalwire.com`). */
-			endpoint?: string | null;
-			/** Additional SIP URIs when `num_endpoints > 1`. */
-			extra_endpoints?: Array<string> | null;
-		} | null;
-	} | null;
+	config?: DailyDailyRoomConfig | null;
 };
 
 export type DailyRoomsRoomNamePresenceGetRes = {
@@ -1297,7 +1298,7 @@ export type DailyOperationInputs = {
 		areacode?: string;
 		/** A region or state to search within. Must be an ISO 3166-2 alpha-2 code, i.e. CA for California. Cannot be used in combination with areacode. */
 		region?: string;
-		/** A specific City to search within. Example, New York. The string must be url encoded because it is a url parameter. Must be used in combination with region. Cannot be used in combination with areacode, starts_with, contains, or ends_with. */
+		/** City name such as New York. Use with region. Cannot be combined with areacode, starts_with, contains, or ends_with. */
 		city?: string;
 		/** A string of 3 to 7 digits that should appear somewhere in the number. */
 		contains?: string;
@@ -1724,7 +1725,10 @@ export type DailyOperationOutputs = {
 	};
 	'dialInConfigs.update': DailyDomainDialinConfigInfoRes;
 	'dialOut.sendDtmf': DailyJsonValue;
-	'dialOut.start': DailyJsonValue;
+	'dialOut.start': {
+		ok?: string | null;
+		sessionId?: string | null;
+	};
 	'dialOut.stop': DailyJsonValue;
 	'domain.get': {
 		domain_name?: string | null;
@@ -2010,7 +2014,7 @@ export type DailyOperationOutputs = {
 		privacy?: string | null;
 		url?: string | null;
 		created_at?: string | null;
-		config?: DailyRoomsRoomNameGetRes | null;
+		config?: DailyDailyRoomConfig | null;
 	};
 	'rooms.createMany': Array<DailyRoomsRoomNameGetRes>;
 	'rooms.delete': {

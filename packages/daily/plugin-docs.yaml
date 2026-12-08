@@ -8,7 +8,16 @@ recommendedAuth: api_key
 overviewNote: |
   Create the domain API key in the Daily dashboard under Developers. Daily uses a Bearer header for that key. PSTN, recording, live streaming, and batch processing can require paid features. Starting those jobs requires destructive permissions.
 
-  When creating a webhook, provide a base64-encoded HMAC secret and store it as `webhook_signature` on the tenant before Daily sends its signed setup request. Link the Daily domain ID as `domain_id` when a callback supplies one. Use a tenant-scoped callback URL for setup probes and event payloads that have no domain ID.
+  When creating a webhook, provide a base64-encoded HMAC secret and store it as `webhook_signature` on the tenant before Daily sends its signed setup request. Use the tenant-specific callback URL for setup and subsequent deliveries. For a shared callback, use the SDK's `setWebhookTenantLink` with `pluginId: 'daily'`, the receiving tenant ID, and `link: { linkType: 'domain_id', externalId: dailyDomainId }`.
+
+  Pass the pre-shared HMAC from configuration when registering. The following request assumes the tenant already has the same value stored as `webhook_signature`.
+
+  ```ts
+  await api.daily.webhooks.create({
+    url: 'https://northwind.test/hooks/daily?tenantId=acme',
+    hmac: dailyWebhookHmac,
+  });
+  ```
 examples:
   read:
     path: rooms.list
@@ -22,7 +31,7 @@ apiExamples:
   dialIn.updatePinlessCall:
     args: {}
   dialInConfigs.create:
-    args: {"type": "pin_dialin", "phone_number": "example"}
+    args: {"type": "pin_dialin", "phone_number": "+14155550100"}
   dialInConfigs.delete:
     args: {"id": "0b4e4c7c-5eaf-46fe-990b-a3752f5684f5"}
   dialInConfigs.get:
@@ -32,7 +41,7 @@ apiExamples:
   dialInConfigs.update:
     args: {"id": "0b4e4c7c-5eaf-46fe-990b-a3752f5684f5"}
   dialOut.sendDtmf:
-    args: {"room_name": "customer-kickoff", "sessionId": "example", "tones": "example"}
+    args: {"room_name": "customer-kickoff", "sessionId": "1cae9c89-38e8-41dc-94c6-fb2955b616fb", "tones": "1234#"}
   dialOut.start:
     args: {"room_name": "customer-kickoff"}
   dialOut.stop:
@@ -50,11 +59,11 @@ apiExamples:
   jobs.list:
     args: {}
   jobs.submit:
-    args: {"preset": "transcript", "inParams": {"sourceType": "uri", "uri": "https://example.com/callback"}, "outParams": {}}
+    args: {"preset": "transcript", "inParams": {"sourceType": "uri", "uri": "https://northwind.test/callback"}, "outParams": {}}
   liveStreams.addDestinations:
-    args: {"room_name": "customer-kickoff", "endpoints": [{"endpoint": "example"}]}
+    args: {"room_name": "customer-kickoff", "endpoints": [{"endpoint": "Northwind"}]}
   liveStreams.removeDestinations:
-    args: {"room_name": "customer-kickoff", "endpoints": [{"endpoint": "example"}]}
+    args: {"room_name": "customer-kickoff", "endpoints": [{"endpoint": "Northwind"}]}
   liveStreams.start:
     args: {"room_name": "customer-kickoff"}
   liveStreams.stop:
@@ -62,19 +71,19 @@ apiExamples:
   liveStreams.update:
     args: {"room_name": "customer-kickoff"}
   logs.list:
-    args: {}
+    args: {"mtgSessionId": "f2aa1ade-ff80-464c-b46e-50ffa577d48d"}
   logs.listApiRequests:
     args: {}
   meetingTokens.create:
     args: {}
   meetingTokens.get:
-    args: {"meeting_token": "fixture-token"}
+    args: {"meeting_token": "your-meeting-token"}
   meetings.get:
-    args: {"meeting": "example"}
+    args: {"meeting": "customer-kickoff"}
   meetings.list:
     args: {}
   meetings.listParticipants:
-    args: {"meeting": "example"}
+    args: {"meeting": "customer-kickoff"}
   participants.eject:
     args: {"room_name": "customer-kickoff"}
   participants.list:
@@ -92,11 +101,11 @@ apiExamples:
   presence.list:
     args: {}
   recordings.delete:
-    args: {"recording_id": "example"}
+    args: {"recording_id": "8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d"}
   recordings.get:
-    args: {"recording_id": "example"}
+    args: {"recording_id": "8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d"}
   recordings.getAccessLink:
-    args: {"recording_id": "example"}
+    args: {"recording_id": "8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d"}
   recordings.list:
     args: {}
   recordings.start:
@@ -132,17 +141,17 @@ apiExamples:
   sipCalls.transfer:
     args: {"room_name": "customer-kickoff"}
   sipClients.create:
-    args: {"username": "example"}
+    args: {"username": "myroom.0"}
   sipClients.delete:
-    args: {"username": "example"}
+    args: {"username": "Customer kickoff"}
   sipClients.get:
-    args: {"username": "example"}
+    args: {"username": "Customer kickoff"}
   sipClients.list:
     args: {}
   sipClients.rotate:
-    args: {"username": "example"}
+    args: {"username": "Customer kickoff"}
   sipTrunks.create:
-    args: {"trunk_name": "example", "room_template": {}, "notification": {"webhook_url": "https://example.com/callback"}}
+    args: {"trunk_name": "support", "room_template": {}, "notification": {"webhook_url": "https://northwind.test/callback"}}
   sipTrunks.delete:
     args: {"id": "0b4e4c7c-5eaf-46fe-990b-a3752f5684f5"}
   sipTrunks.get:
@@ -152,11 +161,11 @@ apiExamples:
   sipTrunks.update:
     args: {"id": "0b4e4c7c-5eaf-46fe-990b-a3752f5684f5"}
   transcripts.delete:
-    args: {"transcriptId": "example"}
+    args: {"transcriptId": "8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d"}
   transcripts.get:
-    args: {"transcriptId": "example"}
+    args: {"transcriptId": "8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d"}
   transcripts.getAccessLink:
-    args: {"transcriptId": "example"}
+    args: {"transcriptId": "8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d"}
   transcripts.list:
     args: {}
   transcripts.start:
@@ -166,7 +175,7 @@ apiExamples:
   transcripts.update:
     args: {"room_name": "customer-kickoff"}
   webhooks.create:
-    args: {}
+    args: {"url": "https://northwind.test/hooks/daily?tenantId=acme"}
   webhooks.delete:
     args: {"id": "0b4e4c7c-5eaf-46fe-990b-a3752f5684f5"}
   webhooks.get:
