@@ -153,8 +153,10 @@ export function dynatrace<const T extends DynatracePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: DynatraceCallKeyContext, source) => {
+			const tenantOptions: DynatracePluginOptions =
+				ctx.tenantId === undefined || ctx.tenantId === 'default' ? options : {};
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (tenantOptions.webhookSecret) return tenantOptions.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -163,8 +165,8 @@ export function dynatrace<const T extends DynatracePluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) {
-				if (!options.instanceUrl) {
+			if (tenantOptions.key) {
+				if (!tenantOptions.instanceUrl) {
 					throw new AuthMissingError(
 						'dynatrace',
 						'api_key',
@@ -173,11 +175,11 @@ export function dynatrace<const T extends DynatracePluginOptions>(
 				}
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveDynatraceTarget({
-					key: options.key,
-					options,
+					key: tenantOptions.key,
+					options: tenantOptions,
 					keys: ctx.keys,
 				});
-				return options.key;
+				return tenantOptions.key;
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
@@ -187,7 +189,7 @@ export function dynatrace<const T extends DynatracePluginOptions>(
 				storedInstance(ctx.keys),
 			]);
 			if (!storedKey) throw new AuthMissingError('dynatrace', 'api_key');
-			checkDynatraceStoredPairing(options, instance);
+			checkDynatraceStoredPairing(tenantOptions, instance);
 			const target = await resolveDynatraceTarget({
 				key: storedKey,
 				options: { instanceUrl: instance },

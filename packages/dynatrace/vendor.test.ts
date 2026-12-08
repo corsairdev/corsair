@@ -160,7 +160,7 @@ it('requires a fixed destination for the operator’s option key', async () => {
 	await expect(
 		plugin.keyBuilder!(
 			{
-				tenantId: 'tenant',
+				tenantId: 'default',
 				keys: {
 					get_instance_url: async () => 'https://tenant.example.com/e/ab12345',
 				},

@@ -56,15 +56,18 @@ export async function storedInstance(keys?: DynatraceStoredKeys) {
 export async function resolveDynatraceTarget(
 	ctx: {
 		key: string;
+		tenantId?: string;
 		options: DynatraceAuthOptions;
 		keys?: DynatraceStoredKeys;
 		[dynatraceCallInstance]?: string;
 	},
 	_host?: string,
 ) {
+	const options: typeof ctx.options =
+		ctx.tenantId === undefined || ctx.tenantId === 'default' ? ctx.options : {};
 	const instance =
 		ctx[dynatraceCallInstance] ??
-		(ctx.options.instanceUrl?.trim() || (await storedInstance(ctx.keys)));
+		(options.instanceUrl?.trim() || (await storedInstance(ctx.keys)));
 	if (!instance)
 		throw new AuthMissingError(
 			'dynatrace',

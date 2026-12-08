@@ -37,4 +37,14 @@ it('authenticates the documented problem test notification and returns every fie
 			{ headers, payload: notification },
 		),
 	).resolves.toMatchObject({ statusCode: 401 });
+	const verified = await dynatraceWebhooks.problems.changed.handler(
+		{} as DynatraceContext,
+		{
+			headers: {},
+			payload: notification,
+			hubVerified: true,
+		},
+	);
+	expect(verified).toMatchObject({ success: true, data: notification });
+	expect(verified.statusCode ?? 200).toBe(200);
 });
