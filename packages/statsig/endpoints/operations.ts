@@ -60,11 +60,7 @@ export function describeIssues(
 			const unknown = issue.keys?.length ?? 0;
 			const message =
 				issue.code === 'unrecognized_keys'
-					? `${unknown} unknown field${unknown === 1 ? '' : 's'} (${Array(
-							unknown,
-						)
-							.fill(MASKED_KEY)
-							.join(', ')})${
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${unknown === 1 ? ` (${MASKED_KEY})` : ''}${
 							issue.path.length === 0 && mode === 'input'
 								? `; this operation takes ${
 										statsigInputFields(id)
@@ -445,6 +441,13 @@ export function createStatsigOperation<Id extends StatsigOperationId>(
 				throw new Error('Statsig returned no file');
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
 				throw new Error(`Statsig ${id} answered without a file`);
+			}
+			if (
+				id === 'project.usageBillingReport.get' &&
+				binary.contentType &&
+				binary.contentType.split(';')[0]?.trim().toLowerCase() !== 'text/csv'
+			) {
+				throw new Error('Statsig returned a non-CSV usage report');
 			}
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),

@@ -118,7 +118,11 @@ describe('every operation', () => {
 				? resolveSchema(documented.anyOf[0])
 				: documented;
 			if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
+				reply(
+					200,
+					new Uint8Array([80, 75, 3, 4]),
+					operation.fileTypes?.[0] ?? 'application/octet-stream',
+				);
 			} else if (operation.response === 'text') {
 				reply(200, '# profile', 'text/markdown');
 			} else if (operation.response === 'empty') {
@@ -188,9 +192,12 @@ describe('every operation', () => {
 				}
 			}
 			if (operation.request === 'json' && operation.bodyField) {
-				const body = operation.bodyMediaType?.startsWith('text/')
-					? calls[0]?.body
-					: JSON.parse(String(calls[0]?.body ?? 'null'));
+				const rawText =
+					operation.bodyMediaType?.startsWith('text/') ||
+					operation.bodyMediaType === 'application/x-ndjson';
+				const sent = calls[0]?.body;
+				const body =
+					rawText || sent === undefined ? sent : JSON.parse(String(sent));
 				expect(body).toEqual(args[operation.bodyField]);
 			}
 			if (operation.request === 'multipart') {

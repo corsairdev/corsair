@@ -8,9 +8,8 @@ const timestampHeader = 'X-Statsig-Request-Timestamp';
 const signatureHeader = 'X-Statsig-Signature';
 const validationHeader = 'X-Statsig-Webhook-Key';
 
-const eventBatch = z.looseObject({
-	data: z.array(z.looseObject({ eventName: z.string() })),
-});
+const eventsArray = z.array(z.looseObject({ eventName: z.string() }));
+const eventBatch = z.union([eventsArray, z.looseObject({ data: eventsArray })]);
 const validationRequest = z.looseObject({ review_id: z.string().min(1) });
 
 function json(raw: unknown): unknown {

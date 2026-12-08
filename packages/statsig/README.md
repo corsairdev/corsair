@@ -41,7 +41,7 @@ pnpm add @corsair-dev/statsig
 | `autotunes.reviews.list` | `statsig.api.autotunes.reviews.list` | `read` | List Autotune Reviews. |
 | `autotunes.reviews.replace` | `statsig.api.autotunes.reviews.replace` | `write` | Edit Autotune Review. |
 | `autotunes.reviewsApprove.replace` | `statsig.api.autotunes.reviewsApprove.replace` | `write` | Approve Autotune Review. |
-| `autotunes.reviewsCommit.replace` | `statsig.api.autotunes.reviewsCommit.replace` | `write` | Commit Autotune Review. |
+| `autotunes.reviewsCommit.replace` | `statsig.api.autotunes.reviewsCommit.replace` | `destructive` | Commit Autotune Review. |
 | `autotunes.reviewsReject.replace` | `statsig.api.autotunes.reviewsReject.replace` | `write` | Reject Autotune Review. |
 | `autotunes.scheduleStart.create` | `statsig.api.autotunes.scheduleStart.create` | `write` | Schedule Autotune Start. |
 | `autotunes.start` | `statsig.api.autotunes.start` | `write` | Start Autotune Experiment. |
@@ -56,7 +56,7 @@ pnpm add @corsair-dev/statsig
 | `dashboards.update` | `statsig.api.dashboards.update` | `write` | Update Dashboard (PATCH /console/v1/dashboards/{id}). |
 | `dashboards.widgets.create` | `statsig.api.dashboards.widgets.create` | `write` | Add Widgets to Dashboard. |
 | `dashboards.widgets.delete` | `statsig.api.dashboards.widgets.delete` | `destructive` | Delete Dashboard Widget. |
-| `dashboards.widgets.replace` | `statsig.api.dashboards.widgets.replace` | `write` | Replace Widgets on Dashboard. |
+| `dashboards.widgets.replace` | `statsig.api.dashboards.widgets.replace` | `destructive` | Replace Widgets on Dashboard. |
 | `dashboards.widgets.update` | `statsig.api.dashboards.widgets.update` | `write` | Update Dashboard Widget. |
 | `dashboards.widgetsResults.get` | `statsig.api.dashboards.widgetsResults.get` | `read` | Read Dashboard Widget Results. |
 | `dynamicConfigs.archive.replace` | `statsig.api.dynamicConfigs.archive.replace` | `write` | Archive Dynamic Config. |
@@ -74,7 +74,7 @@ pnpm add @corsair-dev/statsig
 | `dynamicConfigs.reviews.list` | `statsig.api.dynamicConfigs.reviews.list` | `read` | List Dynamic Config Reviews. |
 | `dynamicConfigs.reviews.replace` | `statsig.api.dynamicConfigs.reviews.replace` | `write` | Edit Dynamic Config Review. |
 | `dynamicConfigs.reviewsApprove.replace` | `statsig.api.dynamicConfigs.reviewsApprove.replace` | `write` | Approve Dynamic Config Review. |
-| `dynamicConfigs.reviewsCommit.replace` | `statsig.api.dynamicConfigs.reviewsCommit.replace` | `write` | Commit Dynamic Config Review. |
+| `dynamicConfigs.reviewsCommit.replace` | `statsig.api.dynamicConfigs.reviewsCommit.replace` | `destructive` | Commit Dynamic Config Review. |
 | `dynamicConfigs.reviewsReject.replace` | `statsig.api.dynamicConfigs.reviewsReject.replace` | `write` | Reject Dynamic Config Review. |
 | `dynamicConfigs.rule.delete` | `statsig.api.dynamicConfigs.rule.delete` | `destructive` | Delete Dynamic Config Rule. |
 | `dynamicConfigs.rule.get` | `statsig.api.dynamicConfigs.rule.get` | `read` | Get Specific Dynamic Config Rule. |
@@ -100,7 +100,7 @@ pnpm add @corsair-dev/statsig
 | `evals.delete` | `statsig.api.evals.delete` | `destructive` | Delete Eval (DELETE /console/v1/evals/{name}). |
 | `evals.get` | `statsig.api.evals.get` | `read` | Get Eval (GET /console/v1/evals/{name}). |
 | `evals.list` | `statsig.api.evals.list` | `read` | List Evals (GET /console/v1/evals). |
-| `evals.replace` | `statsig.api.evals.replace` | `write` | Create Eval Run (POST /console/v1/evals/{name}). |
+| `evals.replace` | `statsig.api.evals.replace` | `destructive` | Create Eval Run (POST /console/v1/evals/{name}). |
 | `evals.runs.get` | `statsig.api.evals.runs.get` | `read` | Get Eval Run (GET /console/v1/evals/{name}/runs/{runId}). |
 | `evals.runs.list` | `statsig.api.evals.runs.list` | `read` | List Eval Runs (GET /console/v1/evals/{name}/runs). |
 | `evals.runsResults.get` | `statsig.api.evals.runsResults.get` | `read` | Get Eval Run Results. |
@@ -168,7 +168,7 @@ pnpm add @corsair-dev/statsig
 | `experiments.reviews.list` | `statsig.api.experiments.reviews.list` | `read` | List Experiment Reviews. |
 | `experiments.reviews.replace` | `statsig.api.experiments.reviews.replace` | `write` | Edit Experiment Review. |
 | `experiments.reviewsApprove.replace` | `statsig.api.experiments.reviewsApprove.replace` | `write` | Approve Experiment Review. |
-| `experiments.reviewsCommit.replace` | `statsig.api.experiments.reviewsCommit.replace` | `write` | Commit Experiment Review. |
+| `experiments.reviewsCommit.replace` | `statsig.api.experiments.reviewsCommit.replace` | `destructive` | Commit Experiment Review. |
 | `experiments.reviewsReject.replace` | `statsig.api.experiments.reviewsReject.replace` | `write` | Reject Experiment Review. |
 | `experiments.scheduleStart.create` | `statsig.api.experiments.scheduleStart.create` | `write` | Schedule Experiment Start. |
 | `experiments.scheduleStop.create` | `statsig.api.experiments.scheduleStop.create` | `write` | Schedule Experiment Stop. |
@@ -207,7 +207,7 @@ pnpm add @corsair-dev/statsig
 | `gates.reviews.list` | `statsig.api.gates.reviews.list` | `read` | List Gate Reviews (GET /console/v1/gates/{id}/reviews). |
 | `gates.reviews.replace` | `statsig.api.gates.reviews.replace` | `write` | Edit Gate Review (PUT /console/v1/gates/{id}/reviews/{reviewID}). |
 | `gates.reviewsApprove.replace` | `statsig.api.gates.reviewsApprove.replace` | `write` | Approve Gate Review (PUT /console/v1/gates/{id}/reviews/{reviewID}/approve). |
-| `gates.reviewsCommit.replace` | `statsig.api.gates.reviewsCommit.replace` | `write` | Commit Gate Review (PUT /console/v1/gates/{id}/reviews/{reviewID}/commit). |
+| `gates.reviewsCommit.replace` | `statsig.api.gates.reviewsCommit.replace` | `destructive` | Commit Gate Review (PUT /console/v1/gates/{id}/reviews/{reviewID}/commit). |
 | `gates.reviewsReject.replace` | `statsig.api.gates.reviewsReject.replace` | `write` | Reject Gate Review (PUT /console/v1/gates/{id}/reviews/{reviewID}/reject). |
 | `gates.rule.create` | `statsig.api.gates.rule.create` | `write` | Add Gate Rule (POST /console/v1/gates/{id}/rule). |
 | `gates.rules.delete` | `statsig.api.gates.rules.delete` | `destructive` | Delete Gate Rule (DELETE /console/v1/gates/{id}/rules/{ruleID}). |
@@ -309,7 +309,7 @@ pnpm add @corsair-dev/statsig
 | `prompts.versionsEvalRuns.get` | `statsig.api.prompts.versionsEvalRuns.get` | `read` | Get Prompt Version Eval Run. |
 | `prompts.versionsEvalRuns.list` | `statsig.api.prompts.versionsEvalRuns.list` | `read` | List Prompt Version Eval Runs. |
 | `prompts.versionsEvalRunsResults.list` | `statsig.api.prompts.versionsEvalRunsResults.list` | `read` | List Prompt Version Eval Run Results. |
-| `prompts.versionsStartEvals.create` | `statsig.api.prompts.versionsStartEvals.create` | `write` | Start Prompt Version Evaluation Job. |
+| `prompts.versionsStartEvals.create` | `statsig.api.prompts.versionsStartEvals.create` | `destructive` | Start Prompt Version Evaluation Job. |
 | `prompts.versionsStopEvals.create` | `statsig.api.prompts.versionsStopEvals.create` | `write` | Stop Prompt Version Evaluation Job. |
 | `releasePipelines.create` | `statsig.api.releasePipelines.create` | `write` | Create Pipeline (POST /console/v1/release_pipelines). |
 | `releasePipelines.delete` | `statsig.api.releasePipelines.delete` | `destructive` | Delete Pipeline (DELETE /console/v1/release_pipelines/{id}). |
@@ -346,7 +346,7 @@ pnpm add @corsair-dev/statsig
 | `segments.list` | `statsig.api.segments.list` | `read` | List Segments (GET /console/v1/segments). |
 | `segments.removeIds.update` | `statsig.api.segments.removeIds.update` | `write` | Remove IDs from User Store ID List. |
 | `segments.reviews.delete` | `statsig.api.segments.reviews.delete` | `destructive` | Cancel Segment Review. |
-| `segments.reviewsCommit.replace` | `statsig.api.segments.reviewsCommit.replace` | `write` | Commit Segment Review. |
+| `segments.reviewsCommit.replace` | `statsig.api.segments.reviewsCommit.replace` | `destructive` | Commit Segment Review. |
 | `segments.team.replace` | `statsig.api.segments.team.replace` | `write` | Update Segment Team (PUT /console/v1/segments/{id}/team). |
 | `settings.project.create` | `statsig.api.settings.project.create` | `write` | Update Project Settings. |
 | `settings.project.get` | `statsig.api.settings.project.get` | `read` | Get Project Settings. |

@@ -1503,7 +1503,7 @@ export const statsigEndpointMeta = {
 		description: 'Approve Autotune Review.',
 	},
 	'autotunes.reviewsCommit.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Commit Autotune Review.',
 	},
 	'autotunes.reviewsReject.replace': {
@@ -1564,7 +1564,7 @@ export const statsigEndpointMeta = {
 		description: 'Delete Dashboard Widget.',
 	},
 	'dashboards.widgets.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Replace Widgets on Dashboard.',
 	},
 	'dashboards.widgets.update': {
@@ -1638,7 +1638,7 @@ export const statsigEndpointMeta = {
 		description: 'Approve Dynamic Config Review.',
 	},
 	'dynamicConfigs.reviewsCommit.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Commit Dynamic Config Review.',
 	},
 	'dynamicConfigs.reviewsReject.replace': {
@@ -1747,7 +1747,7 @@ export const statsigEndpointMeta = {
 		description: 'List Evals (GET /console/v1/evals).',
 	},
 	'evals.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create Eval Run (POST /console/v1/evals/{name}).',
 	},
 	'evals.runs.get': {
@@ -2030,7 +2030,7 @@ export const statsigEndpointMeta = {
 		description: 'Approve Experiment Review.',
 	},
 	'experiments.reviewsCommit.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Commit Experiment Review.',
 	},
 	'experiments.reviewsReject.replace': {
@@ -2194,7 +2194,7 @@ export const statsigEndpointMeta = {
 			'Approve Gate Review (PUT /console/v1/gates/{id}/reviews/{reviewID}/approve).',
 	},
 	'gates.reviewsCommit.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Commit Gate Review (PUT /console/v1/gates/{id}/reviews/{reviewID}/commit).',
 	},
@@ -2624,7 +2624,7 @@ export const statsigEndpointMeta = {
 		description: 'List Prompt Version Eval Run Results.',
 	},
 	'prompts.versionsStartEvals.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Start Prompt Version Evaluation Job.',
 	},
 	'prompts.versionsStopEvals.create': {
@@ -2778,7 +2778,7 @@ export const statsigEndpointMeta = {
 		description: 'Cancel Segment Review.',
 	},
 	'segments.reviewsCommit.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Commit Segment Review.',
 	},
 	'segments.team.replace': {

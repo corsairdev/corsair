@@ -268,6 +268,7 @@ function schemaFromOpenApi(
 			? schemaFromOpenApi(
 					{
 						...merged,
+						additionalProperties: value.additionalProperties,
 						properties: {
 							...(isRecord(merged.properties) ? merged.properties : {}),
 							...(isRecord(value.properties) ? value.properties : {}),
@@ -425,7 +426,22 @@ function schemaFromOpenApi(
 					}
 				});
 			}
-			schema = objectSchema;
+			const serverFields = strict
+				? Object.entries(properties)
+						.filter(
+							([, property]) =>
+								isRecord(property) && property.readOnly === true,
+						)
+						.map(([name]) => name)
+				: [];
+			schema =
+				serverFields.length === 0
+					? objectSchema
+					: objectSchema.transform((input) => {
+							const output = { ...input };
+							for (const field of serverFields) delete output[field];
+							return output;
+						});
 		}
 	} else {
 		// `unknown` is necessary because the spec leaves this JSON value untyped.
@@ -653,14 +669,19 @@ export function customerMapKeys(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+			for (const name of customerMapKeys(
+				declared.properties[key],
+				inner,
+				depth + 1,
+			))
+				keys.push(name);
 			continue;
 		}
 		keys.push(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		for (const name of customerMapKeys(map, inner, depth + 1)) keys.push(name);
 	}
 	return keys;
 }

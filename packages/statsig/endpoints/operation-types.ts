@@ -1573,8 +1573,6 @@ export type StatsigCursorPaginationMetadataDto = {
 export type StatsigCursorPaginationResponseWithMessage = {
 	/** A simple string explaining the result of the operation. */
 	message?: string | null;
-	/** Array of results returned for this page. */
-	data?: Array<Record<string, StatsigJsonValue>> | null;
 	/** Opaque cursor pagination metadata. */
 	pagination?: StatsigCursorPaginationMetadataDto | null;
 };
@@ -5645,8 +5643,6 @@ export type StatsigPaginationResponseMetadataDto = {
 export type StatsigPaginationResponseWithMessage = {
 	/** A simple string explaining the result of the operation. */
 	message?: string | null;
-	/** Array of results returned by pagination limit. */
-	data?: Array<Record<string, StatsigJsonValue>> | null;
 	/** Pagination metadata for checking if there is next page for example. */
 	pagination?: StatsigPaginationResponseMetadataDto | null;
 };
@@ -6399,8 +6395,6 @@ export type StatsigSettingsTeamsContractDto = {
 export type StatsigSingleDataResponse = {
 	/** A simple string explaining the result of the operation. */
 	message?: string | null;
-	/** A single result. */
-	data?: Record<string, StatsigJsonValue> | null;
 };
 
 export type StatsigTagDto = {

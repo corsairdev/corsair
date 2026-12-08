@@ -45,3 +45,26 @@ it('checks the pre-commit key and keeps the validation request', async () => {
 		statsigWebhooks.changes.validate.handler(ctx, { payload, headers: {} }),
 	).resolves.toMatchObject({ statusCode: 401 });
 });
+
+it('accepts a signed top-level runtime-event batch', async () => {
+	const payload = [
+		{ eventName: 'statsig::gate_exposure', timestamp: 1644520566967 },
+	];
+	const raw = JSON.stringify(payload);
+	const timestamp = '1671672194836';
+	const signed = createHmac('sha256', ctx.key)
+		.update(`v0:${timestamp}:${raw}`)
+		.digest('hex');
+	const headers = {
+		'x-statsig-request-timestamp': timestamp,
+		'x-statsig-signature': `v0=${signed}`,
+	};
+	expect(matchStatsigWebhook({ headers, body: raw })).toBe(true);
+	await expect(
+		statsigWebhooks.events.received.handler(ctx, {
+			headers,
+			rawBody: raw,
+			payload,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
+});
