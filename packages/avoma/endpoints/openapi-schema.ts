@@ -486,6 +486,33 @@ export function getAvomaInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+		if (id === 'snippets.list' || id === 'transcriptions.list') {
+			schema = schema.superRefine((input, ctx) => {
+				const { from_date, to_date, meeting_uuid } = input;
+				if ((from_date === undefined) !== (to_date === undefined)) {
+					ctx.addIssue({
+						code: 'custom',
+						path: ['from_date'],
+						message: 'Supply from_date and to_date together',
+					});
+				}
+				if (
+					id === 'snippets.list' &&
+					!meeting_uuid &&
+					typeof from_date === 'string' &&
+					typeof to_date === 'string'
+				) {
+					const span = Date.parse(to_date) - Date.parse(from_date);
+					if (span < 0 || span > 180 * 86_400_000) {
+						ctx.addIssue({
+							code: 'custom',
+							path: ['to_date'],
+							message: 'The date range must span at most 180 days',
+						});
+					}
+				}
+			});
+		}
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;
@@ -497,11 +524,17 @@ function buildOutputSchema(operation: AvomaOperationDefinition): z.ZodType {
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
 	if (operation.response === 'text') return AvomaTextResponseSchema;
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
+	const branches = operation.output?.anyOf;
+	const notesPage =
+		operation.id === 'notes.list' && Array.isArray(branches)
+			? branches[0]
+			: undefined;
+	const schema = notesPage
+		? z.union([
+				schemaFromOpenApi(notesPage, 'response', definitionCache),
+				z.looseObject({ detail: z.string(), results: z.never().optional() }),
+			])
+		: schemaFromOpenApi(operation.output, 'response', definitionCache);
 	const paging = operation.headerCursor;
 	if (paging) {
 		return z.object({

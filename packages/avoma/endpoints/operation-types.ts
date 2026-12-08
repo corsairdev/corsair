@@ -410,6 +410,10 @@ export type AvomaExternalPaginationData = {
 	previous?: string | null;
 };
 
+type AvomaMeetingSelection =
+	| { meeting_uuid: string; from_date?: never; to_date?: never }
+	| { meeting_uuid?: string; from_date: string; to_date: string };
+
 export type AvomaOperationInputs = {
 	'calls.create': {
 		/** Additional details of the call. This should be a JSON object. */
@@ -912,7 +916,7 @@ export type AvomaOperationInputs = {
 		page?: number;
 		/** Number of records returned per response. */
 		page_size?: number;
-	};
+	} & AvomaMeetingSelection;
 	'templates.create': {
 		/** List of custom category uuids. */
 		categories: Array<string>;
@@ -973,7 +977,7 @@ export type AvomaOperationInputs = {
 		crm_contact_ids?: string;
 		/** Comma-separated list of CRM lead external IDs to filter by. */
 		crm_lead_ids?: string;
-	};
+	} & AvomaMeetingSelection;
 	'users.get': {
 		uuid: string;
 	};

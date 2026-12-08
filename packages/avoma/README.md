@@ -64,8 +64,8 @@ pnpm add @corsair-dev/avoma
 | `webhooks.delete` | `avoma.api.webhooks.delete` | `destructive` | Delete (Deactivate) Webhook Subscription. |
 | `webhooks.getSigningSecret` | `avoma.api.webhooks.getSigningSecret` | `destructive` | Get Webhook Signing Secret. |
 | `webhooks.list` | `avoma.api.webhooks.list` | `read` | List Webhook Subscriptions. |
-| `webhooks.rotateSigningSecret` | `avoma.api.webhooks.rotateSigningSecret` | `destructive` | Rotate Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option because it takes precedence. |
-| `webhooks.setSigningSecret` | `avoma.api.webhooks.setSigningSecret` | `destructive` | Set Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option because it takes precedence. |
+| `webhooks.rotateSigningSecret` | `avoma.api.webhooks.rotateSigningSecret` | `destructive` | Rotate Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option only when rotating the default tenant secret. |
+| `webhooks.setSigningSecret` | `avoma.api.webhooks.setSigningSecret` | `destructive` | Set Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option only when rotating the default tenant secret. |
 
 ## Auth
 

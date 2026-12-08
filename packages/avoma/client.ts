@@ -656,7 +656,11 @@ export async function makeAvomaHeaderRequest(
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
 		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
-		if (response.status === 429 && attempt <= maxRetries) {
+		if (
+			response.status === 429 &&
+			attempt <= maxRetries &&
+			(retryAfter === undefined || retryAfter <= MAX_RETRY_DELAY_MS)
+		) {
 			await response.body?.cancel().catch(() => undefined);
 			await new Promise((done) =>
 				setTimeout(
@@ -670,6 +674,15 @@ export async function makeAvomaHeaderRequest(
 				),
 			);
 			continue;
+		}
+		if (response.ok && options.responseType === 'binary') {
+			return {
+				body: {
+					bytes: new Uint8Array(await response.arrayBuffer()),
+					contentType: response.headers.get('content-type'),
+				},
+				header: response.headers.get(header),
+			};
 		}
 		const text = await response.text();
 		if (!response.ok) {

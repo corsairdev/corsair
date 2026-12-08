@@ -385,11 +385,11 @@ export const avomaEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Rotate Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option because it takes precedence.',
+			'Rotate Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option only when rotating the default tenant secret.',
 	},
 	'webhooks.setSigningSecret': {
 		riskLevel: 'destructive',
 		description:
-			'Set Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option because it takes precedence.',
+			'Set Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option only when rotating the default tenant secret.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof avomaEndpointsNested>;

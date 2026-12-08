@@ -197,13 +197,13 @@ it('accepts numeric engagement metrics and metric objects', () => {
 it('rejects a malformed notes page instead of treating it as a detail response', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(reply(200, { results: 'bad' }));
+		.mockResolvedValueOnce(reply(200, { results: [42] }));
 	await expect(
 		createAvomaOperation('notes.list')(ctx, {
 			from_date: '2026-12-01T00:00:00Z',
 			to_date: '2026-12-02T00:00:00Z',
 		}),
-	).rejects.toThrow(/results must be an array/);
+	).rejects.toThrow(/did not match its documented schema/);
 });
 
 it('preserves the retry delay from an HTTP date', async () => {
@@ -259,4 +259,41 @@ it('uses the stored signing secret and API key for a named tenant', async () => 
 	await expect(
 		keyBuilder?.({ ...tenant, tenantId: 'default' }, 'webhook'),
 	).resolves.toBe('default-signature');
+});
+
+it('accepts the documented empty notes response', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply(204));
+	await expect(
+		createAvomaOperation('notes.list')(ctx, {
+			from_date: '2026-12-01T00:00:00Z',
+			to_date: '2026-12-02T00:00:00Z',
+		}),
+	).resolves.toEqual({ success: true });
+});
+
+it('rejects a snippet window over 180 days and a partial date pair', () => {
+	const schema = getAvomaInputSchema('snippets.list');
+	expect(
+		schema.safeParse({ meeting_uuid: uuid, from_date: '2026-12-01T00:00:00Z' })
+			.success,
+	).toBe(false);
+	expect(
+		schema.safeParse({
+			from_date: '2026-01-01T00:00:00Z',
+			to_date: '2026-12-02T00:00:00Z',
+		}).success,
+	).toBe(false);
+});
+
+it('surfaces a 429 without scheduling an oversized retry', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('{"detail":"Too many requests"}', {
+			status: 429,
+			headers: { 'retry-after': '2678400' },
+		}),
+	);
+	await expect(
+		createAvomaOperation('meetingTypes.list')(ctx, {}),
+	).rejects.toMatchObject({ status: 429, retryAfter: 2678400000 });
+	expect(fetch).toHaveBeenCalledTimes(1);
 });
