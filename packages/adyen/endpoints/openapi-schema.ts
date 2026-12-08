@@ -206,21 +206,23 @@ function checkoutActionSchema(
 				actions.set(entry, schemaFromOpenApi(member, mode, cache));
 		}
 	}
-	return z.preprocess((value, context) => {
-		if (!isRecord(value) || typeof value.type !== 'string') return value;
-		const action = actions.get(value.type);
-		const result = action?.safeParse(value);
-		if (result && !result.success) {
-			for (const issue of result.error.issues) {
-				context.addIssue({
-					code: 'custom',
-					path: issue.path,
-					message: issue.message,
-				});
+	const fallback = z.object({ type: z.string().nullish() }).passthrough();
+	return z
+		.union([fallback, ...new Set(actions.values())])
+		.superRefine((value, context) => {
+			if (!isRecord(value) || typeof value.type !== 'string') return;
+			const action = actions.get(value.type);
+			const result = action?.safeParse(value);
+			if (result && !result.success) {
+				for (const issue of result.error.issues) {
+					context.addIssue({
+						code: 'custom',
+						path: issue.path,
+						message: issue.message,
+					});
+				}
 			}
-		}
-		return value;
-	}, z.object({ type: z.string().nullish() }).passthrough());
+		});
 }
 
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.

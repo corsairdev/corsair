@@ -343,6 +343,16 @@ it('routes signed ACH notice of change envelopes through the registered callback
 		linkType: 'adyen_callback_id',
 		externalId: callback,
 	});
+	expect(
+		matchAdyenTenant({
+			headers,
+			body: {
+				...payload,
+				data: { ...payload.data, merchantId: 'TestMerchant' },
+			},
+			query: { adyenAccount: callback },
+		}),
+	).toEqual({ linkType: 'merchant_account', externalId: 'TestMerchant' });
 	await expect(
 		adyenWebhooks.notifications.management.handler(
 			{ ...ctx, key: publishedFixture.key },

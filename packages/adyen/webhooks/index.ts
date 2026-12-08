@@ -124,13 +124,6 @@ export function matchAdyenTenant(request: RawWebhookRequest) {
 		};
 	const typed = typedManagement.safeParse(management.data);
 	if (!typed.success) return null;
-	const callback = request.query?.adyenAccount;
-	if (
-		typeof callback === 'string' &&
-		/^[A-Za-z0-9_-]{32,128}$/.test(callback)
-	) {
-		return { linkType: 'adyen_callback_id', externalId: callback };
-	}
 	for (const key of [
 		'merchantId',
 		'merchantAccount',
@@ -147,6 +140,13 @@ export function matchAdyenTenant(request: RawWebhookRequest) {
 				externalId: value,
 			};
 		}
+	}
+	const callback = request.query?.adyenAccount;
+	if (
+		typeof callback === 'string' &&
+		/^[A-Za-z0-9_-]{32,128}$/.test(callback)
+	) {
+		return { linkType: 'adyen_callback_id', externalId: callback };
 	}
 	return null;
 }
