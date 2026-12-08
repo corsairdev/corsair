@@ -469,6 +469,18 @@ export function wiseOperationFor(id: string): WiseOperationDefinition {
 
 function buildInputSchema(operation: WiseOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (
+		operation.id === 'quotes.create' ||
+		operation.id === 'quotes.createForProfile'
+	) {
+		return schema.refine((input) => {
+			if (!isRecord(input)) return false;
+			return (
+				(typeof input.sourceAmount === 'number') !==
+				(typeof input.targetAmount === 'number')
+			);
+		}, 'Provide exactly one amount, sourceAmount or targetAmount.');
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

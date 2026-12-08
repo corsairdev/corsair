@@ -300,7 +300,7 @@ export type WiseBatchGroup = {
 	transferIds?: Array<number> | null;
 	/** List of pay-in details describing how the batch group can be funded. Provided only when the batch group is in the `COMPLETED` state. Currently supported types: `bank_transfer`. */
 	payInDetails?: Array<WisePayInDetails> | null;
-	/** Optional ID of the payin session. Required if batch group funding is done using [Payin Funding API](/guides/product/send-money/funding/direct-debit/create-payin#create-payin). */
+	/** Optional ID of the payin session. Required if batch group funding is done using [Payin Funding API](https://docs.wise.com/guides/product/send-money/funding/direct-debit/create-payin#create-payin). */
 	payinSessionId?: string | null;
 };
 
@@ -613,7 +613,7 @@ export type WiseBusinessProfile = {
 	businessName?: string | null;
 	/** Business registration number. */
 	registrationNumber?: string | null;
-	/** Deprecated. New integrations should use `industryCategories`. See [Migrating to industry categories](/guides/product/kyc/migrate-business-profile-industry-categories). */
+	/** Deprecated. New integrations should use `industryCategories`. See [Migrating to industry categories](https://docs.wise.com/guides/product/kyc/migrate-business-profile-industry-categories). */
 	descriptionOfBusiness?: string | null;
 	/** Business website URL. */
 	webpage?: string | null;
@@ -623,11 +623,11 @@ export type WiseBusinessProfile = {
 	companyRole?: string | null;
 	/** Free-form description of the business activities. */
 	businessFreeFormDescription?: string | null;
-	/** Deprecated. New integrations should use `industryCategories`. See [Migrating to industry categories](/guides/product/kyc/migrate-business-profile-industry-categories). Populated only when the profile was classified with the legacy fields, otherwise `null`. Create and update responses return the… */
+	/** Deprecated. New integrations should use `industryCategories`. See [Migrating to industry categories](https://docs.wise.com/guides/product/kyc/migrate-business-profile-industry-categories). Populated only when the profile was classified with the legacy fields, otherwise `null`. Create and update responses return the… */
 	firstLevelCategory?: string | null;
-	/** Deprecated. New integrations should use `industryCategories`. See [Migrating to industry categories](/guides/product/kyc/migrate-business-profile-industry-categories). Populated only when the profile was classified with the legacy fields, otherwise `null`. Create and update responses return the… */
+	/** Deprecated. New integrations should use `industryCategories`. See [Migrating to industry categories](https://docs.wise.com/guides/product/kyc/migrate-business-profile-industry-categories). Populated only when the profile was classified with the legacy fields, otherwise `null`. Create and update responses return the… */
 	secondLevelCategory?: string | null;
-	/** One or more industry categories classifying the business. See [Business Categories](/guides/product/kyc/business-categories) for the full list of valid values. Populated only when the profile was classified with `industryCategories`, otherwise `null`. Create and update responses return the… */
+	/** One or more industry categories classifying the business. See [Business Categories](https://docs.wise.com/guides/product/kyc/business-categories) for the full list of valid values. Populated only when the profile was classified with `industryCategories`, otherwise `null`. Create and update responses return the… */
 	industryCategories?: Array<string> | null;
 	/** An array of operational addresses for the business. */
 	operationalAddresses?: Array<WiseAddressAlternative> | null;
@@ -646,7 +646,7 @@ export type WiseOriginatorTransfer = {
 	sourceAccount?: number | null;
 	/** Quote ID */
 	quote?: string | null;
-	/** Transfer's current status. See [Tracking transfers](/guides/product/send-money/tracking/transfer-statuses) for all possible statuses. */
+	/** Transfer's current status. See [Tracking transfers](https://docs.wise.com/guides/product/send-money/tracking/transfer-statuses) for all possible statuses. */
 	status?: string | null;
 	/** Deprecated, use `details.reference` instead. */
 	reference?: string | null;
@@ -713,7 +713,7 @@ export type WiseOriginatorTransfer = {
 	originalTransferId?: string | null;
 	/** ID of the Payin Session generated for the transfer, which can be used for certain payin methods when funding the transfer. */
 	payinSessionId?: string | null;
-	/** Type of transfer. - `standard`: A [standard transfer](/guides/product/send-money/transfers/standard-api-transfers). - `third_party`: A [third party transfer](/guides/product/send-money/transfers/correspondent-create-transfer), also called an originator transfer. - `charge`: A Charge, which moves… */
+	/** Type of transfer. - `standard`: A [standard transfer](https://docs.wise.com/guides/product/send-money/transfers/standard-api-transfers). - `third_party`: A [third party transfer](https://docs.wise.com/guides/product/send-money/transfers/correspondent-create-transfer), also called an originator transfer. - `charge`: A Charge, which moves… */
 	type?: string | null;
 };
 
@@ -969,7 +969,7 @@ export type WiseTransfer = {
 	quote?: number | null;
 	/** V2 quote ID */
 	quoteUuid?: string | null;
-	/** Transfer current status. See [Transfer statuses](/guides/product/send-money/tracking/transfer-statuses) for all possible statuses. */
+	/** Transfer current status. See [Transfer statuses](https://docs.wise.com/guides/product/send-money/tracking/transfer-statuses) for all possible statuses. */
 	status?: string | null;
 	/** Deprecated, use `details.reference` instead */
 	reference?: string | null;
@@ -999,7 +999,7 @@ export type WiseTransfer = {
 	customerTransactionId?: string | null;
 	/** ID of the Payin Session generated for the transfer, which can be used for certain payin methods when funding the transfer */
 	payinSessionId?: string | null;
-	/** Type of transfer. - `standard`: A [standard transfer](/guides/product/send-money/transfers/standard-api-transfers). - `third_party`: A [third party transfer](/guides/product/send-money/transfers/correspondent-create-transfer), also called an originator transfer. - `charge`: A Charge, which moves… */
+	/** Type of transfer. - `standard`: A [standard transfer](https://docs.wise.com/guides/product/send-money/transfers/standard-api-transfers). - `third_party`: A [third party transfer](https://docs.wise.com/guides/product/send-money/transfers/correspondent-create-transfer), also called an originator transfer. - `charge`: A Charge, which moves… */
 	type?: string | null;
 };
 
@@ -1103,27 +1103,27 @@ export type WiseOperationInputs = {
 		nextCursor?: string;
 		/** Desired size of query. Min 1, max 100, and default value is 10 if not specified. */
 		size?: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'addresses.get': {
 		/** The unique identifier of the address. */
 		addressId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'addresses.getRequirements': {
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'addresses.list': {
 		/** The profile ID to list addresses for. */
 		profile?: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'addresses.upsert': {
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** User profile ID. */
 		profile: number;
@@ -1149,7 +1149,7 @@ export type WiseOperationInputs = {
 		};
 	};
 	'addresses.validateRequirements': {
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** User profile ID. */
 		profile?: number;
@@ -1164,7 +1164,7 @@ export type WiseOperationInputs = {
 	'balances.addExcessMoneyAccount': {
 		/** The profile ID. */
 		profileId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** ID of the recipient for excess money transfers. */
 		recipientId: number;
@@ -1174,7 +1174,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** The hold limit breach ID. */
 		holdLimitBreachId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** ID of the recipient to receive the refund of the excess funds. */
 		targetRecipientId: number;
@@ -1186,7 +1186,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** Unique identifier assigned by you. Used for idempotency check purposes. Should your call fail for technical reasons then you can use the same value again for making a retry call. */
 		idempotencyKey?: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** Currency code (ISO 4217 Alphabetic Code). */
 		currency: string;
@@ -1199,7 +1199,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** The balance ID. */
 		balanceId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'balances.get': {
@@ -1207,7 +1207,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** The balance ID. */
 		balanceId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'balances.getDepositLimits': {
@@ -1215,7 +1215,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** Currency code (ISO 4217 Alphabetic Code). The deposit limit will be returned in this currency. */
 		currency: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'balances.getStatement': {
@@ -1233,7 +1233,7 @@ export type WiseOperationInputs = {
 		type?: 'COMPACT' | 'FLAT';
 		/** Language for the statement. Supports 2 character language codes. */
 		statementLocale?: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'balances.getTotalFunds': {
@@ -1241,7 +1241,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** Currency code (ISO 4217 Alphabetic Code). All values will be converted to this currency. */
 		currency: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'balances.list': {
@@ -1249,7 +1249,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** Comma-separated list of balance types to return. Acceptable values are `STANDARD` and `SAVINGS`. */
 		types: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'balances.listHoldLimitBreaches': {
@@ -1259,7 +1259,7 @@ export type WiseOperationInputs = {
 		state?: string;
 		/** Filter by closing reason. One of `AUTOMATICALLY_RESOLVED`, `MANUALLY_RESOLVED` */
 		closingReason?: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'balances.move': {
@@ -1267,7 +1267,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** Unique identifier assigned by you. Used for idempotency check purposes. Should your call fail for technical reasons then you can use the same value again for making a retry call. */
 		idempotencyKey?: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** Quote ID. Required for cross-currency movements. Quote must be created with `payOut: BALANCE`. */
 		quoteId?: string;
@@ -1286,7 +1286,7 @@ export type WiseOperationInputs = {
 	'bankAccountDetails.createOrder': {
 		/** The ID of the profile to create the bank account details order for. */
 		profileId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** Balance currency (ISO 4217 Alphabetic Code) for the requested bank account details. */
 		currency: string;
@@ -1296,13 +1296,13 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** Currency code (ISO 4217 Alphabetic Code). */
 		currency: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'batchGroups.create': {
 		/** The ID of the profile to create the batch group for. */
 		profileId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** Source currency code (ISO 4217 Alphabetic Code). This currency is expected to be used for funding the batch group. */
 		sourceCurrency: string;
@@ -1314,7 +1314,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** The batch group ID. */
 		batchGroupId: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** Recipient account ID. */
 		targetAccount: number;
@@ -1340,7 +1340,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** The batch group ID. */
 		batchGroupId: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** The method of payment to use. */
 		type: 'BALANCE';
@@ -1350,7 +1350,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** The batch group ID. */
 		batchGroupId: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'batchGroups.getPaymentInitiation': {
@@ -1360,7 +1360,7 @@ export type WiseOperationInputs = {
 		batchGroupId: string;
 		/** The payment initiation ID. */
 		paymentInitiationId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'batchGroups.update': {
@@ -1368,7 +1368,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** The batch group ID. */
 		batchGroupId: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** Status to update to: - `COMPLETED` — Close the group and allow funding - `CANCELLED` — Cancel the group and all transfers */
 		status: 'COMPLETED' | 'CANCELLED';
@@ -1376,15 +1376,15 @@ export type WiseOperationInputs = {
 		version: number;
 	};
 	'currencies.list': {
-		/** Locale code for localizing currency names (e.g. `de`, `fr`, `ja`). Defaults to `en` (British English) if omitted or unsupported. See [Language Support](/guides/developer/language-support) for the full list of supported languages. */
+		/** Locale code for localizing currency names (e.g. `de`, `fr`, `ja`). Defaults to `en` (British English) if omitted or unsupported. See [Language Support](https://docs.wise.com/guides/developer/language-support) for the full list of supported languages. */
 		language?: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'profiles.createPersonal': {
 		/** Unique idempotency key for the request. */
 		idempotencyKey?: string;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** First name (including middle names). */
 		firstName: string;
@@ -1430,17 +1430,17 @@ export type WiseOperationInputs = {
 	'profiles.get': {
 		/** Profile ID. */
 		profileId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'profiles.list': {
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'profiles.updateBusiness': {
 		/** Business profile ID. */
 		profileId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** Business profile ID. This must match the business profile ID supplied in the URL. */
 		id?: number;
@@ -1500,11 +1500,11 @@ export type WiseOperationInputs = {
 		};
 		/** An external reference identifier mapping the customer of this profile to your system. */
 		externalCustomerId?: string;
-		/** One or more industry categories classifying the business. See [Business Categories](/guides/product/kyc/business-categories) for the full list of valid values. */
+		/** One or more industry categories classifying the business. See [Business Categories](https://docs.wise.com/guides/product/kyc/business-categories) for the full list of valid values. */
 		industryCategories?: Array<string>;
-		/** Legacy primary [business category](/guides/product/kyc/business-categories). Use `industryCategories` instead. Cannot be combined with `industryCategories`. */
+		/** Legacy primary [business category](https://docs.wise.com/guides/product/kyc/business-categories). Use `industryCategories` instead. Cannot be combined with `industryCategories`. */
 		firstLevelCategory?: string;
-		/** Legacy secondary [business category](/guides/product/kyc/business-categories). Use `industryCategories` instead. Cannot be combined with `industryCategories`. */
+		/** Legacy secondary [business category](https://docs.wise.com/guides/product/kyc/business-categories). Use `industryCategories` instead. Cannot be combined with `industryCategories`. */
 		secondLevelCategory?: string;
 		/** List of operational addresses. */
 		operationalAddresses?: Array<{
@@ -1521,7 +1521,7 @@ export type WiseOperationInputs = {
 	'profiles.updatePersonal': {
 		/** Personal profile ID. */
 		profileId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** First name (including middle names). */
 		firstName?: string;
@@ -1601,11 +1601,11 @@ export type WiseOperationInputs = {
 		excludePartners?: boolean;
 		/** Overrides filters to ensure Wise data is returned, even if exclusionary filters are applied */
 		includeWise?: boolean;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'quotes.create': {
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** Source (sending) currency code. */
 		sourceCurrency: string;
@@ -1630,7 +1630,7 @@ export type WiseOperationInputs = {
 	'quotes.createForProfile': {
 		/** Personal or business profile ID. */
 		profileId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** Source (sending) currency code. */
 		sourceCurrency: string;
@@ -1640,7 +1640,7 @@ export type WiseOperationInputs = {
 		sourceAmount?: number | null;
 		/** Amount in target currency. */
 		targetAmount?: number | null;
-		/** _Optional_. This is the ID of transfer recipient, found in the create recipient response. If provided, can be used as an alternative to [updating the quote](/api-reference/quote/quoteupdate). */
+		/** _Optional_. This is the ID of transfer recipient, found in the create recipient response. If provided, can be used as an alternative to [updating the quote](https://docs.wise.com/api-reference/quote/quoteupdate). */
 		targetAccount?: number;
 		/** _Optional_. Preferred payout method.
 
@@ -1686,17 +1686,17 @@ export type WiseOperationInputs = {
 		to?: string;
 		/** Interval for history grouping. */
 		group?: 'day' | 'hour' | 'minute';
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'transfers.cancel': {
 		/** The transfer ID */
 		transferId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'transfers.create': {
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** Refund recipient account ID */
 		sourceAccount?: number;
@@ -1709,13 +1709,13 @@ export type WiseOperationInputs = {
 		details?: {
 			/** Recipient will see this reference text in their bank statement. Maximum allowed characters depends on the currency route. See [Business Payments Tips](https://wise.com/help/articles/2932870/tips-for-paying-invoices) for a full list */
 			reference?: string;
-			/** Conditionally required. For example when target currency is THB. See [Transfer Requirements](/api-reference/transfer/transferrequirementsvalidate) for conditions */
+			/** Conditionally required. For example when target currency is THB. See [Transfer Requirements](https://docs.wise.com/api-reference/transfer/transferrequirementsvalidate) for conditions */
 			transferPurpose?: string;
-			/** Conditionally required. For example when target currency is CNY. See [Transfer Requirements](/api-reference/transfer/transferrequirementsvalidate) for conditions */
+			/** Conditionally required. For example when target currency is CNY. See [Transfer Requirements](https://docs.wise.com/api-reference/transfer/transferrequirementsvalidate) for conditions */
 			transferPurposeSubTransferPurpose?: string;
-			/** Conditionally required. For example when target currency is INR. See [Transfer Requirements](/api-reference/transfer/transferrequirementsvalidate) for conditions */
+			/** Conditionally required. For example when target currency is INR. See [Transfer Requirements](https://docs.wise.com/api-reference/transfer/transferrequirementsvalidate) for conditions */
 			transferPurposeInvoiceNumber?: string;
-			/** Conditionally required. For example when target currency is USD and transfer amount exceeds 80k. See [Transfer Requirements](/api-reference/transfer/transferrequirementsvalidate) for conditions */
+			/** Conditionally required. For example when target currency is USD and transfer amount exceeds 80k. See [Transfer Requirements](https://docs.wise.com/api-reference/transfer/transferrequirementsvalidate) for conditions */
 			sourceOfFunds?: string;
 		};
 	};
@@ -1724,7 +1724,7 @@ export type WiseOperationInputs = {
 		profileId: number;
 		/** Transfer Id */
 		transferId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** ID of the balance to debit. */
 		balanceId?: number;
@@ -1737,37 +1737,37 @@ export type WiseOperationInputs = {
 	'transfers.get': {
 		/** The transfer ID */
 		transferId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'transfers.getNoObjectionCertificate': {
 		/** The transfer ID */
 		transferId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'transfers.getPayoutInfo': {
 		/** The transfer ID */
 		transferId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'transfers.getReceipt': {
 		/** The transfer ID */
 		transferId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'transfers.getUsReceipt': {
 		/** The transfer ID */
 		transferId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'transfers.list': {
 		/** User profile ID. If parameter is omitted, defaults to user's personal profile */
 		profile?: number;
-		/** Comma separated list of one or more status codes to filter transfers. See [Transfer statuses](/guides/product/send-money/tracking/transfer-statuses) for complete list of statuses. */
+		/** Comma separated list of one or more status codes to filter transfers. See [Transfer statuses](https://docs.wise.com/guides/product/send-money/tracking/transfer-statuses) for complete list of statuses. */
 		status?: string;
 		/** Source currency code */
 		sourceCurrency?: string;
@@ -1781,17 +1781,17 @@ export type WiseOperationInputs = {
 		limit?: number;
 		/** Starting record number */
 		offset?: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'transfers.listPayments': {
 		/** The transfer ID */
 		transferId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'transfers.validateRequirements': {
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 		/** Recipient account ID */
 		targetAccount: number;
@@ -1814,11 +1814,11 @@ export type WiseOperationInputs = {
 	'users.get': {
 		/** The user ID. */
 		userId: number;
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 	'users.getCurrent': {
-		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). */
 		correlationId?: string;
 	};
 };

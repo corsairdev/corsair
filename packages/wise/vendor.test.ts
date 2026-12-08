@@ -147,6 +147,17 @@ it('builds a preview without a key and a transfer quote with a profile token', a
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({ rate: 1.25 }))
 		.mockResolvedValueOnce(Response.json({ id: quoteId }));
+	for (const amounts of [{}, { sourceAmount: 100, targetAmount: 125 }]) {
+		await expect(
+			authenticated.quotes.createForProfile({
+				profileId: 101,
+				sourceCurrency: 'GBP',
+				targetCurrency: 'USD',
+				...amounts,
+			}),
+		).rejects.toThrow(/exactly one amount/);
+	}
+	expect(fetch).not.toHaveBeenCalled();
 	await expect(preview.quotes.create(input)).resolves.toMatchObject({
 		rate: 1.25,
 	});
