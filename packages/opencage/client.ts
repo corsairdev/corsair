@@ -31,20 +31,12 @@ const STATUS_REASONS: Readonly<Record<number, string>> = {
 	503: 'Internal server error',
 };
 
-const FIXED_REASONS = new Set([
-	...Object.values(STATUS_REASONS).map((reason) => reason.toLowerCase()),
-	'invalid api key',
-	'missing api key',
-	'unknown api key',
-	'disabled',
-	'ip address rejected',
-	'invalid coordinates',
-	'not a valid version',
-	'not a valid format',
-	'requesting too quickly',
-]);
-
-function providerReason(rawBody: string, status: number): string {
+function providerReason(
+	rawBody: string,
+	status: number,
+	query: URLSearchParams,
+	headers: Headers,
+): string {
 	let message: unknown;
 	try {
 		const body = JSON.parse(rawBody) as {
@@ -54,13 +46,22 @@ function providerReason(rawBody: string, status: number): string {
 	} catch {
 		message = /<message>([^<]+)<\/message>/i.exec(rawBody)?.[1];
 	}
-	if (
-		typeof message === 'string' &&
-		FIXED_REASONS.has(message.trim().toLowerCase())
-	) {
-		return message.trim();
+	if (typeof message !== 'string' || !message.trim()) {
+		return STATUS_REASONS[status] ?? `HTTP ${status}`;
 	}
-	return STATUS_REASONS[status] ?? 'Request failed';
+	let reason = message.trim();
+	const sent = [
+		...query.values(),
+		...(headers.get('accept-language')?.split(',') ?? []),
+	]
+		.filter((value) => value.length > 1)
+		.sort((left, right) => right.length - left.length);
+	for (const value of sent) {
+		reason = reason
+			.replaceAll(value, '[REDACTED]')
+			.replaceAll(encodeURIComponent(value), '[REDACTED]');
+	}
+	return reason;
 }
 
 function numericHeader(headers: Headers, name: string): number | undefined {
@@ -87,7 +88,7 @@ export async function requestOpenCage(
 	const ping = path === '/ping';
 	if (!ping && !key) throw new AuthMissingError('opencage', 'api_key');
 
-	const base = new URL(baseUrl || API_BASE);
+	const base = new URL(baseUrl?.trim() || API_BASE);
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname);
 	if (
 		(base.protocol !== 'https:' && !(base.protocol === 'http:' && loopback)) ||
@@ -137,7 +138,7 @@ export async function requestOpenCage(
 		}
 		const body = await response.text();
 		if (!response.ok) {
-			const reason = providerReason(body, response.status);
+			const reason = providerReason(body, response.status, query, headers);
 			const reset = numericHeader(response.headers, 'X-RateLimit-Reset');
 			throw new ApiError(
 				{ method: 'GET', url: path },

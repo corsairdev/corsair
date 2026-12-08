@@ -126,7 +126,7 @@ export function opencage<const T extends OpenCagePluginOptions>(
 		keyBuilder: async (ctx: OpenCageKeyBuilderContext, source) => {
 			if (source !== 'endpoint' || ctx.meteredOperationId === 'health.ping')
 				return '';
-			if (options.key) return options.key;
+			if (ctx.tenantId === 'default' && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

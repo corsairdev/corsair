@@ -10,10 +10,10 @@ import { createOpenCageOperation as op } from './operations';
 
 export const opencageEndpointsNested = {
 	geocoding: {
-		geojson: op('geocoding.geojson'),
-		googleCompatible: op('geocoding.googleCompatible'),
+		lookupGeoJson: op('geocoding.lookupGeoJson'),
+		lookupGoogleCompatible: op('geocoding.lookupGoogleCompatible'),
 		lookup: op('geocoding.lookup'),
-		xml: op('geocoding.xml'),
+		lookupXml: op('geocoding.lookupXml'),
 	},
 	health: {
 		ping: op('health.ping'),
@@ -21,21 +21,21 @@ export const opencageEndpointsNested = {
 } as const;
 
 export const opencageEndpointSchemas = {
-	'geocoding.geojson': opencageSchemaEntry('geocoding.geojson'),
-	'geocoding.googleCompatible': opencageSchemaEntry(
-		'geocoding.googleCompatible',
+	'geocoding.lookupGeoJson': opencageSchemaEntry('geocoding.lookupGeoJson'),
+	'geocoding.lookupGoogleCompatible': opencageSchemaEntry(
+		'geocoding.lookupGoogleCompatible',
 	),
 	'geocoding.lookup': opencageSchemaEntry('geocoding.lookup'),
-	'geocoding.xml': opencageSchemaEntry('geocoding.xml'),
+	'geocoding.lookupXml': opencageSchemaEntry('geocoding.lookupXml'),
 	'health.ping': opencageSchemaEntry('health.ping'),
 } satisfies RequiredPluginEndpointSchemas<typeof opencageEndpointsNested>;
 
 export const opencageEndpointMeta = {
-	'geocoding.geojson': {
+	'geocoding.lookupGeoJson': {
 		riskLevel: 'read',
 		description: 'request a GeoJSON geocoding response.',
 	},
-	'geocoding.googleCompatible': {
+	'geocoding.lookupGoogleCompatible': {
 		riskLevel: 'read',
 		description:
 			'Return a forward lookup in the Google-compatible JSON format.',
@@ -44,7 +44,7 @@ export const opencageEndpointMeta = {
 		riskLevel: 'read',
 		description: 'request a JSON geocoding response.',
 	},
-	'geocoding.xml': {
+	'geocoding.lookupXml': {
 		riskLevel: 'read',
 		description: 'request an XML geocoding response.',
 	},

@@ -12,10 +12,10 @@ pnpm add @corsair-dev/opencage
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `geocoding.geojson` | `opencage.api.geocoding.geojson` | `read` | request a GeoJSON geocoding response. |
-| `geocoding.googleCompatible` | `opencage.api.geocoding.googleCompatible` | `read` | Return a forward lookup in the Google-compatible JSON format. |
 | `geocoding.lookup` | `opencage.api.geocoding.lookup` | `read` | request a JSON geocoding response. |
-| `geocoding.xml` | `opencage.api.geocoding.xml` | `read` | request an XML geocoding response. |
+| `geocoding.lookupGeoJson` | `opencage.api.geocoding.lookupGeoJson` | `read` | request a GeoJSON geocoding response. |
+| `geocoding.lookupGoogleCompatible` | `opencage.api.geocoding.lookupGoogleCompatible` | `read` | Return a forward lookup in the Google-compatible JSON format. |
+| `geocoding.lookupXml` | `opencage.api.geocoding.lookupXml` | `read` | request an XML geocoding response. |
 | `health.ping` | `opencage.api.health.ping` | `read` | check API health and connectivity. |
 
 ## Auth

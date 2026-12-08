@@ -13,10 +13,10 @@ export type OpenCageJsonValue =
 	| { [key: string]: OpenCageJsonValue | undefined };
 
 export const OPENCAGE_OPERATION_IDS = [
-	'geocoding.geojson',
-	'geocoding.googleCompatible',
+	'geocoding.lookupGeoJson',
+	'geocoding.lookupGoogleCompatible',
 	'geocoding.lookup',
-	'geocoding.xml',
+	'geocoding.lookupXml',
 	'health.ping',
 ] as const;
 
@@ -592,7 +592,7 @@ export type OpenCageResponse = {
 };
 
 export type OpenCageOperationInputs = {
-	'geocoding.geojson': {
+	'geocoding.lookupGeoJson': {
 		/** string or lat,lng to be geocoded */
 		q: string;
 		/** when true we include only address details in the formatted field of results. */
@@ -621,7 +621,7 @@ export type OpenCageOperationInputs = {
 		abbrv?: number;
 		acceptLanguage?: string;
 	};
-	'geocoding.googleCompatible': {
+	'geocoding.lookupGoogleCompatible': {
 		address: string;
 		bounds?: string;
 		region?: string;
@@ -656,7 +656,7 @@ export type OpenCageOperationInputs = {
 		roadinfo?: number;
 		acceptLanguage?: string;
 	};
-	'geocoding.xml': {
+	'geocoding.lookupXml': {
 		/** string or lat,lng to be geocoded */
 		q: string;
 		/** when true we attempt to abbreviate the formatted field of results. */
@@ -689,8 +689,8 @@ export type OpenCageOperationInputs = {
 };
 
 export type OpenCageOperationOutputs = {
-	'geocoding.geojson': OpenCageGetGeojson200ResponseBody;
-	'geocoding.googleCompatible': {
+	'geocoding.lookupGeoJson': OpenCageGetGeojson200ResponseBody;
+	'geocoding.lookupGoogleCompatible': {
 		status?: string | null;
 		total_results?: number | null;
 		results?: Array<{
@@ -721,7 +721,7 @@ export type OpenCageOperationOutputs = {
 		}> | null;
 	};
 	'geocoding.lookup': OpenCageResponse;
-	'geocoding.xml': {
+	'geocoding.lookupXml': {
 		/** The response body as text. */
 		text: string;
 		/** The content type OpenCage answered with. */

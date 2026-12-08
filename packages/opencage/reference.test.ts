@@ -65,7 +65,7 @@ it('preserves the GeoJSON feature collection', async () => {
 		Response.json(fixtures.geo),
 	);
 	await expect(
-		api.geocoding.geojson({ q: '-22.6792, 14.5272', pretty: 1 }),
+		api.geocoding.lookupGeoJson({ q: '-22.6792, 14.5272', pretty: 1 }),
 	).resolves.toEqual(fixtures.geo);
 });
 
@@ -76,7 +76,7 @@ it('returns the XML response as text', async () => {
 		new Response(fixtures.xml, { headers: { 'Content-Type': contentType } }),
 	);
 	await expect(
-		api.geocoding.xml({ q: '-22.6792, 14.5272', pretty: 1 }),
+		api.geocoding.lookupXml({ q: '-22.6792, 14.5272', pretty: 1 }),
 	).resolves.toEqual({
 		text: fixtures.xml,
 		contentType,
@@ -89,7 +89,7 @@ it('uses the address parameter for Google-compatible results', async () => {
 		Response.json(fixtures.google),
 	);
 	await expect(
-		api.geocoding.googleCompatible({
+		api.geocoding.lookupGoogleCompatible({
 			address: '82 Clerkenwell Road, London EC1M 5RF, United Kingdom',
 		}),
 	).resolves.toEqual(fixtures.google);

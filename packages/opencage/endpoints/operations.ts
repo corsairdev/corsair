@@ -51,7 +51,7 @@ export function createOpenCageOperation<Id extends OpenCageOperationId>(
 			query,
 			headers,
 			operation.response === 'text' ? 'text' : 'json',
-			ctx.options.baseUrl,
+			ctx.tenantId === 'default' ? ctx.options.baseUrl : undefined,
 		);
 		const output = getOpenCageOutputSchema(id).safeParse(response);
 		if (!output.success) {
