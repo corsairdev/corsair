@@ -144,16 +144,17 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
-		const wrong = copperOperations
-			.filter((o) => o.method === 'GET')
-			.filter(
-				(o) =>
-					copperEndpointMeta[o.id as keyof typeof copperEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+	it('requires approval for the documented credential-revealing GETs', () => {
+		const secretReads = new Set<string>(['webhooks.get', 'webhooks.list']);
+		for (const operation of copperOperations) {
+			if (operation.method !== 'GET') continue;
+			const metadata =
+				copperEndpointMeta[operation.id as keyof typeof copperEndpointMeta];
+			expect([operation.id, metadata.riskLevel]).toEqual([
+				operation.id,
+				secretReads.has(operation.id) ? 'destructive' : 'read',
+			]);
+		}
 	});
 
 	it('gives every operation a description', () => {
