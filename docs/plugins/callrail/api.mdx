@@ -355,12 +355,14 @@ await corsair.callrail.api.calls.getTimeSeries({ account_id: 'ACC8154748ae6bd4e2
 | `min_duration` | `number` | No | If provided, only include time series data for calls lasting at least the specified duration. An integer representing seconds should be passed. |
 | `max_duration` | `number` | No | If provided, only include time series data for calls lasting at most the specified duration. An integer representing seconds should be passed. |
 | `tags` | `string` | No | If provided, only return calls that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`. |
-| `tracker_ids` | `string` | No | If provided, only return calls made to specific Trackers. This parameter must be provided as one or more array parameters. For example, `tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662f4f&tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662d5d`. |
+| `tracker_ids` | `string[]` | No | — |
 | `direction` | `string` | No | If provided, show results for a specific call direction. One of `inbound`, `outbound` or `all`. |
 | `answer_status` | `string` | No | If provided, show results for a specific answer status. One of `answered`, `missed`, `voicemail`, or `all`. |
 | `first_time_callers` | `boolean` | No | If provided, show results for either all first time callers, or for all non-first time callers. |
 | `lead_status` | `string` | No | Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`. |
 | `agent` | `number` | No | Accepts a User ID. If provided, show results for calls to a specific Agent. |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
 
 
 
@@ -438,7 +440,7 @@ await corsair.callrail.api.calls.list({ account_id: 'ACC8154748ae6bd4e278a7cddd3
 | `lead_status` | `string` | No | `good_lead`, `not_a_lead`, or `not_scored` |
 | `min_duration` | `string` | No | Only return calls lasting at least this many seconds. A non-negative integer. |
 | `max_duration` | `string` | No | Only return calls lasting at most this many seconds. A non-negative integer. |
-| `tags` | `string` | No | This parameter can be provided as `tags=A` for a single tag, or `tags[]=A&tags[]=B` to return calls tagged with either tag A or tag B. |
+| `tags` | `string[]` | No | — |
 | `page` | `number` | No | — |
 | `per_page` | `number` | No | — |
 | `relative_pagination` | `boolean` | No | — |
@@ -574,12 +576,14 @@ await corsair.callrail.api.calls.summarize({ account_id: 'ACC8154748ae6bd4e278a7
 | `min_duration` | `number` | No | If provided, only include summary data for calls lasting at least the specified duration. An integer representing seconds should be passed. |
 | `max_duration` | `number` | No | If provided, only include summary data for calls lasting at most the specified duration. An integer representing seconds should be passed. |
 | `tags` | `string` | No | If provided, only return calls that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`. |
-| `tracker_ids` | `string` | No | If provided, only return calls made to specific Trackers. This parameter must be provided as one or more array parameters. For example, `tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662f4f&tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662d5d`. |
+| `tracker_ids` | `string[]` | No | — |
 | `direction` | `string` | No | If provided, show results for a specific call direction. One of `inbound`, `outbound` or `all`. |
 | `answer_status` | `string` | No | If provided, show results for a specific answer status. One of `answered`, `missed`, `voicemail`, or `all`. |
 | `first_time_callers` | `boolean` | No | If provided, show results for either all first time callers, or for all non-first time callers. |
 | `lead_status` | `string` | No | Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`. |
 | `agent` | `number` | No | Accepts a User ID. If provided, show results for calls to a specific Agent. |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
 
 
 
@@ -1023,11 +1027,9 @@ Creating a form submission in CallRail.
 await corsair.callrail.api.formSubmissions.create({
 	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
 	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
-	referrer: 'example',
-	referring_url: 'https://example.com/callback',
-	landing_page_url: 'https://example.com/callback',
-	form_url: 'https://example.com/callback',
-	form_data: {},
+	form_url: 'https://example.com/form',
+	form_data: { message: 'Please follow up' },
+	session_id: 'session-fixture',
 });
 ```
 
@@ -1037,9 +1039,9 @@ await corsair.callrail.api.formSubmissions.create({
 |------|------|----------|-------------|
 | `account_id` | `string` | Yes | — |
 | `company_id` | `string` | Yes | Unique identifier for the company associated with the form submission. |
-| `referrer` | `string` | Yes | Name of the referring entity, e.g. google_paid. |
-| `referring_url` | `string` | Yes | URL for the referring entity |
-| `landing_page_url` | `string` | Yes | The page that user landed on from the referring entity |
+| `referrer` | `string` | No | Name of the referring entity, e.g. google_paid. |
+| `referring_url` | `string` | No | URL for the referring entity |
+| `landing_page_url` | `string` | No | The page that user landed on from the referring entity |
 | `form_url` | `string` | Yes | The URL that the form was submitted to |
 | `form_data` | `object` | Yes | Object that captures all of the form fields and values |
 | `session_id` | `string` | No | Unique identifier for the session related to the form submission. A session_id can be provided instead of the referrer, referring_url, and landing_page_url |
@@ -1145,7 +1147,7 @@ await corsair.callrail.api.formSubmissions.list({ account_id: 'ACC8154748ae6bd4e
 | `company_id` | `string` | No | any valid company id for which you have access |
 | `person_lead` | `string` | No | set this to true to return only form submissions that have a lead associated with them |
 | `lead_status` | `string` | No | `good_lead`, `not_a_lead`, or `not_scored` |
-| `tags` | `string` | No | This parameter can be provided as `tags=A` for a single tag, or `tags[]=A&tags[]=B` to return forms tagged with either tag A or tag B. |
+| `tags` | `string[]` | No | — |
 | `page` | `number` | No | — |
 | `per_page` | `number` | No | — |
 | `sort` | `string` | No | — |
@@ -1314,6 +1316,8 @@ await corsair.callrail.api.formSubmissions.summarize({ account_id: 'ACC8154748ae
 | `custom_form_ids` | `string` | No | If provided, only return forms made to specific custom forms. This parameter can be provided as one or more comma-separated values `custom_form_ids=FORca9e613babbb48b5b984a8732a25d1f8,FORca0e724babbb59b5b984a8733a36d2f0`, or one or more array parameters `custom_form_ids[]=FORca9e613babbb48b5b984a8732a25d1f8&custom_form_ids[]=FORca0e724babbb59b5b984a8733a36d2f0`. |
 | `form_URL` | `string` | No | The URL the form was submitted to. |
 | `lead_status` | `string` | No | Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`. |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
 
 
 

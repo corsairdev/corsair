@@ -76,10 +76,12 @@ export function matchCallRailWebhook(request: RawWebhookRequest) {
 export function matchCallRailTenant(request: RawWebhookRequest) {
 	if (!matchCallRailWebhook(request)) return null;
 	const data = eventSchema.safeParse(decode(request.body)).data;
-	const company = data?.company_resource_id ?? data?.company_id;
-	return company == null
+	if (data?.company_id != null)
+		return { linkType: 'company_id', externalId: String(data.company_id) };
+	const resource = data?.company_resource_id;
+	return resource == null
 		? null
-		: { linkType: 'company_id', externalId: String(company) };
+		: { linkType: 'company_resource_id', externalId: String(resource) };
 }
 
 const recordingData =
@@ -148,6 +150,7 @@ function handler(
 			}
 			if (
 				request.hubVerified !== true &&
+				event !== 'modified' &&
 				!reasonableTimestamp(data.timestamp)
 			) {
 				return {

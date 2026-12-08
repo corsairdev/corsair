@@ -150,8 +150,7 @@ export type CallRailOperationInputs = {
 		max_duration?: number;
 		/** If provided, only return calls that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`. */
 		tags?: string;
-		/** If provided, only return calls made to specific Trackers. This parameter must be provided as one or more array parameters. For example, `tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662f4f&tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662d5d`. */
-		tracker_ids?: string;
+		tracker_ids?: Array<string>;
 		/** If provided, show results for a specific call direction. One of `inbound`, `outbound` or `all`. */
 		direction?: string;
 		/** If provided, show results for a specific answer status. One of `answered`, `missed`, `voicemail`, or `all`. */
@@ -162,6 +161,8 @@ export type CallRailOperationInputs = {
 		lead_status?: string;
 		/** Accepts a User ID. If provided, show results for calls to a specific Agent. */
 		agent?: number;
+		start_date?: string;
+		end_date?: string;
 	};
 	'calls.list': {
 		account_id: string;
@@ -185,8 +186,7 @@ export type CallRailOperationInputs = {
 		min_duration?: string;
 		/** Only return calls lasting at most this many seconds. A non-negative integer. */
 		max_duration?: string;
-		/** This parameter can be provided as `tags=A` for a single tag, or `tags[]=A&tags[]=B` to return calls tagged with either tag A or tag B. */
-		tags?: string;
+		tags?: Array<string>;
 		page?: number;
 		per_page?: number;
 		relative_pagination?: boolean;
@@ -230,8 +230,7 @@ export type CallRailOperationInputs = {
 		max_duration?: number;
 		/** If provided, only return calls that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`. */
 		tags?: string;
-		/** If provided, only return calls made to specific Trackers. This parameter must be provided as one or more array parameters. For example, `tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662f4f&tracker_ids[]=TRK8154748ae6bd4e278a7cddd38a662d5d`. */
-		tracker_ids?: string;
+		tracker_ids?: Array<string>;
 		/** If provided, show results for a specific call direction. One of `inbound`, `outbound` or `all`. */
 		direction?: string;
 		/** If provided, show results for a specific answer status. One of `answered`, `missed`, `voicemail`, or `all`. */
@@ -242,6 +241,8 @@ export type CallRailOperationInputs = {
 		lead_status?: string;
 		/** Accepts a User ID. If provided, show results for calls to a specific Agent. */
 		agent?: number;
+		start_date?: string;
+		end_date?: string;
 	};
 	'calls.update': {
 		account_id: string;
@@ -313,11 +314,11 @@ export type CallRailOperationInputs = {
 		/** Unique identifier for the company associated with the form submission. */
 		company_id: string;
 		/** Name of the referring entity, e.g. google_paid. */
-		referrer: string;
+		referrer?: string;
 		/** URL for the referring entity */
-		referring_url: string;
+		referring_url?: string;
 		/** The page that user landed on from the referring entity */
-		landing_page_url: string;
+		landing_page_url?: string;
 		/** The URL that the form was submitted to */
 		form_url: string;
 		/** Object that captures all of the form fields and values */
@@ -342,8 +343,7 @@ export type CallRailOperationInputs = {
 		person_lead?: string;
 		/** `good_lead`, `not_a_lead`, or `not_scored` */
 		lead_status?: string;
-		/** This parameter can be provided as `tags=A` for a single tag, or `tags[]=A&tags[]=B` to return forms tagged with either tag A or tag B. */
-		tags?: string;
+		tags?: Array<string>;
 		page?: number;
 		per_page?: number;
 		sort?: string;
@@ -366,6 +366,8 @@ export type CallRailOperationInputs = {
 		form_URL?: string;
 		/** Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`. */
 		lead_status?: string;
+		start_date?: string;
+		end_date?: string;
 	};
 	'formSubmissions.update': {
 		account_id: string;
