@@ -2,6 +2,7 @@ import { inspect } from 'node:util';
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import { HYDRADB_BASE_URL, makeHydraDbRequest, segment } from './client';
+import { errorHandlers } from './error-handlers';
 import { HydraDbApiError, HydraDbTransportError } from './errors';
 
 jest.mock('corsair/http', () => {
@@ -350,23 +351,27 @@ describe('error mapping', () => {
 		expect(inspect(hydraError)).not.toContain('user@example.com');
 	});
 
-	it('keeps a transport failure on HydraDbTransportError without leaking its cause', async () => {
-		const cause = new TypeError('sensitive header value');
-		mockRequest.mockRejectedValueOnce(cause);
+	it.each(['GET', 'POST'] as const)(
+		'classifies sanitized transport failures on %s',
+		async (method) => {
+			const cause = new TypeError('sensitive header value');
+			mockRequest.mockRejectedValueOnce(cause);
 
-		const error = await makeHydraDbRequest(KEY, {
-			method: 'GET',
-			path: '/databases',
-			replaySafe: true,
-		}).catch((e: unknown) => e); // unknown: the rejection type is untyped at runtime.
+			const error = await makeHydraDbRequest(KEY, {
+				method,
+				path: '/databases',
+			}).catch((e: unknown) => e); // unknown: the rejection type is untyped at runtime.
 
-		expect(error).toBeInstanceOf(HydraDbTransportError);
-		const transportError = error as HydraDbTransportError;
-		expect(transportError.message).toBe('HydraDB transport failed');
-		expect(transportError.cause).toBeUndefined();
-		expect(transportError.method).toBe('GET');
-		expect(transportError.replaySafe).toBe(true);
-		// Transport failures have no HTTP status at all.
-		expect('status' in transportError).toBe(false);
-	});
+			expect(error).toBeInstanceOf(HydraDbTransportError);
+			const transportError = error as HydraDbTransportError;
+			expect(transportError.message).toBe('HydraDB transport failed');
+			expect(transportError.cause).toBeUndefined();
+			expect(transportError.method).toBe(method);
+			expect(errorHandlers.NETWORK_ERROR.match(transportError)).toBe(
+				method === 'GET',
+			);
+			// Transport failures have no HTTP status at all.
+			expect('status' in transportError).toBe(false);
+		},
+	);
 });

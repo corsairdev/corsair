@@ -165,7 +165,6 @@ describe('HydraDB error handlers', () => {
 
 	it('replays a transport failure on reads only', async () => {
 		const read = new HydraDbTransportError('fetch failed', {
-			cause: new Error('ECONNRESET'),
 			method: 'GET',
 		});
 		expect(classify(read)).toBe('NETWORK_ERROR');
@@ -175,14 +174,12 @@ describe('HydraDB error handlers', () => {
 		});
 
 		const replayableWrite = new HydraDbTransportError('fetch failed', {
-			cause: new Error('ECONNRESET'),
 			method: 'POST',
 			replaySafe: true,
 		});
 		expect(classify(replayableWrite)).toBe('NETWORK_ERROR');
 
 		const write = new HydraDbTransportError('fetch failed', {
-			cause: new Error('ECONNRESET'),
 			method: 'POST',
 		});
 		expect(classify(write)).toBe('DEFAULT');

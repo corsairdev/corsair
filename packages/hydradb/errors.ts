@@ -78,16 +78,11 @@ export class HydraDbTransportError extends Error {
 	constructor(
 		message: string,
 		options: {
-			// unknown: the original fetch failure, forwarded to Error's untyped cause slot.
-			cause?: unknown;
 			method?: string;
 			replaySafe?: boolean;
 		} = {},
 	) {
-		super(
-			message,
-			options.cause !== undefined ? { cause: options.cause } : undefined,
-		);
+		super(message);
 		this.name = 'HydraDbTransportError';
 		this.method = options.method;
 		this.replaySafe = options.replaySafe ?? options.method === 'GET';

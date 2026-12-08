@@ -101,9 +101,7 @@ export const errorHandlers = {
 	// Transport failures (HydraDbTransportError: no HTTP status or raw diagnostics). Replayed only on reads, like a 5xx.
 	NETWORK_ERROR: {
 		match: (error: Error) =>
-			error instanceof HydraDbTransportError &&
-			error.cause !== undefined &&
-			error.replaySafe,
+			error instanceof HydraDbTransportError && error.replaySafe,
 		handler: async () => ({
 			maxRetries: 2,
 			retryStrategy: 'exponential_backoff' as const,
