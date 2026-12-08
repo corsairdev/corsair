@@ -1,0 +1,628 @@
+---
+title: "Creatomate API reference"
+sidebarTitle: "API"
+description: "API reference for the Creatomate plugin in Corsair: every `creatomate.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Feeds
+
+### get
+
+`feeds.get`
+
+Returns one feed of the project. Feeds are read-only through the API.
+
+**Risk:** `read`
+
+```ts
+await corsair.creatomate.api.feeds.get({ id: 'bf95f053-28e1-4300-ac86-b52e5a3e0e5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The feed ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### getSample
+
+`feeds.getSample`
+
+Returns a sample of a feed: its last rows. Feeds are read-only through the API.
+
+**Risk:** `read`
+
+```ts
+await corsair.creatomate.api.feeds.getSample({ id: 'bf95f053-28e1-4300-ac86-b52e5a3e0e5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The feed ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`feeds.list`
+
+Returns the feeds in the project: the spreadsheet-like tables in the Creatomate dashboard where each row becomes one render. Feeds are read-only through the API: rows and mappings are edited in the dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.creatomate.api.feeds.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Renders
+
+### create
+
+`renders.create`
+
+Starts a render and answers right away (202) with the render at status `planned`; its `url` links to the file only once status is `succeeded`. Poll renders.get, or set `webhook_url`. Render a template with `template_id` plus `modifications`, or leave `template_id` out and send RenderScript at the top level (`output_format`, `width`, `height`, `elements`, ...); a template render can also override RenderScript root settings such as `output_format`. The response may carry `errors` (the render will fail) and `warnings` (parts ignored, such as a modification that matches no element). Each finished render spends credits: an image is 1 credit, a video scales with width x height x frame rate x duration. Set `dry_run: true` to validate instead: Creatomate answers 200 with `valid`, `errors`, `warnings` and the effective `source`, spends nothing and queues nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.creatomate.api.renders.create({
+	template_id: 'c937d125-b99b-4690-96f0-6aa1f09438c9',
+	modifications: { Title: 'Autumn sale: 30% off', Background: 'https://cdn.creatomate.com/demo/image1.jpg' },
+	max_width: 480,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | No | ID of a template in the project. Leave out to render RenderScript sent at the top level. |
+| `modifications` | `object` | No | Changes to apply to the template before rendering, keyed by element name (its main property: text or source) or `Element.property`, e.g. &#123;"Title": "New text", "Title.fill_color": "#ff0000"&#125;. Template-level keys such as width and height work too (https://creatomate.com/docs/api/reference/modifications). |
+| `render_scale` | `number` | No | Scale to render at; 1 (default) is the template resolution, 0.5 half the width and height. Output never exceeds 3840 px on either side, and the free plan caps it at 480 px. |
+| `max_width` | `number` | No | Scale the output so its width never exceeds this many pixels. When set, render_scale is ignored. |
+| `max_height` | `number` | No | Scale the output so its height never exceeds this many pixels. When set, render_scale is ignored. |
+| `webhook_url` | `string` | No | A URL Creatomate POSTs the render to when it succeeds or fails. Overrides the project default webhook. |
+| `metadata` | `string` | No | A value passed through to the webhook and the render, such as a campaign ID. |
+| `dry_run` | `boolean` | No | true validates the request without rendering: no credits, nothing queued. |
+| `output_format` | `mp4 \| jpg \| png \| gif` | No | RenderScript: output format. The default is jpg, so set mp4 for a video. |
+| `width` | `number \| null` | No | RenderScript: output width in pixels. |
+| `height` | `number \| null` | No | RenderScript: output height in pixels. |
+| `frame_rate` | `number \| null` | No | RenderScript: frames per second, at most 60 (a GIF renders at 15 at most). |
+| `duration` | `number \| string \| null` | No | RenderScript: video length in seconds, a percentage, "x fr" or "media"; null works it out from the elements. |
+| `fill_color` | `string \| object[]` | No | RenderScript: canvas background, a color, or an array of &#123;offset, color&#125; stops for a gradient. Default black. |
+| `fill_mode` | `solid \| linear \| radial \| null` | No | RenderScript: gradient type for an array fill_color. |
+| `fill_x0` | `number \| string` | No | RenderScript: gradient start x, in % of the canvas. |
+| `fill_y0` | `number \| string` | No | RenderScript: gradient start y, in % of the canvas. |
+| `fill_x1` | `number \| string` | No | RenderScript: gradient end x, in % of the canvas. |
+| `fill_y1` | `number \| string` | No | RenderScript: gradient end y, in % of the canvas. |
+| `fill_radius` | `number \| string` | No | RenderScript: radial gradient radius, in % of the larger canvas side. |
+| `loop` | `boolean` | No | RenderScript: loop a GIF output. |
+| `gif_quality` | `fast \| best \| null` | No | RenderScript: best builds a color palette for the GIF (better, slower). |
+| `gif_compression` | `number \| null` | No | RenderScript: lossy GIF compression, 0-200. |
+| `snapshot_time` | `number \| null` | No | RenderScript: second of the video to export as a JPEG snapshot (snapshot_url). |
+| `snapshot_location` | `start \| end \| null` | No | RenderScript: also write the snapshot frame into the video as its first or last frame. |
+| `emoji_style` | `facebook \| google \| twitter \| apple` | No | RenderScript: emoji design used throughout the render. |
+| `fonts` | `object[]` | No | RenderScript: custom fonts (OTF, TTF, WOFF), one entry per font file. |
+| `elements` | `object[]` | No | RenderScript: the elements that make up the video or image. Each needs a type: text, image, video, audio, shape or composition (https://creatomate.com/docs/api/render-script/json-structure). |
+
+<AccordionGroup>
+<Accordion title="modifications full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="fill_color full type">
+
+```ts
+string | {
+  offset?: number | string,
+  color?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fonts full type">
+
+```ts
+{
+  family: string,
+  weight?: number,
+  style?: normal | italic,
+  source: string
+}[]
+```
+</Accordion>
+
+<Accordion title="elements full type">
+
+```ts
+{
+  type: text | image | video | audio | shape | composition
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique render ID, used to track the render and get its result. |
+| `status` | `string \| null` | No | planned (queued), waiting (waiting for a third-party integration), transcribing (generating subtitles), rendering, succeeded or failed. |
+| `error_message` | `string \| null` | No | Why the render failed. |
+| `url` | `string \| null` | No | Download URL of the file. It links to the finished file only once status is succeeded; files are hosted for up to 30 days. |
+| `snapshot_url` | `string \| null` | No | A JPEG still of a video or GIF render, present only when a snapshot time is set. |
+| `template_id` | `string \| null` | No | ID of the template the render used; left out for a RenderScript render. |
+| `template_name` | `string \| null` | No | Name of the template the render used. |
+| `template_tags` | `string[] \| null` | No | Tags of the template the render used. |
+| `output_format` | `string \| null` | No | mp4, jpg, png or gif. |
+| `render_scale` | `number \| null` | No | Scale applied to the template resolution (1 = 100%). |
+| `width` | `number \| null` | No | Width of the rendered file in pixels. |
+| `height` | `number \| null` | No | Height of the rendered file in pixels. |
+| `frame_rate` | `number \| null` | No | Frames per second (videos only). |
+| `duration` | `number \| null` | No | Length in seconds (videos only). |
+| `file_size` | `number \| null` | No | Size of the rendered file in bytes. |
+| `modifications` | `object \| null` | No | The modifications applied to the template. |
+| `webhook_url` | `string \| null` | No | The URL notified when the render finished. |
+| `metadata` | `string \| null` | No | The value passed as metadata when the render was created. |
+| `errors` | `string[] \| null` | No | Problems in the request that will make the render fail, such as a value outside its range. |
+| `warnings` | `string[] \| null` | No | Parts of the request that are ignored, such as a modification that matches no element. |
+| `valid` | `boolean \| null` | No | Dry run only: true when the render would load and start. It does not check that asset URLs resolve. |
+| `source` | `object \| null` | No | Dry run only: the effective RenderScript, the template with the modifications applied. |
+
+<AccordionGroup>
+<Accordion title="modifications full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createForTags
+
+`renders.createForTags`
+
+Creatomate's v1 render route: like renders.create, but it returns an array with one render per template. Send `tags` to render every template carrying those tags with the same modifications (batch rendering), or a single `template_id`. Each render spends credits. Poll each render with renders.get, or set `webhook_url`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.creatomate.api.renders.createForTags({
+	tags: ['Instagram'],
+	modifications: { Title: 'Autumn sale: 30% off' },
+	max_width: 480,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[]` | No | Render every template in the project that carries these tags. |
+| `template_id` | `string` | No | ID of one template to render. |
+| `modifications` | `object` | No | Changes to apply to the template before rendering, keyed by element name (its main property: text or source) or `Element.property`, e.g. &#123;"Title": "New text", "Title.fill_color": "#ff0000"&#125;. Template-level keys such as width and height work too (https://creatomate.com/docs/api/reference/modifications). |
+| `render_scale` | `number` | No | Scale to render at; 1 (default) is the template resolution, 0.5 half the width and height. Output never exceeds 3840 px on either side, and the free plan caps it at 480 px. |
+| `max_width` | `number` | No | Scale the output so its width never exceeds this many pixels. When set, render_scale is ignored. |
+| `max_height` | `number` | No | Scale the output so its height never exceeds this many pixels. When set, render_scale is ignored. |
+| `webhook_url` | `string` | No | A URL Creatomate POSTs the render to when it succeeds or fails. Overrides the project default webhook. |
+| `metadata` | `string` | No | A value passed through to the webhook and the render, such as a campaign ID. |
+
+<AccordionGroup>
+<Accordion title="modifications full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: string | null,
+  status?: string | null,
+  error_message?: string | null,
+  url?: string | null,
+  snapshot_url?: string | null,
+  template_id?: string | null,
+  template_name?: string | null,
+  template_tags?: string[] | null,
+  output_format?: string | null,
+  render_scale?: number | null,
+  width?: number | null,
+  height?: number | null,
+  frame_rate?: number | null,
+  duration?: number | null,
+  file_size?: number | null,
+  modifications?: {
+  } | null,
+  webhook_url?: string | null,
+  metadata?: string | null,
+  errors?: string[] | null,
+  warnings?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`renders.get`
+
+Returns a render with its current `status`: planned, waiting, transcribing, rendering, succeeded or failed. On succeeded, `url` is the finished file (plus `snapshot_url` when a snapshot time is set); on failed, read `error_message`. Renders and their files expire 30 days after creation. Creatomate recommends a webhook over polling for large batches.
+
+**Risk:** `read`
+
+```ts
+await corsair.creatomate.api.renders.get({ id: 'a862048b-d0dc-4029-a4ef-e172e8ded827' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The render ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique render ID, used to track the render and get its result. |
+| `status` | `string \| null` | No | planned (queued), waiting (waiting for a third-party integration), transcribing (generating subtitles), rendering, succeeded or failed. |
+| `error_message` | `string \| null` | No | Why the render failed. |
+| `url` | `string \| null` | No | Download URL of the file. It links to the finished file only once status is succeeded; files are hosted for up to 30 days. |
+| `snapshot_url` | `string \| null` | No | A JPEG still of a video or GIF render, present only when a snapshot time is set. |
+| `template_id` | `string \| null` | No | ID of the template the render used; left out for a RenderScript render. |
+| `template_name` | `string \| null` | No | Name of the template the render used. |
+| `template_tags` | `string[] \| null` | No | Tags of the template the render used. |
+| `output_format` | `string \| null` | No | mp4, jpg, png or gif. |
+| `render_scale` | `number \| null` | No | Scale applied to the template resolution (1 = 100%). |
+| `width` | `number \| null` | No | Width of the rendered file in pixels. |
+| `height` | `number \| null` | No | Height of the rendered file in pixels. |
+| `frame_rate` | `number \| null` | No | Frames per second (videos only). |
+| `duration` | `number \| null` | No | Length in seconds (videos only). |
+| `file_size` | `number \| null` | No | Size of the rendered file in bytes. |
+| `modifications` | `object \| null` | No | The modifications applied to the template. |
+| `webhook_url` | `string \| null` | No | The URL notified when the render finished. |
+| `metadata` | `string \| null` | No | The value passed as metadata when the render was created. |
+| `errors` | `string[] \| null` | No | Problems in the request that will make the render fail, such as a value outside its range. |
+| `warnings` | `string[] \| null` | No | Parts of the request that are ignored, such as a modification that matches no element. |
+
+<AccordionGroup>
+<Accordion title="modifications full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### create
+
+`templates.create`
+
+Adds a template to the project from RenderScript (201 with the new template). A value the engine would reject answers 400 with a `hint` listing the first problems and nothing is saved; parts it would ignore, such as a misspelled property, are saved and listed in `warnings`.
+
+**Risk:** `write`
+
+```ts
+await corsair.creatomate.api.templates.create({
+	name: 'Product promo',
+	tags: ['Product'],
+	source: {
+		output_format: 'jpg',
+		width: 1080,
+		height: 1080,
+		elements: [{ type: 'text', name: 'Title', text: 'Hello world' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Template name. |
+| `source` | `object` | Yes | The template's RenderScript: its dimensions, elements and animations. |
+| `tags` | `string[]` | No | Text labels for filtering templates and rendering by tag. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Template ID. |
+| `name` | `string \| null` | No | Template name. |
+| `tags` | `string[] \| null` | No | Text labels on the template. |
+| `created_at` | `string \| null` | No | When the template was created (ISO 8601). |
+| `updated_at` | `string \| null` | No | When the template was last updated (ISO 8601). |
+| `source` | `object \| null` | No | The template's RenderScript. Key order inside objects may differ from how it was saved. |
+| `warnings` | `string[] \| null` | No | Parts of the saved RenderScript the engine would ignore, such as a misspelled property name. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`templates.delete`
+
+Deletes a template from the project (204, no body). The template stops resolving for new renders; renders already made from it are not affected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.creatomate.api.templates.delete({ id: 'c937d125-b99b-4690-96f0-6aa1f09438c9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The template ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Creatomate accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`templates.get`
+
+Returns one template including its RenderScript in `source`, for example to edit it or render a variation of it. A template ID is also the last part of the template editor URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.creatomate.api.templates.get({ id: 'c937d125-b99b-4690-96f0-6aa1f09438c9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The template ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Template ID. |
+| `name` | `string \| null` | No | Template name. |
+| `tags` | `string[] \| null` | No | Text labels on the template. |
+| `created_at` | `string \| null` | No | When the template was created (ISO 8601). |
+| `updated_at` | `string \| null` | No | When the template was last updated (ISO 8601). |
+| `source` | `object \| null` | No | The template's RenderScript. Key order inside objects may differ from how it was saved. |
+| `warnings` | `string[] \| null` | No | Parts of the saved RenderScript the engine would ignore, such as a misspelled property name. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+Returns the metadata of every template in the project (ID, name, tags, creation and update dates), newest update first. It never includes the RenderScript source: use templates.get for that.
+
+**Risk:** `read`
+
+```ts
+await corsair.creatomate.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string` | No | Comma-separated tags, e.g. `Product,Marketing`: returns only templates carrying any of them. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  tags?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`templates.update`
+
+A partial update: only the fields sent change. Send at least one of `name`, `tags` or `source`. `tags` and `source` replace the current values. A `source` is checked like a new template: a rejected value answers 400 and nothing changes; ignored parts are saved and listed in `warnings`.
+
+**Risk:** `write`
+
+```ts
+await corsair.creatomate.api.templates.update({
+	id: 'c937d125-b99b-4690-96f0-6aa1f09438c9',
+	name: 'Product promo (archived)',
+	tags: ['Archived'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The template ID. |
+| `name` | `string` | No | New template name. |
+| `source` | `object` | No | New RenderScript that replaces the current source. |
+| `tags` | `string[]` | No | New tags that replace the current tags. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Template ID. |
+| `name` | `string \| null` | No | Template name. |
+| `tags` | `string[] \| null` | No | Text labels on the template. |
+| `created_at` | `string \| null` | No | When the template was created (ISO 8601). |
+| `updated_at` | `string \| null` | No | When the template was last updated (ISO 8601). |
+| `source` | `object \| null` | No | The template's RenderScript. Key order inside objects may differ from how it was saved. |
+| `warnings` | `string[] \| null` | No | Parts of the saved RenderScript the engine would ignore, such as a misspelled property name. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
