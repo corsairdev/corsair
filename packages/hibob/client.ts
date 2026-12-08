@@ -42,7 +42,11 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type HiBobCallContext = {
 	key: string;
+	tenantId?: string;
+	tenantId?: string;
+	tenantId?: string;
 	options: { baseUrl?: string };
+	keys?: { get_environment?: () => Promise<string | null> };
 };
 
 /**
@@ -95,10 +99,25 @@ export type HiBobRequest = {
 };
 
 export function baseUrlOf(ctx: HiBobCallContext): string {
-	const url = ctx.options.baseUrl;
+	const url =
+		(ctx.tenantId ?? 'default') === 'default' ? ctx.options.baseUrl : undefined;
 	if (!url || url === HIBOB_API_BASE) return HIBOB_API_BASE;
 	if (url === 'https://api.sandbox.hibob.com/v1') return url;
 	throw new Error('HiBob API origin must be the production or sandbox URL');
+}
+
+async function resolveBaseUrl(ctx: HiBobCallContext): Promise<string> {
+	if ((ctx.tenantId ?? 'default') === 'default' && ctx.options.baseUrl) {
+		return baseUrlOf(ctx);
+	}
+	const environment = await tryGetStoredKey(
+		() => ctx.keys?.get_environment?.() ?? Promise.resolve(null),
+	);
+	if (environment === 'sandbox') return 'https://api.sandbox.hibob.com/v1';
+	if (environment && environment !== 'production') {
+		throw new Error('HiBob environment must be production or sandbox');
+	}
+	return HIBOB_API_BASE;
 }
 
 function configFor(
@@ -166,7 +185,7 @@ export async function makeHiBobRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('hibob', 'api_key');
 	}
-	const base = baseUrlOf(ctx);
+	const base = await resolveBaseUrl(ctx);
 	const config = configFor(
 		base,
 		ctx.key,
@@ -334,7 +353,7 @@ export async function makeHiBobHeaderPagedRequest(
 	if (options.method !== 'GET' || options.body !== undefined) {
 		throw new Error('HiBob header paging is for GET routes only');
 	}
-	const base = baseUrlOf(ctx);
+	const base = await resolveBaseUrl(ctx);
 	const config = configFor(
 		base,
 		ctx.key,

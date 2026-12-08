@@ -6,8 +6,8 @@ const token = process.env.HIBOB_SERVICE_USER_TOKEN;
 const key = serviceUser && token ? [serviceUser, token].join(':') : undefined;
 
 if (!key) {
-	console.warn(
-		'Skipping HiBob live test. Set HIBOB_SERVICE_USER_ID and HIBOB_SERVICE_USER_TOKEN.',
+	process.stderr.write(
+		'Skipping HiBob live test. Set HIBOB_SERVICE_USER_ID and HIBOB_SERVICE_USER_TOKEN.\n',
 	);
 }
 

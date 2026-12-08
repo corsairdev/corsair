@@ -48,7 +48,7 @@ export type HiBobPluginOptions = {
 
 /** One API key per connected account, sent in the `Authorization` header. */
 export const hibobAuthConfig = {
-	api_key: {},
+	api_key: { account: ['environment'] },
 } as const satisfies PluginAuthConfig;
 
 export type HiBobContext = CorsairPluginContext<
@@ -157,13 +157,15 @@ export function hibob<const T extends HiBobPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: HiBobKeyBuilderContext, source) => {
+			const local =
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook')
 				return (
-					options.webhookSecret ??
+					local?.webhookSecret ??
 					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature())) ??
 					''
 				);
-			if (options.key) return options.key;
+			if (local?.key) return local.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
