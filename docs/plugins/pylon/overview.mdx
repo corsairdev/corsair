@@ -1,0 +1,154 @@
+---
+title: "Pylon plugin"
+sidebarTitle: "Overview"
+description: "Search and manage Pylon issues, messages, accounts, contacts, knowledge base articles, tasks, projects, custom objects and users (179 operations)."
+---
+
+Use **Pylon** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an API token on Pylon's **Settings &gt; Integrations & dev &gt; API** page (admins only) and store it as `api_key` (or pass `key`). The token's role sets what it can read and change; Pylon has no separate scopes. Every request is sent with `Authorization: Bearer <token>`.
+
+Pylon hosts each organization in the US (`https://api.usepylon.com`) or the EU (`https://api.eu.usepylon.com`). The plugin picks the region from the token's prefix (`pylon_api_eu_` is EU, `pylon_api_` is US). Tokens made before prefixes existed have none: store `region` as `eu` for an EU organization (or pass the `region` option); they go to the US otherwise. A token sent to the wrong region gets a 401 `wrong_region_token` that names the right one.
+
+The plugin options apply to the default tenant only; every other tenant uses its stored `api_key` and `region`.
+
+Lists and searches page with `limit` and `cursor`: pass `pagination.cursor` from one page as `cursor` for the next while `pagination.has_next_page` is true. `issues.list` needs `start_time` and `end_time` (at most 365 days apart, on the issue's `created_at`); `issues.search` filters on any other time. Each route allows 30, 120 or 300 requests per minute for the whole organization (each operation's description says which); Pylon answers 429 with `Retry-After` above that, and core retries three times.
+
+Webhooks: create a webhook on **Settings &gt; Integrations & dev &gt; Webhooks**, copy its secret (shown once) and add a trigger or macro with a **Send webhook** action whose JSON payload you write. Store the secret as `webhook_signature` (or pass `webhookSecret`); for several webhooks, store all their secrets separated by spaces, commas or new lines. `webhooks.delivery` checks `X-Pylon-Signature-V2` (an HMAC-SHA256 of `<timestamp>.<body>`) and refuses a timestamp more than five minutes off. The payload is the JSON you wrote, with every value a string.
+
+**What you get:**
+
+- 179 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/pylon better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/pylon better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/pylon better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/pylon better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { pylon } from '@corsair-dev/pylon';
+
+export const corsair = createCorsair({
+	plugins: [
+		pylon(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Pylon API key before the first call: `pnpm corsair setup --plugin=pylon --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+pylon()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'pylon',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search open issues**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pylon.api.issues.search({
+	filter: {
+		field: 'state',
+		operator: 'in',
+		values: ['new', 'waiting_on_you'],
+	},
+	limit: 25,
+});
+```
+
+
+**Create a tag**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pylon.api.tags.create({ value: 'billing', object_type: 'issue' });
+```
+
+
+See the full list on the [API](/plugins/pylon/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/pylon/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/pylon/api">
+    Every `pylon.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/pylon/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
