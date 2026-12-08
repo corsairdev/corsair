@@ -97,9 +97,8 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		// A route whose only required fields are plain-string path values.
-		const operation = zohobookingsOperations.find((o) => {
+	for (const operation of zohobookingsOperations
+		.filter((o) => {
 			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
 			const properties = (o.input.properties ?? {}) as Record<
 				string,
@@ -115,23 +114,25 @@ describe('schemas', () => {
 					!field.enum
 				);
 			});
+		})
+		.slice(0, 1)) {
+		it('requires path parameters and refuses unknown keys on body-less routes', () => {
+			const schema = getZohoBookingsInputSchema(operation.id);
+			const valid = Object.fromEntries(
+				((operation.input.required ?? []) as string[]).map((name) => [
+					name,
+					'value-1',
+				]),
+			);
+			expect(schema.safeParse({}).success).toBe(false);
+			expect(schema.safeParse(valid).success).toBe(true);
+			const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
+			expect(withUnknown.success).toBe(false);
+			expect(JSON.stringify(withUnknown.error?.issues)).toContain(
+				'unrecognized_keys',
+			);
 		});
-		if (!operation) return;
-		const schema = getZohoBookingsInputSchema(operation.id);
-		const valid = Object.fromEntries(
-			((operation.input.required ?? []) as string[]).map((name) => [
-				name,
-				'value-1',
-			]),
-		);
-		expect(schema.safeParse({}).success).toBe(false);
-		expect(schema.safeParse(valid).success).toBe(true);
-		const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
-		expect(withUnknown.success).toBe(false);
-		expect(JSON.stringify(withUnknown.error?.issues)).toContain(
-			'unrecognized_keys',
-		);
-	});
+	}
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];

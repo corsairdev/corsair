@@ -43,6 +43,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type ZohoBookingsCallContext = {
+	tenantId?: string;
 	key: string;
 	options: { region?: ZohoBookingsRegion };
 	keys?: ZohoBookingsApiDomainKeys;
