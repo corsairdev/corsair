@@ -97,11 +97,11 @@ export const CONVERTAPI_OPERATION_IDS = [
 	'epub.toTiff',
 	'epub.toWebp',
 	'facturx.toPeppol',
-	'file.toMd',
-	'file.toPdf',
-	'file.toZip',
 	'files.delete',
 	'files.download',
+	'files.toMd',
+	'files.toPdf',
+	'files.toZip',
 	'files.upload',
 	'gif.toGif',
 	'gif.toJpg',
@@ -134,8 +134,8 @@ export const CONVERTAPI_OPERATION_IDS = [
 	'ico.toPng',
 	'ico.toSvg',
 	'ico.toWebp',
-	'image.moderate',
 	'images.join',
+	'images.moderate',
 	'images.toPdf',
 	'info.canConvert',
 	'jfif.toPdf',
@@ -394,7 +394,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ai.toPng': {
@@ -420,7 +420,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ai.toPnm': {
@@ -444,7 +444,7 @@ export type ConvertapiOperationInputs = {
 		ImageInterpolation?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ai.toSvg': {
@@ -472,7 +472,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ai.toTiff': {
@@ -500,7 +500,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ai.toWebp': {
@@ -528,7 +528,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'barcode.toData': {
@@ -564,7 +564,7 @@ export type ConvertapiOperationInputs = {
 		AutoRotate?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'bmp.toJpg': {
@@ -592,7 +592,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'bmp.toPdf': {
@@ -632,7 +632,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'bmp.toPng': {
@@ -658,7 +658,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'bmp.toPnm': {
@@ -682,7 +682,7 @@ export type ConvertapiOperationInputs = {
 		ImageInterpolation?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'bmp.toSvg': {
@@ -722,7 +722,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'bmp.toTiff': {
@@ -750,7 +750,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'bmp.toWebp': {
@@ -778,7 +778,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'csv.toPdf': {
@@ -827,7 +827,7 @@ export type ConvertapiOperationInputs = {
 			| 'pdfA4f';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'csv.toXlsx': {
@@ -841,7 +841,7 @@ export type ConvertapiOperationInputs = {
 		CellType?: 'general' | 'text';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'data.toBarcode': {
@@ -878,7 +878,7 @@ export type ConvertapiOperationInputs = {
 		Gs1Format?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'data.toQrcode': {
@@ -902,7 +902,7 @@ export type ConvertapiOperationInputs = {
 		Gs1Format?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dcm.toJpg': {
@@ -932,7 +932,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dcm.toPdf': {
@@ -988,7 +988,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dcm.toPng': {
@@ -1016,7 +1016,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'djvu.toJpg': {
@@ -1034,7 +1034,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'djvu.toPdf': {
@@ -1072,7 +1072,7 @@ export type ConvertapiOperationInputs = {
 		MarginBottom?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'djvu.toPng': {
@@ -1088,7 +1088,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'djvu.toTiff': {
@@ -1106,7 +1106,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'djvu.toWebp': {
@@ -1124,7 +1124,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'doc.toDocx': {
@@ -1140,7 +1140,7 @@ export type ConvertapiOperationInputs = {
 		UpdateReferences?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'document.moderate': {
@@ -1164,7 +1164,7 @@ export type ConvertapiOperationInputs = {
 		Violence?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.compare': {
@@ -1204,7 +1204,7 @@ export type ConvertapiOperationInputs = {
 		RevisionAuthor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.merge': {
@@ -1222,7 +1222,7 @@ export type ConvertapiOperationInputs = {
 		UpdateFields?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.protect': {
@@ -1234,7 +1234,7 @@ export type ConvertapiOperationInputs = {
 		EncryptPassword: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.toDocx': {
@@ -1250,7 +1250,7 @@ export type ConvertapiOperationInputs = {
 		UpdateReferences?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.toHtml': {
@@ -1262,7 +1262,7 @@ export type ConvertapiOperationInputs = {
 		InlineImages?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.toJpg': {
@@ -1284,7 +1284,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.toMd': {
@@ -1300,7 +1300,7 @@ export type ConvertapiOperationInputs = {
 		ListBulletChar?: '-' | '*' | '+';
 		/** Detect headings by font size in documents that use direct formatting instead of named heading styles, for example documents recreated from PDF. Documents with real heading styles are unaffected. */
 		DetectHeadings?: boolean;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -1318,7 +1318,7 @@ export type ConvertapiOperationInputs = {
 		UpdateReferences?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.toPdf': {
@@ -1346,7 +1346,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.toPng': {
@@ -1366,7 +1366,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.toRtf': {
@@ -1382,7 +1382,7 @@ export type ConvertapiOperationInputs = {
 		UpdateReferences?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.toTiff': {
@@ -1404,7 +1404,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.toTxt': {
@@ -1429,7 +1429,7 @@ export type ConvertapiOperationInputs = {
 			| 'unicodetext';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.toWebp': {
@@ -1451,7 +1451,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'docx.toXml': {
@@ -1469,7 +1469,7 @@ export type ConvertapiOperationInputs = {
 		XmlType?: 'word2003' | 'flatWordXml' | 'strictOpenXml';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dotx.toJpg': {
@@ -1491,7 +1491,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dotx.toPdf': {
@@ -1519,7 +1519,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwf.toJpg': {
@@ -1545,7 +1545,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwf.toPdf': {
@@ -1593,7 +1593,7 @@ export type ConvertapiOperationInputs = {
 		ColorSpace?: 'truecolors' | 'grayscale' | 'monochrome';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwf.toPng': {
@@ -1619,7 +1619,7 @@ export type ConvertapiOperationInputs = {
 		BackgroundColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwf.toSvg': {
@@ -1641,7 +1641,7 @@ export type ConvertapiOperationInputs = {
 		ColorSpace?: 'truecolors' | 'grayscale' | 'monochrome';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwf.toTiff': {
@@ -1667,7 +1667,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwf.toWebp': {
@@ -1693,7 +1693,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwg.toJpg': {
@@ -1719,7 +1719,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwg.toPdf': {
@@ -1767,7 +1767,7 @@ export type ConvertapiOperationInputs = {
 		ColorSpace?: 'truecolors' | 'grayscale' | 'monochrome';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwg.toPng': {
@@ -1793,7 +1793,7 @@ export type ConvertapiOperationInputs = {
 		BackgroundColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwg.toSvg': {
@@ -1815,7 +1815,7 @@ export type ConvertapiOperationInputs = {
 		ColorSpace?: 'truecolors' | 'grayscale' | 'monochrome';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwg.toTiff': {
@@ -1841,7 +1841,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dwg.toWebp': {
@@ -1867,7 +1867,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dxf.toJpg': {
@@ -1893,7 +1893,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dxf.toPdf': {
@@ -1941,7 +1941,7 @@ export type ConvertapiOperationInputs = {
 		ColorSpace?: 'truecolors' | 'grayscale' | 'monochrome';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dxf.toPng': {
@@ -1967,7 +1967,7 @@ export type ConvertapiOperationInputs = {
 		BackgroundColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dxf.toSvg': {
@@ -1989,7 +1989,7 @@ export type ConvertapiOperationInputs = {
 		ColorSpace?: 'truecolors' | 'grayscale' | 'monochrome';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dxf.toTiff': {
@@ -2015,7 +2015,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'dxf.toWebp': {
@@ -2041,7 +2041,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'email.extractAttachments': {
@@ -2055,7 +2055,7 @@ export type ConvertapiOperationInputs = {
 		IgnoreInlineAttachments?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'email.getMetadata': {
@@ -2067,7 +2067,7 @@ export type ConvertapiOperationInputs = {
 		IgnoreInlineAttachments?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'eml.toJpg': {
@@ -2140,7 +2140,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'eml.toPdf': {
@@ -2238,7 +2238,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'eml.toPng': {
@@ -2309,7 +2309,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'eml.toTiff': {
@@ -2382,7 +2382,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'eml.toWebp': {
@@ -2455,7 +2455,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'eps.toJpg': {
@@ -2475,7 +2475,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'eps.toPdf': {
@@ -2528,7 +2528,7 @@ export type ConvertapiOperationInputs = {
 		ColorSpace?: 'Default' | 'RGB' | 'CMYK' | 'Gray';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'eps.toPng': {
@@ -2546,7 +2546,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'eps.toTiff': {
@@ -2568,7 +2568,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'epub.toJpg': {
@@ -2586,7 +2586,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'epub.toPdf': {
@@ -2624,7 +2624,7 @@ export type ConvertapiOperationInputs = {
 		MarginBottom?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'epub.toPng': {
@@ -2640,7 +2640,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'epub.toTiff': {
@@ -2658,7 +2658,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'epub.toWebp': {
@@ -2676,7 +2676,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'facturx.toPeppol': {
@@ -2686,12 +2686,22 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Sets the password to open protected documents. */
 		Password?: string;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
 	};
-	'file.toMd': {
+	'files.delete': {
+		/** File ID */
+		fileId: ConvertapiFileIdInput;
+	};
+	'files.download': {
+		/** File ID */
+		fileId: ConvertapiFileIdInput;
+		/** - `attachment` - download a file - `inline` - view file in a web browser */
+		download?: 'attachment' | 'inline';
+	};
+	'files.toMd': {
 		/** DOC, DOCX, PDF, HTML, HTM, XLS, XLSX, PPT or PPTX file: a public URL, a ConvertAPI File ID (from files.upload, or a result stored with `StoreFile`), or {base64, filename} file content. */
 		File: FileInput;
 		/** The `FileName` property defines the name of the output file(s) generated by the file conversion API, ensuring safe and unique file naming. It sanitizes input filenames to remove potentially harmful characters, automatically appends the correct file extension based on the target format, and… */
@@ -2706,22 +2716,22 @@ export type ConvertapiOperationInputs = {
 		ListBulletChar?: '-' | '*' | '+';
 		/** Detect headings by font size in documents that use direct formatting instead of named heading styles, for example documents recreated from PDF. Documents with real heading styles are unaffected. */
 		DetectHeadings?: boolean;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
 	};
-	'file.toPdf': {
+	'files.toPdf': {
 		/** BMP, CSV, DJVU, DOC, DOCX, DOT, DOTX, DWF, DWFX, DWG, DXF, EML, EPS, EPUB, GIF, HEIC, HEIF, HTM, HTML, ICO, JFIF, JPG, JPEG, KEY, LOG, MD, MOBI, MSG, NUMBERS, ODC, ODF, ODG, ODP, ODS, ODT, PAGES, PNG, POTX, PPS, PPSX, PPT, PPTX, PRN, PS, PSD, PUB, RTF, SVG, TIF, TIFF, TXT, VSD, VSDX, WEBP, WPD,… */
 		File: FileInput;
 		/** The `FileName` property defines the name of the output file(s) generated by the file conversion API, ensuring safe and unique file naming. It sanitizes input filenames to remove potentially harmful characters, automatically appends the correct file extension based on the target format, and… */
 		FileName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
-	'file.toZip': {
+	'files.toZip': {
 		/** DOCX, DOC, DOT, DOTX, WPD, RTF, LOG, CSV, XLS, XLSB, XLSX, XLT, XLTX, XML, JSON, POTX, PPS, PPSX, PPT, PPTX, VSD, VST, VSDX, VSTX, VDX, PUB, DWF, DWFX, DWG, DWGX, DXF, ODC, ODF, ODG, ODM, ODP, ODS, ODT, OTG, OTS, SXW, JPG, JPEG, TIF, TIFF, PNG, BMP, GIF, FAX, ICO, HEIC, HEIF, WEBP, SVG, PSD,… */
 		Files: Array<FileInput>;
 		/** The `FileName` property defines the name of the output file(s) generated by the file conversion API, ensuring safe and unique file naming. It sanitizes input filenames to remove potentially harmful characters, automatically appends the correct file extension based on the target format, and… */
@@ -2732,18 +2742,8 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
-	};
-	'files.delete': {
-		/** File ID */
-		fileId: ConvertapiFileIdInput;
-	};
-	'files.download': {
-		/** File ID */
-		fileId: ConvertapiFileIdInput;
-		/** - `attachment` - download a file - `inline` - view file in a web browser */
-		download?: 'attachment' | 'inline';
 	};
 	'files.upload': {
 		/** File name. Required if the header field `content-disposition` is not set. */
@@ -2786,7 +2786,7 @@ export type ConvertapiOperationInputs = {
 		AnimationIterations?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'gif.toJpg': {
@@ -2816,7 +2816,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'gif.toPdf': {
@@ -2856,7 +2856,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'gif.toPng': {
@@ -2882,7 +2882,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'gif.toPnm': {
@@ -2906,7 +2906,7 @@ export type ConvertapiOperationInputs = {
 		ImageInterpolation?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'gif.toSvg': {
@@ -2946,7 +2946,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'gif.toTiff': {
@@ -2974,7 +2974,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'gif.toWebp': {
@@ -3002,7 +3002,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'heic.toJpg': {
@@ -3032,7 +3032,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'heic.toJxl': {
@@ -3060,7 +3060,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'heic.toPdf': {
@@ -3100,7 +3100,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'heic.toPng': {
@@ -3126,7 +3126,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'heic.toPnm': {
@@ -3150,7 +3150,7 @@ export type ConvertapiOperationInputs = {
 		ImageInterpolation?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'heic.toSvg': {
@@ -3178,7 +3178,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'heic.toTiff': {
@@ -3206,7 +3206,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'heic.toWebp': {
@@ -3234,7 +3234,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'heif.toJpg': {
@@ -3264,7 +3264,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'heif.toPdf': {
@@ -3304,7 +3304,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'html.toDocx': {
@@ -3318,7 +3318,7 @@ export type ConvertapiOperationInputs = {
 		MarginVertical?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'html.toJpg': {
@@ -3372,7 +3372,7 @@ export type ConvertapiOperationInputs = {
 		File?: FileInput;
 		/** URL of a live web page to convert, rendered with its images, styles, and scripts. To convert an HTML file, use the `File` parameter instead. If URI has special characters like ? or &amp; they must be encoded. */
 		Url?: string;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -3394,7 +3394,7 @@ export type ConvertapiOperationInputs = {
 		ListBulletChar?: string;
 		/** Controls how images are handled in the resulting Markdown. `Embed` produces a self-contained document with images embedded as base64 data URIs. `Extract` saves images as separate files referenced by relative links, the result is a zip archive with the Markdown and image files, or a plain… */
 		Images?: 'embed' | 'extract' | 'remove' | 'describe' | 'unchanged';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -3497,7 +3497,7 @@ export type ConvertapiOperationInputs = {
 		Url?: string;
 		/** Set page range or individual pages to convert. Example 1-10 or 1,2,5. */
 		PageRange?: string;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -3553,7 +3553,7 @@ export type ConvertapiOperationInputs = {
 		File?: FileInput;
 		/** URL of a live web page to convert, rendered with its images, styles, and scripts. To convert an HTML file, use the `File` parameter instead. If URI has special characters like ? or &amp; they must be encoded. */
 		Url?: string;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -3593,7 +3593,7 @@ export type ConvertapiOperationInputs = {
 		Url?: string;
 		/** Specifies a CSS selector to identify and extract specific DOM elements from the page, instead of scraping the entire content, allowing for more targeted and efficient data retrieval; for example, to select elements by class name use `.class-name`, to select an element by its ID use `#elementId`,… */
 		ExtractElements?: string;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -3605,7 +3605,7 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'html.toXlsx': {
@@ -3615,7 +3615,7 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ico.toJpg': {
@@ -3645,7 +3645,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ico.toPdf': {
@@ -3685,7 +3685,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ico.toPng': {
@@ -3711,7 +3711,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ico.toSvg': {
@@ -3751,7 +3751,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ico.toWebp': {
@@ -3779,23 +3779,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
-		StoreFile?: boolean;
-	};
-	'image.moderate': {
-		/** JPG, JPEG, PNG, WEBP, GIF, BMP or TIFF file: a public URL, a ConvertAPI File ID (from files.upload, or a result stored with `StoreFile`), or {base64, filename} file content. */
-		File: FileInput;
-		/** The `FileName` property defines the name of the output file(s) generated by the file conversion API, ensuring safe and unique file naming. It sanitizes input filenames to remove potentially harmful characters, automatically appends the correct file extension based on the target format, and… */
-		FileName?: string;
-		/** Content meant to arouse sexual excitement, such as the description of sexual activity, or that promotes sexual services excluding sex education and wellness. */
-		Sexual?: boolean;
-		/** Content that promotes, encourages, or depicts acts of self-harm, such as suicide, cutting, and eating disorders. Includes self-harm/intent and self-harm/instructions sub-categories. */
-		SelfHarm?: boolean;
-		/** Content that depicts death, violence, or physical injury. Includes violence/graphic sub-category. */
-		Violence?: boolean;
-		/** Conversion timeout in seconds. */
-		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'images.join': {
@@ -3811,10 +3795,26 @@ export type ConvertapiOperationInputs = {
 		SpacingColor?: string;
 		/** The property specifies the format of the final image after the individual images have been joined. This property allows you to choose the desired file format for the output image, ensuring compatibility with different use cases and requirements. Additionally, it provides an option to… */
 		ImageOutputFormat?: 'auto' | 'jpg' | 'png' | 'tiff';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
+	};
+	'images.moderate': {
+		/** JPG, JPEG, PNG, WEBP, GIF, BMP or TIFF file: a public URL, a ConvertAPI File ID (from files.upload, or a result stored with `StoreFile`), or {base64, filename} file content. */
+		File: FileInput;
+		/** The `FileName` property defines the name of the output file(s) generated by the file conversion API, ensuring safe and unique file naming. It sanitizes input filenames to remove potentially harmful characters, automatically appends the correct file extension based on the target format, and… */
+		FileName?: string;
+		/** Content meant to arouse sexual excitement, such as the description of sexual activity, or that promotes sexual services excluding sex education and wellness. */
+		Sexual?: boolean;
+		/** Content that promotes, encourages, or depicts acts of self-harm, such as suicide, cutting, and eating disorders. Includes self-harm/intent and self-harm/instructions sub-categories. */
+		SelfHarm?: boolean;
+		/** Content that depicts death, violence, or physical injury. Includes violence/graphic sub-category. */
+		Violence?: boolean;
+		/** Conversion timeout in seconds. */
+		Timeout?: number;
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
+		StoreFile?: boolean;
 	};
 	'images.toPdf': {
 		/** JPG, JPEG, PNG, GIF, TIFF, WEBP, HEIC, HEIF, SVG, PSD or JFIF files. Each is a public URL, a ConvertAPI File ID (from files.upload, or a result stored with `StoreFile`), or {base64, filename} file content. */
@@ -3851,7 +3851,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'info.canConvert': {
@@ -3897,7 +3897,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'jpg.compress': {
@@ -3913,7 +3913,7 @@ export type ConvertapiOperationInputs = {
 		CompressionFileSize?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'jpg.toDocx': {
@@ -3975,7 +3975,7 @@ export type ConvertapiOperationInputs = {
 			| 'th'
 			| 'tr'
 			| 'uk';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -4007,7 +4007,7 @@ export type ConvertapiOperationInputs = {
 		AnimationIterations?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'jpg.toJpg': {
@@ -4035,7 +4035,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'jpg.toJxl': {
@@ -4063,7 +4063,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'jpg.toPdf': {
@@ -4103,7 +4103,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'jpg.toPng': {
@@ -4129,7 +4129,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'jpg.toPnm': {
@@ -4153,7 +4153,7 @@ export type ConvertapiOperationInputs = {
 		ImageInterpolation?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'jpg.toPptx': {
@@ -4215,7 +4215,7 @@ export type ConvertapiOperationInputs = {
 			| 'th'
 			| 'tr'
 			| 'uk';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -4257,7 +4257,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'jpg.toTiff': {
@@ -4285,7 +4285,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'jpg.toTxt': {
@@ -4328,7 +4328,7 @@ export type ConvertapiOperationInputs = {
 			| 'uk';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'jpg.toWebp': {
@@ -4356,7 +4356,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'key.toPptx': {
@@ -4366,7 +4366,7 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'log.toDocx': {
@@ -4376,7 +4376,7 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'log.toPdf': {
@@ -4388,7 +4388,7 @@ export type ConvertapiOperationInputs = {
 		PdfaVersion?: 'none' | 'pdfA1b' | 'pdfA2b' | 'pdfA3b';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'log.toTxt': {
@@ -4413,7 +4413,7 @@ export type ConvertapiOperationInputs = {
 			| 'unicodetext';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'md.toHtml': {
@@ -4423,7 +4423,7 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'md.toPdf': {
@@ -4475,7 +4475,7 @@ export type ConvertapiOperationInputs = {
 		MarginLeft?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'mhtml.toDocx': {
@@ -4489,7 +4489,7 @@ export type ConvertapiOperationInputs = {
 		MarginVertical?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'mobi.toJpg': {
@@ -4507,7 +4507,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'mobi.toPdf': {
@@ -4545,7 +4545,7 @@ export type ConvertapiOperationInputs = {
 		MarginBottom?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'mobi.toPng': {
@@ -4561,7 +4561,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'mobi.toTiff': {
@@ -4579,7 +4579,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'mobi.toWebp': {
@@ -4597,7 +4597,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'msg.toJpg': {
@@ -4670,7 +4670,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'msg.toPdf': {
@@ -4768,7 +4768,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'msg.toPng': {
@@ -4839,7 +4839,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'msg.toTiff': {
@@ -4912,7 +4912,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'msg.toWebp': {
@@ -4985,7 +4985,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'numbers.toCsv': {
@@ -4995,7 +4995,7 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'numbers.toXlsx': {
@@ -5005,7 +5005,7 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odc.toJpg': {
@@ -5023,7 +5023,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odc.toPdf': {
@@ -5035,7 +5035,7 @@ export type ConvertapiOperationInputs = {
 		PdfaVersion?: 'none' | 'pdfA1b' | 'pdfA2b' | 'pdfA3b';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odc.toPng': {
@@ -5053,7 +5053,7 @@ export type ConvertapiOperationInputs = {
 		BackgroundColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odf.toJpg': {
@@ -5071,7 +5071,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odf.toPdf': {
@@ -5083,7 +5083,7 @@ export type ConvertapiOperationInputs = {
 		PdfaVersion?: 'none' | 'pdfA1b' | 'pdfA2b' | 'pdfA3b';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odf.toPng': {
@@ -5101,7 +5101,7 @@ export type ConvertapiOperationInputs = {
 		BackgroundColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odg.toPdf': {
@@ -5113,7 +5113,7 @@ export type ConvertapiOperationInputs = {
 		PdfaVersion?: 'none' | 'pdfA1b' | 'pdfA2b' | 'pdfA3b';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odp.toJpg': {
@@ -5131,7 +5131,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odp.toPdf': {
@@ -5143,7 +5143,7 @@ export type ConvertapiOperationInputs = {
 		PdfaVersion?: 'none' | 'pdfA1b' | 'pdfA2b' | 'pdfA3b';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odp.toPng': {
@@ -5161,7 +5161,7 @@ export type ConvertapiOperationInputs = {
 		BackgroundColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ods.toJpg': {
@@ -5179,7 +5179,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ods.toPdf': {
@@ -5191,7 +5191,7 @@ export type ConvertapiOperationInputs = {
 		PdfaVersion?: 'none' | 'pdfA1b' | 'pdfA2b' | 'pdfA3b';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ods.toPng': {
@@ -5209,7 +5209,7 @@ export type ConvertapiOperationInputs = {
 		BackgroundColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odt.toDocx': {
@@ -5225,7 +5225,7 @@ export type ConvertapiOperationInputs = {
 		UpdateReferences?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odt.toJpg': {
@@ -5243,7 +5243,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odt.toPdf': {
@@ -5255,7 +5255,7 @@ export type ConvertapiOperationInputs = {
 		PdfaVersion?: 'none' | 'pdfA1b' | 'pdfA2b' | 'pdfA3b';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odt.toPng': {
@@ -5273,7 +5273,7 @@ export type ConvertapiOperationInputs = {
 		BackgroundColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odt.toTxt': {
@@ -5298,7 +5298,7 @@ export type ConvertapiOperationInputs = {
 			| 'unicodetext';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'odt.toXml': {
@@ -5316,7 +5316,7 @@ export type ConvertapiOperationInputs = {
 		XmlType?: 'word2003' | 'flatWordXml' | 'strictOpenXml';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'office.toPdf': {
@@ -5330,7 +5330,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pages.toDocx': {
@@ -5340,7 +5340,7 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pages.toTxt': {
@@ -5350,7 +5350,7 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.addImageWatermark': {
@@ -5390,7 +5390,7 @@ export type ConvertapiOperationInputs = {
 		Scale?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.addPdfWatermark': {
@@ -5432,7 +5432,7 @@ export type ConvertapiOperationInputs = {
 		VerticalAlignment?: 'top' | 'center' | 'bottom';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.addTextWatermark': {
@@ -5504,7 +5504,7 @@ export type ConvertapiOperationInputs = {
 		FontSubset?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.compare': {
@@ -5530,7 +5530,7 @@ export type ConvertapiOperationInputs = {
 		Layout?: 'sideBySide' | 'inline';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.compress': {
@@ -5579,7 +5579,7 @@ export type ConvertapiOperationInputs = {
 		PreservePdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.crop': {
@@ -5623,7 +5623,7 @@ export type ConvertapiOperationInputs = {
 		HorizontalMargin?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.deletePages': {
@@ -5639,7 +5639,7 @@ export type ConvertapiOperationInputs = {
 		DeleteBlankPages?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.exportFdf': {
@@ -5651,7 +5651,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Include alternate field names (/TU) from the PDF as tooltips in the FDF output. */
 		IncludeAlternateNames?: boolean;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -5679,7 +5679,7 @@ export type ConvertapiOperationInputs = {
 		MinimumConfidence?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.extractAttachments': {
@@ -5691,7 +5691,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Include attachments embedded as page-level file attachment annotations */
 		IncludeAnnotationAttachments?: boolean;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -5713,7 +5713,7 @@ export type ConvertapiOperationInputs = {
 		MinimumImageWidth?: number;
 		/** Set minimum image height in pixels. Images shorter than this value are ignored. */
 		MinimumImageHeight?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -5750,7 +5750,7 @@ export type ConvertapiOperationInputs = {
 			| 'notoSansCjk';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.flatten': {
@@ -5768,7 +5768,7 @@ export type ConvertapiOperationInputs = {
 		FlattenText?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.getMetadata': {
@@ -5780,7 +5780,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.importFdf': {
@@ -5792,7 +5792,7 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Sets the password to open protected documents. */
 		Password?: string;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -5806,7 +5806,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.makeFillable': {
@@ -5820,7 +5820,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.merge': {
@@ -5850,7 +5850,7 @@ export type ConvertapiOperationInputs = {
 		OpenPage?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.ocr': {
@@ -5906,7 +5906,7 @@ export type ConvertapiOperationInputs = {
 			| 'singleLine'
 			| 'singleColumn'
 			| 'singleWord';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -5976,7 +5976,7 @@ export type ConvertapiOperationInputs = {
 		Resolution?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.protect': {
@@ -6026,7 +6026,7 @@ export type ConvertapiOperationInputs = {
 		PrintFaithfulCopy?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.rasterize': {
@@ -6040,7 +6040,7 @@ export type ConvertapiOperationInputs = {
 		Resolution?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.redact': {
@@ -6115,7 +6115,7 @@ export type ConvertapiOperationInputs = {
 			| 'uk';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.removeWatermark': {
@@ -6133,7 +6133,7 @@ export type ConvertapiOperationInputs = {
 		WatermarkHint?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.repair': {
@@ -6147,7 +6147,7 @@ export type ConvertapiOperationInputs = {
 		FixFontEncoding?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.resize': {
@@ -6171,7 +6171,7 @@ export type ConvertapiOperationInputs = {
 		MeasurementUnit?: 'pt' | 'in' | 'mm' | 'cm';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.rotate': {
@@ -6189,7 +6189,7 @@ export type ConvertapiOperationInputs = {
 		Angle?: '0' | '90' | '180' | '270';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.split': {
@@ -6207,7 +6207,7 @@ export type ConvertapiOperationInputs = {
 		MergeOutput?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toCsv': {
@@ -6254,7 +6254,7 @@ export type ConvertapiOperationInputs = {
 		OcrQuality?: 'fast' | 'enhanced';
 		/** Set fields separator. */
 		Delimiter: string;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -6306,7 +6306,7 @@ export type ConvertapiOperationInputs = {
 		OcrEngine?: 'native' | 'tesseract';
 		/** Set how PDF annotations are handled in the DOCX output: choose `textBox` to place each annotation as an editable text box near its anchor, `comment` to convert annotations into Word comments attached to the relevant text, or `none` to omit all annotations from the result. */
 		Annotations?: 'textBox' | 'comment' | 'none';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -6324,7 +6324,7 @@ export type ConvertapiOperationInputs = {
 		ReadMode?: 'auto' | 'textLayer' | 'image';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toHtml': {
@@ -6372,7 +6372,7 @@ export type ConvertapiOperationInputs = {
 			| 'uk';
 		/** Select the OCR engine to use for text recognition. Each engine may produce slightly different results. If `Tesseract` is selected, the `OcrLanguage` property must be explicitly set, as automatic language detection is not supported. */
 		OcrEngine?: 'native' | 'tesseract';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -6412,7 +6412,7 @@ export type ConvertapiOperationInputs = {
 		CompressionLevel?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toJson': {
@@ -6464,7 +6464,7 @@ export type ConvertapiOperationInputs = {
 		Images?: 'remove' | 'embed' | 'describe';
 		/** Mark paragraphs that look like headings with a headingLevel field, detected by font size relative to the body text. */
 		DetectHeadings?: boolean;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -6484,7 +6484,7 @@ export type ConvertapiOperationInputs = {
 		ListBulletChar?: '-' | '*' | '+';
 		/** Detect headings by font size in documents that use direct formatting instead of named heading styles, for example documents recreated from PDF. Documents with real heading styles are unaffected. */
 		DetectHeadings?: boolean;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -6500,7 +6500,7 @@ export type ConvertapiOperationInputs = {
 		Resolution?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toPdf': {
@@ -6553,7 +6553,7 @@ export type ConvertapiOperationInputs = {
 		ColorSpace?: 'Default' | 'RGB' | 'CMYK' | 'Gray';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toPdfa': {
@@ -6584,7 +6584,7 @@ export type ConvertapiOperationInputs = {
 		Linearize?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toPdfua': {
@@ -6598,7 +6598,7 @@ export type ConvertapiOperationInputs = {
 		Linearize?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toPng': {
@@ -6634,7 +6634,7 @@ export type ConvertapiOperationInputs = {
 		CompressionLevel?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toPptx': {
@@ -6684,7 +6684,7 @@ export type ConvertapiOperationInputs = {
 		EmbedFonts?: boolean;
 		/** Specifies how text is recovered from PDFs that use non-standard encodings (NSE). When set to `auto`, the converter detects and recovers text only when needed; `always` forces NSE recovery for all text; and `never` disables it. */
 		TextRecoveryMode?: 'auto' | 'always' | 'never';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -6736,7 +6736,7 @@ export type ConvertapiOperationInputs = {
 		OcrEngine?: 'native' | 'tesseract';
 		/** Set how PDF annotations are handled in the DOCX output: choose `textBox` to place each annotation as an editable text box near its anchor, `comment` to convert annotations into Word comments attached to the relevant text, or `none` to omit all annotations from the result. */
 		Annotations?: 'textBox' | 'comment' | 'none';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -6766,7 +6766,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toTiff': {
@@ -6804,7 +6804,7 @@ export type ConvertapiOperationInputs = {
 		CompressionLevel?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toTiffFax': {
@@ -6833,7 +6833,7 @@ export type ConvertapiOperationInputs = {
 		CropTo?: 'BoundingBox' | 'TrimBox' | 'MediaBox' | 'ArtBox' | 'BleedBox';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toTxt': {
@@ -6887,7 +6887,7 @@ export type ConvertapiOperationInputs = {
 		RemoveFootnotes?: boolean;
 		/** Remove tables from the document. */
 		RemoveTables?: boolean;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -6919,7 +6919,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.toXlsx': {
@@ -6973,7 +6973,7 @@ export type ConvertapiOperationInputs = {
 		DecimalSeparator?: 'auto' | 'period' | 'comma';
 		/** Defines the character used as a thousands separator in numeric values. - **auto** _(default)_: Automatically detects the thousands separator based on the formatting within the document. - **period**: Forces usage of period (`.`) as the thousands separator. - **comma**: Forces usage of comma… */
 		ThousandsSeparator?: 'auto' | 'period' | 'comma' | 'space';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -6991,7 +6991,7 @@ export type ConvertapiOperationInputs = {
 		ReadMode?: 'auto' | 'textLayer' | 'image';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.translate': {
@@ -7089,7 +7089,7 @@ export type ConvertapiOperationInputs = {
 			| 'verdana';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdf.unprotect': {
@@ -7101,7 +7101,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pdfa.validate': {
@@ -7127,7 +7127,7 @@ export type ConvertapiOperationInputs = {
 			| 'pdfA4f';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'peppol.toPdf': {
@@ -7143,7 +7143,7 @@ export type ConvertapiOperationInputs = {
 		ShowNote?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'png.compress': {
@@ -7159,7 +7159,7 @@ export type ConvertapiOperationInputs = {
 		CompressionFileSize?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'png.toDocx': {
@@ -7221,7 +7221,7 @@ export type ConvertapiOperationInputs = {
 			| 'th'
 			| 'tr'
 			| 'uk';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -7253,7 +7253,7 @@ export type ConvertapiOperationInputs = {
 		AnimationIterations?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'png.toJpg': {
@@ -7283,7 +7283,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'png.toPdf': {
@@ -7323,7 +7323,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'png.toPng': {
@@ -7349,7 +7349,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'png.toPnm': {
@@ -7373,7 +7373,7 @@ export type ConvertapiOperationInputs = {
 		ImageInterpolation?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'png.toPptx': {
@@ -7435,7 +7435,7 @@ export type ConvertapiOperationInputs = {
 			| 'th'
 			| 'tr'
 			| 'uk';
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -7477,7 +7477,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'png.toTiff': {
@@ -7505,7 +7505,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'png.toTxt': {
@@ -7548,7 +7548,7 @@ export type ConvertapiOperationInputs = {
 			| 'uk';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'png.toWebp': {
@@ -7576,7 +7576,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'po.translate': {
@@ -7654,7 +7654,7 @@ export type ConvertapiOperationInputs = {
 			| 'th';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'potx.toJpg': {
@@ -7678,7 +7678,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'potx.toPdf': {
@@ -7702,7 +7702,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'potx.toPng': {
@@ -7724,7 +7724,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'potx.toPptx': {
@@ -7736,7 +7736,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'potx.toTiff': {
@@ -7760,7 +7760,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'potx.toWebp': {
@@ -7784,7 +7784,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ppsx.toJpg': {
@@ -7808,7 +7808,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ppsx.toPdf': {
@@ -7832,7 +7832,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ppsx.toPng': {
@@ -7854,7 +7854,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ppsx.toPptx': {
@@ -7866,7 +7866,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ppsx.toTiff': {
@@ -7890,7 +7890,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ppsx.toWebp': {
@@ -7914,7 +7914,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ppt.toPptx': {
@@ -7926,7 +7926,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pptx.merge': {
@@ -7940,7 +7940,7 @@ export type ConvertapiOperationInputs = {
 		KeepSourceFormatting?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pptx.protect': {
@@ -7952,7 +7952,7 @@ export type ConvertapiOperationInputs = {
 		EncryptPassword: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pptx.toJpg': {
@@ -7976,7 +7976,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pptx.toMd': {
@@ -7998,7 +7998,7 @@ export type ConvertapiOperationInputs = {
 		IncludeSpeakerNotes?: boolean;
 		/** Include hidden slides while converting. */
 		ConvertHiddenSlides?: boolean;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -8024,7 +8024,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pptx.toPng': {
@@ -8046,7 +8046,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pptx.toPptx': {
@@ -8058,7 +8058,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pptx.toTiff': {
@@ -8082,7 +8082,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pptx.toTxt': {
@@ -8130,7 +8130,7 @@ export type ConvertapiOperationInputs = {
 			| 'uk';
 		/** Persist formatting while extracting text. Only works when RemoveHeadersFooters and RemoveFootnotes properties are disabled. */
 		IncludeFormatting?: boolean;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -8156,7 +8156,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'prn.toJpg': {
@@ -8176,7 +8176,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'prn.toPdf': {
@@ -8229,7 +8229,7 @@ export type ConvertapiOperationInputs = {
 		ColorSpace?: 'Default' | 'RGB' | 'CMYK' | 'Gray';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'prn.toPng': {
@@ -8247,7 +8247,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'prn.toTiff': {
@@ -8269,7 +8269,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ps.toJpg': {
@@ -8289,7 +8289,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ps.toPdf': {
@@ -8342,7 +8342,7 @@ export type ConvertapiOperationInputs = {
 		ColorSpace?: 'Default' | 'RGB' | 'CMYK' | 'Gray';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ps.toPng': {
@@ -8360,7 +8360,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'ps.toTiff': {
@@ -8382,7 +8382,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'psd.toJpg': {
@@ -8412,7 +8412,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'psd.toPng': {
@@ -8438,7 +8438,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'psd.toPnm': {
@@ -8462,7 +8462,7 @@ export type ConvertapiOperationInputs = {
 		ImageInterpolation?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'psd.toSvg': {
@@ -8490,7 +8490,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'psd.toTiff': {
@@ -8518,7 +8518,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'psd.toWebp': {
@@ -8546,7 +8546,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pub.toJpg': {
@@ -8584,7 +8584,7 @@ export type ConvertapiOperationInputs = {
 		UseCIEColor?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pub.toPdf': {
@@ -8637,7 +8637,7 @@ export type ConvertapiOperationInputs = {
 		ColorSpace?: 'Default' | 'RGB' | 'CMYK' | 'Gray';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pub.toPng': {
@@ -8671,7 +8671,7 @@ export type ConvertapiOperationInputs = {
 		UseCIEColor?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'pub.toTiff': {
@@ -8725,7 +8725,7 @@ export type ConvertapiOperationInputs = {
 		UseCIEColor?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'qrcode.toData': {
@@ -8747,7 +8747,7 @@ export type ConvertapiOperationInputs = {
 		AutoRotate?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'rtf.toHtml': {
@@ -8759,7 +8759,7 @@ export type ConvertapiOperationInputs = {
 		InlineImages?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'rtf.toJpg': {
@@ -8781,7 +8781,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'rtf.toPdf': {
@@ -8809,7 +8809,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'rtf.toTxt': {
@@ -8834,7 +8834,7 @@ export type ConvertapiOperationInputs = {
 			| 'unicodetext';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'svg.toJpg': {
@@ -8864,7 +8864,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'svg.toPdf': {
@@ -8909,7 +8909,7 @@ export type ConvertapiOperationInputs = {
 		UseImagePageSize?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'svg.toPng': {
@@ -8935,7 +8935,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'svg.toPnm': {
@@ -8959,7 +8959,7 @@ export type ConvertapiOperationInputs = {
 		ImageInterpolation?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'svg.toSvg': {
@@ -8987,7 +8987,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'svg.toTiff': {
@@ -9015,7 +9015,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'svg.toWebp': {
@@ -9043,7 +9043,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'template.toDocx': {
@@ -9057,7 +9057,7 @@ export type ConvertapiOperationInputs = {
 		JsonPayload: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'template.toPdf': {
@@ -9071,7 +9071,7 @@ export type ConvertapiOperationInputs = {
 		BindingMethod?: 'properties' | 'placeholders';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'tiff.toJpg': {
@@ -9101,7 +9101,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'tiff.toPdf': {
@@ -9143,7 +9143,7 @@ export type ConvertapiOperationInputs = {
 		AlphaChannel?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'tiff.toPng': {
@@ -9169,7 +9169,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'tiff.toPnm': {
@@ -9193,7 +9193,7 @@ export type ConvertapiOperationInputs = {
 		ImageInterpolation?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'tiff.toSvg': {
@@ -9233,7 +9233,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'tiff.toTiff': {
@@ -9261,7 +9261,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'tiff.toTxt': {
@@ -9304,7 +9304,7 @@ export type ConvertapiOperationInputs = {
 			| 'uk';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'tiff.toWebp': {
@@ -9332,7 +9332,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'txt.toJpg': {
@@ -9354,7 +9354,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'txt.toPdf': {
@@ -9408,7 +9408,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'vsdx.toJpg': {
@@ -9426,7 +9426,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'vsdx.toPdf': {
@@ -9438,7 +9438,7 @@ export type ConvertapiOperationInputs = {
 		PdfaVersion?: 'none' | 'pdfA1b' | 'pdfA2b' | 'pdfA3b';
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'vsdx.toPng': {
@@ -9456,7 +9456,7 @@ export type ConvertapiOperationInputs = {
 		BackgroundColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'vsdx.toTiff': {
@@ -9476,7 +9476,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'webp.toGif': {
@@ -9506,7 +9506,7 @@ export type ConvertapiOperationInputs = {
 		AnimationIterations?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'webp.toJpg': {
@@ -9536,7 +9536,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'webp.toPdf': {
@@ -9576,7 +9576,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'webp.toPng': {
@@ -9602,7 +9602,7 @@ export type ConvertapiOperationInputs = {
 		TransparentColor?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'webp.toPnm': {
@@ -9626,7 +9626,7 @@ export type ConvertapiOperationInputs = {
 		ImageInterpolation?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'webp.toSvg': {
@@ -9654,7 +9654,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'webp.toTiff': {
@@ -9682,7 +9682,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'webp.toWebp': {
@@ -9710,7 +9710,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'wpd.toPdf': {
@@ -9738,7 +9738,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xls.toXls': {
@@ -9750,7 +9750,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xls.toXlsx': {
@@ -9762,7 +9762,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xlsb.toCsv': {
@@ -9780,7 +9780,7 @@ export type ConvertapiOperationInputs = {
 		WorksheetName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xlsb.toPdf': {
@@ -9836,7 +9836,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xlsx.protect': {
@@ -9848,7 +9848,7 @@ export type ConvertapiOperationInputs = {
 		EncryptPassword: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xlsx.toCsv': {
@@ -9866,7 +9866,7 @@ export type ConvertapiOperationInputs = {
 		WorksheetName?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xlsx.toJpg': {
@@ -9916,7 +9916,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xlsx.toMd': {
@@ -9944,7 +9944,7 @@ export type ConvertapiOperationInputs = {
 		IncludeHiddenRows?: boolean;
 		/** Include hidden columns in the output. */
 		IncludeHiddenColumns?: boolean;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -10002,7 +10002,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xlsx.toPng': {
@@ -10048,7 +10048,7 @@ export type ConvertapiOperationInputs = {
 		ImageWidth?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xlsx.toTiff': {
@@ -10096,7 +10096,7 @@ export type ConvertapiOperationInputs = {
 		MultiPage?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xlsx.toWebp': {
@@ -10144,7 +10144,7 @@ export type ConvertapiOperationInputs = {
 		ImageQuality?: number;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xlsx.toXlsx': {
@@ -10156,7 +10156,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xltx.toPdf': {
@@ -10212,7 +10212,7 @@ export type ConvertapiOperationInputs = {
 		Pdfa?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'xml.toDocx': {
@@ -10228,7 +10228,7 @@ export type ConvertapiOperationInputs = {
 		UpdateReferences?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'zip.extract': {
@@ -10238,7 +10238,7 @@ export type ConvertapiOperationInputs = {
 		Password?: string;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 	};
 	'zugferd.toPeppol': {
@@ -10248,7 +10248,7 @@ export type ConvertapiOperationInputs = {
 		FileName?: string;
 		/** Sets the password to open protected documents. */
 		Password?: string;
-		/** true stores each result on ConvertAPI for 3 hours and returns its `Url` (which downloads without a token) and `FileId`; false returns the file inline as Base64 `FileData`. Corsair sends true unless set. */
+		/** When the `StoreFile` parameter is set to `True`, your converted file is written to ConvertAPI’s encrypted, temporary storage and made available via a time-limited secure download URL, valid for up to 3 hours. After this period, the file is permanently deleted. When `StoreFile` is `False`, the… */
 		StoreFile?: boolean;
 		/** Conversion timeout in seconds. */
 		Timeout?: number;
@@ -11733,65 +11733,65 @@ export type ConvertapiOperationOutputs = {
 			FileData?: string | null;
 		}> | null;
 	};
-	'file.toMd': {
-		/** This amount will be deducted from your balance after the conversion. */
-		ConversionCost?: number | null;
-		Files?: Array<{
-			/** Name of the converted file. */
-			FileName?: string | null;
-			/** File type (file name extension) */
-			FileExt?: string | null;
-			/** File size */
-			FileSize?: number | null;
-			/** File ID */
-			FileId?: string | null;
-			/** File URL */
-			Url?: string | null;
-			/** Base64 encoded file data */
-			FileData?: string | null;
-		}> | null;
-	};
-	'file.toPdf': {
-		/** This amount will be deducted from your balance after the conversion. */
-		ConversionCost?: number | null;
-		Files?: Array<{
-			/** Name of the converted file. */
-			FileName?: string | null;
-			/** File type (file name extension) */
-			FileExt?: string | null;
-			/** File size */
-			FileSize?: number | null;
-			/** File ID */
-			FileId?: string | null;
-			/** File URL */
-			Url?: string | null;
-			/** Base64 encoded file data */
-			FileData?: string | null;
-		}> | null;
-	};
-	'file.toZip': {
-		/** This amount will be deducted from your balance after the conversion. */
-		ConversionCost?: number | null;
-		Files?: Array<{
-			/** Name of the converted file. */
-			FileName?: string | null;
-			/** File type (file name extension) */
-			FileExt?: string | null;
-			/** File size */
-			FileSize?: number | null;
-			/** File ID */
-			FileId?: string | null;
-			/** File URL */
-			Url?: string | null;
-			/** Base64 encoded file data */
-			FileData?: string | null;
-		}> | null;
-	};
 	'files.delete': {
 		/** ConvertAPI accepted the call; it answered with no body. */
 		success: true;
 	};
 	'files.download': FileOutput;
+	'files.toMd': {
+		/** This amount will be deducted from your balance after the conversion. */
+		ConversionCost?: number | null;
+		Files?: Array<{
+			/** Name of the converted file. */
+			FileName?: string | null;
+			/** File type (file name extension) */
+			FileExt?: string | null;
+			/** File size */
+			FileSize?: number | null;
+			/** File ID */
+			FileId?: string | null;
+			/** File URL */
+			Url?: string | null;
+			/** Base64 encoded file data */
+			FileData?: string | null;
+		}> | null;
+	};
+	'files.toPdf': {
+		/** This amount will be deducted from your balance after the conversion. */
+		ConversionCost?: number | null;
+		Files?: Array<{
+			/** Name of the converted file. */
+			FileName?: string | null;
+			/** File type (file name extension) */
+			FileExt?: string | null;
+			/** File size */
+			FileSize?: number | null;
+			/** File ID */
+			FileId?: string | null;
+			/** File URL */
+			Url?: string | null;
+			/** Base64 encoded file data */
+			FileData?: string | null;
+		}> | null;
+	};
+	'files.toZip': {
+		/** This amount will be deducted from your balance after the conversion. */
+		ConversionCost?: number | null;
+		Files?: Array<{
+			/** Name of the converted file. */
+			FileName?: string | null;
+			/** File type (file name extension) */
+			FileExt?: string | null;
+			/** File size */
+			FileSize?: number | null;
+			/** File ID */
+			FileId?: string | null;
+			/** File URL */
+			Url?: string | null;
+			/** Base64 encoded file data */
+			FileData?: string | null;
+		}> | null;
+	};
 	'files.upload': {
 		FileName?: string | null;
 		FileExt?: string | null;
@@ -12357,7 +12357,7 @@ export type ConvertapiOperationOutputs = {
 			FileData?: string | null;
 		}> | null;
 	};
-	'image.moderate': {
+	'images.join': {
 		/** This amount will be deducted from your balance after the conversion. */
 		ConversionCost?: number | null;
 		Files?: Array<{
@@ -12375,7 +12375,7 @@ export type ConvertapiOperationOutputs = {
 			FileData?: string | null;
 		}> | null;
 	};
-	'images.join': {
+	'images.moderate': {
 		/** This amount will be deducted from your balance after the conversion. */
 		ConversionCost?: number | null;
 		Files?: Array<{

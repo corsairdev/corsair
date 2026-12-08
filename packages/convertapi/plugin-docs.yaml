@@ -5,8 +5,10 @@ displayName: ConvertAPI
 domain: convertapi.com
 description: "Convert and process files with ConvertAPI: Office, PDF, image, email, eBook, CAD and other formats (333 converters), plus PDF tools (merge, split, compress, OCR, protect, redact, watermark, fill forms), file storage and account usage, through the ConvertAPI REST API v2."
 recommendedAuth: api_key
+factory:
+  note: "To pin a data center, store `region` with the token: `pnpm corsair setup --plugin=convertapi api_key=... region=eu` (eu, uk, us, ca, as, jp or au; unset routes to the nearest one). Without a store, pass `convertapi({ key, region })`."
 overviewNote: |
-  Every call uses one ConvertAPI token. Each converter is one operation named by its source format: `docx.toPdf` is `POST /convert/docx/to/pdf`, and tool converters use a verb (`pdf.merge`, `pdf.compress`, `pdf.ocr`). A file field takes a public URL, a ConvertAPI File ID, or the file content ({base64, filename}); URLs and File IDs are sent as they are, for ConvertAPI to fetch. Each conversion deducts its `ConversionCost` from the account (the free trial has 250 conversions), so every converter is marked destructive. Corsair sends `StoreFile: true` unless you set it to false, so results come back as a `Url` and `FileId` kept for 3 hours instead of inline Base64; chain conversions by passing the FileId on. files.upload stores a file for 3 hours without spending conversions. A stored `Url` downloads without a token until the file is deleted or expires, so files.delete a result once it has been fetched. An API token also reads account.get and account.listStatistics (ConvertAPI documents the master token for them). Requests go to v2.convertapi.com, which routes to the nearest data center; set the plugin's baseUrl to a regional host (for example https://eu-v2.convertapi.com) to pin one. ConvertAPI sends no webhooks.
+  Every call uses one ConvertAPI token. Each converter is one operation named by its source format: `docx.toPdf` is `POST /convert/docx/to/pdf`, and tool converters use a verb (`pdf.merge`, `pdf.compress`, `pdf.ocr`). A file field takes a public URL, a ConvertAPI File ID, or the file content ({base64, filename}); URLs and File IDs are sent as they are, for ConvertAPI to fetch. Each conversion deducts its `ConversionCost` from the account (the free trial has 250 conversions), so every converter is marked destructive. Results come back inline as Base64 `FileData` by default (ConvertAPI's default: nothing is stored). Set `StoreFile: true` to get a `Url` and `FileId` kept for 3 hours instead, for large files or to chain conversions by passing the FileId on. A stored `Url` downloads without a token until the file is deleted or expires, so files.delete a result once it has been fetched. files.upload stores a file for 3 hours without spending conversions. An API token also reads account.get and account.listStatistics (ConvertAPI documents the master token for them). Requests go to v2.convertapi.com, which routes to the nearest data center; a `region` stored with the connected account (eu, uk, us, ca, as, jp or au) pins one, for example eu-v2.convertapi.com, ConvertAPI's GDPR instance. ConvertAPI sends no webhooks.
 examples:
   read:
     path: info.canConvert
@@ -181,16 +183,16 @@ apiExamples:
     args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
   facturx.toPeppol:
     args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
-  file.toMd:
-    args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
-  file.toPdf:
-    args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
-  file.toZip:
-    args: {"Files": ["dfaca13bc861c529d00d22cfacf71c63", "d57646acef91155eb7a57376e9cf8d55"]}
   files.delete:
     args: {"fileId": "25811safe8e61dd3f51ef00ee5f58b92"}
   files.download:
     args: {"fileId": "25811safe8e61dd3f51ef00ee5f58b92"}
+  files.toMd:
+    args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
+  files.toPdf:
+    args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
+  files.toZip:
+    args: {"Files": ["dfaca13bc861c529d00d22cfacf71c63", "d57646acef91155eb7a57376e9cf8d55"]}
   files.upload:
     args: {"url": "https://calibre-ebook.com/downloads/demos/demo.docx", "filename": "demo.docx"}
   gif.toGif:
@@ -255,10 +257,10 @@ apiExamples:
     args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
   ico.toWebp:
     args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
-  image.moderate:
-    args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
   images.join:
     args: {"Files": ["dfaca13bc861c529d00d22cfacf71c63", "d57646acef91155eb7a57376e9cf8d55"]}
+  images.moderate:
+    args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
   images.toPdf:
     args: {"Files": ["dfaca13bc861c529d00d22cfacf71c63", "d57646acef91155eb7a57376e9cf8d55"]}
   info.canConvert:

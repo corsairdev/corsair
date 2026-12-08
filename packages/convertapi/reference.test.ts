@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { resolveConvertapiBase } from './client';
 import { convertapiOperationFor } from './endpoints/openapi-schema';
 import { conversionTimeoutMs } from './endpoints/operations';
 import { errorHandlers } from './error-handlers';
@@ -79,9 +80,36 @@ function noFetch() {
 	});
 }
 
-// llms.txt "Response Format": a stored result is a Url and a FileId. Corsair sends
-// StoreFile true unless the caller sets it.
-it('converts a PDF sent as content and stores the result by default', async () => {
+// llms.txt "Response Format": by default (StoreFile false, the spec's default) the file
+// comes back inline; Corsair sends no StoreFile unless the caller sets it.
+it('converts a DOCX sent as content and returns the file inline by default', async () => {
+	const inline = {
+		ConversionCost: 2,
+		Files: [
+			{
+				FileName: 'my_file.pdf',
+				FileSize: 523672,
+				FileData: '--Base64 encoded file content--',
+			},
+		],
+	};
+	expectCall(
+		'POST',
+		`${BASE}/convert/docx/to/pdf`,
+		Response.json(inline),
+		async (body) => {
+			expect(await partsOf(body)).toEqual({
+				File: { file: true, name: 'my_file.doc', text: 'PK\u0003\u0004\u0014' },
+			});
+		},
+	);
+	await expect(
+		api.docx.toPdf({ File: { base64: CONTENT, filename: 'my_file.doc' } }),
+	).resolves.toEqual(inline);
+});
+
+// llms.txt "Response Format": with StoreFile true a result is a Url and a FileId.
+it('stores the result when StoreFile is true', async () => {
 	const stored = {
 		ConversionCost: 4,
 		Files: [
@@ -105,12 +133,15 @@ it('converts a PDF sent as content and stores the result by default', async () =
 		},
 	);
 	await expect(
-		api.pdf.toJpg({ File: { base64: CONTENT, filename: 'my_file.pdf' } }),
+		api.pdf.toJpg({
+			File: { base64: CONTENT, filename: 'my_file.pdf' },
+			StoreFile: true,
+		}),
 	).resolves.toEqual(stored);
 });
 
 // llms.txt "Response Format": with StoreFile false the file comes back inline.
-it('returns the file inline when StoreFile is false', async () => {
+it('sends an explicit StoreFile false', async () => {
 	const inline = {
 		ConversionCost: 2,
 		Files: [
@@ -145,10 +176,7 @@ it('sends a File ID or a URL as text, not as a download', async () => {
 		`${BASE}/convert/docx/to/pdf`,
 		Response.json({ ConversionCost: 1, Files: [] }),
 		async (body) => {
-			expect(await partsOf(body)).toEqual({
-				File: UPLOADED,
-				StoreFile: 'true',
-			});
+			expect(await partsOf(body)).toEqual({ File: UPLOADED });
 		},
 	);
 	await api.docx.toPdf({ File: UPLOADED });
@@ -176,11 +204,10 @@ it('zips stored results by File ID with indexed parts', async () => {
 				'Files[0]': STORED[0],
 				'Files[1]': STORED[1],
 				'Files[2]': STORED[2],
-				StoreFile: 'true',
 			});
 		},
 	);
-	await api.file.toZip({ Files: STORED });
+	await api.files.toZip({ Files: STORED });
 });
 
 it('merges PDFs sent as content, each in its own indexed part', async () => {
@@ -445,4 +472,70 @@ it('waits for a conversion as long as its Timeout', () => {
 	expect(
 		conversionTimeoutMs(convertapiOperationFor('info.canConvert'), {}),
 	).toBeUndefined();
+});
+
+// Rule 17: `file` converters sit with the `files` storage routes, `image` with `images`.
+it('groups converters with the storage and image routes of the same noun', async () => {
+	expect(Object.keys(api)).not.toContain('file');
+	expect(Object.keys(api)).not.toContain('image');
+	expectCall(
+		'POST',
+		`${BASE}/convert/image/to/moderate`,
+		Response.json({ ConversionCost: 1, Files: [] }),
+		async (body) => {
+			expect(await partsOf(body)).toEqual({ File: UPLOADED });
+		},
+	);
+	await api.images.moderate({ File: UPLOADED });
+});
+
+// https://www.convertapi.com/docs/servers-location: one host per data center (rule 13, X19).
+it("sends a named tenant to its stored region, not the plugin's", async () => {
+	const get_region = async () => 'eu';
+	await expect(
+		resolveConvertapiBase({
+			key: KEY,
+			tenantId: 'acme',
+			options: { region: 'us', baseUrl: 'https://proxy.example.com' },
+			keys: { get_region },
+		}),
+	).resolves.toBe('https://eu-v2.convertapi.com');
+	await expect(
+		resolveConvertapiBase({
+			key: KEY,
+			tenantId: 'acme',
+			options: { region: 'us' },
+			keys: { get_region: async () => null },
+		}),
+	).resolves.toBe(BASE);
+	await expect(
+		resolveConvertapiBase({
+			key: KEY,
+			tenantId: 'default',
+			options: { region: 'jp' },
+			keys: { get_region },
+		}),
+	).resolves.toBe('https://jp-v2.convertapi.com');
+	await expect(
+		resolveConvertapiBase({
+			key: KEY,
+			tenantId: 'acme',
+			options: {},
+			keys: { get_region: async () => 'mars' },
+		}),
+	).rejects.toThrow(
+		'ConvertAPI region must be one of eu, uk, us, ca, as, jp, au, or empty for the nearest data center',
+	);
+});
+
+it('converts through the host of the region the plugin option names', async () => {
+	const regional = createCorsair({
+		plugins: [convertapi({ key: KEY, region: 'eu' })],
+	}).convertapi.api;
+	expectCall(
+		'POST',
+		'https://eu-v2.convertapi.com/convert/docx/to/pdf',
+		Response.json({ ConversionCost: 1, Files: [] }),
+	);
+	await regional.docx.toPdf({ File: UPLOADED });
 });

@@ -14,8 +14,12 @@ export const CONVERTAPI_API_BASE = 'https://v2.convertapi.com';
 
 export const CONVERTAPI_DEFAULT_TIMEOUT_MS = 60_000;
 
-/** Largest file the upload routes send. */
-export const CONVERTAPI_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
+/**
+ * Largest file the upload routes send: the biggest any ConvertAPI plan takes
+ * (Business, 1 GB files: https://www.convertapi.com/llms.txt, "Pricing
+ * Overview"). A smaller plan's own limit is ConvertAPI's to enforce.
+ */
+export const CONVERTAPI_UPLOAD_MAX_BYTES = 1024 * 1024 * 1024;
 
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
@@ -43,7 +47,8 @@ export async function tryGetStoredKey(
 export type ConvertapiCallContext = {
 	key: string;
 	tenantId?: string;
-	options: { baseUrl?: string };
+	options: { baseUrl?: string; region?: string };
+	keys?: { get_region?: () => Promise<string | null | undefined> };
 };
 
 /**
@@ -110,6 +115,55 @@ export function baseUrlOf(ctx: ConvertapiCallContext): string {
 	return configured.replace(/\/+$/, '');
 }
 
+/**
+ * ConvertAPI's data centers (https://www.convertapi.com/docs/servers-location),
+ * each at `<region>-v2.convertapi.com`. Without a region, v2.convertapi.com
+ * routes each request to the nearest one.
+ */
+export const CONVERTAPI_REGIONS = [
+	'eu',
+	'uk',
+	'us',
+	'ca',
+	'as',
+	'jp',
+	'au',
+] as const;
+
+export type ConvertapiRegion = (typeof CONVERTAPI_REGIONS)[number];
+
+/** The host of a region; an empty region is the world-wide host. */
+export function regionalBase(region: string): string {
+	const name = region.trim().toLowerCase();
+	if (name === '') return CONVERTAPI_API_BASE;
+	if (!(CONVERTAPI_REGIONS as readonly string[]).includes(name)) {
+		throw new Error(
+			`ConvertAPI region must be one of ${CONVERTAPI_REGIONS.join(', ')}, or empty for the nearest data center`,
+		);
+	}
+	return `https://${name}-v2.convertapi.com`;
+}
+
+/**
+ * The API base for a call. The default tenant takes the plugin's `baseUrl`
+ * (a proxy), then its `region` option. Every tenant then uses the `region`
+ * stored with its connected account, so the plugin options never override a
+ * named tenant's stored region.
+ */
+export async function resolveConvertapiBase(
+	ctx: ConvertapiCallContext,
+): Promise<string> {
+	if ((ctx.tenantId ?? 'default') === 'default') {
+		if (ctx.options.baseUrl?.trim()) return baseUrlOf(ctx);
+		if (ctx.options.region) return regionalBase(ctx.options.region);
+	}
+	const getRegion = ctx.keys?.get_region;
+	const stored = getRegion
+		? await tryGetStoredKey(() => getRegion())
+		: undefined;
+	return regionalBase(stored ?? '');
+}
+
 function configFor(base: string, key: string, timeoutMs?: number) {
 	return {
 		BASE: base,
@@ -163,7 +217,7 @@ export async function makeConvertapiRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('convertapi', 'api_key');
 	}
-	const base = baseUrlOf(ctx);
+	const base = await resolveConvertapiBase(ctx);
 	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,

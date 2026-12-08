@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import type { ConvertapiRegion } from './client';
 import { tryGetStoredKey } from './client';
 import {
 	convertapiEndpointSchemas,
@@ -32,6 +33,12 @@ export type ConvertapiPluginOptions = {
 	 * Override the ConvertAPI API base URL for the default tenant, for example to use a proxy.
 	 */
 	baseUrl?: string;
+	/**
+	 * Pin the default tenant to one ConvertAPI data center: eu, uk, us, ca, as,
+	 * jp or au (`<region>-v2.convertapi.com`). Other tenants use the `region`
+	 * stored with their connected account. Unset: the nearest data center.
+	 */
+	region?: ConvertapiRegion;
 	hooks?: InternalConvertapiPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof convertapiEndpointsNested>;
@@ -39,7 +46,9 @@ export type ConvertapiPluginOptions = {
 
 /** One API key per connected account, sent in the `Authorization` header. */
 export const convertapiAuthConfig = {
-	api_key: {},
+	// An optional `region` (eu, uk, us, ca, as, jp or au) pins the account's
+	// requests to one data center; empty means the nearest one.
+	api_key: { account: ['region'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type ConvertapiContext = CorsairPluginContext<

@@ -6,7 +6,7 @@ description: "Convert and process files with ConvertAPI: Office, PDF, image, ema
 
 Use **ConvertAPI** through Corsair: one client, typed API calls.
 
-Every call uses one ConvertAPI token. Each converter is one operation named by its source format: `docx.toPdf` is `POST /convert/docx/to/pdf`, and tool converters use a verb (`pdf.merge`, `pdf.compress`, `pdf.ocr`). A file field takes a public URL, a ConvertAPI File ID, or the file content (&#123;base64, filename&#125;); URLs and File IDs are sent as they are, for ConvertAPI to fetch. Each conversion deducts its `ConversionCost` from the account (the free trial has 250 conversions), so every converter is marked destructive. Corsair sends `StoreFile: true` unless you set it to false, so results come back as a `Url` and `FileId` kept for 3 hours instead of inline Base64; chain conversions by passing the FileId on. files.upload stores a file for 3 hours without spending conversions. A stored `Url` downloads without a token until the file is deleted or expires, so files.delete a result once it has been fetched. An API token also reads account.get and account.listStatistics (ConvertAPI documents the master token for them). Requests go to v2.convertapi.com, which routes to the nearest data center; set the plugin's baseUrl to a regional host (for example https://eu-v2.convertapi.com) to pin one. ConvertAPI sends no webhooks.
+Every call uses one ConvertAPI token. Each converter is one operation named by its source format: `docx.toPdf` is `POST /convert/docx/to/pdf`, and tool converters use a verb (`pdf.merge`, `pdf.compress`, `pdf.ocr`). A file field takes a public URL, a ConvertAPI File ID, or the file content (&#123;base64, filename&#125;); URLs and File IDs are sent as they are, for ConvertAPI to fetch. Each conversion deducts its `ConversionCost` from the account (the free trial has 250 conversions), so every converter is marked destructive. Results come back inline as Base64 `FileData` by default (ConvertAPI's default: nothing is stored). Set `StoreFile: true` to get a `Url` and `FileId` kept for 3 hours instead, for large files or to chain conversions by passing the FileId on. A stored `Url` downloads without a token until the file is deleted or expires, so files.delete a result once it has been fetched. files.upload stores a file for 3 hours without spending conversions. An API token also reads account.get and account.listStatistics (ConvertAPI documents the master token for them). Requests go to v2.convertapi.com, which routes to the nearest data center; a `region` stored with the connected account (eu, uk, us, ca, as, jp or au) pins one, for example eu-v2.convertapi.com, ConvertAPI's GDPR instance. ConvertAPI sends no webhooks.
 
 **What you get:**
 
@@ -67,6 +67,8 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tab title="API Key (Recommended)">
 
 Store the ConvertAPI API key before the first call: `pnpm corsair setup --plugin=convertapi --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+To pin a data center, store `region` with the token: `pnpm corsair setup --plugin=convertapi api_key=... region=eu` (eu, uk, us, ca, as, jp or au; unset routes to the nearest one). Without a store, pass `convertapi({ key, region })`.
 
 ```ts
 convertapi()
