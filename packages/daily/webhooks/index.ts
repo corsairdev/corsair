@@ -80,7 +80,7 @@ function removeMeetingContent<T>(value: T): T {
 			Object.entries(value)
 				.filter(
 					([key]) =>
-						!/recording_url|download_link|transcript(?:_url|_text)?$|^(?:email|user_name|phone_number|sip_uri|hmac)$/i.test(
+						!/recording_url|download_link|transcript(?:_url|_text)?$|^(?:email|user_name|phone_number|sip_uri|hmac|destination|origin|userData|user_data)$/i.test(
 							key,
 						),
 				)

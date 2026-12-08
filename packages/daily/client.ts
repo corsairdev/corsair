@@ -1,3 +1,4 @@
+import { STATUS_CODES } from 'node:http';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -221,7 +222,11 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
-	const message = dailyErrorMessage(error.status, '', body).replace(
+	const message = dailyErrorMessage(
+		error.status,
+		STATUS_CODES[error.status] ?? '',
+		body,
+	).replace(
 		/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,
 		'[email]',
 	);
@@ -450,7 +455,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				: text.split(item.text).join(REDACTED);
 		}
 		return text.replace(
-			/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,
+			/"(?:[^"\\\r\n]|\\.)+"@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,
 			REDACTED,
 		);
 	}

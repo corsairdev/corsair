@@ -1385,12 +1385,14 @@
           "userSessionId": {
             "type": "string",
             "description": "Filters by this user ID (aka \"participant ID\"). Required if `mtgSessionId` is not present in the request",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minLength": 1
           },
           "mtgSessionId": {
             "type": "string",
             "description": "Filters by this Session ID. Required if `userSessionId` is not present in the request",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minLength": 1
           },
           "logLevel": {
             "type": "string",
@@ -4746,47 +4748,76 @@
                 "type": "string",
                 "description": "Whether the streaming endpoint is `rtmp` or `hls`."
               },
-              "hls_config['storage']['path']": {
-                "type": "string",
-                "description": "The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`.",
-                "deprecated": true
-              },
-              "hls_config['storage']['path_template']": {
-                "type": "string",
-                "description": "`path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) - `room_name`: The name of the room which is getting recorded (optional) - `mtg_session_id`: The ID of the meeting session which is getting recorded (optional) - `instance_id`: The instance ID of the recording (optional) - `live_streaming_id`: The ID of the live streaming in our DB (optional) The restrictions for defining a recording template are as follows: - The maximum size of the template is 1024 characters - Each replacement parameter should be placed within a curly bracket (e.g., `{domain_name}`) - Only alphanumeric characters `(0-9, A-Z, a-z)` and `.`, `/`, `-`, `_` are valid within the template Examples - Example domain: \"myDomain\" - Example room: \"myRoom\" - example hls bucket: \"HLS_S3_BUCKET\" Example 1: - Template: `my-hls-{domain_name}-{epoch_time}` - Resulting path of master.m3u8: `s3://HLS_S3_BUCKET/my-hls-myDomain-1675842936274/master.m3u8` Example 2: - Template: `{room_name}/{instance_id}/` - Resulting path of master.m3u8: `myRoom/d529cd2f-fbcc-4fb7-b2c0-c4995b1162b6/master.m3u8`"
-              },
-              "hls_config['save_hls_recording']": {
-                "type": "boolean",
-                "description": "If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live."
-              },
-              "hls_config['variants']": {
-                "type": "array",
-                "description": "An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution. All other variants must be less than or equal to 720p. - A maximum of four variants can be specified, other than iframe-only stream - We do not support iframe-only variant, at least one full-stream variant is required",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "width": {
-                      "type": "number",
-                      "description": "Output width. Min: `32`. Max: `1920`."
-                    },
-                    "height": {
-                      "type": "number",
-                      "description": "Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width."
-                    },
-                    "fps": {
-                      "type": "number",
-                      "description": "Output FPS. Min: `1`. Max: `30`."
-                    },
-                    "bitrate": {
-                      "type": "number",
-                      "description": "Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`."
-                    },
-                    "iframe_only": {
-                      "type": "boolean",
-                      "description": "Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored."
+              "hls_config": {
+                "type": "object",
+                "properties": {
+                  "storage": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`.",
+                        "deprecated": true
+                      },
+                      "path_template": {
+                        "type": "string",
+                        "description": "`path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) - `room_name`: The name of the room which is getting recorded (optional) - `mtg_session_id`: The ID of the meeting session which is getting recorded (optional) - `instance_id`: The instance ID of the recording (optional) - `live_streaming_id`: The ID of the live streaming in our DB (optional) The restrictions for defining a recording template are as follows: - The maximum size of the template is 1024 characters - Each replacement parameter should be placed within a curly bracket (e.g., `{domain_name}`) - Only alphanumeric characters `(0-9, A-Z, a-z)` and `.`, `/`, `-`, `_` are valid within the template Examples - Example domain: \"myDomain\" - Example room: \"myRoom\" - example hls bucket: \"HLS_S3_BUCKET\" Example 1: - Template: `my-hls-{domain_name}-{epoch_time}` - Resulting path of master.m3u8: `s3://HLS_S3_BUCKET/my-hls-myDomain-1675842936274/master.m3u8` Example 2: - Template: `{room_name}/{instance_id}/` - Resulting path of master.m3u8: `myRoom/d529cd2f-fbcc-4fb7-b2c0-c4995b1162b6/master.m3u8`"
+                      },
+                      "bucket_name": {
+                        "type": "string"
+                      },
+                      "bucket_region": {
+                        "type": "string"
+                      },
+                      "assume_role_arn": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "save_hls_recording": {
+                    "type": "boolean",
+                    "description": "If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live."
+                  },
+                  "variants": {
+                    "type": "array",
+                    "description": "An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution. All other variants must be less than or equal to 720p. - A maximum of four variants can be specified, other than iframe-only stream - We do not support iframe-only variant, at least one full-stream variant is required",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "width": {
+                          "type": "number",
+                          "description": "Output width. Min: `32`. Max: `1920`."
+                        },
+                        "height": {
+                          "type": "number",
+                          "description": "Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width."
+                        },
+                        "fps": {
+                          "type": "number",
+                          "description": "Output FPS. Min: `1`. Max: `30`."
+                        },
+                        "bitrate": {
+                          "type": "number",
+                          "description": "Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`."
+                        },
+                        "iframe_only": {
+                          "type": "boolean",
+                          "description": "Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored."
+                        }
+                      }
                     }
                   }
                 }
+              },
+              "rtmp_config": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
               }
             }
           }
@@ -5528,47 +5559,76 @@
                 "type": "string",
                 "description": "Whether the streaming endpoint is `rtmp` or `hls`."
               },
-              "hls_config['storage']['path']": {
-                "type": "string",
-                "description": "The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`.",
-                "deprecated": true
-              },
-              "hls_config['storage']['path_template']": {
-                "type": "string",
-                "description": "`path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) - `room_name`: The name of the room which is getting recorded (optional) - `mtg_session_id`: The ID of the meeting session which is getting recorded (optional) - `instance_id`: The instance ID of the recording (optional) - `live_streaming_id`: The ID of the live streaming in our DB (optional) The restrictions for defining a recording template are as follows: - The maximum size of the template is 1024 characters - Each replacement parameter should be placed within a curly bracket (e.g., `{domain_name}`) - Only alphanumeric characters `(0-9, A-Z, a-z)` and `.`, `/`, `-`, `_` are valid within the template Examples - Example domain: \"myDomain\" - Example room: \"myRoom\" - example hls bucket: \"HLS_S3_BUCKET\" Example 1: - Template: `my-hls-{domain_name}-{epoch_time}` - Resulting path of master.m3u8: `s3://HLS_S3_BUCKET/my-hls-myDomain-1675842936274/master.m3u8` Example 2: - Template: `{room_name}/{instance_id}/` - Resulting path of master.m3u8: `myRoom/d529cd2f-fbcc-4fb7-b2c0-c4995b1162b6/master.m3u8`"
-              },
-              "hls_config['save_hls_recording']": {
-                "type": "boolean",
-                "description": "If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live."
-              },
-              "hls_config['variants']": {
-                "type": "array",
-                "description": "An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution. All other variants must be less than or equal to 720p. - A maximum of four variants can be specified, other than iframe-only stream - We do not support iframe-only variant, at least one full-stream variant is required",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "width": {
-                      "type": "number",
-                      "description": "Output width. Min: `32`. Max: `1920`."
-                    },
-                    "height": {
-                      "type": "number",
-                      "description": "Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width."
-                    },
-                    "fps": {
-                      "type": "number",
-                      "description": "Output FPS. Min: `1`. Max: `30`."
-                    },
-                    "bitrate": {
-                      "type": "number",
-                      "description": "Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`."
-                    },
-                    "iframe_only": {
-                      "type": "boolean",
-                      "description": "Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored."
+              "hls_config": {
+                "type": "object",
+                "properties": {
+                  "storage": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`.",
+                        "deprecated": true
+                      },
+                      "path_template": {
+                        "type": "string",
+                        "description": "`path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) - `room_name`: The name of the room which is getting recorded (optional) - `mtg_session_id`: The ID of the meeting session which is getting recorded (optional) - `instance_id`: The instance ID of the recording (optional) - `live_streaming_id`: The ID of the live streaming in our DB (optional) The restrictions for defining a recording template are as follows: - The maximum size of the template is 1024 characters - Each replacement parameter should be placed within a curly bracket (e.g., `{domain_name}`) - Only alphanumeric characters `(0-9, A-Z, a-z)` and `.`, `/`, `-`, `_` are valid within the template Examples - Example domain: \"myDomain\" - Example room: \"myRoom\" - example hls bucket: \"HLS_S3_BUCKET\" Example 1: - Template: `my-hls-{domain_name}-{epoch_time}` - Resulting path of master.m3u8: `s3://HLS_S3_BUCKET/my-hls-myDomain-1675842936274/master.m3u8` Example 2: - Template: `{room_name}/{instance_id}/` - Resulting path of master.m3u8: `myRoom/d529cd2f-fbcc-4fb7-b2c0-c4995b1162b6/master.m3u8`"
+                      },
+                      "bucket_name": {
+                        "type": "string"
+                      },
+                      "bucket_region": {
+                        "type": "string"
+                      },
+                      "assume_role_arn": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "save_hls_recording": {
+                    "type": "boolean",
+                    "description": "If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live."
+                  },
+                  "variants": {
+                    "type": "array",
+                    "description": "An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution. All other variants must be less than or equal to 720p. - A maximum of four variants can be specified, other than iframe-only stream - We do not support iframe-only variant, at least one full-stream variant is required",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "width": {
+                          "type": "number",
+                          "description": "Output width. Min: `32`. Max: `1920`."
+                        },
+                        "height": {
+                          "type": "number",
+                          "description": "Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width."
+                        },
+                        "fps": {
+                          "type": "number",
+                          "description": "Output FPS. Min: `1`. Max: `30`."
+                        },
+                        "bitrate": {
+                          "type": "number",
+                          "description": "Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`."
+                        },
+                        "iframe_only": {
+                          "type": "boolean",
+                          "description": "Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored."
+                        }
+                      }
                     }
                   }
                 }
+              },
+              "rtmp_config": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
               }
             }
           },

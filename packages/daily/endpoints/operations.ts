@@ -384,7 +384,7 @@ export function createDailyOperation<Id extends DailyOperationId>(
 			// A route that may answer with no body is read as bytes: core turns
 			// both an empty body and JSON it can't decode into `undefined`, and
 			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
+			...(operation.response === 'json' || operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
@@ -494,14 +494,9 @@ export function createDailyOperation<Id extends DailyOperationId>(
 				nextCursor: nextCursorFrom(id, paging.header, page.header),
 			};
 		} else {
-			let result = await makeDailyRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Daily answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(`Daily ${id} answered with an HTML page, not JSON`);
-			}
-			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
+			const result = decodeMaybeEmpty(id, await makeDailyRequest(ctx, request));
+			if (result === EMPTY && !operation.emptyOk) {
+				throw new Error(`Daily ${id} did not return JSON`);
 			}
 			response = result === EMPTY ? { success: true } : result;
 		}

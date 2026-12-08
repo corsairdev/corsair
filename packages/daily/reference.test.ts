@@ -1,5 +1,5 @@
 import { ApiError } from 'corsair/http';
-import { createDailyOperation } from './endpoints';
+import { createDailyOperation, getDailyInputSchema } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { DailyContext } from './index';
 
@@ -150,4 +150,44 @@ it('uses the documented room delete route and acknowledgement', async () => {
 		createDailyOperation('rooms.delete')(context, { room_name: 'my-room' }),
 	).resolves.toEqual({ deleted: true, name: 'my-room' });
 	expectCall(fetch, 0, 'DELETE', 'https://api.daily.co/v1/rooms/my-room');
+});
+
+it('keeps a safe status reason when a gateway returns HTML', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response('<html>upstream</html>', { status: 502 }),
+		);
+	await expect(
+		createDailyOperation('rooms.list')(context, {}),
+	).rejects.toMatchObject({ status: 502, message: 'Daily 502: Bad Gateway' });
+});
+
+it('redacts a quoted email address in the provider error body and message', async () => {
+	const detail = 'No access for "alice smith"@northwind.test';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply(403, { detail }));
+	await expect(
+		createDailyOperation('rooms.list')(context, {}),
+	).rejects.toMatchObject({
+		message: 'Daily 403: No access for [REDACTED]',
+		body: { detail: 'No access for [REDACTED]' },
+	});
+});
+
+it('rejects a plain text gateway page on a JSON route', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('upstream unavailable'));
+	await expect(
+		createDailyOperation('sessions.getData')(context, { room_name: 'hello' }),
+	).rejects.toThrow(/not JSON/);
+});
+
+it('requires a nonempty session filter before listing logs', () => {
+	const schema = getDailyInputSchema('logs.list');
+	expect(schema.safeParse({ userSessionId: '' }).success).toBe(false);
+	expect(
+		schema.safeParse({ mtgSessionId: 'f2aa1ade-ff80-464c-b46e-50ffa577d48d' })
+			.success,
+	).toBe(true);
 });

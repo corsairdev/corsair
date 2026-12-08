@@ -431,25 +431,35 @@ export type DailyRoomPropertiesInput = {
 		name?: string;
 		/** Whether the streaming endpoint is `rtmp` or `hls`. */
 		type?: string;
-		/** The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`. */
-		"hls_config['storage']['path']"?: string;
-		/** `path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) -… */
-		"hls_config['storage']['path_template']"?: string;
-		/** If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live. */
-		"hls_config['save_hls_recording']"?: boolean;
-		/** An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution.… */
-		"hls_config['variants']"?: Array<{
-			/** Output width. Min: `32`. Max: `1920`. */
-			width?: number;
-			/** Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width. */
-			height?: number;
-			/** Output FPS. Min: `1`. Max: `30`. */
-			fps?: number;
-			/** Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`. */
-			bitrate?: number;
-			/** Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored. */
-			iframe_only?: boolean;
-		}>;
+		hls_config?: {
+			storage?: {
+				/** The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`. */
+				path?: string;
+				/** `path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) -… */
+				path_template?: string;
+				bucket_name?: string;
+				bucket_region?: string;
+				assume_role_arn?: string;
+			};
+			/** If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live. */
+			save_hls_recording?: boolean;
+			/** An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution.… */
+			variants?: Array<{
+				/** Output width. Min: `32`. Max: `1920`. */
+				width?: number;
+				/** Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width. */
+				height?: number;
+				/** Output FPS. Min: `1`. Max: `30`. */
+				fps?: number;
+				/** Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`. */
+				bitrate?: number;
+				/** Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored. */
+				iframe_only?: boolean;
+			}>;
+		};
+		rtmp_config?: {
+			url?: string;
+		};
 	}> | null;
 	permissions?: DailyPermissionsInput;
 	/** Configures SIP dial-in for the room. When set, Daily provisions a SIP endpoint and returns a `sip_uri` you can use to route inbound SIP calls into the room. */
@@ -641,25 +651,35 @@ export type DailyDailyRoomConfig = {
 		name?: string | null;
 		/** Whether the streaming endpoint is `rtmp` or `hls`. */
 		type?: string | null;
-		/** The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`. */
-		"hls_config['storage']['path']"?: string | null;
-		/** `path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) -… */
-		"hls_config['storage']['path_template']"?: string | null;
-		/** If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live. */
-		"hls_config['save_hls_recording']"?: boolean | null;
-		/** An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution.… */
-		"hls_config['variants']"?: Array<{
-			/** Output width. Min: `32`. Max: `1920`. */
-			width?: number | null;
-			/** Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width. */
-			height?: number | null;
-			/** Output FPS. Min: `1`. Max: `30`. */
-			fps?: number | null;
-			/** Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`. */
-			bitrate?: number | null;
-			/** Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored. */
-			iframe_only?: boolean | null;
-		}> | null;
+		hls_config?: {
+			storage?: {
+				/** The `s3Key` path prefix for where to store the recordings. Therefore, the final final master.m3u8 path template is `<bucket_name>/<path>/<mtgSessionId>/master.m3u8`, i.e. `hls_config['storage']['bucket_name']/hls_config['storage']['path']/<mtgSessionId>/master.m3u8`. */
+				path?: string | null;
+				/** `path_template` is made up of a replacement string with prefixes, suffixes, or both. `path_template` without replacement string is also valid. The currently supported replacements are: - `epoch_time`: The epoch time in seconds (optional) - `domain_name`: Your Daily domain (optional) -… */
+				path_template?: string | null;
+				bucket_name?: string | null;
+				bucket_region?: string | null;
+				assume_role_arn?: string | null;
+			} | null;
+			/** If `true`, the live stream will be saved as a recording after streaming has ended. If `false`, the stream is available only until the streaming is live. */
+			save_hls_recording?: boolean | null;
+			/** An optional array of variants to generate for HLS. For most use cases this property can be omitted as Daily uses sensible defaults. The array defines the resolution, FPS, and bitrate for each variant. The following limitations apply: - There can be a maximum of one variant with 1080p resolution.… */
+			variants?: Array<{
+				/** Output width. Min: `32`. Max: `1920`. */
+				width?: number | null;
+				/** Output height. Min: `32`. Max: `1920`. For portrait mode, the height can be greater than the width. */
+				height?: number | null;
+				/** Output FPS. Min: `1`. Max: `30`. */
+				fps?: number | null;
+				/** Bitrate in kilobits per second (kbps). Min: `100`. Max: `5000`. */
+				bitrate?: number | null;
+				/** Whether this variant is iframe-only. One iframe is generated for each segment. If `true`, the `fps` property is ignored. */
+				iframe_only?: boolean | null;
+			}> | null;
+		} | null;
+		rtmp_config?: {
+			url?: string | null;
+		} | null;
 	}> | null;
 	permissions?: DailyPermissions | null;
 	/** Read-only. The SIP URI(s) provisioned for this room after setting the `sip` property. Use `endpoint` (and `extra_endpoints` when `num_endpoints > 1`) to route inbound SIP calls to this room. */
@@ -1206,7 +1226,10 @@ export type DailyOperationInputs = {
 		limit?: number;
 		/** Number of records to skip before returning results */
 		offset?: number;
-	};
+	} & (
+		| { userSessionId: string; mtgSessionId?: string }
+		| { userSessionId?: string; mtgSessionId: string }
+	);
 	'logs.listApiRequests': {
 		/** Given the log ID, will return all records after that ID. See [pagination docs](/docs/rest-api#pagination) */
 		starting_after?: string;
