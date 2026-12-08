@@ -23,11 +23,11 @@ pnpm add @corsair-dev/businesscentral
 | `items.get` | `businesscentral.api.items.get` | `read` | Get items in Business Central using the documented API. |
 | `items.list` | `businesscentral.api.items.list` | `read` | List items in Business Central using the documented API. |
 | `items.update` | `businesscentral.api.items.update` | `write` | Update items in Business Central using the documented API. |
-| `purchaseOrders.create` | `businesscentral.api.purchaseOrders.create` | `write` | Create purchase orders. |
+| `purchaseOrders.create` | `businesscentral.api.purchaseOrders.create` | `destructive` | Create purchase orders. |
 | `purchaseOrders.delete` | `businesscentral.api.purchaseOrders.delete` | `destructive` | Delete purchase orders. |
 | `purchaseOrders.get` | `businesscentral.api.purchaseOrders.get` | `read` | Get purchase orders in Business Central using the documented API. |
 | `purchaseOrders.list` | `businesscentral.api.purchaseOrders.list` | `read` | List purchase orders. |
-| `purchaseOrders.update` | `businesscentral.api.purchaseOrders.update` | `write` | Update purchase orders. |
+| `purchaseOrders.update` | `businesscentral.api.purchaseOrders.update` | `destructive` | Update purchase orders. |
 | `salesInvoices.create` | `businesscentral.api.salesInvoices.create` | `write` | Create sales invoices. |
 | `salesInvoices.delete` | `businesscentral.api.salesInvoices.delete` | `destructive` | Delete sales invoices. |
 | `salesInvoices.get` | `businesscentral.api.salesInvoices.get` | `read` | Get sales invoices in Business Central using the documented API. |

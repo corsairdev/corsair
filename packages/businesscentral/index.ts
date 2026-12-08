@@ -38,7 +38,7 @@ export type BusinessCentralPluginOptions = {
 	webhookSecret?: string;
 	webhookHooks?: InternalBusinessCentralPlugin['webhookHooks'];
 	/**
-	 * Override the API base for a trusted proxy or environment.
+	 * Use a trusted API proxy for the default tenant.
 	 */
 	baseUrl?: string;
 	hooks?: InternalBusinessCentralPlugin['hooks'];
@@ -152,12 +152,15 @@ export function businesscentral<const T extends BusinessCentralPluginOptions>(
 		keyBuilder: async (ctx: BusinessCentralKeyBuilderContext, source) => {
 			if (source === 'webhook')
 				return (
-					options.webhookSecret ??
+					((ctx.tenantId ?? 'default') === 'default'
+						? options.webhookSecret
+						: undefined) ??
 					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature())) ??
 					''
 				);
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
+				return options.key;
 
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {

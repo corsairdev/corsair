@@ -157,7 +157,7 @@ export const businesscentralEndpointMeta = {
 		description: 'Update items in Business Central using the documented API.',
 	},
 	'purchaseOrders.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create purchase orders.',
 	},
 	'purchaseOrders.delete': {
@@ -175,7 +175,7 @@ export const businesscentralEndpointMeta = {
 		description: 'List purchase orders.',
 	},
 	'purchaseOrders.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update purchase orders.',
 	},
 	'salesInvoices.create': {

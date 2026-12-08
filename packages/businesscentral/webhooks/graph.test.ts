@@ -18,6 +18,20 @@ const event = {
 const ctx = { key: event.clientState } as BusinessCentralContext;
 
 describe('Business Central webhook delivery', () => {
+	it('accepts a Hub-verified notification with no webhook key', async () => {
+		const { clientState: _clientState, ...notification } = event;
+		await expect(
+			businesscentralWebhooks.records.changed.handler(
+				{} as BusinessCentralContext,
+				{ payload: { value: [notification] }, headers: {}, hubVerified: true },
+			),
+		).resolves.toMatchObject({
+			success: true,
+			statusCode: 200,
+			data: { value: [notification] },
+		});
+	});
+
 	it('routes the vendor sample by subscription and preserves its notification fields', async () => {
 		const body = { value: [event] };
 		expect(matchBusinessCentralWebhook({ headers: {}, body })).toBe(true);
@@ -31,7 +45,11 @@ describe('Business Central webhook delivery', () => {
 				headers: {},
 				payload: body,
 			}),
-		).resolves.toEqual({ success: true, data: { value: [publicEvent] } });
+		).resolves.toEqual({
+			success: true,
+			statusCode: 200,
+			data: { value: [publicEvent] },
+		});
 	});
 
 	it('rejects the wrong client state and rejects deliveries spanning subscriptions', async () => {
@@ -56,11 +74,12 @@ describe('Business Central webhook delivery', () => {
 		};
 		await expect(
 			businesscentralWebhooks.subscriptions.subscriptionValidation.handler(
-				ctx,
-				{ headers: {}, payload: {}, query },
+				{} as BusinessCentralContext,
+				{ headers: {}, payload: {}, query, hubVerified: true },
 			),
 		).resolves.toMatchObject({
 			success: true,
+			statusCode: 200,
 			responseHeaders: { 'content-type': 'text/plain; charset=utf-8' },
 			returnToSender: { validationToken: 'opaque validation token' },
 		});

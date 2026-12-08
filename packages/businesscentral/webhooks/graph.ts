@@ -101,6 +101,7 @@ const subscriptionValidation: CorsairWebhook<
 			};
 		return {
 			success: true,
+			statusCode: 200,
 			returnToSender: parsed.data,
 			responseHeaders: { 'content-type': 'text/plain; charset=utf-8' },
 			data: parsed.data,
@@ -143,6 +144,7 @@ const resourceChanged: CorsairWebhook<
 		}
 		return {
 			success: true,
+			statusCode: 200,
 			data: {
 				...parsed.data,
 				value: parsed.data.value.map(

@@ -45,6 +45,7 @@ export async function tryGetStoredKey(
 export type BusinessCentralCallContext = {
 	key: string;
 	options: { baseUrl?: string };
+	tenantId?: string;
 };
 
 /**
@@ -104,7 +105,10 @@ export type BusinessCentralRequest = {
 
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else BusinessCentral's own. */
 export function baseUrlOf(ctx: BusinessCentralCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
+	const configured =
+		(ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.baseUrl?.trim()
+			: undefined;
 	if (!configured) return BUSINESSCENTRAL_API_BASE;
 	const url = new URL(configured);
 	if (/[?#]/.test(configured))
