@@ -172,7 +172,9 @@ it('creates a private repository with the documented JSON body', async () => {
 		repository_type_str: 'Private',
 		description: 'Build artifacts',
 	});
-	expect(String(fetch.mock.calls[0]?.[0])).toBe(`${API}/v1/repos/${WORKSPACE}/`);
+	expect(String(fetch.mock.calls[0]?.[0])).toBe(
+		`${API}/v1/repos/${WORKSPACE}/`,
+	);
 	expect(fetch.mock.calls[0]?.[1]?.method).toBe('POST');
 	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
 		name: 'Packages',
@@ -317,7 +319,9 @@ it('reads quota percentages as numbers in `raw` and as text in `display`, as Clo
 	await expect(
 		createCloudsmithOperation('quota.get')(ctx(), { owner: WORKSPACE }),
 	).resolves.toEqual(QUOTA);
-	expect(String(fetch.mock.calls[0]?.[0])).toBe(`${API}/v1/quota/${WORKSPACE}/`);
+	expect(String(fetch.mock.calls[0]?.[0])).toBe(
+		`${API}/v1/quota/${WORKSPACE}/`,
+	);
 });
 
 it('reads the quota history with numeric raw percentages', async () => {
@@ -492,7 +496,11 @@ describe('webhooks', () => {
 		'x-cloudsmith-signature': signature,
 		'x-cloudsmith-version': '1.1562.4',
 	});
-	const request = (body: string, signature: string, event = 'package.created') => ({
+	const request = (
+		body: string,
+		signature: string,
+		event = 'package.created',
+	) => ({
 		headers: headers(event, signature),
 		body,
 		rawBody: body,
@@ -517,7 +525,9 @@ describe('webhooks', () => {
 		// Cloudsmith's docs show the digest without the prefix: that form is accepted too.
 		const bare = sign(BODY, SECRET).slice('sha1='.length);
 		expect(verifyCloudsmithSignature(BODY, bare, SECRET)).toBe(true);
-		await expect(handle(SECRET, BODY, sign(BODY, SECRET))).resolves.toMatchObject({
+		await expect(
+			handle(SECRET, BODY, sign(BODY, SECRET)),
+		).resolves.toMatchObject({
 			success: true,
 			data: {
 				data: { name: 'checkout-assets', namespace: WORKSPACE },
@@ -533,9 +543,10 @@ describe('webhooks', () => {
 			success: false,
 			statusCode: 401,
 		});
-		await expect(handle(OTHER_SECRET, BODY, signature)).resolves.toMatchObject(
-			{ success: false, statusCode: 401 },
-		);
+		await expect(handle(OTHER_SECRET, BODY, signature)).resolves.toMatchObject({
+			success: false,
+			statusCode: 401,
+		});
 		await expect(handle(SECRET, BODY, '')).resolves.toMatchObject({
 			success: false,
 			statusCode: 401,
@@ -544,9 +555,11 @@ describe('webhooks', () => {
 
 	it('verifies two webhooks created with different signature keys when both are stored (X13)', async () => {
 		const both = `${SECRET} ${OTHER_SECRET}`;
-		await expect(handle(both, BODY, sign(BODY, SECRET))).resolves.toMatchObject({
-			success: true,
-		});
+		await expect(handle(both, BODY, sign(BODY, SECRET))).resolves.toMatchObject(
+			{
+				success: true,
+			},
+		);
 		await expect(
 			handle(both, BODY, sign(BODY, OTHER_SECRET)),
 		).resolves.toMatchObject({ success: true });
@@ -557,7 +570,9 @@ describe('webhooks', () => {
 
 	it('refuses a signed delivery replayed more than an hour after its attempt_at', async () => {
 		jest.setSystemTime(new Date('2026-12-08T23:30:00Z'));
-		await expect(handle(SECRET, BODY, sign(BODY, SECRET))).resolves.toMatchObject({
+		await expect(
+			handle(SECRET, BODY, sign(BODY, SECRET)),
+		).resolves.toMatchObject({
 			success: false,
 			statusCode: 401,
 			error: 'Stale Cloudsmith webhook delivery',
@@ -643,4 +658,48 @@ describe('webhooks', () => {
 			});
 		},
 	);
+});
+
+describe('error answers', () => {
+	it("carry a fixed reason phrase, never the response's own", async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response('', {
+				status: 400,
+				statusText: 'Bad Request for release-artifacts',
+			}),
+		);
+		const outcome = await createCloudsmithOperation('packages.list')(ctx(), {
+			owner: WORKSPACE,
+			repo: REPO,
+		}).catch((error: unknown) => error);
+		expect(outcome).toBeInstanceOf(ApiError);
+		expect((outcome as ApiError).statusText).toBe('Bad Request');
+		expect((outcome as Error).message).toBe('Cloudsmith 400: Bad Request');
+	});
+
+	it('give the 422 ApiError when a validation location holds an object, not a TypeError', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			Response.json(
+				{
+					detail: [
+						{
+							loc: ['body', { toString: 1, valueOf: 2 }, 'name'],
+							msg: 'is required',
+						},
+						{ loc: [{ toString: 1 }], msg: 'is invalid' },
+					],
+				},
+				{ status: 422 },
+			),
+		);
+		const outcome = await createCloudsmithOperation('packages.list')(ctx(), {
+			owner: WORKSPACE,
+			repo: REPO,
+		}).catch((error: unknown) => error);
+		expect(outcome).toBeInstanceOf(ApiError);
+		expect((outcome as ApiError).status).toBe(422);
+		expect((outcome as Error).message).toBe(
+			'Cloudsmith 422: name: is required; is invalid',
+		);
+	});
 });
