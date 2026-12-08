@@ -342,11 +342,14 @@ describe('errors', () => {
 
 	it('rejects an error envelope with status 200', async () => {
 		reply(200, {
-			error: { code: 'invalid_access_key', info: 'fixture-private-value' },
+			error: {
+				code: 'invalid_access_key',
+				info: 'An invalid API access key was supplied.',
+			},
 		});
 		await expect(endpointFor('flights.list')(ctx(), {})).rejects.toMatchObject({
 			message: expect.stringContaining('invalid API access key'),
-			body: undefined,
+			body: { code: 'invalid_access_key' },
 		});
 		expect(calls).toHaveLength(1);
 	});
