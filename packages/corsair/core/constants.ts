@@ -386,6 +386,7 @@ export const BaseProviders = [
 	'googleads',
 	'googleadsense',
 	'googleanalytics',
+	'googleappsscript',
 	'googlebigquery',
 	'googlecalendar',
 	'googlecloud',
@@ -1333,6 +1334,7 @@ export const ProviderDisplayNames = {
 	googleads: 'Google Ads',
 	googleadsense: 'Google AdSense',
 	googleanalytics: 'Google Analytics',
+	googleappsscript: 'Google Apps Script',
 	googlebigquery: 'Google BigQuery',
 	googlecalendar: 'Google Calendar',
 	googlecloud: 'Google Cloud',
@@ -2287,6 +2289,7 @@ export type AllProviders =
 	| 'googleads'
 	| 'googleadsense'
 	| 'googleanalytics'
+	| 'googleappsscript'
 	| 'googlebigquery'
 	| 'googlecalendar'
 	| 'googlecloud'
