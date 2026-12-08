@@ -1,0 +1,5196 @@
+---
+title: "Codemagic API reference"
+sidebarTitle: "API"
+description: "API reference for the Codemagic plugin in Corsair: every `codemagic.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Analytics
+
+### getBuildDurationPercentiles
+
+`analytics.getBuildDurationPercentiles`
+
+Returns build duration percentiles for a team (25th, 50th and 75th unless percentile lists others). period_from and period_to (ISO 8601) set the window. app_id and workflow_id narrow it to one app or workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getBuildDurationPercentiles({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `app_id` | `string` | No | — |
+| `workflow_id` | `string \| null` | No | — |
+| `percentile` | `number[] \| null` | No | Percentiles to compute; the default is 25, 50 and 75. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  percentiles?: {
+    percentile?: number | null,
+    duration?: number | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getBuilds
+
+`analytics.getBuilds`
+
+Returns a team's build counts over time. period_from and period_to (ISO 8601) set the window.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getBuilds({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  series?: {
+    date?: string | null,
+    count?: number | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null,
+    interval?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getBuildsByStatus
+
+`analytics.getBuildsByStatus`
+
+Returns how many of a team's builds finished, failed, were canceled or timed out. period_from and period_to (ISO 8601) set the window. app_id and workflow_id narrow it to one app or workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getBuildsByStatus({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `app_id` | `string` | No | — |
+| `workflow_id` | `string \| null` | No | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  finished?: {
+    count?: number | null,
+    percentage?: number | null
+  } | null,
+  failed?: {
+    count?: number | null,
+    percentage?: number | null
+  } | null,
+  canceled?: {
+    count?: number | null,
+    percentage?: number | null
+  } | null,
+  timeout?: {
+    count?: number | null,
+    percentage?: number | null
+  } | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getBuildsByStatusOverTime
+
+`analytics.getBuildsByStatusOverTime`
+
+Returns a team's build counts per status over time. period_from and period_to (ISO 8601) set the window. app_id and workflow_id narrow it to one app or workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getBuildsByStatusOverTime({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `app_id` | `string` | No | — |
+| `workflow_id` | `string \| null` | No | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  series?: {
+    date?: string | null,
+    finished?: {
+      count?: number | null,
+      percentage?: number | null
+    } | null,
+    failed?: {
+      count?: number | null,
+      percentage?: number | null
+    } | null,
+    canceled?: {
+      count?: number | null,
+      percentage?: number | null
+    } | null,
+    timeout?: {
+      count?: number | null,
+      percentage?: number | null
+    } | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null,
+    interval?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getQueuedTimePercentiles
+
+`analytics.getQueuedTimePercentiles`
+
+Returns percentiles of how long a team's builds waited in the queue (25th, 50th and 75th unless percentile lists others). period_from and period_to (ISO 8601) set the window. app_id and workflow_id narrow it to one app or workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getQueuedTimePercentiles({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `app_id` | `string` | No | — |
+| `workflow_id` | `string \| null` | No | — |
+| `percentile` | `number[] \| null` | No | Percentiles to compute; the default is 25, 50 and 75. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  percentiles?: {
+    percentile?: number | null,
+    duration?: number | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSummary
+
+`analytics.getSummary`
+
+Returns a team's build usage summary: build count, total build duration and how many apps were built. period_from and period_to (ISO 8601) set the window.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getSummary({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  build_count?: number | null,
+  build_duration?: number | null,
+  apps_built_count?: number | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Apps
+
+### add
+
+`apps.add`
+
+Adds a Git repository to Codemagic as an app, from its SSH or HTTPS clone URL (repositoryUrl); teamId adds it to a team you administer. A public repository needs no key. Legacy route on api.codemagic.io (the v3 API has no app creation).
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.apps.add({ repositoryUrl: 'https://github.com/acme/checkout-app.git' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryUrl` | `string` | Yes | SSH or HTTPS URL for cloning the repository. |
+| `teamId` | `string` | No | A team to add the app to; you must be an admin of it. Omitted: your personal account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The app id. |
+| `appName` | `string \| null` | No | The app's name. |
+| `application` | `object \| null` | No | An app as the legacy apps routes return it. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```ts
+{
+  _id?: string | null,
+  appName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### addPrivate
+
+`apps.addPrivate`
+
+Adds a private Git repository as an app with an SSH key: repositoryUrl, sshKey.data (the base64-encoded private key file) and sshKey.passphrase (null for none); projectType flutter-app for a Flutter app; teamId for a team you administer. The key is a credential Codemagic keeps, so this is rated destructive. Legacy route on api.codemagic.io.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.apps.addPrivate({
+	repositoryUrl: 'git@github.com:acme/checkout-app.git',
+	sshKey: { data: 'c3NoLWtleS1maWxlLWNvbnRlbnRz', passphrase: null },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryUrl` | `string` | Yes | SSH or HTTPS URL for cloning the repository. |
+| `sshKey` | `object` | Yes | The SSH key Codemagic clones the repository with. |
+| `projectType` | `flutter-app` | No | `flutter-app` for a Flutter app; omitted for any other app. |
+| `teamId` | `string` | No | A team to add the app to; you must be an admin of it. Omitted: your personal account. |
+
+<AccordionGroup>
+<Accordion title="sshKey full type">
+
+```ts
+{
+  data: string,
+  passphrase: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The app id. |
+| `appName` | `string \| null` | No | The app's name. |
+| `application` | `object \| null` | No | An app as the legacy apps routes return it. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```ts
+{
+  _id?: string | null,
+  appName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`apps.get`
+
+Returns an app: name, team, repository, where its settings come from (codemagic.yaml or the Workflow Editor), project type, last build id and whether it is archived.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.apps.get({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  team_id?: string | null,
+  repository?: {
+    url?: string | null
+  } | null,
+  settings_source?: string | null,
+  icon_url?: string | null | null,
+  project_type?: string | null | null,
+  last_build_id?: string | null | null,
+  archived?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`apps.list`
+
+Lists the apps you can reach, filtered by name; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `name` | `string \| null` | No | Filter apps by name. The query is split on whitespace and every token must appear (case-insensitively) in the app name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  icon_url?: string | null | null,
+  last_build_id?: string | null | null,
+  archived?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForTeam
+
+`apps.listForTeam`
+
+Lists a team's apps, filtered by app id or name; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.apps.listForTeam({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `id` | `any[] \| null` | No | App IDs to filter by. |
+| `name` | `string \| null` | No | Filter apps by name. The query is split on whitespace and every token must appear (case-insensitively) in the app name. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  team_id?: string | null,
+  repository?: {
+    url?: string | null
+  } | null,
+  settings_source?: string | null,
+  icon_url?: string | null | null,
+  project_type?: string | null | null,
+  last_build_id?: string | null | null,
+  archived?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listWorkflows
+
+`apps.listWorkflows`
+
+Lists an app's workflows. Workflows defined in codemagic.yaml are only known once a build has read the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.apps.listWorkflows({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  source?: string | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Artifacts
+
+### createPublicUrl
+
+`artifacts.createPublicUrl`
+
+Creates a public download URL for a build artifact that works without a token until expiresAt (UNIX seconds). Anyone with the URL can download the artifact. Legacy route on api.codemagic.io.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.artifacts.createPublicUrl({
+	artifact_group: 'ef45fb91-4c89-4395-8f7d-9368b97490de',
+	artifact_id: '2dd0b3d6-ae58-4894-b470-8bc2b24e259a',
+	file_name: 'release-artifacts.apk',
+	expiresAt: 1796083200,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifact_group` | `string` | Yes | The first part after /artifacts/ in the artifact URL builds.get returns. |
+| `artifact_id` | `string` | Yes | The second part after /artifacts/ in the artifact URL. |
+| `file_name` | `string` | Yes | The artifact's file name, the last part of the artifact URL. |
+| `expiresAt` | `number` | Yes | When the URL stops working, as a UNIX timestamp in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The public download URL. Anyone with it can download the artifact until it expires. |
+| `expiresAt` | `string \| null` | No | When the URL expires (ISO 8601). |
+
+
+
+---
+
+### download
+
+`artifacts.download`
+
+Downloads a build artifact (an .ipa, .apk, .aab, log archive, ...). Take the three parts after /artifacts/ in the artifact URL builds.get returns. Legacy route on api.codemagic.io.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.artifacts.download({ artifact_group: 'ef45fb91-4c89-4395-8f7d-9368b97490de', artifact_id: '2dd0b3d6-ae58-4894-b470-8bc2b24e259a', file_name: 'release-artifacts.apk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifact_group` | `string` | Yes | The first part after /artifacts/ in the artifact URL builds.get returns. |
+| `artifact_id` | `string` | Yes | The second part after /artifacts/ in the artifact URL. |
+| `file_name` | `string` | Yes | The artifact's file name, the last part of the artifact URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## Audit Log
+
+### deleteConnector
+
+`auditLog.deleteConnector`
+
+Turns off the team's Audit Log Connector and deletes its settings, including the AWS credentials it wrote with.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.auditLog.deleteConnector({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### download
+
+`auditLog.download`
+
+Downloads the team's audit log as CSV: who did what, and when, in the team.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.auditLog.download({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### getConnector
+
+`auditLog.getConnector`
+
+Returns the team's Audit Log Connector settings: whether it is on, the AWS S3 bucket and access key id it writes to (never the secret key), and the last sync result.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.auditLog.getConnector({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  enabled?: boolean | null,
+  aws_bucket_name?: string | null | null,
+  aws_access_key_id?: string | null | null,
+  last_sync_result?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateConnector
+
+`auditLog.updateConnector`
+
+Sets the team's Audit Log Connector: Codemagic writes the audit log to the AWS S3 bucket with the AWS access key id and secret key given. The secret key is a credential, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.auditLog.updateConnector({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	aws_bucket_name: 'acme-codemagic-audit-log',
+	aws_access_key_id: 'AKIAIOSFODNN7EXAMPLE',
+	aws_secret_key: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `aws_bucket_name` | `string` | Yes | — |
+| `aws_access_key_id` | `string` | Yes | — |
+| `aws_secret_key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  enabled?: boolean | null,
+  aws_bucket_name?: string | null | null,
+  aws_access_key_id?: string | null | null,
+  last_sync_result?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Billing
+
+### cards.list
+
+`billing.cards.list`
+
+Lists the cards saved for a team's billing: owner, brand, last four digits and expiry (never the full number); pages with cursor and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.cards.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | A unique identifier after which the results should be returned. |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  provider_id?: string | null,
+  owner?: {
+    name?: string | null | null
+  } | null,
+  card?: {
+    brand?: string | null,
+    exp_month?: number | null,
+    exp_year?: number | null,
+    last4?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### customer.get
+
+`billing.customer.get`
+
+Returns the team's billing customer record: billing name, email, address and default payment method.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.customer.get({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  customer?: {
+    default_payment_method?: {
+      type?: string | null,
+      provider_id?: string | null
+    } | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### customer.setDefaultPaymentMethod
+
+`billing.customer.setDefaultPaymentMethod`
+
+Sets the card the team's billing customer is charged to by default (type card and the card's provider_id from billing.cards.list).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.billing.customer.setDefaultPaymentMethod({ team_id: '5f8a1c2e9b4d3a0012c7e5f1', type: 'card', provider_id: 'card_1QxR2bK9mF4tLpZ8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `type` | `card` | Yes | Kind of payment method. |
+| `provider_id` | `string` | Yes | ID at the payment provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### invoices.list
+
+`billing.invoices.list`
+
+Lists a team's invoices, newest first; pages with cursor and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.invoices.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | A unique identifier after which the results should be returned. |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  provider_id?: string | null,
+  status?: string | null | null,
+  total?: number | null,
+  created_at?: string | null,
+  billing_reason?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### previewInvoice
+
+`billing.previewInvoice`
+
+Previews the invoice for chosen line items. Nothing is bought.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.previewInvoice({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	line_items: [{ product_id: '60a0b1c2d3e4f56789abcdef' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `line_items` | `object[]` | Yes | — |
+| `promotion_code` | `string \| null` | No | Promotion code to apply to the preview. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```ts
+{
+  product_id: string,
+  quantity?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  currency?: string | null,
+  period_start?: string | null,
+  period_end?: string | null,
+  line_items?: {
+    description?: string | null,
+    amount?: number | null,
+    unit_amount?: string | null,
+    quantity?: number | null
+  }[] | null,
+  subtotal?: number | null,
+  discounts?: {
+    name?: string | null | null,
+    source?: string | null,
+    amount?: number | null,
+    amount_off?: number | null | null,
+    currency?: string | null | null,
+    percent_off?: string | null | null,
+    duration?: string | null,
+    duration_in_months?: number | null | null
+  }[] | null,
+  total_excluding_tax?: number | null,
+  taxes?: {
+    description?: string | null,
+    percentage?: string | null,
+    effective_percentage?: string | null | null,
+    amount?: number | null,
+    taxable_amount?: number | null
+  }[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscriptions.applyPromotionCode
+
+`billing.subscriptions.applyPromotionCode`
+
+Applies a promotion code to a team's subscription, which changes what the team pays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.applyPromotionCode({ subscription_id: 'sub_1QxR2bK9mF4tLpZ8', team_id: '5f8a1c2e9b4d3a0012c7e5f1', code: 'Qm7xK2pR9tLw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+| `code` | `string` | Yes | The promotion code to apply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### subscriptions.cancel
+
+`billing.subscriptions.cancel`
+
+Cancels a team's subscription (202); the team falls back to the free allowance when the paid period ends.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.cancel({ subscription_id: 'sub_1QxR2bK9mF4tLpZ8', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### subscriptions.create
+
+`billing.subscriptions.create`
+
+Creates a paid subscription for a team. Codemagic charges the team's payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.create({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	category: 'cicd',
+	pricing_model: 'flat_rate',
+	interval: 'monthly',
+	items: [{ product_slug: 'cicd' }],
+	card: { provider_id: 'card_1QxR2bK9mF4tLpZ8' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `category` | `cicd \| codepush` | Yes | The product line a subscription belongs to. |
+| `pricing_model` | `flat_rate \| usage_based` | Yes | Pricing models a subscription can be created with. |
+| `interval` | `monthly \| annual` | Yes | How often a subscription is billed. |
+| `items` | `object[]` | Yes | — |
+| `card` | `object` | Yes | — |
+| `idempotency_key` | `string \| null` | No | Client key for this payment attempt. Reuse the same key on timeout and 5xx. Mint a new key on 400 and 422 client errors: card or promotion-code decline. On 409, re-read the team's subscriptions before retrying: an earlier attempt with this key may already have created one. |
+| `code` | `string \| null` | No | Promotion code to apply to the subscription. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  product_slug: cicd | codepush
+}[]
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```ts
+{
+  provider_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  pricing_model?: string | null,
+  status?: string | null,
+  category?: string | null,
+  trial_end_at?: string | null | null,
+  default_payment_method?: {
+    type?: string | null,
+    provider_id?: string | null
+  } | null | null,
+  provider_id?: string | null | null,
+  provider_status?: string | null | null,
+  created_at?: string | null,
+  current_period_start_at?: string | null | null,
+  current_period_end_at?: string | null | null,
+  trial_start_at?: string | null | null,
+  items?: {
+    provider_id?: string | null,
+    created_at?: string | null
+  }[] | null | null,
+  sca_secret?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscriptions.get
+
+`billing.subscriptions.get`
+
+Returns a team's subscription: pricing model, status, category, trial end and its items.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.get({ subscription_id: 'sub_1QxR2bK9mF4tLpZ8', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  pricing_model?: string | null,
+  status?: string | null,
+  category?: string | null,
+  trial_end_at?: string | null | null,
+  default_payment_method?: {
+    type?: string | null,
+    provider_id?: string | null
+  } | null | null,
+  provider_id?: string | null | null,
+  provider_status?: string | null | null,
+  created_at?: string | null,
+  current_period_start_at?: string | null | null,
+  current_period_end_at?: string | null | null,
+  trial_start_at?: string | null | null,
+  items?: {
+    provider_id?: string | null,
+    created_at?: string | null
+  }[] | null | null,
+  sca_secret?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscriptions.getInvoicePreview
+
+`billing.subscriptions.getInvoicePreview`
+
+Previews the next invoice of a team's subscription: line items, subtotal, taxes, discounts, total and billing period.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.getInvoicePreview({ subscription_id: 'sub_1QxR2bK9mF4tLpZ8', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  provider_id?: string | null,
+  status?: string | null | null,
+  total?: number | null,
+  created_at?: string | null,
+  billing_reason?: string | null | null,
+  url?: string | null | null,
+  line_items?: {
+    description?: string | null,
+    amount?: number | null,
+    quantity?: number | null,
+    unit_amount?: string | null,
+    unit_label?: string | null | null,
+    currency?: string | null,
+    interval?: string | null | null
+  }[] | null,
+  currency?: string | null,
+  period_start?: string | null,
+  period_end?: string | null,
+  subtotal?: number | null,
+  total_excluding_tax?: number | null,
+  taxes?: {
+    description?: string | null,
+    percentage?: string | null,
+    effective_percentage?: string | null | null,
+    amount?: number | null,
+    taxable_amount?: number | null
+  }[] | null,
+  discounts?: {
+    name?: string | null | null,
+    source?: string | null,
+    amount?: number | null,
+    amount_off?: number | null | null,
+    currency?: string | null | null,
+    percent_off?: string | null | null,
+    duration?: string | null,
+    duration_in_months?: number | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscriptions.list
+
+`billing.subscriptions.list`
+
+Lists a team's subscriptions: pricing model, status, category and trial end.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  pricing_model?: string | null,
+  status?: string | null,
+  category?: string | null,
+  trial_end_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscriptions.listInvoices
+
+`billing.subscriptions.listInvoices`
+
+Lists the invoices of a team's subscription, newest first; pages with cursor and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.listInvoices({ subscription_id: 'sub_1QxR2bK9mF4tLpZ8', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | A unique identifier after which the results should be returned. |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  provider_id?: string | null,
+  status?: string | null | null,
+  total?: number | null,
+  created_at?: string | null,
+  billing_reason?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscriptions.setDefaultPaymentMethod
+
+`billing.subscriptions.setDefaultPaymentMethod`
+
+Sets the card a team's subscription is charged to (type card and the card's provider_id from billing.cards.list).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.setDefaultPaymentMethod({
+	subscription_id: 'sub_1QxR2bK9mF4tLpZ8',
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	type: 'card',
+	provider_id: 'card_1QxR2bK9mF4tLpZ8',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+| `type` | `card` | Yes | Kind of payment method. |
+| `provider_id` | `string` | Yes | ID at the payment provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateFeatures
+
+`billing.updateFeatures`
+
+Changes the paid features of a team's subscription, which changes what the team pays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.billing.updateFeatures({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `app_preview` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## Builds
+
+### cancel
+
+`builds.cancel`
+
+Cancels a running build and releases its machine. A finished build answers an error.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.builds.cancel({ build_id: '6575b2d1e4f9a80012d3c6a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`builds.get`
+
+Returns a build: status, app, workflow, branch or tag, commit, start and finish times, and its artifacts with their download URLs (artifacts.download takes the parts after /artifacts/).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.builds.get({ build_id: '6575b2d1e4f9a80012d3c6a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  app_id?: string | null,
+  workflow?: {
+    id?: string | null,
+    source?: string | null,
+    name?: string | null | null
+  } | null,
+  instance_type?: string | null | null,
+  status?: string | null,
+  index?: number | null,
+  artifacts?: {
+    name?: string | null,
+    size_in_bytes?: number | null,
+    type?: string | null,
+    short_lived_download_url?: string | null,
+    version_code?: string | null | null,
+    version_name?: string | null | null
+  }[] | null,
+  labels?: string[] | null,
+  release_notes?: {
+    language?: string | null,
+    text?: string | null
+  }[] | null,
+  created_at?: string | null,
+  config?: {
+    flutter_mode?: string | null | null,
+    shorebird_mode?: string | null | null,
+    flutter_version?: string | null | null,
+    xcode_version?: string | null | null,
+    platforms?: string[] | null
+  } | null,
+  remote_access_enabled?: boolean | null,
+  priority?: number | null,
+  commit?: {
+    hash?: string | null | null,
+    avatar_url?: string | null | null,
+    author_name?: string | null | null,
+    author_email?: string | null | null,
+    message?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  branch?: string | null | null,
+  tag?: string | null | null,
+  pull_request?: {
+    number?: number | null,
+    source_branch?: string | null,
+    destination_branch?: string | null
+  } | null | null,
+  app_store_connect_status?: string | null | null,
+  build_inputs?: Record<string, string | boolean | number | number> | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRemoteAccess
+
+`builds.getRemoteAccess`
+
+Returns how to reach a running build's machine: an SSH script URL and VNC host, port, user name and password. The password is a secret, so this read is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.builds.getRemoteAccess({ build_id: '6575b2d1e4f9a80012d3c6a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  data?: {
+    ssh?: {
+      script_url?: string | null
+    } | null,
+    vnc?: {
+      password?: string | null,
+      port?: number | null,
+      host?: string | null,
+      username?: string | null
+    } | null
+  } | null
+} | any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`builds.list`
+
+Lists a team's builds, newest first, filtered by app, status, workflow, branch, tag or label; pages with cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.builds.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | No | — |
+| `status` | `queued \| waiting \| building \| finished \| failed \| canceled \| timeout \| skipped \| null` | No | `building` matches every build still in progress, from `initializing` to `finishing`, including `queued` and `waiting`. |
+| `workflow_id` | `string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `label` | `string[] \| null` | No | — |
+| `cursor` | `any` | No | A unique identifier after which the results should be returned. |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `cursor` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  app_id?: string | null,
+  workflow?: {
+    id?: string | null,
+    source?: string | null,
+    name?: string | null | null
+  } | null,
+  instance_type?: string | null | null,
+  status?: string | null,
+  index?: number | null,
+  artifacts?: {
+    name?: string | null,
+    size_in_bytes?: number | null,
+    type?: string | null,
+    short_lived_download_url?: string | null,
+    version_code?: string | null | null,
+    version_name?: string | null | null
+  }[] | null,
+  labels?: string[] | null,
+  release_notes?: {
+    language?: string | null,
+    text?: string | null
+  }[] | null,
+  created_at?: string | null,
+  priority?: number | null,
+  commit?: {
+    hash?: string | null | null,
+    avatar_url?: string | null | null,
+    author_name?: string | null | null,
+    author_email?: string | null | null,
+    message?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  branch?: string | null | null,
+  tag?: string | null | null,
+  pull_request?: {
+    number?: number | null,
+    source_branch?: string | null,
+    destination_branch?: string | null
+  } | null | null,
+  app_store_connect_status?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listActions
+
+`builds.listActions`
+
+Lists the steps of a build in order: name, type, script, status, start and finish times, and whether the step has test results; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.builds.listActions({ build_id: '6575b2d1e4f9a80012d3c6a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  has_test_results?: boolean | null,
+  script?: string | null | null,
+  status?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`builds.start`
+
+Starts a build of an app: workflow_id (a codemagic.yaml workflow key or a Workflow Editor workflow id) and exactly one of branch or tag; optional labels, instance type, workflow inputs and environment overrides. Builds use the team's build minutes, billed past the plan's free allowance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.builds.start({ app_id: '6172cc7d57278d06d4e915f1', workflow_id: 'release', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `workflow_id` | `string` | Yes | The workflow to build. A 24-character hexadecimal id selects a Workflow Editor workflow, any other value the id of a workflow in the repository's `codemagic.yaml`. |
+| `branch` | `string \| null` | No | The branch to build. Exactly one of `branch` or `tag` is required. |
+| `tag` | `string \| null` | No | The tag to build. Exactly one of `branch` or `tag` is required. |
+| `ssh_access_enabled` | `boolean` | No | Enable remote access to the build machine. Rejected when the team disallows it. |
+| `labels` | `string[] \| null` | No | Labels to tag the build with. |
+| `instance_type` | `mac_mini_m2 \| mac_mini_m4 \| mac_studio_m4_max \| linux_x2 \| linux_x4 \| windows_x2 \| null` | No | The build machine to run the build on. |
+| `inputs` | `Record<string, boolean \| number \| number \| string> \| null` | No | Values for the workflow's inputs, keyed by input name. |
+| `environment` | `object \| null` | No | Environment overrides for the build. |
+| `priority` | `number` | No | Build priority. The team's builds with a higher priority start first. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```ts
+{
+  variables?: Record<string, string> | null,
+  groups?: string[] | null,
+  software_versions?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Build Schedules
+
+### create
+
+`buildSchedules.create`
+
+Creates a schedule that starts builds of a workflow on a branch at set times. Each scheduled build uses build minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.buildSchedules.create({
+	app_id: '6172cc7d57278d06d4e915f1',
+	workflow_id: 'release',
+	workflow_source: 'file',
+	branch: 'main',
+	weekdays: ['monday'],
+	hour: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `workflow_id` | `string` | Yes | Workflow the schedule builds: a workflow id from the Workflow Editor, or the workflow key in `codemagic.yaml` for file workflows. |
+| `workflow_source` | `file \| ui` | Yes | Where configuration is defined: in `codemagic.yaml` (`file`) or in the Workflow Editor (`ui`). |
+| `branch` | `string` | Yes | Branch the scheduled build runs on. |
+| `weekdays` | `(monday \| tuesday \| wednesday \| thursday \| friday \| saturday \| sunday)[]` | Yes | Days of the week the build runs on. |
+| `hour` | `number` | Yes | Hour of the day, in UTC, the build starts at. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  workflow_id?: string | null,
+  workflow_source?: string | null,
+  branch?: string | null,
+  weekdays?: string[] | null,
+  hour?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`buildSchedules.delete`
+
+Deletes a build schedule of an app; builds it already started keep running.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.buildSchedules.delete({ app_id: '6172cc7d57278d06d4e915f1', build_schedule_id: '657a0e3c9d2b4f0011e8a5c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `build_schedule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`buildSchedules.list`
+
+Lists an app's build schedules. A schedule starts one workflow on the given weekdays at the given hour (UTC); schedules are started once an hour, so a change counts from the next full hour. A schedule runs only while its workflow_source (ui for the Workflow Editor, file for codemagic.yaml) matches how the app is configured; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.buildSchedules.list({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  workflow_id?: string | null,
+  workflow_source?: string | null,
+  branch?: string | null,
+  weekdays?: string[] | null,
+  hour?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`buildSchedules.update`
+
+Replaces a build schedule's workflow, branch and times. Each scheduled build uses build minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.buildSchedules.update({
+	app_id: '6172cc7d57278d06d4e915f1',
+	build_schedule_id: '657a0e3c9d2b4f0011e8a5c2',
+	workflow_id: 'release',
+	workflow_source: 'file',
+	branch: 'main',
+	weekdays: ['monday'],
+	hour: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `build_schedule_id` | `string` | Yes | — |
+| `workflow_id` | `string` | Yes | Workflow the schedule builds: a workflow id from the Workflow Editor, or the workflow key in `codemagic.yaml` for file workflows. |
+| `workflow_source` | `file \| ui` | Yes | Where configuration is defined: in `codemagic.yaml` (`file`) or in the Workflow Editor (`ui`). |
+| `branch` | `string` | Yes | Branch the scheduled build runs on. |
+| `weekdays` | `(monday \| tuesday \| wednesday \| thursday \| friday \| saturday \| sunday)[]` | Yes | Days of the week the build runs on. |
+| `hour` | `number` | Yes | Hour of the day, in UTC, the build starts at. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  workflow_id?: string | null,
+  workflow_source?: string | null,
+  branch?: string | null,
+  weekdays?: string[] | null,
+  hour?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Caches
+
+### delete
+
+`caches.delete`
+
+Deletes one build cache of an app (asynchronously, 202). Legacy route on api.codemagic.io.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.caches.delete({ app_id: '6172cc7d57278d06d4e915f1', cache_id: '620f9f218ab90da6b1b22e0e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app id. |
+| `cache_id` | `string` | Yes | The cache id (caches.list). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caches` | `string[] \| null` | No | Ids of the caches being deleted. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### deleteAll
+
+`caches.deleteAll`
+
+Deletes every build cache of an app. Codemagic answers 202 with the ids it is deleting and deletes them asynchronously. Legacy route on api.codemagic.io.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.caches.deleteAll({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caches` | `string[] \| null` | No | Ids of the caches being deleted. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`caches.list`
+
+Lists an app's build caches: id, workflow, size in bytes and when each was last used. Legacy route on api.codemagic.io.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.caches.list({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caches full type">
+
+```ts
+{
+  _id?: string | null,
+  appId?: string | null,
+  lastUsed?: string | null,
+  size?: number | null,
+  workflowId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Code Push
+
+### accessKeys.create
+
+`codePush.accessKeys.create`
+
+Creates a CodePush access key for a team. The answer holds its token once (a secret that can publish updates), so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.codePush.accessKeys.create({ team_id: '5f8a1c2e9b4d3a0012c7e5f1', name: 'release-artifacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `ttl_days` | `number` | No | Days until the key expires. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  created_by?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### accessKeys.delete
+
+`codePush.accessKeys.delete`
+
+Deletes a CodePush access key; tools that publish updates with it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.codePush.accessKeys.delete({ key_id: 'd8e3b2a4-6c9f-4e5d-b0a1-3c4f5e6d7a8b', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### accessKeys.list
+
+`codePush.accessKeys.list`
+
+Lists a team's CodePush access keys: name, creator, creation and expiry. Tokens are not returned; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.accessKeys.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  created_by?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deploymentKeys.list
+
+`codePush.deploymentKeys.list`
+
+Lists a CodePush project's deployment keys. An app built with a key pulls that deployment's updates, so the keys are secrets and this read is rated destructive; pages with page and page_size (up to 100).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.codePush.deploymentKeys.list({ project_id: 'b6c1f0e2-4a7d-4c3b-9e8f-1a2d3c4b5e6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  name?: string | null,
+  key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deployments.getUsage
+
+`codePush.deployments.getUsage`
+
+Returns a CodePush deployment's usage over time for one metric: download_count, deployment_succeeded_count or deployment_failed_count. period_from and period_to (ISO 8601) set the window.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.deployments.getUsage({
+	deployment_id: 'c7d2a1f3-5b8e-4d4c-af90-2b3e4d5c6f7a',
+	metric: 'download_count',
+	period_from: '2026-11-01T00:00:00Z',
+	period_to: '2026-12-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+| `metric` | `download_count \| deployment_succeeded_count \| deployment_failed_count` | Yes | The name of the usage metric to retrieve. |
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; the default is set to the first day of the current month. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  series?: {
+    name?: string | null,
+    metric?: string | null,
+    values?: {
+      timestamp?: string | null,
+      value?: number | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null,
+    interval?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAccount
+
+`codePush.getAccount`
+
+Returns whether CodePush (over-the-air updates for React Native apps) is set up for you, and the team it runs under.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.getAccount({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  status?: string | null,
+  team_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getUsage
+
+`codePush.getUsage`
+
+Returns a team's CodePush usage over time with a summary. period_from and period_to (ISO 8601) set the window.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.getUsage({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; the default is set to the first day of the current month. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  series?: {
+    name?: string | null,
+    metric?: string | null,
+    values?: {
+      timestamp?: string | null,
+      value?: number | null
+    }[] | null
+  }[] | null,
+  summary?: {
+    metric?: string | null,
+    value?: number | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null,
+    interval?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### projects.list
+
+`codePush.projects.list`
+
+Lists a team's CodePush projects with their deployment channels and last update; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.projects.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  deployment_channels?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  last_update?: {
+    deployment_channel?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    version?: string | null,
+    application_version?: string | null,
+    released_at?: string | null,
+    status?: string | null,
+    summary?: {
+      metric?: string | null,
+      value?: number | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### releases.list
+
+`codePush.releases.list`
+
+Lists the releases of a CodePush deployment, newest first: version, app version, release time, status and summary; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.codePush.releases.list({ deployment_id: 'c7d2a1f3-5b8e-4d4c-af90-2b3e4d5c6f7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  version?: string | null | null,
+  application_version?: string | null | null,
+  released_at?: string | null | null,
+  status?: string | null,
+  summary?: {
+    metric?: string | null,
+    value?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Dashboards
+
+### get
+
+`dashboards.get`
+
+Returns a shared build dashboard by its uuid. Needs no token.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.dashboards.get({ uuid: '3f9c2a1e-7b4d-4e8a-9c6f-2d1b5a8e4c70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  uuid?: string | null,
+  name?: string | null,
+  icon_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listBuilds
+
+`dashboards.listBuilds`
+
+Lists the builds shown on a shared build dashboard; pages with cursor. Needs no token.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.dashboards.listBuilds({ uuid: '3f9c2a1e-7b4d-4e8a-9c6f-2d1b5a8e4c70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `cursor` | `any` | No | A unique identifier after which the results should be returned. |
+| `page_size` | `number` | No | The maximum number of results per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `cursor` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  app?: {
+    id?: string | null,
+    name?: string | null,
+    icon_url?: string | null | null
+  } | null,
+  workflow?: {
+    id?: string | null,
+    source?: string | null,
+    name?: string | null | null
+  } | null,
+  status?: string | null,
+  index?: number | null,
+  artifacts?: {
+    name?: string | null,
+    size_in_bytes?: number | null,
+    type?: string | null,
+    short_lived_download_url?: string | null,
+    version_code?: string | null | null,
+    version_name?: string | null | null
+  }[] | null,
+  labels?: string[] | null,
+  release_notes?: {
+    language?: string | null,
+    text?: string | null
+  }[] | null,
+  created_at?: string | null,
+  commit?: {
+    hash?: string | null | null,
+    avatar_url?: string | null | null,
+    author_name?: string | null | null,
+    author_email?: string | null | null,
+    message?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  branch?: string | null | null,
+  tag?: string | null | null,
+  pull_request?: {
+    number?: number | null,
+    source_branch?: string | null,
+    destination_branch?: string | null
+  } | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rename
+
+`dashboards.rename`
+
+Renames a build dashboard; its shared link stays the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.dashboards.rename({ dashboard_id: '65c3d4e5f6a7b80012c9d0e1', name: 'release-artifacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## External Recipients
+
+### add
+
+`externalRecipients.add`
+
+Registers email addresses outside the team as build notification recipients. Codemagic can email them build results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.externalRecipients.add({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	emails: ['ada@codemagic.io'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`externalRecipients.list`
+
+Lists the email addresses outside the team that get its build notifications; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.externalRecipients.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  email?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  confirmed_at?: string | null | null,
+  last_delivery_event?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`externalRecipients.remove`
+
+Removes the recipient from this team. An address that has not confirmed, or that bounced or unsubscribed, is retained internally so that removing and re-adding it cannot be used to send it repeated confirmation requests.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.externalRecipients.remove({ recipient_id: '65b1c2d3e4f5a60012b7c8e4', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## Invitations
+
+### create
+
+`invitations.create`
+
+Invites a person to a team by email with a role; Codemagic emails them an invitation link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.invitations.create({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	email: 'ada@codemagic.io',
+	roles: [{ role: 'admin', scope: 'team' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `roles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```ts
+(
+  {
+    role: admin | member,
+    scope: team
+  } | {
+    app_id: string,
+    role: app_developer | app_viewer,
+    scope: app
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  email?: string | null,
+  roles?: (
+    {
+      role?: string | null,
+      scope?: string | null
+    } | {
+      app_id?: string | null,
+      role?: string | null,
+      scope?: string | null
+    }
+  )[] | null,
+  status?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getByCode
+
+`invitations.getByCode`
+
+Returns a team invitation from the code in its invitation link (team name, role, inviter). Needs no token.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.invitations.getByCode({ code: 'Qm7xK2pR9tLw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  team_name?: string | null,
+  inviter_display_name?: string | null | null,
+  invitee_email?: string | null,
+  roles?: (
+    {
+      role?: string | null,
+      scope?: string | null
+    } | {
+      app_id?: string | null,
+      role?: string | null,
+      scope?: string | null
+    }
+  )[] | null,
+  created_at?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`invitations.list`
+
+Lists a team's pending invitations: email, roles, status, creation and expiry, filtered by role, scope or app; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.invitations.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `role` | `(admin \| member \| app_developer \| app_viewer)[] \| null` | No | Roles to filter by. A team role matches invitations whose highest team role it is. An app role matches invitations granting only app roles, at least one of them that role. |
+| `scope` | `team \| app \| null` | No | `team` selects invitations granting a team role, `app` invitations granting only app roles. |
+| `app_id` | `any[] \| null` | No | Application IDs of the team. Selects team role invitations and those granting a role on any of them. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  email?: string | null,
+  roles?: (
+    {
+      role?: string | null,
+      scope?: string | null
+    } | {
+      app_id?: string | null,
+      role?: string | null,
+      scope?: string | null
+    }
+  )[] | null,
+  status?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### revoke
+
+`invitations.revoke`
+
+Revokes a pending team invitation; its link stops working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.invitations.revoke({ invitation_id: '65b1c2d3e4f5a60012b7c8d9', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## Members
+
+### list
+
+`members.list`
+
+Lists a team's members: role, team roles, app grants, email, name and join date, filtered by user id, role, scope (team or app) or app; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.members.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `id` | `any[] \| null` | No | User IDs to filter by. |
+| `role` | `(owner \| admin \| member \| app_developer \| app_viewer)[] \| null` | No | Roles to filter by. A team role matches members whose highest team role it is. An app role matches members holding only app grants, at least one of them with that role. |
+| `scope` | `team \| app \| null` | No | `team` selects members holding a team role, `app` members holding only app grants. |
+| `app_id` | `any[] \| null` | No | Application IDs of the team. Selects team role holders and members with a grant on any of them. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  role?: string | null,
+  team_roles?: string[] | null,
+  app_grants?: {
+    app_id?: string | null,
+    role?: string | null
+  }[] | null,
+  email?: string | null,
+  name?: string | null | null,
+  avatar_url?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`members.remove`
+
+Removes a member from a team; they lose access to its apps and builds.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.members.remove({ user_id: '5e9b2c7d4a1f3e0012d8c6b4', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### update
+
+`members.update`
+
+Changes a member's team role or the apps they can reach (role, or roles with app grants). It changes what that person can read and do in the team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.members.update({ user_id: '5e9b2c7d4a1f3e0012d8c6b4', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+| `role` | `admin \| member` | No | Deprecated, use `roles`. Sets the member's single team role, leaving app grants alone. |
+| `roles` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```ts
+(
+  {
+    role: admin | member,
+    scope: team
+  } | {
+    app_id: string,
+    role: app_developer | app_viewer,
+    scope: app
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## Meta
+
+### get
+
+`meta.get`
+
+Returns meta information about Codemagic, including a list of public IP addresses in use. These IP addresses are in CIDR notation (https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing#CIDR_notation). If needed, you can use an online conversion tool to convert from CIDR notation to IP address ranges. Please note that these IP addresses may change from time to time, so if you use them for IP whitelisting or any kind of automation, we strongly encourage you to regularly monitor our API.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.meta.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  address_prefixes?: string[] | null,
+  simulator_address_prefixes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getShorebird
+
+`meta.getShorebird`
+
+Returns the Flutter versions Codemagic's Shorebird integration supports and the Shorebird version it uses. Needs no token.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.meta.getShorebird({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  flutter_versions?: string[] | null,
+  shorebird_version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Previews
+
+### get
+
+`previews.get`
+
+Returns an app preview: platform, app, build, artifact, creation, expiry and, once stopped, when it was deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.previews.get({ preview_id: '65a2b3c4d5e6f70012a8b9c0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  streaming_public_key?: string | null,
+  platform?: string | null,
+  app?: {
+    id?: string | null,
+    name?: string | null,
+    icon_url?: string | null | null
+  } | null,
+  build?: {
+    id?: string | null,
+    release_notes?: {
+      language?: string | null,
+      text?: string | null
+    }[] | null,
+    labels?: string[] | null
+  } | null,
+  artifact?: {
+    name?: string | null,
+    path?: string | null,
+    version_code?: string | null | null,
+    version_name?: string | null | null
+  } | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getShared
+
+`previews.getShared`
+
+Returns a shared app preview by its shared id. Needs no token.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.previews.getShared({ shared_preview_id: '65a2b3c4d5e6f70012a8b9d7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shared_preview_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  shared_preview_id?: string | null,
+  streaming_public_key?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`previews.list`
+
+Lists a team's app previews: platform, app, build, artifact, creation and expiry; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.previews.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  streaming_public_key?: string | null,
+  platform?: string | null,
+  app?: {
+    id?: string | null,
+    name?: string | null,
+    icon_url?: string | null | null
+  } | null,
+  build?: {
+    id?: string | null,
+    release_notes?: {
+      language?: string | null,
+      text?: string | null
+    }[] | null,
+    labels?: string[] | null
+  } | null,
+  artifact?: {
+    name?: string | null,
+    path?: string | null,
+    version_code?: string | null | null,
+    version_name?: string | null | null
+  } | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  deleted_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### share
+
+`previews.share`
+
+Shares an app preview: the answer has a link anyone can open to use the running app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.previews.share({ preview_id: '65a2b3c4d5e6f70012a8b9c0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  shared_preview_id?: string | null,
+  streaming_public_key?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`previews.start`
+
+Starts an app preview of a build: the app runs on a cloud simulator or emulator you can open in a browser. Previews use build minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.previews.start({ build_id: '6575b2d1e4f9a80012d3c6a7', artifact_path: 'build/app/outputs/flutter-apk/app-release.apk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_id` | `string` | Yes | — |
+| `artifact_path` | `string` | Yes | Path of the build artifact to preview. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stop
+
+`previews.stop`
+
+Stops an app preview and releases its simulator or emulator; shared links to it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.previews.stop({ preview_id: '65a2b3c4d5e6f70012a8b9c0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## Teams
+
+### get
+
+`teams.get`
+
+Returns a team: id, name, icon, creation time and whether it is a personal account.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.teams.get({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  icon_url?: string | null | null,
+  created_at?: string | null,
+  personal?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAllowedEmailDomains
+
+`teams.getAllowedEmailDomains`
+
+Returns the email domains the team's build notifications may be sent to.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.teams.getAllowedEmailDomains({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  domains?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`teams.list`
+
+Lists the teams you belong to, your personal account included (personal: true tells it apart). With an OAuth access token, lists the teams the token was granted, whatever its scopes; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  icon_url?: string | null | null,
+  created_at?: string | null,
+  personal?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRoles
+
+`teams.listRoles`
+
+Every role that can be held in the team, most privileged first, with the permissions it grants. A personal account lists only `owner`, with what owning a personal account grants.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.teams.listRoles({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  role?: string | null,
+  scope?: string | null,
+  team?: string[] | null,
+  app?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### transferOwnership
+
+`teams.transferOwnership`
+
+Transfers ownership of a team to another member. You lose owner rights.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.teams.transferOwnership({ team_id: '5f8a1c2e9b4d3a0012c7e5f1', user_id: '5e9b2c7d4a1f3e0012d8c6b4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | ID of the user who becomes the owner. Must be a member of the team other than the caller, not an app-only member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateAllowedEmailDomains
+
+`teams.updateAllowedEmailDomains`
+
+Replaces the email domains build notifications may be sent to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.teams.updateAllowedEmailDomains({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	domains: ['acme.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `domains` | `string[]` | Yes | Domains such as `example.com`, matched exactly. A leading `@` is dropped and duplicates are removed. Send an empty list to allow any address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  domains?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tester Groups
+
+### contacts.delete
+
+`testerGroups.contacts.delete`
+
+Removes a contact from a tester group; builds published to the group stop notifying them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.testerGroups.contacts.delete({ tester_group_id: '6590c1d8e2a4b70013f6c9d3', contact_id: '6590c1d8e2a4b70013f6c9e8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+| `contact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### contacts.import
+
+`testerGroups.contacts.import`
+
+Adds tester contacts (emails) to a tester group in bulk. Builds published to the group notify them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.testerGroups.contacts.import({
+	tester_group_id: '6590c1d8e2a4b70013f6c9d3',
+	emails: ['ada@codemagic.io'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### contacts.list
+
+`testerGroups.contacts.list`
+
+Lists a tester group's contacts: email, status, when added and when confirmed; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.testerGroups.contacts.list({ tester_group_id: '6590c1d8e2a4b70013f6c9d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  created_at?: string | null,
+  confirmed_at?: string | null | null,
+  status?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`testerGroups.create`
+
+Creates a tester group for an app, by name. Contacts are added with testerGroups.contacts.import.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.testerGroups.create({ app_id: '6172cc7d57278d06d4e915f1', name: 'release-artifacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`testerGroups.delete`
+
+Deletes a tester group and its contact list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.testerGroups.delete({ tester_group_id: '6590c1d8e2a4b70013f6c9d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`testerGroups.get`
+
+Returns a tester group: id, name and creation time.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.testerGroups.get({ tester_group_id: '6590c1d8e2a4b70013f6c9d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`testerGroups.list`
+
+Lists an app's tester groups (the groups its builds can be published to for testing); pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.testerGroups.list({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`testerGroups.update`
+
+Renames a tester group; its contacts stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.testerGroups.update({ tester_group_id: '6590c1d8e2a4b70013f6c9d3', name: 'release-artifacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester_group_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## User
+
+### get
+
+`user.get`
+
+Returns the user the API token belongs to: id, email, name and avatar URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.user.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null | null,
+  avatar_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPreferences
+
+`user.getPreferences`
+
+Returns your Codemagic UI preferences: theme, selected team, whether navigation is expanded, onboarding flow and pinned apps per team.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.user.getPreferences({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  theme?: string | null,
+  selected_team?: string | null,
+  expanded_nav?: boolean | null | null,
+  eligible_for_onboarding_flow?: boolean | null,
+  pinned_apps?: {
+    team_id?: string | null,
+    app_ids?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getTeamPermissions
+
+`user.getTeamPermissions`
+
+With an OAuth access token, the permissions the token may use. A team the token wasn't granted returns 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.user.getTeamPermissions({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  team_id?: string | null,
+  user_id?: string | null,
+  team?: string[] | null,
+  default_app_permissions?: string[] | null,
+  apps?: Record<string, string[]> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listNotifications
+
+`user.listNotifications`
+
+Lists your Codemagic notifications: category, text and the link each points to; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.user.listNotifications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  category?: string | null,
+  body_text?: string | null,
+  cta_text?: string | null,
+  cta_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### revokeApiKey
+
+`user.revokeApiKey`
+
+Revokes your Codemagic API token: the token this plugin uses stops working at once. A new one is shown under Account settings &gt; API token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.user.revokeApiKey({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### updatePreferences
+
+`user.updatePreferences`
+
+Changes your Codemagic UI preferences (theme, selected team, expanded navigation, onboarding flow, pinned apps); fields left out keep their value.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.user.updatePreferences({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selected_team` | `string` | No | — |
+| `theme` | `light \| dark \| system` | No | The web app's color theme. `system` follows the operating system. |
+| `expanded_nav` | `boolean` | No | — |
+| `eligible_for_onboarding_flow` | `boolean` | No | Whether the onboarding flow is shown to the user. |
+| `pinned_apps` | `object[]` | No | Each listed team's pinned apps are replaced. Apps that are missing or not accessible to the user are ignored. |
+
+<AccordionGroup>
+<Accordion title="pinned_apps full type">
+
+```ts
+{
+  team_id: string,
+  app_ids: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateProfile
+
+`user.updateProfile`
+
+Updates your Codemagic profile (name and other profile fields).
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.user.updateProfile({ name: 'release-artifacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The user's full name, without leading or trailing whitespace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## Variable Groups
+
+### createForApp
+
+`variableGroups.createForApp`
+
+Creates an environment variable group for an app, by name. Variables are added with variables.import.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.variableGroups.createForApp({ app_id: '6172cc7d57278d06d4e915f1', name: 'release-artifacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the variable group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createForTeam
+
+`variableGroups.createForTeam`
+
+Creates a team environment variable group, by name, with advanced security settings that limit which apps and branches may use it.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.variableGroups.createForTeam({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	name: 'release-artifacts',
+	advanced_security: {
+		enabled: true,
+		selected_apps: ['6172cc7d57278d06d4e915f1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the variable group. |
+| `advanced_security` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="advanced_security full type">
+
+```ts
+{
+  enabled: boolean,
+  selected_apps: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`variableGroups.delete`
+
+Deletes a variable group and every variable in it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.variableGroups.delete({ variable_group_id: '6581f4a2c7e3d90012b5a8e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`variableGroups.get`
+
+Returns a variable group: id, name and, for a team's group, its advanced security settings (which apps and branches may use it).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.variableGroups.get({ variable_group_id: '6581f4a2c7e3d90012b5a8e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  advanced_security?: {
+    enabled?: boolean | null,
+    selected_apps?: string[] | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForApp
+
+`variableGroups.listForApp`
+
+Lists an app's environment variable groups (codemagic.yaml imports them by name); pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.variableGroups.listForApp({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForTeam
+
+`variableGroups.listForTeam`
+
+Lists a team's environment variable groups (shared by its apps); pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.variableGroups.listForTeam({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  advanced_security?: {
+    enabled?: boolean | null,
+    selected_apps?: string[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`variableGroups.update`
+
+Renames a variable group or changes a team group's advanced security settings (which apps and branches may use it).
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.variableGroups.update({ variable_group_id: '6581f4a2c7e3d90012b5a8e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | Name of the variable group. |
+| `advanced_security` | `object \| null` | No | Only for team's variable groups |
+
+<AccordionGroup>
+<Accordion title="advanced_security full type">
+
+```ts
+{
+  enabled: boolean,
+  selected_apps: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## Variables
+
+### delete
+
+`variables.delete`
+
+Deletes a variable from a group; builds that import the group stop getting it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.variables.delete({ variable_group_id: '6581f4a2c7e3d90012b5a8e4', variable_id: '6581f4a2c7e3d90012b5a8f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `variable_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`variables.get`
+
+Returns one variable of a group. Secure variables come back with value null; the others with their value.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.variables.get({ variable_group_id: '6581f4a2c7e3d90012b5a8e4', variable_id: '6581f4a2c7e3d90012b5a8f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `variable_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  value?: string | null | null,
+  secure?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### import
+
+`variables.import`
+
+Adds variables to a group in bulk (name, value, secure). Builds that import the group get them as environment variables; secure values are never shown again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.variables.import({
+	variable_group_id: '6581f4a2c7e3d90012b5a8e4',
+	secure: true,
+	variables: [{ name: 'release-artifacts', value: 'https://api.acme.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `secure` | `boolean` | Yes | Whether to store all the variables encrypted. |
+| `variables` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```ts
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`variables.list`
+
+Lists the variables of a group, filtered by search. Secure variables come back with value null; the others with their value; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.variables.list({ variable_group_id: '6581f4a2c7e3d90012b5a8e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `search` | `string \| null` | No | Search query to filter variables. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  value?: string | null | null,
+  secure?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`variables.update`
+
+Changes a variable's name, value or secure flag. Builds that import the group get the new value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.variables.update({ variable_group_id: '6581f4a2c7e3d90012b5a8e4', variable_id: '6581f4a2c7e3d90012b5a8f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `variable_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `secure` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,129 @@
+---
+title: "Codemagic plugin"
+sidebarTitle: "Overview"
+description: "Start, cancel and follow Codemagic mobile CI/CD builds, and manage apps, build schedules, environment variable groups, tester groups, app previews, CodePush updates, team members, analytics and billing."
+---
+
+Use **Codemagic** through Corsair: one client, typed API calls.
+
+Store your Codemagic API token as the API key (Account settings &gt; API token &gt; Show); it acts with your role in each team. Most routes are Codemagic's v3 API on codemagic.io; adding apps, caches and artifact downloads use the legacy routes on api.codemagic.io, which v3 does not cover yet. Starting builds, previews and schedules uses build minutes, billed past the plan's free allowance, so those are rated destructive, as are reads that return secrets (build remote access, CodePush deployment keys), billing changes, invitations and access changes. Codemagic sends no signed webhooks of its own (build notices go to email, Slack or a script in the build), so this plugin receives none. An id that does not exist makes codemagic.io answer its web app page instead of a JSON 404; the plugin reports that as an error naming the likely cause.
+
+**What you get:**
+
+- 108 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/codemagic better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/codemagic better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/codemagic better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/codemagic better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { codemagic } from '@corsair-dev/codemagic';
+
+export const corsair = createCorsair({
+	plugins: [
+		codemagic(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Codemagic API key before the first call: `pnpm corsair setup --plugin=codemagic --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+codemagic()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'codemagic',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List a team's failed builds on main**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.codemagic.api.builds.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1', status: 'failed', branch: 'main' });
+```
+
+
+**Create a variable group for an app**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.codemagic.api.variableGroups.createForApp({ app_id: '6172cc7d57278d06d4e915f1', name: 'release-artifacts' });
+```
+
+
+See the full list on the [API](/plugins/codemagic/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/codemagic/api">
+    Every `codemagic.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
