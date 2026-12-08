@@ -1,0 +1,89 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Valyu's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Valyu
+domain: valyu.ai
+description: "Search and research with Valyu: search the web, SEC filings, papers, clinical trials, patents and market data with citations, extract clean text, summaries or JSON from URLs, run DeepResearch tasks that return cited reports and files (with follow-up instructions, sharing, edits, versions, human review checkpoints and batches), browse data sources and manage research workflows, through the Valyu API."
+recommendedAuth: api_key
+overviewNote: |
+  Every call uses one Valyu API key, sent in the `X-API-Key` header. A key passed to the plugin (`valyu({ key })`) serves the default tenant only; every other tenant uses its stored key. All calls draw on one credit balance: search.run is priced per result returned (`max_price` caps one search), contents.extract per extracted URL (0.2 credits, 0.6 with `summary`), and deepResearch.create by mode (`instant` 8 credits, `fast` 25, `standard` 100, `heavy` 500, `max` 2,500, plus optional tools and deliverables). New accounts get free monthly credits; a request the balance can't cover answers 402 and charges nothing. A 206 from search.run or contents.extract is a partial success: read each result. DeepResearch runs in the background: deepResearch.create returns a `deepresearch_id` right away; poll deepResearch.get until `status` is `completed`, `failed` or `cancelled` (a few seconds apart for `fast`, 30 to 60 seconds for `max`), then read `output`, `sources` and the file links. A task in `awaiting_input` waits for deepResearch.respond. deepResearch.cancel of a `running` or `awaiting_input` task still charges the full mode price; a `queued` or `paused` task cancels free. Asynchronous contents.extract jobs (`async: true`, needed above 10 URLs) are read with contents.getJob. Batches run many DeepResearch tasks with shared settings: batches.create opens an empty batch (free), batches.addTasks holds every task's price at once. Workflows are saved research templates: pass a workflow `slug` as `workflow_id` to deepResearch.create, and check its resolved prompt first with workflows.preview, which runs nothing. Webhooks: `webhook_url` on deepResearch.create, contents.extract or batches.create makes Valyu POST the result to that URL, signed with a `webhook_secret` the create call returns once for that task, job or batch; this plugin has no webhook events, so verify those deliveries at the receiving URL. deepResearch.setPublic makes a report readable by anyone with the link, and deepResearch.share emails each person added unless `notify` is false: both are marked destructive. The Answer API is not included: Valyu sunsets it on 2026-12-17; use deepResearch.create with `mode` `instant` for a short cited answer.
+examples:
+  read:
+    path: datasources.listCategories
+    title: List the data source categories
+    args: {}
+  write:
+    path: deepResearch.create
+    title: Start a short cited research answer
+    args: {"query": "What did the FDA approve for obesity treatment in 2025?", "mode": "instant"}
+apiExamples:
+  batches.addTasks:
+    args: {"id": "b_7c2d9e1f", "tasks": [{"query": "Profile Acme Corp: products, customers and funding"}]}
+  batches.cancel:
+    args: {"id": "b_7c2d9e1f"}
+  batches.create:
+    args: {"name": "Company profiles", "mode": "fast"}
+  batches.get:
+    args: {"id": "b_7c2d9e1f"}
+  batches.list:
+    args: {"limit": 10}
+  batches.listTasks:
+    args: {"id": "b_7c2d9e1f", "limit": 20}
+  contents.extract:
+    args: {"urls": ["https://docs.valyu.ai/quickstart"]}
+  contents.getJob:
+    args: {"job_id": "cj_9f2c1e7a4b3d"}
+  datasources.list:
+    args: {"category": "research"}
+  datasources.listCategories:
+    args: {}
+  datasources.search:
+    args: {"q": "clinical trials", "limit": 5}
+  deepResearch.addInstruction:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f", "instruction": "Focus on trials that report cardiovascular outcomes."}
+  deepResearch.cancel:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f"}
+  deepResearch.create:
+    args: {"query": "What did the FDA approve for obesity treatment in 2025?", "mode": "instant"}
+  deepResearch.delete:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f"}
+  deepResearch.edits.create:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f", "instruction": "Shorten the executive summary to three sentences.", "wait_seconds": 10}
+  deepResearch.edits.get:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f", "edit_id": "ed_01"}
+  deepResearch.edits.list:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f"}
+  deepResearch.get:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f"}
+  deepResearch.getSharing:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f"}
+  deepResearch.list:
+    args: {"limit": 10}
+  deepResearch.respond:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f", "interaction_id": "int_01", "response": {"approved": true}}
+  deepResearch.setPublic:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f", "public": false}
+  deepResearch.share:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f", "add": ["@example.com"], "notify": false}
+  deepResearch.versions.list:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f"}
+  deepResearch.versions.restore:
+    args: {"id": "f1d6c8e2-3a4b-4c5d-8e9f-0a1b2c3d4e5f", "n": 1}
+  search.run:
+    args: {"query": "GLP-1 agonist phase 3 trial results", "max_num_results": 5, "search_type": "all"}
+  workflows.create:
+    args: {"slug": "corsair-plugin-test", "title": "Company snapshot", "version": {"prompt": "Summarize {company}: products, customers and recent news.", "strategy": "Read the company site and recent news coverage.", "report_format": "A one-page brief with cited sources.", "variables": [{"key": "company", "label": "Company", "type": "text", "required": true}]}}
+  workflows.delete:
+    args: {"slug": "corsair-plugin-test"}
+  workflows.get:
+    args: {"slug": "corsair-plugin-test"}
+  workflows.getVersion:
+    args: {"slug": "corsair-plugin-test", "n": 1}
+  workflows.list:
+    args: {"limit": 10}
+  workflows.listVersions:
+    args: {"slug": "corsair-plugin-test"}
+  workflows.preview:
+    args: {"slug": "corsair-plugin-test", "workflow_params": {"company": "Acme Corp"}}
+  workflows.update:
+    args: {"slug": "corsair-plugin-test", "title": "Company snapshot (short)"}

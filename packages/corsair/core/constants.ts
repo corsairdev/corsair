@@ -946,6 +946,7 @@ export const BaseProviders = [
 	'uptimerobot',
 	'userflow',
 	'userlist',
+	'valyu',
 	'vapi',
 	'vaquill',
 	'vectorshift',
@@ -1964,6 +1965,7 @@ export const ProviderDisplayNames = {
 	uptimerobot: 'UptimeRobot',
 	userflow: 'Userflow',
 	userlist: 'Userlist',
+	valyu: 'Valyu',
 	vapi: 'Vapi',
 	vaquill: 'Vaquill',
 	vectorshift: 'VectorShift',
@@ -2989,6 +2991,7 @@ export type AllProviders =
 	| 'uptimerobot'
 	| 'userflow'
 	| 'userlist'
+	| 'valyu'
 	| 'vapi'
 	| 'vaquill'
 	| 'vectorshift'

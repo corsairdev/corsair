@@ -1,0 +1,129 @@
+---
+title: "Valyu plugin"
+sidebarTitle: "Overview"
+description: "Search and research with Valyu: search the web, SEC filings, papers, clinical trials, patents and market data with citations, extract clean text, summaries or JSON from URLs, run DeepResearch tasks that return cited reports and files (with follow-up instructions, sharing, edits, versions, human review checkpoints and batches), browse data sources and manage research workflows, through the Valyu API."
+---
+
+Use **Valyu** through Corsair: one client, typed API calls.
+
+Every call uses one Valyu API key, sent in the `X-API-Key` header. A key passed to the plugin (`valyu({ key })`) serves the default tenant only; every other tenant uses its stored key. All calls draw on one credit balance: search.run is priced per result returned (`max_price` caps one search), contents.extract per extracted URL (0.2 credits, 0.6 with `summary`), and deepResearch.create by mode (`instant` 8 credits, `fast` 25, `standard` 100, `heavy` 500, `max` 2,500, plus optional tools and deliverables). New accounts get free monthly credits; a request the balance can't cover answers 402 and charges nothing. A 206 from search.run or contents.extract is a partial success: read each result. DeepResearch runs in the background: deepResearch.create returns a `deepresearch_id` right away; poll deepResearch.get until `status` is `completed`, `failed` or `cancelled` (a few seconds apart for `fast`, 30 to 60 seconds for `max`), then read `output`, `sources` and the file links. A task in `awaiting_input` waits for deepResearch.respond. deepResearch.cancel of a `running` or `awaiting_input` task still charges the full mode price; a `queued` or `paused` task cancels free. Asynchronous contents.extract jobs (`async: true`, needed above 10 URLs) are read with contents.getJob. Batches run many DeepResearch tasks with shared settings: batches.create opens an empty batch (free), batches.addTasks holds every task's price at once. Workflows are saved research templates: pass a workflow `slug` as `workflow_id` to deepResearch.create, and check its resolved prompt first with workflows.preview, which runs nothing. Webhooks: `webhook_url` on deepResearch.create, contents.extract or batches.create makes Valyu POST the result to that URL, signed with a `webhook_secret` the create call returns once for that task, job or batch; this plugin has no webhook events, so verify those deliveries at the receiving URL. deepResearch.setPublic makes a report readable by anyone with the link, and deepResearch.share emails each person added unless `notify` is false: both are marked destructive. The Answer API is not included: Valyu sunsets it on 2026-12-17; use deepResearch.create with `mode` `instant` for a short cited answer.
+
+**What you get:**
+
+- 35 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/valyu better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/valyu better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/valyu better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/valyu better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { valyu } from '@corsair-dev/valyu';
+
+export const corsair = createCorsair({
+	plugins: [
+		valyu(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Valyu API key before the first call: `pnpm corsair setup --plugin=valyu --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+valyu()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'valyu',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the data source categories**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.valyu.api.datasources.listCategories({});
+```
+
+
+**Start a short cited research answer**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.valyu.api.deepResearch.create({ query: 'What did the FDA approve for obesity treatment in 2025?', mode: 'instant' });
+```
+
+
+See the full list on the [API](/plugins/valyu/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/valyu/api">
+    Every `valyu.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
