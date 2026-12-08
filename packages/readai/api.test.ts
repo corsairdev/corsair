@@ -19,6 +19,15 @@ const keyB = process.env.READAI_WEBHOOK_SIGNING_KEY_B;
 const withToken = token ? describe : describe.skip;
 const withKeys = keyA && keyB ? describe : describe.skip;
 
+if (!token)
+	process.stderr.write(
+		'Skipping Read AI live API tests. Set READAI_ACCESS_TOKEN (an OAuth access token with meeting:read).\n',
+	);
+if (!keyA || !keyB)
+	process.stderr.write(
+		'Skipping Read AI live webhook check. Set READAI_WEBHOOK_SIGNING_KEY and READAI_WEBHOOK_SIGNING_KEY_B.\n',
+	);
+
 function ctx(): ReadaiContext {
 	// `unknown` because a test context fills only the fields the endpoints read.
 	return {
