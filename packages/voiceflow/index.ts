@@ -32,7 +32,7 @@ import {
 
 export type VoiceflowPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** A Voiceflow Secret Key (personal or service key) from workspace Settings, sent as a Bearer token. */
+	/** A Voiceflow Secret Key (personal or service key) from workspace Settings, sent as a Bearer token. Deletes need a key with delete permissions: a Custom key with them checked (the "Read & write" preset key gets 401 on deletes). */
 	key?: string;
 	/**
 	 * Override the Voiceflow API base URL for the default tenant, for example to use a proxy.
