@@ -612,6 +612,7 @@ export const BaseProviders = [
 	'postiz',
 	'postmark',
 	'postonce',
+	'predictleads',
 	'prerender',
 	'prismic',
 	'proabono',
@@ -1492,6 +1493,7 @@ export const ProviderDisplayNames = {
 	postiz: 'Postiz',
 	postmark: 'Postmark',
 	postonce: 'PostOnce',
+	predictleads: 'PredictLeads',
 	prerender: 'Prerender',
 	prismic: 'Prismic',
 	proabono: 'ProAbono',
@@ -2379,6 +2381,7 @@ export type AllProviders =
 	| 'postiz'
 	| 'postmark'
 	| 'postonce'
+	| 'predictleads'
 	| 'prerender'
 	| 'prismic'
 	| 'proabono'
