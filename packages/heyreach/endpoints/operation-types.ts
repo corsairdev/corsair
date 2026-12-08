@@ -260,13 +260,6 @@ export type HeyReachCampaignsAddLeadsToCampaignV2CampaignsRequestAccountLeadPair
 		value: string;
 	};
 
-export type HeyReachCampaignsUpdateLeadCustomFieldsCampaignsRequestCustomFieldsInput =
-	{
-		custom_field_1: string;
-		custom_field_2: string;
-		custom_field_3: string;
-	};
-
 export type HeyReachCampaignsUpdateScheduleCampaignsRequestScheduleInput = {
 	dailyStartTime: string;
 	dailyEndTime: string;
@@ -351,12 +344,6 @@ export type HeyReachListsAddLeadsToListV2ListsRequestLeadsItemCustomUserFieldsIt
 		name: string;
 		value: string;
 	};
-
-export type HeyReachListsUpdateLeadCustomFieldsListsRequestCustomFieldsInput = {
-	custom_field_1: string;
-	custom_field_2: string;
-	custom_field_3: string;
-};
 
 export type HeyReachOrganizationWorkspaceUsersInviteMembersWorkspaceUsersRequestPermissionsInput =
 	{
@@ -1865,6 +1852,18 @@ export type HeyReachWebhooksGetWebhookByIdWebhooksResponseCustomHeadersItem = {
 	value?: string | null;
 };
 
+type ChooseProxy<
+	Fields,
+	Keys extends keyof Fields = Extract<
+		keyof Fields,
+		'proxyCountryCode' | 'customProxy'
+	>,
+> = Omit<Fields, Keys> &
+	{
+		[Key in Keys]: Required<Pick<Fields, Key>> &
+			Partial<Record<Exclude<Keys, Key>, never>>;
+	}[Keys];
+
 export type HeyReachOperationInputs = {
 	'account.checkKey': Record<string, never>;
 	'analytics.getByCampaign': {
@@ -1937,7 +1936,8 @@ export type HeyReachOperationInputs = {
 	'campaignLeads.updateCustomFields': {
 		campaignId: string | number;
 		leadMemberIdOrUrl: string;
-		customFields: HeyReachCampaignsUpdateLeadCustomFieldsCampaignsRequestCustomFieldsInput;
+		/** Map of custom field names to values. Null or an empty string deletes a field. */
+		customFields: { [key: string]: string | null };
 	};
 	'campaigns.addSenders': {
 		campaignId: number;
@@ -2131,7 +2131,8 @@ export type HeyReachOperationInputs = {
 	'listLeads.updateCustomFields': {
 		listId: string | number;
 		leadMemberIdOrUrl: string;
-		customFields: HeyReachListsUpdateLeadCustomFieldsListsRequestCustomFieldsInput;
+		/** Map of custom field names to values. Null or an empty string deletes a field. */
+		customFields: { [key: string]: string | null };
 	};
 	'lists.create': {
 		name: string;
@@ -2214,14 +2215,14 @@ export type HeyReachOperationInputs = {
 		/** An ElevenLabs voice id that is in the workspace's imported library. */
 		elevenLabsVoiceId?: string | null;
 	};
-	'senders.connect': {
+	'senders.connect': ChooseProxy<{
 		username: string;
 		password: string;
 		twoFactorAuthKey: string;
-		proxyCountryCode: string;
-		customProxy: HeyReachLinkedInAccountsConnectLinkedInAccountsRequestCustomProxyInput;
 		inboxScrapeMode: string;
-	};
+		proxyCountryCode?: string;
+		customProxy?: HeyReachLinkedInAccountsConnectLinkedInAccountsRequestCustomProxyInput;
+	}>;
 	'senders.delete': {
 		/** LinkedIn account id */
 		accountId: string | number;
@@ -2265,11 +2266,11 @@ export type HeyReachOperationInputs = {
 		accountId: number;
 		inboxScrapeMode: string;
 	};
-	'senders.updateProxy': {
+	'senders.updateProxy': ChooseProxy<{
 		accountId: number;
-		proxyCountryCode: string;
-		customProxy: HeyReachLinkedInAccountsUpdateProxyLinkedInAccountsRequestCustomProxyInput;
-	};
+		proxyCountryCode?: string;
+		customProxy?: HeyReachLinkedInAccountsUpdateProxyLinkedInAccountsRequestCustomProxyInput;
+	}>;
 	'voice.bulkCommit': {
 		assignments: Array<HeyReachVoiceBulkCommitVoiceRequestAssignmentsItemInput>;
 	};

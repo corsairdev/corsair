@@ -1,5 +1,5 @@
 import { ApiError } from 'corsair/http';
-import { createHeyReachOperation } from './endpoints';
+import { createHeyReachOperation, getHeyReachInputSchema } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { HeyReachContext } from './index';
 
@@ -156,4 +156,81 @@ it('deletes a webhook using the documented query ID and no request body', async 
 		'DELETE',
 		'https://api.heyreach.io/api/public/webhooks/DeleteWebhook?webhookId=1234',
 	);
+});
+
+it.each([
+	{ accountId: 123, proxyCountryCode: 'US' },
+	{
+		accountId: 123,
+		customProxy: {
+			host: 'proxy.example.com',
+			port: 443,
+			username: 'fixture-user',
+			password: 'fixture-password',
+		},
+	},
+])('sends one documented proxy mode', async (body) => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response(200));
+	await createHeyReachOperation('senders.updateProxy')(ctx, body);
+	expectCall(
+		fetch,
+		0,
+		'POST',
+		'https://api.heyreach.io/api/public/li_account/UpdateProxy',
+		body,
+	);
+});
+
+it('rejects proxy input that supplies both modes', () => {
+	const schema = getHeyReachInputSchema('senders.updateProxy');
+	expect(schema.safeParse({ accountId: 123 }).success).toBe(false);
+	expect(
+		schema.safeParse({
+			accountId: 123,
+			proxyCountryCode: 'US',
+			customProxy: {
+				host: 'proxy.example.com',
+				port: 443,
+				username: 'fixture-user',
+				password: 'fixture-password',
+			},
+		}).success,
+	).toBe(false);
+});
+
+it('accepts arbitrary custom field names and null deletions', async () => {
+	const input = {
+		listId: 23,
+		leadMemberIdOrUrl: '13123123',
+		customFields: { region: 'EMEA', priority: null },
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response(200, { customFields: [] }));
+	await createHeyReachOperation('listLeads.updateCustomFields')(ctx, input);
+	expectCall(
+		fetch,
+		0,
+		'PATCH',
+		'https://api.heyreach.io/api/public/list/UpdateLeadCustomFields/lists/23/leads/custom-fields',
+		{
+			leadMemberIdOrUrl: '13123123',
+			customFields: { region: 'EMEA', priority: null },
+		},
+	);
+});
+
+it('masks unfamiliar email addresses in the provider error message', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			response(401, { detail: 'Key belongs to owner@example.test' }),
+		);
+	await expect(
+		createHeyReachOperation('account.checkKey')(ctx, {}),
+	).rejects.toMatchObject({
+		message: 'HeyReach 401: Key belongs to [email]',
+	});
 });

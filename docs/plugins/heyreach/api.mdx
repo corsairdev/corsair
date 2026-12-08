@@ -826,7 +826,7 @@ Update (upsert) custom fields on a lead in a campaign. Keys are field names, val
 await corsair.heyreach.api.campaignLeads.updateCustomFields({
 	campaignId: 123,
 	leadMemberIdOrUrl: 'https://example.com/callback',
-	customFields: { custom_field_1: 'example', custom_field_2: 'example', custom_field_3: 'example' },
+	customFields: {},
 });
 ```
 
@@ -836,20 +836,7 @@ await corsair.heyreach.api.campaignLeads.updateCustomFields({
 |------|------|----------|-------------|
 | `campaignId` | `string \| number` | Yes | — |
 | `leadMemberIdOrUrl` | `string` | Yes | — |
-| `customFields` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="customFields full type">
-
-```ts
-{
-  custom_field_1: string,
-  custom_field_2: string,
-  custom_field_3: string
-}
-```
-</Accordion>
-</AccordionGroup>
+| `customFields` | `Record<string, string \| null>` | Yes | Map of custom field names to values. Null or an empty string deletes a field. |
 
 
 
@@ -3050,7 +3037,7 @@ Update (upsert) custom fields on a lead in a list. Keys are field names, values 
 await corsair.heyreach.api.listLeads.updateCustomFields({
 	listId: 23,
 	leadMemberIdOrUrl: 'https://example.com/callback',
-	customFields: { custom_field_1: 'example', custom_field_2: 'example', custom_field_3: 'example' },
+	customFields: {},
 });
 ```
 
@@ -3060,20 +3047,7 @@ await corsair.heyreach.api.listLeads.updateCustomFields({
 |------|------|----------|-------------|
 | `listId` | `string \| number` | Yes | — |
 | `leadMemberIdOrUrl` | `string` | Yes | — |
-| `customFields` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="customFields full type">
-
-```ts
-{
-  custom_field_1: string,
-  custom_field_2: string,
-  custom_field_3: string
-}
-```
-</Accordion>
-</AccordionGroup>
+| `customFields` | `Record<string, string \| null>` | Yes | Map of custom field names to values. Null or an empty string deletes a field. |
 
 
 
@@ -3832,45 +3806,41 @@ Connect a LinkedIn account using username and password. Returns immediately; pol
 
 ```ts
 await corsair.heyreach.api.senders.connect({
-	username: 'example',
-	password: 'example',
-	twoFactorAuthKey: 'example',
-	proxyCountryCode: 'example',
-	customProxy: {
-		host: 'example',
-		port: 1,
-		username: 'example',
-		password: 'example',
-	},
-	inboxScrapeMode: 'example',
+	username: 'sales@example.com',
+	password: 'your-linkedin-password',
+	twoFactorAuthKey: '',
+	inboxScrapeMode: 'Default',
+	proxyCountryCode: 'US',
 });
 ```
 
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `username` | `string` | Yes | — |
-| `password` | `string` | Yes | — |
-| `twoFactorAuthKey` | `string` | Yes | — |
-| `proxyCountryCode` | `string` | Yes | — |
-| `customProxy` | `object` | Yes | — |
-| `inboxScrapeMode` | `string` | Yes | — |
+**Input:** `object`
 
 <AccordionGroup>
-<Accordion title="customProxy full type">
+<Accordion title="Input full type">
 
 ```ts
 {
-  host: string,
-  port: number,
   username: string,
-  password: string
+  password: string,
+  twoFactorAuthKey: string,
+  inboxScrapeMode: string,
+  customProxy: {
+    host: string,
+    port: number,
+    username: string,
+    password: string
+  }
+} | {
+  username: string,
+  password: string,
+  twoFactorAuthKey: string,
+  inboxScrapeMode: string,
+  proxyCountryCode: string
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 **Output**
@@ -4363,40 +4333,30 @@ Update the proxy assigned to a LinkedIn account. Provide either proxyCountryCode
 **Risk:** `write`
 
 ```ts
-await corsair.heyreach.api.senders.updateProxy({
-	accountId: 123,
-	proxyCountryCode: 'example',
-	customProxy: {
-		host: 'example',
-		port: 1,
-		username: 'example',
-		password: 'example',
-	},
-});
+await corsair.heyreach.api.senders.updateProxy({ accountId: 123, proxyCountryCode: 'US' });
 ```
 
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accountId` | `number` | Yes | — |
-| `proxyCountryCode` | `string` | Yes | — |
-| `customProxy` | `object` | Yes | — |
+**Input:** `object`
 
 <AccordionGroup>
-<Accordion title="customProxy full type">
+<Accordion title="Input full type">
 
 ```ts
 {
-  host: string,
-  port: number,
-  username: string,
-  password: string
+  accountId: number,
+  customProxy: {
+    host: string,
+    port: number,
+    username: string,
+    password: string
+  }
+} | {
+  accountId: number,
+  proxyCountryCode: string
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 **Output**

@@ -222,7 +222,14 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
-	const message = heyreachErrorMessage(error.status, error.statusText, body);
+	const message = heyreachErrorMessage(
+		error.status,
+		error.statusText,
+		body,
+	).replace(
+		/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,
+		'[email]',
+	);
 	return new ApiError(
 		{
 			...error.request,

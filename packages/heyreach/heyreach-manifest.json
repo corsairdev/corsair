@@ -432,7 +432,11 @@
             "type": "string"
           },
           "customFields": {
-            "$ref": "campaigns_UpdateLeadCustomFieldsCampaignsRequestCustomFields"
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "null"]
+            },
+            "description": "Map of custom field names to values. Null or an empty string deletes a field."
           }
         },
         "additionalProperties": false,
@@ -1600,7 +1604,11 @@
             "type": "string"
           },
           "customFields": {
-            "$ref": "lists_UpdateLeadCustomFieldsListsRequestCustomFields"
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "null"]
+            },
+            "description": "Map of custom field names to values. Null or an empty string deletes a field."
           }
         },
         "additionalProperties": false,
@@ -2121,14 +2129,14 @@
           "twoFactorAuthKey": {
             "type": "string"
           },
+          "inboxScrapeMode": {
+            "type": "string"
+          },
           "proxyCountryCode": {
             "type": "string"
           },
           "customProxy": {
             "$ref": "linkedInAccounts_ConnectLinkedInAccountsRequestCustomProxy"
-          },
-          "inboxScrapeMode": {
-            "type": "string"
           }
         },
         "additionalProperties": false,
@@ -2136,9 +2144,65 @@
           "username",
           "password",
           "twoFactorAuthKey",
-          "proxyCountryCode",
-          "customProxy",
           "inboxScrapeMode"
+        ],
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "username": {
+                "type": "string"
+              },
+              "password": {
+                "type": "string"
+              },
+              "twoFactorAuthKey": {
+                "type": "string"
+              },
+              "inboxScrapeMode": {
+                "type": "string"
+              },
+              "customProxy": {
+                "$ref": "linkedInAccounts_ConnectLinkedInAccountsRequestCustomProxy"
+              }
+            },
+            "required": [
+              "username",
+              "password",
+              "twoFactorAuthKey",
+              "inboxScrapeMode",
+              "customProxy"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "username": {
+                "type": "string"
+              },
+              "password": {
+                "type": "string"
+              },
+              "twoFactorAuthKey": {
+                "type": "string"
+              },
+              "inboxScrapeMode": {
+                "type": "string"
+              },
+              "proxyCountryCode": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "username",
+              "password",
+              "twoFactorAuthKey",
+              "inboxScrapeMode",
+              "proxyCountryCode"
+            ],
+            "additionalProperties": false
+          }
         ]
       },
       "output": {
@@ -2455,7 +2519,35 @@
           }
         },
         "additionalProperties": false,
-        "required": ["accountId", "proxyCountryCode", "customProxy"]
+        "required": ["accountId"],
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "accountId": {
+                "type": "integer"
+              },
+              "customProxy": {
+                "$ref": "linkedInAccounts_UpdateProxyLinkedInAccountsRequestCustomProxy"
+              }
+            },
+            "required": ["accountId", "customProxy"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "accountId": {
+                "type": "integer"
+              },
+              "proxyCountryCode": {
+                "type": "string"
+              }
+            },
+            "required": ["accountId", "proxyCountryCode"],
+            "additionalProperties": false
+          }
+        ]
       }
     },
     {
@@ -4808,21 +4900,6 @@
       },
       "required": ["id", "status"]
     },
-    "campaigns_UpdateLeadCustomFieldsCampaignsRequestCustomFields": {
-      "type": "object",
-      "properties": {
-        "custom_field_1": {
-          "type": "string"
-        },
-        "custom_field_2": {
-          "type": "string"
-        },
-        "custom_field_3": {
-          "type": "string"
-        }
-      },
-      "required": ["custom_field_1", "custom_field_2", "custom_field_3"]
-    },
     "campaigns_UpdateLeadCustomFieldsCampaignsResponse": {
       "type": "object",
       "properties": {
@@ -6586,21 +6663,6 @@
         }
       },
       "required": ["listId", "listName"]
-    },
-    "lists_UpdateLeadCustomFieldsListsRequestCustomFields": {
-      "type": "object",
-      "properties": {
-        "custom_field_1": {
-          "type": "string"
-        },
-        "custom_field_2": {
-          "type": "string"
-        },
-        "custom_field_3": {
-          "type": "string"
-        }
-      },
-      "required": ["custom_field_1", "custom_field_2", "custom_field_3"]
     },
     "lists_UpdateLeadCustomFieldsListsResponse": {
       "type": "object",
