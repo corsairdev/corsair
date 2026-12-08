@@ -6,7 +6,7 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import type { CrowdinAuthOptions, CrowdinStoredKeys } from './auth';
-import { resolveCrowdinTarget } from './auth';
+import { crowdinCallOrganization, resolveCrowdinTarget } from './auth';
 
 /**
  * Crowdin's HTTP API (https://support.crowdin.com/developer/api/). Use a scoped Crowdin personal access token as a Bearer credential. The API base and the
@@ -45,6 +45,7 @@ export type CrowdinCallContext = {
 	key: string;
 	options: CrowdinAuthOptions;
 	keys?: CrowdinStoredKeys;
+	[crowdinCallOrganization]?: string;
 };
 
 /**

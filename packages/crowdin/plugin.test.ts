@@ -1,6 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { crowdinAccountFields } from './auth';
+import { crowdinAccountFields, resolveCrowdinTarget } from './auth';
 import { crowdinOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { crowdin } from './index';
@@ -58,6 +58,22 @@ describe('crowdin plugin', () => {
 				'endpoint',
 			),
 		).resolves.toBe('stored');
+	});
+
+	it('keeps the organization selected with the stored token for this call', async () => {
+		const tenant = {
+			keys: {
+				get_api_key: async () => 'stored-fixture',
+				get_organization: jest
+					.fn()
+					.mockResolvedValueOnce('original')
+					.mockResolvedValue('other'),
+			},
+		};
+		const key = await keyBuilderOf(crowdin())(tenant, 'endpoint');
+		const target = await resolveCrowdinTarget({ ...tenant, key, options: {} });
+		expect(target.base).toBe('https://original.api.crowdin.com/api/v2');
+		expect(tenant.keys.get_organization).toHaveBeenCalledTimes(1);
 	});
 
 	it('asks for a connection when no key is stored', async () => {

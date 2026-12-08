@@ -15,7 +15,9 @@ import type { CrowdinAuthOptions } from './auth';
 import {
 	checkCrowdinStoredPairing,
 	crowdinAccountFields,
+	crowdinCallOrganization,
 	resolveCrowdinTarget,
+	storedOrganization,
 } from './auth';
 import { tryGetStoredKey } from './client';
 import {
@@ -143,7 +145,10 @@ export function crowdin<const T extends CrowdinPluginOptions>(
 				DEFAULT: callerDefault || builtInDefault,
 			};
 		})(),
-		keyBuilder: async (ctx: CrowdinKeyBuilderContext, source) => {
+		keyBuilder: async (
+			ctx: CrowdinKeyBuilderContext & { [crowdinCallOrganization]?: string },
+			source,
+		) => {
 			if (source === 'webhook') {
 				if (options.webhookSecret) return options.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
@@ -165,12 +170,16 @@ export function crowdin<const T extends CrowdinPluginOptions>(
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			// Concurrent getters use the same account-row snapshot in core.
+			const [storedKey, stored] = await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key()),
+				storedOrganization(ctx.keys),
+			]);
 			if (!storedKey) throw new AuthMissingError('crowdin', 'api_key');
-			// A stored key belongs to the stored site: a site option pointing
-			// elsewhere would hand it to another host, so that needs its own key.
-			await checkCrowdinStoredPairing(options, ctx.keys);
-			await resolveCrowdinTarget({ key: storedKey, options, keys: ctx.keys });
+			const organization = stored ?? '';
+			checkCrowdinStoredPairing(options, organization);
+			await resolveCrowdinTarget({ key: storedKey, options: { organization } });
+			ctx[crowdinCallOrganization] = organization;
 			return storedKey;
 		},
 	} satisfies InternalCrowdinPlugin;
