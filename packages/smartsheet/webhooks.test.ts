@@ -6,6 +6,7 @@ import type { SmartsheetContext } from './index';
 import { smartsheet } from './index';
 import {
 	clearSmartsheetWebhookSecrets,
+	forgetSmartsheetWebhookSecret,
 	matchSmartsheetTenantWebhook,
 	matchSmartsheetWebhook,
 	smartsheetWebhooksNested,
@@ -364,6 +365,45 @@ describe('several webhooks per tenant', () => {
 			error: 'Invalid Smartsheet-Hmac-SHA256 signature',
 			statusCode: 401,
 		});
+	});
+
+	it('stores no secret a reset overtook, and answers that callback 503', async () => {
+		const first = callbackFor('8444254503626628');
+		const fetchMock = globalThis.fetch as jest.MockedFunction<typeof fetch>;
+		const answer = fetchMock.getMockImplementation();
+		let started: () => void = () => {};
+		const lookupStarted = new Promise<void>((resolve) => {
+			started = resolve;
+		});
+		let release: () => void = () => {};
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		// The lookup reads the old secret, then waits while the secret is reset.
+		fetchMock.mockImplementationOnce(async (input, init) => {
+			started();
+			if (!answer) throw new Error('the beforeEach fetch mock is missing');
+			const response = await answer(input, init);
+			await held;
+			return response;
+		});
+		const pending = deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b');
+		await lookupStarted;
+		secrets['8444254503626628'] = 'rotated0secret0value0000001';
+		forgetSmartsheetWebhookSecret('8444254503626628');
+		release();
+		expect((await pending).response).toMatchObject({
+			success: false,
+			statusCode: 503,
+		});
+		// Nothing was cached: the old secret is refused after a fresh read, and
+		// the new one verifies.
+		expect(
+			(await deliverWithToken(first, '216ejjzdnq17mq1q8xs7d4hu8b')).response,
+		).toMatchObject({ success: false, statusCode: 401 });
+		expect(
+			(await deliverWithToken(first, 'rotated0secret0value0000001')).response,
+		).toMatchObject({ success: true });
 	});
 
 	it('refuses a webhook the account cannot read, and does not ask again at once', async () => {

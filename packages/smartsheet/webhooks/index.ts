@@ -170,6 +170,12 @@ type CachedSecret = { secret?: string; fetchedAt: number; webhookId: string };
  */
 const secretCache = new Map<string, CachedSecret>();
 const lookupTimes = new Map<string, number[]>();
+/**
+ * How many times each webhook's secret was reset in this process. A lookup
+ * that sees the count change while it was in flight may hold the old secret,
+ * so it stores nothing.
+ */
+const resetCounts = new Map<string, number>();
 
 /** Sets a value, dropping the oldest entries past MAX_CACHED (never all of them). */
 function remember<V>(map: Map<string, V>, key: string, value: V): void {
@@ -186,6 +192,7 @@ function remember<V>(map: Map<string, V>, key: string, value: V): void {
 export function clearSmartsheetWebhookSecrets(): void {
 	secretCache.clear();
 	lookupTimes.clear();
+	resetCounts.clear();
 }
 
 /**
@@ -196,6 +203,8 @@ export function forgetSmartsheetWebhookSecret(webhookId: string): void {
 	for (const [key, entry] of secretCache) {
 		if (entry.webhookId === webhookId) secretCache.delete(key);
 	}
+	// Lookups still in flight read the secret before the reset: see secretFor.
+	remember(resetCounts, webhookId, (resetCounts.get(webhookId) ?? 0) + 1);
 }
 
 /** Counts one lookup for the tenant; false when it has used its minute's lookups. */
@@ -231,7 +240,7 @@ async function apiTokenOf(ctx: SmartsheetContext): Promise<string | undefined> {
  * it again (the cached one failed: the secret may have been reset). Reads
  * count against the tenant's lookups; past them only an unexpired cached
  * secret is used, and a callback that needs a read is answered 503 (thrown
- * here), which Smartsheet retries. `fetched` says whether this call read it
+ * here), which Smartsheet retries; so is one whose read a reset overtook. `fetched` says whether this call read it
  * from Smartsheet. A 429 or 5xx from the lookup is thrown as well.
  */
 async function secretFor(
@@ -251,6 +260,7 @@ async function secretFor(
 	if (!takeLookup(ctx.tenantId ?? 'default')) {
 		throw new Error('Smartsheet webhook secret lookups are used up for now');
 	}
+	const resetsBefore = resetCounts.get(webhookId) ?? 0;
 	let secret: string | undefined;
 	try {
 		// `unknown` fields because the body is untrusted provider JSON, narrowed below.
@@ -271,6 +281,14 @@ async function secretFor(
 		if (!(error instanceof ApiError) || ![403, 404].includes(error.status)) {
 			throw error;
 		}
+	}
+	if ((resetCounts.get(webhookId) ?? 0) !== resetsBefore) {
+		// The secret was reset while this read was in flight, so the answer may
+		// be the old secret: store nothing, and answer this callback 503 so
+		// Smartsheet sends it again and the next read gets the new secret.
+		throw new Error(
+			'The Smartsheet webhook secret was reset during the lookup',
+		);
 	}
 	remember(secretCache, cacheKey, { secret, fetchedAt: Date.now(), webhookId });
 	return { secret, fetched: true };
