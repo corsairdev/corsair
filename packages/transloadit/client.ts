@@ -28,7 +28,7 @@ const NO_DEK_ERROR_PATTERN = /no dek found/i;
  * and propagates.
  */
 export async function tryGetStoredKey(
-	getter: () => Promise<string | null | undefined>,
+	getter: () => Promise<string | null | undefined> | undefined,
 ): Promise<string | undefined> {
 	try {
 		const value = await getter();
@@ -97,6 +97,8 @@ export type TransloaditRequest = {
 	 * values sent.
 	 */
 	sensitive?: string[];
+	/** Original form fields so errors can redact individual values after encoding. */
+	formFields?: Record<string, unknown>;
 };
 
 function configFor(
@@ -196,12 +198,19 @@ export async function makeTransloaditRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			if (error.status === 401 && target.headers.Authorization)
-				invalidateTransloaditToken(transloaditCredentials(ctx.key));
-			throw withoutRequestData(error, ctx.key, base, [
-				...(options.sensitive ?? []),
-				...target.secrets,
-			]);
+			if (error.status === 401 && target.accessToken) {
+				invalidateTransloaditToken(
+					transloaditCredentials(ctx.key),
+					target.accessToken,
+				);
+			}
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				[...(options.sensitive ?? []), ...target.secrets],
+				options.formFields,
+			);
 		}
 		throw error;
 	}
@@ -227,13 +236,14 @@ export function withoutRequestData(
 	key: string | undefined,
 	base: string,
 	sensitive: readonly string[] = [],
+	formFields?: Record<string, unknown>,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(error.request, formFields),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
 	const message = transloaditErrorMessage(error.status, '', body).replace(
@@ -389,7 +399,10 @@ export function envTextParts(text: string): string[] {
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
-function sentStrings(request: ApiError['request']): SentString[] {
+function sentStrings(
+	request: ApiError['request'],
+	formFields?: Record<string, unknown>,
+): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
 	const visit = (value: unknown, depth: number, secret: boolean) => {
@@ -433,6 +446,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false);
+	visit(formFields, 0, true);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	visit(request.headers, 0, true);

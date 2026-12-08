@@ -50,7 +50,7 @@ pnpm add @corsair-dev/transloadit
 | `templates.get` | `transloadit.api.templates.get` | `read` | Retrieve a Template using Transloadit. |
 | `templates.list` | `transloadit.api.templates.list` | `read` | Retrieve list of Templates. |
 | `templates.listCronRuns` | `transloadit.api.templates.listCronRuns` | `read` | Retrieve Cron Template run history. |
-| `templates.update` | `transloadit.api.templates.update` | `write` | Edit a Template using Transloadit. |
+| `templates.update` | `transloadit.api.templates.update` | `destructive` | Edit a Template using Transloadit. |
 
 ## Auth
 

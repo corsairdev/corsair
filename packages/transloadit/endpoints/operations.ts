@@ -423,6 +423,23 @@ export function createTransloaditOperation<Id extends TransloaditOperationId>(
 					typeof value === 'object' ? JSON.stringify(value) : String(value),
 				);
 			}
+			request.formFields = body;
+			if (
+				id === 'templateCredentials.create' ||
+				id === 'templateCredentials.update'
+			) {
+				const params = body.params as { content?: unknown };
+				if (typeof params?.content === 'string') {
+					try {
+						request.formFields = {
+							...body,
+							params: { ...params, content: JSON.parse(params.content) },
+						};
+					} catch {
+						// The original content still needs redaction when the provider rejects it.
+					}
+				}
+			}
 			request.body = form.toString();
 			request.mediaType = 'application/x-www-form-urlencoded';
 		} else if (operation.request === 'binary') {

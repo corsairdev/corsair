@@ -11,7 +11,11 @@ const ctx = {
 	key: JSON.stringify(['fixture-old-key', secret]),
 	options: {},
 } as TransloaditContext;
-it.each([{ ok: 'ASSEMBLY_COMPLETED' }, { error: 'ASSEMBLY_EXECUTION_FAILED' }])(
+it.each([
+	{ ok: 'ASSEMBLY_COMPLETED' },
+	{ ok: 'ASSEMBLY_CANCELED' },
+	{ error: 'ASSEMBLY_EXECUTION_FAILED' },
+])(
 	'verifies the exact signed transloadit form string for %p',
 	async (status) => {
 		const data = {
@@ -21,6 +25,10 @@ it.each([{ ok: 'ASSEMBLY_COMPLETED' }, { error: 'ASSEMBLY_EXECUTION_FAILED' }])(
 		};
 		const raw = JSON.stringify({
 			...data,
+			uploads: [{ meta: { width: 320, latitude: 12.34, longitude: 56.78 } }],
+			results: {
+				resized: [{ meta: { width: 160, latitude: 12.34, longitude: 56.78 } }],
+			},
 			params: JSON.stringify({
 				auth: { key: 'fixture-auth-key' },
 				template_id: 'fixture-template',
@@ -41,7 +49,12 @@ it.each([{ ok: 'ASSEMBLY_COMPLETED' }, { error: 'ASSEMBLY_EXECUTION_FAILED' }])(
 		await expect(webhook.handler(ctx, request)).resolves.toEqual({
 			success: true,
 			statusCode: 200,
-			data: { ...data, params: '{"template_id":"fixture-template"}' },
+			data: {
+				...data,
+				uploads: [{ meta: { width: 320 } }],
+				results: { resized: [{ meta: { width: 160 } }] },
+				params: '{"template_id":"fixture-template"}',
+			},
 		});
 		await expect(
 			webhook.handler({ options: {} } as TransloaditContext, {

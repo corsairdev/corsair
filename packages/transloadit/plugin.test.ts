@@ -3,7 +3,9 @@ import { ApiError } from 'corsair/http';
 import { transloaditAccountFields } from './auth';
 import { transloaditOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
+import type { TransloaditPluginOptions } from './index';
 import { transloadit } from './index';
+import { getTransloaditToken, invalidateTransloaditToken } from './token';
 
 // `unknown` because each case gives the key builder only the context fields it reads.
 type KeyBuilder = (
@@ -141,4 +143,64 @@ describe('error handlers', () => {
 			).resolves.toEqual({ maxRetries: 0 });
 		}
 	});
+});
+
+it('uses explicit default webhook secrets without key storage', async () => {
+	for (const options of [
+		{ webhookSecret: 'fixture-secret' },
+		{ webhookSecrets: ['fixture-secret'] },
+	]) {
+		const buildKey = keyBuilderOf(
+			transloadit<TransloaditPluginOptions>(options),
+		);
+		await expect(buildKey({ tenantId: 'default' }, 'webhook')).resolves.toBe(
+			'["fixture-secret"]',
+		);
+		await expect(
+			buildKey(
+				{
+					tenantId: 'named',
+					keys: {
+						get_webhook_signature: async () => 'fixture-stored-signature',
+						get_auth_secret: async () => 'fixture-stored-auth-secret',
+					},
+				},
+				'webhook',
+			),
+		).resolves.toBe('["fixture-stored-signature"]');
+	}
+});
+
+it('keeps a newer bearer when a stale request receives an unauthorized response', async () => {
+	const credentials = {
+		authKey: 'fixture-race-key',
+		authSecret: 'fixture-race-secret',
+	};
+	const now = jest.spyOn(Date, 'now').mockReturnValue(100_000);
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'fixture-old-bearer', expires_in: 10 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'fixture-new-bearer', expires_in: 10 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'fixture-next-bearer', expires_in: 10 }),
+		);
+	try {
+		const old = await getTransloaditToken(credentials);
+		now.mockReturnValue(111_000);
+		const current = await getTransloaditToken(credentials);
+		invalidateTransloaditToken(credentials, old);
+		await expect(getTransloaditToken(credentials)).resolves.toBe(current);
+		expect(fetch).toHaveBeenCalledTimes(2);
+		invalidateTransloaditToken(credentials, current);
+		await expect(getTransloaditToken(credentials)).resolves.toBe(
+			'fixture-next-bearer',
+		);
+	} finally {
+		now.mockRestore();
+		fetch.mockRestore();
+	}
 });

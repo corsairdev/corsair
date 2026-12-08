@@ -404,3 +404,35 @@ describe('errors', () => {
 		);
 	});
 });
+
+it.each([false, true])(
+	'redacts individual form credential values in provider errors (JSON string: %p)',
+	async (encoded) => {
+		const secret = 'fixture-rejected-credential';
+		const content = {
+			key: secret,
+			secret: 'fixture-s3-secret',
+			bucket: 'media-inputs',
+		};
+		reply(400, {
+			error: 'INVALID_PARAMS',
+			message: `Credential rejected: ${secret}`,
+		});
+		const error = await endpointFor('templateCredentials.create')(ctx(), {
+			params: {
+				type: 's3',
+				name: 's3-production',
+				content: encoded ? JSON.stringify(content) : content,
+			},
+		}).catch((failure: unknown) => failure);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({
+			status: 400,
+			message: expect.stringContaining('Credential rejected: [REDACTED]'),
+			body: {
+				error: 'INVALID_PARAMS',
+				message: 'Credential rejected: [REDACTED]',
+			},
+		});
+	},
+);

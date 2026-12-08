@@ -286,7 +286,7 @@ export const transloaditEndpointMeta = {
 		description: 'Retrieve Cron Template run history.',
 	},
 	'templates.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Edit a Template using Transloadit.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<

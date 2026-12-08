@@ -28,6 +28,8 @@ function verify(
 		return false;
 	}
 	const received = Buffer.from(supplied, 'hex');
+	// Transloadit signs the exact form JSON with HMAC-SHA1.
+	// https://transloadit.com/docs/api/webhooks/#signature-verification
 	return secrets.some((secret) =>
 		timingSafeEqual(received, createHmac('sha1', secret).update(raw).digest()),
 	);
@@ -55,7 +57,7 @@ function clean(value: unknown): unknown {
 			Object.entries(value)
 				.filter(
 					([name]) =>
-						!/^(auth|auth_key|auth_secret|signature|recording_url|transcript|transcription|email|phone)$/i.test(
+						!/^(auth|auth_key|auth_secret|signature|recording_url|transcript|transcription|email|phone|latitude|longitude)$/i.test(
 							name,
 						),
 				)
@@ -100,7 +102,12 @@ const finished: CorsairWebhook<TransloaditContext, unknown, Event> = {
 		}
 		try {
 			const parsed = event.safeParse(JSON.parse(payload.transloadit)).data;
-			if (parsed && (parsed.error || parsed.ok === 'ASSEMBLY_COMPLETED')) {
+			if (
+				parsed &&
+				(parsed.error ||
+					parsed.ok === 'ASSEMBLY_COMPLETED' ||
+					parsed.ok === 'ASSEMBLY_CANCELED')
+			) {
 				return { success: true, statusCode: 200, data: clean(parsed) as Event };
 			}
 		} catch {
@@ -118,6 +125,7 @@ export const transloaditWebhooksNested = { assemblies: { finished } };
 export const transloaditWebhookSchemas = {
 	'assemblies.finished': {
 		payload: form,
-		description: 'Transloadit reports a completed or failed Assembly.',
+		description:
+			'Transloadit reports a completed, canceled, or failed Assembly.',
 	},
 };

@@ -170,3 +170,52 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+it('validates both audit log timestamp filters', () => {
+	const schema = getTransloaditInputSchema('auditLog.list');
+	for (const name of ['from', 'to']) {
+		for (const value of [123, 'yesterday']) {
+			expect(schema.safeParse({ params: { [name]: value } }).success).toBe(
+				false,
+			);
+		}
+		expect(
+			schema.safeParse({ params: { [name]: '2026-11-01T00:00:00Z' } }).success,
+		).toBe(true);
+	}
+});
+
+it('requires a Robot in direct steps and accepts template overrides', () => {
+	const schema = getTransloaditInputSchema('assemblies.create');
+	const steps = { resize: { width: 320 } };
+	expect(schema.safeParse({ params: { steps } }).success).toBe(false);
+	expect(
+		schema.safeParse({
+			params: { template_id: '23c96d084c744219a2ce156772ec3211', steps },
+		}).success,
+	).toBe(true);
+	expect(
+		schema.safeParse({
+			params: { steps: { resize: { robot: '/image/resize', width: 320 } } },
+		}).success,
+	).toBe(true);
+});
+
+it('keeps bill totals typed across the lenient response branches', () => {
+	const schema = getTransloaditOutputSchema('billing.getBill');
+	expect(schema.safeParse({ total: 'unavailable' }).success).toBe(false);
+	expect(schema.parse({ total: 20, new_field: true })).toEqual({
+		total: 20,
+		new_field: true,
+	});
+	expect(schema.parse({ total: null })).toEqual({ total: null });
+	expect(schema.parse({ error: 'BILL_NOT_FOUND' })).toEqual({
+		error: 'BILL_NOT_FOUND',
+	});
+});
+
+it('requires approval for edits that can enable scheduled assemblies', () => {
+	expect(transloaditEndpointMeta['templates.update'].riskLevel).toBe(
+		'destructive',
+	);
+});

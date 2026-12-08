@@ -50,6 +50,7 @@ export async function resolveTransloaditTarget(
 	return {
 		base: 'https://api2.transloadit.com',
 		headers,
+		accessToken,
 		query: {},
 		secrets: accessToken ? [accessToken] : [],
 	};

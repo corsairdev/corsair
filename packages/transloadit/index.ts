@@ -140,22 +140,24 @@ export function transloadit<const T extends TransloaditPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: TransloaditKeyBuilderContext, source) => {
-			const authSecret =
-				(ctx.tenantId === 'default' ? options.authSecret : undefined) ??
-				(await tryGetStoredKey(() => ctx.keys.get_auth_secret()));
+			const isDefault = ctx.tenantId === 'default';
+			const getAuthSecret = async () =>
+				(isDefault ? options.authSecret : undefined) ??
+				(await tryGetStoredKey(() => ctx.keys?.get_auth_secret()));
 			if (source === 'webhook') {
-				const configured =
-					(ctx.tenantId === 'default' ? options.webhookSecret : undefined) ??
-					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature())) ??
-					authSecret;
-				return JSON.stringify(
-					(ctx.tenantId === 'default' ? options.webhookSecrets : undefined) ??
-						(configured ? [configured] : []),
-				);
+				if (isDefault && options.webhookSecrets) {
+					return JSON.stringify(options.webhookSecrets);
+				}
+				const secret =
+					(isDefault ? options.webhookSecret : undefined) ??
+					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ??
+					(await getAuthSecret());
+				return JSON.stringify(secret ? [secret] : []);
 			}
+			const authSecret = await getAuthSecret();
 			const authKey =
-				(ctx.tenantId === 'default' ? options.key : undefined) ??
-				(await tryGetStoredKey(() => ctx.keys.get_api_key()));
+				(isDefault ? options.key : undefined) ??
+				(await tryGetStoredKey(() => ctx.keys?.get_api_key()));
 			if (!authKey || !authSecret)
 				throw new AuthMissingError('transloadit', 'api_key');
 			return JSON.stringify({ authKey, authSecret });

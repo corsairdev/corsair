@@ -266,7 +266,39 @@ function schemaFromOpenApi(
 		return withDescription(isNullable ? schema.nullable() : schema, value);
 	}
 
-	if (Array.isArray(value.allOf)) {
+	if (Array.isArray(value.allOf) && value.allOf.length > 0) {
+		const [first] = value.allOf;
+		const referenced = value.allOf.length === 1 ? resolve(first) : undefined;
+		if (isRecord(referenced) && type === 'string') {
+			const { allOf: _allOf, ...outer } = value;
+			return schemaFromOpenApi({ ...referenced, ...outer }, mode, cache);
+		}
+		if (
+			isRecord(referenced) &&
+			isRecord(referenced.additionalProperties) &&
+			!isRecord(value.properties)
+		) {
+			const item = referenced.additionalProperties;
+			let itemSchema: z.ZodType | undefined;
+			// Compile the Robot alternatives when a request contains steps. This
+			// keeps the operation inspector from expanding every Robot's options.
+			const map = z
+				.record(z.string(), z.unknown())
+				.superRefine((entries, ctx) => {
+					itemSchema ??= schemaFromOpenApi(item, mode, cache);
+					for (const [name, entry] of Object.entries(entries)) {
+						const result = itemSchema.safeParse(entry);
+						if (!result.success) {
+							ctx.addIssue({
+								code: 'custom',
+								path: [name],
+								message: 'Invalid Assembly Step',
+							});
+						}
+					}
+				});
+			return withDescription(nullable ? map.nullable() : map, value);
+		}
 		const merged = mergeAllOf(value.allOf);
 		const schema = merged
 			? schemaFromOpenApi(
@@ -515,6 +547,10 @@ function buildOutputSchema(
 		'response',
 		definitionCache,
 	);
+	if (operation.id === 'billing.getBill') {
+		// A lenient error branch also accepts unknown keys, so check totals across all branches.
+		return schema.and(z.looseObject({ total: z.number().nullish() }));
+	}
 	const paging = operation.headerCursor;
 	if (paging) {
 		return z.object({

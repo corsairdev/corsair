@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { ApiError, request } from 'corsair/http';
 import { z } from 'zod';
 
@@ -10,16 +10,19 @@ const responseSchema = z.object({
 const tokens = new Map<string, { value: string; expires: number }>();
 const pending = new Map<string, Promise<string>>();
 const base = 'https://api2.transloadit.com';
+const cacheKey = randomBytes(32);
 
 function cacheId(credentials: Credentials) {
-	return createHash('sha256')
-		.update(credentials.authKey)
-		.update('\0')
-		.update(credentials.authSecret)
+	return createHmac('sha256', cacheKey)
+		.update(JSON.stringify([credentials.authKey, credentials.authSecret]))
 		.digest('hex');
 }
-export function invalidateTransloaditToken(credentials: Credentials) {
-	tokens.delete(cacheId(credentials));
+export function invalidateTransloaditToken(
+	credentials: Credentials,
+	bearer: string,
+) {
+	const id = cacheId(credentials);
+	if (tokens.get(id)?.value === bearer) tokens.delete(id);
 }
 export async function getTransloaditToken(
 	credentials: Credentials,
