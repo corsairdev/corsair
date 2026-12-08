@@ -66,7 +66,6 @@ export const LUCID_OPERATION_IDS = [
 	'dataSources.googleCloudStatus.getForSource',
 	'dataSources.googleCloudUpload.create',
 	'dataSources.list',
-	'describeLink.create',
 	'documents.cloudAws.create',
 	'documents.cloudAwsStatus.get',
 	'documents.cloudAwsSync.create',
@@ -83,8 +82,8 @@ export const LUCID_OPERATION_IDS = [
 	'documents.cloudGoogleCloudSyncStatus.get',
 	'documents.cloudGoogleCloudViewTemplates.list',
 	'documents.copy.create',
-	'documents.create.create',
-	'documents.createResource',
+	'documents.create',
+	'documents.describeLink',
 	'documents.exportJobs.create',
 	'documents.exportJobs.get',
 	'documents.get',
@@ -92,13 +91,14 @@ export const LUCID_OPERATION_IDS = [
 	'documents.import',
 	'documents.importJobs.create',
 	'documents.importJobs.get',
-	'documents.mermaidDiagrams.createByDocumentId',
-	'documents.mermaidDiagrams.createResource',
+	'documents.importStandard',
+	'documents.mermaidDiagrams.createDocument',
+	'documents.mermaidDiagrams.createInDocument',
 	'documents.mermaidDiagrams.get',
 	'documents.mermaidDiagrams.list',
 	'documents.mermaidDiagrams.update',
-	'documents.replaceContent.create',
-	'documents.requestAccess.create',
+	'documents.replaceContent',
+	'documents.requestAccess',
 	'documents.search',
 	'documents.sharesTeams.delete',
 	'documents.sharesTeams.get',
@@ -324,15 +324,14 @@ export type LucidLucidStandardImportActionInput =
 	| LucidLucidStandardImportHideLayerActionInput;
 
 /** A data collection to associate with the document. Exactly one of `dataSource` or `values` must be provided — providing both or neither is an error. */
-export type LucidLucidStandardImportCollectionInput =
-	| {
-			/** The data source this collection belongs to. */
-			dataSource: string;
-	  }
-	| {
-			/** Inline JSON data for the collection. Each element is an object whose keys become the column headers and whose values become the row data. */
-			values: Array<Record<string, LucidJsonValue>>;
-	  };
+export type LucidLucidStandardImportCollectionInput = {
+	/** Unique identifier for the collection. */
+	id: string;
+	/** The data source this collection belongs to. */
+	dataSource?: string;
+	/** Inline JSON data for the collection. Each element is an object whose keys become the column headers and whose values become the row data. */
+	values?: Array<Record<string, LucidJsonValue>>;
+};
 
 /** A solid color fill. */
 export type LucidLucidStandardImportColorFillInput = {
@@ -2026,10 +2025,6 @@ export type LucidOperationInputs = {
 		pageSize?: number;
 		pageToken?: string;
 	};
-	'describeLink.create': {
-		/** The URL of the Lucid document link to parse information from. */
-		url: string;
-	};
 	'documents.cloudAws.create': {
 		/** The name to give the created model */
 		title: string;
@@ -2107,17 +2102,7 @@ export type LucidOperationInputs = {
 		/** Folder ID for the new document. */
 		parent?: number;
 	};
-	'documents.create.create': {
-		/** The Lucid Standard Import specification (`.zip` archive) from which to create the document. */
-		file: FileInput;
-		type: 'x-application/vnd.lucid.standardImport';
-		product: LucidCreatableProductInput;
-		/** Title that should be given to the newly created document. If no title is specified, the document will be automatically assigned the file name. */
-		title?: string;
-		/** Folder ID for the new document. */
-		parent?: number;
-	};
-	'documents.createResource': {
+	'documents.create': {
 		/** Title that should be given to the newly created document. */
 		title: string;
 		product: LucidCreatableProductInput;
@@ -2125,6 +2110,10 @@ export type LucidOperationInputs = {
 		parent?: number;
 		extensionBootstrapData?: LucidBootstrapDataInput;
 		content?: LucidLucidStandardImportContentInput;
+	};
+	'documents.describeLink': {
+		/** The URL of the Lucid document link to parse information from. */
+		url: string;
 	};
 	'documents.exportJobs.create': {
 		/** ID of the document to export. */
@@ -2217,19 +2206,17 @@ export type LucidOperationInputs = {
 		/** Identifier returned when the import job was created. */
 		jobId: LucidJobReferenceIdInput;
 	};
-	'documents.mermaidDiagrams.createByDocumentId': {
-		/** ID of the document in which to create the Mermaid diagram. */
-		documentId: string;
-		/** Mermaid markup used to create the diagram. */
-		markup: string;
-		/** When true, renders the diagram as SVG. When false or omitted, renders the diagram using native Lucid shapes. */
-		svg?: boolean;
-		/** ID of the page on which to place the diagram. When omitted, the diagram is placed on the first page. */
-		pageId?: string;
-		/** Position at which to place the diagram. When omitted, the diagram is placed at the page origin (`x: 0`, `y: 0`). */
-		position?: LucidMermaidDiagramPositionInput;
+	'documents.importStandard': {
+		/** The Lucid Standard Import specification (`.zip` archive) from which to create the document. */
+		file: FileInput;
+		type: 'x-application/vnd.lucid.standardImport';
+		product: LucidCreatableProductInput;
+		/** Title that should be given to the newly created document. If no title is specified, the document will be automatically assigned the file name. */
+		title?: string;
+		/** Folder ID for the new document. */
+		parent?: number;
 	};
-	'documents.mermaidDiagrams.createResource': {
+	'documents.mermaidDiagrams.createDocument': {
 		/** Title of the new document. */
 		title: string;
 		/** Title of the first page. Defaults to Page 1. */
@@ -2242,6 +2229,18 @@ export type LucidOperationInputs = {
 		/** Folder ID for the new document. */
 		parent?: number;
 		/** Position on the first page. Defaults to the page origin. */
+		position?: LucidMermaidDiagramPositionInput;
+	};
+	'documents.mermaidDiagrams.createInDocument': {
+		/** ID of the document in which to create the Mermaid diagram. */
+		documentId: string;
+		/** Mermaid markup used to create the diagram. */
+		markup: string;
+		/** When true, renders the diagram as SVG. When false or omitted, renders the diagram using native Lucid shapes. */
+		svg?: boolean;
+		/** ID of the page on which to place the diagram. When omitted, the diagram is placed on the first page. */
+		pageId?: string;
+		/** Position at which to place the diagram. When omitted, the diagram is placed at the page origin (`x: 0`, `y: 0`). */
 		position?: LucidMermaidDiagramPositionInput;
 	};
 	'documents.mermaidDiagrams.get': {
@@ -2268,12 +2267,12 @@ export type LucidOperationInputs = {
 		/** Exact previously read markup, including whitespace and line endings. When supplied, the update is rejected with 409 if the current markup differs. Omit for an unconditional replacement. */
 		expectedMarkup?: string;
 	};
-	'documents.replaceContent.create': {
+	'documents.replaceContent': {
 		/** ID of the document whose contents will be replaced. */
 		documentId: string;
 		content: LucidLucidStandardImportContentInput;
 	};
-	'documents.requestAccess.create': {
+	'documents.requestAccess': {
 		/** ID of the document. */
 		id: string;
 		role: LucidSharingRoleInput;
@@ -2872,7 +2871,6 @@ export type LucidOperationOutputs = {
 		/** Pass as pageToken to read the next page; null on the last page. */
 		nextCursor: string | null;
 	};
-	'describeLink.create': LucidLinkResource;
 	'documents.cloudAws.create': LucidJobReferenceIdResponse;
 	'documents.cloudAwsStatus.get': LucidAwsModelJobStatusResponse;
 	'documents.cloudAwsSync.create': LucidJobReferenceIdResponse;
@@ -2893,8 +2891,8 @@ export type LucidOperationOutputs = {
 		Record<string, LucidJsonValue>
 	>;
 	'documents.copy.create': LucidDocument;
-	'documents.create.create': LucidDocument;
-	'documents.createResource': LucidDocument;
+	'documents.create': LucidDocument;
+	'documents.describeLink': LucidLinkResource;
 	'documents.exportJobs.create': LucidJobReferenceIdResponse;
 	'documents.exportJobs.get': LucidExportDocumentJobStatusResponse;
 	'documents.get': LucidDocument;
@@ -2907,12 +2905,13 @@ export type LucidOperationOutputs = {
 	'documents.import': LucidDocument;
 	'documents.importJobs.create': LucidImportDocumentJobEnqueueResponse;
 	'documents.importJobs.get': LucidImportDocumentJobStatusResponse;
-	'documents.mermaidDiagrams.createByDocumentId': LucidMermaidDiagramIdResponse;
-	'documents.mermaidDiagrams.createResource': {
+	'documents.importStandard': LucidDocument;
+	'documents.mermaidDiagrams.createDocument': {
 		document?: LucidDocument | null;
 		/** ID of the created Mermaid diagram. */
 		mermaidId?: string | null;
 	};
+	'documents.mermaidDiagrams.createInDocument': LucidMermaidDiagramIdResponse;
 	'documents.mermaidDiagrams.get': LucidMermaidDiagram;
 	'documents.mermaidDiagrams.list': {
 		diagrams?: Array<LucidMermaidDiagram> | null;
@@ -2921,8 +2920,8 @@ export type LucidOperationOutputs = {
 		nextPageToken?: string | null;
 	};
 	'documents.mermaidDiagrams.update': LucidMermaidDiagramIdResponse;
-	'documents.replaceContent.create': LucidDocument;
-	'documents.requestAccess.create': {
+	'documents.replaceContent': LucidDocument;
+	'documents.requestAccess': {
 		/** Lucid accepted the call; it answered with no body. */
 		success: true;
 	};

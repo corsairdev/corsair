@@ -1754,30 +1754,6 @@
       "apiVersion": "1"
     },
     {
-      "id": "describeLink.create",
-      "method": "POST",
-      "path": "/describeLink",
-      "tag": "Unfurling",
-      "summary": "Describe Link",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string",
-            "description": "The URL of the Lucid document link to parse information from."
-          }
-        },
-        "additionalProperties": false,
-        "required": ["url"]
-      },
-      "output": {
-        "$ref": "LinkResource"
-      },
-      "apiVersion": "1"
-    },
-    {
       "id": "documents.cloudAws.create",
       "method": "POST",
       "path": "/documents/cloud/aws",
@@ -2233,47 +2209,7 @@
       "apiVersion": "1"
     },
     {
-      "id": "documents.create.create",
-      "method": "POST",
-      "path": "/documents/create",
-      "tag": "Document Access",
-      "summary": "Create from Standard Import File",
-      "request": "multipart",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "file": {
-            "type": "string",
-            "format": "binary",
-            "description": "The Lucid Standard Import specification (`.zip` archive) from which to create the document."
-          },
-          "type": {
-            "type": "string",
-            "enum": ["x-application/vnd.lucid.standardImport"]
-          },
-          "product": {
-            "$ref": "CreatableProduct"
-          },
-          "title": {
-            "type": "string",
-            "description": "Title that should be given to the newly created document. If no title is specified, the document will be automatically assigned the file name."
-          },
-          "parent": {
-            "type": "number",
-            "description": "Folder ID for the new document."
-          }
-        },
-        "additionalProperties": false,
-        "required": ["file", "type", "product"]
-      },
-      "output": {
-        "$ref": "Document"
-      },
-      "apiVersion": "1"
-    },
-    {
-      "id": "documents.createResource",
+      "id": "documents.create",
       "method": "POST",
       "path": "/documents",
       "tag": "Document Access",
@@ -2306,6 +2242,30 @@
       },
       "output": {
         "$ref": "Document"
+      },
+      "apiVersion": "1"
+    },
+    {
+      "id": "documents.describeLink",
+      "method": "POST",
+      "path": "/describeLink",
+      "tag": "Unfurling",
+      "summary": "Describe Link",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The URL of the Lucid document link to parse information from."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "LinkResource"
       },
       "apiVersion": "1"
     },
@@ -2644,54 +2604,47 @@
       "apiVersion": "1"
     },
     {
-      "id": "documents.mermaidDiagrams.createByDocumentId",
+      "id": "documents.importStandard",
       "method": "POST",
-      "path": "/documents/{documentId}/mermaidDiagrams",
-      "tag": "Mermaid",
-      "summary": "Create Mermaid Diagram",
-      "request": "json",
+      "path": "/documents/create",
+      "tag": "Document Access",
+      "summary": "Create from Standard Import File",
+      "request": "multipart",
       "response": "json",
       "input": {
         "type": "object",
         "properties": {
-          "documentId": {
+          "file": {
             "type": "string",
-            "description": "ID of the document in which to create the Mermaid diagram.",
-            "x-corsair-in": "path"
+            "format": "binary",
+            "description": "The Lucid Standard Import specification (`.zip` archive) from which to create the document."
           },
-          "markup": {
+          "type": {
             "type": "string",
-            "maxLength": 100000,
-            "description": "Mermaid markup used to create the diagram."
+            "enum": ["x-application/vnd.lucid.standardImport"]
           },
-          "svg": {
-            "type": "boolean",
-            "default": false,
-            "description": "When true, renders the diagram as SVG. When false or omitted, renders the diagram using native Lucid shapes."
+          "product": {
+            "$ref": "CreatableProduct"
           },
-          "pageId": {
+          "title": {
             "type": "string",
-            "description": "ID of the page on which to place the diagram. When omitted, the diagram is placed on the first page."
+            "description": "Title that should be given to the newly created document. If no title is specified, the document will be automatically assigned the file name."
           },
-          "position": {
-            "allOf": [
-              {
-                "$ref": "MermaidDiagramPosition"
-              }
-            ],
-            "description": "Position at which to place the diagram. When omitted, the diagram is placed at the page origin (`x: 0`, `y: 0`)."
+          "parent": {
+            "type": "number",
+            "description": "Folder ID for the new document."
           }
         },
         "additionalProperties": false,
-        "required": ["documentId", "markup"]
+        "required": ["file", "type", "product"]
       },
       "output": {
-        "$ref": "MermaidDiagramIdResponse"
+        "$ref": "Document"
       },
       "apiVersion": "1"
     },
     {
-      "id": "documents.mermaidDiagrams.createResource",
+      "id": "documents.mermaidDiagrams.createDocument",
       "method": "POST",
       "path": "/documents/mermaidDiagrams",
       "tag": "Mermaid",
@@ -2751,6 +2704,53 @@
             "description": "ID of the created Mermaid diagram."
           }
         }
+      },
+      "apiVersion": "1"
+    },
+    {
+      "id": "documents.mermaidDiagrams.createInDocument",
+      "method": "POST",
+      "path": "/documents/{documentId}/mermaidDiagrams",
+      "tag": "Mermaid",
+      "summary": "Create Mermaid Diagram",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "description": "ID of the document in which to create the Mermaid diagram.",
+            "x-corsair-in": "path"
+          },
+          "markup": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "Mermaid markup used to create the diagram."
+          },
+          "svg": {
+            "type": "boolean",
+            "default": false,
+            "description": "When true, renders the diagram as SVG. When false or omitted, renders the diagram using native Lucid shapes."
+          },
+          "pageId": {
+            "type": "string",
+            "description": "ID of the page on which to place the diagram. When omitted, the diagram is placed on the first page."
+          },
+          "position": {
+            "allOf": [
+              {
+                "$ref": "MermaidDiagramPosition"
+              }
+            ],
+            "description": "Position at which to place the diagram. When omitted, the diagram is placed at the page origin (`x: 0`, `y: 0`)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["documentId", "markup"]
+      },
+      "output": {
+        "$ref": "MermaidDiagramIdResponse"
       },
       "apiVersion": "1"
     },
@@ -2888,7 +2888,7 @@
       "apiVersion": "1"
     },
     {
-      "id": "documents.replaceContent.create",
+      "id": "documents.replaceContent",
       "method": "POST",
       "path": "/documents/{documentId}/replaceContent",
       "tag": "Document Access",
@@ -2916,7 +2916,7 @@
       "apiVersion": "1"
     },
     {
-      "id": "documents.requestAccess.create",
+      "id": "documents.requestAccess",
       "method": "POST",
       "path": "/documents/{id}/requestAccess",
       "tag": "Documents Collaboration",
@@ -7406,31 +7406,27 @@
         "id": {
           "type": "string",
           "description": "Unique identifier for the collection."
+        },
+        "dataSource": {
+          "type": "string",
+          "description": "The data source this collection belongs to."
+        },
+        "values": {
+          "type": "array",
+          "description": "Inline JSON data for the collection. Each element is an object whose keys become the column headers and whose values become the row data.",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
         }
       },
       "required": ["id"],
       "oneOf": [
         {
-          "required": ["dataSource"],
-          "properties": {
-            "dataSource": {
-              "type": "string",
-              "description": "The data source this collection belongs to."
-            }
-          }
+          "required": ["dataSource"]
         },
         {
-          "required": ["values"],
-          "properties": {
-            "values": {
-              "type": "array",
-              "description": "Inline JSON data for the collection. Each element is an object whose keys become the column headers and whose values become the row data.",
-              "items": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
+          "required": ["values"]
         }
       ]
     },

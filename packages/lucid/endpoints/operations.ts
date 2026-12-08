@@ -291,7 +291,7 @@ export function nextCursorFrom(
 	raw: string | null,
 ): string | null {
 	if (raw === null) return null;
-	const value = raw.trim();
+	const value = raw;
 	if (value.length === 0) return null;
 	if (value.length > MAX_CURSOR_LENGTH || !/^[\x21-\x7E]+$/.test(value)) {
 		throw new Error(`Lucid ${id} sent a ${header} header that is not a token`);
@@ -476,9 +476,16 @@ export function createLucidOperation<Id extends LucidOperationId>(
 		} else if (operation.responseHeader) {
 			const kept = operation.responseHeader;
 			const answer = await makeLucidHeaderRequest(ctx, request, kept.header);
+			if (
+				typeof answer.body !== 'object' ||
+				answer.body === null ||
+				Array.isArray(answer.body)
+			) {
+				throw new Error(`Lucid ${id} response must be a JSON object`);
+			}
 			response = {
 				...(answer.body as Record<string, unknown>),
-				[kept.field]: answer.header,
+				[kept.field]: nextCursorFrom(id, kept.header, answer.header),
 			};
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;

@@ -1,7 +1,7 @@
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
 import type { LucidContext } from './index';
-import { createLucidOperation } from './index';
+import { createLucidOperation, getLucidInputSchema } from './index';
 
 const ctx = {
 	key: 'fixture-key',
@@ -138,4 +138,101 @@ it('sends the Bearer token and the documented v1 header on get profile', async (
 	const headers = new Headers(fetch.mock.calls[0]?.[1]?.headers);
 	expect(headers.get('authorization')).toBe('Bearer fixture-key');
 	expect(headers.get('lucid-api-version')).toBe('1');
+});
+
+it('rejects a malformed key before constructing authorization headers', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createLucidOperation('users.getProfile')(
+			{ ...ctx, key: 'alpha\nbeta' },
+			{},
+		),
+	).rejects.toThrow(/^Lucid API key contains invalid header characters$/);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('rejects a Link pageToken with padding instead of changing the token', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json([], {
+			headers: {
+				Link: '<https://api.lucid.co/documents/search?pageToken=%20eyJvIjoiMSJ9>; rel="next"',
+			},
+		}),
+	);
+	await expect(
+		createLucidOperation('documents.search')(ctx, { keywords: 'Planning' }),
+	).rejects.toThrow(/is not a token/);
+});
+
+it('rejects a null Mermaid list even when a Link header is present', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(null, {
+			headers: {
+				Link: '<https://api.lucid.co/documents/328caaff-08d6-4461-bd52-bb2fbd556420/mermaidDiagrams?pageToken=eyJvIjoiMSJ9>; rel="next"',
+			},
+		}),
+	);
+	await expect(
+		createLucidOperation('documents.mermaidDiagrams.list')(ctx, {
+			documentId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+		}),
+	).rejects.toThrow(/must be a JSON object/);
+});
+
+it('enforces Lucid feedback length in UTF-16 code units', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createLucidOperation('feedback.create')(ctx, {
+			title: '🥑'.repeat(101),
+			feedback: 'Support bulk export',
+		}),
+	).rejects.toThrow(/title.*200/);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('requires a Standard Import collection ID and exactly one data source', () => {
+	const schema = getLucidInputSchema('documents.create');
+	const request = (collection: object) => ({
+		title: 'Network diagram',
+		product: 'lucidchart',
+		content: {
+			version: 1,
+			pages: [{ id: 'network', title: 'Network' }],
+			collections: [collection],
+		},
+	});
+	expect(
+		schema.safeParse(request({ id: 'inventory', values: [] })).success,
+	).toBe(true);
+	expect(schema.safeParse(request({ values: [] })).success).toBe(false);
+	expect(
+		schema.safeParse(
+			request({ id: 'inventory', values: [], dataSource: 'Network.csv' }),
+		).success,
+	).toBe(false);
+});
+
+it('removes echoed diagram coordinates from error text and structured data', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(
+			{
+				code: 'invalidPosition',
+				message: 'Invalid coordinate 123.25',
+				position: { x: 123.25, y: 137.125 },
+			},
+			{ status: 400 },
+		),
+	);
+	const error = await createLucidOperation(
+		'documents.mermaidDiagrams.createInDocument',
+	)(ctx, {
+		documentId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+		markup: 'flowchart LR\n  A --> B',
+		position: { x: 123.25, y: 137.125 },
+	}).catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 400,
+		message: expect.stringContaining('invalidPosition'),
+	});
+	expect(JSON.stringify(error)).not.toMatch(/123\.25|137\.125/);
 });

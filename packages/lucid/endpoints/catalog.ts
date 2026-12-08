@@ -126,9 +126,6 @@ export const lucidEndpointsNested = {
 		},
 		list: op('dataSources.list'),
 	},
-	describeLink: {
-		create: op('describeLink.create'),
-	},
 	documents: {
 		cloudAws: {
 			create: op('documents.cloudAws.create'),
@@ -178,10 +175,8 @@ export const lucidEndpointsNested = {
 		copy: {
 			create: op('documents.copy.create'),
 		},
-		create: {
-			create: op('documents.create.create'),
-		},
-		createResource: op('documents.createResource'),
+		create: op('documents.create'),
+		describeLink: op('documents.describeLink'),
 		exportJobs: {
 			create: op('documents.exportJobs.create'),
 			get: op('documents.exportJobs.get'),
@@ -195,19 +190,16 @@ export const lucidEndpointsNested = {
 			create: op('documents.importJobs.create'),
 			get: op('documents.importJobs.get'),
 		},
+		importStandard: op('documents.importStandard'),
 		mermaidDiagrams: {
-			createByDocumentId: op('documents.mermaidDiagrams.createByDocumentId'),
-			createResource: op('documents.mermaidDiagrams.createResource'),
+			createDocument: op('documents.mermaidDiagrams.createDocument'),
+			createInDocument: op('documents.mermaidDiagrams.createInDocument'),
 			get: op('documents.mermaidDiagrams.get'),
 			list: op('documents.mermaidDiagrams.list'),
 			update: op('documents.mermaidDiagrams.update'),
 		},
-		replaceContent: {
-			create: op('documents.replaceContent.create'),
-		},
-		requestAccess: {
-			create: op('documents.requestAccess.create'),
-		},
+		replaceContent: op('documents.replaceContent'),
+		requestAccess: op('documents.requestAccess'),
 		search: op('documents.search'),
 		sharesTeams: {
 			delete: op('documents.sharesTeams.delete'),
@@ -461,7 +453,6 @@ export const lucidEndpointSchemas = {
 		'dataSources.googleCloudUpload.create',
 	),
 	'dataSources.list': lucidSchemaEntry('dataSources.list'),
-	'describeLink.create': lucidSchemaEntry('describeLink.create'),
 	'documents.cloudAws.create': lucidSchemaEntry('documents.cloudAws.create'),
 	'documents.cloudAwsStatus.get': lucidSchemaEntry(
 		'documents.cloudAwsStatus.get',
@@ -506,8 +497,8 @@ export const lucidEndpointSchemas = {
 		'documents.cloudGoogleCloudViewTemplates.list',
 	),
 	'documents.copy.create': lucidSchemaEntry('documents.copy.create'),
-	'documents.create.create': lucidSchemaEntry('documents.create.create'),
-	'documents.createResource': lucidSchemaEntry('documents.createResource'),
+	'documents.create': lucidSchemaEntry('documents.create'),
+	'documents.describeLink': lucidSchemaEntry('documents.describeLink'),
 	'documents.exportJobs.create': lucidSchemaEntry(
 		'documents.exportJobs.create',
 	),
@@ -519,11 +510,12 @@ export const lucidEndpointSchemas = {
 		'documents.importJobs.create',
 	),
 	'documents.importJobs.get': lucidSchemaEntry('documents.importJobs.get'),
-	'documents.mermaidDiagrams.createByDocumentId': lucidSchemaEntry(
-		'documents.mermaidDiagrams.createByDocumentId',
+	'documents.importStandard': lucidSchemaEntry('documents.importStandard'),
+	'documents.mermaidDiagrams.createDocument': lucidSchemaEntry(
+		'documents.mermaidDiagrams.createDocument',
 	),
-	'documents.mermaidDiagrams.createResource': lucidSchemaEntry(
-		'documents.mermaidDiagrams.createResource',
+	'documents.mermaidDiagrams.createInDocument': lucidSchemaEntry(
+		'documents.mermaidDiagrams.createInDocument',
 	),
 	'documents.mermaidDiagrams.get': lucidSchemaEntry(
 		'documents.mermaidDiagrams.get',
@@ -534,12 +526,8 @@ export const lucidEndpointSchemas = {
 	'documents.mermaidDiagrams.update': lucidSchemaEntry(
 		'documents.mermaidDiagrams.update',
 	),
-	'documents.replaceContent.create': lucidSchemaEntry(
-		'documents.replaceContent.create',
-	),
-	'documents.requestAccess.create': lucidSchemaEntry(
-		'documents.requestAccess.create',
-	),
+	'documents.replaceContent': lucidSchemaEntry('documents.replaceContent'),
+	'documents.requestAccess': lucidSchemaEntry('documents.requestAccess'),
 	'documents.search': lucidSchemaEntry('documents.search'),
 	'documents.sharesTeams.delete': lucidSchemaEntry(
 		'documents.sharesTeams.delete',
@@ -861,10 +849,6 @@ export const lucidEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Data Sources (GET /dataSources).',
 	},
-	'describeLink.create': {
-		riskLevel: 'write',
-		description: 'Describe Link (POST /describeLink).',
-	},
 	'documents.cloudAws.create': {
 		riskLevel: 'write',
 		description: 'Create Model from AWS Data Source.',
@@ -929,13 +913,13 @@ export const lucidEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Copy Document (POST /documents/copy).',
 	},
-	'documents.create.create': {
-		riskLevel: 'write',
-		description: 'Create from Standard Import File.',
-	},
-	'documents.createResource': {
+	'documents.create': {
 		riskLevel: 'write',
 		description: 'Create from JSON (POST /documents).',
+	},
+	'documents.describeLink': {
+		riskLevel: 'read',
+		description: 'Describe Link (POST /describeLink).',
 	},
 	'documents.exportJobs.create': {
 		riskLevel: 'write',
@@ -966,13 +950,17 @@ export const lucidEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Document Creation Job Status.',
 	},
-	'documents.mermaidDiagrams.createByDocumentId': {
+	'documents.importStandard': {
 		riskLevel: 'write',
-		description: 'Create Mermaid Diagram.',
+		description: 'Create from Standard Import File.',
 	},
-	'documents.mermaidDiagrams.createResource': {
+	'documents.mermaidDiagrams.createDocument': {
 		riskLevel: 'write',
 		description: 'Create Mermaid Diagram in New Document.',
+	},
+	'documents.mermaidDiagrams.createInDocument': {
+		riskLevel: 'write',
+		description: 'Create Mermaid Diagram.',
 	},
 	'documents.mermaidDiagrams.get': {
 		riskLevel: 'read',
@@ -986,12 +974,13 @@ export const lucidEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Mermaid Diagram.',
 	},
-	'documents.replaceContent.create': {
-		riskLevel: 'write',
+	'documents.replaceContent': {
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Replace Document Content.',
 	},
-	'documents.requestAccess.create': {
-		riskLevel: 'write',
+	'documents.requestAccess': {
+		riskLevel: 'destructive',
 		description: 'Request Document Access.',
 	},
 	'documents.search': {

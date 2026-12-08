@@ -318,7 +318,13 @@ export function lucidErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `Lucid ${status}: ${reason || statusText || 'request failed'}`;
+	const code = fields.code ?? fields.error_code ?? fields.errorCode;
+	const providerCode = typeof code === 'number' ? String(code) : textOf(code);
+	const message = reason ?? (statusText || undefined);
+	const diagnostic = [providerCode, message]
+		.filter((value, index, all) => value && all.indexOf(value) === index)
+		.join(': ');
+	const text = `Lucid ${status}${diagnostic ? `: ${diagnostic}` : ''}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -397,7 +403,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+				visit(
+					inner,
+					depth + 1,
+					secret ||
+						SECRET_KEY.test(key) ||
+						/^(x|y|latitude|longitude)$/i.test(key),
+				);
 				// Env-file text (`KEY=value` lines): an error can quote one value
 				// back, so each line and each value counts as sent on its own.
 				if (ENV_TEXT_KEY.test(key) && typeof inner === 'string') {
@@ -424,6 +436,11 @@ function escapeRegExp(text: string): string {
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (
+		typeof value === 'number' &&
+		sent.some((item) => item.text === String(value))
+	)
+		return REDACTED;
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {

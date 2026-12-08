@@ -126,7 +126,7 @@ export function lucid<const T extends LucidPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: LucidKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) {
+			if (ctx.tenantId === 'default' && options.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				return options.key;
 			}

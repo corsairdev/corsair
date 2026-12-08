@@ -294,23 +294,21 @@ function schemaFromOpenApi(
 	} else if (type === 'string') {
 		let stringSchema = z.string();
 		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is one.
+		const utf16 =
+			typeof value.description === 'string' &&
+			value.description.includes('UTF-16');
+		const length = (text: string) => (utf16 ? text.length : [...text].length);
 		const minLength = value.minLength;
 		const maxLength = value.maxLength;
 		if (strict && typeof minLength === 'number') {
-			stringSchema = stringSchema.refine(
-				(text) => [...text].length >= minLength,
-				{
-					message: `Too short: expected at least ${minLength} characters`,
-				},
-			);
+			stringSchema = stringSchema.refine((text) => length(text) >= minLength, {
+				message: `Too short: expected at least ${minLength} characters`,
+			});
 		}
 		if (strict && typeof maxLength === 'number') {
-			stringSchema = stringSchema.refine(
-				(text) => [...text].length <= maxLength,
-				{
-					message: `Too long: expected at most ${maxLength} characters`,
-				},
-			);
+			stringSchema = stringSchema.refine((text) => length(text) <= maxLength, {
+				message: `Too long: expected at most ${maxLength} characters`,
+			});
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
 		if (pattern) stringSchema = stringSchema.regex(pattern);
@@ -406,17 +404,26 @@ function schemaFromOpenApi(
 					: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
-			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
+			const exclusive = strict ? requiredAlternatives(value.oneOf) : [];
+			const alternatives =
+				exclusive.length > 0
+					? exclusive
+					: strict
+						? requiredAlternatives(value.anyOf)
+						: [];
 			if (alternatives.length > 0) {
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
-					const met = alternatives.some((names) =>
+					const matched = alternatives.filter((names) =>
 						names.every((name) => given[name] !== undefined),
 					);
-					if (!met) {
+					if (
+						matched.length === 0 ||
+						(exclusive.length > 0 && matched.length !== 1)
+					) {
 						ctx.addIssue({
 							code: 'custom',
-							message: `Lucid needs at least one of: ${alternatives
+							message: `Lucid needs ${exclusive.length > 0 ? 'exactly one' : 'at least one'} of: ${alternatives
 								.map((names) => names.join(' + '))
 								.join(', ')}`,
 						});
