@@ -53,6 +53,8 @@ type CachedToken = {
 	clientSecret: string;
 	request: Promise<{ key: string; until: number }>;
 	key?: string;
+	/** Looker answered 401 to this token. */
+	rejected?: boolean;
 };
 
 export function createLookerKeyBuilder() {
@@ -60,6 +62,7 @@ export function createLookerKeyBuilder() {
 	const invalidate = (key: string) => {
 		for (const [identity, entry] of pending) {
 			if (entry.key === key) {
+				entry.rejected = true;
 				pending.delete(identity);
 				return;
 			}
@@ -103,7 +106,8 @@ export function createLookerKeyBuilder() {
 			) {
 				return (await current.request).key;
 			}
-			if (current && value.until > Date.now()) return value.key;
+			// Still good unless Looker rejected it while this call waited.
+			if (!cached.rejected && value.until > Date.now()) return value.key;
 		}
 		const request = (async () => {
 			const response = await fetch(`${origin}/api/4.0/login`, {
@@ -153,7 +157,10 @@ export function createLookerKeyBuilder() {
 			};
 		})();
 		const entry: CachedToken = { clientSecret, request };
-		pending.set(identity, entry);
+		// A call holding an older secret logs in for itself but leaves the slot
+		// to an entry a rotated secret installed while this call waited.
+		const occupant = pending.get(identity);
+		if (!occupant || occupant === cached) pending.set(identity, entry);
 		if (pending.size > 256) {
 			const oldest = pending.keys().next().value;
 			if (oldest !== undefined) pending.delete(oldest);

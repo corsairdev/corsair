@@ -1,5 +1,5 @@
 import { ApiError } from 'corsair/http';
-import { createLookerKeyBuilder } from './auth';
+import { createLookerKeyBuilder, invalidateLookerToken } from './auth';
 import { createLookerOperation } from './endpoints';
 import type { LookerContext } from './index';
 
@@ -127,6 +127,36 @@ it('exchanges a new token when the same client rotates its secret', async () => 
 		),
 	).toBe('after-rotation');
 	expect(request).toHaveBeenCalledTimes(2);
+});
+
+it('never returns a rejected token when a secret rotation lands while a call waits', async () => {
+	const tokenOf = (key: string) =>
+		(JSON.parse(key.slice('looker:'.length)) as { accessToken: string })
+			.accessToken;
+	const before = { instanceUrl: origin, key: 'client-id:before-rotation' };
+	const after = { instanceUrl: origin, key: 'client-id:after-rotation' };
+	const resolve = createLookerKeyBuilder();
+	request
+		.mockResolvedValueOnce(
+			json({ access_token: 'old-token', expires_in: 3600 }),
+		)
+		.mockResolvedValueOnce(
+			json({ access_token: 'new-token', expires_in: 3600 }),
+		)
+		.mockResolvedValueOnce(
+			json({ access_token: 'retry-token', expires_in: 3600 }),
+		);
+	const rejected = await resolve('default', before);
+	// A call that read the old secret starts waiting on the cached login...
+	const waiting = resolve('default', before);
+	// ...Looker rejects that token, and a call with the rotated secret logs in.
+	invalidateLookerToken(before, rejected);
+	const rotated = resolve('default', after);
+	expect(tokenOf(await waiting)).toBe('retry-token');
+	expect(tokenOf(await rotated)).toBe('new-token');
+	// The rotated secret keeps its cached token.
+	expect(await resolve('default', after)).toBe(await rotated);
+	expect(request).toHaveBeenCalledTimes(3);
 });
 
 it('renews a rejected token on the next call without replaying a write', async () => {
