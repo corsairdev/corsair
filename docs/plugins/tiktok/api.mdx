@@ -245,7 +245,7 @@ await corsair.tiktok.api.publishes.getStatus({ publish_id: 'v_pub_url~v2-1.77169
 {
   status?: string | null,
   fail_reason?: string | null,
-  publicaly_available_post_id?: number[] | null,
+  publicaly_available_post_id?: string[] | null,
   uploaded_bytes?: number | null,
   downloaded_bytes?: number | null
 } | null
@@ -349,7 +349,7 @@ Lists the connected user's public videos, newest first, with the fields named in
 **Risk:** `read`
 
 ```ts
-await corsair.tiktok.api.videos.list({ fields: 'open_id,display_name' });
+await corsair.tiktok.api.videos.list({ fields: 'id,title,cover_image_url,share_url', max_count: 20 });
 ```
 
 **Input**
@@ -424,8 +424,14 @@ Starts a direct video post to the connected user's profile with a caption, priva
 
 ```ts
 await corsair.tiktok.api.videos.post({
-	post_info: { privacy_level: 'PUBLIC_TO_EVERYONE' },
-	source_info: { source: 'PULL_FROM_URL' },
+	post_info: {
+		title: 'Trail report: the ridge loop is open again #trailrunning',
+		privacy_level: 'SELF_ONLY',
+		disable_comment: false,
+		disable_duet: false,
+		disable_stitch: false,
+	},
+	source_info: { source: 'PULL_FROM_URL', video_url: 'https://media.northwind-outfitters.com/videos/ridge-loop.mp4' },
 });
 ```
 

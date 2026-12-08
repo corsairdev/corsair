@@ -24,7 +24,7 @@ pnpm add @corsair-dev/tiktok
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
+Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

@@ -5,6 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { parseJsonKeepingDigits } from './exact-json';
 
 /**
  * TikTok's HTTP API (https://developers.tiktok.com/doc/overview). Every route takes the connected user's TikTok access token as a Bearer token in
@@ -74,7 +75,27 @@ export type TikTokRequest = {
 	 * (metadata keys). Scrubbed from error bodies like the values sent.
 	 */
 	sensitive?: string[];
+	/**
+	 * Response fields holding int64 numbers that can pass 2^53 (TikTok post
+	 * ids): the body is read as text and their digits kept as strings.
+	 */
+	exactIntegers?: readonly string[];
 };
+
+/** A success read as bytes, parsed with `fields` kept exact (text when it isn't JSON). */
+function exactJson(result: unknown, fields: readonly string[]): unknown {
+	if (typeof result !== 'object' || result === null || !('bytes' in result)) {
+		return result;
+	}
+	const { bytes } = result as { bytes: Uint8Array };
+	const text = new TextDecoder().decode(bytes);
+	if (text.trim() === '') return undefined;
+	try {
+		return parseJsonKeepingDigits(text, fields);
+	} catch {
+		return text;
+	}
+}
 
 function configuredBaseUrl(ctx: TikTokCallContext): string | undefined {
 	return (ctx.tenantId ?? 'default') === 'default'
@@ -156,11 +177,15 @@ export async function makeTikTokRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
+		...(options.exactIntegers ? { responseType: 'binary' as const } : {}),
 	};
 	try {
-		return await request<unknown>(config, requestOptions, {
+		const result = await request<unknown>(config, requestOptions, {
 			rateLimitConfig: TIKTOK_RATE_LIMIT_CONFIG,
 		});
+		return options.exactIntegers
+			? exactJson(result, options.exactIntegers)
+			: result;
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw withoutRequestData(

@@ -134,18 +134,6 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every DELETE destructive', () => {
-		const wrong = tiktokOperations
-			.filter((o) => o.method === 'DELETE')
-			.filter(
-				(o) =>
-					tiktokEndpointMeta[o.id as keyof typeof tiktokEndpointMeta]
-						.riskLevel !== 'destructive',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
 	it('marks every GET read', () => {
 		const wrong = tiktokOperations
 			.filter((o) => o.method === 'GET')

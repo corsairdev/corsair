@@ -89,6 +89,11 @@ export function queryValue(value: unknown, join?: string): unknown {
 	return value;
 }
 
+/** Response fields whose int64 values pass 2^53, read as their exact digits. */
+const EXACT_INTEGERS: Partial<Record<TikTokOperationId, readonly string[]>> = {
+	'publishes.getStatus': ['publicaly_available_post_id'],
+};
+
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
@@ -142,6 +147,7 @@ export function createTikTokOperation<Id extends TikTokOperationId>(
 			pathParameters,
 			query,
 			headers,
+			...(EXACT_INTEGERS[id] ? { exactIntegers: EXACT_INTEGERS[id] } : {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};

@@ -6,7 +6,7 @@ domain: tiktok.com
 description: "Read the connected TikTok user's profile and public videos, and post videos and photos to TikTok through the Display and Content Posting APIs."
 recommendedAuth: oauth_2
 overviewNote: |
-  Covers TikTok's Display API (the connected user's profile, stats and public videos) and Content Posting API (creator posting options, direct video and photo posts, drafts sent to the creator's inbox, post status and cancelling a download). Connect with your own TikTok app (OAuth authorization code); access tokens last 2 hours and the plugin refreshes them with the rotating refresh token. Posts from apps TikTok has not audited are private (SELF_ONLY), and media pulled from a URL must sit on a URL prefix verified for the app. Signed webhooks cover deauthorization and each post's outcome.
+  Covers TikTok's Display API (the connected user's profile, stats and public videos) and Content Posting API (creator posting options, direct video and photo posts, drafts sent to the creator's inbox, post status and cancelling a download). The default auth is `api_key`: a user access token from your own TikTok app, which lasts 2 hours. `oauth_2` (your own app, tokens refreshed with the rotating refresh token) is wired but can't complete a first sign-in yet: TikTok names the app id `client_key` in the sign-in link and the code exchange, and core sends `client_id`. Posts from apps TikTok has not audited are private (SELF_ONLY), and media pulled from a URL must sit on a URL prefix verified for the app. Signed webhooks cover deauthorization and each post's outcome; they work with `processWebhook` (self-hosted), and Hub delivery needs Hub support.
 examples:
   read:
     path: videos.list
@@ -28,9 +28,9 @@ apiExamples:
   users.get:
     args: {"fields": "open_id,union_id,avatar_url,display_name"}
   videos.list:
-    args: {"fields": "open_id,display_name"}
+    args: {"fields": "id,title,cover_image_url,share_url", "max_count": 20}
   videos.post:
-    args: {"post_info": {"privacy_level": "PUBLIC_TO_EVERYONE"}, "source_info": {"source": "PULL_FROM_URL"}}
+    args: {"post_info": {"title": "Trail report: the ridge loop is open again #trailrunning", "privacy_level": "SELF_ONLY", "disable_comment": false, "disable_duet": false, "disable_stitch": false}, "source_info": {"source": "PULL_FROM_URL", "video_url": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}}
   videos.query:
     args: {"fields": "id,title,like_count,view_count", "filters": {"video_ids": ["7077642457847991554", "7080217258529737986"]}}
   videos.upload:

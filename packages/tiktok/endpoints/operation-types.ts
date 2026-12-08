@@ -86,8 +86,8 @@ export type TikTokPublishStatus = {
 		status?: string | null;
 		/** Why it failed, e.g. file_format_check_failed, video_pull_failed, spam_risk_too_many_posts. */
 		fail_reason?: string | null;
-		/** Post ids, returned only once the post is public and has passed moderation (TikTok's spelling). */
-		publicaly_available_post_id?: Array<number> | null;
+		/** Post ids, returned only once the post is public and has passed moderation (TikTok's spelling). TikTok sends int64 numbers past 2^53, so each comes back as a string of its exact digits. */
+		publicaly_available_post_id?: Array<string> | null;
 		/** Bytes uploaded so far (FILE_UPLOAD). */
 		uploaded_bytes?: number | null;
 		/** Bytes downloaded so far (PULL_FROM_URL). */

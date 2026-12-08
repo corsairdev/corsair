@@ -197,6 +197,24 @@ describe('TikTok webhook events', () => {
 		).resolves.toMatchObject({ success: false, statusCode: 400 });
 	});
 
+	it('keeps a post id sent as an int64 number to its exact digits', async () => {
+		const payload = {
+			...delivery('post.publish.publicly_available'),
+			// The number as TikTok can send it: past 2^53, so JSON.parse rounds it.
+			content:
+				'{"publish_id":"v_pub_file~v2-1.123456789","post_id":7362543510921318698}',
+		};
+		const rawBody = JSON.stringify(payload);
+		const result = await webhookFor('post.publish.publicly_available').handler(
+			ctx,
+			{ headers: sign(rawBody), payload, rawBody },
+		);
+		expect(result).toMatchObject({
+			success: true,
+			data: { content: { post_id: '7362543510921318698' } },
+		});
+	});
+
 	it('routes only its own event, and nothing without a client_key', () => {
 		const body = JSON.stringify(delivery('post.publish.complete'));
 		expect(tiktokWebhooks.publishComplete.match({ headers: {}, body })).toBe(
@@ -259,6 +277,40 @@ describe('TikTok webhook hooks', () => {
 		expect(before).toHaveBeenCalledTimes(1);
 		await hook?.before?.(ctx, { headers: {}, payload, hubVerified: true });
 		expect(before).toHaveBeenCalledTimes(2);
+	});
+
+	it('hands the hook the parsed event, with content as an object', async () => {
+		const before = jest.fn((hookCtx, request) => ({
+			ctx: hookCtx,
+			args: request,
+			continue: true,
+		}));
+		const hook = protectTikTokWebhookHooks({
+			publishFailed: { before },
+		})?.publishFailed;
+		const sent = delivery('post.publish.failed');
+		const rawBody = JSON.stringify(sent);
+		await hook?.before?.(ctx, {
+			headers: sign(rawBody),
+			payload: sent as never,
+			rawBody,
+		});
+		expect(before).toHaveBeenCalledTimes(1);
+		const [, request] = before.mock.calls[0] ?? [];
+		expect(typeof sent.content).toBe('string');
+		expect(request.payload.content).toEqual(JSON.parse(String(sent.content)));
+		expect(request.rawBody).toBe(rawBody);
+
+		// Signed, but content isn't the event's JSON: the handler refuses it, so
+		// the hook never runs.
+		const broken = { ...sent, content: '{not json' };
+		const brokenBody = JSON.stringify(broken);
+		await hook?.before?.(ctx, {
+			headers: sign(brokenBody),
+			payload: broken as never,
+			rawBody: brokenBody,
+		});
+		expect(before).toHaveBeenCalledTimes(1);
 	});
 });
 

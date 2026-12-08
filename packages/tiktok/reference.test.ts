@@ -84,6 +84,29 @@ it('lists videos with fields in the query and paging in the body', async () => {
 	expect(JSON.parse(calls[0]?.body ?? '')).toEqual({ max_count: 20 });
 });
 
+it('reads public post ids past 2^53 as their exact digits', async () => {
+	// TikTok's status answer, with the int64 ids as numbers (list<int64>).
+	const text =
+		'{"data":{"status":"PUBLISH_COMPLETE","publicaly_available_post_id":[7362543510921318698, 7362543510921318699],"fail_reason":"\\"publicaly_available_post_id\\": 1"},"error":{"code":"ok","message":"","log_id":"20231229171424C51E3D3E4E6F0A0F8E1F"}}';
+	const calls = record(
+		() =>
+			new Response(text, {
+				headers: { 'content-type': 'application/json; charset=UTF-8' },
+			}),
+	);
+	const status = await api().publishes.getStatus({
+		publish_id: 'v_pub_url~v2-1.7716956562681546773',
+	});
+	expect(calls).toHaveLength(1);
+	expect(status.data?.publicaly_available_post_id).toEqual([
+		'7362543510921318698',
+		'7362543510921318699',
+	]);
+	expect(status.data?.status).toBe('PUBLISH_COMPLETE');
+	// The field name inside a string value is left alone.
+	expect(status.data?.fail_reason).toBe('"publicaly_available_post_id": 1');
+});
+
 it('starts a direct post from a file upload with the documented body', async () => {
 	const calls = record(() =>
 		Response.json({

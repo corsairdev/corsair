@@ -89,7 +89,7 @@ const tiktokEndpointMeta =
 		typeof tiktokEndpointsNested
 	>;
 
-const defaultAuthType = 'oauth_2' as const;
+const defaultAuthType = 'api_key' as const;
 const tokenUrl = 'https://open.tiktokapis.com/v2/oauth/token/';
 /** TikTok scopes that cover every operation in this plugin. An app outside sandbox mode needs TikTok's app review for each, and posts stay private until TikTok audits the app. */
 export const TIKTOK_DEFAULT_SCOPES = [

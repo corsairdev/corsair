@@ -7,6 +7,7 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
+import { parseJsonKeepingDigits } from '../exact-json';
 import type { InternalTikTokPlugin, TikTokContext } from '../index';
 
 /**
@@ -60,13 +61,15 @@ const contents = {
 	}),
 	'post.publish.complete': z.looseObject(publishContent),
 	'post.publish.inbox_delivered': z.looseObject(publishContent),
+	// A post id is an int64 past 2^53: `content` is parsed with its digits kept,
+	// so it arrives as a string.
 	'post.publish.publicly_available': z.looseObject({
 		...publishContent,
-		post_id: z.union([z.string(), z.number()]).optional(),
+		post_id: z.string().optional(),
 	}),
 	'post.publish.no_longer_publicaly_available': z.looseObject({
 		...publishContent,
-		post_id: z.union([z.string(), z.number()]).optional(),
+		post_id: z.string().optional(),
 	}),
 } satisfies Record<TikTokWebhookEvent, z.ZodType>;
 
@@ -74,6 +77,16 @@ function parseJson(text: unknown): unknown {
 	if (typeof text !== 'string') return text;
 	try {
 		return JSON.parse(text);
+	} catch {
+		return undefined;
+	}
+}
+
+/** `content`'s JSON, with `post_id` kept as its exact digits. */
+function parseContent(text: unknown): unknown {
+	if (typeof text !== 'string') return text;
+	try {
+		return parseJsonKeepingDigits(text, ['post_id']);
 	} catch {
 		return undefined;
 	}
@@ -89,7 +102,7 @@ function eventSchema<E extends TikTokWebhookEvent>(event: E) {
 		event: z.literal(event),
 		create_time: z.number(),
 		user_openid: z.string().optional(),
-		content: z.preprocess(parseJson, contents[event]),
+		content: z.preprocess(parseContent, contents[event]),
 	});
 }
 
@@ -298,10 +311,17 @@ export async function resolveTikTokOAuthWebhookTenantLink(
 
 type Hooks = InternalTikTokPlugin['webhookHooks'];
 
+/** Webhook name in this plugin -> its event's schema. */
+const SCHEMA_BY_NAME = Object.fromEntries(
+	EVENTS.map((event) => [TIKTOK_WEBHOOK_EVENTS[event], schemas[event]]),
+) as Record<TikTokWebhookName, (typeof schemas)[TikTokWebhookEvent]>;
+
 /**
- * Core runs a webhook's `before` hook ahead of its handler, so an unsigned
- * request would reach a caller's hook before the handler refuses it. Each
- * `before` runs only for a delivery the handler would accept.
+ * Core runs a webhook's `before` hook ahead of its handler, with the delivery
+ * as sent: `content` is still a JSON string, and an unsigned request would
+ * reach a caller's hook before the handler refuses it. Each `before` runs only
+ * for a delivery the handler would accept, and gets the parsed event (the
+ * typed payload, `content` an object); `rawBody` stays as sent.
  */
 export function protectTikTokWebhookHooks(hooks: Hooks): Hooks {
 	if (!hooks) return hooks;
@@ -309,17 +329,23 @@ export function protectTikTokWebhookHooks(hooks: Hooks): Hooks {
 		Object.entries(hooks).map(([name, hook]) => {
 			const before = hook?.before;
 			if (!before) return [name, hook];
+			const schema = SCHEMA_BY_NAME[name as TikTokWebhookName];
 			return [
 				name,
 				{
 					...hook,
 					before(ctx: TikTokContext, request: WebhookRequest<never>) {
+						const skip = { ctx, args: request, continue: true };
 						const trusted =
 							request.hubVerified === true ||
 							verifyTikTokSignature(request, ctx.key);
-						return trusted
-							? before(ctx, request)
-							: { ctx, args: request, continue: true };
+						if (!trusted || !schema) return skip;
+						const parsed = schema.safeParse(
+							parseJson(request.rawBody ?? request.payload),
+						);
+						// The handler refuses a delivery its schema rejects.
+						if (!parsed.success) return skip;
+						return before(ctx, { ...request, payload: parsed.data as never });
 					},
 				},
 			];
