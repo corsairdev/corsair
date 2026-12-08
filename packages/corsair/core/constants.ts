@@ -225,6 +225,7 @@ export const BaseProviders = [
 	'contextdev',
 	'contextsevenmcp',
 	'conversiontools',
+	'convertapi',
 	'convex',
 	'convoloai',
 	'copper',
@@ -1243,6 +1244,7 @@ export const ProviderDisplayNames = {
 	contextdev: 'Context.dev',
 	contextsevenmcp: 'Context7',
 	conversiontools: 'Conversion Tools',
+	convertapi: 'ConvertAPI',
 	convex: 'Convex',
 	convoloai: 'ConvoloAi',
 	copper: 'Copper',
@@ -2268,6 +2270,7 @@ export type AllProviders =
 	| 'contextdev'
 	| 'contextsevenmcp'
 	| 'conversiontools'
+	| 'convertapi'
 	| 'convex'
 	| 'convoloai'
 	| 'copper'

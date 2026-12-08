@@ -1,0 +1,129 @@
+---
+title: "ConvertAPI plugin"
+sidebarTitle: "Overview"
+description: "Convert and process files with ConvertAPI: Office, PDF, image, email, eBook, CAD and other formats (333 converters), plus PDF tools (merge, split, compress, OCR, protect, redact, watermark, fill forms), file storage and account usage, through the ConvertAPI REST API v2."
+---
+
+Use **ConvertAPI** through Corsair: one client, typed API calls.
+
+Every call uses one ConvertAPI token. Each converter is one operation named by its source format: `docx.toPdf` is `POST /convert/docx/to/pdf`, and tool converters use a verb (`pdf.merge`, `pdf.compress`, `pdf.ocr`). A file field takes a public URL, a ConvertAPI File ID, or the file content (&#123;base64, filename&#125;); URLs and File IDs are sent as they are, for ConvertAPI to fetch. Each conversion deducts its `ConversionCost` from the account (the free trial has 250 conversions), so every converter is marked destructive. Corsair sends `StoreFile: true` unless you set it to false, so results come back as a `Url` and `FileId` kept for 3 hours instead of inline Base64; chain conversions by passing the FileId on. files.upload stores a file for 3 hours without spending conversions. A stored `Url` downloads without a token until the file is deleted or expires, so files.delete a result once it has been fetched. An API token also reads account.get and account.listStatistics (ConvertAPI documents the master token for them). Requests go to v2.convertapi.com, which routes to the nearest data center; set the plugin's baseUrl to a regional host (for example https://eu-v2.convertapi.com) to pin one. ConvertAPI sends no webhooks.
+
+**What you get:**
+
+- 339 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/convertapi better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/convertapi better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/convertapi better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/convertapi better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { convertapi } from '@corsair-dev/convertapi';
+
+export const corsair = createCorsair({
+	plugins: [
+		convertapi(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the ConvertAPI API key before the first call: `pnpm corsair setup --plugin=convertapi --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+convertapi()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'convertapi',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check whether DOCX converts to PDF**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.convertapi.api.info.canConvert({ from: 'docx', to: 'pdf' });
+```
+
+
+**Convert a Word document to PDF (spends 1 conversion)**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.convertapi.api.docx.toPdf({ File: 'https://calibre-ebook.com/downloads/demos/demo.docx' });
+```
+
+
+See the full list on the [API](/plugins/convertapi/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/convertapi/api">
+    Every `convertapi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
