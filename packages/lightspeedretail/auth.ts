@@ -42,6 +42,7 @@ export function checkLightspeedRetailStoredPairing(
 export async function resolveLightspeedRetailTarget(
 	ctx: {
 		key: string;
+		tenantId?: string;
 		options: LightspeedRetailAuthOptions;
 		keys?: LightspeedRetailStoredKeys;
 		[lightspeedRetailCallStore]?: string;
@@ -50,7 +51,9 @@ export async function resolveLightspeedRetailTarget(
 ) {
 	const store = checkedStore(
 		ctx[lightspeedRetailCallStore] ??
-			ctx.options.store ??
+			((ctx.tenantId ?? 'default') === 'default'
+				? ctx.options.store
+				: undefined) ??
 			(await storedStore(ctx.keys)),
 	);
 	return {

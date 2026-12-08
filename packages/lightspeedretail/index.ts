@@ -154,15 +154,17 @@ export function lightspeedretail<const T extends LightspeedRetailPluginOptions>(
 			},
 			source,
 		) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
+			const localOptions = isDefaultTenant ? options : {};
 			if (source === 'webhook') {
 				const secret =
-					options.webhookSecret ??
+					(isDefaultTenant ? options.webhookSecret?.trim() : undefined) ||
 					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature()));
 				if (!secret)
 					throw new AuthMissingError('lightspeedretail', 'webhook_signature');
 				return secret;
 			}
-			if (options.key) {
+			if (isDefaultTenant && options.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveLightspeedRetailTarget({
 					key: options.key,
@@ -180,7 +182,7 @@ export function lightspeedretail<const T extends LightspeedRetailPluginOptions>(
 			]);
 			if (!storedKey) throw new AuthMissingError('lightspeedretail', 'api_key');
 			ctx[lightspeedRetailCallStore] = checkLightspeedRetailStoredPairing(
-				options,
+				localOptions,
 				store,
 			);
 			return storedKey;

@@ -48,6 +48,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type LightspeedRetailCallContext = {
+	tenantId?: string;
 	key: string;
 	options: LightspeedRetailAuthOptions;
 	keys?: LightspeedRetailStoredKeys;

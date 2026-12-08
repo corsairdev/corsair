@@ -61,6 +61,16 @@ it.each([
 		await expect(
 			handler.handler(ctx, { headers, payload: data, rawBody }),
 		).resolves.toEqual({ success: true, data });
+		const deliveredFromHub = await handler.handler(
+			{ ...ctx, key: undefined } as unknown as LightspeedRetailContext,
+			{
+				hubVerified: true,
+				headers: {},
+				payload: data,
+			},
+		);
+		expect(deliveredFromHub).toMatchObject({ success: true, data });
+		expect(deliveredFromHub?.statusCode ?? 200).toBe(200);
 		await expect(
 			handler.handler(ctx, {
 				headers,
