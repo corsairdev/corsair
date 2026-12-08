@@ -218,6 +218,7 @@ export const BaseProviders = [
 	'd2lbrightspace',
 	'dadataru',
 	'daffy',
+	'daily',
 	'databox',
 	'databricks',
 	'databuddy',
@@ -1098,6 +1099,7 @@ export const ProviderDisplayNames = {
 	d2lbrightspace: 'D2L Brightspace',
 	dadataru: 'Dadataru',
 	daffy: 'Daffy',
+	daily: 'Daily',
 	databox: 'Databox',
 	databricks: 'Databricks',
 	databuddy: 'Databuddy',
@@ -1985,6 +1987,7 @@ export type AllProviders =
 	| 'd2lbrightspace'
 	| 'dadataru'
 	| 'daffy'
+	| 'daily'
 	| 'databox'
 	| 'databricks'
 	| 'databuddy'

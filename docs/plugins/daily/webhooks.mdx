@@ -1,0 +1,1730 @@
+---
+title: "Daily webhooks"
+sidebarTitle: "Webhooks"
+description: "Daily incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Daily plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/daily/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `batchProcessorError` (`events.batchProcessorError`)
+  - `batchProcessorJobFinished` (`events.batchProcessorJobFinished`)
+  - `calltransferAnswered` (`events.calltransferAnswered`)
+  - `calltransferCompleted` (`events.calltransferCompleted`)
+  - `calltransferInitiated` (`events.calltransferInitiated`)
+  - `calltransferTriggered` (`events.calltransferTriggered`)
+  - `dialinConnected` (`events.dialinConnected`)
+  - `dialinError` (`events.dialinError`)
+  - `dialinReady` (`events.dialinReady`)
+  - `dialinStopped` (`events.dialinStopped`)
+  - `dialinWarning` (`events.dialinWarning`)
+  - `dialoutAnswered` (`events.dialoutAnswered`)
+  - `dialoutConnected` (`events.dialoutConnected`)
+  - `dialoutError` (`events.dialoutError`)
+  - `dialoutStopped` (`events.dialoutStopped`)
+  - `dialoutWarning` (`events.dialoutWarning`)
+  - `meetingEnded` (`events.meetingEnded`)
+  - `meetingStarted` (`events.meetingStarted`)
+  - `participantJoined` (`events.participantJoined`)
+  - `participantLeft` (`events.participantLeft`)
+  - `recordingError` (`events.recordingError`)
+  - `recordingReadyToDownload` (`events.recordingReadyToDownload`)
+  - `recordingStarted` (`events.recordingStarted`)
+  - `streamingEnded` (`events.streamingEnded`)
+  - `streamingError` (`events.streamingError`)
+  - `streamingStarted` (`events.streamingStarted`)
+  - `streamingUpdated` (`events.streamingUpdated`)
+  - `streamingWarning` (`events.streamingWarning`)
+  - `transcriptError` (`events.transcriptError`)
+  - `transcriptReadyToDownload` (`events.transcriptReadyToDownload`)
+  - `transcriptStarted` (`events.transcriptStarted`)
+  - `waitingParticipantJoined` (`events.waitingParticipantJoined`)
+  - `waitingParticipantLeft` (`events.waitingParticipantLeft`)
+- `registration`
+  - `probe` (`registration.probe`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Batch Processor Error
+
+`events.batchProcessorError`
+
+Handle Daily batch-processor.error events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `batch-processor.error` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            batchProcessorError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Batch Processor Job Finished
+
+`events.batchProcessorJobFinished`
+
+Handle Daily batch-processor.job-finished events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `batch-processor.job-finished` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            batchProcessorJobFinished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Calltransfer Answered
+
+`events.calltransferAnswered`
+
+Handle Daily calltransfer.answered events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `calltransfer.answered` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            calltransferAnswered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Calltransfer Completed
+
+`events.calltransferCompleted`
+
+Handle Daily calltransfer.completed events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `calltransfer.completed` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            calltransferCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Calltransfer Initiated
+
+`events.calltransferInitiated`
+
+Handle Daily calltransfer.initiated events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `calltransfer.initiated` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            calltransferInitiated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Calltransfer Triggered
+
+`events.calltransferTriggered`
+
+Handle Daily calltransfer.triggered events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `calltransfer.triggered` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            calltransferTriggered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Dialin Connected
+
+`events.dialinConnected`
+
+Handle Daily dialin.connected events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `dialin.connected` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            dialinConnected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Dialin Error
+
+`events.dialinError`
+
+Handle Daily dialin.error events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `dialin.error` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            dialinError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Dialin Ready
+
+`events.dialinReady`
+
+Handle Daily dialin.ready events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `dialin.ready` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            dialinReady: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Dialin Stopped
+
+`events.dialinStopped`
+
+Handle Daily dialin.stopped events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `dialin.stopped` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            dialinStopped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Dialin Warning
+
+`events.dialinWarning`
+
+Handle Daily dialin.warning events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `dialin.warning` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            dialinWarning: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Dialout Answered
+
+`events.dialoutAnswered`
+
+Handle Daily dialout.answered events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `dialout.answered` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            dialoutAnswered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Dialout Connected
+
+`events.dialoutConnected`
+
+Handle Daily dialout.connected events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `dialout.connected` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            dialoutConnected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Dialout Error
+
+`events.dialoutError`
+
+Handle Daily dialout.error events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `dialout.error` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            dialoutError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Dialout Stopped
+
+`events.dialoutStopped`
+
+Handle Daily dialout.stopped events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `dialout.stopped` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            dialoutStopped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Dialout Warning
+
+`events.dialoutWarning`
+
+Handle Daily dialout.warning events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `dialout.warning` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            dialoutWarning: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Meeting Ended
+
+`events.meetingEnded`
+
+Handle Daily meeting.ended events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `meeting.ended` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            meetingEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Meeting Started
+
+`events.meetingStarted`
+
+Handle Daily meeting.started events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `meeting.started` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            meetingStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Participant Joined
+
+`events.participantJoined`
+
+Handle Daily participant.joined events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `participant.joined` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            participantJoined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Participant Left
+
+`events.participantLeft`
+
+Handle Daily participant.left events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `participant.left` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            participantLeft: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recording Error
+
+`events.recordingError`
+
+Handle Daily recording.error events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `recording.error` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            recordingError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recording Ready To Download
+
+`events.recordingReadyToDownload`
+
+Handle Daily recording.ready-to-download events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `recording.ready-to-download` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            recordingReadyToDownload: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recording Started
+
+`events.recordingStarted`
+
+Handle Daily recording.started events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `recording.started` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            recordingStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Streaming Ended
+
+`events.streamingEnded`
+
+Handle Daily streaming.ended events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `streaming.ended` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            streamingEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Streaming Error
+
+`events.streamingError`
+
+Handle Daily streaming.error events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `streaming.error` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            streamingError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Streaming Started
+
+`events.streamingStarted`
+
+Handle Daily streaming.started events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `streaming.started` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            streamingStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Streaming Updated
+
+`events.streamingUpdated`
+
+Handle Daily streaming.updated events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `streaming.updated` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            streamingUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Streaming Warning
+
+`events.streamingWarning`
+
+Handle Daily streaming.warning events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `streaming.warning` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            streamingWarning: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transcript Error
+
+`events.transcriptError`
+
+Handle Daily transcript.error events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `transcript.error` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            transcriptError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transcript Ready To Download
+
+`events.transcriptReadyToDownload`
+
+Handle Daily transcript.ready-to-download events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `transcript.ready-to-download` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            transcriptReadyToDownload: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transcript Started
+
+`events.transcriptStarted`
+
+Handle Daily transcript.started events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `transcript.started` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            transcriptStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Waiting Participant Joined
+
+`events.waitingParticipantJoined`
+
+Handle Daily waiting-participant.joined events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `waiting-participant.joined` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            waitingParticipantJoined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Waiting Participant Left
+
+`events.waitingParticipantLeft`
+
+Handle Daily waiting-participant.left events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `waiting-participant.left` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `event_ts` | `number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  domain_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        events: {
+            waitingParticipantLeft: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Registration
+
+### Probe
+
+`registration.probe`
+
+Acknowledge the signed Daily webhook setup test.
+
+**Payload:** `undefined`
+
+
+**`webhookHooks` example**
+
+```ts
+daily({
+    webhookHooks: {
+        registration: {
+            probe: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
