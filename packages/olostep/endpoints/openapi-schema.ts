@@ -156,6 +156,7 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			part = mergeAllOf(part.allOf);
 		}
 		if (!isRecord(part)) return undefined;
+		if (members.length === 1) return part;
 		if (Array.isArray(part.oneOf) || Array.isArray(part.anyOf)) {
 			return undefined;
 		}
@@ -461,8 +462,39 @@ export function olostepOperationFor(id: string): OlostepOperationDefinition {
 	return operation;
 }
 
+function validSelectorOption(value: unknown): boolean {
+	if (
+		value === undefined ||
+		value === 'default' ||
+		value === 'none' ||
+		value === 'array'
+	)
+		return true;
+	if (typeof value !== 'string') return false;
+	try {
+		const selectors: unknown = JSON.parse(value);
+		return (
+			Array.isArray(selectors) &&
+			selectors.every((selector) => typeof selector === 'string')
+		);
+	} catch {
+		return false;
+	}
+}
+
 function buildInputSchema(operation: OlostepOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'scrapes.create' && schema instanceof z.ZodObject) {
+		return schema.extend({
+			remove_css_selectors: z
+				.string()
+				.optional()
+				.refine(
+					validSelectorOption,
+					'Use a preset or a JSON array of CSS selector strings.',
+				),
+		});
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

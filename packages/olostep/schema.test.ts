@@ -169,3 +169,46 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+it('accepts scalar batch metadata and rejects arrays', () => {
+	const create = getOlostepInputSchema('batches.create');
+	const update = getOlostepInputSchema('batches.update');
+	const item = {
+		custom_id: 'html-guide',
+		url: 'https://en.wikipedia.org/wiki/Web_scraping',
+	};
+	const metadata = { priority: 2, urgent: true, title: 'Guide' };
+	expect(create.parse({ items: [{ ...item, metadata }] })).toMatchObject({
+		items: [{ metadata }],
+	});
+	expect(
+		update.parse({ batch_id: 'batch_a1b2c3d4e5f6g7h8', metadata }),
+	).toMatchObject({ metadata });
+	expect(
+		create.safeParse({ items: [{ ...item, metadata: { title: ['Guide'] } }] })
+			.success,
+	).toBe(false);
+	expect(
+		update.safeParse({
+			batch_id: 'batch_a1b2c3d4e5f6g7h8',
+			metadata: { title: ['Guide'] },
+		}).success,
+	).toBe(false);
+});
+
+it('accepts selector presets and JSON arrays of selectors', () => {
+	const input = getOlostepInputSchema('scrapes.create');
+	const required = {
+		url_to_scrape: 'https://en.wikipedia.org/wiki/Web_scraping',
+	};
+	for (const option of ['default', 'none', '[".banner","footer"]']) {
+		expect(
+			input.parse({ ...required, remove_css_selectors: option }),
+		).toMatchObject({
+			remove_css_selectors: option,
+		});
+	}
+	expect(
+		input.safeParse({ ...required, remove_css_selectors: '[true]' }).success,
+	).toBe(false);
+});

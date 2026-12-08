@@ -60,7 +60,10 @@ export const OLOSTEP_OPERATION_IDS = [
 export type OlostepOperationId = (typeof OLOSTEP_OPERATION_IDS)[number];
 
 /** Set of key-value pairs for storing additional information about an object. Follows Stripe's approach with validation rules: max 50 keys, key max 40 characters (no square brackets), value max 500 characters, all values stored as strings. */
-export type OlostepBatchesMetadataInput = Record<string, string>;
+export type OlostepBatchesMetadataInput = Record<
+	string,
+	string | number | boolean
+>;
 
 export type OlostepMonitorsMonitorNotificationInput = {
 	/** When to notify. `changed` — deliver when a change is detected vs. the previous snapshot. `first_snapshot` — deliver when the first baseline snapshot is taken. Defaults to both when `channels` is non-empty and `events` is empty. */
@@ -662,7 +665,7 @@ export type OlostepOperationInputs = {
 			'html' | 'markdown' | 'text' | 'json' | 'raw_pdf' | 'screenshot'
 		>;
 		/** Option to remove certain CSS selectors from the content. Optionally, you can also pass a JSON stringified array of specific selectors you want to remove. The CSS selectors removed when this option is set to default are… */
-		remove_css_selectors?: 'default' | 'none' | 'array';
+		remove_css_selectors?: string;
 		/** Actions to perform on the page before getting the content. */
 		actions?: Array<
 			| {
