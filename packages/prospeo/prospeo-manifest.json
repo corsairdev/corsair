@@ -1,0 +1,3102 @@
+{
+  "source": "https://prospeo.io/api-docs",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "account.get",
+      "method": "GET",
+      "path": "/account-information",
+      "tag": "Other",
+      "summary": "Read your Prospeo plan, balance and credit renewal date",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "boolean"
+          },
+          "response": {
+            "type": "object",
+            "properties": {
+              "current_plan": {
+                "type": "string",
+                "minLength": 1
+              },
+              "next_quota_renewal_date": {
+                "type": "string",
+                "minLength": 1
+              },
+              "current_team_members": {
+                "type": "integer"
+              },
+              "remaining_credits": {
+                "type": "integer"
+              },
+              "used_credits": {
+                "type": "integer"
+              },
+              "next_quota_renewal_days": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "companies.enrich",
+      "method": "POST",
+      "path": "/enrich-company",
+      "tag": "Other",
+      "summary": "Enrich a single company record",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "company_website": {
+                "type": "string",
+                "minLength": 1
+              },
+              "company_linkedin_url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "company_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "company_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "boolean"
+          },
+          "free_enrichment": {
+            "type": "boolean"
+          },
+          "company": {
+            "$ref": "Company"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "companies.enrichMany",
+      "method": "POST",
+      "path": "/bulk-enrich-company",
+      "tag": "Other",
+      "summary": "Enrich up to 50 company records synchronously",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "identifier": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "company_website": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "company_linkedin_url": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "company_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "company_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["identifier"],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "boolean"
+          },
+          "total_cost": {
+            "type": "number"
+          },
+          "matched": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "identifier": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "company": {
+                  "$ref": "Company"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "not_matched": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "invalid_datapoints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "companies.search",
+      "method": "POST",
+      "path": "/search-company",
+      "tag": "Other",
+      "summary": "Search companies with page and filter controls",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "$ref": "CompanyFilters"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "additionalProperties": false,
+        "required": ["filters"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "boolean"
+          },
+          "free": {
+            "type": "boolean"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "current_page": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "total_page": {
+                "type": "integer"
+              },
+              "total_count": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "company": {
+                  "$ref": "Company"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "filters.suggest",
+      "method": "POST",
+      "path": "/search-suggestions",
+      "tag": "Other",
+      "summary": "Find supported search filter values",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "location_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "job_title_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "technology_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "industry_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "naics_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "sic_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_operating_languages_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_google_discovery_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_key_customers_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_integrations_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_products_services_products_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_products_services_services_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_icp_titles_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_icp_industries_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_icp_geographic_markets_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_icp_other_departments_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_awards_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_awards_compliance_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_headcount_by_location_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_funding_investors_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_funding_accelerator_search": {
+            "type": "string",
+            "minLength": 2
+          },
+          "company_website_traffic_countries_search": {
+            "type": "string",
+            "minLength": 2
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "boolean"
+          },
+          "location_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "job_title_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "technology_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "industry_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "naics_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "sic_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "company_operating_languages_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_google_discovery_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_key_customers_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_integrations_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_products_services_products_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_products_services_services_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_icp_titles_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_icp_industries_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_icp_geographic_markets_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_icp_other_departments_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_awards_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_awards_compliance_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_headcount_by_location_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_funding_investors_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_funding_accelerator_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "company_website_traffic_countries_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "people.enrich",
+      "method": "POST",
+      "path": "/enrich-person",
+      "tag": "Other",
+      "summary": "Enrich a single person record",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "first_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "last_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "full_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "linkedin_url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "email": {
+                "type": "string",
+                "minLength": 1
+              },
+              "company_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "company_website": {
+                "type": "string",
+                "minLength": 1
+              },
+              "company_linkedin_url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "person_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "only_verified_email": {
+            "type": "boolean"
+          },
+          "enrich_mobile": {
+            "type": "boolean"
+          },
+          "only_verified_mobile": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "boolean"
+          },
+          "free_enrichment": {
+            "type": "boolean"
+          },
+          "person": {
+            "$ref": "Person"
+          },
+          "company": {
+            "$ref": "Company"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "people.enrichMany",
+      "method": "POST",
+      "path": "/bulk-enrich-person",
+      "tag": "Other",
+      "summary": "Enrich up to 50 person records synchronously",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "identifier": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "first_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "last_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "full_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "linkedin_url": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "email": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "company_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "company_website": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "company_linkedin_url": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "person_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["identifier"],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "only_verified_email": {
+            "type": "boolean"
+          },
+          "enrich_mobile": {
+            "type": "boolean"
+          },
+          "only_verified_mobile": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "boolean"
+          },
+          "total_cost": {
+            "type": "number"
+          },
+          "matched": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "identifier": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "person": {
+                  "$ref": "Person"
+                },
+                "company": {
+                  "$ref": "Company"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "not_matched": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "invalid_datapoints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "people.search",
+      "method": "POST",
+      "path": "/search-person",
+      "tag": "Other",
+      "summary": "Search people with page and filter controls",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "$ref": "PeopleFilters"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "additionalProperties": false,
+        "required": ["filters"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "boolean"
+          },
+          "free": {
+            "type": "boolean"
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "current_page": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "total_page": {
+                "type": "integer"
+              },
+              "total_count": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "person": {
+                  "$ref": "Person"
+                },
+                "company": {
+                  "$ref": "Company"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "definitions": {
+    "Company": {
+      "type": "object",
+      "properties": {
+        "company_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "website": {
+          "type": "string",
+          "minLength": 1
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linkedin_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "industry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "headcount": {
+          "type": "integer"
+        },
+        "employee_count": {
+          "type": "integer"
+        },
+        "location": {
+          "type": "object"
+        }
+      }
+    },
+    "CompanyFilters": {
+      "type": "object",
+      "properties": {
+        "company": {
+          "type": "object",
+          "properties": {
+            "names": {
+              "type": "object",
+              "properties": {
+                "exclude": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "websites": {
+              "type": "object",
+              "properties": {
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "exclude": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_location_search": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_headcount_range": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "company_headcount_custom": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_industry": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_keywords": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "include_all": {
+              "type": "boolean"
+            },
+            "search_everywhere": {
+              "type": "boolean"
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_attributes": {
+          "type": "object",
+          "properties": {
+            "b2b": {
+              "type": "boolean"
+            },
+            "compliance_match_mode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "has_api": {
+              "type": "boolean"
+            },
+            "has_case_studies": {
+              "type": "boolean"
+            },
+            "has_chat_support": {
+              "type": "boolean"
+            },
+            "has_gdpr": {
+              "type": "boolean"
+            },
+            "has_iso27001": {
+              "type": "boolean"
+            },
+            "has_soc2": {
+              "type": "boolean"
+            },
+            "has_sso": {
+              "type": "boolean"
+            },
+            "other_compliance": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "uses_ai": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_naics": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_sics": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ]
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ]
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_revenue": {
+          "type": "object",
+          "properties": {
+            "include_unknown_revenue": {
+              "type": "boolean"
+            },
+            "max": {
+              "type": "string",
+              "minLength": 1
+            },
+            "min": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_type": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subtypes": {
+                  "type": "object",
+                  "properties": {
+                    "include": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "business_model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "is_mainly_ai": {
+                  "type": "boolean"
+                },
+                "has_public_pricing": {
+                  "type": "boolean"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "company_funding": {
+          "type": "object",
+          "properties": {
+            "accelerator_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "funding_date": {
+              "type": "integer"
+            },
+            "investors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "last_funding": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "max": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "stage": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "total_funding": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "max": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "was_in_accelerator": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_technology": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_founded": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            },
+            "include_unknown_founded": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_headcount_growth": {
+          "type": "object",
+          "properties": {
+            "departments": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "max": {
+              "type": "integer"
+            },
+            "min": {
+              "type": "integer"
+            },
+            "timeframe_month": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_job_posting_hiring_for": {
+          "type": "object",
+          "properties": {
+            "boolean_search": {
+              "type": "string",
+              "minLength": 1
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "match_type": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_job_posting_quantity": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_headcount_by_department": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "department": {
+                "type": "string",
+                "minLength": 1
+              },
+              "min": {
+                "type": "integer"
+              },
+              "max": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "company_email_provider": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "company_headcount_by_location": {
+          "type": "object",
+          "properties": {
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "country": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "min_headcount": {
+                    "type": "integer"
+                  },
+                  "max_headcount": {
+                    "type": "integer"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_news": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "keywords": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "timeframe_days": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_intent": {
+          "type": "object",
+          "properties": {
+            "topic_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "active_research": {
+              "type": "boolean"
+            },
+            "in_depth_research": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_key_execs": {
+          "type": "object",
+          "properties": {
+            "event_types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "timeframe_days": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_website_traffic": {
+          "type": "object",
+          "properties": {
+            "max_monthly_visits": {
+              "type": "integer"
+            },
+            "min_country_pct": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "min_monthly_visits": {
+              "type": "integer"
+            },
+            "top_countries": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "visit_change": {
+              "type": "object",
+              "properties": {
+                "max_change": {
+                  "type": ["number", "null"],
+                  "minimum": -100,
+                  "maximum": 10000
+                },
+                "min_change": {
+                  "type": ["number", "null"],
+                  "minimum": -100,
+                  "maximum": 10000
+                },
+                "period": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "max_country_pct": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_key_customers": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_lookalike": {
+          "type": "object",
+          "properties": {
+            "company_oids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "domain": {
+              "type": "string",
+              "minLength": 1
+            },
+            "icp_text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "match_all": {
+              "type": "boolean"
+            },
+            "minimum_tier": {
+              "type": "string",
+              "minLength": 1
+            },
+            "same_language": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_website_search": {
+          "type": "object",
+          "properties": {
+            "exclude_keywords": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "has_developer_docs_page": {
+              "type": "boolean"
+            },
+            "has_security_page": {
+              "type": "boolean"
+            },
+            "include_keywords": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "match_mode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "page_scope": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "search_in": {
+              "type": "object",
+              "properties": {
+                "page_body": {
+                  "type": "boolean"
+                },
+                "page_titles": {
+                  "type": "boolean"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "url_contains": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_icp": {
+          "type": "object",
+          "properties": {
+            "company_sizes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "departments": {
+              "type": "object",
+              "properties": {
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "match_mode": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "geographic_markets": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "geographic_scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "industries": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "titles_include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_google_discovery": {
+          "type": "object",
+          "properties": {
+            "seo_keywords": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_products_services": {
+          "type": "object",
+          "properties": {
+            "products_include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "products_exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "products_match_all": {
+              "type": "boolean"
+            },
+            "service_tags_include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "service_tags_match_all": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_integrations": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_awards": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "match_mode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_operating_languages": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "PeopleFilters": {
+      "type": "object",
+      "properties": {
+        "person_search": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "match_mode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_name": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "person_oids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_name_or_job_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "person_job_title": {
+          "type": "object",
+          "properties": {
+            "boolean_search": {
+              "type": "string",
+              "minLength": 1
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "match_mode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_department": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_seniority": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_location_search": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_contact_details": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "mobile": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "operator": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hide_people_with_details_already_revealed": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "max_person_per_company": {
+          "type": "integer"
+        },
+        "person_year_of_experience": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_time_in_current_role": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_time_in_current_company": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_job_change": {
+          "type": "object",
+          "properties": {
+            "timeframe_days": {
+              "type": "integer"
+            },
+            "only_promotion": {
+              "type": "boolean"
+            },
+            "only_new_company": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_education": {
+          "type": "object",
+          "properties": {
+            "schools": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "degrees": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "fields_of_study": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "graduated_min": {
+              "type": "integer"
+            },
+            "graduated_max": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_awards_certifications": {
+          "type": "object",
+          "properties": {
+            "certifications": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "certification_issuers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "certification_year_min": {
+              "type": "integer"
+            },
+            "certification_year_max": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_past_job_title": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "match_mode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "combine_with_current": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "person_past_company": {
+          "type": "object",
+          "properties": {
+            "company_oids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "combine_with_current": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company": {
+          "type": "object",
+          "properties": {
+            "company_oids": {
+              "type": "object",
+              "properties": {
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "exclude": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "names": {
+              "type": "object",
+              "properties": {
+                "exclude": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "websites": {
+              "type": "object",
+              "properties": {
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "exclude": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_location_search": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_headcount_range": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "company_headcount_custom": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_industry": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_keywords": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "include_all": {
+              "type": "boolean"
+            },
+            "search_everywhere": {
+              "type": "boolean"
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_attributes": {
+          "type": "object",
+          "properties": {
+            "b2b": {
+              "type": "boolean"
+            },
+            "compliance_match_mode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "has_api": {
+              "type": "boolean"
+            },
+            "has_case_studies": {
+              "type": "boolean"
+            },
+            "has_chat_support": {
+              "type": "boolean"
+            },
+            "has_gdpr": {
+              "type": "boolean"
+            },
+            "has_iso27001": {
+              "type": "boolean"
+            },
+            "has_soc2": {
+              "type": "boolean"
+            },
+            "has_sso": {
+              "type": "boolean"
+            },
+            "other_compliance": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "uses_ai": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_naics": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_sics": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ]
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ]
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_revenue": {
+          "type": "object",
+          "properties": {
+            "include_unknown_revenue": {
+              "type": "boolean"
+            },
+            "max": {
+              "type": "string",
+              "minLength": 1
+            },
+            "min": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_type": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subtypes": {
+                  "type": "object",
+                  "properties": {
+                    "include": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "business_model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "is_mainly_ai": {
+                  "type": "boolean"
+                },
+                "has_public_pricing": {
+                  "type": "boolean"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "company_funding": {
+          "type": "object",
+          "properties": {
+            "accelerator_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "funding_date": {
+              "type": "integer"
+            },
+            "investors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "last_funding": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "max": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "stage": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "total_funding": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "max": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "was_in_accelerator": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_technology": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_founded": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            },
+            "include_unknown_founded": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_headcount_growth": {
+          "type": "object",
+          "properties": {
+            "departments": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "max": {
+              "type": "integer"
+            },
+            "min": {
+              "type": "integer"
+            },
+            "timeframe_month": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_job_posting_hiring_for": {
+          "type": "object",
+          "properties": {
+            "boolean_search": {
+              "type": "string",
+              "minLength": 1
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "match_type": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_job_posting_quantity": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_headcount_by_department": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "department": {
+                "type": "string",
+                "minLength": 1
+              },
+              "min": {
+                "type": "integer"
+              },
+              "max": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "company_email_provider": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "company_headcount_by_location": {
+          "type": "object",
+          "properties": {
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "country": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "min_headcount": {
+                    "type": "integer"
+                  },
+                  "max_headcount": {
+                    "type": "integer"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_news": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "keywords": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "timeframe_days": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_intent": {
+          "type": "object",
+          "properties": {
+            "topic_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "active_research": {
+              "type": "boolean"
+            },
+            "in_depth_research": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_key_execs": {
+          "type": "object",
+          "properties": {
+            "event_types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "timeframe_days": {
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_website_traffic": {
+          "type": "object",
+          "properties": {
+            "max_monthly_visits": {
+              "type": "integer"
+            },
+            "min_country_pct": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "min_monthly_visits": {
+              "type": "integer"
+            },
+            "top_countries": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "visit_change": {
+              "type": "object",
+              "properties": {
+                "max_change": {
+                  "type": ["number", "null"],
+                  "minimum": -100,
+                  "maximum": 10000
+                },
+                "min_change": {
+                  "type": ["number", "null"],
+                  "minimum": -100,
+                  "maximum": 10000
+                },
+                "period": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "max_country_pct": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_key_customers": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_lookalike": {
+          "type": "object",
+          "properties": {
+            "company_oids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "domain": {
+              "type": "string",
+              "minLength": 1
+            },
+            "icp_text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "match_all": {
+              "type": "boolean"
+            },
+            "minimum_tier": {
+              "type": "string",
+              "minLength": 1
+            },
+            "same_language": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_website_search": {
+          "type": "object",
+          "properties": {
+            "exclude_keywords": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "has_developer_docs_page": {
+              "type": "boolean"
+            },
+            "has_security_page": {
+              "type": "boolean"
+            },
+            "include_keywords": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "match_mode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "page_scope": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "search_in": {
+              "type": "object",
+              "properties": {
+                "page_body": {
+                  "type": "boolean"
+                },
+                "page_titles": {
+                  "type": "boolean"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "url_contains": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_icp": {
+          "type": "object",
+          "properties": {
+            "company_sizes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "departments": {
+              "type": "object",
+              "properties": {
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "match_mode": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "geographic_markets": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "geographic_scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "industries": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "titles_include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_google_discovery": {
+          "type": "object",
+          "properties": {
+            "seo_keywords": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_products_services": {
+          "type": "object",
+          "properties": {
+            "products_include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "products_exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "products_match_all": {
+              "type": "boolean"
+            },
+            "service_tags_include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "service_tags_match_all": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_integrations": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_awards": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "match_mode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "company_operating_languages": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Person": {
+      "type": "object",
+      "properties": {
+        "person_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "first_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "last_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "full_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linkedin_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "job_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "current_job_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "email": {
+          "type": "object"
+        },
+        "mobile": {
+          "type": "object"
+        },
+        "location": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}
