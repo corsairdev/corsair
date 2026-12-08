@@ -1006,6 +1006,7 @@ export const BaseProviders = [
 	'zohomail',
 	'zohomeeting',
 	'zohopeople',
+	'zohorecruit',
 	'zohosheet',
 	'zohosign',
 	'zohoworkdrive',
@@ -2007,6 +2008,7 @@ export const ProviderDisplayNames = {
 	zohomail: 'Zoho Mail',
 	zohomeeting: 'Zoho Meeting',
 	zohopeople: 'Zoho People',
+	zohorecruit: 'Zoho Recruit',
 	zohosheet: 'Zoho Sheet',
 	zohosign: 'Zoho Sign',
 	zohoworkdrive: 'Zoho WorkDrive',
@@ -3015,6 +3017,7 @@ export type AllProviders =
 	| 'zohomail'
 	| 'zohomeeting'
 	| 'zohopeople'
+	| 'zohorecruit'
 	| 'zohosheet'
 	| 'zohosign'
 	| 'zohoworkdrive'
