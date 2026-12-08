@@ -171,9 +171,9 @@ export type IcypeasOperationInputs = {
 	};
 	'phones.searchMany': {
 		/** The kind of search to run. Today, phone-search is the only value. Rule: phone-search. */
-		type: string;
+		type: 'phone-search';
 		/** The people to search. Emails and profile URLs can be mixed in the same request. Rule: 1 to 50 items. Each item is an email address or a user profile URL. */
-		data: Array<IcypeasJsonValue>;
+		data: Array<string>;
 	};
 	'profileUrls.find': {
 		/** First name of your prospect */
@@ -208,25 +208,17 @@ export type IcypeasOperationInputs = {
 		type: 'company' | 'profile';
 		data: Array<string>;
 	};
-	'urls.findMany': {
-		/** The type of data Rule: should always be 'company'. */
-		type: 'company' | 'profile';
-		data:
-			| Array<{
-					/** It should contains either the company name or its domain name (or website) */
-					companyOrDomain: string;
-			  }>
-			| Array<{
-					/** First name of your prospect */
+	'urls.findMany':
+		| { type: 'company'; data: Array<{ companyOrDomain: string }> }
+		| {
+				type: 'profile';
+				data: Array<{
 					firstname: string;
-					/** Last name of your prospect */
 					lastname: string;
-					/** It should contain either the company name or its domain name (or website) Rule: Can be empty if jobTitle is given. */
 					companyOrDomain?: string;
-					/** It should contain the job title of your prospect Rule: Can be empty if companyOrDomain is given. */
 					jobTitle?: string;
-			  }>;
-	};
+				}>;
+		  };
 };
 
 export type IcypeasOperationOutputs = {
@@ -1186,7 +1178,7 @@ export type IcypeasOperationOutputs = {
 					/** Who hosts the mailbox (google, microsoft, ovh…). See the MX providers page. */
 					mxProvider?: string | null;
 					/** Array of MX records. Those are strings */
-					mxRecords?: Array<IcypeasJsonValue> | null;
+					mxRecords?: Array<string> | null;
 				}> | null;
 				/** Currently empty. */
 				phones?: Array<IcypeasJsonValue> | null;
@@ -1220,108 +1212,16 @@ export type IcypeasOperationOutputs = {
 		sorts?: Array<Array<number | string>> | null;
 	};
 	'scrapes.lookupMany': {
-		/** true means that your search succeeded (no error was raised on our side) */
 		success?: boolean | null;
 		data?: Array<{
-			/** The id of each search item (if you need to fetch the result later using the dedicated route) */
 			searchId?: string | null;
-			/** FOUND when the company was found & NOT_FOUND when not */
+			/** FOUND when the requested company or profile was found, otherwise NOT_FOUND. */
 			status?: string | null;
-			/** The company or null if no company was found */
-			result?: {
-				/** Icypeas unique identifier. */
-				id?: string | null;
-				/** Company name */
-				name?: string | null;
-				/** LinkedIn company URL. */
-				url?: string | null;
-				/** LinkedIn company URN. */
-				urn?: string | null;
-				/** Company website */
-				website?: string | null;
-				/** Main phone number given by the company (unnormalized, we keep what was given) */
-				phone?: string | null;
-				/** Company slogan */
-				slogan?: string | null;
-				/** Company industry */
-				industry?: string | null;
-				/** Company founded year (-1 when not known) */
-				foundedYear?: number | null;
-				/** Company specialties */
-				specialties?: Array<{
-					/** Data value. */
-					value?: string | null;
-				}> | null;
-				/** LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id). */
-				lid?: string | null;
-				/** Company description. */
-				description?: string | null;
-				/** Company image URL. */
-				pictureUrl?: string | null;
-				/** Company legal form (LLC, SAS, SARL, GmbH, ...) */
-				type?: string | null;
-				/** Address information. */
-				address?: {
-					/** Street address. */
-					streetAddress?: string | null;
-					/** Address locality. */
-					addressLocality?: string | null;
-					/** Address region. */
-					addressRegion?: string | null;
-					/** Postal code. */
-					postalCode?: string | null;
-					/** Address country. */
-					addressCountry?: string | null;
-					/** Address country code (ISO Alpha 2 or UNK). */
-					addressCountryCode?: string | null;
-				} | null;
-				/** Indicates if the company has been deleted. */
-				deleted?: boolean | null;
-				/** Number of employees (-1 when not known). */
-				numberOfEmployees?: number | null;
-				/** Declarative headcount range (e.g. 1-10 or 50-100) */
-				headcountRange?: string | null;
-				/** Estimated revenue */
-				estimatedRevenuRange?: {
-					/** Estimation of max revenue */
-					estimatedMaxRevenue?: {
-						/** Amount */
-						amount?: number | null;
-						/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
-						unit?: string | null;
-						/** Amount currency (three letters) */
-						currency?: string | null;
-					} | null;
-					/** Estimation of min revenue */
-					estimatedMinRevenue?: {
-						/** Amount */
-						amount?: number | null;
-						/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
-						unit?: string | null;
-						/** Amount currency (three letters) */
-						currency?: string | null;
-					} | null;
-				} | null;
-				/** When the revenue is known (because the company has to disclose it, for instance) */
-				revenue?: {
-					/** Amount */
-					amount?: number | null;
-					/** Amount unit (BILLION, MILLION, THOUSAND, ...) */
-					unit?: string | null;
-					/** Amount currency (three letters) */
-					currency?: string | null;
-				} | null;
-				/** Employee growth over the year */
-				employeeGrowth?: Array<{
-					/** employee growth for a given timespan */
-					growth?: {
-						/** Employee growth percentage */
-						percentage?: number | null;
-						/** Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...) */
-						timespan?: string | null;
-					} | null;
-				}> | null;
-			} | null;
+			/** The company or profile data, or null when no match was found. */
+			result?:
+				| IcypeasOperationOutputs['companies.scrape']['result']
+				| IcypeasOperationOutputs['profiles.scrape']['result']
+				| null;
 		}> | null;
 	};
 	'urls.findMany': {
@@ -1330,9 +1230,9 @@ export type IcypeasOperationOutputs = {
 		data?: Array<{
 			/** The id of each search item (if you need to fetch the result later using the dedicated route) */
 			searchId?: string | null;
-			/** FOUND when the company was found & NOT_FOUND when not */
+			/** FOUND when the requested company or profile was found, otherwise NOT_FOUND. */
 			status?: string | null;
-			/** The company URL or an empty string is the company page is not found */
+			/** The company or profile URL, or an empty string when no match was found. */
 			result?: string | null;
 		}> | null;
 	};

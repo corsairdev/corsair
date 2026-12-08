@@ -1579,12 +1579,17 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "The kind of search to run. Today, phone-search is the only value. Rule: phone-search."
+            "description": "The kind of search to run. Today, phone-search is the only value. Rule: phone-search.",
+            "const": "phone-search"
           },
           "data": {
             "type": "array",
-            "items": {},
-            "description": "The people to search. Emails and profile URLs can be mixed in the same request. Rule: 1 to 50 items. Each item is an email address or a user profile URL."
+            "items": {
+              "type": "string"
+            },
+            "description": "The people to search. Emails and profile URLs can be mixed in the same request. Rule: 1 to 50 items. Each item is an email address or a user profile URL.",
+            "minItems": 1,
+            "maxItems": 50
           }
         },
         "required": ["type", "data"]
@@ -2915,7 +2920,9 @@
                           },
                           "mxRecords": {
                             "type": "array",
-                            "items": {},
+                            "items": {
+                              "type": "string"
+                            },
                             "description": "Array of MX records. Those are strings"
                           }
                         },
@@ -3083,227 +3090,1287 @@
                 },
                 "status": {
                   "type": "string",
-                  "description": "FOUND when the company was found & NOT_FOUND when not"
+                  "description": "FOUND when the requested company or profile was found, otherwise NOT_FOUND."
                 },
                 "result": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "description": "Icypeas unique identifier."
-                    },
-                    "name": {
-                      "type": "string",
-                      "description": "Company name"
-                    },
-                    "url": {
-                      "type": "string",
-                      "description": "LinkedIn company URL."
-                    },
-                    "urn": {
-                      "type": "string",
-                      "description": "LinkedIn company URN."
-                    },
-                    "website": {
-                      "type": "string",
-                      "description": "Company website"
-                    },
-                    "phone": {
-                      "type": "string",
-                      "description": "Main phone number given by the company (unnormalized, we keep what was given)"
-                    },
-                    "slogan": {
-                      "type": "string",
-                      "description": "Company slogan"
-                    },
-                    "industry": {
-                      "type": "string",
-                      "description": "Company industry"
-                    },
-                    "foundedYear": {
-                      "type": "number",
-                      "description": "Company founded year (-1 when not known)"
-                    },
-                    "specialties": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "value": {
-                            "type": "string",
-                            "description": "Data value."
-                          }
-                        },
-                        "required": ["value"]
-                      },
-                      "description": "Company specialties"
-                    },
-                    "lid": {
-                      "type": "string",
-                      "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id)."
-                    },
-                    "description": {
-                      "type": "string",
-                      "description": "Company description."
-                    },
-                    "pictureUrl": {
-                      "type": "string",
-                      "description": "Company image URL."
-                    },
-                    "type": {
-                      "type": "string",
-                      "description": "Company legal form (LLC, SAS, SARL, GmbH, ...)"
-                    },
-                    "address": {
+                  "anyOf": [
+                    {
                       "type": "object",
                       "properties": {
-                        "streetAddress": {
+                        "id": {
                           "type": "string",
-                          "description": "Street address."
+                          "description": "Icypeas unique identifier."
                         },
-                        "addressLocality": {
+                        "name": {
                           "type": "string",
-                          "description": "Address locality."
+                          "description": "Company name"
                         },
-                        "addressRegion": {
+                        "url": {
                           "type": "string",
-                          "description": "Address region."
+                          "description": "LinkedIn company URL."
                         },
-                        "postalCode": {
+                        "urn": {
                           "type": "string",
-                          "description": "Postal code."
+                          "description": "LinkedIn company URN."
                         },
-                        "addressCountry": {
+                        "website": {
                           "type": "string",
-                          "description": "Address country."
+                          "description": "Company website"
                         },
-                        "addressCountryCode": {
+                        "phone": {
                           "type": "string",
-                          "description": "Address country code (ISO Alpha 2 or UNK)."
+                          "description": "Main phone number given by the company (unnormalized, we keep what was given)"
+                        },
+                        "slogan": {
+                          "type": "string",
+                          "description": "Company slogan"
+                        },
+                        "industry": {
+                          "type": "string",
+                          "description": "Company industry"
+                        },
+                        "foundedYear": {
+                          "type": "number",
+                          "description": "Company founded year (-1 when not known)"
+                        },
+                        "specialties": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string",
+                                "description": "Data value."
+                              }
+                            },
+                            "required": ["value"]
+                          },
+                          "description": "Company specialties"
+                        },
+                        "lid": {
+                          "type": "string",
+                          "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id)."
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "Company description."
+                        },
+                        "pictureUrl": {
+                          "type": "string",
+                          "description": "Company image URL."
+                        },
+                        "type": {
+                          "type": "string",
+                          "description": "Company legal form (LLC, SAS, SARL, GmbH, ...)"
+                        },
+                        "address": {
+                          "type": "object",
+                          "properties": {
+                            "streetAddress": {
+                              "type": "string",
+                              "description": "Street address."
+                            },
+                            "addressLocality": {
+                              "type": "string",
+                              "description": "Address locality."
+                            },
+                            "addressRegion": {
+                              "type": "string",
+                              "description": "Address region."
+                            },
+                            "postalCode": {
+                              "type": "string",
+                              "description": "Postal code."
+                            },
+                            "addressCountry": {
+                              "type": "string",
+                              "description": "Address country."
+                            },
+                            "addressCountryCode": {
+                              "type": "string",
+                              "description": "Address country code (ISO Alpha 2 or UNK)."
+                            }
+                          },
+                          "required": [
+                            "streetAddress",
+                            "addressLocality",
+                            "addressRegion",
+                            "postalCode",
+                            "addressCountry",
+                            "addressCountryCode"
+                          ],
+                          "description": "Address information."
+                        },
+                        "deleted": {
+                          "type": "boolean",
+                          "description": "Indicates if the company has been deleted."
+                        },
+                        "numberOfEmployees": {
+                          "type": "number",
+                          "description": "Number of employees (-1 when not known)."
+                        },
+                        "headcountRange": {
+                          "type": "string",
+                          "description": "Declarative headcount range (e.g. 1-10 or 50-100)"
+                        },
+                        "estimatedRevenuRange": {
+                          "type": "object",
+                          "properties": {
+                            "estimatedMaxRevenue": {
+                              "type": "object",
+                              "properties": {
+                                "amount": {
+                                  "type": "number",
+                                  "description": "Amount"
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                },
+                                "currency": {
+                                  "type": "string",
+                                  "description": "Amount currency (three letters)"
+                                }
+                              },
+                              "required": ["amount", "unit", "currency"],
+                              "description": "Estimation of max revenue"
+                            },
+                            "estimatedMinRevenue": {
+                              "type": "object",
+                              "properties": {
+                                "amount": {
+                                  "type": "number",
+                                  "description": "Amount"
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                },
+                                "currency": {
+                                  "type": "string",
+                                  "description": "Amount currency (three letters)"
+                                }
+                              },
+                              "required": ["amount", "unit", "currency"],
+                              "description": "Estimation of min revenue"
+                            }
+                          },
+                          "description": "Estimated revenue"
+                        },
+                        "revenue": {
+                          "type": "object",
+                          "properties": {
+                            "amount": {
+                              "type": "number",
+                              "description": "Amount"
+                            },
+                            "unit": {
+                              "type": "string",
+                              "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                            },
+                            "currency": {
+                              "type": "string",
+                              "description": "Amount currency (three letters)"
+                            }
+                          },
+                          "required": ["amount", "unit", "currency"],
+                          "description": "When the revenue is known (because the company has to disclose it, for instance)"
+                        },
+                        "employeeGrowth": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "growth": {
+                                "type": "object",
+                                "properties": {
+                                  "percentage": {
+                                    "type": "number",
+                                    "description": "Employee growth percentage"
+                                  },
+                                  "timespan": {
+                                    "type": "string",
+                                    "description": "Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...)"
+                                  }
+                                },
+                                "required": ["percentage", "timespan"],
+                                "description": "employee growth for a given timespan"
+                              }
+                            },
+                            "required": ["growth"]
+                          },
+                          "description": "Employee growth over the year"
                         }
                       },
                       "required": [
-                        "streetAddress",
-                        "addressLocality",
-                        "addressRegion",
-                        "postalCode",
-                        "addressCountry",
-                        "addressCountryCode"
+                        "id",
+                        "name",
+                        "url",
+                        "urn",
+                        "specialties",
+                        "lid",
+                        "address",
+                        "numberOfEmployees"
                       ],
-                      "description": "Address information."
+                      "description": "The company or null if no company was found"
                     },
-                    "deleted": {
-                      "type": "boolean",
-                      "description": "Indicates if the company has been deleted."
-                    },
-                    "numberOfEmployees": {
-                      "type": "number",
-                      "description": "Number of employees (-1 when not known)."
-                    },
-                    "headcountRange": {
-                      "type": "string",
-                      "description": "Declarative headcount range (e.g. 1-10 or 50-100)"
-                    },
-                    "estimatedRevenuRange": {
+                    {
                       "type": "object",
                       "properties": {
-                        "estimatedMaxRevenue": {
-                          "type": "object",
-                          "properties": {
-                            "amount": {
-                              "type": "number",
-                              "description": "Amount"
-                            },
-                            "unit": {
-                              "type": "string",
-                              "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
-                            },
-                            "currency": {
-                              "type": "string",
-                              "description": "Amount currency (three letters)"
-                            }
-                          },
-                          "required": ["amount", "unit", "currency"],
-                          "description": "Estimation of max revenue"
+                        "id": {
+                          "type": "string",
+                          "description": "Icypeas unique identifier."
                         },
-                        "estimatedMinRevenue": {
-                          "type": "object",
-                          "properties": {
-                            "amount": {
-                              "type": "number",
-                              "description": "Amount"
-                            },
-                            "unit": {
-                              "type": "string",
-                              "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
-                            },
-                            "currency": {
-                              "type": "string",
-                              "description": "Amount currency (three letters)"
-                            }
-                          },
-                          "required": ["amount", "unit", "currency"],
-                          "description": "Estimation of min revenue"
-                        }
-                      },
-                      "description": "Estimated revenue"
-                    },
-                    "revenue": {
-                      "type": "object",
-                      "properties": {
-                        "amount": {
+                        "firstname": {
+                          "type": "string",
+                          "description": "First name."
+                        },
+                        "lastname": {
+                          "type": "string",
+                          "description": "Last name."
+                        },
+                        "numOfConnections": {
                           "type": "number",
-                          "description": "Amount"
+                          "description": "Number of connections."
                         },
-                        "unit": {
+                        "headline": {
                           "type": "string",
-                          "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                          "description": "Profile headline."
                         },
-                        "currency": {
+                        "url": {
                           "type": "string",
-                          "description": "Amount currency (three letters)"
-                        }
-                      },
-                      "required": ["amount", "unit", "currency"],
-                      "description": "When the revenue is known (because the company has to disclose it, for instance)"
-                    },
-                    "employeeGrowth": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "growth": {
+                          "description": "Profile URL."
+                        },
+                        "ContactInfo": {
+                          "type": "object",
+                          "properties": {
+                            "phoneNumber": {
+                              "type": "string",
+                              "description": "Phone number."
+                            },
+                            "linkedinEmail": {
+                              "type": "string",
+                              "description": "Email address."
+                            }
+                          },
+                          "required": ["phoneNumber", "linkedinEmail"],
+                          "description": "Contact information."
+                        },
+                        "skills": {
+                          "type": "array",
+                          "items": {
                             "type": "object",
                             "properties": {
-                              "percentage": {
-                                "type": "number",
-                                "description": "Employee growth percentage"
-                              },
-                              "timespan": {
+                              "value": {
                                 "type": "string",
-                                "description": "Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...)"
+                                "description": "Data value."
                               }
                             },
-                            "required": ["percentage", "timespan"],
-                            "description": "employee growth for a given timespan"
-                          }
+                            "required": ["value"]
+                          },
+                          "description": "Skills."
                         },
-                        "required": ["growth"]
+                        "languages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string",
+                                "description": "Data value."
+                              },
+                              "norm": {
+                                "type": "string",
+                                "description": "Data normalized (country code, language code, etc.)."
+                              }
+                            },
+                            "required": ["value", "norm"]
+                          },
+                          "description": "Languages."
+                        },
+                        "lid": {
+                          "type": "string",
+                          "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/in/my-linkedin-id)."
+                        },
+                        "linkedinEmail": {
+                          "type": "string",
+                          "description": "Email address."
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "Profile description."
+                        },
+                        "address": {
+                          "type": "object",
+                          "properties": {
+                            "streetAddress": {
+                              "type": "string",
+                              "description": "Street address."
+                            },
+                            "addressLocality": {
+                              "type": "string",
+                              "description": "Address locality."
+                            },
+                            "addressRegion": {
+                              "type": "string",
+                              "description": "Address region."
+                            },
+                            "postalCode": {
+                              "type": "string",
+                              "description": "Postal code."
+                            },
+                            "addressCountry": {
+                              "type": "string",
+                              "description": "Address country."
+                            },
+                            "addressCountryCode": {
+                              "type": "string",
+                              "description": "Address country code (ISO Alpha 2 or UNK)."
+                            }
+                          },
+                          "required": [
+                            "streetAddress",
+                            "addressLocality",
+                            "addressRegion",
+                            "postalCode",
+                            "addressCountry",
+                            "addressCountryCode"
+                          ],
+                          "description": "Address information."
+                        },
+                        "educations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "fieldsOfStudy": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "type": "string",
+                                      "description": "Data value."
+                                    }
+                                  },
+                                  "required": ["value"]
+                                },
+                                "description": "Fields of study."
+                              },
+                              "urn": {
+                                "type": "string",
+                                "description": "URN of the school"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "School name."
+                              },
+                              "degree": {
+                                "type": "string",
+                                "description": "Degree earned."
+                              },
+                              "startDate": {
+                                "type": "string",
+                                "description": "Start date (ISO 8601 format)."
+                              },
+                              "endDate": {
+                                "type": "string",
+                                "description": "End date (ISO 8601 format)."
+                              },
+                              "schoolInformation": {
+                                "type": "string",
+                                "description": "Additional school information. (if the education is still in progress this will be 0)"
+                              }
+                            },
+                            "required": [
+                              "fieldsOfStudy",
+                              "urn",
+                              "name",
+                              "degree",
+                              "startDate",
+                              "endDate",
+                              "schoolInformation"
+                            ]
+                          },
+                          "description": "Education history."
+                        },
+                        "worksFor": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "description": "Organization name."
+                              },
+                              "location": {
+                                "type": "string",
+                                "description": "Organization location."
+                              },
+                              "lid": {
+                                "type": "string",
+                                "description": "LinkedIn ID of the company."
+                              },
+                              "urn": {
+                                "type": "string",
+                                "description": "URN of the organization entry."
+                              },
+                              "startDate": {
+                                "type": "string",
+                                "description": "Start date (ISO 8601 format)."
+                              },
+                              "endDate": {
+                                "type": "string",
+                                "description": "End date (ISO 8601 format). If the"
+                              },
+                              "description": {
+                                "type": "string",
+                                "description": "Job description."
+                              },
+                              "jobTitle": {
+                                "type": "string",
+                                "description": "Job title."
+                              },
+                              "company": {
+                                "type": "object",
+                                "properties": {
+                                  "_id": {
+                                    "type": "string",
+                                    "description": "Icypeas unique identifier."
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "description": "Company name"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "description": "LinkedIn company URL."
+                                  },
+                                  "urn": {
+                                    "type": "string",
+                                    "description": "LinkedIn company URN."
+                                  },
+                                  "website": {
+                                    "type": "string",
+                                    "description": "Company website"
+                                  },
+                                  "phone": {
+                                    "type": "string",
+                                    "description": "Main phone number given by the company (unnormalized, we keep what was given)"
+                                  },
+                                  "slogan": {
+                                    "type": "string",
+                                    "description": "Company slogan"
+                                  },
+                                  "industry": {
+                                    "type": "string",
+                                    "description": "Company industry"
+                                  },
+                                  "foundedYear": {
+                                    "type": "number",
+                                    "description": "Company founded year (-1 when not known)"
+                                  },
+                                  "specialties": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "value": {
+                                          "type": "string",
+                                          "description": "Data value."
+                                        }
+                                      },
+                                      "required": ["value"]
+                                    },
+                                    "description": "Company specialties"
+                                  },
+                                  "lid": {
+                                    "type": "string",
+                                    "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id)."
+                                  },
+                                  "description": {
+                                    "type": "string",
+                                    "description": "Company description."
+                                  },
+                                  "pictureUrl": {
+                                    "type": "string",
+                                    "description": "Company image URL."
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "description": "Company legal form (LLC, SAS, SARL, GmbH, ...)"
+                                  },
+                                  "address": {
+                                    "type": "object",
+                                    "properties": {
+                                      "streetAddress": {
+                                        "type": "string",
+                                        "description": "Street address."
+                                      },
+                                      "addressLocality": {
+                                        "type": "string",
+                                        "description": "Address locality."
+                                      },
+                                      "addressRegion": {
+                                        "type": "string",
+                                        "description": "Address region."
+                                      },
+                                      "postalCode": {
+                                        "type": "string",
+                                        "description": "Postal code."
+                                      },
+                                      "addressCountry": {
+                                        "type": "string",
+                                        "description": "Address country."
+                                      },
+                                      "addressCountryCode": {
+                                        "type": "string",
+                                        "description": "Address country code (ISO Alpha 2 or UNK)."
+                                      }
+                                    },
+                                    "required": [
+                                      "streetAddress",
+                                      "addressLocality",
+                                      "addressRegion",
+                                      "postalCode",
+                                      "addressCountry",
+                                      "addressCountryCode"
+                                    ],
+                                    "description": "Address information."
+                                  },
+                                  "deleted": {
+                                    "type": "boolean",
+                                    "description": "Indicates if the company has been deleted."
+                                  },
+                                  "numberOfEmployees": {
+                                    "type": "number",
+                                    "description": "Number of employees (-1 when not known)."
+                                  },
+                                  "headcountRange": {
+                                    "type": "string",
+                                    "description": "Declarative headcount range (e.g. 1-10 or 50-100)"
+                                  },
+                                  "estimatedRevenuRange": {
+                                    "type": "object",
+                                    "properties": {
+                                      "estimatedMaxRevenue": {
+                                        "type": "object",
+                                        "properties": {
+                                          "amount": {
+                                            "type": "number",
+                                            "description": "Amount"
+                                          },
+                                          "unit": {
+                                            "type": "string",
+                                            "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                          },
+                                          "currency": {
+                                            "type": "string",
+                                            "description": "Amount currency (three letters)"
+                                          }
+                                        },
+                                        "required": [
+                                          "amount",
+                                          "unit",
+                                          "currency"
+                                        ],
+                                        "description": "Estimation of max revenue"
+                                      },
+                                      "estimatedMinRevenue": {
+                                        "type": "object",
+                                        "properties": {
+                                          "amount": {
+                                            "type": "number",
+                                            "description": "Amount"
+                                          },
+                                          "unit": {
+                                            "type": "string",
+                                            "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                          },
+                                          "currency": {
+                                            "type": "string",
+                                            "description": "Amount currency (three letters)"
+                                          }
+                                        },
+                                        "required": [
+                                          "amount",
+                                          "unit",
+                                          "currency"
+                                        ],
+                                        "description": "Estimation of min revenue"
+                                      }
+                                    },
+                                    "description": "Estimated revenue"
+                                  },
+                                  "revenue": {
+                                    "type": "object",
+                                    "properties": {
+                                      "amount": {
+                                        "type": "number",
+                                        "description": "Amount"
+                                      },
+                                      "unit": {
+                                        "type": "string",
+                                        "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                      },
+                                      "currency": {
+                                        "type": "string",
+                                        "description": "Amount currency (three letters)"
+                                      }
+                                    },
+                                    "required": ["amount", "unit", "currency"],
+                                    "description": "When the revenue is known (because the company has to disclose it, for instance)"
+                                  },
+                                  "employeeGrowth": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "growth": {
+                                          "type": "object",
+                                          "properties": {
+                                            "percentage": {
+                                              "type": "number",
+                                              "description": "Employee growth percentage"
+                                            },
+                                            "timespan": {
+                                              "type": "string",
+                                              "description": "Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...)"
+                                            }
+                                          },
+                                          "required": [
+                                            "percentage",
+                                            "timespan"
+                                          ],
+                                          "description": "employee growth for a given timespan"
+                                        }
+                                      },
+                                      "required": ["growth"]
+                                    },
+                                    "description": "Employee growth over the year"
+                                  }
+                                },
+                                "required": [
+                                  "_id",
+                                  "name",
+                                  "url",
+                                  "urn",
+                                  "specialties",
+                                  "lid",
+                                  "address",
+                                  "numberOfEmployees"
+                                ],
+                                "description": "Company data for this experience, when the organization is matched to a company page. Same fields as the company scraper result (see Company scraper), with the identifier returned as `_id`. Fields that are not known are omitted."
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "location",
+                              "lid",
+                              "urn",
+                              "startDate",
+                              "endDate",
+                              "description",
+                              "jobTitle"
+                            ]
+                          },
+                          "description": "Work experience."
+                        },
+                        "alumniOf": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "description": "Organization name."
+                              },
+                              "location": {
+                                "type": "string",
+                                "description": "Organization location."
+                              },
+                              "lid": {
+                                "type": "string",
+                                "description": "LinkedIn ID of the company."
+                              },
+                              "urn": {
+                                "type": "string",
+                                "description": "URN of the organization entry."
+                              },
+                              "startDate": {
+                                "type": "string",
+                                "description": "Start date (ISO 8601 format)."
+                              },
+                              "endDate": {
+                                "type": "string",
+                                "description": "End date (ISO 8601 format). If the"
+                              },
+                              "description": {
+                                "type": "string",
+                                "description": "Job description."
+                              },
+                              "jobTitle": {
+                                "type": "string",
+                                "description": "Job title."
+                              },
+                              "company": {
+                                "type": "object",
+                                "properties": {
+                                  "_id": {
+                                    "type": "string",
+                                    "description": "Icypeas unique identifier."
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "description": "Company name"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "description": "LinkedIn company URL."
+                                  },
+                                  "urn": {
+                                    "type": "string",
+                                    "description": "LinkedIn company URN."
+                                  },
+                                  "website": {
+                                    "type": "string",
+                                    "description": "Company website"
+                                  },
+                                  "phone": {
+                                    "type": "string",
+                                    "description": "Main phone number given by the company (unnormalized, we keep what was given)"
+                                  },
+                                  "slogan": {
+                                    "type": "string",
+                                    "description": "Company slogan"
+                                  },
+                                  "industry": {
+                                    "type": "string",
+                                    "description": "Company industry"
+                                  },
+                                  "foundedYear": {
+                                    "type": "number",
+                                    "description": "Company founded year (-1 when not known)"
+                                  },
+                                  "specialties": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "value": {
+                                          "type": "string",
+                                          "description": "Data value."
+                                        }
+                                      },
+                                      "required": ["value"]
+                                    },
+                                    "description": "Company specialties"
+                                  },
+                                  "lid": {
+                                    "type": "string",
+                                    "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id)."
+                                  },
+                                  "description": {
+                                    "type": "string",
+                                    "description": "Company description."
+                                  },
+                                  "pictureUrl": {
+                                    "type": "string",
+                                    "description": "Company image URL."
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "description": "Company legal form (LLC, SAS, SARL, GmbH, ...)"
+                                  },
+                                  "address": {
+                                    "type": "object",
+                                    "properties": {
+                                      "streetAddress": {
+                                        "type": "string",
+                                        "description": "Street address."
+                                      },
+                                      "addressLocality": {
+                                        "type": "string",
+                                        "description": "Address locality."
+                                      },
+                                      "addressRegion": {
+                                        "type": "string",
+                                        "description": "Address region."
+                                      },
+                                      "postalCode": {
+                                        "type": "string",
+                                        "description": "Postal code."
+                                      },
+                                      "addressCountry": {
+                                        "type": "string",
+                                        "description": "Address country."
+                                      },
+                                      "addressCountryCode": {
+                                        "type": "string",
+                                        "description": "Address country code (ISO Alpha 2 or UNK)."
+                                      }
+                                    },
+                                    "required": [
+                                      "streetAddress",
+                                      "addressLocality",
+                                      "addressRegion",
+                                      "postalCode",
+                                      "addressCountry",
+                                      "addressCountryCode"
+                                    ],
+                                    "description": "Address information."
+                                  },
+                                  "deleted": {
+                                    "type": "boolean",
+                                    "description": "Indicates if the company has been deleted."
+                                  },
+                                  "numberOfEmployees": {
+                                    "type": "number",
+                                    "description": "Number of employees (-1 when not known)."
+                                  },
+                                  "headcountRange": {
+                                    "type": "string",
+                                    "description": "Declarative headcount range (e.g. 1-10 or 50-100)"
+                                  },
+                                  "estimatedRevenuRange": {
+                                    "type": "object",
+                                    "properties": {
+                                      "estimatedMaxRevenue": {
+                                        "type": "object",
+                                        "properties": {
+                                          "amount": {
+                                            "type": "number",
+                                            "description": "Amount"
+                                          },
+                                          "unit": {
+                                            "type": "string",
+                                            "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                          },
+                                          "currency": {
+                                            "type": "string",
+                                            "description": "Amount currency (three letters)"
+                                          }
+                                        },
+                                        "required": [
+                                          "amount",
+                                          "unit",
+                                          "currency"
+                                        ],
+                                        "description": "Estimation of max revenue"
+                                      },
+                                      "estimatedMinRevenue": {
+                                        "type": "object",
+                                        "properties": {
+                                          "amount": {
+                                            "type": "number",
+                                            "description": "Amount"
+                                          },
+                                          "unit": {
+                                            "type": "string",
+                                            "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                          },
+                                          "currency": {
+                                            "type": "string",
+                                            "description": "Amount currency (three letters)"
+                                          }
+                                        },
+                                        "required": [
+                                          "amount",
+                                          "unit",
+                                          "currency"
+                                        ],
+                                        "description": "Estimation of min revenue"
+                                      }
+                                    },
+                                    "description": "Estimated revenue"
+                                  },
+                                  "revenue": {
+                                    "type": "object",
+                                    "properties": {
+                                      "amount": {
+                                        "type": "number",
+                                        "description": "Amount"
+                                      },
+                                      "unit": {
+                                        "type": "string",
+                                        "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                      },
+                                      "currency": {
+                                        "type": "string",
+                                        "description": "Amount currency (three letters)"
+                                      }
+                                    },
+                                    "required": ["amount", "unit", "currency"],
+                                    "description": "When the revenue is known (because the company has to disclose it, for instance)"
+                                  },
+                                  "employeeGrowth": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "growth": {
+                                          "type": "object",
+                                          "properties": {
+                                            "percentage": {
+                                              "type": "number",
+                                              "description": "Employee growth percentage"
+                                            },
+                                            "timespan": {
+                                              "type": "string",
+                                              "description": "Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...)"
+                                            }
+                                          },
+                                          "required": [
+                                            "percentage",
+                                            "timespan"
+                                          ],
+                                          "description": "employee growth for a given timespan"
+                                        }
+                                      },
+                                      "required": ["growth"]
+                                    },
+                                    "description": "Employee growth over the year"
+                                  }
+                                },
+                                "required": [
+                                  "_id",
+                                  "name",
+                                  "url",
+                                  "urn",
+                                  "specialties",
+                                  "lid",
+                                  "address",
+                                  "numberOfEmployees"
+                                ],
+                                "description": "Company data for this experience, when the organization is matched to a company page. Same fields as the company scraper result (see Company scraper), with the identifier returned as `_id`. Fields that are not known are omitted."
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "location",
+                              "lid",
+                              "urn",
+                              "startDate",
+                              "endDate",
+                              "description",
+                              "jobTitle"
+                            ]
+                          },
+                          "description": "Alumni of organizations."
+                        },
+                        "volunteeringExperiences": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "description": "Organization name."
+                              },
+                              "location": {
+                                "type": "string",
+                                "description": "Organization location."
+                              },
+                              "lid": {
+                                "type": "string",
+                                "description": "LinkedIn ID of the company."
+                              },
+                              "urn": {
+                                "type": "string",
+                                "description": "URN of the organization entry."
+                              },
+                              "startDate": {
+                                "type": "string",
+                                "description": "Start date (ISO 8601 format)."
+                              },
+                              "endDate": {
+                                "type": "string",
+                                "description": "End date (ISO 8601 format). If the"
+                              },
+                              "description": {
+                                "type": "string",
+                                "description": "Job description."
+                              },
+                              "jobTitle": {
+                                "type": "string",
+                                "description": "Job title."
+                              },
+                              "company": {
+                                "type": "object",
+                                "properties": {
+                                  "_id": {
+                                    "type": "string",
+                                    "description": "Icypeas unique identifier."
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "description": "Company name"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "description": "LinkedIn company URL."
+                                  },
+                                  "urn": {
+                                    "type": "string",
+                                    "description": "LinkedIn company URN."
+                                  },
+                                  "website": {
+                                    "type": "string",
+                                    "description": "Company website"
+                                  },
+                                  "phone": {
+                                    "type": "string",
+                                    "description": "Main phone number given by the company (unnormalized, we keep what was given)"
+                                  },
+                                  "slogan": {
+                                    "type": "string",
+                                    "description": "Company slogan"
+                                  },
+                                  "industry": {
+                                    "type": "string",
+                                    "description": "Company industry"
+                                  },
+                                  "foundedYear": {
+                                    "type": "number",
+                                    "description": "Company founded year (-1 when not known)"
+                                  },
+                                  "specialties": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "value": {
+                                          "type": "string",
+                                          "description": "Data value."
+                                        }
+                                      },
+                                      "required": ["value"]
+                                    },
+                                    "description": "Company specialties"
+                                  },
+                                  "lid": {
+                                    "type": "string",
+                                    "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id)."
+                                  },
+                                  "description": {
+                                    "type": "string",
+                                    "description": "Company description."
+                                  },
+                                  "pictureUrl": {
+                                    "type": "string",
+                                    "description": "Company image URL."
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "description": "Company legal form (LLC, SAS, SARL, GmbH, ...)"
+                                  },
+                                  "address": {
+                                    "type": "object",
+                                    "properties": {
+                                      "streetAddress": {
+                                        "type": "string",
+                                        "description": "Street address."
+                                      },
+                                      "addressLocality": {
+                                        "type": "string",
+                                        "description": "Address locality."
+                                      },
+                                      "addressRegion": {
+                                        "type": "string",
+                                        "description": "Address region."
+                                      },
+                                      "postalCode": {
+                                        "type": "string",
+                                        "description": "Postal code."
+                                      },
+                                      "addressCountry": {
+                                        "type": "string",
+                                        "description": "Address country."
+                                      },
+                                      "addressCountryCode": {
+                                        "type": "string",
+                                        "description": "Address country code (ISO Alpha 2 or UNK)."
+                                      }
+                                    },
+                                    "required": [
+                                      "streetAddress",
+                                      "addressLocality",
+                                      "addressRegion",
+                                      "postalCode",
+                                      "addressCountry",
+                                      "addressCountryCode"
+                                    ],
+                                    "description": "Address information."
+                                  },
+                                  "deleted": {
+                                    "type": "boolean",
+                                    "description": "Indicates if the company has been deleted."
+                                  },
+                                  "numberOfEmployees": {
+                                    "type": "number",
+                                    "description": "Number of employees (-1 when not known)."
+                                  },
+                                  "headcountRange": {
+                                    "type": "string",
+                                    "description": "Declarative headcount range (e.g. 1-10 or 50-100)"
+                                  },
+                                  "estimatedRevenuRange": {
+                                    "type": "object",
+                                    "properties": {
+                                      "estimatedMaxRevenue": {
+                                        "type": "object",
+                                        "properties": {
+                                          "amount": {
+                                            "type": "number",
+                                            "description": "Amount"
+                                          },
+                                          "unit": {
+                                            "type": "string",
+                                            "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                          },
+                                          "currency": {
+                                            "type": "string",
+                                            "description": "Amount currency (three letters)"
+                                          }
+                                        },
+                                        "required": [
+                                          "amount",
+                                          "unit",
+                                          "currency"
+                                        ],
+                                        "description": "Estimation of max revenue"
+                                      },
+                                      "estimatedMinRevenue": {
+                                        "type": "object",
+                                        "properties": {
+                                          "amount": {
+                                            "type": "number",
+                                            "description": "Amount"
+                                          },
+                                          "unit": {
+                                            "type": "string",
+                                            "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                          },
+                                          "currency": {
+                                            "type": "string",
+                                            "description": "Amount currency (three letters)"
+                                          }
+                                        },
+                                        "required": [
+                                          "amount",
+                                          "unit",
+                                          "currency"
+                                        ],
+                                        "description": "Estimation of min revenue"
+                                      }
+                                    },
+                                    "description": "Estimated revenue"
+                                  },
+                                  "revenue": {
+                                    "type": "object",
+                                    "properties": {
+                                      "amount": {
+                                        "type": "number",
+                                        "description": "Amount"
+                                      },
+                                      "unit": {
+                                        "type": "string",
+                                        "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                      },
+                                      "currency": {
+                                        "type": "string",
+                                        "description": "Amount currency (three letters)"
+                                      }
+                                    },
+                                    "required": ["amount", "unit", "currency"],
+                                    "description": "When the revenue is known (because the company has to disclose it, for instance)"
+                                  },
+                                  "employeeGrowth": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "growth": {
+                                          "type": "object",
+                                          "properties": {
+                                            "percentage": {
+                                              "type": "number",
+                                              "description": "Employee growth percentage"
+                                            },
+                                            "timespan": {
+                                              "type": "string",
+                                              "description": "Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...)"
+                                            }
+                                          },
+                                          "required": [
+                                            "percentage",
+                                            "timespan"
+                                          ],
+                                          "description": "employee growth for a given timespan"
+                                        }
+                                      },
+                                      "required": ["growth"]
+                                    },
+                                    "description": "Employee growth over the year"
+                                  }
+                                },
+                                "required": [
+                                  "_id",
+                                  "name",
+                                  "url",
+                                  "urn",
+                                  "specialties",
+                                  "lid",
+                                  "address",
+                                  "numberOfEmployees"
+                                ],
+                                "description": "Company data for this experience, when the organization is matched to a company page. Same fields as the company scraper result (see Company scraper), with the identifier returned as `_id`. Fields that are not known are omitted."
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "location",
+                              "lid",
+                              "urn",
+                              "startDate",
+                              "endDate",
+                              "description",
+                              "jobTitle"
+                            ]
+                          },
+                          "description": "Volunteering experiences."
+                        },
+                        "openProfile": {
+                          "type": "boolean",
+                          "description": "Indicates if the profile is open to connections."
+                        },
+                        "deleted": {
+                          "type": "boolean",
+                          "description": "Indicates if the profile has been deleted."
+                        }
                       },
-                      "description": "Employee growth over the year"
+                      "required": [
+                        "id",
+                        "firstname",
+                        "lastname",
+                        "numOfConnections",
+                        "url",
+                        "skills",
+                        "languages",
+                        "lid",
+                        "address",
+                        "educations",
+                        "worksFor",
+                        "alumniOf",
+                        "volunteeringExperiences"
+                      ],
+                      "description": "The profile"
+                    },
+                    {
+                      "type": "null"
                     }
-                  },
-                  "required": [
-                    "id",
-                    "name",
-                    "url",
-                    "urn",
-                    "specialties",
-                    "lid",
-                    "address",
-                    "numberOfEmployees"
                   ],
-                  "description": "The company or null if no company was found"
+                  "description": "The company or profile data, or null when no match was found."
                 }
               },
               "required": ["searchId", "status", "result"]
@@ -3322,16 +4389,15 @@
       "request": "json",
       "response": "json",
       "input": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "The type of data Rule: should always be 'company'.",
-            "enum": ["company", "profile"]
-          },
-          "data": {
-            "anyOf": [
-              {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "company"
+              },
+              "data": {
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -3341,12 +4407,25 @@
                       "description": "It should contains either the company name or its domain name (or website)"
                     }
                   },
-                  "required": ["companyOrDomain"]
+                  "required": ["companyOrDomain"],
+                  "additionalProperties": false
                 },
                 "description": "An array containing the companies' information. Max number of companies per request is 50",
-                "maxItems": 50
+                "maxItems": 50,
+                "minItems": 1
+              }
+            },
+            "required": ["type", "data"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "profile"
               },
-              {
+              "data": {
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -3368,15 +4447,18 @@
                       "description": "It should contain the job title of your prospect Rule: Can be empty if companyOrDomain is given."
                     }
                   },
-                  "required": ["firstname", "lastname"]
+                  "required": ["firstname", "lastname"],
+                  "additionalProperties": false
                 },
                 "description": "An array containing the profiles' information. Max number of profiles per request is 50",
-                "maxItems": 50
+                "maxItems": 50,
+                "minItems": 1
               }
-            ]
+            },
+            "required": ["type", "data"],
+            "additionalProperties": false
           }
-        },
-        "required": ["type", "data"]
+        ]
       },
       "output": {
         "type": "object",
@@ -3396,11 +4478,11 @@
                 },
                 "status": {
                   "type": "string",
-                  "description": "FOUND when the company was found & NOT_FOUND when not"
+                  "description": "FOUND when the requested company or profile was found, otherwise NOT_FOUND."
                 },
                 "result": {
                   "type": "string",
-                  "description": "The company URL or an empty string is the company page is not found"
+                  "description": "The company or profile URL, or an empty string when no match was found."
                 }
               },
               "required": ["searchId", "status", "result"]

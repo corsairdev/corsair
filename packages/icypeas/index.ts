@@ -142,11 +142,13 @@ export function icypeas<const T extends IcypeasPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: IcypeasKeyBuilderContext, source) => {
+			const local =
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
 				const [secret, path] = await Promise.all([
-					options.webhookSecret ??
+					local?.webhookSecret ??
 						tryGetStoredKey(() => ctx.keys?.get_webhook_signature()),
-					options.webhookPath ??
+					local?.webhookPath ??
 						tryGetStoredKey(() => ctx.keys?.get_webhook_path()),
 				]);
 				const parsed = signingCredentials.safeParse({ secret, path });
@@ -154,7 +156,7 @@ export function icypeas<const T extends IcypeasPluginOptions>(
 					throw new AuthMissingError('icypeas', 'webhook_signature');
 				return JSON.stringify(parsed.data);
 			}
-			if (options.key) return options.key;
+			if (local?.key) return local.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

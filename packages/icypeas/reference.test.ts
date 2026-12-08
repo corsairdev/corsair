@@ -92,7 +92,7 @@ it('maps an HTTP 200 validation error to a safe 400 error', async () => {
 	expect(error).toBeInstanceOf(ApiError);
 	expect(error).toMatchObject({
 		status: 400,
-		message: 'Icypeas HTTP 400: request failed',
+		message: 'Icypeas HTTP 400: Request validation failed',
 	});
 	expect(JSON.stringify(error)).not.toContain(body.email);
 });
@@ -180,3 +180,12 @@ it.each([
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
 	},
 );
+
+it('returns the documented phone search unavailability result', async () => {
+	const body = { type: 'phone-search', data: ['taylor@acme.test'] };
+	wire('/sync/bulk-search', body, Response.json({ success: false, data: [] }));
+	await expect(api.phones.searchMany(body)).resolves.toEqual({
+		success: false,
+		data: [],
+	});
+});
