@@ -12807,7 +12807,6 @@ export type HaloPSAAppointment = {
 	category3?: string | null;
 	category4?: string | null;
 	contract_id?: number | null;
-	key?: string | null;
 	resource_booking_type?: number | null;
 	resource_booking_timeslot?: string | null;
 	booking_name?: string | null;
@@ -13377,7 +13376,6 @@ export type HaloPSAArea = {
 	servicenow_url?: string | null;
 	servicenow_locale?: string | null;
 	servicenow_username?: string | null;
-	new_servicenowkey?: string | null;
 	servicenow_priority_mappings?: Array<Record<string, HaloPSAJsonValue>> | null;
 	servicenow_status_mappings?: Array<Record<string, HaloPSAJsonValue>> | null;
 	servicenow_impact_mappings?: Array<Record<string, HaloPSAJsonValue>> | null;
@@ -13405,7 +13403,6 @@ export type HaloPSAArea = {
 	new_categories?: Array<string> | null;
 	jira_url?: string | null;
 	jira_username?: string | null;
-	new_jirakey?: string | null;
 	test_jira?: boolean | null;
 	jira_servicedesk_id?: string | null;
 	jira_servicedesk_name?: string | null;
@@ -13841,7 +13838,6 @@ export type HaloPSAAttachment = {
 	_canupdate?: boolean | null;
 	guid?: string | null;
 	image_upload_id?: number | null;
-	image_upload_key?: string | null;
 	file?: string | null;
 	_enduserportalpdfprint?: boolean | null;
 	anon_outcomeid?: number | null;
@@ -14222,7 +14218,6 @@ export type HaloPSAChatProfile = {
 	intent?: string | null;
 	id?: string | null;
 	name?: string | null;
-	key?: string | null;
 	access_type?: number | null;
 	chatnameoverride?: string | null;
 	greeting?: string | null;
@@ -14366,7 +14361,6 @@ export type HaloPSACompany = {
 	issupplierdetails?: boolean | null;
 	jira_url?: string | null;
 	jira_username?: string | null;
-	new_jirakey?: string | null;
 	test_jira?: boolean | null;
 	jira_servicedesk_id?: string | null;
 	jira_servicedesk_name?: string | null;
@@ -14396,7 +14390,6 @@ export type HaloPSACompany = {
 	servicenow_url?: string | null;
 	servicenow_locale?: string | null;
 	servicenow_username?: string | null;
-	new_servicenowkey?: string | null;
 	servicenow_priority_mappings?: Array<Record<string, HaloPSAJsonValue>> | null;
 	servicenow_status_mappings?: Array<Record<string, HaloPSAJsonValue>> | null;
 	servicenow_impact_mappings?: Array<Record<string, HaloPSAJsonValue>> | null;
@@ -14594,7 +14587,6 @@ export type HaloPSAConfigCommitView = {
 export type HaloPSAConfirmClosure = {
 	id?: number | null;
 	ticket_id?: number | null;
-	key?: string | null;
 	result?: boolean | null;
 	date?: string | null;
 	comment?: string | null;
@@ -16036,8 +16028,6 @@ export type HaloPSAEmailStore = {
 	site_id?: number | null;
 	username?: string | null;
 	user_id?: number | null;
-	/** A nested Mailbox record. */
-	test_credentials?: Record<string, HaloPSAJsonValue> | null;
 	_emailsent?: boolean | null;
 	attachments?: Array<Record<string, HaloPSAJsonValue>> | null;
 	quotation_id?: number | null;
@@ -16160,7 +16150,6 @@ export type HaloPSAExternalLinkList = {
 	date_created?: string | null;
 	date_updated?: string | null;
 	subscription_id?: string | null;
-	new_subscription_key?: string | null;
 	subscription_expiry?: string | null;
 	_webhookaction?: number | null;
 	revisions?: number | null;
@@ -16968,7 +16957,6 @@ export type HaloPSAFaults = {
 	sentinel_workspace?: string | null;
 	faultapprovalexists?: boolean | null;
 	_validate_only?: boolean | null;
-	_validation_key?: string | null;
 	azuremonitor_id?: string | null;
 	domotz_deviceid?: number | null;
 	domerge?: boolean | null;
@@ -17056,7 +17044,6 @@ export type HaloPSAFaults = {
 	disable_milestone_modification?: boolean | null;
 	email_message_id?: string | null;
 	seenby?: string | null;
-	recaptcha_token?: string | null;
 	resource_booking_site?: number | null;
 	new_approvalprocess_role_id?: number | null;
 	new_approvalprocess_customfieldid?: number | null;
@@ -17290,7 +17277,6 @@ export type HaloPSAFaults = {
 	orionalert?: number | null;
 	orionnote?: string | null;
 	orionwho?: number | null;
-	product_key?: string | null;
 	rapid7_action_count?: string | null;
 	rapid7_ticketrrn?: string | null;
 	rapid7_ticketinvid?: string | null;
@@ -17413,14 +17399,12 @@ export type HaloPSAFaultsView = {
 export type HaloPSAFeedback = {
 	id?: number | null;
 	ticket_id?: number | null;
-	key?: string | null;
 	score?: number | null;
 	date?: string | null;
 	comment?: string | null;
 	score_band?: number | null;
 	user_message?: string | null;
 	customsurveyfields?: Array<Record<string, HaloPSAJsonValue>> | null;
-	recaptcha_token?: string | null;
 	feedback_faultid?: number | null;
 	fields?: Array<Record<string, HaloPSAJsonValue>> | null;
 	automation_id?: number | null;
@@ -20629,8 +20613,6 @@ export type HaloPSASalesMailbox = {
 	halointegrator_lastsync?: string | null;
 	halointegrator_lasterror?: string | null;
 	redirect_uri?: string | null;
-	_authcode?: string | null;
-	oauth_code_verifier?: string | null;
 	_exchangecodefortoken?: boolean | null;
 	mailboxes?: Array<Record<string, HaloPSAJsonValue>> | null;
 	authorized?: boolean | null;
@@ -22721,7 +22703,6 @@ export type HaloPSAUname = {
 	autotaskid?: number | null;
 	oktaid?: string | null;
 	okta_status?: string | null;
-	new_ncentral_key?: string | null;
 	pomincostforapprovaltype?: number | null;
 	pomincostforapproval?: number | null;
 	quotemarginforapprovaltype?: number | null;
@@ -22731,8 +22712,6 @@ export type HaloPSAUname = {
 	exchange_token_expiry?: string | null;
 	exchange_redirect?: string | null;
 	_getoauthtoken?: boolean | null;
-	oauth_code?: string | null;
-	oauth_code_verifier?: string | null;
 	oauth_redirect?: string | null;
 	oauth_type?: string | null;
 	oauth_state?: string | null;
@@ -22908,7 +22887,6 @@ export type HaloPSAUname = {
 	splashtop_redirect_uri?: string | null;
 	agent_cost_tracking?: Array<Record<string, HaloPSAJsonValue>> | null;
 	ac_softwareproducts?: Array<Record<string, HaloPSAJsonValue>> | null;
-	agent_integration_credentials?: Array<Record<string, HaloPSAJsonValue>> | null;
 	ac_folders?: Array<Record<string, HaloPSAJsonValue>> | null;
 	ac_qualifications?: Array<Record<string, HaloPSAJsonValue>> | null;
 	contact_pref1?: number | null;

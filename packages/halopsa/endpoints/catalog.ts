@@ -1489,7 +1489,7 @@ export const halopsaEndpointMeta = {
 	'addresses.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update address records (Address). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update address records (Address). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include type, description, note, line1, line2, line3, line4, lineextra, postcode, primary.",
 	},
 	'addresses.delete': {
 		riskLevel: 'destructive',
@@ -1499,32 +1499,32 @@ export const halopsaEndpointMeta = {
 	'addresses.get': {
 		riskLevel: 'read',
 		description:
-			'Get one address record (Address) by id. Halo\'s reference: "Use this to return a single instance of AddressStore.".',
+			'Get one address record (Address) by id. Fields include type, description, note, line1, line2, line3, line4, lineextra, postcode, primary.',
 	},
 	'addresses.list': {
 		riskLevel: 'read',
 		description:
-			'List address records (Address). Halo\'s reference: "Use this to return multiple AddressStore." count caps the records returned.',
+			'List address records (Address). Fields include type, description, note, line1, line2, line3, line4, lineextra, postcode, primary. count caps the records returned.',
 	},
 	'agentCheckIns.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update agent check in records (AgentCheckIn). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update agent check in records (AgentCheckIn). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include agent_id, timestamp, status.",
 	},
 	'agentCheckIns.get': {
 		riskLevel: 'read',
 		description:
-			'Get one agent check in record (AgentCheckIn) by id. Halo\'s reference: "Use this to return a single instance of AgentCheckIn.".',
+			'Get one agent check in record (AgentCheckIn) by id. Fields include agent_id, timestamp, status.',
 	},
 	'agentCheckIns.list': {
 		riskLevel: 'read',
 		description:
-			'List agent check in records (AgentCheckIn). Halo\'s reference: "Use this to return multiple AgentCheckIn.".',
+			'List agent check in records (AgentCheckIn). Fields include agent_id, timestamp, status.',
 	},
 	'agentNotifications.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update agent notification setting records (Notification). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). It can send push notifications to the agent's devices and browser.",
+			"Create or update agent notification setting records (Notification). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, agent_id, agent_name, team_id, team_guid, team_name, type, shift_type. It can send push notifications to the agent's devices and browser.",
 	},
 	'agentNotifications.delete': {
 		riskLevel: 'destructive',
@@ -1535,17 +1535,17 @@ export const halopsaEndpointMeta = {
 	'agentNotifications.get': {
 		riskLevel: 'read',
 		description:
-			'Get one agent notification setting record (Notification) by id. Halo\'s reference: "Use this to return a single instance of UnameNotification.".',
+			'Get one agent notification setting record (Notification) by id. Fields include guid, intent, name, agent_id, agent_name, team_id, team_guid, team_name, type, shift_type.',
 	},
 	'agentNotifications.list': {
 		riskLevel: 'read',
 		description:
-			'List agent notification setting records (Notification). Halo\'s reference: "Use this to return multiple UnameNotification.".',
+			'List agent notification setting records (Notification). Fields include guid, intent, name, agent_id, agent_name, team_id, team_guid, team_name, type, shift_type.',
 	},
 	'agents.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create a new Agent or update an existing one. To create an Agent, send a POST request without an id in the request body. To update an existing Agent, include its id. The request body is always an array, even for a single Agent. Note: When creating an Agent, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. roles is replaced in full when sent. Returns the created or updated Agent as a single object, in the same format as GET /api/Agent/{AgentID}, except: - A create response includes roles, default_team_id, isnew (true), and omits teams and departments. - An update response includes _isnew false), roles only when sent and default_team_id only when team is sent. Its teams and departments are not refreshed after a change; use GET for the current values. Pass the array as `records`. It can change an agent's email, roles and permissions, which sets what they can see and do in Halo.",
+			"Create a new Agent or update an existing one. To create an Agent, send a POST request without an id in the request body. To update an existing Agent, include its id. The request body is always an array, even for a single Agent. Note: When creating an Agent, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. roles is replaced in full when sent. Returns the created or updated Agent as a single object, in the same format as GET /api/Agent/{AgentID}, except: - A create response includes roles, default_team_id, isnew (true), and omits teams and departments. - An update response includes _isnew false), roles only when sent and default_team_id only when team is sent. Its teams and departments are not refreshed after a change; use GET for the current values. Pass the array as `records`. It can change an agent's email, roles and permissions, which sets what they can see and do in Halo, and stores their password and integration keys and tokens.",
 	},
 	'agents.delete': {
 		riskLevel: 'destructive',
@@ -1587,7 +1587,7 @@ export const halopsaEndpointMeta = {
 	'approvalProcessRules.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update approval process rule records (ApprovalProcessRule). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update approval process rule records (ApprovalProcessRule). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, precedence, type, agent_id_or_cab_id, arunumcab_guid, agent_name, cab_name, user_name.",
 	},
 	'approvalProcessRules.delete': {
 		riskLevel: 'destructive',
@@ -1598,17 +1598,17 @@ export const halopsaEndpointMeta = {
 	'approvalProcessRules.get': {
 		riskLevel: 'read',
 		description:
-			'Get one approval process rule record (ApprovalProcessRule) by id. Halo\'s reference: "Use this to return a single instance of ApprovalProcessRule.".',
+			'Get one approval process rule record (ApprovalProcessRule) by id. Fields include guid, intent, name, precedence, type, agent_id_or_cab_id, arunumcab_guid, agent_name, cab_name, user_name.',
 	},
 	'approvalProcessRules.list': {
 		riskLevel: 'read',
 		description:
-			'List approval process rule records (ApprovalProcessRule). Halo\'s reference: "Use this to return multiple ApprovalProcessRule.".',
+			'List approval process rule records (ApprovalProcessRule). Fields include guid, intent, name, precedence, type, agent_id_or_cab_id, arunumcab_guid, agent_name, cab_name, user_name.',
 	},
 	'approvalProcesses.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update approval process records (ApprovalProcess). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update approval process records (ApprovalProcess). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, steps, access_control, access_control_level, no_status_change, type, hide_auto_approvals.",
 	},
 	'approvalProcesses.delete': {
 		riskLevel: 'destructive',
@@ -1618,27 +1618,27 @@ export const halopsaEndpointMeta = {
 	'approvalProcesses.get': {
 		riskLevel: 'read',
 		description:
-			'Get one approval process record (ApprovalProcess) by id. Halo\'s reference: "Use this to return a single instance of ApprovalProcess.".',
+			'Get one approval process record (ApprovalProcess) by id. Fields include guid, intent, name, steps, access_control, access_control_level, no_status_change, type, hide_auto_approvals.',
 	},
 	'approvalProcesses.list': {
 		riskLevel: 'read',
 		description:
-			'List approval process records (ApprovalProcess). Halo\'s reference: "Use this to return multiple ApprovalProcess.".',
+			'List approval process records (ApprovalProcess). Fields include guid, intent, name, steps, access_control, access_control_level, no_status_change, type, hide_auto_approvals.',
 	},
 	'assetChanges.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update asset change records (AssetChange). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update asset change records (AssetChange). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include field_desc, new_client, old_client, asset_id, asset_site, asset_number, field_id, field_name, old_value, new_value.",
 	},
 	'assetChanges.list': {
 		riskLevel: 'read',
 		description:
-			'List asset change records (AssetChange). Halo\'s reference: "Use this to return multiple DeviceChange." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List asset change records (AssetChange). Fields include field_desc, new_client, old_client, asset_id, asset_site, asset_number, field_id, field_name, old_value, new_value. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'assetGroups.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update asset group records (AssetGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update asset group records (AssetGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, memo, islan, connector, showasitem, showasequip, showwarningifonrequest, moveassetonrequest.",
 	},
 	'assetGroups.delete': {
 		riskLevel: 'destructive',
@@ -1648,27 +1648,24 @@ export const halopsaEndpointMeta = {
 	'assetGroups.get': {
 		riskLevel: 'read',
 		description:
-			'Get one asset group record (AssetGroup) by id. Halo\'s reference: "Use this to return a single instance of Generic.".',
+			'Get one asset group record (AssetGroup) by id. Fields include guid, intent, name, memo, islan, connector, showasitem, showasequip, showwarningifonrequest, moveassetonrequest.',
 	},
 	'assetGroups.list': {
 		riskLevel: 'read',
 		description:
-			'List asset group records (AssetGroup). Halo\'s reference: "Use this to return multiple Generic.".',
+			'List asset group records (AssetGroup). Fields include guid, intent, name, memo, islan, connector, showasitem, showasequip, showwarningifonrequest, moveassetonrequest.',
 	},
 	'assetSoftware.list': {
 		riskLevel: 'read',
-		description:
-			'List asset software records (AssetSoftware). Halo\'s reference: "Use this to return multiple DeviceApplications.".',
+		description: 'List asset software records (AssetSoftware).',
 	},
 	'assetTypeInfo.list': {
 		riskLevel: 'read',
-		description:
-			'List asset type info records (AssetTypeInfo). Halo\'s reference: "Use this to return multiple Xtype.".',
+		description: 'List asset type info records (AssetTypeInfo).',
 	},
 	'assetTypeMappings.get': {
 		riskLevel: 'read',
-		description:
-			'Get one asset type mapping record (AssetTypeMappings) by id. Halo\'s reference: "Use this to return a single instance of XTypeMapping.".',
+		description: 'Get one asset type mapping record (AssetTypeMappings) by id.',
 	},
 	'assetTypeMappings.list': {
 		riskLevel: 'read',
@@ -1677,7 +1674,7 @@ export const halopsaEndpointMeta = {
 	'assetTypes.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update asset type records (AssetType). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update asset type records (AssetType). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, owner_id, owner_name, owner_cab_id, owner_cab_name, default_showinusercatalog, name, assetgroup_id, assetgroup_guid.",
 	},
 	'assetTypes.delete': {
 		riskLevel: 'destructive',
@@ -1687,17 +1684,17 @@ export const halopsaEndpointMeta = {
 	'assetTypes.get': {
 		riskLevel: 'read',
 		description:
-			'Get one asset type record (AssetType) by id. Halo\'s reference: "Use this to return a single instance of Xtype.".',
+			'Get one asset type record (AssetType) by id. Fields include guid, intent, owner_id, owner_name, owner_cab_id, owner_cab_name, default_showinusercatalog, name, assetgroup_id, assetgroup_guid.',
 	},
 	'assetTypes.list': {
 		riskLevel: 'read',
 		description:
-			'List asset type records (AssetType). Halo\'s reference: "Use this to return multiple Xtype.".',
+			'List asset type records (AssetType). Fields include guid, intent, owner_id, owner_name, owner_cab_id, owner_cab_name, default_showinusercatalog, name, assetgroup_id, assetgroup_guid.',
 	},
 	'assets.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a new Asset or update an existing one. To create an Asset, send a POST request without an id in the request body. To update an existing Asset, include its id. The request body is always an array, even for a single Asset. Note: When creating an Asset, assettype_id or assettype_name is required. When updating, id is the only required field, and any fields omitted from an update retain their current values. Entries in fields and customfields that are not sent are kept, but users replaces the whole list when sent. Returns the created or updated Asset as a single object, in the same format as GET /api/Asset/{id}, with the differences below. Halo returns 201 Created for both create and update. - A create response does not include client_id, client_name, site_name, assettype_name or status_name. To see them, use GET /api/Asset/{id}. Pass the array as `records`.',
+			'Create a new Asset or update an existing one. To create an Asset, send a POST request without an id in the request body. To update an existing Asset, include its id. The request body is always an array, even for a single Asset. Note: When creating an Asset, assettype_id or assettype_name is required. When updating, id is the only required field, and any fields omitted from an update retain their current values. Entries in fields and customfields that are not sent are kept, but users replaces the whole list when sent. Returns the created or updated Asset as a single object, in the same format as GET /api/Asset/{id}, with the differences below. Halo returns 201 Created for both create and update. - A create response does not include client_id, client_name, site_name, assettype_name or status_name. To see them, use GET /api/Asset/{id}. Pass the array as `records`. It stores a remote-access password (teamviewerpassword), can merge the asset into another (_ismerge, _merge_asset_into), and can delete its child, parent and sibling assets and its contracts (the delete_* fields).',
 	},
 	'assets.delete': {
 		riskLevel: 'destructive',
@@ -1744,7 +1741,7 @@ export const halopsaEndpointMeta = {
 	'audits.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update audit records (Audit). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update audit records (Audit). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include ticket_id, agent_id, date, value, to, from, table_name, id1, id2, clientid.",
 	},
 	'audits.delete': {
 		riskLevel: 'destructive',
@@ -1754,16 +1751,17 @@ export const halopsaEndpointMeta = {
 	'audits.get': {
 		riskLevel: 'read',
 		description:
-			'Get one audit record (Audit) by id. Halo\'s reference: "Use this to return a single instance of Audit.".',
+			'Get one audit record (Audit) by id. Fields include ticket_id, agent_id, date, value, to, from, table_name, id1, id2, clientid.',
 	},
 	'audits.list': {
 		riskLevel: 'read',
-		description: 'List audit records (Audit).',
+		description:
+			'List audit records (Audit). Fields include ticket_id, agent_id, date, value, to, from, table_name, id1, id2, clientid.',
 	},
 	'billingTemplates.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update billing template records (BillingTemplate). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update billing template records (BillingTemplate). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, unmatchedcombinations, prepayrecurringchargenextdate, billforrecurringprepayamount, prepayrecurringcharge, prepayrecurringhours, prepayrecurringchargebp, autotopupthreshhold, autotopuptoamount, autotopupcostperhour.",
 	},
 	'billingTemplates.delete': {
 		riskLevel: 'destructive',
@@ -1773,21 +1771,21 @@ export const halopsaEndpointMeta = {
 	'billingTemplates.get': {
 		riskLevel: 'read',
 		description:
-			'Get one billing template record (BillingTemplate) by id. Halo\'s reference: "Use this to return a single instance of ContractTemplateHeader.".',
+			'Get one billing template record (BillingTemplate) by id. Fields include name, unmatchedcombinations, prepayrecurringchargenextdate, billforrecurringprepayamount, prepayrecurringcharge, prepayrecurringhours, prepayrecurringchargebp, autotopupthreshhold, autotopuptoamount, autotopupcostperhour.',
 	},
 	'billingTemplates.list': {
 		riskLevel: 'read',
-		description: 'List billing template records (BillingTemplate).',
+		description:
+			'List billing template records (BillingTemplate). Fields include name, unmatchedcombinations, prepayrecurringchargenextdate, billforrecurringprepayamount, prepayrecurringcharge, prepayrecurringhours, prepayrecurringchargebp, autotopupthreshhold, autotopuptoamount, autotopupcostperhour.',
 	},
 	'bookingTypes.list': {
 		riskLevel: 'read',
-		description:
-			'List booking type records (BookingType). Halo\'s reference: "Use this to return multiple BookingType.".',
+		description: 'List booking type records (BookingType).',
 	},
 	'budgetTypes.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update budget type records (BudgetType). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update budget type records (BudgetType). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, defaultrate, chargerate.",
 	},
 	'budgetTypes.delete': {
 		riskLevel: 'destructive',
@@ -1797,17 +1795,16 @@ export const halopsaEndpointMeta = {
 	'budgetTypes.get': {
 		riskLevel: 'read',
 		description:
-			'Get one budget type record (BudgetType) by id. Halo\'s reference: "Use this to return a single instance of BudgetType.".',
+			'Get one budget type record (BudgetType) by id. Fields include name, defaultrate, chargerate.',
 	},
 	'budgetTypes.list': {
 		riskLevel: 'read',
 		description:
-			'List budget type records (BudgetType). Halo\'s reference: "Use this to return multiple BudgetType.".',
+			'List budget type records (BudgetType). Fields include name, defaultrate, chargerate.',
 	},
 	'bulkEmails.get': {
 		riskLevel: 'read',
-		description:
-			'Get one bulk email record (BulkEmail) by id. Halo\'s reference: "Use this to return a single instance of BulkEmail.".',
+		description: 'Get one bulk email record (BulkEmail) by id.',
 	},
 	'bulkEmails.list': {
 		riskLevel: 'read',
@@ -1816,22 +1813,22 @@ export const halopsaEndpointMeta = {
 	'callLogs.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update call log records (CallLog). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update call log records (CallLog). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include start_date, end_date, timetaken, agent_id, client_id, client_name, client_details, site_id, site_name, site_details.",
 	},
 	'callLogs.get': {
 		riskLevel: 'read',
 		description:
-			'Get one call log record (CallLog) by id. Halo\'s reference: "Use this to return a single instance of CallLog.".',
+			'Get one call log record (CallLog) by id. Fields include start_date, end_date, timetaken, agent_id, client_id, client_name, client_details, site_id, site_name, site_details.',
 	},
 	'callLogs.list': {
 		riskLevel: 'read',
 		description:
-			'List call log records (CallLog). Halo\'s reference: "Use this to return multiple CallLog.".',
+			'List call log records (CallLog). Fields include start_date, end_date, timetaken, agent_id, client_id, client_name, client_details, site_id, site_name, site_details.',
 	},
 	'callScripts.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update call script records (CallScript). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update call script records (CallScript). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, note, category_1, questions.",
 	},
 	'callScripts.delete': {
 		riskLevel: 'destructive',
@@ -1841,16 +1838,17 @@ export const halopsaEndpointMeta = {
 	'callScripts.get': {
 		riskLevel: 'read',
 		description:
-			'Get one call script record (CallScript) by id. Halo\'s reference: "Use this to return a single instance of ScriptHeader.".',
+			'Get one call script record (CallScript) by id. Fields include name, note, category_1, questions.',
 	},
 	'callScripts.list': {
 		riskLevel: 'read',
-		description: 'List call script records (CallScript).',
+		description:
+			'List call script records (CallScript). Fields include name, note, category_1, questions.',
 	},
 	'cannedTexts.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update canned text records (CannedText). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update canned text records (CannedText). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, group_id, text, html, restriction_type, department_id, team_id, agent_id.",
 	},
 	'cannedTexts.delete': {
 		riskLevel: 'destructive',
@@ -1860,17 +1858,17 @@ export const halopsaEndpointMeta = {
 	'cannedTexts.get': {
 		riskLevel: 'read',
 		description:
-			'Get one canned text record (CannedText) by id. Halo\'s reference: "Use this to return a single instance of CannedText.".',
+			'Get one canned text record (CannedText) by id. Fields include guid, intent, name, group_id, text, html, restriction_type, department_id, team_id, agent_id.',
 	},
 	'cannedTexts.list': {
 		riskLevel: 'read',
 		description:
-			'List canned text records (CannedText). Halo\'s reference: "Use this to return multiple CannedText.".',
+			'List canned text records (CannedText). Fields include guid, intent, name, group_id, text, html, restriction_type, department_id, team_id, agent_id.',
 	},
 	'categories.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update category records (Category). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Ticket categories.",
+			"Create or update category records (Category). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Ticket categories. Fields include guid, intent, value, category_name, type_id, sla_id, priority_id, chargerate, category_group_id, include_note.",
 	},
 	'categories.delete': {
 		riskLevel: 'destructive',
@@ -1880,17 +1878,17 @@ export const halopsaEndpointMeta = {
 	'categories.get': {
 		riskLevel: 'read',
 		description:
-			'Get one category record (Category) by id. Halo\'s reference: "Use this to return a single instance of CategoryDetail." Ticket categories.',
+			'Get one category record (Category) by id. Ticket categories. Fields include guid, intent, value, category_name, type_id, sla_id, priority_id, chargerate, category_group_id, include_note.',
 	},
 	'categories.list': {
 		riskLevel: 'read',
 		description:
-			'List category records (Category). Halo\'s reference: "Use this to return multiple CategoryDetail." Ticket categories.',
+			'List category records (Category). Ticket categories. Fields include guid, intent, value, category_name, type_id, sla_id, priority_id, chargerate, category_group_id, include_note.',
 	},
 	'changeAdvisoryBoards.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update change advisory board records (CAB). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Change advisory boards approve change requests.",
+			"Create or update change advisory board records (CAB). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Change advisory boards approve change requests. Fields include guid, intent, name, all_must_approve, approvals_needed, rejection_threshold, members, ldapstring, roles, teams_webhook_url. It changes the board's members, who approve change requests, and can remove them (delete_members).",
 	},
 	'changeAdvisoryBoards.delete': {
 		riskLevel: 'destructive',
@@ -1900,37 +1898,35 @@ export const halopsaEndpointMeta = {
 	'changeAdvisoryBoards.get': {
 		riskLevel: 'read',
 		description:
-			'Get one change advisory board record (CAB) by id. Halo\'s reference: "Use this to return a single instance of CabHeader." Change advisory boards approve change requests.',
+			'Get one change advisory board record (CAB) by id. Change advisory boards approve change requests. Fields include guid, intent, name, all_must_approve, approvals_needed, rejection_threshold, members, ldapstring, roles, teams_webhook_url.',
 	},
 	'changeAdvisoryBoards.list': {
 		riskLevel: 'read',
 		description:
-			'List change advisory board records (CAB). Halo\'s reference: "Use this to return multiple CabHeader." Change advisory boards approve change requests.',
+			'List change advisory board records (CAB). Change advisory boards approve change requests. Fields include guid, intent, name, all_must_approve, approvals_needed, rejection_threshold, members, ldapstring, roles, teams_webhook_url.',
 	},
 	'chargeRates.get': {
 		riskLevel: 'read',
-		description:
-			'Get one charge rate record (ChargeRate) by id. Halo\'s reference: "Use this to return a single instance of ChargeRate.".',
+		description: 'Get one charge rate record (ChargeRate) by id.',
 	},
 	'chargeRates.list': {
 		riskLevel: 'read',
-		description:
-			'List charge rate records (ChargeRate). Halo\'s reference: "Use this to return multiple ChargeRate.".',
+		description: 'List charge rate records (ChargeRate).',
 	},
 	'chatMessages.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update chat message records (ChatMessage). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). The message is posted to the chat with the user.",
+			"Create or update chat message records (ChatMessage). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include chat_id, sender_id, text, value_int, timestamp, system_id, ticket_id, user_id, agent_id, unknown_id. The message is posted to the chat with the user.",
 	},
 	'chatMessages.list': {
 		riskLevel: 'read',
 		description:
-			'List chat message records (ChatMessage). Halo\'s reference: "Use this to return multiple LiveChatMsg.".',
+			'List chat message records (ChatMessage). Fields include chat_id, sender_id, text, value_int, timestamp, system_id, ticket_id, user_id, agent_id, unknown_id.',
 	},
 	'chatProfiles.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update chat profile records (ChatProfile). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update chat profile records (ChatProfile). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include intent, name, access_type, chatnameoverride, greeting, bot_name, technamevisibility, technamevisibilitytext, techmustonline, workdays_id. It can rotate the chat's HMAC secret (new_hmac_secret), which verifies website visitors, and delete chats after a number of days (delete_chats_after_days).",
 	},
 	'chatProfiles.delete': {
 		riskLevel: 'destructive',
@@ -1940,12 +1936,12 @@ export const halopsaEndpointMeta = {
 	'chatProfiles.get': {
 		riskLevel: 'read',
 		description:
-			'Get one chat profile record (ChatProfile) by id. Halo\'s reference: "Use this to return a single instance of ChatProfile.".',
+			'Get one chat profile record (ChatProfile) by id. Fields include intent, name, access_type, chatnameoverride, greeting, bot_name, technamevisibility, technamevisibilitytext, techmustonline, workdays_id.',
 	},
 	'chatProfiles.list': {
 		riskLevel: 'read',
 		description:
-			'List chat profile records (ChatProfile). Halo\'s reference: "Use this to return multiple ChatProfile.".',
+			'List chat profile records (ChatProfile). Fields include intent, name, access_type, chatnameoverride, greeting, bot_name, technamevisibility, technamevisibilitytext, techmustonline, workdays_id.',
 	},
 	'chats.createOrUpdate': {
 		riskLevel: 'write',
@@ -1964,12 +1960,12 @@ export const halopsaEndpointMeta = {
 	'chats.list': {
 		riskLevel: 'read',
 		description:
-			'List chat records (Chat). Halo\'s reference: "Use this to return multiple LiveChatHeader." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List chat records (Chat). Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'clientPrepayments.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update client prepayment records (ClientPrepay). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update client prepayment records (ClientPrepay). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include client_id, client_name, extra_description, date, hours, description, contract_id, invoicedate, invoice_id, amount.",
 	},
 	'clientPrepayments.delete': {
 		riskLevel: 'destructive',
@@ -1979,17 +1975,16 @@ export const halopsaEndpointMeta = {
 	'clientPrepayments.get': {
 		riskLevel: 'read',
 		description:
-			'Get one client prepayment record (ClientPrepay) by id. Halo\'s reference: "Use this to return a single instance of PrepayHistory.".',
+			'Get one client prepayment record (ClientPrepay) by id. Fields include client_id, client_name, extra_description, date, hours, description, contract_id, invoicedate, invoice_id, amount.',
 	},
 	'clientPrepayments.list': {
 		riskLevel: 'read',
 		description:
-			'List client prepayment records (ClientPrepay). Halo\'s reference: "Use this to return multiple PrepayHistory." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List client prepayment records (ClientPrepay). Fields include client_id, client_name, extra_description, date, hours, description, contract_id, invoicedate, invoice_id, amount. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'clientTicketTypes.get': {
 		riskLevel: 'read',
-		description:
-			'Get one client ticket type record (AreaRequestType) by id. Halo\'s reference: "Use this to return a single instance of AreaRequestType.".',
+		description: 'Get one client ticket type record (AreaRequestType) by id.',
 	},
 	'clientTicketTypes.list': {
 		riskLevel: 'read',
@@ -1998,7 +1993,7 @@ export const halopsaEndpointMeta = {
 	'clients.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new Client or update an existing one. To create a Client, send a POST request without an id in the request body. To update an existing Client, include its id. The request body is always an array, even for a single Client. Note: When creating a Client, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. When several Sites are sent in site_update, the first becomes the main Site. A General User is created under each Site. Returns the created or updated Client as a single object. Halo returns 201 Created for both create and update. - An update response matches the format of GET /api/Client/{id}. - A create response includes the new Sites and their General Users in site_update. It does not include names for linked records, such as toplevel_name. To see them, use GET /api/Client/{id}. Pass the array as `records`. The body can turn on automated invoice reminders (send_automated_invoice_reminders_after_days).',
+			"Create a new Client or update an existing one. To create a Client, send a POST request without an id in the request body. To update an existing Client, include its id. The request body is always an array, even for a single Client. Note: When creating a Client, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. When several Sites are sent in site_update, the first becomes the main Site. A General User is created under each Site. Returns the created or updated Client as a single object. Halo returns 201 Created for both create and update. - An update response matches the format of GET /api/Client/{id}. - A create response includes the new Sites and their General Users in site_update. It does not include names for linked records, such as toplevel_name. To see them, use GET /api/Client/{id}. Pass the array as `records`. The body can turn on automated invoice reminders (send_automated_invoice_reminders_after_days) and stores the client's credentials (remote-access, portal and service desk passwords, API client secret, Jira and ServiceNow keys and webhook secrets, Twilio token).",
 	},
 	'clients.delete': {
 		riskLevel: 'destructive',
@@ -2019,7 +2014,7 @@ export const halopsaEndpointMeta = {
 	'closureConfirmations.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update ticket closure confirmation records (ConfirmClosure). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). It records the user's answer to the ticket closure confirmation, which can reopen or close the ticket.",
+			"Create or update ticket closure confirmation records (ConfirmClosure). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include ticket_id, result, date, comment, user_message, withfeedback, feedbackhtml. It records the user's answer to the ticket closure confirmation, which can reopen or close the ticket.",
 	},
 	'closureConfirmations.delete': {
 		riskLevel: 'destructive',
@@ -2030,16 +2025,17 @@ export const halopsaEndpointMeta = {
 	'closureConfirmations.get': {
 		riskLevel: 'read',
 		description:
-			'Get one ticket closure confirmation record (ConfirmClosure) by id. Halo\'s reference: "Use this to return a single instance of ConfirmClosure.".',
+			'Get one ticket closure confirmation record (ConfirmClosure) by id. Fields include ticket_id, result, date, comment, user_message, withfeedback, feedbackhtml.',
 	},
 	'closureConfirmations.list': {
 		riskLevel: 'read',
-		description: 'List ticket closure confirmation records (ConfirmClosure).',
+		description:
+			'List ticket closure confirmation records (ConfirmClosure). Fields include ticket_id, result, date, comment, user_message, withfeedback, feedbackhtml.',
 	},
 	'configCommits.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update config commit records (ConfigCommit). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update config commit records (ConfigCommit). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, timestamp, original_timestamp, source_instance_id, agent_id, summary, object_guid, operation, payload, rollback_operation. A config commit carries configuration changes (payload, rollback_payload) and can merge them (is_merge).",
 	},
 	'configCommits.delete': {
 		riskLevel: 'destructive',
@@ -2049,17 +2045,17 @@ export const halopsaEndpointMeta = {
 	'configCommits.get': {
 		riskLevel: 'read',
 		description:
-			'Get one config commit record (ConfigCommit) by id. Halo\'s reference: "Use this to return a single instance of ConfigCommit.".',
+			'Get one config commit record (ConfigCommit) by id. Fields include guid, timestamp, original_timestamp, source_instance_id, agent_id, summary, object_guid, operation, payload, rollback_operation.',
 	},
 	'configCommits.list': {
 		riskLevel: 'read',
 		description:
-			'List config commit records (ConfigCommit). Halo\'s reference: "Use this to return multiple ConfigCommit." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List config commit records (ConfigCommit). Fields include page_no, page_size, record_count, commits. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'consignments.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update consignment records (Consignment). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update consignment records (Consignment). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include use, date, note, ticket_id, address, site_id, user_name, salesorder_id, lines, assets.",
 	},
 	'consignments.delete': {
 		riskLevel: 'destructive',
@@ -2069,17 +2065,17 @@ export const halopsaEndpointMeta = {
 	'consignments.get': {
 		riskLevel: 'read',
 		description:
-			'Get one consignment record (Consignment) by id. Halo\'s reference: "Use this to return a single instance of ConsignmentHeader.".',
+			'Get one consignment record (Consignment) by id. Fields include use, date, note, ticket_id, address, site_id, user_name, salesorder_id, lines, assets.',
 	},
 	'consignments.list': {
 		riskLevel: 'read',
 		description:
-			'List consignment records (Consignment). Halo\'s reference: "Use this to return multiple ConsignmentHeader." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List consignment records (Consignment). Fields include use, date, note, ticket_id, address, site_id, user_name, salesorder_id, lines, assets. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'contractSchedulePlans.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update contract schedule plan records (ContractSchedulePlan). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update contract schedule plan records (ContractSchedulePlan). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include contract_id, date, requesttype, site_id, site_name, requesttype_name, agent_id, agent_name, hours_allocated, ticket_id.",
 	},
 	'contractSchedulePlans.delete': {
 		riskLevel: 'destructive',
@@ -2090,16 +2086,17 @@ export const halopsaEndpointMeta = {
 	'contractSchedulePlans.get': {
 		riskLevel: 'read',
 		description:
-			'Get one contract schedule plan record (ContractSchedulePlan) by id. Halo\'s reference: "Use this to return a single instance of ContractSchedulePlan.".',
+			'Get one contract schedule plan record (ContractSchedulePlan) by id. Fields include contract_id, date, requesttype, site_id, site_name, requesttype_name, agent_id, agent_name, hours_allocated, ticket_id.',
 	},
 	'contractSchedulePlans.list': {
 		riskLevel: 'read',
-		description: 'List contract schedule plan records (ContractSchedulePlan).',
+		description:
+			'List contract schedule plan records (ContractSchedulePlan). Fields include contract_id, date, requesttype, site_id, site_name, requesttype_name, agent_id, agent_name, hours_allocated, ticket_id.',
 	},
 	'contractSchedules.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update contract schedule records (ContractSchedule). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update contract schedule records (ContractSchedule). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include chid, seq, amount, date, agent_id, note.",
 	},
 	'contractSchedules.delete': {
 		riskLevel: 'destructive',
@@ -2110,16 +2107,17 @@ export const halopsaEndpointMeta = {
 	'contractSchedules.get': {
 		riskLevel: 'read',
 		description:
-			'Get one contract schedule record (ContractSchedule) by id. Halo\'s reference: "Use this to return a single instance of ContractSchedule.".',
+			'Get one contract schedule record (ContractSchedule) by id. Fields include chid, seq, amount, date, agent_id, note.',
 	},
 	'contractSchedules.list': {
 		riskLevel: 'read',
-		description: 'List contract schedule records (ContractSchedule).',
+		description:
+			'List contract schedule records (ContractSchedule). Fields include chid, seq, amount, date, agent_id, note.',
 	},
 	'contracts.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update contract records (ClientContract). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Contracts hold the billing and support terms agreed with a client. The body can send appointment invites (_send_appointment_invites) and outstanding emails (_send_outstanding_emails).",
+			"Create or update contract records (ClientContract). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Contracts hold the billing and support terms agreed with a client. Fields include contract_contact_id, item_desc, main_site, client_id, client_name, ref, refextra, start_date, end_date, started. The body can send appointment invites (_send_appointment_invites) and outstanding emails (_send_outstanding_emails).",
 	},
 	'contracts.delete': {
 		riskLevel: 'destructive',
@@ -2129,17 +2127,17 @@ export const halopsaEndpointMeta = {
 	'contracts.get': {
 		riskLevel: 'read',
 		description:
-			'Get one contract record (ClientContract) by id. Halo\'s reference: "Use this to return a single instance of ContractHeader." Contracts hold the billing and support terms agreed with a client.',
+			'Get one contract record (ClientContract) by id. Contracts hold the billing and support terms agreed with a client. Fields include contract_contact_id, item_desc, main_site, client_id, client_name, ref, refextra, start_date, end_date, started.',
 	},
 	'contracts.list': {
 		riskLevel: 'read',
 		description:
-			'List contract records (ClientContract). Halo\'s reference: "Use this to return multiple ContractHeader." Contracts hold the billing and support terms agreed with a client. Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List contract records (ClientContract). Contracts hold the billing and support terms agreed with a client. Fields include page_no, page_size, record_count, contracts, columns_id, columns_tilehtml, columns. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'costCentres.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update cost centre records (CostCentres). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update cost centre records (CostCentres). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, chargeable, addr1, addr2, addr3, addr4.",
 	},
 	'costCentres.delete': {
 		riskLevel: 'destructive',
@@ -2149,16 +2147,17 @@ export const halopsaEndpointMeta = {
 	'costCentres.get': {
 		riskLevel: 'read',
 		description:
-			'Get one cost centre record (CostCentres) by id. Halo\'s reference: "Use this to return a single instance of Costcentres.".',
+			'Get one cost centre record (CostCentres) by id. Fields include name, chargeable, addr1, addr2, addr3, addr4.',
 	},
 	'costCentres.list': {
 		riskLevel: 'read',
-		description: 'List cost centre records (CostCentres).',
+		description:
+			'List cost centre records (CostCentres). Fields include name, chargeable, addr1, addr2, addr3, addr4.',
 	},
 	'crmNoteReplies.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update CRM note reply records (CRMNoteReply). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). A reply to a CRM note can be emailed to the contact.",
+			"Create or update CRM note reply records (CRMNoteReply). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include parent_id, datetime, agent_id, agent_name, note, timetaken. A reply to a CRM note can be emailed to the contact.",
 	},
 	'crmNoteReplies.delete': {
 		riskLevel: 'destructive',
@@ -2168,16 +2167,17 @@ export const halopsaEndpointMeta = {
 	'crmNoteReplies.get': {
 		riskLevel: 'read',
 		description:
-			'Get one CRM note reply record (CRMNoteReply) by id. Halo\'s reference: "Use this to return a single instance of AreaNote.".',
+			'Get one CRM note reply record (CRMNoteReply) by id. Fields include parent_id, datetime, agent_id, agent_name, note, timetaken.',
 	},
 	'crmNoteReplies.list': {
 		riskLevel: 'read',
-		description: 'List CRM note reply records (CRMNoteReply).',
+		description:
+			'List CRM note reply records (CRMNoteReply). Fields include parent_id, datetime, agent_id, agent_name, note, timetaken.',
 	},
 	'crmNotes.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update CRM note records (CRMNote). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). CRM notes logged against a client.",
+			"Create or update CRM note records (CRMNote). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). CRM notes logged against a client. Fields include client_id, supplier_id, sales_order_id, purchase_order_id, quote_id, invoice_id, site_id, user_id, datetime, who_agentid.",
 	},
 	'crmNotes.delete': {
 		riskLevel: 'destructive',
@@ -2187,17 +2187,17 @@ export const halopsaEndpointMeta = {
 	'crmNotes.get': {
 		riskLevel: 'read',
 		description:
-			'Get one CRM note record (CRMNote) by id. Halo\'s reference: "Use this to return a single instance of AreaNote." CRM notes logged against a client.',
+			'Get one CRM note record (CRMNote) by id. CRM notes logged against a client. Fields include client_id, supplier_id, sales_order_id, purchase_order_id, quote_id, invoice_id, site_id, user_id, datetime, who_agentid.',
 	},
 	'crmNotes.list': {
 		riskLevel: 'read',
 		description:
-			'List CRM note records (CRMNote). Halo\'s reference: "Use this to return multiple AreaNote." CRM notes logged against a client. count caps the records returned.',
+			'List CRM note records (CRMNote). CRM notes logged against a client. Fields include client_id, supplier_id, sales_order_id, purchase_order_id, quote_id, invoice_id, site_id, user_id, datetime, who_agentid. count caps the records returned.',
 	},
 	'currencies.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update currency records (Currency). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update currency records (Currency). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, symbol, code, conversion_rate, last_updated, history.",
 	},
 	'currencies.delete': {
 		riskLevel: 'destructive',
@@ -2207,16 +2207,17 @@ export const halopsaEndpointMeta = {
 	'currencies.get': {
 		riskLevel: 'read',
 		description:
-			'Get one currency record (Currency) by id. Halo\'s reference: "Use this to return a single instance of Currency.".',
+			'Get one currency record (Currency) by id. Fields include name, symbol, code, conversion_rate, last_updated, history.',
 	},
 	'currencies.list': {
 		riskLevel: 'read',
-		description: 'List currency records (Currency).',
+		description:
+			'List currency records (Currency). Fields include name, symbol, code, conversion_rate, last_updated, history.',
 	},
 	'customButtonActions.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update custom button action records (CustomButtonAction). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update custom button action records (CustomButtonAction). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include button_id, button_guid, button_name, type_id, entity_id, agent_id, agent_name, datetime, note_html, note.",
 	},
 	'customButtonActions.delete': {
 		riskLevel: 'destructive',
@@ -2227,16 +2228,17 @@ export const halopsaEndpointMeta = {
 	'customButtonActions.get': {
 		riskLevel: 'read',
 		description:
-			'Get one custom button action record (CustomButtonAction) by id. Halo\'s reference: "Use this to return a single instance of CustomButton.".',
+			'Get one custom button action record (CustomButtonAction) by id. Fields include button_id, button_guid, button_name, type_id, entity_id, agent_id, agent_name, datetime, note_html, note.',
 	},
 	'customButtonActions.list': {
 		riskLevel: 'read',
-		description: 'List custom button action records (CustomButtonAction).',
+		description:
+			'List custom button action records (CustomButtonAction). Fields include button_id, button_guid, button_name, type_id, entity_id, agent_id, agent_name, datetime, note_html, note.',
 	},
 	'customButtons.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update custom button records (CustomButton). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update custom button records (CustomButton). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, usage, name, label, seq, icon, url, newtab, msid.",
 	},
 	'customButtons.delete': {
 		riskLevel: 'destructive',
@@ -2246,17 +2248,17 @@ export const halopsaEndpointMeta = {
 	'customButtons.get': {
 		riskLevel: 'read',
 		description:
-			'Get one custom button record (CustomButton) by id. Halo\'s reference: "Use this to return a single instance of CustomButton.".',
+			'Get one custom button record (CustomButton) by id. Fields include guid, intent, usage, name, label, seq, icon, url, newtab, msid.',
 	},
 	'customButtons.list': {
 		riskLevel: 'read',
 		description:
-			'List custom button records (CustomButton). Halo\'s reference: "Use this to return multiple CustomButton.".',
+			'List custom button records (CustomButton). Fields include guid, intent, usage, name, label, seq, icon, url, newtab, msid.',
 	},
 	'customTables.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update custom table records (CustomTable). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update custom table records (CustomTable). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include intent, ctfield, customfields, add_customfields, edit_customfields, delete_customfields, guid, name, db_name, linkto_table_id. It can delete the table's data (_delete_data, optionally between two dates) and its custom fields (delete_customfields).",
 	},
 	'customTables.delete': {
 		riskLevel: 'destructive',
@@ -2266,17 +2268,17 @@ export const halopsaEndpointMeta = {
 	'customTables.get': {
 		riskLevel: 'read',
 		description:
-			'Get one custom table record (CustomTable) by id. Halo\'s reference: "Use this to return a single instance of CustomTable.".',
+			'Get one custom table record (CustomTable) by id. Fields include intent, ctfield, customfields, add_customfields, edit_customfields, delete_customfields, guid, name, db_name, linkto_table_id.',
 	},
 	'customTables.list': {
 		riskLevel: 'read',
 		description:
-			'List custom table records (CustomTable). Halo\'s reference: "Use this to return multiple CustomTable.".',
+			'List custom table records (CustomTable). Fields include intent, ctfield, customfields, add_customfields, edit_customfields, delete_customfields, guid, name, db_name, linkto_table_id.',
 	},
 	'dashboardLinks.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update dashboard link records (DashboardLinks). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update dashboard link records (DashboardLinks). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, use, link, iframe, newtab, in_app, admin_only, org_id. It can publish the dashboard (is_published) and open it to anonymous viewers (allow_anonymous) with an access token (report_access_token).",
 	},
 	'dashboardLinks.delete': {
 		riskLevel: 'destructive',
@@ -2286,12 +2288,12 @@ export const halopsaEndpointMeta = {
 	'dashboardLinks.get': {
 		riskLevel: 'read',
 		description:
-			'Get one dashboard link record (DashboardLinks) by id. Halo\'s reference: "Use this to return a single instance of DashboardLinks.".',
+			'Get one dashboard link record (DashboardLinks) by id. Fields include guid, intent, name, use, link, iframe, newtab, in_app, admin_only, org_id.',
 	},
 	'dashboardLinks.list': {
 		riskLevel: 'read',
 		description:
-			'List dashboard link records (DashboardLinks). Halo\'s reference: "Use this to return multiple DashboardLinks." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List dashboard link records (DashboardLinks). Fields include guid, intent, name, use, link, iframe, newtab, in_app, admin_only, org_id. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'distributorInvoices.createOrUpdate': {
 		riskLevel: 'write',
@@ -2311,12 +2313,12 @@ export const halopsaEndpointMeta = {
 	'emailAddressBook.list': {
 		riskLevel: 'read',
 		description:
-			'List email address book records (EmailAddressBook). Halo\'s reference: "Use this to return multiple Users." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List email address book records (EmailAddressBook). Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'emailRules.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update email rule records (EmailRule). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update email rule records (EmailRule). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, type, name, pop3serverid, mailbox_guid, mailbox_name, subject, body, fromaddr.",
 	},
 	'emailRules.delete': {
 		riskLevel: 'destructive',
@@ -2326,17 +2328,17 @@ export const halopsaEndpointMeta = {
 	'emailRules.get': {
 		riskLevel: 'read',
 		description:
-			'Get one email rule record (EmailRule) by id. Halo\'s reference: "Use this to return a single instance of EmailRule.".',
+			'Get one email rule record (EmailRule) by id. Fields include guid, intent, type, name, pop3serverid, mailbox_guid, mailbox_name, subject, body, fromaddr.',
 	},
 	'emailRules.list': {
 		riskLevel: 'read',
 		description:
-			'List email rule records (EmailRule). Halo\'s reference: "Use this to return multiple EmailRule.".',
+			'List email rule records (EmailRule). Fields include guid, intent, type, name, pop3serverid, mailbox_guid, mailbox_name, subject, body, fromaddr.',
 	},
 	'emailStore.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update email store records (EmailStore). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). A stored email can be sent to its recipients (emailto, emailcc, send_to_all_user_emails).",
+			"Create or update email store records (EmailStore). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include ref, emailsubject, emailbody, emailbody_html, emailto, emailcc, dateemailed, emailattachments, messagegroup_id, faultid. A stored email can be sent to its recipients (emailto, emailcc, send_to_all_user_emails).",
 	},
 	'emailStore.delete': {
 		riskLevel: 'destructive',
@@ -2346,16 +2348,17 @@ export const halopsaEndpointMeta = {
 	'emailStore.get': {
 		riskLevel: 'read',
 		description:
-			'Get one email store record (EmailStore) by id. Halo\'s reference: "Use this to return a single instance of EmailStore.".',
+			'Get one email store record (EmailStore) by id. Fields include ref, emailsubject, emailbody, emailbody_html, emailto, emailcc, dateemailed, emailattachments, messagegroup_id, faultid.',
 	},
 	'emailStore.list': {
 		riskLevel: 'read',
-		description: 'List email store records (EmailStore).',
+		description:
+			'List email store records (EmailStore). Fields include ref, emailsubject, emailbody, emailbody_html, emailto, emailcc, dateemailed, emailattachments, messagegroup_id, faultid.',
 	},
 	'emailTemplates.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update email template records (EmailTemplate). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update email template records (EmailTemplate). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, description, body_text, body_sms, body_html, design, announcement_end_date, variables.",
 	},
 	'emailTemplates.delete': {
 		riskLevel: 'destructive',
@@ -2365,17 +2368,17 @@ export const halopsaEndpointMeta = {
 	'emailTemplates.get': {
 		riskLevel: 'read',
 		description:
-			'Get one email template record (EmailTemplate) by id. Halo\'s reference: "Use this to return a single instance of MessageContent.".',
+			'Get one email template record (EmailTemplate) by id. Fields include guid, intent, name, description, body_text, body_sms, body_html, design, announcement_end_date, variables.',
 	},
 	'emailTemplates.list': {
 		riskLevel: 'read',
 		description:
-			'List email template records (EmailTemplate). Halo\'s reference: "Use this to return multiple MessageContent.".',
+			'List email template records (EmailTemplate). Fields include guid, intent, name, description, body_text, body_sms, body_html, design, announcement_end_date, variables.',
 	},
 	'externalLinks.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update external link records (ExternalLink). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). External links store the link between a Halo record and a record in a third-party integration.",
+			"Create or update external link records (ExternalLink). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). External links store the link between a Halo record and a record in a third-party integration. Fields include table_id, module_id, integration_name, halo_id, third_party_id, third_party_desc, third_party_type, third_party_url, third_party_assigned_to, third_party_count. It stores the linked integration's subscription key (new_subscription_key).",
 	},
 	'externalLinks.delete': {
 		riskLevel: 'destructive',
@@ -2385,7 +2388,7 @@ export const halopsaEndpointMeta = {
 	'externalLinks.get': {
 		riskLevel: 'read',
 		description:
-			'Get one external link record (ExternalLink) by id. Halo\'s reference: "Use this to return a single instance of ExternalLink." External links store the link between a Halo record and a record in a third-party integration.',
+			'Get one external link record (ExternalLink) by id. External links store the link between a Halo record and a record in a third-party integration. Fields include table_id, module_id, integration_name, halo_id, third_party_id, third_party_desc, third_party_type, third_party_url, third_party_assigned_to, third_party_count.',
 	},
 	'externalLinks.list': {
 		riskLevel: 'read',
@@ -2393,9 +2396,9 @@ export const halopsaEndpointMeta = {
 			'Retrieve one record from External Link. Use this endpoint to retrieve a record from External Link in Halo by appending the ID of the Halo entity to the request URL. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'faqLists.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a new FAQ List or update an existing one. To create an FAQ List, send a POST request without an id in the request body. To update an existing FAQ List, include its id. The request body is always an array, even for a single FAQ List. Note: When creating an FAQ List, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. Arrays such as clients and access_control are replaced in full when sent. Returns the created or updated FAQ List as a single object, in the same format as GET /api/FAQLists/{id}. Halo returns 201 Created for both create and update. - A create response returns clients and roles with their IDs only, and does not include group_name or full_name. To see them, use GET /api/FAQLists/{id}. Pass the array as `records`.',
+			'Create a new FAQ List or update an existing one. To create an FAQ List, send a POST request without an id in the request body. To update an existing FAQ List, include its id. The request body is always an array, even for a single FAQ List. Note: When creating an FAQ List, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. Arrays such as clients and access_control are replaced in full when sent. Returns the created or updated FAQ List as a single object, in the same format as GET /api/FAQLists/{id}. Halo returns 201 Created for both create and update. - A create response returns clients and roles with their IDs only, and does not include group_name or full_name. To see them, use GET /api/FAQLists/{id}. Pass the array as `records`. It can show the list to end users in the portal (dontshowonportal) and changes which roles see it.',
 	},
 	'faqLists.delete': {
 		riskLevel: 'destructive',
@@ -2416,7 +2419,7 @@ export const halopsaEndpointMeta = {
 	'feedback.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update feedback records (Feedback). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update feedback records (Feedback). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include ticket_id, score, date, comment, score_band, user_message, customsurveyfields, feedback_faultid, fields, automation_id.",
 	},
 	'feedback.delete': {
 		riskLevel: 'destructive',
@@ -2426,16 +2429,17 @@ export const halopsaEndpointMeta = {
 	'feedback.get': {
 		riskLevel: 'read',
 		description:
-			'Get one feedback record (Feedback) by id. Halo\'s reference: "Use this to return a single instance of Feedback.". On a live instance it answered 404 for an id that feedback.list returned, with or without key; read feedback through feedback.list.',
+			'Get one feedback record (Feedback) by id. Fields include ticket_id, score, date, comment, score_band, user_message, customsurveyfields, feedback_faultid, fields, automation_id. On a live instance it answered 404 for an id that feedback.list returned, with or without key; read feedback through feedback.list.',
 	},
 	'feedback.list': {
 		riskLevel: 'read',
-		description: 'List feedback records (Feedback).',
+		description:
+			'List feedback records (Feedback). Fields include ticket_id, score, date, comment, score_band, user_message, customsurveyfields, feedback_faultid, fields, automation_id.',
 	},
 	'fieldGroups.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update field group records (FieldGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update field group records (FieldGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, header, name, description, fields, translations, access_control, access_control_level, tickettypes.",
 	},
 	'fieldGroups.delete': {
 		riskLevel: 'destructive',
@@ -2445,17 +2449,17 @@ export const halopsaEndpointMeta = {
 	'fieldGroups.get': {
 		riskLevel: 'read',
 		description:
-			'Get one field group record (FieldGroup) by id. Halo\'s reference: "Use this to return a single instance of FieldGroup.".',
+			'Get one field group record (FieldGroup) by id. Fields include guid, intent, header, name, description, fields, translations, access_control, access_control_level, tickettypes.',
 	},
 	'fieldGroups.list': {
 		riskLevel: 'read',
 		description:
-			'List field group records (FieldGroup). Halo\'s reference: "Use this to return multiple FieldGroup.".',
+			'List field group records (FieldGroup). Fields include guid, intent, header, name, description, fields, translations, access_control, access_control_level, tickettypes.',
 	},
 	'fieldInfo.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update field info records (FieldInfo). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update field info records (FieldInfo). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include intent, guid, name, label, labellong, summary, hint, lookup, type, sequence. It stores a SQL lookup password (sql_new_password) and can delete the field's data after tickets close (deleteafterclosure).",
 	},
 	'fieldInfo.delete': {
 		riskLevel: 'destructive',
@@ -2465,38 +2469,37 @@ export const halopsaEndpointMeta = {
 	'fieldInfo.get': {
 		riskLevel: 'read',
 		description:
-			'Get one field info record (FieldInfo) by id. Halo\'s reference: "Use this to return a single instance of FieldInfo.".',
+			'Get one field info record (FieldInfo) by id. Fields include intent, guid, name, label, labellong, summary, hint, lookup, type, sequence.',
 	},
 	'fieldInfo.list': {
 		riskLevel: 'read',
 		description:
-			'List field info records (FieldInfo). Halo\'s reference: "Use this to return multiple FieldInfo.".',
+			'List field info records (FieldInfo). Fields include intent, guid, name, label, labellong, summary, hint, lookup, type, sequence.',
 	},
 	'fields.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update field records (Field). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update field records (Field). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, kind, typeinfo_id, name, validate, systemuse, url, idstring, datafrom. It stores a SQL lookup password (sql_new_password) and can delete the field's values (delete_values).",
 	},
 	'fields.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete one field record (Field) by id. Halo\'s reference: "Delete specific Field.".',
+		description: 'Delete one field record (Field) by id.',
 	},
 	'fields.get': {
 		riskLevel: 'read',
 		description:
-			'Get one field record (Field) by id. Halo\'s reference: "Use this to return a single instance of Field.". Halo needs the field\'s kind as well as its id (live: 400 "Field kind must be specified").',
+			'Get one field record (Field) by id. Fields include guid, intent, kind, typeinfo_id, name, validate, systemuse, url, idstring, datafrom. Halo needs the field\'s kind as well as its id (live: 400 "Field kind must be specified").',
 	},
 	'fields.list': {
 		riskLevel: 'read',
 		description:
-			'List field records (Field). Halo\'s reference: "Use this to return multiple Field.".',
+			'List field records (Field). Fields include guid, intent, kind, typeinfo_id, name, validate, systemuse, url, idstring, datafrom.',
 	},
 	'formattedEmails.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update formatted email records (formattedemail). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). The formatted email is queued to its recipient (email_to).",
+			"Create or update formatted email records (formattedemail). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include fmid, fmdata, customer, priority, dateopened, site, email_to, username, timeopened, subject. The formatted email is queued to its recipient (email_to).",
 	},
 	'formattedEmails.delete': {
 		riskLevel: 'destructive',
@@ -2506,16 +2509,17 @@ export const halopsaEndpointMeta = {
 	'formattedEmails.get': {
 		riskLevel: 'read',
 		description:
-			'Get one formatted email record (formattedemail) by id. Halo\'s reference: "Use this to return a single instance of formattedemail.".',
+			'Get one formatted email record (formattedemail) by id. Fields include fmid, fmdata, customer, priority, dateopened, site, email_to, username, timeopened, subject.',
 	},
 	'formattedEmails.list': {
 		riskLevel: 'read',
-		description: 'List formatted email records (formattedemail).',
+		description:
+			'List formatted email records (formattedemail). Fields include fmid, fmdata, customer, priority, dateopened, site, email_to, username, timeopened, subject.',
 	},
 	'holidays.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update holiday records (Holiday). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update holiday records (Holiday). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include holid, workday_id, workday_guid, date, end_date, allday, name, duration, holiday_type, agent_id. approval_status approves or rejects an agent's holiday request.",
 	},
 	'holidays.delete': {
 		riskLevel: 'destructive',
@@ -2525,17 +2529,17 @@ export const halopsaEndpointMeta = {
 	'holidays.get': {
 		riskLevel: 'read',
 		description:
-			'Get one holiday record (Holiday) by id. Halo\'s reference: "Use this to return a single instance of Holidays.".',
+			'Get one holiday record (Holiday) by id. Fields include holid, workday_id, workday_guid, date, end_date, allday, name, duration, holiday_type, agent_id.',
 	},
 	'holidays.list': {
 		riskLevel: 'read',
 		description:
-			'List holiday records (Holiday). Halo\'s reference: "Use this to return multiple Holidays.".',
+			'List holiday records (Holiday). Fields include holid, workday_id, workday_guid, date, end_date, allday, name, duration, holiday_type, agent_id.',
 	},
 	'incomingEmails.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update incoming email records (incomingemail). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update incoming email records (incomingemail). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include old_id, mbid, agentid, addactiontofaultid, datecreated, dateprocessed, memo, processed, delete, issalesmb. `delete` removes the email.",
 	},
 	'incomingEmails.delete': {
 		riskLevel: 'destructive',
@@ -2545,27 +2549,27 @@ export const halopsaEndpointMeta = {
 	'incomingEmails.get': {
 		riskLevel: 'read',
 		description:
-			'Get one incoming email record (incomingemail) by id. Halo\'s reference: "Use this to return a single instance of IncomingEmail.".',
+			'Get one incoming email record (incomingemail) by id. Fields include old_id, mbid, agentid, addactiontofaultid, datecreated, dateprocessed, memo, processed, delete, issalesmb.',
 	},
 	'incomingEmails.list': {
 		riskLevel: 'read',
 		description:
-			'List incoming email records (incomingemail). Halo\'s reference: "Use this to return multiple IncomingEmail." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List incoming email records (incomingemail). Fields include old_id, mbid, agentid, addactiontofaultid, datecreated, dateprocessed, memo, processed, delete, issalesmb. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'invoiceChanges.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update invoice change records (InvoiceChange). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update invoice change records (InvoiceChange). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include invoice_id, field_id, field_name, line_description, old_value, new_value, datetime, invoice_line_id, invoice_detail_quantity_id, invoice_detail_prorata_id.",
 	},
 	'invoiceChanges.list': {
 		riskLevel: 'read',
 		description:
-			'List invoice change records (InvoiceChange). Halo\'s reference: "Use this to return multiple InvoiceChange." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List invoice change records (InvoiceChange). Fields include invoice_id, field_id, field_name, line_description, old_value, new_value, datetime, invoice_line_id, invoice_detail_quantity_id, invoice_detail_prorata_id. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'invoicePayments.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update invoice payment records (InvoicePayment). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update invoice payment records (InvoicePayment). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include invoice_id, date, amount, method, status, type, module_id, intent_id, intent_date, intent_response. It records a payment against the client's invoices, which marks them paid, and carries the Stripe payment's client secret (stripe_client_secret).",
 	},
 	'invoicePayments.delete': {
 		riskLevel: 'destructive',
@@ -2575,12 +2579,12 @@ export const halopsaEndpointMeta = {
 	'invoicePayments.get': {
 		riskLevel: 'read',
 		description:
-			'Get one invoice payment record (InvoicePayment) by id. Halo\'s reference: "Use this to return a single instance of InvoicePayment.".',
+			'Get one invoice payment record (InvoicePayment) by id. Fields include invoice_id, date, amount, method, status, type, module_id, intent_id, intent_date, intent_response.',
 	},
 	'invoicePayments.list': {
 		riskLevel: 'read',
 		description:
-			'List invoice payment records (InvoicePayment). Halo\'s reference: "Use this to return multiple InvoicePayment." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List invoice payment records (InvoicePayment). Fields include invoice_id, date, amount, method, status, type, module_id, intent_id, intent_date, intent_response. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'invoices.createOrUpdate': {
 		riskLevel: 'destructive',
@@ -2616,7 +2620,7 @@ export const halopsaEndpointMeta = {
 	'itemGroups.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update item group records (ItemGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update item group records (ItemGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, lines, oldLines, invoice_lines, oldInvoiceLines, hideitems, add_all_group_items_quote, quantity_group_items_quote, hide_items_group_items_quote, access_control.",
 	},
 	'itemGroups.delete': {
 		riskLevel: 'destructive',
@@ -2626,16 +2630,17 @@ export const halopsaEndpointMeta = {
 	'itemGroups.get': {
 		riskLevel: 'read',
 		description:
-			'Get one item group record (ItemGroup) by id. Halo\'s reference: "Use this to return a single instance of ItemGroup.".',
+			'Get one item group record (ItemGroup) by id. Fields include name, lines, oldLines, invoice_lines, oldInvoiceLines, hideitems, add_all_group_items_quote, quantity_group_items_quote, hide_items_group_items_quote, access_control.',
 	},
 	'itemGroups.list': {
 		riskLevel: 'read',
-		description: 'List item group records (ItemGroup).',
+		description:
+			'List item group records (ItemGroup). Fields include name, lines, oldLines, invoice_lines, oldInvoiceLines, hideitems, add_all_group_items_quote, quantity_group_items_quote, hide_items_group_items_quote, access_control.',
 	},
 	'itemStock.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update item stock records (ItemStock). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update item stock records (ItemStock). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include item_id, item_name, item_assettype_id, stocklocation_id, stocklocation_name, date, quantity_in, quantity_issued, quantity_remaining, cost.",
 	},
 	'itemStock.delete': {
 		riskLevel: 'destructive',
@@ -2645,12 +2650,12 @@ export const halopsaEndpointMeta = {
 	'itemStock.get': {
 		riskLevel: 'read',
 		description:
-			'Get one item stock record (ItemStock) by id. Halo\'s reference: "Use this to return a single instance of ItemStock.".',
+			'Get one item stock record (ItemStock) by id. Fields include item_id, item_name, item_assettype_id, stocklocation_id, stocklocation_name, date, quantity_in, quantity_issued, quantity_remaining, cost.',
 	},
 	'itemStock.list': {
 		riskLevel: 'read',
 		description:
-			'List item stock records (ItemStock). Halo\'s reference: "Use this to return multiple ItemStock." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List item stock records (ItemStock). Fields include item_id, item_name, item_assettype_id, stocklocation_id, stocklocation_name, date, quantity_in, quantity_issued, quantity_remaining, cost. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'itemStockHistory.get': {
 		riskLevel: 'read',
@@ -2659,12 +2664,12 @@ export const halopsaEndpointMeta = {
 	'itemStockHistory.list': {
 		riskLevel: 'read',
 		description:
-			'List item stock history records (ItemStockHistory). Halo\'s reference: "Use this to return multiple ItemStockHistory." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List item stock history records (ItemStockHistory). Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'itemSuppliers.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update item supplier records (itemsupplier). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update item supplier records (itemsupplier). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, item_id, item_name, supplier_id, supplier_name, price, cost, client_id, client_name, note.",
 	},
 	'itemSuppliers.delete': {
 		riskLevel: 'destructive',
@@ -2674,16 +2679,17 @@ export const halopsaEndpointMeta = {
 	'itemSuppliers.get': {
 		riskLevel: 'read',
 		description:
-			'Get one item supplier record (itemsupplier) by id. Halo\'s reference: "Use this to return a single instance of ItemSupplier.".',
+			'Get one item supplier record (itemsupplier) by id. Fields include guid, item_id, item_name, supplier_id, supplier_name, price, cost, client_id, client_name, note.',
 	},
 	'itemSuppliers.list': {
 		riskLevel: 'read',
-		description: 'List item supplier records (itemsupplier).',
+		description:
+			'List item supplier records (itemsupplier). Fields include guid, item_id, item_name, supplier_id, supplier_name, price, cost, client_id, client_name, note.',
 	},
 	'items.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a new Item or update an existing one. To create an Item, send a POST request without an id in the request body. To update an existing Item, include its id. The request body is always an array, even for a single Item. Note: When creating an Item, name and assetgroup_id are required. When updating, id is the only required field, and any fields omitted from an update retain their current values. Returns the created or updated Item as a single object. Halo returns 201 Created for both create and update. - An update response matches the format of GET /api/Item/{id}, except that name fields for linked records changed by the request, such as supplier_name and assetgroup_name, show the previous record’s name. GET returns the current name. - A create response includes the Item’s Item Group as itemgroup. Pass the array as `records`.',
+			'Create a new Item or update an existing one. To create an Item, send a POST request without an id in the request body. To update an existing Item, include its id. The request body is always an array, even for a single Item. Note: When creating an Item, name and assetgroup_id are required. When updating, id is the only required field, and any fields omitted from an update retain their current values. Returns the created or updated Item as a single object. Halo returns 201 Created for both create and update. - An update response matches the format of GET /api/Item/{id}, except that name fields for linked records changed by the request, such as supplier_name and assetgroup_name, show the previous record’s name. GET returns the current name. - A create response includes the Item’s Item Group as itemgroup. Pass the array as `records`. It stores a Sage token (sagetoken).',
 	},
 	'items.delete': {
 		riskLevel: 'destructive',
@@ -2702,9 +2708,9 @@ export const halopsaEndpointMeta = {
 			'Retrieve a list of Items in Halo. Use this endpoint to retrieve a list of Items in Halo. Note: By default, the response returns all Items sorted by ID, and record_count shows the number returned. To limit the number of Items, use count, or paginate with pageinate, page_size and page_no together. When paginating, record_count shows the total number of Items. A search with no matches returns an empty items array and a record_count of 0.',
 	},
 	'kbArticles.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a new Article in Halo or update an existing one. To create an Article, send a POST request without an id in the request body. To update an existing Article, include its id. The request body is always an array, even for a single Article. Note: When creating an Article, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. Every array sent on an update replaces the whole list. Returns the created or updated Article as a single object, in the same format as GET /api/KBArticle/{id}. - An update response matches GET with includedetails=true - A create response returns IDs only for linked records, without names such as client_name or toplevel_name, and returns customfields only for the fields sent. Pass the array as `records`.',
+			'Create a new Article in Halo or update an existing one. To create an Article, send a POST request without an id in the request body. To update an existing Article, include its id. The request body is always an array, even for a single Article. Note: When creating an Article, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. Every array sent on an update replaces the whole list. Returns the created or updated Article as a single object, in the same format as GET /api/KBArticle/{id}. - An update response matches GET with includedetails=true - A create response returns IDs only for linked records, without names such as client_name or toplevel_name, and returns customfields only for the fields sent. Pass the array as `records`. It can publish the article to end users in the portal (kbentryclientaccess, kbentrytoplevelaccess, showforallroles, userroles) and make a share link (generatetoken).',
 	},
 	'kbArticles.delete': {
 		riskLevel: 'destructive',
@@ -2725,12 +2731,12 @@ export const halopsaEndpointMeta = {
 	'licenceChanges.list': {
 		riskLevel: 'read',
 		description:
-			'List licence change records (LicenceChange). Halo\'s reference: "Use this to return multiple LicenceChange." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List licence change records (LicenceChange). Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'lookups.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update lookup records (Lookup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Lookup values (the options of Halo's built-in lists, such as ticket impact or urgency).",
+			"Create or update lookup records (Lookup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Lookup values (the options of Halo's built-in lists, such as ticket impact or urgency). Fields include intent, lookupid, name, originalvalue, value2, value2_guid, value2_bool, value3, value3_bool, value4.",
 	},
 	'lookups.delete': {
 		riskLevel: 'destructive',
@@ -2740,32 +2746,32 @@ export const halopsaEndpointMeta = {
 	'lookups.get': {
 		riskLevel: 'read',
 		description:
-			'Get one lookup record (Lookup) by id. Halo\'s reference: "Use this to return a single instance of Lookup." Lookup values (the options of Halo\'s built-in lists, such as ticket impact or urgency). Halo needs the lookup list id as well as the value id (live: 400 "lookupid must be specified").',
+			'Get one lookup record (Lookup) by id. Lookup values (the options of Halo\'s built-in lists, such as ticket impact or urgency). Fields include intent, lookupid, name, originalvalue, value2, value2_guid, value2_bool, value3, value3_bool, value4. Halo needs the lookup list id as well as the value id (live: 400 "lookupid must be specified").',
 	},
 	'lookups.list': {
 		riskLevel: 'read',
 		description:
-			'List lookup records (Lookup). Halo\'s reference: "Use this to return multiple Lookup." Lookup values (the options of Halo\'s built-in lists, such as ticket impact or urgency).',
+			"List lookup records (Lookup). Lookup values (the options of Halo's built-in lists, such as ticket impact or urgency). Fields include intent, lookupid, name, originalvalue, value2, value2_guid, value2_bool, value3, value3_bool, value4.",
 	},
 	'meterReadings.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update meter reading records (MeterReading). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update meter reading records (MeterReading). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include recurringinvoice_line_id, asset_id, meter_name, timestamp, who, ticket_id, invoice_id, reading_type, pack_id, reading.",
 	},
 	'meterReadings.get': {
 		riskLevel: 'read',
 		description:
-			'Get one meter reading record (MeterReading) by id. Halo\'s reference: "Use this to return a single instance of DeviceMeterReading.".',
+			'Get one meter reading record (MeterReading) by id. Fields include recurringinvoice_line_id, asset_id, meter_name, timestamp, who, ticket_id, invoice_id, reading_type, pack_id, reading.',
 	},
 	'meterReadings.list': {
 		riskLevel: 'read',
 		description:
-			'List meter reading records (MeterReading). Halo\'s reference: "Use this to return multiple DeviceMeterReading." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List meter reading records (MeterReading). Fields include recurringinvoice_line_id, asset_id, meter_name, timestamp, who, ticket_id, invoice_id, reading_type, pack_id, reading. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'notificationMessages.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update notification message records (NotificationMessage). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update notification message records (NotificationMessage). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, message, body_text.",
 	},
 	'notificationMessages.delete': {
 		riskLevel: 'destructive',
@@ -2776,16 +2782,17 @@ export const halopsaEndpointMeta = {
 	'notificationMessages.get': {
 		riskLevel: 'read',
 		description:
-			'Get one notification message record (NotificationMessage) by id. Halo\'s reference: "Use this to return a single instance of NotificationContent.".',
+			'Get one notification message record (NotificationMessage) by id. Fields include guid, intent, name, message, body_text.',
 	},
 	'notificationMessages.list': {
 		riskLevel: 'read',
-		description: 'List notification message records (NotificationMessage).',
+		description:
+			'List notification message records (NotificationMessage). Fields include guid, intent, name, message, body_text.',
 	},
 	'notifications.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update notification records (Notifications). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). A notification can be emailed (sendemailifnopopup) or sent by SMS (smsnos, smsbody).",
+			"Create or update notification records (Notifications). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include emailaddress, full, type, emailstatus, popupstatus, popupaddress, subject, summary, emailbody, emailbody_html. A notification can be emailed (sendemailifnopopup) or sent by SMS (smsnos, smsbody).",
 	},
 	'notifications.delete': {
 		riskLevel: 'destructive',
@@ -2795,12 +2802,12 @@ export const halopsaEndpointMeta = {
 	'notifications.get': {
 		riskLevel: 'read',
 		description:
-			'Get one notification record (Notifications) by id. Halo\'s reference: "Use this to return a single instance of EscMsg.".',
+			'Get one notification record (Notifications) by id. Fields include emailaddress, full, type, emailstatus, popupstatus, popupaddress, subject, summary, emailbody, emailbody_html.',
 	},
 	'notifications.list': {
 		riskLevel: 'read',
 		description:
-			'List notification records (Notifications). Halo\'s reference: "Use this to return multiple EscMsg." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List notification records (Notifications). Fields include emailaddress, full, type, emailstatus, popupstatus, popupaddress, subject, summary, emailbody, emailbody_html. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'opportunities.createOrUpdate': {
 		riskLevel: 'destructive',
@@ -2824,9 +2831,9 @@ export const halopsaEndpointMeta = {
 			'Retrieve a list of sales Tickets in Halo Send a GET request to this endpoint to retrieve a list of all or multiple Opportunities in Halo. Note: If retrieving more than 50 Opportunities at once, the response will paginate in counts of 50 by default for performance. Use the "count" parameter to increase this maximum. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'organisations.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update organisation records (Organisation). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update organisation records (Organisation). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, reply_address, messagegroup_id, address, phone, fax, email, website. It changes the customer portal's address, title, logo and branding that every end user sees.",
 	},
 	'organisations.delete': {
 		riskLevel: 'destructive',
@@ -2836,16 +2843,17 @@ export const halopsaEndpointMeta = {
 	'organisations.get': {
 		riskLevel: 'read',
 		description:
-			'Get one organisation record (Organisation) by id. Halo\'s reference: "Use this to return a single instance of Organisation.".',
+			'Get one organisation record (Organisation) by id. Fields include guid, intent, name, reply_address, messagegroup_id, address, phone, fax, email, website.',
 	},
 	'organisations.list': {
 		riskLevel: 'read',
-		description: 'List organisation records (Organisation).',
+		description:
+			'List organisation records (Organisation). Fields include guid, intent, name, reply_address, messagegroup_id, address, phone, fax, email, website.',
 	},
 	'outcomes.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update outcome records (Outcome). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update outcome records (Outcome). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, outcome, buttonname, labellong, colour, sequence, hidden, systemid, dontshowscreen.",
 	},
 	'outcomes.delete': {
 		riskLevel: 'destructive',
@@ -2855,27 +2863,26 @@ export const halopsaEndpointMeta = {
 	'outcomes.get': {
 		riskLevel: 'read',
 		description:
-			'Get one outcome record (Outcome) by id. Halo\'s reference: "Use this to return a single instance of TOutcome.".',
+			'Get one outcome record (Outcome) by id. Fields include guid, intent, outcome, buttonname, labellong, colour, sequence, hidden, systemid, dontshowscreen.',
 	},
 	'outcomes.list': {
 		riskLevel: 'read',
 		description:
-			'List outcome records (Outcome). Halo\'s reference: "Use this to return multiple TOutcome.".',
+			'List outcome records (Outcome). Fields include guid, intent, outcome, buttonname, labellong, colour, sequence, hidden, systemid, dontshowscreen.',
 	},
 	'outgoingAttempts.get': {
 		riskLevel: 'read',
-		description:
-			'Get one outgoing attempt record (OutgoingAttempt) by id. Halo\'s reference: "Use this to return a single instance of OutgoingAttempt.".',
+		description: 'Get one outgoing attempt record (OutgoingAttempt) by id.',
 	},
 	'outgoingAttempts.list': {
 		riskLevel: 'read',
 		description:
-			'List outgoing attempt records (OutgoingAttempt). Halo\'s reference: "Use this to return multiple OutgoingAttempt." Page with pageinate, page_size and page_no; count caps the records returned. Halo answers HTTP 500 unless the list is paged, so pageinate is required (live).',
+			'List outgoing attempt records (OutgoingAttempt). Page with pageinate, page_size and page_no; count caps the records returned. Halo answers HTTP 500 unless the list is paged, so pageinate is required (live).',
 	},
 	'outgoingEmails.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update outgoing email records (Outgoingemail). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). The email is queued for sending.",
+			"Create or update outgoing email records (Outgoingemail). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include datesent, memo, html, delete, from, to, cc, subject, likely_cause, changeseq. The email is queued for sending.",
 	},
 	'outgoingEmails.delete': {
 		riskLevel: 'destructive',
@@ -2885,7 +2892,7 @@ export const halopsaEndpointMeta = {
 	'outgoingEmails.list': {
 		riskLevel: 'read',
 		description:
-			'List outgoing email records (Outgoingemail). Halo\'s reference: "Use this to return multiple Outgoingemail.".',
+			'List outgoing email records (Outgoingemail). Fields include datesent, memo, html, delete, from, to, cc, subject, likely_cause, changeseq.',
 	},
 	'outgoingQueue.createOrUpdate': {
 		riskLevel: 'destructive',
@@ -2899,18 +2906,17 @@ export const halopsaEndpointMeta = {
 	},
 	'outgoingQueue.get': {
 		riskLevel: 'read',
-		description:
-			'Get one outgoing message record (Outgoing) by id. Halo\'s reference: "Use this to return a single instance of Outgoing.".',
+		description: 'Get one outgoing message record (Outgoing) by id.',
 	},
 	'outgoingQueue.list': {
 		riskLevel: 'read',
 		description:
-			'List outgoing message records (Outgoing). Halo\'s reference: "Use this to return multiple Outgoing." Page with pageinate, page_size and page_no; count caps the records returned. Halo answers HTTP 500 unless the list is paged, so pageinate is required (live).',
+			'List outgoing message records (Outgoing). Page with pageinate, page_size and page_no; count caps the records returned. Halo answers HTTP 500 unless the list is paged, so pageinate is required (live).',
 	},
 	'pdfTemplates.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update pdf template records (PdfTemplate). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update pdf template records (PdfTemplate). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, type, description, orientation, margin, default_mainhtml, default_subhtml, default_subhtml2.",
 	},
 	'pdfTemplates.delete': {
 		riskLevel: 'destructive',
@@ -2920,22 +2926,21 @@ export const halopsaEndpointMeta = {
 	'pdfTemplates.get': {
 		riskLevel: 'read',
 		description:
-			'Get one pdf template record (PdfTemplate) by id. Halo\'s reference: "Use this to return a single instance of PdfTemplate.".',
+			'Get one pdf template record (PdfTemplate) by id. Fields include guid, intent, name, type, description, orientation, margin, default_mainhtml, default_subhtml, default_subhtml2.',
 	},
 	'pdfTemplates.list': {
 		riskLevel: 'read',
 		description:
-			'List pdf template records (PdfTemplate). Halo\'s reference: "Use this to return multiple PdfTemplate.".',
+			'List pdf template records (PdfTemplate). Fields include guid, intent, name, type, description, orientation, margin, default_mainhtml, default_subhtml, default_subhtml2.',
 	},
 	'popupNotes.list': {
 		riskLevel: 'read',
-		description:
-			'List popup note records (PopupNote). Halo\'s reference: "Use this to return multiple AreaPopup.".',
+		description: 'List popup note records (PopupNote).',
 	},
 	'priorities.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update priority records (Priority). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Ticket priorities.",
+			"Create or update priority records (Priority). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Ticket priorities. Fields include slaid, sla_guid, priorityid, name, fixtime, fixunits, enterslaexcuse, enterslaresolutionbreachcode, responsetime, responseunits.",
 	},
 	'priorities.delete': {
 		riskLevel: 'destructive',
@@ -2945,22 +2950,21 @@ export const halopsaEndpointMeta = {
 	'priorities.get': {
 		riskLevel: 'read',
 		description:
-			'Get one priority record (Priority) by id. Halo\'s reference: "Use this to return a single instance of Policy." Ticket priorities.',
+			'Get one priority record (Priority) by id. Ticket priorities. Fields include slaid, sla_guid, priorityid, name, fixtime, fixunits, enterslaexcuse, enterslaresolutionbreachcode, responsetime, responseunits.',
 	},
 	'priorities.list': {
 		riskLevel: 'read',
 		description:
-			'List priority records (Priority). Halo\'s reference: "Use this to return multiple Policy." Ticket priorities.',
+			'List priority records (Priority). Ticket priorities. Fields include slaid, sla_guid, priorityid, name, fixtime, fixunits, enterslaexcuse, enterslaresolutionbreachcode, responsetime, responseunits.',
 	},
 	'productBranches.list': {
 		riskLevel: 'read',
-		description:
-			'List product branch records (ProductBranch). Halo\'s reference: "Use this to return multiple ReleaseBranch.".',
+		description: 'List product branch records (ProductBranch).',
 	},
 	'productComponents.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update product component records (ProductComponent). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update product component records (ProductComponent). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, product_id, product_name.",
 	},
 	'productComponents.delete': {
 		riskLevel: 'destructive',
@@ -2971,17 +2975,17 @@ export const halopsaEndpointMeta = {
 	'productComponents.get': {
 		riskLevel: 'read',
 		description:
-			'Get one product component record (ProductComponent) by id. Halo\'s reference: "Use this to return a single instance of ReleaseComponent.".',
+			'Get one product component record (ProductComponent) by id. Fields include name, product_id, product_name.',
 	},
 	'productComponents.list': {
 		riskLevel: 'read',
 		description:
-			'List product component records (ProductComponent). Halo\'s reference: "Use this to return multiple ReleaseComponent.".',
+			'List product component records (ProductComponent). Fields include name, product_id, product_name.',
 	},
 	'products.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update product records (Product). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update product records (Product). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, third_party_id, release_count, logo, new_icon, release_emails, components, third_party_name, third_party_url, devops_project.",
 	},
 	'products.delete': {
 		riskLevel: 'destructive',
@@ -2991,38 +2995,37 @@ export const halopsaEndpointMeta = {
 	'products.get': {
 		riskLevel: 'read',
 		description:
-			'Get one product record (Product) by id. Halo\'s reference: "Use this to return a single instance of ReleaseProduct.".',
+			'Get one product record (Product) by id. Fields include name, third_party_id, release_count, logo, new_icon, release_emails, components, third_party_name, third_party_url, devops_project.',
 	},
 	'products.list': {
 		riskLevel: 'read',
 		description:
-			'List product records (Product). Halo\'s reference: "Use this to return multiple ReleaseProduct.".',
+			'List product records (Product). Fields include name, third_party_id, release_count, logo, new_icon, release_emails, components, third_party_name, third_party_url, devops_project.',
 	},
 	'projects.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update project records (Projects). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Projects are tickets of a project type, with their own tasks. Halo runs the rules and notifications on save, and the body can send the user an acknowledgement (sendack) or invitations (invite_emaillist).",
+			"Create or update project records (Projects). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Projects are tickets of a project type, with their own tasks. Fields include dateoccurred, summary, details, status_id, status_name, tickettype_id, tickettype_name, sla_id, sla_name, priority_id. Halo runs the rules and notifications on save, and the body can send the user an acknowledgement (sendack) or invitations (invite_emaillist).",
 	},
 	'projects.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete one project record (Projects) by id. Halo\'s reference: "Delete specific Faults.".',
+		description: 'Delete one project record (Projects) by id.',
 	},
 	'projects.get': {
 		riskLevel: 'read',
 		description:
-			'Get one project record (Projects) by id. Halo\'s reference: "Use this to return a single instance of Faults." Projects are tickets of a project type, with their own tasks.',
+			'Get one project record (Projects) by id. Projects are tickets of a project type, with their own tasks. Fields include dateoccurred, summary, details, status_id, status_name, tickettype_id, tickettype_name, sla_id, sla_name, priority_id.',
 	},
 	'projects.list': {
 		riskLevel: 'read',
 		description:
-			'List project records (Projects). Halo\'s reference: "Use this to return multiple Faults." Projects are tickets of a project type, with their own tasks. Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List project records (Projects). Projects are tickets of a project type, with their own tasks. Fields include page_no, page_size, record_count, tickets, columns_id, columns_tilehtml, columns_dashboard_id, columns_cardhtml, columns_calendar_event_title, columns. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'purchaseOrders.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update purchase order records (PurchaseOrder). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Purchase orders record what is ordered from suppliers.",
+			"Create or update purchase order records (PurchaseOrder). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Purchase orders record what is ordered from suppliers. Fields include customfields, use, title, ticket_id, status, po_ref, date, datesent, carriage_desc, carriage_price. Starting an approval process emails the approvers (new_approvalprocess_email and the other new_approvalprocess_* fields), and the body can set the approval status.",
 	},
 	'purchaseOrders.delete': {
 		riskLevel: 'destructive',
@@ -3032,17 +3035,17 @@ export const halopsaEndpointMeta = {
 	'purchaseOrders.get': {
 		riskLevel: 'read',
 		description:
-			'Get one purchase order record (PurchaseOrder) by id. Halo\'s reference: "Use this to return a single instance of SupplierOrderHeader." Purchase orders record what is ordered from suppliers.',
+			'Get one purchase order record (PurchaseOrder) by id. Purchase orders record what is ordered from suppliers. Fields include customfields, use, title, ticket_id, status, po_ref, date, datesent, carriage_desc, carriage_price.',
 	},
 	'purchaseOrders.list': {
 		riskLevel: 'read',
 		description:
-			'List purchase order records (PurchaseOrder). Halo\'s reference: "Use this to return multiple SupplierOrderHeader." Purchase orders record what is ordered from suppliers. Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List purchase order records (PurchaseOrder). Purchase orders record what is ordered from suppliers. Fields include page_no, page_size, record_count, purchaseorders, columns_id, columns_tilehtml, columns. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'qualifications.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update qualification records (Qualification). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update qualification records (Qualification). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, weight, mustmatch, unassigned_if_lb_no_match, load_balance_if_matched, load_balance_if_unmatched, criteria, agents.",
 	},
 	'qualifications.delete': {
 		riskLevel: 'destructive',
@@ -3052,17 +3055,17 @@ export const halopsaEndpointMeta = {
 	'qualifications.get': {
 		riskLevel: 'read',
 		description:
-			'Get one qualification record (Qualification) by id. Halo\'s reference: "Use this to return a single instance of Qualification.".',
+			'Get one qualification record (Qualification) by id. Fields include guid, intent, name, weight, mustmatch, unassigned_if_lb_no_match, load_balance_if_matched, load_balance_if_unmatched, criteria, agents.',
 	},
 	'qualifications.list': {
 		riskLevel: 'read',
 		description:
-			'List qualification records (Qualification). Halo\'s reference: "Use this to return multiple Qualification.".',
+			'List qualification records (Qualification). Fields include guid, intent, name, weight, mustmatch, unassigned_if_lb_no_match, load_balance_if_matched, load_balance_if_unmatched, criteria, agents.',
 	},
 	'quotations.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create new or update existing Quotations. To create a Quotation, send a POST request without an id in the request body. To update an existing Quotation, include its id. The request body is always an array, even for a single Quotation. Note: Sending lines replaces every existing line. A line left out of the array is deleted, and a value left out of a line is cleared. To update a line, send all lines of the Quotation with all of their values, including id on existing lines. To add a line, include it with "id": 0 or without id. Every line must include isgroupdesc, even where the line is not a group; send false unless the line is a group. Omitting isgroupdesc returns 500 Internal Server Error. Pass the array as `records`.',
+			'Create new or update existing Quotations. To create a Quotation, send a POST request without an id in the request body. To update an existing Quotation, include its id. The request body is always an array, even for a single Quotation. Note: Sending lines replaces every existing line. A line left out of the array is deleted, and a value left out of a line is cleared. To update a line, send all lines of the Quotation with all of their values, including id on existing lines. To add a line, include it with "id": 0 or without id. Every line must include isgroupdesc, even where the line is not a group; send false unless the line is a group. Omitting isgroupdesc returns 500 Internal Server Error. Pass the array as `records`. Starting an approval process emails the approvers (new_approvalprocess_email and the other new_approvalprocess_* fields), and the body can record the customer\'s approval.',
 	},
 	'quotations.delete': {
 		riskLevel: 'destructive',
@@ -3108,13 +3111,12 @@ export const halopsaEndpointMeta = {
 	},
 	'recurringItems.list': {
 		riskLevel: 'read',
-		description:
-			'List recurring item records (RecurringItem). Halo\'s reference: "Use this to return multiple AreaItem.".',
+		description: 'List recurring item records (RecurringItem).',
 	},
 	'releaseNoteGroups.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update release note group records (ReleaseNoteGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update release note group records (ReleaseNoteGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, releasenote, releasenotes.",
 	},
 	'releaseNoteGroups.delete': {
 		riskLevel: 'destructive',
@@ -3125,16 +3127,17 @@ export const halopsaEndpointMeta = {
 	'releaseNoteGroups.get': {
 		riskLevel: 'read',
 		description:
-			'Get one release note group record (ReleaseNoteGroup) by id. Halo\'s reference: "Use this to return a single instance of ReleaseNoteGroup.".',
+			'Get one release note group record (ReleaseNoteGroup) by id. Fields include name, releasenote, releasenotes.',
 	},
 	'releaseNoteGroups.list': {
 		riskLevel: 'read',
-		description: 'List release note group records (ReleaseNoteGroup).',
+		description:
+			'List release note group records (ReleaseNoteGroup). Fields include name, releasenote, releasenotes.',
 	},
 	'releaseTypes.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update release type records (ReleaseType). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update release type records (ReleaseType). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, releasenoteset, template_id, template_name, spotlight_template_id, spotlight_template_name.",
 	},
 	'releaseTypes.delete': {
 		riskLevel: 'destructive',
@@ -3144,16 +3147,17 @@ export const halopsaEndpointMeta = {
 	'releaseTypes.get': {
 		riskLevel: 'read',
 		description:
-			'Get one release type record (ReleaseType) by id. Halo\'s reference: "Use this to return a single instance of ReleaseType.".',
+			'Get one release type record (ReleaseType) by id. Fields include name, releasenoteset, template_id, template_name, spotlight_template_id, spotlight_template_name.',
 	},
 	'releaseTypes.list': {
 		riskLevel: 'read',
-		description: 'List release type records (ReleaseType).',
+		description:
+			'List release type records (ReleaseType). Fields include name, releasenoteset, template_id, template_name, spotlight_template_id, spotlight_template_name.',
 	},
 	'releases.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update release records (Release). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). The body can send the release emails (send_release1_email to send_release3_email).",
+			"Create or update release records (Release). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, name_expanded, releasetype_id, releasetype_name, branch_id, branch_name, whoreleased_id, builddate, targetdate, releasedate. The body can send the release emails (send_release1_email to send_release3_email).",
 	},
 	'releases.delete': {
 		riskLevel: 'destructive',
@@ -3163,22 +3167,21 @@ export const halopsaEndpointMeta = {
 	'releases.get': {
 		riskLevel: 'read',
 		description:
-			'Get one release record (Release) by id. Halo\'s reference: "Use this to return a single instance of Release.".',
+			'Get one release record (Release) by id. Fields include name, name_expanded, releasetype_id, releasetype_name, branch_id, branch_name, whoreleased_id, builddate, targetdate, releasedate.',
 	},
 	'releases.list': {
 		riskLevel: 'read',
 		description:
-			'List release records (Release). Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List release records (Release). Fields include name, name_expanded, releasetype_id, releasetype_name, branch_id, branch_name, whoreleased_id, builddate, targetdate, releasedate. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'remoteSessionTeams.list': {
 		riskLevel: 'read',
-		description:
-			'List remote session teams records (RemoteSessionTeams). Halo\'s reference: "Use this to return multiple RemoteSessionTeams.".',
+		description: 'List remote session teams records (RemoteSessionTeams).',
 	},
 	'remoteSessions.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update remote session records (RemoteSession). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). It starts a remote support session record that can connect an agent to the user's device.",
+			"Create or update remote session records (RemoteSession). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include thirdpartyid, ticket_id, actionnumber, calllogid, customername, sitename, username, emailaddress, sessionstate, sessionfinished. It starts a remote support session record that can connect an agent to the user's device.",
 	},
 	'remoteSessions.delete': {
 		riskLevel: 'destructive',
@@ -3188,17 +3191,17 @@ export const halopsaEndpointMeta = {
 	'remoteSessions.get': {
 		riskLevel: 'read',
 		description:
-			'Get one remote session record (RemoteSession) by id. Halo\'s reference: "Use this to return a single instance of RemoteSessionData.".',
+			'Get one remote session record (RemoteSession) by id. Fields include thirdpartyid, ticket_id, actionnumber, calllogid, customername, sitename, username, emailaddress, sessionstate, sessionfinished.',
 	},
 	'remoteSessions.list': {
 		riskLevel: 'read',
 		description:
-			'List remote session records (RemoteSession). Halo\'s reference: "Use this to return multiple RemoteSessionData." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List remote session records (RemoteSession). Fields include thirdpartyid, ticket_id, actionnumber, calllogid, customername, sitename, username, emailaddress, sessionstate, sessionfinished. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'reports.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a new Report or update an existing one. To create a Report, send a POST request without an id in the request body. To update an existing Report, include its id. The request body is always an array, even for a single Report. Note: No fields are required when creating. When updating, id is the only required field, and any fields omitted from an update retain their current values. Returns the created or updated Report as a single object, in the same format as GET /api/Report/{id}. Halo returns 201 Created for both create and update. - A create response omits filters, group_id and group_name, and adds permissions_agent. - With _loadreportonly set to true, the response also returns the Report’s data in report.rows and report.table_html, and report.loaded is true. Pass the array as `records`.',
+			'Create a new Report or update an existing one. To create a Report, send a POST request without an id in the request body. To update an existing Report, include its id. The request body is always an array, even for a single Report. Note: No fields are required when creating. When updating, id is the only required field, and any fields omitted from an update retain their current values. Returns the created or updated Report as a single object, in the same format as GET /api/Report/{id}. Halo returns 201 Created for both create and update. - A create response omits filters, group_id and group_name, and adds permissions_agent. - With _loadreportonly set to true, the response also returns the Report’s data in report.rows and report.table_html, and report.loaded is true. Pass the array as `records`. It can publish the report (is_published, publish_type) with an access token anyone holding the link can use (report_access_token), and changes which agents and users can see it.',
 	},
 	'reports.delete': {
 		riskLevel: 'destructive',
@@ -3219,7 +3222,7 @@ export const halopsaEndpointMeta = {
 	'roles.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update role records (Roles). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). It changes the permissions of every agent who holds the role.",
+			"Create or update role records (Roles). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include intent, chargerates, id_int, notes, teams, departments, clients, tickettypes, assetfields, unamecustomfields. It changes the permissions of every agent who holds the role.",
 	},
 	'roles.delete': {
 		riskLevel: 'destructive',
@@ -3229,17 +3232,17 @@ export const halopsaEndpointMeta = {
 	'roles.get': {
 		riskLevel: 'read',
 		description:
-			'Get one role record (Roles) by id. Halo\'s reference: "Use this to return a single instance of NHD_Roles.".',
+			'Get one role record (Roles) by id. Fields include intent, chargerates, id_int, notes, teams, departments, clients, tickettypes, assetfields, unamecustomfields.',
 	},
 	'roles.list': {
 		riskLevel: 'read',
 		description:
-			'List role records (Roles). Halo\'s reference: "Use this to return multiple NHD_Roles.".',
+			'List role records (Roles). Fields include intent, chargerates, id_int, notes, teams, departments, clients, tickettypes, assetfields, unamecustomfields.',
 	},
 	'salesMailboxes.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update sales mailbox records (SalesMailbox). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update sales mailbox records (SalesMailbox). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include type, name, tenantid, applicationid, halointegrator_enabled, halointegrator_lastsync, halointegrator_lasterror, redirect_uri, mailboxes, authorized. It stores the mailbox's OAuth client secret and access and refresh tokens.",
 	},
 	'salesMailboxes.delete': {
 		riskLevel: 'destructive',
@@ -3249,16 +3252,17 @@ export const halopsaEndpointMeta = {
 	'salesMailboxes.get': {
 		riskLevel: 'read',
 		description:
-			'Get one sales mailbox record (SalesMailbox) by id. Halo\'s reference: "Use this to return a single instance of SalesMailbox.".',
+			'Get one sales mailbox record (SalesMailbox) by id. Fields include type, name, tenantid, applicationid, halointegrator_enabled, halointegrator_lastsync, halointegrator_lasterror, redirect_uri, mailboxes, authorized.',
 	},
 	'salesMailboxes.list': {
 		riskLevel: 'read',
-		description: 'List sales mailbox records (SalesMailbox).',
+		description:
+			'List sales mailbox records (SalesMailbox). Fields include type, name, tenantid, applicationid, halointegrator_enabled, halointegrator_lastsync, halointegrator_lasterror, redirect_uri, mailboxes, authorized.',
 	},
 	'salesOrders.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update sales order records (SalesOrder). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Sales orders record what a client ordered.",
+			"Create or update sales order records (SalesOrder). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Sales orders record what a client ordered. Fields include customfields, use, title, ticket_id, user_id, user_name, site_id, site_name, client_id, client_name.",
 	},
 	'salesOrders.delete': {
 		riskLevel: 'destructive',
@@ -3268,32 +3272,32 @@ export const halopsaEndpointMeta = {
 	'salesOrders.get': {
 		riskLevel: 'read',
 		description:
-			'Get one sales order record (SalesOrder) by id. Halo\'s reference: "Use this to return a single instance of OrderHead." Sales orders record what a client ordered.',
+			'Get one sales order record (SalesOrder) by id. Sales orders record what a client ordered. Fields include customfields, use, title, ticket_id, user_id, user_name, site_id, site_name, client_id, client_name.',
 	},
 	'salesOrders.list': {
 		riskLevel: 'read',
 		description:
-			'List sales order records (SalesOrder). Halo\'s reference: "Use this to return multiple OrderHead." Sales orders record what a client ordered. Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List sales order records (SalesOrder). Sales orders record what a client ordered. Fields include page_no, page_size, record_count, salesorders, columns_id, columns_tilehtml, columns. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'schedules.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update schedule records (Schedule). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update schedule records (Schedule). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include startdate, enddate, subject, hours, dailyrecurrencepattern, dailyrecurrencedays, weeklyrecurrenceweeks, endafteramount, rangeofrecurrence, requesttype.",
 	},
 	'schedules.get': {
 		riskLevel: 'read',
 		description:
-			'Get one schedule record (Schedule) by id. Halo\'s reference: "Use this to return a single instance of Schedule.".',
+			'Get one schedule record (Schedule) by id. Fields include startdate, enddate, subject, hours, dailyrecurrencepattern, dailyrecurrencedays, weeklyrecurrenceweeks, endafteramount, rangeofrecurrence, requesttype.',
 	},
 	'schedules.list': {
 		riskLevel: 'read',
 		description:
-			'List schedule records (Schedule). Halo\'s reference: "Use this to return multiple Schedule.".',
+			'List schedule records (Schedule). Fields include startdate, enddate, subject, hours, dailyrecurrencepattern, dailyrecurrencedays, weeklyrecurrenceweeks, endafteramount, rangeofrecurrence, requesttype.',
 	},
 	'serviceCategories.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update service category records (ServiceCategory). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update service category records (ServiceCategory). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, userlevel, seq, important, icon, new_icon, summary, parent_id. It changes which end users see the category's services in the portal (user_access, group_user_access).",
 	},
 	'serviceCategories.delete': {
 		riskLevel: 'destructive',
@@ -3303,32 +3307,31 @@ export const halopsaEndpointMeta = {
 	'serviceCategories.get': {
 		riskLevel: 'read',
 		description:
-			'Get one service category record (ServiceCategory) by id. Halo\'s reference: "Use this to return a single instance of ServiceCategory.".',
+			'Get one service category record (ServiceCategory) by id. Fields include guid, intent, name, userlevel, seq, important, icon, new_icon, summary, parent_id.',
 	},
 	'serviceCategories.list': {
 		riskLevel: 'read',
 		description:
-			'List service category records (ServiceCategory). Halo\'s reference: "Use this to return multiple ServiceCategory.".',
+			'List service category records (ServiceCategory). Fields include guid, intent, name, userlevel, seq, important, icon, new_icon, summary, parent_id.',
 	},
 	'serviceRequestDetails.get': {
 		riskLevel: 'read',
 		description:
-			'Get one service request details record (ServiceRequestDetails) by id. Halo\'s reference: "Use this to return a single instance of ServiceRequestDetails.".',
+			'Get one service request details record (ServiceRequestDetails) by id.',
 	},
 	'serviceRequestDetails.list': {
 		riskLevel: 'read',
 		description:
-			'List service request details records (ServiceRequestDetails). Halo\'s reference: "Use this to return multiple ServiceRequestDetails.".',
+			'List service request details records (ServiceRequestDetails).',
 	},
 	'serviceRestrictions.list': {
 		riskLevel: 'read',
-		description:
-			'List service restriction records (ServiceRestriction). Halo\'s reference: "Use this to return multiple ServiceRestriction.".',
+		description: 'List service restriction records (ServiceRestriction).',
 	},
 	'serviceStatuses.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update service status records (ServiceStatus). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update service status records (ServiceStatus). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include timestamp, end_date, status, message_internal, message_public, ticket_id, who, lastcheck, lastok, lastfailed. message_public is shown to end users on the portal's service status page.",
 	},
 	'serviceStatuses.delete': {
 		riskLevel: 'destructive',
@@ -3338,17 +3341,17 @@ export const halopsaEndpointMeta = {
 	'serviceStatuses.get': {
 		riskLevel: 'read',
 		description:
-			'Get one service status record (ServiceStatus) by id. Halo\'s reference: "Use this to return a single instance of ServStatus.".',
+			'Get one service status record (ServiceStatus) by id. Fields include timestamp, end_date, status, message_internal, message_public, ticket_id, who, lastcheck, lastok, lastfailed.',
 	},
 	'serviceStatuses.list': {
 		riskLevel: 'read',
 		description:
-			'List service status records (ServiceStatus). Halo\'s reference: "Use this to return multiple ServStatus." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List service status records (ServiceStatus). Fields include timestamp, end_date, status, message_internal, message_public, ticket_id, who, lastcheck, lastok, lastfailed. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'services.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update service records (Service). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). The body can email the service's subscribers (send_service_email) or text them.",
+			"Create or update service records (Service). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include sendemailtype, email_subscriber_count, guid, intent, name, display_name, summary, sequence, showinusercatalog, showintechcatalog. The body can email the service's subscribers (send_service_email) or text them.",
 	},
 	'services.delete': {
 		riskLevel: 'destructive',
@@ -3358,17 +3361,17 @@ export const halopsaEndpointMeta = {
 	'services.get': {
 		riskLevel: 'read',
 		description:
-			'Get one service record (Service) by id. Halo\'s reference: "Use this to return a single instance of ServSite.".',
+			'Get one service record (Service) by id. Fields include sendemailtype, email_subscriber_count, guid, intent, name, display_name, summary, sequence, showinusercatalog, showintechcatalog.',
 	},
 	'services.list': {
 		riskLevel: 'read',
 		description:
-			'List service records (Service). Halo\'s reference: "Use this to return multiple ServSite." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List service records (Service). Fields include page_no, page_size, record_count, services. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'sites.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create or update a Site in Halo To create a Site, send a POST request without an id in the request body. To update an existing Site, include its id. The request body is always an array, even for a single Site. Note: Fields that are left out of the request keep their current values. Halo creates a General User with each new Site. Unless they are set in the request, a new Site uses its Client’s colour and tax codes. Returns the created or updated Site as a single object, in the same format as GET /api/Site/{id}, with these differences: - Both responses include users_update, which holds the Site’s General User. - The create response does not include client, client_name, clientsite_name, colour or maincontact_name, and only includes delivery_address and fields when they are sent. - Dates set by the request are returned in UTC with a Z. Pass the array as `records`.',
+			"Create or update a Site in Halo To create a Site, send a POST request without an id in the request body. To update an existing Site, include its id. The request body is always an array, even for a single Site. Note: Fields that are left out of the request keep their current values. Halo creates a General User with each new Site. Unless they are set in the request, a new Site uses its Client’s colour and tax codes. Returns the created or updated Site as a single object, in the same format as GET /api/Site/{id}, with these differences: - Both responses include users_update, which holds the Site’s General User. - The create response does not include client, client_name, clientsite_name, colour or maincontact_name, and only includes delivery_address and fields when they are sent. - Dates set by the request are returned in UTC with a Z. Pass the array as `records`. The body can send the new site contact a welcome email (newsite_sendwelcomeemail), store a remote-access password (teamviewerpassword) and delete the site's contacts (delete_site_contacts).",
 	},
 	'sites.delete': {
 		riskLevel: 'destructive',
@@ -3389,7 +3392,7 @@ export const halopsaEndpointMeta = {
 	'slas.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update SLA records (SLA). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). SLAs set response and resolution targets for tickets.",
+			"Create or update SLA records (SLA). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). SLAs set response and resolution targets for tickets. Fields include guid, intent, name, hoursaretechslocaltime, workday_id, workday_guid, responsereset, autoreleaseoption, workdays, priorities.",
 	},
 	'slas.delete': {
 		riskLevel: 'destructive',
@@ -3399,22 +3402,21 @@ export const halopsaEndpointMeta = {
 	'slas.get': {
 		riskLevel: 'read',
 		description:
-			'Get one SLA record (SLA) by id. Halo\'s reference: "Use this to return a single instance of SlaHead." SLAs set response and resolution targets for tickets.',
+			'Get one SLA record (SLA) by id. SLAs set response and resolution targets for tickets. Fields include guid, intent, name, hoursaretechslocaltime, workday_id, workday_guid, responsereset, autoreleaseoption, workdays, priorities.',
 	},
 	'slas.list': {
 		riskLevel: 'read',
 		description:
-			'List SLA records (SLA). Halo\'s reference: "Use this to return multiple SlaHead." SLAs set response and resolution targets for tickets.',
+			'List SLA records (SLA). SLAs set response and resolution targets for tickets. Fields include guid, intent, name, hoursaretechslocaltime, workday_id, workday_guid, responsereset, autoreleaseoption, workdays, priorities.',
 	},
 	'softwareLicenceRoles.list': {
 		riskLevel: 'read',
-		description:
-			'List software licence role records (SoftwareLicenceRole). Halo\'s reference: "Use this to return multiple LicenceRole.".',
+		description: 'List software licence role records (SoftwareLicenceRole).',
 	},
 	'softwareLicences.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a new Licence/Subscription or update an existing one. To create a Licence/Subscription, send a POST request without an id in the request body. To update an existing Licence/Subscription, include its id. The request body is always an array, even for a single Licence/Subscription. Note: When creating a Licence/Subscription, name and client_id are the only required fields. When updating, id is the only required field, and any fields omitted from an update retain their current values. Both Licences and Subscriptions are created and accessed through this endpoint. For the difference between the two in Halo, see the guide: Licences/Subscriptions Overview. Returns the created or updated Licence/Subscription as a single object, in the same format as GET /api/SoftwareLicence/{id}. Halo returns 201 Created for both create and update. - A create response may not include client_name. Pass the array as `records`.',
+			'Create a new Licence/Subscription or update an existing one. To create a Licence/Subscription, send a POST request without an id in the request body. To update an existing Licence/Subscription, include its id. The request body is always an array, even for a single Licence/Subscription. Note: When creating a Licence/Subscription, name and client_id are the only required fields. When updating, id is the only required field, and any fields omitted from an update retain their current values. Both Licences and Subscriptions are created and accessed through this endpoint. For the difference between the two in Halo, see the guide: Licences/Subscriptions Overview. Returns the created or updated Licence/Subscription as a single object, in the same format as GET /api/SoftwareLicence/{id}. Halo returns 201 Created for both create and update. - A create response may not include client_name. Pass the array as `records`. `deleted` removes the licence.',
 	},
 	'softwareLicences.delete': {
 		riskLevel: 'destructive',
@@ -3435,7 +3437,7 @@ export const halopsaEndpointMeta = {
 	'statuses.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update status records (Status). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Ticket statuses.",
+			"Create or update status records (Status). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Ticket statuses. Fields include guid, intent, name, shortname, type, sequence, colour, slaaction, ticket_count, showonquickchange.",
 	},
 	'statuses.delete': {
 		riskLevel: 'destructive',
@@ -3445,17 +3447,17 @@ export const halopsaEndpointMeta = {
 	'statuses.get': {
 		riskLevel: 'read',
 		description:
-			'Get one status record (Status) by id. Halo\'s reference: "Use this to return a single instance of TStatus." Ticket statuses.',
+			'Get one status record (Status) by id. Ticket statuses. Fields include guid, intent, name, shortname, type, sequence, colour, slaaction, ticket_count, showonquickchange.',
 	},
 	'statuses.list': {
 		riskLevel: 'read',
 		description:
-			'List status records (Status). Halo\'s reference: "Use this to return multiple TStatus." Ticket statuses.',
+			'List status records (Status). Ticket statuses. Fields include guid, intent, name, shortname, type, sequence, colour, slaaction, ticket_count, showonquickchange.',
 	},
 	'supplierContracts.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update supplier contract records (SupplierContract). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update supplier contract records (SupplierContract). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include started, expired, ref, contract_description, supplier_id, supplier_name, contact_1, contact_2, contact_3, sla_id.",
 	},
 	'supplierContracts.delete': {
 		riskLevel: 'destructive',
@@ -3466,17 +3468,17 @@ export const halopsaEndpointMeta = {
 	'supplierContracts.get': {
 		riskLevel: 'read',
 		description:
-			'Get one supplier contract record (SupplierContract) by id. Halo\'s reference: "Use this to return a single instance of Contract.".',
+			'Get one supplier contract record (SupplierContract) by id. Fields include started, expired, ref, contract_description, supplier_id, supplier_name, contact_1, contact_2, contact_3, sla_id.',
 	},
 	'supplierContracts.list': {
 		riskLevel: 'read',
 		description:
-			'List supplier contract records (SupplierContract). Halo\'s reference: "Use this to return multiple Contract." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List supplier contract records (SupplierContract). Fields include page_no, page_size, record_count, contracts, columns_id, columns_tilehtml, columns. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'suppliers.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a new Supplier or update an existing one To create a Supplier, send a POST request without an id in the request body. To update an existing Supplier, include its id. The request body is always an array, even for a single Supplier. Note: When creating a Supplier, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. Returns the created or updated Supplier as a single object, in the same format as GET /api/Supplier/{id}, with these differences: - A create response does not include toplevel_name or contract_count. - An update response does not include customfields. Their values are kept; use GET /api/Supplier/{id} to see them. Pass the array as `records`.',
+			"Create a new Supplier or update an existing one To create a Supplier, send a POST request without an id in the request body. To update an existing Supplier, include its id. The request body is always an array, even for a single Supplier. Note: When creating a Supplier, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. Returns the created or updated Supplier as a single object, in the same format as GET /api/Supplier/{id}, with these differences: - A create response does not include toplevel_name or contract_count. - An update response does not include customfields. Their values are kept; use GET /api/Supplier/{id} to see them. Pass the array as `records`. It stores the supplier's credentials (portal and service desk passwords, API client secret, Jira and ServiceNow keys and webhook secrets) and can give it API access (allow_api_access).",
 	},
 	'suppliers.delete': {
 		riskLevel: 'destructive',
@@ -3497,7 +3499,7 @@ export const halopsaEndpointMeta = {
 	'tags.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update tag records (Tags). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update tag records (Tags). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include text, add_to_kbid, add_to_ctid, add_to_stid, add_to_stdid, type.",
 	},
 	'tags.delete': {
 		riskLevel: 'destructive',
@@ -3507,16 +3509,17 @@ export const halopsaEndpointMeta = {
 	'tags.get': {
 		riskLevel: 'read',
 		description:
-			'Get one tag record (Tags) by id. Halo\'s reference: "Use this to return a single instance of Tag.".',
+			'Get one tag record (Tags) by id. Fields include text, add_to_kbid, add_to_ctid, add_to_stid, add_to_stdid, type.',
 	},
 	'tags.list': {
 		riskLevel: 'read',
-		description: 'List tag records (Tags).',
+		description:
+			'List tag records (Tags). Fields include text, add_to_kbid, add_to_ctid, add_to_stid, add_to_stdid, type.',
 	},
 	'taxes.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update tax records (Tax). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update tax records (Tax). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, code, value, thirdparty_tax_rates, xero_tenant_id, xero_tenant_name, third_party_desc, is_composite, linked_rates, xerotaxrate.",
 	},
 	'taxes.delete': {
 		riskLevel: 'destructive',
@@ -3526,12 +3529,12 @@ export const halopsaEndpointMeta = {
 	'taxes.get': {
 		riskLevel: 'read',
 		description:
-			'Get one tax record (Tax) by id. Halo\'s reference: "Use this to return a single instance of Tax.".',
+			'Get one tax record (Tax) by id. Fields include name, code, value, thirdparty_tax_rates, xero_tenant_id, xero_tenant_name, third_party_desc, is_composite, linked_rates, xerotaxrate.',
 	},
 	'taxes.list': {
 		riskLevel: 'read',
 		description:
-			'List tax records (Tax). Halo\'s reference: "Use this to return multiple Tax.".',
+			'List tax records (Tax). Fields include name, code, value, thirdparty_tax_rates, xero_tenant_id, xero_tenant_name, third_party_desc, is_composite, linked_rates, xerotaxrate.',
 	},
 	'teams.createOrUpdate': {
 		riskLevel: 'destructive',
@@ -3557,7 +3560,7 @@ export const halopsaEndpointMeta = {
 	'templates.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update template records (Template). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). A template saved with _sendnow sends its email now.",
+			"Create or update template records (Template). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include projecttimebudget, projectmoneybudget, guid, intent, name, type, domain, group_id, restriction_type, restrictto_department_id. A template saved with _sendnow sends its email now.",
 	},
 	'templates.delete': {
 		riskLevel: 'destructive',
@@ -3567,32 +3570,32 @@ export const halopsaEndpointMeta = {
 	'templates.get': {
 		riskLevel: 'read',
 		description:
-			'Get one template record (Template) by id. Halo\'s reference: "Use this to return a single instance of StdRequest.".',
+			'Get one template record (Template) by id. Fields include projecttimebudget, projectmoneybudget, guid, intent, name, type, domain, group_id, restriction_type, restrictto_department_id.',
 	},
 	'templates.list': {
 		riskLevel: 'read',
 		description:
-			'List template records (Template). Halo\'s reference: "Use this to return multiple StdRequest." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List template records (Template). Fields include projecttimebudget, projectmoneybudget, guid, intent, name, type, domain, group_id, restriction_type, restrictto_department_id. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'ticketApprovals.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update ticket approval records (TicketApproval). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). It records an approval decision, which moves the ticket on and notifies the people involved.",
+			"Create or update ticket approval records (TicketApproval). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include ticket_id, purchase_order_id, purchase_order_ref, quote_id, quote_ref, startdate_timezone, startdate_with_timezone, targetdate_timezone, targetdate_with_timezone, invoice_id. It records an approval decision, which moves the ticket on and notifies the people involved.",
 	},
 	'ticketApprovals.get': {
 		riskLevel: 'read',
 		description:
-			'Get one ticket approval record (TicketApproval) by id. Halo\'s reference: "Use this to return a single instance of FaultApproval.". An approval is keyed by its ticket id and seq: pass the ticket id as id (live: 400 "Seq not specified" without seq).',
+			'Get one ticket approval record (TicketApproval) by id. Fields include ticket_id, purchase_order_id, purchase_order_ref, quote_id, quote_ref, startdate_timezone, startdate_with_timezone, targetdate_timezone, targetdate_with_timezone, invoice_id. An approval is keyed by its ticket id and seq: pass the ticket id as id (live: 400 "Seq not specified" without seq).',
 	},
 	'ticketApprovals.list': {
 		riskLevel: 'read',
 		description:
-			'List ticket approval records (TicketApproval). Halo\'s reference: "Use this to return multiple FaultApproval.".',
+			'List ticket approval records (TicketApproval). Fields include ticket_id, purchase_order_id, purchase_order_ref, quote_id, quote_ref, startdate_timezone, startdate_with_timezone, targetdate_timezone, targetdate_with_timezone, invoice_id.',
 	},
 	'ticketAreas.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update ticket area records (TicketArea). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update ticket area records (TicketArea). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, sequence, entity_singular, entity_plural, icon, default_filter_id, default_filter_name, default_view.",
 	},
 	'ticketAreas.delete': {
 		riskLevel: 'destructive',
@@ -3602,26 +3605,27 @@ export const halopsaEndpointMeta = {
 	'ticketAreas.get': {
 		riskLevel: 'read',
 		description:
-			'Get one ticket area record (TicketArea) by id. Halo\'s reference: "Use this to return a single instance of TicketArea.".',
+			'Get one ticket area record (TicketArea) by id. Fields include guid, intent, name, sequence, entity_singular, entity_plural, icon, default_filter_id, default_filter_name, default_view.',
 	},
 	'ticketAreas.list': {
 		riskLevel: 'read',
-		description: 'List ticket area records (TicketArea).',
+		description:
+			'List ticket area records (TicketArea). Fields include guid, intent, name, sequence, entity_singular, entity_plural, icon, default_filter_id, default_filter_name, default_view.',
 	},
 	'ticketForecasts.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update ticket time forecast records (FaultsForecasting). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update ticket time forecast records (FaultsForecasting). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include agent_id, ticket_id, date, hours.",
 	},
 	'ticketForecasts.get': {
 		riskLevel: 'read',
 		description:
-			'Get one ticket time forecast record (FaultsForecasting) by id. Halo\'s reference: "Use this to return a single instance of FaultsForecasting.".',
+			'Get one ticket time forecast record (FaultsForecasting) by id. Fields include agent_id, ticket_id, date, hours.',
 	},
 	'ticketRules.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update ticket rule records (TicketRules). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update ticket rule records (TicketRules). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, precedence, use, stopmatching, new_agent_id, new_agent_name, new_agent_thirdparty_id, new_team.",
 	},
 	'ticketRules.delete': {
 		riskLevel: 'destructive',
@@ -3631,22 +3635,22 @@ export const halopsaEndpointMeta = {
 	'ticketRules.get': {
 		riskLevel: 'read',
 		description:
-			'Get one ticket rule record (TicketRules) by id. Halo\'s reference: "Use this to return a single instance of Autoassign.".',
+			'Get one ticket rule record (TicketRules) by id. Fields include guid, intent, name, precedence, use, stopmatching, new_agent_id, new_agent_name, new_agent_thirdparty_id, new_team.',
 	},
 	'ticketRules.list': {
 		riskLevel: 'read',
 		description:
-			'List ticket rule records (TicketRules). Halo\'s reference: "Use this to return multiple Autoassign.".',
+			'List ticket rule records (TicketRules). Fields include guid, intent, name, precedence, use, stopmatching, new_agent_id, new_agent_name, new_agent_thirdparty_id, new_team.',
 	},
 	'ticketTypeFields.list': {
 		riskLevel: 'read',
 		description:
-			'List ticket type field records (TicketTypeField). Halo\'s reference: "Use this to return multiple RequestTypeField.".',
+			'List ticket type field records (TicketTypeField). Fields include copytochildonupdate, rtid, usage, fieldid, fieldguid, seq, tableid, tableguid, groupid, groupguid.',
 	},
 	'ticketTypeGroups.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update ticket type group records (TicketTypeGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update ticket type group records (TicketTypeGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, fields.",
 	},
 	'ticketTypeGroups.delete': {
 		riskLevel: 'destructive',
@@ -3656,16 +3660,17 @@ export const halopsaEndpointMeta = {
 	'ticketTypeGroups.get': {
 		riskLevel: 'read',
 		description:
-			'Get one ticket type group record (TicketTypeGroup) by id. Halo\'s reference: "Use this to return a single instance of RequestTypeGroup.".',
+			'Get one ticket type group record (TicketTypeGroup) by id. Fields include guid, intent, name, fields.',
 	},
 	'ticketTypeGroups.list': {
 		riskLevel: 'read',
-		description: 'List ticket type group records (TicketTypeGroup).',
+		description:
+			'List ticket type group records (TicketTypeGroup). Fields include guid, intent, name, fields.',
 	},
 	'ticketTypes.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create or update Ticket Types in Halo. To create a Ticket Type, send a POST request without an id in the request body. To update an existing Ticket Type, include its id. The request body is always an array, even for a single Ticket Type. Note: When creating a Ticket Type, the fields marked Required if creating in the body parameters must be included. When updating, id is the only required field, any fields omitted from an update retain their current values. Returns the created or updated Ticket Type as a single object, in the same format as GET /api/TicketType/{id}. - Halo returns 201 Created for both create and update. - Use fieldid to identify fields. - Boolean fields with a value of false, such as agentscanselect, may be omitted from the response. - See GET /api/TicketType/{id} for Ticket Type client restrictions. Pass the array as `records`.',
+			'Create or update Ticket Types in Halo. To create a Ticket Type, send a POST request without an id in the request body. To update an existing Ticket Type, include its id. The request body is always an array, even for a single Ticket Type. Note: When creating a Ticket Type, the fields marked Required if creating in the body parameters must be included. When updating, id is the only required field, any fields omitted from an update retain their current values. Returns the created or updated Ticket Type as a single object, in the same format as GET /api/TicketType/{id}. - Halo returns 201 Created for both create and update. - Use fieldid to identify fields. - Boolean fields with a value of false, such as agentscanselect, may be omitted from the response. - See GET /api/TicketType/{id} for Ticket Type client restrictions. Pass the array as `records`. It can let anyone log tickets of this type without signing in (allow_anonymous_logging, anonymouscanlog) and changes which end-user roles can use it (enduser_role_ids).',
 	},
 	'ticketTypes.delete': {
 		riskLevel: 'destructive',
@@ -3707,7 +3712,7 @@ export const halopsaEndpointMeta = {
 	'timesheetEvents.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update timesheet event records (TimesheetEvent). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update timesheet event records (TimesheetEvent). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include event_type, subject, start_date, end_date, timetaken, agent_id, break_type, break_note, shift_apid, ticket_id.",
 	},
 	'timesheetEvents.delete': {
 		riskLevel: 'destructive',
@@ -3717,47 +3722,46 @@ export const halopsaEndpointMeta = {
 	'timesheetEvents.get': {
 		riskLevel: 'read',
 		description:
-			'Get one timesheet event record (TimesheetEvent) by id. Halo\'s reference: "Use this to return a single instance of TimesheetEvent.".',
+			'Get one timesheet event record (TimesheetEvent) by id. Fields include event_type, subject, start_date, end_date, timetaken, agent_id, break_type, break_note, shift_apid, ticket_id.',
 	},
 	'timesheetEvents.list': {
 		riskLevel: 'read',
 		description:
-			'List timesheet event records (TimesheetEvent). Halo\'s reference: "Use this to return multiple TimesheetEvent.".',
+			'List timesheet event records (TimesheetEvent). Fields include event_type, subject, start_date, end_date, timetaken, agent_id, break_type, break_note, shift_apid, ticket_id.',
 	},
 	'timesheets.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update timesheet records (Timesheet). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). An agent's timesheet for a day.",
+			"Create or update timesheet records (Timesheet). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). An agent's timesheet for a day. Fields include agent_id, agent_name, colour, date, start_time, end_time, estimated_start_time, estimated_end_time, target_hours, actual_hours. It can submit, approve or revert the approval of an agent's timesheet (_submitapproval, _approve, _revertapproval), which feeds billing and pay.",
 	},
 	'timesheets.get': {
 		riskLevel: 'read',
 		description:
-			'Get one timesheet record (Timesheet) by id. Halo\'s reference: "Use this to return a single instance of Timesheet." An agent\'s timesheet for a day.',
+			"Get one timesheet record (Timesheet) by id. An agent's timesheet for a day. Fields include agent_id, agent_name, colour, date, start_time, end_time, estimated_start_time, estimated_end_time, target_hours, actual_hours.",
 	},
 	'timesheets.list': {
 		riskLevel: 'read',
 		description:
-			"List timesheet records (Timesheet). An agent's timesheet for a day.",
+			"List timesheet records (Timesheet). An agent's timesheet for a day. Fields include agent_id, agent_name, colour, date, start_time, end_time, estimated_start_time, estimated_end_time, target_hours, actual_hours.",
 	},
 	'timeslots.list': {
 		riskLevel: 'read',
-		description:
-			'List timeslot records (Timeslot). Halo\'s reference: "Use this to return multiple Timeslot.".',
+		description: 'List timeslot records (Timeslot).',
 	},
 	'toDos.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update to do records (ToDo). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update to do records (ToDo). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include ticket_id, done, done_by_id, done_by_name, text, start_date, end_date, actual_start, actual_end, sequence.",
 	},
 	'toDos.list': {
 		riskLevel: 'read',
 		description:
-			'List to do records (ToDo). Halo\'s reference: "Use this to return multiple FaultToDo.".',
+			'List to do records (ToDo). Fields include ticket_id, done, done_by_id, done_by_name, text, start_date, end_date, actual_start, actual_end, sequence.',
 	},
 	'topLevels.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or update top level records (TopLevel). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Top levels group clients at the top of Halo's client tree.",
+			"Create or update top level records (TopLevel). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Top levels group clients at the top of Halo's client tree. Fields include toplevel_mailbox_override, guid, intent, name, accounts_override_mailbox, concurrent_lic_limit, parentid, notes, kashflowurl, kashflowusername. It stores a KashFlow password (kashflowpassword) and can delete the agents and users under the top level (delete_agents, delete_users).",
 	},
 	'topLevels.delete': {
 		riskLevel: 'destructive',
@@ -3767,22 +3771,22 @@ export const halopsaEndpointMeta = {
 	'topLevels.get': {
 		riskLevel: 'read',
 		description:
-			'Get one top level record (TopLevel) by id. Halo\'s reference: "Use this to return a single instance of Tree." Top levels group clients at the top of Halo\'s client tree.',
+			"Get one top level record (TopLevel) by id. Top levels group clients at the top of Halo's client tree. Fields include toplevel_mailbox_override, guid, intent, name, accounts_override_mailbox, concurrent_lic_limit, parentid, notes, kashflowurl, kashflowusername.",
 	},
 	'topLevels.list': {
 		riskLevel: 'read',
 		description:
-			'List top level records (TopLevel). Halo\'s reference: "Use this to return multiple Tree." Top levels group clients at the top of Halo\'s client tree. Page with pageinate, page_size and page_no; count caps the records returned.',
+			"List top level records (TopLevel). Top levels group clients at the top of Halo's client tree. Fields include toplevel_mailbox_override, guid, intent, name, accounts_override_mailbox, concurrent_lic_limit, parentid, notes, kashflowurl, kashflowusername. Page with pageinate, page_size and page_no; count caps the records returned.",
 	},
 	'userChanges.list': {
 		riskLevel: 'read',
 		description:
-			'List user change records (UserChange). Halo\'s reference: "Use this to return multiple UserChange." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List user change records (UserChange). Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'userRoles.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update user role records (UserRoles). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). It changes the permissions of every user who holds the role.",
+			"Create or update user role records (UserRoles). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, isimportantcontact2, showmeonly, ischangeapprover2, ispoapprover, web_access_level, canadd, canviewopps, allowviewsitedocs. It changes the permissions of every user who holds the role.",
 	},
 	'userRoles.delete': {
 		riskLevel: 'destructive',
@@ -3792,11 +3796,12 @@ export const halopsaEndpointMeta = {
 	'userRoles.get': {
 		riskLevel: 'read',
 		description:
-			'Get one user role record (UserRoles) by id. Halo\'s reference: "Use this to return a single instance of UserRoles.".',
+			'Get one user role record (UserRoles) by id. Fields include guid, intent, isimportantcontact2, showmeonly, ischangeapprover2, ispoapprover, web_access_level, canadd, canviewopps, allowviewsitedocs.',
 	},
 	'userRoles.list': {
 		riskLevel: 'read',
-		description: 'List user role records (UserRoles).',
+		description:
+			'List user role records (UserRoles). Fields include guid, intent, isimportantcontact2, showmeonly, ischangeapprover2, ispoapprover, web_access_level, canadd, canviewopps, allowviewsitedocs.',
 	},
 	'users.createOrUpdate': {
 		riskLevel: 'destructive',
@@ -3822,7 +3827,7 @@ export const halopsaEndpointMeta = {
 	'viewColumns.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update view column records (ViewColumns). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update view column records (ViewColumns). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, tile_html, columns, card_html, calendar_event_title, linked_dashboard_id, use_dashboard, include_children.",
 	},
 	'viewColumns.delete': {
 		riskLevel: 'destructive',
@@ -3832,17 +3837,17 @@ export const halopsaEndpointMeta = {
 	'viewColumns.get': {
 		riskLevel: 'read',
 		description:
-			'Get one view column record (ViewColumns) by id. Halo\'s reference: "Use this to return a single instance of ViewColumns.".',
+			'Get one view column record (ViewColumns) by id. Fields include guid, intent, name, tile_html, columns, card_html, calendar_event_title, linked_dashboard_id, use_dashboard, include_children.',
 	},
 	'viewColumns.list': {
 		riskLevel: 'read',
 		description:
-			'List view column records (ViewColumns). Halo\'s reference: "Use this to return multiple ViewColumns.".',
+			'List view column records (ViewColumns). Fields include guid, intent, name, tile_html, columns, card_html, calendar_event_title, linked_dashboard_id, use_dashboard, include_children.',
 	},
 	'viewFilters.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update view filter records (ViewFilter). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update view filter records (ViewFilter). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, agent_id, team_id, type, type_name, sys_id, show_on_portal, filters.",
 	},
 	'viewFilters.delete': {
 		riskLevel: 'destructive',
@@ -3852,17 +3857,17 @@ export const halopsaEndpointMeta = {
 	'viewFilters.get': {
 		riskLevel: 'read',
 		description:
-			'Get one view filter record (ViewFilter) by id. Halo\'s reference: "Use this to return a single instance of ViewFilter.".',
+			'Get one view filter record (ViewFilter) by id. Fields include guid, intent, name, agent_id, team_id, type, type_name, sys_id, show_on_portal, filters.',
 	},
 	'viewFilters.list': {
 		riskLevel: 'read',
 		description:
-			'List view filter records (ViewFilter). Halo\'s reference: "Use this to return multiple ViewFilter.".',
+			'List view filter records (ViewFilter). Fields include guid, intent, name, agent_id, team_id, type, type_name, sys_id, show_on_portal, filters.',
 	},
 	'viewListGroups.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update view list group records (ViewListGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update view list group records (ViewListGroup). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include name, sequence, type, collapsed, type_name.",
 	},
 	'viewListGroups.delete': {
 		riskLevel: 'destructive',
@@ -3872,17 +3877,17 @@ export const halopsaEndpointMeta = {
 	'viewListGroups.get': {
 		riskLevel: 'read',
 		description:
-			'Get one view list group record (ViewListGroup) by id. Halo\'s reference: "Use this to return a single instance of ViewListGroup.".',
+			'Get one view list group record (ViewListGroup) by id. Fields include name, sequence, type, collapsed, type_name.',
 	},
 	'viewListGroups.list': {
 		riskLevel: 'read',
 		description:
-			'List view list group records (ViewListGroup). Halo\'s reference: "Use this to return multiple ViewListGroup.".',
+			'List view list group records (ViewListGroup). Fields include name, sequence, type, collapsed, type_name.',
 	},
 	'viewLists.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update view list records (ViewLists). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update view list records (ViewLists). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, use, agent_id, team_id, type, type_name, sequence, showcounts.",
 	},
 	'viewLists.delete': {
 		riskLevel: 'destructive',
@@ -3892,32 +3897,32 @@ export const halopsaEndpointMeta = {
 	'viewLists.get': {
 		riskLevel: 'read',
 		description:
-			'Get one view list record (ViewLists) by id. Halo\'s reference: "Use this to return a single instance of ViewLists.".',
+			'Get one view list record (ViewLists) by id. Fields include guid, intent, name, use, agent_id, team_id, type, type_name, sequence, showcounts.',
 	},
 	'viewLists.list': {
 		riskLevel: 'read',
 		description:
-			'List view list records (ViewLists). Halo\'s reference: "Use this to return multiple ViewLists.".',
+			'List view list records (ViewLists). Fields include guid, intent, name, use, agent_id, team_id, type, type_name, sequence, showcounts.',
 	},
 	'webhookEvents.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update webhook event records (WebhookEvent). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update webhook event records (WebhookEvent). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include webhook_id, integration_method_id, integation_method_name, notification_id, timestamp, status, duration, requestheaders, requestbody, responsestatus.",
 	},
 	'webhookEvents.get': {
 		riskLevel: 'read',
 		description:
-			'Get one webhook event record (WebhookEvent) by id. Halo\'s reference: "Use this to return a single instance of WebhookEvent.".',
+			'Get one webhook event record (WebhookEvent) by id. Fields include webhook_id, integration_method_id, integation_method_name, notification_id, timestamp, status, duration, requestheaders, requestbody, responsestatus.',
 	},
 	'webhookEvents.list': {
 		riskLevel: 'read',
 		description:
-			'List webhook event records (WebhookEvent). Halo\'s reference: "Use this to return multiple WebhookEvent." Page with pageinate, page_size and page_no; count caps the records returned.',
+			'List webhook event records (WebhookEvent). Fields include webhook_id, integration_method_id, integation_method_name, notification_id, timestamp, status, duration, requestheaders, requestbody, responsestatus. Page with pageinate, page_size and page_no; count caps the records returned.',
 	},
 	'webhooks.createOrUpdate': {
 		riskLevel: 'destructive',
 		description:
-			"Create or update webhook records (Webhook). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Outgoing webhooks Halo sends when events happen. Halo starts sending the selected events' records to the webhook's payload URL.",
+			"Create or update webhook records (Webhook). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Outgoing webhooks Halo sends when events happen. Fields include intent, name, type, url, content_type, authentication_type, method, basic_username, certificate_id, certificate_name. Halo starts sending the selected events' records to the webhook's payload URL, and it stores the webhook's Basic password (basic_password).",
 	},
 	'webhooks.delete': {
 		riskLevel: 'destructive',
@@ -3927,17 +3932,17 @@ export const halopsaEndpointMeta = {
 	'webhooks.get': {
 		riskLevel: 'read',
 		description:
-			'Get one webhook record (Webhook) by id. Halo\'s reference: "Use this to return a single instance of Webhook." Outgoing webhooks Halo sends when events happen.',
+			'Get one webhook record (Webhook) by id. Outgoing webhooks Halo sends when events happen. Fields include intent, name, type, url, content_type, authentication_type, method, basic_username, certificate_id, certificate_name.',
 	},
 	'webhooks.list': {
 		riskLevel: 'read',
 		description:
-			'List webhook records (Webhook). Halo\'s reference: "Use this to return multiple Webhook." Outgoing webhooks Halo sends when events happen.',
+			'List webhook records (Webhook). Outgoing webhooks Halo sends when events happen. Fields include intent, name, type, url, content_type, authentication_type, method, basic_username, certificate_id, certificate_name.',
 	},
 	'workdays.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update workday records (Workday). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update workday records (Workday). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, name, summary, timezone, start, end, incmonday, inctuesday, incwednesday.",
 	},
 	'workdays.delete': {
 		riskLevel: 'destructive',
@@ -3947,22 +3952,21 @@ export const halopsaEndpointMeta = {
 	'workdays.get': {
 		riskLevel: 'read',
 		description:
-			'Get one workday record (Workday) by id. Halo\'s reference: "Use this to return a single instance of Workdays.".',
+			'Get one workday record (Workday) by id. Fields include guid, intent, name, summary, timezone, start, end, incmonday, inctuesday, incwednesday.',
 	},
 	'workdays.list': {
 		riskLevel: 'read',
 		description:
-			'List workday records (Workday). Halo\'s reference: "Use this to return multiple Workdays.".',
+			'List workday records (Workday). Fields include guid, intent, name, summary, timezone, start, end, incmonday, inctuesday, incwednesday.',
 	},
 	'workflowSteps.list': {
 		riskLevel: 'read',
-		description:
-			'List workflow step records (workflowstep). Halo\'s reference: "Use this to return multiple FlowDetail.".',
+		description: 'List workflow step records (workflowstep).',
 	},
 	'workflows.createOrUpdate': {
 		riskLevel: 'write',
 		description:
-			"Create or update workflow records (Workflow). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
+			"Create or update workflow records (Workflow). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include guid, intent, delete_targets, name, note, notinuse, flow_chart_json, steps, always_allow_actions, active.",
 	},
 	'workflows.delete': {
 		riskLevel: 'destructive',
@@ -3972,16 +3976,15 @@ export const halopsaEndpointMeta = {
 	'workflows.get': {
 		riskLevel: 'read',
 		description:
-			'Get one workflow record (Workflow) by id. Halo\'s reference: "Use this to return a single instance of FlowHeader.".',
+			'Get one workflow record (Workflow) by id. Fields include guid, intent, delete_targets, name, note, notinuse, flow_chart_json, steps, always_allow_actions, active.',
 	},
 	'workflows.list': {
 		riskLevel: 'read',
 		description:
-			'List workflow records (Workflow). Halo\'s reference: "Use this to return multiple FlowHeader.".',
+			'List workflow records (Workflow). Fields include guid, intent, delete_targets, name, note, notinuse, flow_chart_json, steps, always_allow_actions, active.',
 	},
 	'xtypeRoles.list': {
 		riskLevel: 'read',
-		description:
-			'List xtype role records (XtypeRole). Halo\'s reference: "Use this to return multiple XTypeRole.".',
+		description: 'List xtype role records (XtypeRole).',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof halopsaEndpointsNested>;

@@ -437,6 +437,97 @@ describe('HaloPSA API, literal docs examples', () => {
 		expect(hook).toMatchObject({ basic_username: 'halo' });
 	});
 
+	it('drops integration keys, OAuth codes and link keys, and keeps a record key', async () => {
+		respond([
+			[
+				200,
+				{
+					id: 2155,
+					summary: 'Printer offline',
+					_validation_key: 'f2a91c7e44b0',
+					product_key: 'VK7JG-NPHTM-C97JM-9MPGT-3V66T',
+					recaptcha_token: '03AFcWeA6x',
+				},
+			],
+			[
+				200,
+				{
+					id: 4,
+					name: 'Jamie Patel',
+					new_ncentral_key: 'ncentral-jwt-55c1',
+					oauth_code_verifier: 'pkce-verifier-8e2f',
+					agent_integration_credentials: [
+						{ integration: 'Splashtop', token: 'st-91' },
+					],
+				},
+			],
+			[
+				200,
+				{ id: 9, ticket_id: 2155, key: 'b7f1d2c9-0a3e-4f55-8c21-6e9a7d4b1f03' },
+			],
+			[
+				200,
+				{
+					id: 12,
+					name: 'Acme Corporation',
+					key: 3,
+					new_servicenowkey: 'snow-key-17',
+				},
+			],
+		]);
+		const key = await boundKey();
+		await expect(
+			createHaloPSAOperation('tickets.get')(context(key), { id: 2155 }),
+		).resolves.toEqual({ id: 2155, summary: 'Printer offline' });
+		await expect(
+			createHaloPSAOperation('agents.get')(context(key), { id: 4 }),
+		).resolves.toEqual({ id: 4, name: 'Jamie Patel' });
+		await expect(
+			createHaloPSAOperation('closureConfirmations.get')(context(key), {
+				id: 9,
+			}),
+		).resolves.toEqual({ id: 9, ticket_id: 2155 });
+		await expect(
+			createHaloPSAOperation('clients.get')(context(key), { id: 12 }),
+		).resolves.toEqual({ id: 12, name: 'Acme Corporation', key: 3 });
+	});
+
+	it('needs approval for writes that set credentials, publish, approve, take payments or delete by flag', () => {
+		const meta = halopsa().endpointMeta as Record<
+			string,
+			{ riskLevel: string }
+		>;
+		for (const id of [
+			'sites.createOrUpdate',
+			'assets.createOrUpdate',
+			'reports.createOrUpdate',
+			'dashboardLinks.createOrUpdate',
+			'salesMailboxes.createOrUpdate',
+			'suppliers.createOrUpdate',
+			'chatProfiles.createOrUpdate',
+			'topLevels.createOrUpdate',
+			'fields.createOrUpdate',
+			'fieldInfo.createOrUpdate',
+			'items.createOrUpdate',
+			'invoicePayments.createOrUpdate',
+			'quotations.createOrUpdate',
+			'purchaseOrders.createOrUpdate',
+			'externalLinks.createOrUpdate',
+			'kbArticles.createOrUpdate',
+			'timesheets.createOrUpdate',
+			'customTables.createOrUpdate',
+		]) {
+			expect([id, meta[id]?.riskLevel]).toEqual([id, 'destructive']);
+		}
+		for (const id of [
+			'tags.createOrUpdate',
+			'statuses.createOrUpdate',
+			'slas.createOrUpdate',
+		]) {
+			expect([id, meta[id]?.riskLevel]).toEqual([id, 'write']);
+		}
+	});
+
 	it('downloads an attachment as a file', async () => {
 		respond([[200, new Uint8Array([37, 80, 68, 70]), 'application/pdf']]);
 		const file = await createHaloPSAOperation('attachments.get')(
