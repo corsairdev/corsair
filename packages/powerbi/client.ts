@@ -543,7 +543,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 const MAX_ERROR_TEXT_LENGTH = 4096;
 
 const EMAIL_ADDRESS =
-	/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi;
+	/(?<![A-Z0-9.!#$%&'*+\/=?^_`{|}~-])[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi;
 
 function scrubText(value: string, sent: SentString[]): string {
 	if (value.length > MAX_ERROR_TEXT_LENGTH) return REDACTED;
