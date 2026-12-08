@@ -17,60 +17,60 @@ export const COINRANKING_OPERATION_IDS = [
 	'blockchains.get',
 	'blockchains.list',
 	'blockchains.lookupContract',
-	'coins.blockchains',
-	'coins.bulk',
-	'coins.exchanges',
-	'coins.fiatPrices',
-	'coins.gainsAndLosses',
+	'coins.listBlockchains',
+	'coins.getMany',
+	'coins.listExchanges',
+	'coins.listFiatPrices',
+	'coins.getGainsAndLosses',
 	'coins.get',
 	'coins.list',
-	'coins.marketCapHistory',
-	'coins.markets',
-	'coins.ohlcv',
-	'coins.price',
-	'coins.priceHistory',
-	'coins.rankHistory',
-	'coins.supplyHistory',
-	'coins.supplyModifiers',
-	'coins.tradingVolumeHistory',
-	'coins.trending',
+	'coins.listMarketCapHistory',
+	'coins.listMarkets',
+	'coins.listOhlcv',
+	'coins.getPrice',
+	'coins.listPriceHistory',
+	'coins.listRankHistory',
+	'coins.listSupplyHistory',
+	'coins.listSupplyModifiers',
+	'coins.listTradingVolumeHistory',
+	'coins.listTrending',
 	'currencies.list',
-	'dexs.coins',
+	'dexs.listCoins',
 	'dexs.get',
 	'dexs.list',
 	'dexs.listProtocols',
-	'dexs.markets',
-	'dexs.newCoins',
-	'exchanges.coins',
+	'dexs.listMarkets',
+	'dexs.listNewCoins',
+	'exchanges.listCoins',
 	'exchanges.get',
 	'exchanges.list',
-	'exchanges.markets',
-	'exchanges.newCoins',
-	'futuresCoins.exchanges',
+	'exchanges.listMarkets',
+	'exchanges.listNewCoins',
+	'futuresCoins.listExchanges',
 	'futuresCoins.get',
 	'futuresCoins.list',
-	'futuresCoins.markets',
-	'futuresCoins.ohlcv',
-	'futuresExchanges.coins',
+	'futuresCoins.listMarkets',
+	'futuresCoins.listOhlcv',
+	'futuresExchanges.listCoins',
 	'futuresExchanges.list',
-	'futuresExchanges.markets',
+	'futuresExchanges.listMarkets',
 	'futuresMarkets.get',
 	'futuresMarkets.list',
-	'indicators.atr',
-	'indicators.fearAndGreed',
-	'indicators.macd',
-	'indicators.movingAverages',
-	'indicators.rsi',
-	'indicators.supertrend',
+	'indicators.getAtr',
+	'indicators.getFearAndGreed',
+	'indicators.getMacd',
+	'indicators.getMovingAverages',
+	'indicators.getRsi',
+	'indicators.getSupertrend',
 	'mappings.findCoin',
 	'markets.get',
 	'markets.list',
 	'search.suggest',
-	'stats.bitcoinDominanceHistory',
-	'stats.forCoins',
+	'stats.listBitcoinDominanceHistory',
+	'stats.getForCoins',
 	'stats.get',
-	'stats.globalMarketCaps',
-	'stats.globalTradingVolumes',
+	'stats.listGlobalMarketCaps',
+	'stats.listGlobalTradingVolumes',
 	'tags.get',
 	'tags.list',
 ] as const;
@@ -104,15 +104,15 @@ export type CoinrankingOperationInputs = {
 		blockchain: string;
 		address: string;
 	};
-	'coins.blockchains': {
+	'coins.listBlockchains': {
 		uuid: string;
 		/** Limit. Used for pagination. Default value: 50 Size range: 0-100 */
 		limit?: number;
 		/** Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. */
 		cursor?: string;
 	};
-	'coins.bulk': Record<string, never>;
-	'coins.exchanges': {
+	'coins.getMany': Record<string, never>;
+	'coins.listExchanges': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
@@ -127,10 +127,10 @@ export type CoinrankingOperationInputs = {
 		/** Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. */
 		cursor?: string;
 	};
-	'coins.fiatPrices': {
+	'coins.listFiatPrices': {
 		uuid: string;
 	};
-	'coins.gainsAndLosses': {
+	'coins.getGainsAndLosses': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
@@ -196,14 +196,14 @@ export type CoinrankingOperationInputs = {
 		/** Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. */
 		cursor?: string;
 	};
-	'coins.marketCapHistory': {
+	'coins.listMarketCapHistory': {
 		uuid: string;
 		/** The interval determines the time period over which each market cap item is determined. Default value: day Allowed values: hour day week month */
 		interval?: 'hour' | 'day' | 'week' | 'month';
 		/** Limit. Limit the amount of time periods for which the marketCaps are retrieved. For example, when interval=hour and limit is 10, data will be returned for the last 10 hours. The maximum amount of results you can fetch in one request is 100 for Free and 5000 for all paid plans, including previews… */
 		limit?: number;
 	};
-	'coins.markets': {
+	'coins.listMarkets': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), the price of the reference currency is used to calculate the volume. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint UUID of coin… */
 		referenceCurrencyUuid?: string;
@@ -218,7 +218,7 @@ export type CoinrankingOperationInputs = {
 		/** Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. */
 		cursor?: string;
 	};
-	'coins.ohlcv': {
+	'coins.listOhlcv': {
 		uuid: string;
 		/** The interval determines the time period over which each OHLC item is determined. Default value: day Allowed values: minute 5minutes hour 8hours day week month */
 		interval?:
@@ -238,14 +238,14 @@ export type CoinrankingOperationInputs = {
 		/** UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Note: When using a reference currency, the… */
 		referenceCurrencyUuid?: string;
 	};
-	'coins.price': {
+	'coins.getPrice': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
 		/** The timestamp parameter accepts an epoch timestamp in seconds. This timestamp is used to find the nearest available price point, selecting the data's granularity based on the age of the request: Minute-level data for timestamps within the last 24 hours. Hourly data for timestamps older than 24… */
 		timestamp?: number;
 	};
-	'coins.priceHistory': {
+	'coins.listPriceHistory': {
 		uuid: string;
 		/** Timeperiod where the change and history are based on The maximum timePeriod is 1y for Free, 5y for Basic, and all for Startup and higher plans. These historical windows apply to both preview and production requests. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y all */
 		timePeriod?:
@@ -263,21 +263,21 @@ export type CoinrankingOperationInputs = {
 		/** UUID of coin (either fiat or crypto), the price of the reference currency is used to calculate the volume. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default… */
 		referenceCurrencyUuid?: string;
 	};
-	'coins.rankHistory': {
+	'coins.listRankHistory': {
 		uuid: string;
 		/** The interval determines the time period over which each rank item is determined. Default value: day Allowed values: hour day week month */
 		interval?: 'hour' | 'day' | 'week' | 'month';
 		/** Limit. Limit the amount of time periods for which the ranks are retrieved. For example, when interval=hour and limit is 10, data will be returned for the last 10 hours. Free is limited to 100 results per response. Basic, Startup, Growth, and Professional can receive up to 5000 results per… */
 		limit?: number;
 	};
-	'coins.supplyHistory': {
+	'coins.listSupplyHistory': {
 		uuid: string;
 		/** The interval determines the time period over which each supply item is determined. Default value: day Allowed values: hour day week month */
 		interval?: 'hour' | 'day' | 'week' | 'month';
 		/** Limit. Limit the amount of time periods for which the supplies are retrieved. For example, when interval=hour and limit is 10, data will be returned for the last 10 hours. The maximum amount of results you can fetch in one request is 100 for Free and 5000 for all paid plans, including previews… */
 		limit?: number;
 	};
-	'coins.supplyModifiers': {
+	'coins.listSupplyModifiers': {
 		uuid: string;
 		/** Limit. Used for pagination Default value: 50 Size range: 0-100 */
 		limit?: number;
@@ -288,7 +288,7 @@ export type CoinrankingOperationInputs = {
 		/** Applies direction to the orderBy query, which can be in ascending or descending order. Default value: desc Allowed values: desc asc */
 		orderDirection?: 'desc' | 'asc';
 	};
-	'coins.tradingVolumeHistory': {
+	'coins.listTradingVolumeHistory': {
 		uuid: string;
 		/** UUID of the reference currency (fiat or crypto) in which volumes are expressed. You can find UUIDs in our coin endpoints or the reference currencies endpoint. Default value: yhjMzLPhuIDl (US Dollar) */
 		referenceCurrencyUuid?: string;
@@ -297,7 +297,7 @@ export type CoinrankingOperationInputs = {
 		/** Maximum number of history entries to return. For example, when interval=day and limit=30, data is returned for the last 30 days. Free is limited to 100 results per response. All other plans can receive up to 5000 results per response, including previews. Default value: 50 Size range: 1-5000 */
 		limit?: number;
 	};
-	'coins.trending': {
+	'coins.listTrending': {
 		/** UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
 		/** By setting the timePeriod the change percentage and sparkline in the response will be calculated accordingly. The maximum timePeriod is 1y for Free and 5y for all paid plans. This endpoint supports up to five years of data. These limits apply to both preview and production requests. Default… */
@@ -329,7 +329,7 @@ export type CoinrankingOperationInputs = {
 		/** Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. */
 		cursor?: string;
 	};
-	'dexs.coins': {
+	'dexs.listCoins': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), the price of the reference currency is used to calculate the volume. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default… */
 		referenceCurrencyUuid?: string;
@@ -387,7 +387,7 @@ export type CoinrankingOperationInputs = {
 		/** Filter DEX protocols by fiat currencies they support for trading pairs, using each currency's UUID. Returns only protocols that support at least one of the specified fiat currencies. You can find fiat currency UUIDs in the reference currencies endpoint using ?types[]=fiat. Single value example:… */
 		fiatCurrencyUuids?: Array<string>;
 	};
-	'dexs.markets': {
+	'dexs.listMarkets': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), the price of the reference currency is used to calculate the volume. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default… */
 		referenceCurrencyUuid?: string;
@@ -402,7 +402,7 @@ export type CoinrankingOperationInputs = {
 		/** Value to search for within results, e.g. exchange names, currency names, or currency symbols */
 		search?: string;
 	};
-	'dexs.newCoins': {
+	'dexs.listNewCoins': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), in which all the market caps are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
@@ -411,7 +411,7 @@ export type CoinrankingOperationInputs = {
 		/** Offset. Used for pagination Default value: 0 */
 		offset?: number;
 	};
-	'exchanges.coins': {
+	'exchanges.listCoins': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), the price of the reference currency is used to calculate the volume. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default… */
 		referenceCurrencyUuid?: string;
@@ -451,7 +451,7 @@ export type CoinrankingOperationInputs = {
 		/** Filter exchanges by fiat currencies they support for trading pairs, using each currency's UUID. Returns only exchanges that support at least one of the specified fiat currencies. You can find fiat currency UUIDs in the reference currencies endpoint using ?types[]=fiat. Single value example:… */
 		fiatCurrencyUuids?: Array<string>;
 	};
-	'exchanges.markets': {
+	'exchanges.listMarkets': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), the price of the reference currency is used to calculate the volume. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default… */
 		referenceCurrencyUuid?: string;
@@ -466,7 +466,7 @@ export type CoinrankingOperationInputs = {
 		/** Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. */
 		cursor?: string;
 	};
-	'exchanges.newCoins': {
+	'exchanges.listNewCoins': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), in which all the market caps are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
@@ -475,7 +475,7 @@ export type CoinrankingOperationInputs = {
 		/** Offset. Used for pagination Default value: 0 */
 		offset?: number;
 	};
-	'futuresCoins.exchanges': {
+	'futuresCoins.listExchanges': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), in which all prices, volume, and open interest values are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint. Default… */
 		referenceCurrencyUuid?: string;
@@ -520,7 +520,7 @@ export type CoinrankingOperationInputs = {
 		/** Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. */
 		cursor?: string;
 	};
-	'futuresCoins.markets': {
+	'futuresCoins.listMarkets': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), in which all prices, volume, and open interest values are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint. Default… */
 		referenceCurrencyUuid?: string;
@@ -535,7 +535,7 @@ export type CoinrankingOperationInputs = {
 		/** Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. */
 		cursor?: string;
 	};
-	'futuresCoins.ohlcv': {
+	'futuresCoins.listOhlcv': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), in which all prices, volume, and open interest values are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint. Default… */
 		referenceCurrencyUuid?: string;
@@ -546,7 +546,7 @@ export type CoinrankingOperationInputs = {
 		/** Offset. Used for pagination. Default value: 0 */
 		offset?: number;
 	};
-	'futuresExchanges.coins': {
+	'futuresExchanges.listCoins': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), in which all prices, volume, and open interest values are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint. Default… */
 		referenceCurrencyUuid?: string;
@@ -582,7 +582,7 @@ export type CoinrankingOperationInputs = {
 		/** Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. */
 		cursor?: string;
 	};
-	'futuresExchanges.markets': {
+	'futuresExchanges.listMarkets': {
 		uuid: string;
 		/** UUID of coin (either fiat or crypto), in which all prices, volume, and open interest values are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint. Default… */
 		referenceCurrencyUuid?: string;
@@ -616,7 +616,7 @@ export type CoinrankingOperationInputs = {
 		/** Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. */
 		cursor?: string;
 	};
-	'indicators.atr': {
+	'indicators.getAtr': {
 		uuid: string;
 		/** The time period for which the ATR data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all */
 		timePeriod?:
@@ -637,7 +637,7 @@ export type CoinrankingOperationInputs = {
 		/** UUID of coin (either fiat or crypto), in whose terms the price is measured before the ATR is calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint The returned… */
 		referenceCurrencyUuid?: string;
 	};
-	'indicators.fearAndGreed': {
+	'indicators.getFearAndGreed': {
 		/** The time period for which the Fear and Greed Index data is returned. The number of data points and the default interval are determined by the time period. Every time period up to all is available. Your plan’s historical window applies to both preview and production requests. Default value: 24h… */
 		timePeriod?:
 			| '24h'
@@ -652,7 +652,7 @@ export type CoinrankingOperationInputs = {
 		/** The interval determines the granularity of each data point. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 24h hour 7d hour, day 30d hour,… */
 		interval?: string;
 	};
-	'indicators.macd': {
+	'indicators.getMacd': {
 		uuid: string;
 		/** The time period for which the MACD data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all */
 		timePeriod?:
@@ -673,7 +673,7 @@ export type CoinrankingOperationInputs = {
 		/** UUID of coin (either fiat or crypto), in whose terms the price is measured before the MACD is calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint All three… */
 		referenceCurrencyUuid?: string;
 	};
-	'indicators.movingAverages': {
+	'indicators.getMovingAverages': {
 		uuid: string;
 		/** The time period for which the moving average data is returned. The number of data points and the default interval are determined by the time period. Growth and higher plans can use every time period up to all. Preview requests follow your plan’s historical window: Free is limited to one year,… */
 		timePeriod?:
@@ -694,7 +694,7 @@ export type CoinrankingOperationInputs = {
 		/** UUID of coin (either fiat or crypto), in which all the moving average values are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
 	};
-	'indicators.rsi': {
+	'indicators.getRsi': {
 		uuid: string;
 		/** The time period for which the RSI data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all */
 		timePeriod?:
@@ -715,7 +715,7 @@ export type CoinrankingOperationInputs = {
 		/** UUID of coin (either fiat or crypto), in whose terms the price is measured before the RSI is calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint The RSI itself… */
 		referenceCurrencyUuid?: string;
 	};
-	'indicators.supertrend': {
+	'indicators.getSupertrend': {
 		uuid: string;
 		/** The time period for which the Supertrend data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all */
 		timePeriod?:
@@ -781,7 +781,7 @@ export type CoinrankingOperationInputs = {
 		/** UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
 	};
-	'stats.bitcoinDominanceHistory': {
+	'stats.listBitcoinDominanceHistory': {
 		/** UUID of coin (either fiat or crypto), in which all the market caps are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
 		/** Timeperiod where the percentage and marketCap are based on The maximum timePeriod is 1y for Free, 5y for Basic, and all for Startup and higher plans. These historical windows apply to both preview and production requests. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y all */
@@ -798,7 +798,7 @@ export type CoinrankingOperationInputs = {
 			| '5y'
 			| 'all';
 	};
-	'stats.forCoins': {
+	'stats.getForCoins': {
 		/** UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
 		/** Negative changes, positive changes and the change in market cap are influenced by the time period. The maximum timePeriod is 1y for Free and 5y for all paid plans. This endpoint supports up to five years of data. These limits apply to both preview and production requests. Default value: 24h… */
@@ -822,7 +822,7 @@ export type CoinrankingOperationInputs = {
 		/** UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
 	};
-	'stats.globalMarketCaps': {
+	'stats.listGlobalMarketCaps': {
 		/** UUID of coin (either fiat or crypto), in which all the market caps are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
 		/** Timeperiod where the marketCap are based on The maximum timePeriod is 1y for Free, 5y for Basic, and all for Startup, Growth, and Professional. These historical windows apply to both preview and production requests. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y all */
@@ -839,7 +839,7 @@ export type CoinrankingOperationInputs = {
 			| '5y'
 			| 'all';
 	};
-	'stats.globalTradingVolumes': {
+	'stats.listGlobalTradingVolumes': {
 		/** UUID of coin (either fiat or crypto), in which all the trading volumes are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl */
 		referenceCurrencyUuid?: string;
 		/** The interval determines the time period over which each trading volume item is calculated. day: the total volume traded in a single day week: the total volume traded over a week month: the total volume traded over an entire month Default value: day Allowed values: day week month */
@@ -1038,7 +1038,7 @@ export type CoinrankingOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'coins.blockchains': {
+	'coins.listBlockchains': {
 		status?: string | null;
 		data?: {
 			total?: number | null;
@@ -1053,7 +1053,7 @@ export type CoinrankingOperationOutputs = {
 		} | null;
 		pagination?: CoinrankingPagination | null;
 	};
-	'coins.bulk': Array<{
+	'coins.getMany': Array<{
 		uuid?: string | null;
 		updatedAt?: number | null;
 		symbol?: string | null;
@@ -1119,7 +1119,7 @@ export type CoinrankingOperationOutputs = {
 		coinGeckoId?: string | null;
 		coinMarketCapId?: string | null;
 	}>;
-	'coins.exchanges': {
+	'coins.listExchanges': {
 		status?: string | null;
 		data?: {
 			stats?: {
@@ -1142,7 +1142,7 @@ export type CoinrankingOperationOutputs = {
 		} | null;
 		pagination?: CoinrankingPagination | null;
 	};
-	'coins.fiatPrices': {
+	'coins.listFiatPrices': {
 		status?: string | null;
 		data?: {
 			prices?: Array<{
@@ -1154,7 +1154,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'coins.gainsAndLosses': {
+	'coins.getGainsAndLosses': {
 		status?: string | null;
 		data?: {
 			gainsAndLosses?: Array<{
@@ -1260,7 +1260,7 @@ export type CoinrankingOperationOutputs = {
 		} | null;
 		pagination?: CoinrankingPagination | null;
 	};
-	'coins.marketCapHistory': {
+	'coins.listMarketCapHistory': {
 		status?: string | null;
 		data?: {
 			history?: Array<{
@@ -1269,7 +1269,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'coins.markets': {
+	'coins.listMarkets': {
 		status?: string | null;
 		data?: {
 			stats?: {
@@ -1302,7 +1302,7 @@ export type CoinrankingOperationOutputs = {
 		} | null;
 		pagination?: CoinrankingPagination | null;
 	};
-	'coins.ohlcv': {
+	'coins.listOhlcv': {
 		status?: string | null;
 		data?: {
 			ohlc?: Array<{
@@ -1322,14 +1322,14 @@ export type CoinrankingOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'coins.price': {
+	'coins.getPrice': {
 		status?: string | null;
 		data?: {
 			price?: string | null;
 			timestamp?: number | null;
 		} | null;
 	};
-	'coins.priceHistory': {
+	'coins.listPriceHistory': {
 		status?: string | null;
 		data?: {
 			change?: string | null;
@@ -1339,7 +1339,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'coins.rankHistory': {
+	'coins.listRankHistory': {
 		status?: string | null;
 		data?: {
 			history?: Array<{
@@ -1352,7 +1352,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'coins.supplyHistory': {
+	'coins.listSupplyHistory': {
 		status?: string | null;
 		data?: {
 			history?: Array<{
@@ -1362,7 +1362,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'coins.supplyModifiers': {
+	'coins.listSupplyModifiers': {
 		status?: string | null;
 		data?: {
 			total?: number | null;
@@ -1376,7 +1376,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'coins.tradingVolumeHistory': {
+	'coins.listTradingVolumeHistory': {
 		status?: string | null;
 		data?: {
 			history?: Array<{
@@ -1385,7 +1385,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'coins.trending': {
+	'coins.listTrending': {
 		status?: string | null;
 		data?: {
 			coins?: Array<{
@@ -1426,7 +1426,7 @@ export type CoinrankingOperationOutputs = {
 		} | null;
 		pagination?: CoinrankingPagination | null;
 	};
-	'dexs.coins': {
+	'dexs.listCoins': {
 		status?: string | null;
 		data?: {
 			stats?: {
@@ -1527,7 +1527,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'dexs.markets': {
+	'dexs.listMarkets': {
 		status?: string | null;
 		data?: {
 			stats?: {
@@ -1559,7 +1559,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'dexs.newCoins': {
+	'dexs.listNewCoins': {
 		status?: string | null;
 		data?: {
 			coins?: Array<{
@@ -1573,7 +1573,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'exchanges.coins': {
+	'exchanges.listCoins': {
 		status?: string | null;
 		data?: {
 			stats?: {
@@ -1662,7 +1662,7 @@ export type CoinrankingOperationOutputs = {
 		} | null;
 		pagination?: CoinrankingPagination | null;
 	};
-	'exchanges.markets': {
+	'exchanges.listMarkets': {
 		status?: string | null;
 		data?: {
 			stats?: {
@@ -1696,7 +1696,7 @@ export type CoinrankingOperationOutputs = {
 		} | null;
 		pagination?: CoinrankingPagination | null;
 	};
-	'exchanges.newCoins': {
+	'exchanges.listNewCoins': {
 		status?: string | null;
 		data?: {
 			coins?: Array<{
@@ -1710,7 +1710,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'futuresCoins.exchanges': {
+	'futuresCoins.listExchanges': {
 		status?: string | null;
 		data?: {
 			stats?: {
@@ -1796,7 +1796,7 @@ export type CoinrankingOperationOutputs = {
 		} | null;
 		pagination?: CoinrankingPagination | null;
 	};
-	'futuresCoins.markets': {
+	'futuresCoins.listMarkets': {
 		status?: string | null;
 		data?: {
 			stats?: {
@@ -1839,7 +1839,7 @@ export type CoinrankingOperationOutputs = {
 		} | null;
 		pagination?: CoinrankingPagination | null;
 	};
-	'futuresCoins.ohlcv': {
+	'futuresCoins.listOhlcv': {
 		status?: string | null;
 		data?: {
 			ohlc?: Array<{
@@ -1857,7 +1857,7 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'futuresExchanges.coins': {
+	'futuresExchanges.listCoins': {
 		status?: string | null;
 		data?: {
 			stats?: {
@@ -1906,7 +1906,7 @@ export type CoinrankingOperationOutputs = {
 		} | null;
 		pagination?: CoinrankingPagination | null;
 	};
-	'futuresExchanges.markets': {
+	'futuresExchanges.listMarkets': {
 		status?: string | null;
 		data?: {
 			stats?: {
@@ -2036,21 +2036,21 @@ export type CoinrankingOperationOutputs = {
 		} | null;
 		pagination?: CoinrankingPagination | null;
 	};
-	'indicators.atr': {
+	'indicators.getAtr': {
 		status?: string | null;
 		data?: Array<{
 			startingAt?: number | null;
 			atr?: string | null;
 		}> | null;
 	};
-	'indicators.fearAndGreed': {
+	'indicators.getFearAndGreed': {
 		status?: string | null;
 		data?: Array<{
 			timestamp?: number | null;
 			value?: number | null;
 		}> | null;
 	};
-	'indicators.macd': {
+	'indicators.getMacd': {
 		status?: string | null;
 		data?: Array<{
 			startingAt?: number | null;
@@ -2059,7 +2059,7 @@ export type CoinrankingOperationOutputs = {
 			macdHistogram?: string | null;
 		}> | null;
 	};
-	'indicators.movingAverages': {
+	'indicators.getMovingAverages': {
 		status?: string | null;
 		data?: Array<{
 			startingAt?: number | null;
@@ -2075,7 +2075,7 @@ export type CoinrankingOperationOutputs = {
 			bbLower20?: string | null;
 		}> | null;
 	};
-	'indicators.rsi': {
+	'indicators.getRsi': {
 		status?: string | null;
 		data?: Array<{
 			startingAt?: number | null;
@@ -2083,7 +2083,7 @@ export type CoinrankingOperationOutputs = {
 			rsiMa?: string | null;
 		}> | null;
 	};
-	'indicators.supertrend': {
+	'indicators.getSupertrend': {
 		status?: string | null;
 		data?: Array<{
 			startingAt?: number | null;
@@ -2264,7 +2264,7 @@ export type CoinrankingOperationOutputs = {
 			stocks?: Array<Record<string, CoinrankingJsonValue>> | null;
 		} | null;
 	};
-	'stats.bitcoinDominanceHistory': {
+	'stats.listBitcoinDominanceHistory': {
 		status?: string | null;
 		data?: Array<{
 			timestamp?: number | null;
@@ -2272,7 +2272,7 @@ export type CoinrankingOperationOutputs = {
 			marketCap?: number | null;
 		}> | null;
 	};
-	'stats.forCoins': {
+	'stats.getForCoins': {
 		status?: string | null;
 		data?: {
 			stats?: {
@@ -2315,14 +2315,14 @@ export type CoinrankingOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'stats.globalMarketCaps': {
+	'stats.listGlobalMarketCaps': {
 		status?: string | null;
 		data?: Array<{
 			timestamp?: number | null;
 			marketCap?: string | null;
 		}> | null;
 	};
-	'stats.globalTradingVolumes': {
+	'stats.listGlobalTradingVolumes': {
 		status?: string | null;
 		data?: {
 			volumes?: Array<{

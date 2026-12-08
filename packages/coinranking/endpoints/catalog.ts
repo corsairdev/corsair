@@ -18,65 +18,65 @@ export const coinrankingEndpointsNested = {
 		lookupContract: op('blockchains.lookupContract'),
 	},
 	coins: {
-		blockchains: op('coins.blockchains'),
-		bulk: op('coins.bulk'),
-		exchanges: op('coins.exchanges'),
-		fiatPrices: op('coins.fiatPrices'),
-		gainsAndLosses: op('coins.gainsAndLosses'),
+		listBlockchains: op('coins.listBlockchains'),
+		getMany: op('coins.getMany'),
+		listExchanges: op('coins.listExchanges'),
+		listFiatPrices: op('coins.listFiatPrices'),
+		getGainsAndLosses: op('coins.getGainsAndLosses'),
 		get: op('coins.get'),
 		list: op('coins.list'),
-		marketCapHistory: op('coins.marketCapHistory'),
-		markets: op('coins.markets'),
-		ohlcv: op('coins.ohlcv'),
-		price: op('coins.price'),
-		priceHistory: op('coins.priceHistory'),
-		rankHistory: op('coins.rankHistory'),
-		supplyHistory: op('coins.supplyHistory'),
-		supplyModifiers: op('coins.supplyModifiers'),
-		tradingVolumeHistory: op('coins.tradingVolumeHistory'),
-		trending: op('coins.trending'),
+		listMarketCapHistory: op('coins.listMarketCapHistory'),
+		listMarkets: op('coins.listMarkets'),
+		listOhlcv: op('coins.listOhlcv'),
+		getPrice: op('coins.getPrice'),
+		listPriceHistory: op('coins.listPriceHistory'),
+		listRankHistory: op('coins.listRankHistory'),
+		listSupplyHistory: op('coins.listSupplyHistory'),
+		listSupplyModifiers: op('coins.listSupplyModifiers'),
+		listTradingVolumeHistory: op('coins.listTradingVolumeHistory'),
+		listTrending: op('coins.listTrending'),
 	},
 	currencies: {
 		list: op('currencies.list'),
 	},
 	dexs: {
-		coins: op('dexs.coins'),
+		listCoins: op('dexs.listCoins'),
 		get: op('dexs.get'),
 		list: op('dexs.list'),
 		listProtocols: op('dexs.listProtocols'),
-		markets: op('dexs.markets'),
-		newCoins: op('dexs.newCoins'),
+		listMarkets: op('dexs.listMarkets'),
+		listNewCoins: op('dexs.listNewCoins'),
 	},
 	exchanges: {
-		coins: op('exchanges.coins'),
+		listCoins: op('exchanges.listCoins'),
 		get: op('exchanges.get'),
 		list: op('exchanges.list'),
-		markets: op('exchanges.markets'),
-		newCoins: op('exchanges.newCoins'),
+		listMarkets: op('exchanges.listMarkets'),
+		listNewCoins: op('exchanges.listNewCoins'),
 	},
 	futuresCoins: {
-		exchanges: op('futuresCoins.exchanges'),
+		listExchanges: op('futuresCoins.listExchanges'),
 		get: op('futuresCoins.get'),
 		list: op('futuresCoins.list'),
-		markets: op('futuresCoins.markets'),
-		ohlcv: op('futuresCoins.ohlcv'),
+		listMarkets: op('futuresCoins.listMarkets'),
+		listOhlcv: op('futuresCoins.listOhlcv'),
 	},
 	futuresExchanges: {
-		coins: op('futuresExchanges.coins'),
+		listCoins: op('futuresExchanges.listCoins'),
 		list: op('futuresExchanges.list'),
-		markets: op('futuresExchanges.markets'),
+		listMarkets: op('futuresExchanges.listMarkets'),
 	},
 	futuresMarkets: {
 		get: op('futuresMarkets.get'),
 		list: op('futuresMarkets.list'),
 	},
 	indicators: {
-		atr: op('indicators.atr'),
-		fearAndGreed: op('indicators.fearAndGreed'),
-		macd: op('indicators.macd'),
-		movingAverages: op('indicators.movingAverages'),
-		rsi: op('indicators.rsi'),
-		supertrend: op('indicators.supertrend'),
+		getAtr: op('indicators.getAtr'),
+		getFearAndGreed: op('indicators.getFearAndGreed'),
+		getMacd: op('indicators.getMacd'),
+		getMovingAverages: op('indicators.getMovingAverages'),
+		getRsi: op('indicators.getRsi'),
+		getSupertrend: op('indicators.getSupertrend'),
 	},
 	mappings: {
 		findCoin: op('mappings.findCoin'),
@@ -89,11 +89,11 @@ export const coinrankingEndpointsNested = {
 		suggest: op('search.suggest'),
 	},
 	stats: {
-		bitcoinDominanceHistory: op('stats.bitcoinDominanceHistory'),
-		forCoins: op('stats.forCoins'),
+		listBitcoinDominanceHistory: op('stats.listBitcoinDominanceHistory'),
+		getForCoins: op('stats.getForCoins'),
 		get: op('stats.get'),
-		globalMarketCaps: op('stats.globalMarketCaps'),
-		globalTradingVolumes: op('stats.globalTradingVolumes'),
+		listGlobalMarketCaps: op('stats.listGlobalMarketCaps'),
+		listGlobalTradingVolumes: op('stats.listGlobalTradingVolumes'),
 	},
 	tags: {
 		get: op('tags.get'),
@@ -108,69 +108,85 @@ export const coinrankingEndpointSchemas = {
 	'blockchains.lookupContract': coinrankingSchemaEntry(
 		'blockchains.lookupContract',
 	),
-	'coins.blockchains': coinrankingSchemaEntry('coins.blockchains'),
-	'coins.bulk': coinrankingSchemaEntry('coins.bulk'),
-	'coins.exchanges': coinrankingSchemaEntry('coins.exchanges'),
-	'coins.fiatPrices': coinrankingSchemaEntry('coins.fiatPrices'),
-	'coins.gainsAndLosses': coinrankingSchemaEntry('coins.gainsAndLosses'),
+	'coins.listBlockchains': coinrankingSchemaEntry('coins.listBlockchains'),
+	'coins.getMany': coinrankingSchemaEntry('coins.getMany'),
+	'coins.listExchanges': coinrankingSchemaEntry('coins.listExchanges'),
+	'coins.listFiatPrices': coinrankingSchemaEntry('coins.listFiatPrices'),
+	'coins.getGainsAndLosses': coinrankingSchemaEntry('coins.getGainsAndLosses'),
 	'coins.get': coinrankingSchemaEntry('coins.get'),
 	'coins.list': coinrankingSchemaEntry('coins.list'),
-	'coins.marketCapHistory': coinrankingSchemaEntry('coins.marketCapHistory'),
-	'coins.markets': coinrankingSchemaEntry('coins.markets'),
-	'coins.ohlcv': coinrankingSchemaEntry('coins.ohlcv'),
-	'coins.price': coinrankingSchemaEntry('coins.price'),
-	'coins.priceHistory': coinrankingSchemaEntry('coins.priceHistory'),
-	'coins.rankHistory': coinrankingSchemaEntry('coins.rankHistory'),
-	'coins.supplyHistory': coinrankingSchemaEntry('coins.supplyHistory'),
-	'coins.supplyModifiers': coinrankingSchemaEntry('coins.supplyModifiers'),
-	'coins.tradingVolumeHistory': coinrankingSchemaEntry(
-		'coins.tradingVolumeHistory',
+	'coins.listMarketCapHistory': coinrankingSchemaEntry(
+		'coins.listMarketCapHistory',
 	),
-	'coins.trending': coinrankingSchemaEntry('coins.trending'),
+	'coins.listMarkets': coinrankingSchemaEntry('coins.listMarkets'),
+	'coins.listOhlcv': coinrankingSchemaEntry('coins.listOhlcv'),
+	'coins.getPrice': coinrankingSchemaEntry('coins.getPrice'),
+	'coins.listPriceHistory': coinrankingSchemaEntry('coins.listPriceHistory'),
+	'coins.listRankHistory': coinrankingSchemaEntry('coins.listRankHistory'),
+	'coins.listSupplyHistory': coinrankingSchemaEntry('coins.listSupplyHistory'),
+	'coins.listSupplyModifiers': coinrankingSchemaEntry(
+		'coins.listSupplyModifiers',
+	),
+	'coins.listTradingVolumeHistory': coinrankingSchemaEntry(
+		'coins.listTradingVolumeHistory',
+	),
+	'coins.listTrending': coinrankingSchemaEntry('coins.listTrending'),
 	'currencies.list': coinrankingSchemaEntry('currencies.list'),
-	'dexs.coins': coinrankingSchemaEntry('dexs.coins'),
+	'dexs.listCoins': coinrankingSchemaEntry('dexs.listCoins'),
 	'dexs.get': coinrankingSchemaEntry('dexs.get'),
 	'dexs.list': coinrankingSchemaEntry('dexs.list'),
 	'dexs.listProtocols': coinrankingSchemaEntry('dexs.listProtocols'),
-	'dexs.markets': coinrankingSchemaEntry('dexs.markets'),
-	'dexs.newCoins': coinrankingSchemaEntry('dexs.newCoins'),
-	'exchanges.coins': coinrankingSchemaEntry('exchanges.coins'),
+	'dexs.listMarkets': coinrankingSchemaEntry('dexs.listMarkets'),
+	'dexs.listNewCoins': coinrankingSchemaEntry('dexs.listNewCoins'),
+	'exchanges.listCoins': coinrankingSchemaEntry('exchanges.listCoins'),
 	'exchanges.get': coinrankingSchemaEntry('exchanges.get'),
 	'exchanges.list': coinrankingSchemaEntry('exchanges.list'),
-	'exchanges.markets': coinrankingSchemaEntry('exchanges.markets'),
-	'exchanges.newCoins': coinrankingSchemaEntry('exchanges.newCoins'),
-	'futuresCoins.exchanges': coinrankingSchemaEntry('futuresCoins.exchanges'),
+	'exchanges.listMarkets': coinrankingSchemaEntry('exchanges.listMarkets'),
+	'exchanges.listNewCoins': coinrankingSchemaEntry('exchanges.listNewCoins'),
+	'futuresCoins.listExchanges': coinrankingSchemaEntry(
+		'futuresCoins.listExchanges',
+	),
 	'futuresCoins.get': coinrankingSchemaEntry('futuresCoins.get'),
 	'futuresCoins.list': coinrankingSchemaEntry('futuresCoins.list'),
-	'futuresCoins.markets': coinrankingSchemaEntry('futuresCoins.markets'),
-	'futuresCoins.ohlcv': coinrankingSchemaEntry('futuresCoins.ohlcv'),
-	'futuresExchanges.coins': coinrankingSchemaEntry('futuresExchanges.coins'),
+	'futuresCoins.listMarkets': coinrankingSchemaEntry(
+		'futuresCoins.listMarkets',
+	),
+	'futuresCoins.listOhlcv': coinrankingSchemaEntry('futuresCoins.listOhlcv'),
+	'futuresExchanges.listCoins': coinrankingSchemaEntry(
+		'futuresExchanges.listCoins',
+	),
 	'futuresExchanges.list': coinrankingSchemaEntry('futuresExchanges.list'),
-	'futuresExchanges.markets': coinrankingSchemaEntry(
-		'futuresExchanges.markets',
+	'futuresExchanges.listMarkets': coinrankingSchemaEntry(
+		'futuresExchanges.listMarkets',
 	),
 	'futuresMarkets.get': coinrankingSchemaEntry('futuresMarkets.get'),
 	'futuresMarkets.list': coinrankingSchemaEntry('futuresMarkets.list'),
-	'indicators.atr': coinrankingSchemaEntry('indicators.atr'),
-	'indicators.fearAndGreed': coinrankingSchemaEntry('indicators.fearAndGreed'),
-	'indicators.macd': coinrankingSchemaEntry('indicators.macd'),
-	'indicators.movingAverages': coinrankingSchemaEntry(
-		'indicators.movingAverages',
+	'indicators.getAtr': coinrankingSchemaEntry('indicators.getAtr'),
+	'indicators.getFearAndGreed': coinrankingSchemaEntry(
+		'indicators.getFearAndGreed',
 	),
-	'indicators.rsi': coinrankingSchemaEntry('indicators.rsi'),
-	'indicators.supertrend': coinrankingSchemaEntry('indicators.supertrend'),
+	'indicators.getMacd': coinrankingSchemaEntry('indicators.getMacd'),
+	'indicators.getMovingAverages': coinrankingSchemaEntry(
+		'indicators.getMovingAverages',
+	),
+	'indicators.getRsi': coinrankingSchemaEntry('indicators.getRsi'),
+	'indicators.getSupertrend': coinrankingSchemaEntry(
+		'indicators.getSupertrend',
+	),
 	'mappings.findCoin': coinrankingSchemaEntry('mappings.findCoin'),
 	'markets.get': coinrankingSchemaEntry('markets.get'),
 	'markets.list': coinrankingSchemaEntry('markets.list'),
 	'search.suggest': coinrankingSchemaEntry('search.suggest'),
-	'stats.bitcoinDominanceHistory': coinrankingSchemaEntry(
-		'stats.bitcoinDominanceHistory',
+	'stats.listBitcoinDominanceHistory': coinrankingSchemaEntry(
+		'stats.listBitcoinDominanceHistory',
 	),
-	'stats.forCoins': coinrankingSchemaEntry('stats.forCoins'),
+	'stats.getForCoins': coinrankingSchemaEntry('stats.getForCoins'),
 	'stats.get': coinrankingSchemaEntry('stats.get'),
-	'stats.globalMarketCaps': coinrankingSchemaEntry('stats.globalMarketCaps'),
-	'stats.globalTradingVolumes': coinrankingSchemaEntry(
-		'stats.globalTradingVolumes',
+	'stats.listGlobalMarketCaps': coinrankingSchemaEntry(
+		'stats.listGlobalMarketCaps',
+	),
+	'stats.listGlobalTradingVolumes': coinrankingSchemaEntry(
+		'stats.listGlobalTradingVolumes',
 	),
 	'tags.get': coinrankingSchemaEntry('tags.get'),
 	'tags.list': coinrankingSchemaEntry('tags.list'),
@@ -193,23 +209,23 @@ export const coinrankingEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Blockchain Contract Address Lookup.',
 	},
-	'coins.blockchains': {
+	'coins.listBlockchains': {
 		riskLevel: 'read',
 		description: 'Get Coin Blockchains.',
 	},
-	'coins.bulk': {
+	'coins.getMany': {
 		riskLevel: 'read',
 		description: 'Get Bulk Coins Data from Coinranking.',
 	},
-	'coins.exchanges': {
+	'coins.listExchanges': {
 		riskLevel: 'read',
 		description: 'Get Coin Exchange Listings.',
 	},
-	'coins.fiatPrices': {
+	'coins.listFiatPrices': {
 		riskLevel: 'read',
 		description: 'Get Coin Fiat Prices.',
 	},
-	'coins.gainsAndLosses': {
+	'coins.getGainsAndLosses': {
 		riskLevel: 'read',
 		description: 'Get Coin Gains and Losses.',
 	},
@@ -221,43 +237,43 @@ export const coinrankingEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get List of Coins from Coinranking.',
 	},
-	'coins.marketCapHistory': {
+	'coins.listMarketCapHistory': {
 		riskLevel: 'read',
 		description: 'Get Coin Market Cap History.',
 	},
-	'coins.markets': {
+	'coins.listMarkets': {
 		riskLevel: 'read',
 		description: 'Get Coin Market Listings.',
 	},
-	'coins.ohlcv': {
+	'coins.listOhlcv': {
 		riskLevel: 'read',
 		description: 'Get Coin OHLCV from Coinranking.',
 	},
-	'coins.price': {
+	'coins.getPrice': {
 		riskLevel: 'read',
 		description: 'Get Coin Price from Coinranking.',
 	},
-	'coins.priceHistory': {
+	'coins.listPriceHistory': {
 		riskLevel: 'read',
 		description: 'Get Coin Price History.',
 	},
-	'coins.rankHistory': {
+	'coins.listRankHistory': {
 		riskLevel: 'read',
 		description: 'Get Coin Rank History.',
 	},
-	'coins.supplyHistory': {
+	'coins.listSupplyHistory': {
 		riskLevel: 'read',
 		description: 'Get Coin Supply History.',
 	},
-	'coins.supplyModifiers': {
+	'coins.listSupplyModifiers': {
 		riskLevel: 'read',
 		description: 'Get Coin Supply Modifiers.',
 	},
-	'coins.tradingVolumeHistory': {
+	'coins.listTradingVolumeHistory': {
 		riskLevel: 'read',
 		description: 'Get Coin Trading Volume History.',
 	},
-	'coins.trending': {
+	'coins.listTrending': {
 		riskLevel: 'read',
 		description: 'Get Trending Coins from Coinranking.',
 	},
@@ -265,7 +281,7 @@ export const coinrankingEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Reference Currencies.',
 	},
-	'dexs.coins': {
+	'dexs.listCoins': {
 		riskLevel: 'read',
 		description: 'Get DEX Coin Listings.',
 	},
@@ -281,15 +297,15 @@ export const coinrankingEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get DEX Protocols from Coinranking.',
 	},
-	'dexs.markets': {
+	'dexs.listMarkets': {
 		riskLevel: 'read',
 		description: 'Get DEX List of Markets.',
 	},
-	'dexs.newCoins': {
+	'dexs.listNewCoins': {
 		riskLevel: 'read',
 		description: 'Get DEX New Coin Listings.',
 	},
-	'exchanges.coins': {
+	'exchanges.listCoins': {
 		riskLevel: 'read',
 		description: 'Get Exchange Coin Listings.',
 	},
@@ -301,15 +317,15 @@ export const coinrankingEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Exchanges from Coinranking.',
 	},
-	'exchanges.markets': {
+	'exchanges.listMarkets': {
 		riskLevel: 'read',
 		description: 'Get Exchange List of Markets.',
 	},
-	'exchanges.newCoins': {
+	'exchanges.listNewCoins': {
 		riskLevel: 'read',
 		description: 'Get Exchange New Coin Listings.',
 	},
-	'futuresCoins.exchanges': {
+	'futuresCoins.listExchanges': {
 		riskLevel: 'read',
 		description: 'Get Futures Coin Exchanges.',
 	},
@@ -321,15 +337,15 @@ export const coinrankingEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Futures Coins from Coinranking.',
 	},
-	'futuresCoins.markets': {
+	'futuresCoins.listMarkets': {
 		riskLevel: 'read',
 		description: 'Get Futures Coin Markets.',
 	},
-	'futuresCoins.ohlcv': {
+	'futuresCoins.listOhlcv': {
 		riskLevel: 'read',
 		description: 'Get Futures Coin OHLCV.',
 	},
-	'futuresExchanges.coins': {
+	'futuresExchanges.listCoins': {
 		riskLevel: 'read',
 		description: 'Get Futures Exchange Coins.',
 	},
@@ -337,7 +353,7 @@ export const coinrankingEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Futures Exchanges.',
 	},
-	'futuresExchanges.markets': {
+	'futuresExchanges.listMarkets': {
 		riskLevel: 'read',
 		description: 'Get Futures Exchange Markets.',
 	},
@@ -349,27 +365,27 @@ export const coinrankingEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Futures Markets from Coinranking.',
 	},
-	'indicators.atr': {
+	'indicators.getAtr': {
 		riskLevel: 'read',
 		description: 'Get Coin ATR from Coinranking.',
 	},
-	'indicators.fearAndGreed': {
+	'indicators.getFearAndGreed': {
 		riskLevel: 'read',
 		description: 'Get Fear and Greed Index.',
 	},
-	'indicators.macd': {
+	'indicators.getMacd': {
 		riskLevel: 'read',
 		description: 'Get Coin MACD from Coinranking.',
 	},
-	'indicators.movingAverages': {
+	'indicators.getMovingAverages': {
 		riskLevel: 'read',
 		description: 'Get Coin Moving Averages.',
 	},
-	'indicators.rsi': {
+	'indicators.getRsi': {
 		riskLevel: 'read',
 		description: 'Get Coin RSI from Coinranking.',
 	},
-	'indicators.supertrend': {
+	'indicators.getSupertrend': {
 		riskLevel: 'read',
 		description: 'Get Coin Supertrend from Coinranking.',
 	},
@@ -389,11 +405,11 @@ export const coinrankingEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Search Suggestions.',
 	},
-	'stats.bitcoinDominanceHistory': {
+	'stats.listBitcoinDominanceHistory': {
 		riskLevel: 'read',
 		description: 'Get Bitcoin Dominance History.',
 	},
-	'stats.forCoins': {
+	'stats.getForCoins': {
 		riskLevel: 'read',
 		description: 'Get Stats for Selection of Coins.',
 	},
@@ -401,11 +417,11 @@ export const coinrankingEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Global Stats from Coinranking.',
 	},
-	'stats.globalMarketCaps': {
+	'stats.listGlobalMarketCaps': {
 		riskLevel: 'read',
 		description: 'Get Global Market Cap History.',
 	},
-	'stats.globalTradingVolumes': {
+	'stats.listGlobalTradingVolumes': {
 		riskLevel: 'read',
 		description: 'Get Global Trading Volume History.',
 	},

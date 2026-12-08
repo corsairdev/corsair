@@ -16,60 +16,60 @@ pnpm add @corsair-dev/coinranking
 | `blockchains.get` | `coinranking.api.blockchains.get` | `read` | Get Blockchain Details. |
 | `blockchains.list` | `coinranking.api.blockchains.list` | `read` | Get Blockchains from Coinranking. |
 | `blockchains.lookupContract` | `coinranking.api.blockchains.lookupContract` | `read` | Get Blockchain Contract Address Lookup. |
-| `coins.blockchains` | `coinranking.api.coins.blockchains` | `read` | Get Coin Blockchains. |
-| `coins.bulk` | `coinranking.api.coins.bulk` | `read` | Get Bulk Coins Data from Coinranking. |
-| `coins.exchanges` | `coinranking.api.coins.exchanges` | `read` | Get Coin Exchange Listings. |
-| `coins.fiatPrices` | `coinranking.api.coins.fiatPrices` | `read` | Get Coin Fiat Prices. |
-| `coins.gainsAndLosses` | `coinranking.api.coins.gainsAndLosses` | `read` | Get Coin Gains and Losses. |
 | `coins.get` | `coinranking.api.coins.get` | `read` | Get Coin Details from Coinranking. |
+| `coins.getGainsAndLosses` | `coinranking.api.coins.getGainsAndLosses` | `read` | Get Coin Gains and Losses. |
+| `coins.getMany` | `coinranking.api.coins.getMany` | `read` | Get Bulk Coins Data from Coinranking. |
+| `coins.getPrice` | `coinranking.api.coins.getPrice` | `read` | Get Coin Price from Coinranking. |
 | `coins.list` | `coinranking.api.coins.list` | `read` | Get List of Coins from Coinranking. |
-| `coins.marketCapHistory` | `coinranking.api.coins.marketCapHistory` | `read` | Get Coin Market Cap History. |
-| `coins.markets` | `coinranking.api.coins.markets` | `read` | Get Coin Market Listings. |
-| `coins.ohlcv` | `coinranking.api.coins.ohlcv` | `read` | Get Coin OHLCV from Coinranking. |
-| `coins.price` | `coinranking.api.coins.price` | `read` | Get Coin Price from Coinranking. |
-| `coins.priceHistory` | `coinranking.api.coins.priceHistory` | `read` | Get Coin Price History. |
-| `coins.rankHistory` | `coinranking.api.coins.rankHistory` | `read` | Get Coin Rank History. |
-| `coins.supplyHistory` | `coinranking.api.coins.supplyHistory` | `read` | Get Coin Supply History. |
-| `coins.supplyModifiers` | `coinranking.api.coins.supplyModifiers` | `read` | Get Coin Supply Modifiers. |
-| `coins.tradingVolumeHistory` | `coinranking.api.coins.tradingVolumeHistory` | `read` | Get Coin Trading Volume History. |
-| `coins.trending` | `coinranking.api.coins.trending` | `read` | Get Trending Coins from Coinranking. |
+| `coins.listBlockchains` | `coinranking.api.coins.listBlockchains` | `read` | Get Coin Blockchains. |
+| `coins.listExchanges` | `coinranking.api.coins.listExchanges` | `read` | Get Coin Exchange Listings. |
+| `coins.listFiatPrices` | `coinranking.api.coins.listFiatPrices` | `read` | Get Coin Fiat Prices. |
+| `coins.listMarketCapHistory` | `coinranking.api.coins.listMarketCapHistory` | `read` | Get Coin Market Cap History. |
+| `coins.listMarkets` | `coinranking.api.coins.listMarkets` | `read` | Get Coin Market Listings. |
+| `coins.listOhlcv` | `coinranking.api.coins.listOhlcv` | `read` | Get Coin OHLCV from Coinranking. |
+| `coins.listPriceHistory` | `coinranking.api.coins.listPriceHistory` | `read` | Get Coin Price History. |
+| `coins.listRankHistory` | `coinranking.api.coins.listRankHistory` | `read` | Get Coin Rank History. |
+| `coins.listSupplyHistory` | `coinranking.api.coins.listSupplyHistory` | `read` | Get Coin Supply History. |
+| `coins.listSupplyModifiers` | `coinranking.api.coins.listSupplyModifiers` | `read` | Get Coin Supply Modifiers. |
+| `coins.listTradingVolumeHistory` | `coinranking.api.coins.listTradingVolumeHistory` | `read` | Get Coin Trading Volume History. |
+| `coins.listTrending` | `coinranking.api.coins.listTrending` | `read` | Get Trending Coins from Coinranking. |
 | `currencies.list` | `coinranking.api.currencies.list` | `read` | Get Reference Currencies. |
-| `dexs.coins` | `coinranking.api.dexs.coins` | `read` | Get DEX Coin Listings. |
 | `dexs.get` | `coinranking.api.dexs.get` | `read` | Get DEX Details from Coinranking. |
 | `dexs.list` | `coinranking.api.dexs.list` | `read` | Get DEXs from Coinranking. |
+| `dexs.listCoins` | `coinranking.api.dexs.listCoins` | `read` | Get DEX Coin Listings. |
+| `dexs.listMarkets` | `coinranking.api.dexs.listMarkets` | `read` | Get DEX List of Markets. |
+| `dexs.listNewCoins` | `coinranking.api.dexs.listNewCoins` | `read` | Get DEX New Coin Listings. |
 | `dexs.listProtocols` | `coinranking.api.dexs.listProtocols` | `read` | Get DEX Protocols from Coinranking. |
-| `dexs.markets` | `coinranking.api.dexs.markets` | `read` | Get DEX List of Markets. |
-| `dexs.newCoins` | `coinranking.api.dexs.newCoins` | `read` | Get DEX New Coin Listings. |
-| `exchanges.coins` | `coinranking.api.exchanges.coins` | `read` | Get Exchange Coin Listings. |
 | `exchanges.get` | `coinranking.api.exchanges.get` | `read` | Get Exchange Details. |
 | `exchanges.list` | `coinranking.api.exchanges.list` | `read` | Get Exchanges from Coinranking. |
-| `exchanges.markets` | `coinranking.api.exchanges.markets` | `read` | Get Exchange List of Markets. |
-| `exchanges.newCoins` | `coinranking.api.exchanges.newCoins` | `read` | Get Exchange New Coin Listings. |
-| `futuresCoins.exchanges` | `coinranking.api.futuresCoins.exchanges` | `read` | Get Futures Coin Exchanges. |
+| `exchanges.listCoins` | `coinranking.api.exchanges.listCoins` | `read` | Get Exchange Coin Listings. |
+| `exchanges.listMarkets` | `coinranking.api.exchanges.listMarkets` | `read` | Get Exchange List of Markets. |
+| `exchanges.listNewCoins` | `coinranking.api.exchanges.listNewCoins` | `read` | Get Exchange New Coin Listings. |
 | `futuresCoins.get` | `coinranking.api.futuresCoins.get` | `read` | Get Futures Coin Details. |
 | `futuresCoins.list` | `coinranking.api.futuresCoins.list` | `read` | Get Futures Coins from Coinranking. |
-| `futuresCoins.markets` | `coinranking.api.futuresCoins.markets` | `read` | Get Futures Coin Markets. |
-| `futuresCoins.ohlcv` | `coinranking.api.futuresCoins.ohlcv` | `read` | Get Futures Coin OHLCV. |
-| `futuresExchanges.coins` | `coinranking.api.futuresExchanges.coins` | `read` | Get Futures Exchange Coins. |
+| `futuresCoins.listExchanges` | `coinranking.api.futuresCoins.listExchanges` | `read` | Get Futures Coin Exchanges. |
+| `futuresCoins.listMarkets` | `coinranking.api.futuresCoins.listMarkets` | `read` | Get Futures Coin Markets. |
+| `futuresCoins.listOhlcv` | `coinranking.api.futuresCoins.listOhlcv` | `read` | Get Futures Coin OHLCV. |
 | `futuresExchanges.list` | `coinranking.api.futuresExchanges.list` | `read` | Get Futures Exchanges. |
-| `futuresExchanges.markets` | `coinranking.api.futuresExchanges.markets` | `read` | Get Futures Exchange Markets. |
+| `futuresExchanges.listCoins` | `coinranking.api.futuresExchanges.listCoins` | `read` | Get Futures Exchange Coins. |
+| `futuresExchanges.listMarkets` | `coinranking.api.futuresExchanges.listMarkets` | `read` | Get Futures Exchange Markets. |
 | `futuresMarkets.get` | `coinranking.api.futuresMarkets.get` | `read` | Get Futures Market Details. |
 | `futuresMarkets.list` | `coinranking.api.futuresMarkets.list` | `read` | Get Futures Markets from Coinranking. |
-| `indicators.atr` | `coinranking.api.indicators.atr` | `read` | Get Coin ATR from Coinranking. |
-| `indicators.fearAndGreed` | `coinranking.api.indicators.fearAndGreed` | `read` | Get Fear and Greed Index. |
-| `indicators.macd` | `coinranking.api.indicators.macd` | `read` | Get Coin MACD from Coinranking. |
-| `indicators.movingAverages` | `coinranking.api.indicators.movingAverages` | `read` | Get Coin Moving Averages. |
-| `indicators.rsi` | `coinranking.api.indicators.rsi` | `read` | Get Coin RSI from Coinranking. |
-| `indicators.supertrend` | `coinranking.api.indicators.supertrend` | `read` | Get Coin Supertrend from Coinranking. |
+| `indicators.getAtr` | `coinranking.api.indicators.getAtr` | `read` | Get Coin ATR from Coinranking. |
+| `indicators.getFearAndGreed` | `coinranking.api.indicators.getFearAndGreed` | `read` | Get Fear and Greed Index. |
+| `indicators.getMacd` | `coinranking.api.indicators.getMacd` | `read` | Get Coin MACD from Coinranking. |
+| `indicators.getMovingAverages` | `coinranking.api.indicators.getMovingAverages` | `read` | Get Coin Moving Averages. |
+| `indicators.getRsi` | `coinranking.api.indicators.getRsi` | `read` | Get Coin RSI from Coinranking. |
+| `indicators.getSupertrend` | `coinranking.api.indicators.getSupertrend` | `read` | Get Coin Supertrend from Coinranking. |
 | `mappings.findCoin` | `coinranking.api.mappings.findCoin` | `read` | Get Coin by External Provider ID. |
 | `markets.get` | `coinranking.api.markets.get` | `read` | Get Market Details from Coinranking. |
 | `markets.list` | `coinranking.api.markets.list` | `read` | Get Markets from Coinranking. |
 | `search.suggest` | `coinranking.api.search.suggest` | `read` | Get Search Suggestions. |
-| `stats.bitcoinDominanceHistory` | `coinranking.api.stats.bitcoinDominanceHistory` | `read` | Get Bitcoin Dominance History. |
-| `stats.forCoins` | `coinranking.api.stats.forCoins` | `read` | Get Stats for Selection of Coins. |
 | `stats.get` | `coinranking.api.stats.get` | `read` | Get Global Stats from Coinranking. |
-| `stats.globalMarketCaps` | `coinranking.api.stats.globalMarketCaps` | `read` | Get Global Market Cap History. |
-| `stats.globalTradingVolumes` | `coinranking.api.stats.globalTradingVolumes` | `read` | Get Global Trading Volume History. |
+| `stats.getForCoins` | `coinranking.api.stats.getForCoins` | `read` | Get Stats for Selection of Coins. |
+| `stats.listBitcoinDominanceHistory` | `coinranking.api.stats.listBitcoinDominanceHistory` | `read` | Get Bitcoin Dominance History. |
+| `stats.listGlobalMarketCaps` | `coinranking.api.stats.listGlobalMarketCaps` | `read` | Get Global Market Cap History. |
+| `stats.listGlobalTradingVolumes` | `coinranking.api.stats.listGlobalTradingVolumes` | `read` | Get Global Trading Volume History. |
 | `tags.get` | `coinranking.api.tags.get` | `read` | Get Tag Details from Coinranking. |
 | `tags.list` | `coinranking.api.tags.list` | `read` | Get Tags from Coinranking. |
 

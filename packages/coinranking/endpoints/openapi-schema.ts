@@ -477,7 +477,7 @@ function buildInputSchema(
 		operation.request === 'none' && schema instanceof z.ZodObject
 			? schema.strict()
 			: schema;
-	if (operation.id !== 'coins.ohlcv') return input;
+	if (operation.id !== 'coins.listOhlcv') return input;
 	return input.refine(
 		(args) =>
 			isRecord(args) &&

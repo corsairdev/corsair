@@ -108,7 +108,7 @@ it('keeps Coinranking decimal prices as strings', async () => {
 		data: { price: '5563.8184581811', timestamp: 1549383360 },
 	};
 	expectGet('https://api.coinranking.com/v2/coin/Qwsogvtv82FCd/price', body);
-	await expect(api.coins.price({ uuid: 'Qwsogvtv82FCd' })).resolves.toEqual(
+	await expect(api.coins.getPrice({ uuid: 'Qwsogvtv82FCd' })).resolves.toEqual(
 		body,
 	);
 });
@@ -166,7 +166,7 @@ it('returns an exhausted credit response after one request', async () => {
 	);
 	await expect(api.coins.list({})).rejects.toMatchObject({
 		status: 429,
-		message: expect.stringContaining('Not enough available credits'),
+		message: expect.stringContaining('Not enough credits'),
 		rateLimitRemaining: 0,
 		rateLimitLimit: 100,
 	});
@@ -191,7 +191,7 @@ it('keeps documented missing asset prices and historical paging', async () => {
 		page,
 	);
 	await expect(
-		api.coins.ohlcv({
+		api.coins.listOhlcv({
 			uuid: 'Qwsogvtv82FCd',
 			from: 1609459200,
 			to: 1609632000,
@@ -199,10 +199,10 @@ it('keeps documented missing asset prices and historical paging', async () => {
 	).resolves.toEqual(page);
 
 	await expect(
-		api.coins.ohlcv({ uuid: 'Qwsogvtv82FCd', to: 1609459200 }),
+		api.coins.listOhlcv({ uuid: 'Qwsogvtv82FCd', to: 1609459200 }),
 	).rejects.toThrow(/Invalid input/);
 	await expect(
-		api.coins.ohlcv({
+		api.coins.listOhlcv({
 			uuid: 'Qwsogvtv82FCd',
 			from: 1609459200,
 			to: 1609459200,
