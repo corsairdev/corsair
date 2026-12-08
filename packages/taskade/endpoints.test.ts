@@ -230,6 +230,7 @@ describe('tasks', () => {
 		await expect(
 			Tasks.create(ctx, {
 				projectId: 'proj1',
+				// @ts-expect-error: a task with taskId needs placement
 				tasks: [{ content: 'Child', taskId: 'task9' }],
 			}),
 		).rejects.toBeInstanceOf(ZodError);
