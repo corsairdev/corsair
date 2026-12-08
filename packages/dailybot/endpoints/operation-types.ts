@@ -1839,7 +1839,13 @@ export type DailybotOperationOutputs = {
 		timezone?: string | null;
 		occupation?: string | null;
 		birth_date?: string | null;
-		chat_platform_data?: Record<string, DailybotJsonValue> | null;
+		/** Your chat-platform identity. */
+		chat_platform_data?: {
+			/** Your user id on the chat platform. */
+			user_external_id?: string | null;
+			/** Enterprise grid id on Slack; null elsewhere. */
+			external_grid_id?: string | null;
+		} | null;
 		/** Working days, 1 (Monday) to 7. */
 		work_days?: Array<number> | null;
 		timeoff_start?: string | null;
@@ -1879,7 +1885,17 @@ export type DailybotOperationOutputs = {
 		image?: string | null;
 		/** Chat platform. */
 		platform?: string | null;
-		chat_platform_data?: Record<string, DailybotJsonValue> | null;
+		/** The organization's chat-platform link. */
+		chat_platform_data?: {
+			/** Whether the chat-platform link is active. */
+			is_active?: boolean | null;
+			/** Workspace or tenant id on the chat platform. */
+			organization_external_id?: string | null;
+			/** Linked chat-platform teams. */
+			organization_external_teams?: Array<DailybotJsonValue> | null;
+			/** Enterprise grid id on Slack; null elsewhere. */
+			external_grid_id?: string | null;
+		} | null;
 		supported_domains?: Array<string> | null;
 		has_email_password_enabled?: boolean | null;
 		name?: DailybotJsonValue | null;
