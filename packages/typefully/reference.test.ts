@@ -288,6 +288,8 @@ describe('Typefully risk levels', () => {
 		['engagements.detach', 'destructive'],
 		// Replaces every slot rule; [] empties the schedule.
 		['queue.replaceSchedule', 'destructive'],
+		// Overwrites the comment's text with no way back, like deleting it.
+		['comments.update', 'destructive'],
 		['comments.delete', 'destructive'],
 		['comments.deleteThread', 'destructive'],
 	])('%s is %s', (path, risk) => {

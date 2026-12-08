@@ -126,7 +126,8 @@ export const typefullyEndpointMeta = {
 			"Resolves a comment thread on a draft and removes its markers from the draft's text. Needs authorship of the thread or WRITE access to the social set.",
 	},
 	'comments.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			"Changes the plain text of one of your comments and returns the whole thread. Only the comment's author can edit it.",
 	},

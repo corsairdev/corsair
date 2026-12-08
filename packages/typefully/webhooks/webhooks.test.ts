@@ -394,3 +394,47 @@ describe('Typefully webhook secret', () => {
 		).resolves.toBe(`${firstSecret} ${secondSecret}`);
 	});
 });
+
+describe('Typefully webhooks for two accounts', () => {
+	// Two people on one Typefully team see social set 67890, and each connected
+	// it to Corsair as their own tenant. Each added an endpoint with their tenant
+	// in the URL (?tenantId=<tenant>), so each endpoint has its own secret. The
+	// payload names only the social set, so the tenant comes from the URL.
+	type KeyBuilder = (ctx: unknown, source: 'webhook') => Promise<string>;
+	const keyBuilder = typefully().keyBuilder as unknown as KeyBuilder;
+	const stored: Record<string, string> = {
+		northwind: 'tfwhsec_northwind_7f3c2a91',
+		contoso: 'tfwhsec_contoso_5e1d9b07',
+	};
+	const secretsOf = (tenantId: string) =>
+		keyBuilder(
+			{
+				authType: 'api_key',
+				tenantId,
+				keys: {
+					get_webhook_signature: () => Promise.resolve(stored[tenantId]),
+				},
+			},
+			'webhook',
+		);
+
+	it("accepts a delivery only with the secrets of the tenant in the endpoint's URL", async () => {
+		const payload = deliveryFor('draft.published');
+		const rawBody = raw(payload);
+		const headers = sign(rawBody, 'draft.published', stored.northwind);
+		const webhook = webhookFor('draft.published');
+		const deliverTo = async (tenantId: string) =>
+			webhook.handler(
+				{ key: await secretsOf(tenantId) } as unknown as TypefullyContext,
+				{ headers, payload, rawBody },
+			);
+
+		await expect(deliverTo('northwind')).resolves.toMatchObject({
+			success: true,
+		});
+		await expect(deliverTo('contoso')).resolves.toMatchObject({
+			success: false,
+			statusCode: 401,
+		});
+	});
+});
