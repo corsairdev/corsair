@@ -65,6 +65,8 @@ export type WufooEntry = {
 	Currency?: string | null;
 	TransactionId?: string | null;
 	MerchantType?: string | null;
+	/** One value per form field, keyed by its API id (`Field1`, `Field105`...). */
+	[field: string]: string | number | null | undefined;
 };
 
 export type WufooField = {

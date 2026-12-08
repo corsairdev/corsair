@@ -89,9 +89,18 @@ export function filterQuery(
 			operator: string;
 			value?: string | number;
 		};
-		query[`Filter${index + 1}`] = [field, operator, value]
-			.filter((part) => part !== undefined && part !== null && part !== '')
-			.join(' ');
+		if (operator === 'Is_not_NULL') {
+			query[`Filter${index + 1}`] = `${field} ${operator}`;
+			return;
+		}
+		// Every other operator compares with a value (0 is one); without it
+		// Wufoo would get an incomplete filter such as `Field1 Is_equal_to`.
+		if (value === undefined || value === null || value === '') {
+			throw new Error(
+				`Invalid input for wufoo: filters[${index}] needs a value for ${operator} (only Is_not_NULL takes none)`,
+			);
+		}
+		query[`Filter${index + 1}`] = `${field} ${operator} ${value}`;
 	});
 	return query;
 }
@@ -161,6 +170,15 @@ export function refusedSubmission(response: unknown): string | undefined {
 	return fieldErrors.length > 0
 		? `${summary} (${fieldErrors.join('; ')})`
 		: summary;
+}
+
+/** `Success: 1` (or `"1"`): Wufoo saved the entry. */
+export function savedSubmission(response: unknown): boolean {
+	return (
+		typeof response === 'object' &&
+		response !== null &&
+		String((response as { Success?: unknown }).Success) === '1'
+	);
 }
 
 /**
@@ -313,6 +331,13 @@ export function createWufooOperation<Id extends WufooOperationId>(
 		if (id === 'entries.submit') {
 			const refused = refusedSubmission(response);
 			if (refused) throw new Error(`Wufoo ${id} refused the entry: ${refused}`);
+			// A saved entry answers `Success: 1`. Anything else is unconfirmed:
+			// not retried, since the entry may have been saved.
+			if (!savedSubmission(response)) {
+				throw new Error(
+					`Wufoo ${id} answered without confirming the entry was saved (no Success: 1); check the form's entries before submitting again`,
+				);
+			}
 		}
 		response = withoutApiKeys(response);
 

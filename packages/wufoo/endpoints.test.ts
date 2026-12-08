@@ -7,10 +7,12 @@ import {
 } from './client';
 import { wufooEndpointsNested } from './endpoints/catalog';
 import { wufooDefinitions, wufooOperations } from './endpoints/manifest';
+import type { WufooEntry } from './endpoints/operation-types';
 import {
 	entryForm,
 	filterQuery,
 	refusedSubmission,
+	savedSubmission,
 	withoutApiKeys,
 } from './endpoints/operations';
 import type { WufooContext } from './index';
@@ -204,6 +206,33 @@ describe('requests', () => {
 		expect(filterQuery(undefined)).toEqual({});
 	});
 
+	it('refuses a comparison filter without a value, keeps 0, and drops a value on Is_not_NULL', async () => {
+		// null is refused by the schema already (a value is a string or number).
+		for (const value of [undefined, '']) {
+			await expect(
+				endpointFor('entries.list')(ctx(), {
+					identifier: 's1afea8b1vk0jf7',
+					filters: [
+						{ field: 'Field2', operator: 'Is_not_NULL' },
+						{ field: 'Field1', operator: 'Is_equal_to', value },
+					],
+				} as never),
+			).rejects.toThrow(
+				'filters[1] needs a value for Is_equal_to (only Is_not_NULL takes none)',
+			);
+		}
+		expect(calls).toHaveLength(0);
+		expect(
+			filterQuery([
+				{ field: 'Field1', operator: 'Is_equal_to', value: 0 },
+				{ field: 'Field2', operator: 'Is_not_NULL', value: 'x' },
+			]),
+		).toEqual({
+			Filter1: 'Field1 Is_equal_to 0',
+			Filter2: 'Field2 Is_not_NULL',
+		});
+	});
+
 	it('refuses a filter operator or field id Wufoo does not have', async () => {
 		reply(200, { Entries: [] });
 		for (const filter of [
@@ -341,6 +370,33 @@ describe('responses', () => {
 		);
 		expect(refusedSubmission({ Success: 1, EntryId: 5 })).toBeUndefined();
 		expect(refusedSubmission({ Success: '0' })).toBe('the entry was refused');
+	});
+
+	it('types each Field## value of an entry', () => {
+		const entry: WufooEntry = { EntryId: 1, Field1: 'Wufoo', Field2: 7 };
+		expect([entry.Field1, entry.Field2, entry.Field3]).toEqual([
+			'Wufoo',
+			7,
+			undefined,
+		]);
+	});
+
+	it('reports an answer without Success: 1 as unconfirmed, apart from a refusal, and sends it once', async () => {
+		for (const body of [{}, { Success: 2 }, { EntryId: 9 }]) {
+			calls.length = 0;
+			reply(200, body);
+			await expect(
+				endpointFor('entries.submit')(ctx(), {
+					identifier: 's1afea8b1vk0jf7',
+					fields: { Field1: 'Wufoo' },
+				}),
+			).rejects.toThrow(
+				"Wufoo entries.submit answered without confirming the entry was saved (no Success: 1); check the form's entries before submitting again",
+			);
+			expect(calls).toHaveLength(1);
+		}
+		expect(savedSubmission({ Success: '1' })).toBe(true);
+		expect(savedSubmission({ Success: 0 })).toBe(false);
 	});
 
 	it('drops every user API key from users.list', async () => {

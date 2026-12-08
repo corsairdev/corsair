@@ -35,7 +35,8 @@ export type WufooPluginOptions = WufooAuthOptions & {
 	authType?: PickAuth<'api_key'>;
 	/**
 	 * A Wufoo API key, from Form Manager > More > API Information on any form,
-	 * for the default tenant. Other tenants use their stored key.
+	 * for the default tenant. Other tenants use their stored key. Needs the
+	 * `subdomain` option too: the key is only sent to its own account.
 	 */
 	key?: string;
 	/**
@@ -164,6 +165,13 @@ export function wufoo<const T extends WufooPluginOptions>(
 			}
 			if (source !== 'endpoint') return '';
 			const optionKey = local?.key;
+			// The key and subdomain options are one account: a stored subdomain
+			// may be another account's, so the key option never goes to it.
+			if (optionKey && !local?.subdomain) {
+				throw new Error(
+					'Wufoo: set the subdomain option with the key option, so the key is only sent to its own account',
+				);
+			}
 			const [subdomain, storedKey] = await Promise.all([
 				subdomainFor(ctx),
 				optionKey ? undefined : tryGetStoredKey(() => ctx.keys?.get_api_key()),

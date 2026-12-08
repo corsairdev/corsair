@@ -134,6 +134,47 @@ describe('wufoo plugin', () => {
 			'Wufoo account subdomain',
 		);
 		expect(Date.now() - started).toBeLessThan(500);
+		// A malformed URL: the same error, without the parser's (which holds the input).
+		let thrown: unknown;
+		try {
+			wufooOrigin('https://user:p4ss@acme.wufoo.com:99999/');
+		} catch (error) {
+			thrown = error;
+		}
+		expect(thrown).toBeInstanceOf(Error);
+		expect((thrown as Error).message).toBe(
+			'Enter your Wufoo account subdomain, such as acme for acme.wufoo.com',
+		);
+		expect(JSON.stringify(thrown)).not.toContain('p4ss');
+		expect((thrown as { input?: unknown }).input).toBeUndefined();
+		expect((thrown as { cause?: unknown }).cause).toBeUndefined();
+	});
+
+	it('sends the key option only with the subdomain option, never to a stored subdomain', async () => {
+		const ctx = {
+			tenantId: 'default',
+			keys: {
+				get_api_key: () => Promise.resolve('stored-key'),
+				get_subdomain: () => Promise.resolve('globex'),
+			},
+		};
+		const keyOnly = wufoo({ key: 'from-options' });
+		await expect(
+			keyBuilderOf(keyOnly)({ ...ctx, options: keyOnly.options }, 'endpoint'),
+		).rejects.toThrow('set the subdomain option with the key option');
+		const paired = wufoo({ key: 'from-options', subdomain: 'globex' });
+		const call: Record<string | symbol, unknown> = {
+			...ctx,
+			options: paired.options,
+		};
+		await expect(keyBuilderOf(paired)(call, 'endpoint')).resolves.toBe(
+			'from-options',
+		);
+		expect(call[requestSubdomain]).toBe('globex');
+		const other = wufoo({ key: 'from-options', subdomain: 'acme' });
+		await expect(
+			keyBuilderOf(other)({ ...ctx, options: other.options }, 'endpoint'),
+		).rejects.toThrow('belong to a different account');
 	});
 
 	it('gives webhooks the default tenant option or the stored secrets', async () => {
