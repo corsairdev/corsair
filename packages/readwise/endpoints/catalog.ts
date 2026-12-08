@@ -205,7 +205,7 @@ export const readwiseEndpointMeta = {
 	'highlights.createMany': {
 		riskLevel: 'write',
 		description:
-			"Saves one or more highlights to the account, from the same or several books, articles or podcasts. Readwise de-dupes highlights by title, author, text and source URL: sending the same four again creates nothing new (in our test the answer still listed that highlight's id in `modified_highlights`). A highlight with a `highlight_url` that was sent before gets the new `text` (an update). The answer lists the books that were created or updated, each with `modified_highlights`: the ids of the highlights this request created or changed.",
+			"Saves one or more highlights to the account, from the same or several books, articles or podcasts. Readwise de-dupes highlights by title, author, text and source URL: sending the same highlight again creates nothing (`modified_highlights` comes back empty). In our test the same four fields sent without the first request's `source_type` and `category` made a new highlight in a separate book, so send them the same way each time. A highlight with a `highlight_url` that was sent before gets the new `text` (an update). The answer lists the books that were created or updated, each with `modified_highlights`: the ids of the highlights this request created or changed.",
 	},
 	'highlights.delete': {
 		riskLevel: 'destructive',
