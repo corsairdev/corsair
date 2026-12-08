@@ -121,17 +121,29 @@ export type InternalPinterestPlugin =
 export type ExternalPinterestPlugin<T extends PinterestPluginOptions> =
 	BasePinterestPlugin<T>;
 
+/** The auth type the factory picks: the one passed, `api_key` when a `key` is passed, otherwise {@link defaultAuthType}. */
+export type PinterestAuthTypeFor<T extends PinterestPluginOptions> = T extends {
+	authType: infer Chosen extends NonNullable<
+		PinterestPluginOptions['authType']
+	>;
+}
+	? Chosen
+	: T extends { key: string }
+		? 'api_key'
+		: typeof defaultAuthType;
+
 export function pinterest<const T extends PinterestPluginOptions>(
 	// Safe: every PinterestPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: PinterestPluginOptions & T = {} as PinterestPluginOptions &
 		T,
-): ExternalPinterestPlugin<T> {
+): ExternalPinterestPlugin<T & { authType: PinterestAuthTypeFor<T> }> {
+	// The runtime choice below is the one PinterestAuthTypeFor<T> names.
 	const options = {
 		...incomingOptions,
 		authType:
 			incomingOptions.authType ??
 			(incomingOptions.key ? 'api_key' : defaultAuthType),
-	};
+	} as PinterestPluginOptions & T & { authType: PinterestAuthTypeFor<T> };
 	return {
 		id: 'pinterest',
 		schema: PinterestSchema,

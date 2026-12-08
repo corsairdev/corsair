@@ -68,19 +68,12 @@ export type PinterestRequest = {
 	/** A JSON value. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	/**
-	 * Path values the operation already encoded itself (a file path whose
-	 * slashes stay): sent as they are, while the route keeps its placeholder,
-	 * so error URLs never show them.
-	 */
-	rawPathValues?: Set<string>;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
 	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys) and file names. Scrubbed from error bodies like the
-	 * values sent.
+	 * (metadata keys). Scrubbed from error bodies like the values sent.
 	 */
 	sensitive?: string[];
 };
@@ -109,19 +102,13 @@ export function baseUrlOf(ctx: PinterestCallContext): string {
 	return configured.replace(/\/+$/, '');
 }
 
-function configFor(
-	base: string,
-	key: string,
-	timeoutMs?: number,
-	rawPathValues?: Set<string>,
-) {
+function configFor(base: string, key: string, timeoutMs?: number) {
 	return {
 		BASE: base,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		ENCODE_PATH: (value: string) =>
-			rawPathValues?.has(value) ? value : encodePinterestPathValue(value),
+		ENCODE_PATH: encodePinterestPathValue,
 		TIMEOUT: Math.ceil(timeoutMs ?? PINTEREST_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
@@ -191,12 +178,7 @@ export async function makePinterestRequest(
 		throw new AuthMissingError('pinterest', 'api_key');
 	}
 	const base = baseUrlOf(ctx);
-	const config = configFor(
-		base,
-		ctx.key,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
+	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -235,6 +217,35 @@ const REDACTED = '[REDACTED]';
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
+/** An email address anywhere in a string (the shape core masks in its own messages). */
+const EMAIL_ADDRESS =
+	/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+/**
+ * Masks every email address left in an error body, keys included. A call can
+ * send several addresses in one string, and the provider may quote back just
+ * one of them, which the scrub of sent values can't match.
+ */
+// `unknown` because error bodies are untrusted provider JSON.
+function maskEmails(value: unknown, depth = 0): unknown {
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') return value.replace(EMAIL_ADDRESS, '[email]');
+	if (Array.isArray(value)) {
+		return value.map((item) => maskEmails(item, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is masked by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			const name = key.replace(EMAIL_ADDRESS, '[email]');
+			result[name === key ? key : `${name}#${Object.keys(result).length}`] =
+				maskEmails(inner, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
+
 /**
  * Core keeps the sent body on `ApiError.request`. A Pinterest request can contain customer data, so the error
  * is rebuilt without it (and without request headers, which carry the API
@@ -262,7 +273,7 @@ export function withoutRequestData(
 			query: originalQuery ?? error.request.query,
 		}),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = maskEmails(scrubSent(withoutEchoedValues(error.body), sent));
 	const message = pinterestErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
 		{
@@ -367,7 +378,7 @@ type SentString = { text: string; wholeWord: boolean };
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a memory, a name), so length doesn't exempt
+ * Any of them can be user data (a name, a note), so length doesn't exempt
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
@@ -392,17 +403,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			for (const item of value) visit(item, depth + 1, secret);
 			return;
 		}
-		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string') visit(entry, depth + 1, secret);
-				else if (typeof File !== 'undefined' && entry instanceof File) {
-					visit(entry.name, depth + 1, secret);
-				}
-			});
-			return;
-		}
-		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
 				visit(inner, depth + 1, secret || SECRET_KEY.test(key));

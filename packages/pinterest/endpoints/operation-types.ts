@@ -16097,10 +16097,7 @@ export type PinterestOperationOutputs = {
 	'resources.listDeliveryMetrics': {
 		items?: Array<PinterestDeliveryMetricsResponseItemsItems> | null;
 	};
-	'resources.listLeadFormQuestions': {
-		/** Pinterest accepted the call; it answered with no body. */
-		success: true;
-	};
+	'resources.listLeadFormQuestions': PinterestJsonValue;
 	'resources.listTargetingOptions': Array<PinterestTargetingOption>;
 	'schedules.create': (Array<{
 		/** Created/updated resource on success or error details on failure */

@@ -6,7 +6,7 @@ domain: pinterest.com
 description: "Manage Pinterest pins, boards, ad accounts, campaigns, ad groups, ads, audiences, catalogs and analytics through the v5 REST API."
 recommendedAuth: oauth_2
 overviewNote: |
-  Covers Pinterest's v5 REST API for the connected user: pins, boards and sections, user account analytics, ad accounts, campaigns, ad groups, ads, audiences, conversion tags, catalogs, business access and trends. Connect with your own Pinterest developer app (OAuth authorization code with HTTP Basic client auth; the plugin requests scopes that cover these operations) or pass an access token. With Trial access an app makes 1,000 requests a day, and the Pins and boards it creates are visible only to their creator; Standard access (production rate limits) needs Pinterest's review. Apps created before 25 September 2025 get a refresh token that keeps working only if the code exchange sends `continuous_refresh=true`, which Corsair's sign-in doesn't send, so use an app created on or after that date. Set `baseUrl` to `https://api-sandbox.pinterest.com/v5` for Pinterest's ads sandbox. Partner-only routes (commerce integrations, retail media network contracts, measurement partner events) and the OAuth token routes are left out.
+  Covers Pinterest's v5 REST API for the connected user: pins, boards and sections, user account analytics, ad accounts, campaigns, ad groups, ads, audiences, conversion tags, catalogs, business access and trends. Connect with your own Pinterest developer app (OAuth authorization code with HTTP Basic client auth; the plugin requests scopes that cover these operations) or pass an access token. With Trial access an app makes 1,000 requests a day, and the Pins and boards it creates are visible only to their creator; Standard access (production rate limits) needs Pinterest's review. Apps created before 25 September 2025 get a refresh token that keeps working only if the code exchange sends `continuous_refresh=true`, which Corsair's sign-in doesn't send, so use an app created on or after that date. Set `baseUrl` to `https://api-sandbox.pinterest.com/v5` for Pinterest's ads sandbox. Like the `key` option, `baseUrl` applies to the default tenant only: a named tenant (`corsair.withTenant('acme')`) always calls `https://api.pinterest.com/v5`, so run sandbox calls on the default tenant. Partner-only routes (commerce integrations, retail media network contracts, measurement partner events) and the OAuth token routes are left out.
 examples:
   read:
     path: boards.list
@@ -100,7 +100,7 @@ apiExamples:
   ads.get:
     args: {"ad_id": "687201361754", "ad_account_id": "549755885175"}
   ads.getAnalytics:
-    args: {"start_date": "2026-11-01", "end_date": "2026-11-30", "columns": ["SPEND_IN_MICRO_DOLLAR"], "granularity": "TOTAL", "ad_account_id": "549755885175"}
+    args: {"ad_account_id": "549755885175", "start_date": "2026-11-01", "end_date": "2026-11-30", "columns": ["SPEND_IN_MICRO_DOLLAR"], "granularity": "TOTAL", "ad_ids": ["687201361754"]}
   ads.getTargetingAnalytics:
     args: {"ad_account_id": "549755885175", "ad_ids": ["687201361754"], "start_date": "2026-11-01", "end_date": "2026-11-30", "targeting_types": ["KEYWORD"], "columns": ["SPEND_IN_MICRO_DOLLAR"], "granularity": "TOTAL"}
   ads.list:
@@ -270,7 +270,7 @@ apiExamples:
   campaigns.update:
     args: {"ad_account_id": "549755885175", "items": [{"id": "1106385754497"}]}
   catalogFeeds.create:
-    args: {"format": "TSV", "location": "https://www.northwind-outfitters.com/feeds/products.csv", "name": "Summer collection"}
+    args: {"name": "Summer collection", "format": "TSV", "location": "https://www.northwind-outfitters.com/feeds/products.tsv", "default_country": "US", "default_locale": "en-US"}
   catalogFeeds.delete:
     args: {"feed_id": "2680059592705"}
   catalogFeeds.get:
@@ -484,7 +484,7 @@ apiExamples:
   productGroupPromotions.get:
     args: {"ad_account_id": "549755885175", "product_group_promotion_id": "2680059592705"}
   productGroupPromotions.list:
-    args: {"ad_account_id": "549755885175"}
+    args: {"ad_account_id": "549755885175", "ad_group_id": "2680060704746"}
   productGroupPromotions.update:
     args: {"ad_account_id": "549755885175", "ad_group_id": "2680060704746", "product_group_promotion": [{}]}
   productGroups.create:

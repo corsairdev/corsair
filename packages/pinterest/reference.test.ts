@@ -290,3 +290,127 @@ it("gives a named tenant its own key and Pinterest's base, not the factory optio
 		buildKey({ authType: 'api_key', tenantId: 'default', keys }, 'endpoint'),
 	).resolves.toBe('factory-token');
 });
+
+describe('request schemas built from allOf and readOnly fields', () => {
+	const sent = () => {
+		const bodies: unknown[] = [];
+		global.fetch = jest.fn(async (_input, init) => {
+			bodies.push(JSON.parse(String(init?.body)));
+			return Response.json({ id: '2680059592705' });
+		});
+		return bodies;
+	};
+	const refused = (call: Promise<unknown>) =>
+		call.then(
+			() => '',
+			(error: Error) => error.message,
+		);
+
+	it('keeps a closed object closed when allOf wraps it', async () => {
+		const bodies = sent();
+		const review = {
+			catalog_id: '4836859046874',
+			auto_localization_config_id: '1234567',
+			target_status: 'APPROVED',
+		};
+		await expect(
+			refused(
+				api().autoLocalization.reviewTranslations({
+					...review,
+					scope: { unexpected: true },
+				} as never),
+			),
+		).resolves.toContain('Invalid input');
+		expect(bodies).toEqual([]);
+		await api()
+			.autoLocalization.reviewTranslations({
+				...review,
+				scope: { merchant_item_ids: ['SKU-1001'] },
+			} as never)
+			.catch(() => undefined);
+		expect(bodies).toEqual([
+			{ scope: { merchant_item_ids: ['SKU-1001'] }, target_status: 'APPROVED' },
+		]);
+	});
+
+	it("keeps the outer schema's required fields when allOf adds a base", async () => {
+		const bodies = sent();
+		const feed = {
+			type: 'COUNTRY',
+			catalog_id: '4836859046874',
+			catalog_type: 'RETAIL',
+			name: 'Country overrides',
+			location: 'https://www.northwind-outfitters.com/feeds/countries.tsv',
+			format: 'TSV',
+		};
+		await expect(
+			refused(api().supplementalFeeds.create({ feed } as never)),
+		).resolves.toContain('Invalid input');
+		expect(bodies).toEqual([]);
+		await api()
+			.supplementalFeeds.create({
+				feed: { ...feed, countries: ['US'] },
+			} as never)
+			.catch(() => undefined);
+		expect(bodies).toEqual([{ feed: { ...feed, countries: ['US'] } }]);
+	});
+
+	it('drops a read-only field nested in a request', async () => {
+		const bodies = sent();
+		await api()
+			.abTests.create({
+				ad_account_id: '549755885175',
+				items: [
+					{
+						name: 'Creative test',
+						versions: [{ name: 'A', id: '17', campaign_ids: ['626736533506'] }],
+					},
+				],
+			} as never)
+			.catch(() => undefined);
+		expect(bodies).toEqual([
+			[
+				{
+					name: 'Creative test',
+					versions: [{ name: 'A', campaign_ids: ['626736533506'] }],
+				},
+			],
+		]);
+	});
+});
+
+it('masks an email address Pinterest quotes from a list of several', async () => {
+	global.fetch = jest.fn(async () =>
+		Response.json(
+			{
+				code: 1,
+				message: 'Invalid record: jordan.lee@northwind-outfitters.com',
+			},
+			{ status: 400 },
+		),
+	);
+	const failure = (await api()
+		.customerLists.create({
+			ad_account_id: '549755885175',
+			name: 'Newsletter subscribers',
+			records:
+				'jordan.lee@northwind-outfitters.com,sam.ortiz@northwind-outfitters.com',
+		} as never)
+		.catch((cause: unknown) => cause)) as ApiError;
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(failure.message).toContain('Invalid record: [email]');
+	expect(JSON.stringify(failure.body)).not.toContain('jordan.lee');
+});
+
+it('returns the lead form question type names Pinterest sends', async () => {
+	const names = ['FIRST_NAME', 'LAST_NAME', 'EMAIL', 'PHONE_NUMBER'];
+	global.fetch = jest.fn(async (input) => {
+		expect(String(input)).toBe(
+			'https://api.pinterest.com/v5/resources/lead_form_questions',
+		);
+		return Response.json(names);
+	});
+	await expect(api().resources.listLeadFormQuestions({})).resolves.toEqual(
+		names,
+	);
+});

@@ -20,7 +20,7 @@ type Captured = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
-	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	// `unknown` because the sent body is a JSON string.
 	body: unknown;
 };
 
@@ -120,11 +120,7 @@ describe('every operation', () => {
 				? members[0]?.type
 				: undefined;
 			const output = shared ? { ...resolved, type: shared } : resolved;
-			if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
-			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
-			} else if (operation.response === 'empty') {
+			if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {
 				reply(
@@ -186,9 +182,6 @@ describe('every operation', () => {
 			if (operation.request === 'json' && operation.bodyField) {
 				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
 				expect(body).toEqual(args[operation.bodyField]);
-			}
-			if (operation.request === 'multipart') {
-				expect(calls[0]?.body).toBeInstanceOf(FormData);
 			}
 			// Every query field of the example reaches the URL.
 			for (const [name, value] of Object.entries(args)) {
