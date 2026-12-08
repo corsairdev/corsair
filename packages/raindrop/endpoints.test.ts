@@ -386,3 +386,84 @@ describe('errors', () => {
 		);
 	});
 });
+
+describe('error scrubbing (shared runtime fix, X64)', () => {
+	function forbidden(body: unknown, status = 403) {
+		return new ApiError(
+			{ method: 'GET', url: '/x' },
+			{
+				url: `${RAINDROP_API_BASE}/x`,
+				ok: false,
+				status,
+				statusText: 'Error',
+				body,
+			},
+			'x',
+		);
+	}
+
+	it('replaces email addresses it never sent with [email], and numbers masked keys in order', () => {
+		const fields: Record<string, string> = {
+			'sam.k@acme.test': 'owner',
+			'ops@acme.test': 'admin',
+			plain: 'kept',
+		};
+		const clean = withoutRequestData(
+			forbidden({
+				message: 'Owned by sam.k@acme.test (ask ops@acme.test.)',
+				fields,
+			}),
+			KEY,
+			RAINDROP_API_BASE,
+		);
+		expect(clean.message).toContain('Owned by [email] (ask [email].)');
+		expect(`${clean.message} ${JSON.stringify(clean.body)}`).not.toContain(
+			'acme.test',
+		);
+		expect((clean.body as { fields: unknown }).fields).toEqual({
+			'[REDACTED]#0': 'owner',
+			'[REDACTED]#1': 'admin',
+			plain: 'kept',
+		});
+	});
+
+	it('redacts an address next to punctuation or after a key= prefix, and keeps the punctuation', () => {
+		const clean = withoutRequestData(
+			forbidden({
+				message:
+					'email=sam.k@acme.test! (ops@acme.test). Not x@y or z@@, but a@b.test.',
+			}),
+			KEY,
+			RAINDROP_API_BASE,
+		);
+		expect(clean.message).toContain(
+			'email=[email]! ([email]). Not x@y or z@@, but [email].',
+		);
+		expect(JSON.stringify(clean.body)).not.toContain('acme.test');
+	});
+
+	it('scans long text with many @ signs in one pass', () => {
+		const noise = `${'a'.repeat(50_000)}${'@'.repeat(50_000)}${'b.'.repeat(50_000)}`;
+		const clean = withoutRequestData(
+			forbidden({ message: `${noise} sam@acme.test` }, 400),
+			KEY,
+			RAINDROP_API_BASE,
+		);
+		expect(JSON.stringify(clean.body)).toContain('[email]');
+		expect(JSON.stringify(clean.body)).not.toContain('sam@acme.test');
+	});
+
+	it('masks thousands of keys that hold a sent value without rescanning the body', () => {
+		const fields: Record<string, number> = {};
+		for (let i = 0; i < 20_000; i += 1) fields[`k${i}-${KEY}`] = i;
+		const clean = withoutRequestData(
+			forbidden({ fields }, 400),
+			KEY,
+			RAINDROP_API_BASE,
+		);
+		const masked = (clean.body as { fields: Record<string, number> }).fields;
+		expect(Object.keys(masked)).toHaveLength(20_000);
+		expect(masked['[REDACTED]#19999']).toBe(19_999);
+		expect(JSON.stringify(masked)).not.toContain(KEY);
+	});
+});

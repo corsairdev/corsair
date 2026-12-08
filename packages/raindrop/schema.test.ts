@@ -194,3 +194,20 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+describe('string lengths (shared runtime fix, X64)', () => {
+	it('refuses an oversized value before copying it, and counts code points, not UTF-16 units', () => {
+		const schema = getRaindropInputSchema('raindrops.create');
+		const base = { link: 'https://example.com/a' };
+		const huge = schema.safeParse({ ...base, title: 'k'.repeat(4_000_000) });
+		expect(huge.success).toBe(false);
+		expect(JSON.stringify(huge.error?.issues)).toContain('Too long');
+		// 1000 emoji are 2000 UTF-16 units but 1000 characters: within the limit.
+		expect(
+			schema.safeParse({ ...base, title: '\u{1F600}'.repeat(1000) }).success,
+		).toBe(true);
+		expect(
+			schema.safeParse({ ...base, title: '\u{1F600}'.repeat(1001) }).success,
+		).toBe(false);
+	});
+});
