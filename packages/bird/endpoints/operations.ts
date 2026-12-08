@@ -444,6 +444,7 @@ export function createBirdOperation<Id extends BirdOperationId>(
 			}
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
+				maxBytes: 100_000_000,
 			});
 		} else if (operation.response === 'text') {
 			request.responseType = 'binary';

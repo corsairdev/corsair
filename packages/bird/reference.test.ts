@@ -138,3 +138,25 @@ it('maps Bird’s auth error envelope and preserves the provider’s reason', as
 	expect(errorHandlers.AUTH_ERROR.match(error)).toBe(true);
 	check(fetch, 0, 'GET', 'https://us1.platform.bird.com/v1/workspace');
 });
+
+it('returns the contents of a large file to a local client', async () => {
+	const body = new TextEncoder().encode('region,rate\n'.repeat(100_000));
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(body, {
+			headers: { 'content-type': 'text/csv' },
+		}),
+	);
+	const result = await createBirdOperation('billing.getAmbRatesExport')(
+		ctx,
+		{},
+	);
+	expect(result.byteLength).toBe(body.byteLength);
+	expect(result.contentOmitted).toBeUndefined();
+	expect(result.text).toContain('region,rate');
+	check(
+		fetch,
+		0,
+		'GET',
+		'https://us1.platform.bird.com/v1/billing/rates/amb/export',
+	);
+});
