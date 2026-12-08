@@ -1,0 +1,1049 @@
+---
+title: "Kick webhooks"
+sidebarTitle: "Webhooks"
+description: "Kick incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Kick plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/kick/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `channelFollowed` (`events.channelFollowed`)
+  - `chatMessage` (`events.chatMessage`)
+  - `kicksGifted` (`events.kicksGifted`)
+  - `livestreamMetadataUpdated` (`events.livestreamMetadataUpdated`)
+  - `livestreamStatusUpdated` (`events.livestreamStatusUpdated`)
+  - `moderationBanned` (`events.moderationBanned`)
+  - `rewardRedeemed` (`events.rewardRedeemed`)
+  - `subscriptionCreated` (`events.subscriptionCreated`)
+  - `subscriptionGifted` (`events.subscriptionGifted`)
+  - `subscriptionRenewed` (`events.subscriptionRenewed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Channel Followed
+
+`events.channelFollowed`
+
+Receives the Kick channel.followed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster` | `object` | Yes | — |
+| `follower` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="broadcaster full type">
+
+```ts
+{
+  user_id: number,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="follower full type">
+
+```ts
+{
+  user_id?: number | null,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  broadcaster: {
+    user_id: number,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  follower: {
+    user_id?: number | null,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kick({
+    webhookHooks: {
+        events: {
+            channelFollowed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Chat Message
+
+`events.chatMessage`
+
+Receives the Kick chat.message.sent event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster` | `object` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `sender` | `object` | Yes | — |
+| `content` | `string` | Yes | — |
+| `emotes` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `replies_to` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="broadcaster full type">
+
+```ts
+{
+  user_id: number,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```ts
+{
+  user_id?: number | null,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="emotes full type">
+
+```ts
+{
+  emote_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="replies_to full type">
+
+```ts
+{
+  message_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  broadcaster: {
+    user_id: number,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  message_id: string,
+  sender: {
+    user_id?: number | null,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  content: string,
+  emotes?: {
+    emote_id?: string | null
+  }[] | null,
+  created_at?: string | null,
+  replies_to?: {
+    message_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kick({
+    webhookHooks: {
+        events: {
+            chatMessage: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Kicks Gifted
+
+`events.kicksGifted`
+
+Receives the Kick kicks.gifted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster` | `object` | Yes | — |
+| `sender` | `object` | Yes | — |
+| `gift` | `object` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="broadcaster full type">
+
+```ts
+{
+  user_id: number,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```ts
+{
+  user_id?: number | null,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="gift full type">
+
+```ts
+{
+  amount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  broadcaster: {
+    user_id: number,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  sender: {
+    user_id?: number | null,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  gift: {
+    amount?: number | null
+  },
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kick({
+    webhookHooks: {
+        events: {
+            kicksGifted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Livestream Metadata Updated
+
+`events.livestreamMetadataUpdated`
+
+Receives the Kick livestream.metadata.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="broadcaster full type">
+
+```ts
+{
+  user_id: number,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  title?: string | null,
+  language?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  broadcaster: {
+    user_id: number,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  metadata: {
+    title?: string | null,
+    language?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kick({
+    webhookHooks: {
+        events: {
+            livestreamMetadataUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Livestream Status Updated
+
+`events.livestreamStatusUpdated`
+
+Receives the Kick livestream.status.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster` | `object` | Yes | — |
+| `is_live` | `boolean` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+| `ended_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="broadcaster full type">
+
+```ts
+{
+  user_id: number,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  broadcaster: {
+    user_id: number,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  is_live: boolean,
+  title?: string | null,
+  started_at?: string | null,
+  ended_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kick({
+    webhookHooks: {
+        events: {
+            livestreamStatusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Moderation Banned
+
+`events.moderationBanned`
+
+Receives the Kick moderation.banned event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster` | `object` | Yes | — |
+| `moderator` | `object` | Yes | — |
+| `banned_user` | `object` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="broadcaster full type">
+
+```ts
+{
+  user_id: number,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="moderator full type">
+
+```ts
+{
+  user_id?: number | null,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="banned_user full type">
+
+```ts
+{
+  user_id?: number | null,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  broadcaster: {
+    user_id: number,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  moderator: {
+    user_id?: number | null,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  banned_user: {
+    user_id?: number | null,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  metadata?: {
+    reason?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kick({
+    webhookHooks: {
+        events: {
+            moderationBanned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reward Redeemed
+
+`events.rewardRedeemed`
+
+Receives the Kick channel.reward.redemption.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster` | `object` | Yes | — |
+| `id` | `string` | Yes | — |
+| `reward` | `object` | Yes | — |
+| `redeemer` | `object` | Yes | — |
+| `user_input` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `redeemed_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="broadcaster full type">
+
+```ts
+{
+  user_id: number,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="reward full type">
+
+```ts
+{
+  id: string,
+  title?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="redeemer full type">
+
+```ts
+{
+  user_id?: number | null,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  broadcaster: {
+    user_id: number,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  id: string,
+  reward: {
+    id: string,
+    title?: string | null
+  },
+  redeemer: {
+    user_id?: number | null,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  user_input?: string | null,
+  status?: string | null,
+  redeemed_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kick({
+    webhookHooks: {
+        events: {
+            rewardRedeemed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Subscription Created
+
+`events.subscriptionCreated`
+
+Receives the Kick channel.subscription.new event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster` | `object` | Yes | — |
+| `subscriber` | `object` | Yes | — |
+| `duration` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="broadcaster full type">
+
+```ts
+{
+  user_id: number,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="subscriber full type">
+
+```ts
+{
+  user_id?: number | null,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  broadcaster: {
+    user_id: number,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  subscriber: {
+    user_id?: number | null,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  duration?: number | null,
+  created_at?: string | null,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kick({
+    webhookHooks: {
+        events: {
+            subscriptionCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Subscription Gifted
+
+`events.subscriptionGifted`
+
+Receives the Kick channel.subscription.gifts event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster` | `object` | Yes | — |
+| `gifter` | `object` | Yes | — |
+| `giftees` | `object[]` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="broadcaster full type">
+
+```ts
+{
+  user_id: number,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="gifter full type">
+
+```ts
+{
+  user_id?: number | null,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="giftees full type">
+
+```ts
+{
+  user_id?: number | null,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  broadcaster: {
+    user_id: number,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  gifter: {
+    user_id?: number | null,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  giftees: {
+    user_id?: number | null,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  }[],
+  created_at?: string | null,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kick({
+    webhookHooks: {
+        events: {
+            subscriptionGifted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Subscription Renewed
+
+`events.subscriptionRenewed`
+
+Receives the Kick channel.subscription.renewal event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster` | `object` | Yes | — |
+| `subscriber` | `object` | Yes | — |
+| `duration` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="broadcaster full type">
+
+```ts
+{
+  user_id: number,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="subscriber full type">
+
+```ts
+{
+  user_id?: number | null,
+  username?: string | null,
+  channel_slug?: string | null,
+  is_anonymous?: boolean | null,
+  profile_picture?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  broadcaster: {
+    user_id: number,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  subscriber: {
+    user_id?: number | null,
+    username?: string | null,
+    channel_slug?: string | null,
+    is_anonymous?: boolean | null,
+    profile_picture?: string | null
+  },
+  duration?: number | null,
+  created_at?: string | null,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kick({
+    webhookHooks: {
+        events: {
+            subscriptionRenewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

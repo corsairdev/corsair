@@ -1,0 +1,1473 @@
+---
+title: "Viva Engage API reference"
+sidebarTitle: "API"
+description: "API reference for the Viva Engage plugin in Corsair: every `vivaengage.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Groups
+
+### listForUser
+
+`groups.listForUser`
+
+List communities the user belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.groups.listForUser({ user_id: 805 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Memberships
+
+### add
+
+`memberships.add`
+
+Add or invite a user to a community.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vivaengage.api.memberships.add({ group_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `user_id` | `number \| string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | VivaEngage accepted the call; it answered with no body. |
+
+
+
+---
+
+### remove
+
+`memberships.remove`
+
+Remove a user from a community.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vivaengage.api.memberships.remove({ group_id: 25, user_id: 805 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | VivaEngage accepted the call; it answered with no body. |
+
+
+
+---
+
+## Messages
+
+### delete
+
+`messages.delete`
+
+Delete one message in Viva Engage using the documented API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vivaengage.api.messages.delete({ message_id: 2912 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `number \| string` | Yes | — |
+| `purge` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | VivaEngage accepted the call; it answered with no body. |
+
+
+
+---
+
+### like
+
+`messages.like`
+
+Like one message in Viva Engage using the documented API.
+
+**Risk:** `write`
+
+```ts
+await corsair.vivaengage.api.messages.like({ message_id: 2912 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | VivaEngage accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`messages.list`
+
+List public messages in the current network.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.messages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `older_than` | `number \| string` | No | — |
+| `newer_than` | `number \| string` | No | — |
+| `threaded` | `boolean \| extended` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: number | string | null,
+  sender_id?: number | string | null,
+  network_id?: number | string | null,
+  group_id?: number | string | null,
+  thread_id?: number | string | null,
+  created_at?: string | null,
+  privacy?: string | null,
+  notified_user_ids?: (number | string)[] | null,
+  body?: {
+    plain?: string | null,
+    parsed?: string | null,
+    rich?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  older_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAboutTopic
+
+`messages.listAboutTopic`
+
+List posts about the requested topic.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.messages.listAboutTopic({ topic_id: 262626 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic_id` | `number \| string` | Yes | — |
+| `older_than` | `number \| string` | No | — |
+| `newer_than` | `number \| string` | No | — |
+| `threaded` | `boolean \| extended` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: number | string | null,
+  sender_id?: number | string | null,
+  network_id?: number | string | null,
+  group_id?: number | string | null,
+  thread_id?: number | string | null,
+  created_at?: string | null,
+  privacy?: string | null,
+  notified_user_ids?: (number | string)[] | null,
+  body?: {
+    plain?: string | null,
+    parsed?: string | null,
+    rich?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  older_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFeed
+
+`messages.listFeed`
+
+List messages in the signed-in user’s feed.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.messages.listFeed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `older_than` | `number \| string` | No | — |
+| `newer_than` | `number \| string` | No | — |
+| `threaded` | `boolean \| extended` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: number | string | null,
+  sender_id?: number | string | null,
+  network_id?: number | string | null,
+  group_id?: number | string | null,
+  thread_id?: number | string | null,
+  created_at?: string | null,
+  privacy?: string | null,
+  notified_user_ids?: (number | string)[] | null,
+  body?: {
+    plain?: string | null,
+    parsed?: string | null,
+    rich?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  older_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFollowing
+
+`messages.listFollowing`
+
+List posts from the people and topics the user follows.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.messages.listFollowing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `older_than` | `number \| string` | No | — |
+| `newer_than` | `number \| string` | No | — |
+| `threaded` | `boolean \| extended` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: number | string | null,
+  sender_id?: number | string | null,
+  network_id?: number | string | null,
+  group_id?: number | string | null,
+  thread_id?: number | string | null,
+  created_at?: string | null,
+  privacy?: string | null,
+  notified_user_ids?: (number | string)[] | null,
+  body?: {
+    plain?: string | null,
+    parsed?: string | null,
+    rich?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  older_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listInGroup
+
+`messages.listInGroup`
+
+List posts in a community.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.messages.listInGroup({ group_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `older_than` | `number \| string` | No | — |
+| `newer_than` | `number \| string` | No | — |
+| `threaded` | `boolean \| extended` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: number | string | null,
+  sender_id?: number | string | null,
+  network_id?: number | string | null,
+  group_id?: number | string | null,
+  thread_id?: number | string | null,
+  created_at?: string | null,
+  privacy?: string | null,
+  notified_user_ids?: (number | string)[] | null,
+  body?: {
+    plain?: string | null,
+    parsed?: string | null,
+    rich?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  older_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listInThread
+
+`messages.listInThread`
+
+List messages in a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.messages.listInThread({ thread_id: 2912 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `number \| string` | Yes | — |
+| `include_topics` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: number | string | null,
+  sender_id?: number | string | null,
+  network_id?: number | string | null,
+  group_id?: number | string | null,
+  thread_id?: number | string | null,
+  created_at?: string | null,
+  privacy?: string | null,
+  notified_user_ids?: (number | string)[] | null,
+  body?: {
+    plain?: string | null,
+    parsed?: string | null,
+    rich?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  older_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPrivate
+
+`messages.listPrivate`
+
+List the signed-in user’s private messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.messages.listPrivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `older_than` | `number \| string` | No | — |
+| `newer_than` | `number \| string` | No | — |
+| `threaded` | `boolean \| extended` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: number | string | null,
+  sender_id?: number | string | null,
+  network_id?: number | string | null,
+  group_id?: number | string | null,
+  thread_id?: number | string | null,
+  created_at?: string | null,
+  privacy?: string | null,
+  notified_user_ids?: (number | string)[] | null,
+  body?: {
+    plain?: string | null,
+    parsed?: string | null,
+    rich?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  older_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listReceived
+
+`messages.listReceived`
+
+List messages received by the signed-in user.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.messages.listReceived({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `older_than` | `number \| string` | No | — |
+| `newer_than` | `number \| string` | No | — |
+| `threaded` | `boolean \| extended` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: number | string | null,
+  sender_id?: number | string | null,
+  network_id?: number | string | null,
+  group_id?: number | string | null,
+  thread_id?: number | string | null,
+  created_at?: string | null,
+  privacy?: string | null,
+  notified_user_ids?: (number | string)[] | null,
+  body?: {
+    plain?: string | null,
+    parsed?: string | null,
+    rich?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  older_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listSent
+
+`messages.listSent`
+
+List messages sent by the signed-in user.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.messages.listSent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `older_than` | `number \| string` | No | — |
+| `newer_than` | `number \| string` | No | — |
+| `threaded` | `boolean \| extended` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: number | string | null,
+  sender_id?: number | string | null,
+  network_id?: number | string | null,
+  group_id?: number | string | null,
+  thread_id?: number | string | null,
+  created_at?: string | null,
+  privacy?: string | null,
+  notified_user_ids?: (number | string)[] | null,
+  body?: {
+    plain?: string | null,
+    parsed?: string | null,
+    rich?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  older_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTop
+
+`messages.listTop`
+
+List the network’s top conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.messages.listTop({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `older_than` | `number \| string` | No | — |
+| `newer_than` | `number \| string` | No | — |
+| `threaded` | `boolean \| extended` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: number | string | null,
+  sender_id?: number | string | null,
+  network_id?: number | string | null,
+  group_id?: number | string | null,
+  thread_id?: number | string | null,
+  created_at?: string | null,
+  privacy?: string | null,
+  notified_user_ids?: (number | string)[] | null,
+  body?: {
+    plain?: string | null,
+    parsed?: string | null,
+    rich?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  older_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### send
+
+`messages.send`
+
+Post a message or reply.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vivaengage.api.messages.send({ body: 'The draft is ready for review.', group_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string` | Yes | — |
+| `replied_to_id` | `number \| string` | No | — |
+| `direct_to_user_ids` | `(number \| string)[]` | No | — |
+| `group_id` | `number \| string` | No | — |
+| `network_id` | `number \| string` | No | — |
+| `og_url` | `string` | No | — |
+| `og_title` | `string` | No | — |
+| `og_description` | `string` | No | — |
+| `og_image` | `string` | No | — |
+| `attached_objects[]` | `string[]` | No | — |
+| `topic_authorization_token1` | `string` | No | — |
+| `topic_authorization_token2` | `string` | No | — |
+| `topic_authorization_token3` | `string` | No | — |
+| `topic_authorization_token4` | `string` | No | — |
+| `topic_authorization_token5` | `string` | No | — |
+| `topic_authorization_token6` | `string` | No | — |
+| `topic_authorization_token7` | `string` | No | — |
+| `topic_authorization_token8` | `string` | No | — |
+| `topic_authorization_token9` | `string` | No | — |
+| `topic_authorization_token10` | `string` | No | — |
+| `topic_authorization_token11` | `string` | No | — |
+| `topic_authorization_token12` | `string` | No | — |
+| `topic_authorization_token13` | `string` | No | — |
+| `topic_authorization_token14` | `string` | No | — |
+| `topic_authorization_token15` | `string` | No | — |
+| `topic_authorization_token16` | `string` | No | — |
+| `topic_authorization_token17` | `string` | No | — |
+| `topic_authorization_token18` | `string` | No | — |
+| `topic_authorization_token19` | `string` | No | — |
+| `topic_authorization_token20` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```ts
+{
+  id?: number | string | null,
+  sender_id?: number | string | null,
+  network_id?: number | string | null,
+  group_id?: number | string | null,
+  thread_id?: number | string | null,
+  created_at?: string | null,
+  privacy?: string | null,
+  notified_user_ids?: (number | string)[] | null,
+  body?: {
+    plain?: string | null,
+    parsed?: string | null,
+    rich?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  older_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unlike
+
+`messages.unlike`
+
+Remove a like from one message.
+
+**Risk:** `write`
+
+```ts
+await corsair.vivaengage.api.messages.unlike({ message_id: 2912 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | VivaEngage accepted the call; it answered with no body. |
+
+
+
+---
+
+## Networks
+
+### getCurrent
+
+`networks.getCurrent`
+
+Get the current Viva Engage network.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.networks.getCurrent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_suspended` | `boolean` | No | — |
+| `exclude_own_messages_from_unseen` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Search
+
+### query
+
+`search.query`
+
+Search for conversations, people, communities, and topics.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.search.query({ search: 'release notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `num_per_page` | `number` | No | — |
+| `search_group` | `number \| string` | No | — |
+| `model_types` | `MESSAGETHREAD \| USER \| GROUP \| TOPIC \| UPLOADEDFILE` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Subscriptions
+
+### listForTopic
+
+`subscriptions.listForTopic`
+
+List subscriptions to a topic.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.subscriptions.listForTopic({ topic_id: 262626 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic_id` | `number \| string \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Threads
+
+### get
+
+`threads.get`
+
+Get a conversation’s metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.threads.get({ thread_id: 2912 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Topics
+
+### get
+
+`topics.get`
+
+Get details for one topic.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.topics.get({ topic_id: 262626 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic_id` | `number \| string \| string` | Yes | — |
+| `preauthorize_topics` | `boolean` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Users
+
+### delete
+
+`users.delete`
+
+Suspend, delete, or anonymize a user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vivaengage.api.users.delete({ user_id: 805 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `delete` | `boolean` | No | — |
+| `gdpr_delete` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | VivaEngage accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`users.get`
+
+Get a user by ID in Viva Engage using the documented API.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.users.get({ user_id: 805 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+
+
+
+---
+
+### getCurrent
+
+`users.getCurrent`
+
+Get the signed-in user’s profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`users.list`
+
+List users in the Viva Engage network.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `num_per_page` | `number` | No | — |
+| `letter` | `string` | No | — |
+| `reverse` | `boolean` | No | — |
+| `sort_by` | `messages \| followers` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | string | null,
+  name?: string | null,
+  full_name?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listByEmail
+
+`users.listByEmail`
+
+Find users by email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.users.listByEmail({ email: 'adele@contoso.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | string | null,
+  name?: string | null,
+  full_name?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listInGroup
+
+`users.listInGroup`
+
+List users in a community.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.users.listInGroup({ group_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | string | null,
+  name?: string | null,
+  full_name?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listReactions
+
+`users.listReactions`
+
+List users who liked a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.vivaengage.api.users.listReactions({ message_id: 2912 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | string | null,
+  name?: string | null,
+  full_name?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
