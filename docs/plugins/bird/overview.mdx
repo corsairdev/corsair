@@ -1,0 +1,144 @@
+---
+title: "Bird plugin"
+sidebarTitle: "Overview"
+description: "Manage Bird email, SMS, WhatsApp, voice, webhooks, and workspace resources (597 operations)."
+---
+
+Use **Bird** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a scoped Bird workspace API key in Platform tools &gt; API keys. The key's prefix selects the regional Bird platform host. An EU key uses `eu1.platform.bird.com`, and a US key uses `us1.platform.bird.com`.
+
+Manage webhook endpoints with the `webhooks` operations. Link the relevant Bird workspace ID to the receiving account as `workspace_id` and store the endpoint's Standard Webhooks signing secret as `webhook_signature`. If an event lacks a workspace ID, send it to the callback URL for the tenant that holds the endpoint's signing secret.
+
+**What you get:**
+
+- 597 typed API operations
+- 67 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bird better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bird better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bird better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bird better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bird } from '@corsair-dev/bird';
+
+export const corsair = createCorsair({
+	plugins: [
+		bird(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Bird API key before the first call: `pnpm corsair setup --plugin=bird --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+bird()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bird',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the current Bird workspace**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bird.api.workspaces.getCurrent({});
+```
+
+
+**Subscribe to delivery events**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bird.api.webhooks.create({
+	url: 'https://example.com/bird',
+	events: ['email.delivered'],
+});
+```
+
+
+See the full list on the [API](/plugins/bird/api) page.
+
+## Webhooks
+
+This plugin registers **67** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/bird/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bird/api">
+    Every `bird.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/bird/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

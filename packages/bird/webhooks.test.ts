@@ -1,0 +1,80 @@
+import { createHmac } from 'node:crypto';
+import type { BirdContext } from './index';
+import { birdWebhooksNested, matchBirdTenant } from './webhooks';
+import { birdEvents } from './webhooks/event-types';
+
+const key = Buffer.alloc(32, 17);
+const ctx = {
+	key: `whsec_${key.toString('base64')}`,
+	options: {},
+} as BirdContext;
+const workspace = 'ws_01krdgeqcxet5s7t44vh8rt9mg';
+function delivery(
+	body: Record<string, unknown>,
+	time = Math.floor(Date.now() / 1000),
+) {
+	const rawBody = JSON.stringify(body);
+	const id = 'msg_fixture';
+	return {
+		body,
+		payload: body,
+		rawBody,
+		headers: {
+			'webhook-id': id,
+			'webhook-timestamp': String(time),
+			'webhook-signature': `v1,${createHmac('sha256', key).update(`${id}.${time}.${rawBody}`).digest('base64')}`,
+		},
+	};
+}
+
+it.each(Object.entries(birdEvents) as [keyof typeof birdEvents, string][])(
+	'verifies %s and preserves its envelope',
+	async (name, type) => {
+		const body = {
+			type,
+			timestamp: '2026-06-10T14:30:00Z',
+			data: {
+				email_id: 'em_01krdgeqcxet5s7t44vh8rt9mg',
+				recipient_id: 'er_01krdgeqcxet5s7t44vh8rt9mg',
+				workspace_id: workspace,
+				recipient: 'user@example.com',
+				recipient_role: 'to',
+				tags: [{ name: 'category', value: 'welcome' }],
+				metadata: { order_id: 'ord_123' },
+				broadcast_id: null,
+				brand_id: null,
+			},
+		};
+		const request = delivery(body);
+		const webhook = birdWebhooksNested.events[name];
+		expect(webhook.match(request)).toBe(true);
+		expect(matchBirdTenant(request)).toEqual({
+			linkType: 'workspace_id',
+			externalId: workspace,
+		});
+		await expect(webhook.handler(ctx, request)).resolves.toEqual({
+			success: true,
+			statusCode: 200,
+			data: body,
+		});
+		await expect(
+			webhook.handler(ctx, { ...request, rawBody: '{}' }),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
+	},
+);
+
+it('acknowledges the documented signed synthetic probe without emitting a delivery', async () => {
+	const request = delivery({ type: 'email.delivered', test: true });
+	const probe = birdWebhooksNested.registration.probe;
+	expect(probe.match(request)).toBe(true);
+	expect(birdWebhooksNested.events.emailDelivered.match(request)).toBe(false);
+	await expect(probe.handler(ctx, request)).resolves.toEqual({
+		success: true,
+		statusCode: 200,
+	});
+	const stale = delivery(request.body, Math.floor(Date.now() / 1000) - 301);
+	await expect(probe.handler(ctx, stale)).resolves.toMatchObject({
+		success: false,
+		statusCode: 401,
+	});
+});
