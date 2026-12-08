@@ -59,6 +59,7 @@ export const ClientAttributesSchema = z
 
 export const ProposalAttributesSchema = z
 	.object({
+		esign_consent: z.boolean().optional(),
 		title: z.string(),
 		account_id: z.number().int(),
 		status: z.enum([
@@ -539,7 +540,7 @@ const UserAttributesSchema = z
 
 const SendResponseSchema = z
 	.object({
-		status: z.literal('sent'),
+		status: z.string(),
 		sent_at: z.string(),
 		sender_id: z.number().int(),
 		sender_name: z.string(),

@@ -40,6 +40,7 @@ const clientResource = {
 
 const proposalAttributes = {
 	title: 'Website redesign',
+	esign_consent: false,
 	account_id: 3,
 	status: 'draft',
 	public_id: 'sample-public-id',
@@ -310,7 +311,7 @@ const validOutputSamples: Record<string, object> = {
 	proposalArchive: { data: proposalResource },
 	proposalDelete: { data: proposalResource },
 	proposalSend: {
-		status: 'sent',
+		status: 'queued',
 		sent_at: '2026-01-01T00:00:00Z',
 		sender_id: 3,
 		sender_name: 'Owner',
