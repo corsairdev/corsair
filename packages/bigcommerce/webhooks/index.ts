@@ -78,6 +78,11 @@ function header(
 
 function eventName(request: RawWebhookRequest): EventName | undefined {
 	if (!header(request.headers, 'webhook-signature')) return undefined;
+	return eventFromBody(request);
+}
+
+// Per-event routing reads the body only: Hub retries and replays drop signature headers.
+function eventFromBody(request: RawWebhookRequest): EventName | undefined {
 	const body = parseBody(request.body);
 	if (
 		typeof body !== 'object' ||
@@ -147,7 +152,7 @@ function webhookFor(
 ): CorsairWebhook<BigCommerceContext, Payload, Payload> {
 	const schema = schemas[name];
 	return {
-		match: (request) => eventName(request) === name,
+		match: (request) => eventFromBody(request) === name,
 		handler: async (ctx, request) => {
 			if (
 				request.hubVerified !== true &&
