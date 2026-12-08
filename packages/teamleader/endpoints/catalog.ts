@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from Teamleader's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from Teamleader's API documentation:
 // one entry per operation in teamleader-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {

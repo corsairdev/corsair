@@ -2,7 +2,7 @@ import { z } from 'zod';
 import teamleaderManifestJson from '../teamleader-manifest.json';
 
 /**
- * teamleader-manifest.json is Teamleader's published OpenAPI spec (https://developer.focus.teamleader.eu/docs/api/teamleader-api)
+ * teamleader-manifest.json is written from Teamleader's API documentation (https://developer.focus.teamleader.eu/docs/api/teamleader-api; Teamleader publishes no OpenAPI spec),
  * cut down to what this plugin uses: one entry per operation with its JSON
  * body schema as the input, the request and response kind and the response
  * schema, plus the component schemas they reference in

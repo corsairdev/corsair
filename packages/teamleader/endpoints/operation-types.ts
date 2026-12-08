@@ -1,4 +1,4 @@
-// Generated from Teamleader's OpenAPI spec (https://developer.focus.teamleader.eu/docs/api/teamleader-api,
+// Generated from Teamleader's API documentation (https://developer.focus.teamleader.eu/docs/api/teamleader-api,
 // fetched 2026-12-08); teamleader-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
