@@ -21,6 +21,7 @@ export const BaseProviders = [
 	'accuweather',
 	'activecampaign',
 	'activetrail',
+	'acuityscheduling',
 	'addressfinder',
 	'addresszen',
 	'adyen',
@@ -1039,6 +1040,7 @@ export const ProviderDisplayNames = {
 	accuweather: 'AccuWeather',
 	activecampaign: 'ActiveCampaign',
 	activetrail: 'Active Trail',
+	acuityscheduling: 'Acuity Scheduling',
 	addressfinder: 'Addressfinder',
 	addresszen: 'Addresszen',
 	adyen: 'Adyen',
@@ -2064,6 +2066,7 @@ export type AllProviders =
 	| 'accuweather'
 	| 'activecampaign'
 	| 'activetrail'
+	| 'acuityscheduling'
 	| 'addressfinder'
 	| 'addresszen'
 	| 'adyen'

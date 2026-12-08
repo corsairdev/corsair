@@ -1,0 +1,99 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Acuity's reference pages;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Acuity Scheduling
+domain: acuityscheduling.com
+description: "Book, reschedule and cancel Acuity Scheduling appointments, read availability, and manage clients, blocked-off time, package codes and webhook subscriptions (36 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Acuity authenticates with HTTP Basic: the account's numeric **User ID** and its **API key**, both on **Integrations > API** in Acuity. Acuity: "CSS customization and API access are available on the Premium or Powerhouse plan" (the 7-day trial includes them). Store both before the first call, for example `pnpm corsair setup --plugin=acuityscheduling --tenant=harbor api_key=<key> user_id=<user id>`, and the plugin reads them together. For a single account you can pass `key` and `userId` in the plugin options instead; the options apply to the default tenant only.
+
+  Acuity allows 10 requests a second and 20 concurrent connections per IP; above that it answers 429, which the client retries. Lists take `max` (default 100) and have no cursor: narrow them by date range instead.
+
+  Booking, cancelling and rescheduling notify the client by email and SMS unless you pass `noEmail: true`; `admin: true` acts as the business (skips availability and cancellation rules, allows notes) instead of as the client.
+
+  Left out: OAuth 2 (Acuity's "connect many accounts" sign-in needs a client registered with Acuity at acuityscheduling.com/oauth2/register, and webhooks are signed with an API key that an OAuth connection never sees), the `field:<id>` filter on the appointment list (its name carries the form field id), and posting a list of times to `availability.checkTimes` (one time per call here).
+
+  Webhooks: Acuity POSTs a form body (`action`, `id`, and for appointments `calendarID` and `appointmentTypeID`) to a URL set on **Integrations > Webhooks** (static) or with `webhookSubscriptions.create` (dynamic), signed in `X-Acuity-Signature` with the base64 HMAC-SHA256 of the body keyed with an API key: the main admin's for static webhooks, the creating user's for dynamic ones. The events `appointments.scheduled`, `appointments.rescheduled`, `appointments.canceled`, `appointments.changed` and `orders.completed` check that signature with the tenant's `api_key`, or with its stored `webhook_signature` when that is set (the main admin's key, for static webhooks when the connected key is another user's). A delivery names no Acuity account, so give each tenant its own URL ending in `?tenantId=<tenant id>`; one without it runs as the default tenant. The body only has ids: read the details with `appointments.get` or `orders.get`. `processWebhook` parses a string body as JSON, so pass Acuity's form as an object (for example from `express.urlencoded()`): the plugin encodes the fields again, in the order they arrived, to check the signature. This works with `processWebhook` (self-hosted); delivery through Hub needs Hub support.
+examples:
+  read:
+    path: availability.listTimes
+    title: Find open slots on a date
+    args: {"date": "2026-12-15", "appointmentTypeID": 61423877, "timezone": "America/Los_Angeles"}
+  write:
+    path: blocks.create
+    title: Block off time on a calendar
+    args: {"start": "2026-12-24T09:00:00-0800", "end": "2026-12-24T17:00:00-0800", "calendarID": 9817342, "notes": "Clinic closed: Christmas Eve"}
+apiExamples:
+  appointmentAddons.list:
+    args: {}
+  appointmentTypes.list:
+    args: {"includeDeleted": false}
+  appointments.cancel:
+    args: {"id": 1184620539, "cancelNote": "The clinic is closed for the holiday; please rebook.", "admin": true, "noEmail": true}
+  appointments.create:
+    args: {"datetime": "2026-12-15T10:30:00-0800", "appointmentTypeID": 61423877, "calendarID": 9817342, "firstName": "Maya", "lastName": "Okafor", "email": "maya.okafor@mailbox.example", "phone": "+1 415 555 0142", "fields": [{"id": 4417302, "value": "Left knee pain after running"}], "admin": true, "noEmail": true}
+  appointments.get:
+    args: {"id": 1184620539, "pastFormAnswers": true}
+  appointments.list:
+    args: {"minDate": "2026-12-01", "maxDate": "2026-12-31", "calendarID": 9817342, "max": 50, "excludeForms": true}
+  appointments.listPayments:
+    args: {"id": 1184620539}
+  appointments.reschedule:
+    args: {"id": 1184620539, "datetime": "2026-12-17T14:00:00-0800", "calendarID": 9817342, "noEmail": true}
+  appointments.update:
+    args: {"id": 1184620539, "admin": true, "notes": "Bring the home exercise sheet.", "labels": [{"id": 7301245}]}
+  availability.checkTimes:
+    args: {"datetime": "2026-12-15T10:30:00-0800", "appointmentTypeID": 61423877, "calendarID": 9817342}
+  availability.listClasses:
+    args: {"month": "2026-12", "appointmentTypeID": 61423901}
+  availability.listDates:
+    args: {"month": "2026-12", "appointmentTypeID": 61423877, "timezone": "America/Los_Angeles"}
+  availability.listTimes:
+    args: {"date": "2026-12-15", "appointmentTypeID": 61423877, "calendarID": 9817342, "timezone": "America/Los_Angeles"}
+  blocks.create:
+    args: {"start": "2026-12-24T09:00:00-0800", "end": "2026-12-24T17:00:00-0800", "calendarID": 9817342, "notes": "Clinic closed: Christmas Eve"}
+  blocks.delete:
+    args: {"id": 3305718824}
+  blocks.get:
+    args: {"id": 3305718824}
+  blocks.list:
+    args: {"calendarID": 9817342, "minDate": "2026-12-20", "maxDate": "2026-12-31"}
+  calendars.list:
+    args: {}
+  certificates.check:
+    args: {"certificate": "SPRING20", "appointmentTypeID": 61423877, "email": "maya.okafor@mailbox.example"}
+  certificates.create:
+    args: {"productID": 1729004, "email": "maya.okafor@mailbox.example"}
+  certificates.delete:
+    args: {"id": 5521873}
+  certificates.list:
+    args: {"email": "maya.okafor@mailbox.example"}
+  clients.create:
+    args: {"firstName": "Maya", "lastName": "Okafor", "email": "maya.okafor@mailbox.example", "phone": "+1 415 555 0142", "notes": "Referred by Dr. Patel."}
+  clients.delete:
+    args: {"firstName": "Maya", "lastName": "Okafor", "phone": "+1 415 555 0142"}
+  clients.list:
+    args: {"search": "okafor"}
+  clients.update:
+    args: {"firstName": "Maya", "lastName": "Okafor", "newPhone": "+1 415 555 0199", "notes": "Prefers morning appointments."}
+  forms.list:
+    args: {}
+  labels.list:
+    args: {}
+  me.get:
+    args: {}
+  meta.get:
+    args: {}
+  orders.get:
+    args: {"id": 48810372}
+  orders.list:
+    args: {"max": 25}
+  products.list:
+    args: {"deleted": false}
+  webhookSubscriptions.create:
+    args: {"event": "appointment.scheduled", "target": "https://hooks.harborphysio.example/acuity?tenantId=harbor"}
+  webhookSubscriptions.delete:
+    args: {"id": 801}
+  webhookSubscriptions.list:
+    args: {}

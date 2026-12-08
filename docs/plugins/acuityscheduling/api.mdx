@@ -1,0 +1,1935 @@
+---
+title: "Acuity Scheduling API reference"
+sidebarTitle: "API"
+description: "API reference for Acuity Scheduling: every `acuityscheduling.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Appointment Addons
+
+### list
+
+`appointmentAddons.list`
+
+Lists the add-ons: extra services that add time and price to an appointment when booked (pass their ids as addonIDs).
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.appointmentAddons.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  duration?: number | null,
+  price?: string | null,
+  private?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Appointments
+
+### cancel
+
+`appointments.cancel`
+
+Cancels an appointment, as the client would unless admin is true (which skips the cancellation rules and can set noShow). Clients may be refused: cancel_not_allowed or cancel_too_close. A canceled appointment cannot be un-canceled; unless noEmail is true, the client gets a cancellation email and SMS (with cancelNote).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acuityscheduling.api.appointments.cancel({
+	id: 1184620539,
+	cancelNote: 'The clinic is closed for the holiday; please rebook.',
+	admin: true,
+	noEmail: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Appointment ID |
+| `admin` | `boolean` | No | Cancel as an admin: allowed even when the client could no longer cancel. |
+| `noEmail` | `boolean` | No | Do not send the client the cancellation email and SMS. |
+| `cancelNote` | `string` | No | A message to send with cancellation notifications. |
+| `noShow` | `boolean` | No | Whether the appointment was a no show, settable by admins. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `time` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `datetime` | `string \| null` | No | — |
+| `price` | `string \| null` | No | — |
+| `paid` | `string \| null` | No | — |
+| `amountPaid` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `appointmentTypeID` | `number \| null` | No | — |
+| `classID` | `any \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `calendar` | `string \| null` | No | — |
+| `calendarID` | `number \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `certificate` | `any \| null` | No | — |
+| `confirmationPage` | `string \| null` | No | — |
+| `formsText` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `forms` | `object[] \| null` | No | — |
+| `noShow` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  values?: {
+    value?: string | null,
+    name?: string | null,
+    fieldID?: number | null,
+    id?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`appointments.create`
+
+Books an appointment for a client at datetime, validated like a client booking unless admin is true (needs calendarID; skips availability checks and allows notes). Find open slots with availability.listDates and availability.listTimes (or availability.listClasses). fields sets intake form answers, certificate applies a package or coupon code and addonIDs adds add-ons. Live 12-08 (trial account): an admin booking with noEmail true went through and its dynamic webhook fired. Books the time and, unless noEmail is true, emails and texts the client a confirmation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acuityscheduling.api.appointments.create({
+	datetime: '2026-12-15T10:30:00-0800',
+	appointmentTypeID: 61423877,
+	calendarID: 9817342,
+	firstName: 'Maya',
+	lastName: 'Okafor',
+	email: 'maya.okafor@mailbox.example',
+	phone: '+1 415 555 0142',
+	fields: [{ id: 4417302, value: 'Left knee pain after running' }],
+	admin: true,
+	noEmail: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin` | `boolean` | No | Book as an admin: skips availability and attribute checks and allows notes. Needs calendarID. |
+| `noEmail` | `boolean` | No | Do not send the client the confirmation email and SMS. |
+| `datetime` | `string` | Yes | Required date and time for the appointment, parsed by strtotime in the business or calendar timezone. (http://php.net/manual/en/function.strtotime.php) |
+| `appointmentTypeID` | `number` | Yes | Appointment type id. |
+| `calendarID` | `number` | No | Calendar ID. If not provided we'll try to find an available calendar automatically. |
+| `firstName` | `string` | Yes | Client first name. |
+| `lastName` | `string` | Yes | Client last name. |
+| `email` | `string` | No | Client e-mail address. Optional for admins. |
+| `phone` | `string` | No | Client phone number, may be required in account settings. Optional for admins. |
+| `timezone` | `string` | No | Client timezone. |
+| `certificate` | `string` | No | Package or coupon certificate code. |
+| `fields` | `object[]` | No | Intake form answers: one `{id, value}` per form field (ids from forms.list). A checkbox list takes one string with ", " between the values. |
+| `notes` | `string` | No | Settable when [booking as an admin](https://developers.acuityscheduling.com/v1.1/reference#section-booking-as-an-admin). |
+| `addonIDs` | `number[]` | No | The add-ons to book with the appointment (ids from appointmentAddons.list). |
+| `labels` | `object[]` | No | The appointment's label, as a list of one `{id}` (ids from labels.list): Acuity takes one label per appointment. |
+| `smsOptIn` | `boolean` | No | Indicates whether the client has explicitly given their permission to receive SMS messages. This parameter is only applicable to Appointments with an Appointment Type that requires Opt In and can be omitted (and will be ignored) for all other Appointments. If omitted or set to false on an applicable Appointment, an SMS reminder will not be sent. For more information on SMS Opt In settings for Appointment Types, see the article in our [Knowledge Base](https://support.squarespace.com/hc/en-us/articles/360040093611). |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```ts
+{
+  id: number,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```ts
+{
+  id: number,
+  name?: string,
+  color?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `time` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `datetime` | `string \| null` | No | — |
+| `price` | `string \| null` | No | — |
+| `paid` | `string \| null` | No | — |
+| `amountPaid` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `appointmentTypeID` | `number \| null` | No | — |
+| `classID` | `any \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `calendar` | `string \| null` | No | — |
+| `calendarID` | `number \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `certificate` | `string \| null` | No | — |
+| `confirmationPage` | `string \| null` | No | — |
+| `formsText` | `string \| null` | No | — |
+| `forms` | `any[] \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`appointments.get`
+
+Returns one appointment with its client, type, calendar, price, payment state and intake form answers (pastFormAnswers adds earlier answers). A canceled one carries noShow; scheduledBy names the user or signed-in client who booked it.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.appointments.get({ id: 1184620539, pastFormAnswers: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Appointment ID |
+| `pastFormAnswers` | `boolean` | No | includes previous answers given to the intake forms of that appointment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `time` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `datetime` | `string \| null` | No | — |
+| `price` | `string \| null` | No | — |
+| `paid` | `string \| null` | No | — |
+| `amountPaid` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `appointmentTypeID` | `number \| null` | No | — |
+| `classID` | `any \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `calendar` | `string \| null` | No | — |
+| `calendarID` | `number \| null` | No | — |
+| `canClientCancel` | `boolean \| null` | No | — |
+| `canClientReschedule` | `boolean \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `certificate` | `any \| null` | No | — |
+| `confirmationPage` | `string \| null` | No | — |
+| `formsText` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `scheduledBy` | `any \| null` | No | — |
+| `forms` | `object[] \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  values?: {
+    value?: string | null,
+    name?: string | null,
+    fieldID?: number | null,
+    id?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`appointments.list`
+
+Lists scheduled appointments, newest first by default (direction), at most max (default 100). Filter by date range, calendar, appointment type or the client's name, email or phone. canceled=true lists canceled ones instead and showall=true lists both; canceled appointments carry noShow. excludeForms leaves out intake form answers (faster). The phone filter takes a leading + as %2B (the SDK URL-encodes it).
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.appointments.list({
+	minDate: '2026-12-01',
+	maxDate: '2026-12-31',
+	calendarID: 9817342,
+	max: 50,
+	excludeForms: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number` | No | maximum number of results |
+| `minDate` | `string` | No | only get appointments this date and after |
+| `maxDate` | `string` | No | only get appointments this date and before |
+| `calendarID` | `number` | No | show only appointments on calendar with specified ID |
+| `appointmentTypeID` | `number` | No | show only appointments of this type |
+| `canceled` | `boolean` | No | get canceled appointments |
+| `firstName` | `string` | No | filter appointments for client first name |
+| `lastName` | `string` | No | filter appointments for client last name |
+| `email` | `string` | No | filter appointments for client e-mail address |
+| `phone` | `string` | No | filter appointments for client phone number. If using a country code, ensure that the '+' is URL encoded to %2b for accurate results |
+| `excludeForms` | `boolean` | No | don't include intake forms in the response object (speeds up the response) |
+| `direction` | `ASC \| DESC` | No | ASC or DESC |
+| `showall` | `boolean` | No | Return both scheduled and canceled appointments. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  date?: string | null,
+  time?: string | null,
+  endTime?: string | null,
+  dateCreated?: string | null,
+  datetime?: string | null,
+  price?: string | null,
+  paid?: string | null,
+  amountPaid?: string | null,
+  type?: string | null,
+  appointmentTypeID?: number | null,
+  addonIDs?: number[] | null,
+  classID?: number | null,
+  duration?: string | null,
+  calendar?: string | null,
+  calendarID?: number | null,
+  canClientCancel?: boolean | null,
+  canClientReschedule?: boolean | null,
+  location?: string | null,
+  certificate?: any | null,
+  confirmationPage?: string | null,
+  formsText?: string | null,
+  notes?: string | null,
+  timezone?: string | null,
+  forms?: {
+    id?: number | null,
+    name?: string | null,
+    values?: {
+      value?: string | null,
+      name?: string | null,
+      fieldID?: number | null,
+      id?: number | null
+    }[] | null
+  }[] | null,
+  labels?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null
+  }[] | null,
+  calendarTimezone?: string | null,
+  canceled?: boolean | null,
+  category?: string | null,
+  confirmationPagePaymentLink?: string | null,
+  datetimeCreated?: string | null,
+  priceSold?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPayments
+
+`appointments.listPayments`
+
+Lists the payment transactions of one appointment: processor (stripe, paypal, paypal_pro, braintree or authorizenet), its transactionID, amount and created date.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.appointments.listPayments({ id: 1184620539 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Appointment ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  transactionID?: string | null,
+  created?: string | null,
+  processor?: string | null,
+  amount?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### reschedule
+
+`appointments.reschedule`
+
+Moves an appointment to a new datetime, calendar or both, validated against availability unless admin is true. To move into an overlapping slot, read availability.listTimes with ignoreAppointmentIDs set to this appointment. Moves the appointment; unless noEmail is true, the client gets a rescheduling email and SMS.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acuityscheduling.api.appointments.reschedule({
+	id: 1184620539,
+	datetime: '2026-12-17T14:00:00-0800',
+	calendarID: 9817342,
+	noEmail: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Appointment ID |
+| `admin` | `boolean` | No | Reschedule as an admin: skips availability checks. |
+| `noEmail` | `boolean` | No | Do not send the client the rescheduling email and SMS. |
+| `datetime` | `string` | Yes | Required date and time for the appointment, parsed by strtotime in the business timezone. (http://php.net/manual/en/function.strtotime.php) |
+| `calendarID` | `number \| null` | No | Calendar ID to reschedule to. If not provided we'll leave the appointment on the same calendar. Submit `null` and we'll try to find an available calendar automatically. |
+| `timezone` | `string` | No | Client timezone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `time` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `datetime` | `string \| null` | No | — |
+| `price` | `string \| null` | No | — |
+| `paid` | `string \| null` | No | — |
+| `amountPaid` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `appointmentTypeID` | `number \| null` | No | — |
+| `classID` | `any \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `calendar` | `string \| null` | No | — |
+| `calendarID` | `number \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `certificate` | `any \| null` | No | — |
+| `confirmationPage` | `string \| null` | No | — |
+| `formsText` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `forms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  values?: {
+    value?: string | null,
+    name?: string | null,
+    fieldID?: number | null,
+    id?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`appointments.update`
+
+Changes an appointment's client details, intake form answers (fields), label, SMS opt-in, or, with admin true, its notes and certificate. Only the fields sent change; firstName and lastName cannot be cleared. Use appointments.reschedule and appointments.cancel to move or cancel it. Overwrites the fields sent, intake form answers included; the old values are not kept.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acuityscheduling.api.appointments.update({
+	id: 1184620539,
+	admin: true,
+	notes: 'Bring the home exercise sheet.',
+	labels: [{ id: 7301245 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Appointment ID |
+| `admin` | `boolean` | No | Update as an admin: skips attribute checks and allows notes. |
+| `firstName` | `string` | No | Client first name, may not be removed. |
+| `lastName` | `string` | No | Client last name, may not be removed. |
+| `email` | `string` | No | Client email. May not be removed for clients, optional for admins. |
+| `phone` | `string` | No | Client phone. May not be removed for clients depending on account settings, optional for admins. |
+| `certificate` | `string` | No | Package or coupon certificate code. May only be set by admins. Learn more about [booking as an admin](#section-updating-as-an-admin) |
+| `fields` | `object[]` | No | Intake form answers: one `{id, value}` per form field (ids from forms.list). A checkbox list takes one string with ", " between the values. |
+| `notes` | `string` | No | May only be set by admins. Learn more about [booking as an admin](#section-updating-as-an-admin). |
+| `labels` | `object[]` | No | The appointment's label, as a list of one `{id}` (ids from labels.list): Acuity takes one label per appointment. |
+| `smsOptIn` | `boolean` | No | Indicates whether the client has explicitly given their permission to receive SMS messages. This parameter is only applicable to Appointments with an Appointment Type that requires Opt In and can be omitted (and will be ignored) for all other Appointments. If set to false on an applicable Appointment, an SMS reminder will not be sent. This parameter may be omitted if you do not wish to update this field. For more information on SMS Opt In settings for Appointment Types, see the article in our [Knowledge Base](https://support.squarespace.com/hc/en-us/articles/360040093611). |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```ts
+{
+  id: number,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```ts
+{
+  id: number,
+  name?: string,
+  color?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `time` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `datetime` | `string \| null` | No | — |
+| `price` | `string \| null` | No | — |
+| `paid` | `string \| null` | No | — |
+| `amountPaid` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `appointmentTypeID` | `number \| null` | No | — |
+| `classID` | `any \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `calendar` | `string \| null` | No | — |
+| `calendarID` | `number \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `certificate` | `any \| null` | No | — |
+| `confirmationPage` | `string \| null` | No | — |
+| `formsText` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `forms` | `object[] \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  values?: {
+    value?: string | null,
+    name?: string | null,
+    fieldID?: number | null,
+    id?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Appointment Types
+
+### list
+
+`appointmentTypes.list`
+
+Lists the appointment types: name, duration, price, category, class size, calendars, forms, add-ons and scheduling URL. includeDeleted adds deleted ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.appointmentTypes.list({ includeDeleted: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeDeleted` | `boolean` | No | Also include deleted appointment types in the response. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  active?: boolean | string | null,
+  name?: string | null,
+  description?: string | null,
+  duration?: number | null,
+  price?: string | null,
+  category?: string | null,
+  color?: string | null,
+  private?: boolean | null,
+  type?: string | null,
+  classSize?: any | null,
+  paddingAfter?: number | null,
+  paddingBefore?: number | null,
+  calendarIDs?: number[] | null,
+  accessLevel?: string | null,
+  addonIDs?: any[] | null,
+  formIDs?: any[] | null,
+  image?: string | null,
+  isAvailable?: boolean | null,
+  schedulingUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Availability
+
+### checkTimes
+
+`availability.checkTimes`
+
+Checks whether a datetime is a valid, open slot for an appointment type (and calendar). The answer carries valid, and a reason when it is false. Reads only.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.availability.checkTimes({ datetime: '2026-12-15T10:30:00-0800', appointmentTypeID: 61423877, calendarID: 9817342 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datetime` | `string` | Yes | Required date and time to validate, parsed by strtotime in the business timezone. |
+| `appointmentTypeID` | `number` | Yes | Appointment type ID. |
+| `calendarID` | `number` | No | Calendar ID. If not provided we'll check for any available calendar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datetime` | `string \| null` | No | — |
+| `appointmentTypeID` | `number \| null` | No | — |
+| `calendarID` | `number \| null` | No | — |
+| `valid` | `boolean \| null` | No | — |
+
+
+
+---
+
+### listClasses
+
+`availability.listClasses`
+
+Lists the class sessions offered in a month (or a date range), with their open spots, calendar and time.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.availability.listClasses({ month: '2026-12', appointmentTypeID: 61423901 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `month` | `string` | No | Month to check available classes (must be parsable by strtotime, eg. 2016-02 http://php.net/manual/en/function.strtotime.php) |
+| `appointmentTypeID` | `number` | No | Numeric id of the appointment type to check availability for. By default, check availability for all class appointment types. |
+| `calendarID` | `number` | No | Numeric id of the calendar to check availability for. By default, check availability for all calendars the appointment type is offered on. |
+| `timezone` | `string` | No | Long timezone id for availability time converison (eg. America/New_York). |
+| `minDate` | `string` | No | The earliest date to return classes for. The will be over-ridden by month |
+| `maxDate` | `string` | No | The latest date to return classes for. This will be over-ridden by month. |
+| `includeUnavailable` | `boolean` | No | List all classes, including those that are no longer available. |
+| `includePrivate` | `boolean` | No | List all classes, including those marked as private |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  appointmentTypeID?: number | null,
+  calendarID?: number | null,
+  name?: string | null,
+  time?: string | null,
+  calendar?: string | null,
+  duration?: number | null,
+  isSeries?: boolean | null,
+  slots?: number | null,
+  slotsAvailable?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listDates
+
+`availability.listDates`
+
+Lists the dates in a month with open slots for an appointment type, as the client scheduling page shows them.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.availability.listDates({ month: '2026-12', appointmentTypeID: 61423877, timezone: 'America/Los_Angeles' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `month` | `string` | Yes | Month to check available dates (must be parsable by strtotime, eg. 2016-02 http://php.net/manual/en/function.strtotime.php) |
+| `appointmentTypeID` | `number` | Yes | Numeric id of the appointment type to check availability for. |
+| `calendarID` | `number` | No | Numeric id of the calendar to check availability for. By default, check availability for all calendars the appointment type is offered on. |
+| `addonIDs` | `number[]` | No | Addon IDs to use when calculating availability for this appointment type. Addons must be assoicated with the appointment type. |
+| `timezone` | `string` | No | Long timezone id for availability time converison (eg. America/New_York). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTimes
+
+`availability.listTimes`
+
+Lists the open time slots on one date for an appointment type, as the client scheduling page shows them.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.availability.listTimes({
+	date: '2026-12-15',
+	appointmentTypeID: 61423877,
+	calendarID: 9817342,
+	timezone: 'America/Los_Angeles',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | Date to check available times (must be parsable by strtotime http://php.net/manual/en/function.strtotime.php) |
+| `appointmentTypeID` | `number` | Yes | Numeric id of the appointment type to check availability for. |
+| `calendarID` | `number` | No | Numeric id of the calendar to check availability for. By default, check availability for all calendars the appointment type is offered on. |
+| `addonIDs` | `number[]` | No | Addon IDs to use when calculating availability for this appointment type. Addons must be assoicated with the appointment type. |
+| `timezone` | `string` | No | Long timezone id for availability time converison (eg. America/New_York). |
+| `ignoreAppointmentIDs` | `number[]` | No | Appointment IDs to ignore, allowing slots overlapping the appointment and useful for rescheduling. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  time?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Blocks
+
+### create
+
+`blocks.create`
+
+Blocks off time on a calendar so nothing can be booked in it, with optional notes. Answers 422 when start or end cannot be parsed.
+
+**Risk:** `write`
+
+```ts
+await corsair.acuityscheduling.api.blocks.create({
+	start: '2026-12-24T09:00:00-0800',
+	end: '2026-12-24T17:00:00-0800',
+	calendarID: 9817342,
+	notes: 'Clinic closed: Christmas Eve',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | start date and time to block off (must be parsable by strtotime) |
+| `end` | `string` | Yes | end date and time of blocked off time (must be parsable by strtotime) |
+| `calendarID` | `number` | Yes | numeric id of calendar to add this to |
+| `notes` | `string` | No | text, any notes to include for the blocked off time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`blocks.delete`
+
+Deletes a block of blocked-off time. Answers 404 when there is none with that id. The time opens for booking again. Answers 200 with an empty body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acuityscheduling.api.blocks.delete({ id: 3305718824 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Blocked time ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AcuityScheduling accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`blocks.get`
+
+Returns one block of blocked-off time: its calendar, start, end and notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.blocks.get({ id: 3305718824 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Blocked time ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`blocks.list`
+
+Lists blocked-off time, at most max (default 100), optionally for one calendar or a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.blocks.list({ calendarID: 9817342, minDate: '2026-12-20', maxDate: '2026-12-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number` | No | Maximum number of results. |
+| `minDate` | `string` | No | Only get blocks this date and after (YYYY-MM-DD). |
+| `maxDate` | `string` | No | Only get blocks this date and before (YYYY-MM-DD). |
+| `calendarID` | `number` | No | Only get blocks on calendar with this ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  description?: string | null,
+  until?: string | null,
+  recurring?: string | null,
+  notes?: string | null,
+  end?: string | null,
+  start?: string | null,
+  calendarID?: number | null,
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Calendars
+
+### list
+
+`calendars.list`
+
+Lists the calendars the user can see: name, email, description, location and timezone.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.calendars.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  replyTo?: string | null,
+  description?: string | null,
+  location?: string | null,
+  timezone?: string | null,
+  image?: boolean | null,
+  isValid?: boolean | null,
+  thumbnail?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Certificates
+
+### check
+
+`certificates.check`
+
+Checks that a certificate code can be used for an appointment type (and, for single-use coupons, by a client email) before it is set on an appointment.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.certificates.check({ certificate: 'SPRING20', appointmentTypeID: 61423877, email: 'maya.okafor@mailbox.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate` | `string` | Yes | The certificate code to check. |
+| `appointmentTypeID` | `number` | Yes | The appointment type ID to check. |
+| `email` | `string` | No | An optional email address to check if the certificate is valid for (eg. for coupon use). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `certificate` | `string \| null` | No | — |
+| `productID` | `number \| null` | No | — |
+| `orderID` | `any \| null` | No | — |
+| `appointmentTypeIDs` | `number[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `remainingCounts` | `object \| null` | No | — |
+| `remainingMinutes` | `any \| null` | No | — |
+| `expiration` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="remainingCounts full type">
+
+```ts
+{
+  1?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`certificates.create`
+
+Creates a certificate code for a package (productID) or a coupon (couponID). certificate picks the code (Acuity makes one up otherwise); email assigns a package code to a client. Give productID or couponID. The code books appointments (a package) or takes money off (a coupon) for whoever uses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acuityscheduling.api.certificates.create({ productID: 1729004, email: 'maya.okafor@mailbox.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productID` | `number` | No | The package to create a certificate for. |
+| `couponID` | `number` | No | The coupon to create a certificate for. |
+| `certificate` | `string` | No | The certificate code if you have one picked out. We'll choose one automatically if left blank. |
+| `email` | `string` | No | The e-mail address to assign a package code to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `certificate` | `string \| null` | No | — |
+| `productID` | `number \| null` | No | — |
+| `orderID` | `any \| null` | No | — |
+| `appointmentTypeIDs` | `number[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `remainingCounts` | `object \| null` | No | — |
+| `remainingMinutes` | `any \| null` | No | — |
+| `expiration` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="remainingCounts full type">
+
+```ts
+{
+  1?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`certificates.delete`
+
+Deletes a package or coupon certificate code. The code stops working, with any appointments left on a package. Live 12-08: an id that is not one of the account's codes answers 403 Forbidden.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acuityscheduling.api.certificates.delete({ id: 5521873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The certificate id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AcuityScheduling accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`certificates.list`
+
+Lists package and coupon certificate codes, optionally for one product, order, appointment type or client email, with remaining counts or minutes and expiry.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.certificates.list({ email: 'maya.okafor@mailbox.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productID` | `string` | No | Get certificate codes for a particular product. |
+| `orderID` | `string` | No | Get certificate codes for a particular order. |
+| `appointmentTypeID` | `string` | No | Get certificate codes for a particular appointment type. |
+| `email` | `string` | No | Get valid codes for a particular email address. Combine this with appointment type to suggest certificates to a client! |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  certificate?: string | null,
+  productID?: number | null,
+  orderID?: any | null,
+  appointmentTypeIDs?: number[] | null,
+  name?: string | null,
+  email?: string | null,
+  type?: string | null,
+  remainingCounts?: {
+    1?: number | null
+  } | null,
+  remainingMinutes?: number | null,
+  expiration?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Clients
+
+### create
+
+`clients.create`
+
+Adds a client to the client list. Answers 400 when the client already exists.
+
+**Risk:** `write`
+
+```ts
+await corsair.acuityscheduling.api.clients.create({
+	firstName: 'Maya',
+	lastName: 'Okafor',
+	email: 'maya.okafor@mailbox.example',
+	phone: '+1 415 555 0142',
+	notes: 'Referred by Dr. Patel.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | Client first name |
+| `lastName` | `string` | Yes | Client last name |
+| `phone` | `string` | No | Client phone number |
+| `email` | `string` | No | Client email |
+| `notes` | `string` | No | Client notes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`clients.delete`
+
+Deletes the client found by firstName, lastName (and phone). Answers 400 when no client matches. Removes the client from the client list. Answers 200 with an empty body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acuityscheduling.api.clients.delete({ firstName: 'Maya', lastName: 'Okafor', phone: '+1 415 555 0142' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | Client first name |
+| `lastName` | `string` | Yes | Client last name |
+| `phone` | `string` | No | Client phone number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AcuityScheduling accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`clients.list`
+
+Lists the clients in the client list, optionally only those whose name, email or phone matches search.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.clients.list({ search: 'okafor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Filter client list by first name, last name, phone number |
+
+
+
+**Output:** `any[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+any[] | {
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  notes?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`clients.update`
+
+Finds the client by firstName, lastName (and phone) and writes the new values: newFirstName, newLastName, newPhone, email and notes. Answers 400 client_not_found when no client matches. Overwrites the client's name, phone, email or notes; the old values are not kept.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.acuityscheduling.api.clients.update({
+	firstName: 'Maya',
+	lastName: 'Okafor',
+	newPhone: '+1 415 555 0199',
+	notes: 'Prefers morning appointments.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | Client first name |
+| `lastName` | `string` | Yes | Client last name |
+| `phone` | `string` | No | phone |
+| `newFirstName` | `string` | No | Client first name |
+| `newLastName` | `string` | No | Client last name |
+| `newPhone` | `string` | No | Client phone number |
+| `email` | `string` | No | Client email |
+| `notes` | `string` | No | Client notes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+
+
+
+---
+
+## Forms
+
+### list
+
+`forms.list`
+
+Lists the intake forms with their fields (id, name, type, options, required) and the appointment types they appear on.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.forms.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  appointmentTypeIDs?: number[] | null,
+  description?: string | null,
+  hidden?: boolean | null,
+  name?: string | null,
+  fields?: {
+    id?: number | null,
+    name?: string | null,
+    options?: string[] | null,
+    required?: boolean | null,
+    type?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Labels
+
+### list
+
+`labels.list`
+
+Lists the labels that can be set on appointments: id, name and color.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.labels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  color?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Me
+
+### get
+
+`me.get`
+
+Returns the account behind the key: name, email, timezone, currency, plan and scheduling page URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.me.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Authenticated user ID. |
+| `email` | `string \| null` | No | Email address of the authenticated user. |
+| `timezone` | `string \| null` | No | Business timezone (IANA). |
+| `firstDayOfWeek` | `number \| null` | No | 0 = Sunday, 1 = Monday (set under Customize Appearance). |
+| `timeFormat` | `string \| null` | No | ampm or 24h (set under Customize Appearance). |
+| `currency` | `string \| null` | No | Account currency code. |
+| `schedulingPage` | `string \| null` | No | Public scheduling URL for this business; use as the base for client booking links. |
+| `embedCode` | `string \| null` | No | Default iframe embed HTML for this account (website embeds; optional for API-only integrations). |
+| `plan` | `string \| null` | No | Current plan name. |
+| `name` | `string \| null` | No | Business display name. |
+| `description` | `string \| null` | No | Business description. |
+| `accentColor` | `string \| null` | No | — |
+| `accountLanguage` | `string \| null` | No | — |
+| `accountPreferences` | `string \| null` | No | — |
+| `accountType` | `string \| null` | No | — |
+| `acuityScheduler` | `string \| null` | No | — |
+| `adminEmail` | `string \| null` | No | — |
+| `avatarUrl` | `string \| null` | No | — |
+| `calendarLimit` | `number \| null` | No | — |
+| `canSendSms` | `boolean \| null` | No | — |
+| `cardPayments` | `boolean \| null` | No | — |
+| `clientsDistinctByPhone` | `boolean \| null` | No | — |
+| `contextWebsiteId` | `string \| null` | No | — |
+| `conversationalBookingEnabled` | `boolean \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `currencyLabel` | `string \| null` | No | — |
+| `dateFormat` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `enableTipping` | `boolean \| null` | No | — |
+| `expires` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `genericScheduler` | `string \| null` | No | — |
+| `hasCollapseCategoriesEnabled` | `boolean \| null` | No | — |
+| `hasEverPaid` | `boolean \| null` | No | — |
+| `hasExpired` | `boolean \| null` | No | — |
+| `hasLowerCalLimitPlan` | `boolean \| null` | No | — |
+| `hasSignedSquarespaceBAA` | `boolean \| null` | No | — |
+| `industry` | `any \| null` | No | — |
+| `initials` | `string \| null` | No | — |
+| `isAcuityLabs` | `boolean \| null` | No | — |
+| `isAddressVerified` | `boolean \| null` | No | — |
+| `isBilledMonthly` | `boolean \| null` | No | — |
+| `isCircleMember` | `boolean \| null` | No | — |
+| `isHIPAA` | `boolean \| null` | No | — |
+| `isIapBilled` | `boolean \| null` | No | — |
+| `isInSqspOrg` | `boolean \| null` | No | — |
+| `isIntegratedSquarespace` | `boolean \| null` | No | — |
+| `isLegacyPowerhousePlus` | `boolean \| null` | No | — |
+| `isLexiconEnabled` | `boolean \| null` | No | — |
+| `isMigratedAccount` | `boolean \| null` | No | — |
+| `isPastDue` | `boolean \| null` | No | — |
+| `isPretrial` | `boolean \| null` | No | — |
+| `isQA` | `boolean \| null` | No | — |
+| `isSmsVerified` | `boolean \| null` | No | — |
+| `isSquarespaceAttached` | `boolean \| null` | No | — |
+| `isTrial` | `boolean \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `maxCalendars` | `number \| null` | No | — |
+| `memberAccountId` | `string \| null` | No | — |
+| `nextBillingDate` | `any \| null` | No | — |
+| `oldPlan` | `string \| null` | No | — |
+| `owner` | `number \| null` | No | — |
+| `ownerKey` | `string \| null` | No | — |
+| `parentCalendarCount` | `number \| null` | No | — |
+| `parentExpires` | `string \| null` | No | — |
+| `parentHasEverPaid` | `boolean \| null` | No | — |
+| `parentIsTrial` | `boolean \| null` | No | — |
+| `parentOldPlan` | `string \| null` | No | — |
+| `parentPlan` | `string \| null` | No | — |
+| `pastDueServiceEndDate` | `any \| null` | No | — |
+| `paymentType` | `any \| null` | No | — |
+| `planCapabilities` | `object \| null` | No | — |
+| `schedulingSubscriptionId` | `any \| null` | No | — |
+| `secondoPreviewScheduler` | `string \| null` | No | — |
+| `shouldShowLexiconFeatureGate` | `boolean \| null` | No | — |
+| `showSmsFilteringBanner` | `boolean \| null` | No | — |
+| `squarespaceInternalUrl` | `string \| null` | No | — |
+| `verifiedPhoneNumber` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="planCapabilities full type">
+
+```ts
+{
+  can_change_timezone?: boolean | null,
+  can_hide_powered_by?: boolean | null,
+  can_receive_sms?: boolean | null,
+  can_send_sms?: boolean | null,
+  can_set_css?: boolean | null,
+  can_sign_baa?: boolean | null,
+  can_use_api?: boolean | null,
+  can_use_class_waitlist?: boolean | null,
+  can_use_logo?: boolean | null,
+  can_use_packages?: boolean | null,
+  can_use_waitlist?: boolean | null,
+  is_legacy?: boolean | null,
+  is_public?: boolean | null,
+  priority_support?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Meta
+
+### get
+
+`meta.get`
+
+Returns the IPv4 and IPv6 CIDRs Acuity sends webhooks from (hooks). Needs no credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.meta.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hooks` | `string[] \| null` | No | The IPv4 and IPv6 CIDRs webhooks are sent from. |
+
+
+
+---
+
+## Orders
+
+### get
+
+`orders.get`
+
+Returns one store order: status, total, the client and the products ordered. Answers 404 when there is no order with that id.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.orders.get({ id: 48810372 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Order ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  total?: string | null,
+  status?: string | null,
+  time?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  title?: string | null,
+  notes?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`orders.list`
+
+Lists the store's orders, newest first, at most max (default 100): status (paid or unpaid), total, the client and title (the product names, separated by semicolons).
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.orders.list({ max: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number` | No | maximum number of results |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  total?: string | null,
+  status?: string | null,
+  time?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  title?: string | null,
+  notes?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Products
+
+### list
+
+`products.list`
+
+Lists the store's products and packages: name, description, price and type. deleted adds deleted ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.products.list({ deleted: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | No | Retrieve deleted products. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  price?: string | null,
+  type?: string | null,
+  hidden?: boolean | null,
+  expires?: any | null,
+  appointmentTypeIDs?: number[] | null,
+  appointmentTypeCounts?: any | null,
+  minutes?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Webhook Subscriptions
+
+### create
+
+`webhookSubscriptions.create`
+
+Subscribes a URL (port 443 or 80) to one event. Acuity then POSTs the appointment or order id to it each time the event happens, signed with the API key of the user who created it. At most 25 per account (400 after that). Live 12-08: deliveries name the event in full (action=appointment.scheduled). Acuity sends each matching appointment or order id to this URL from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acuityscheduling.api.webhookSubscriptions.create({ event: 'appointment.scheduled', target: 'https://hooks.harborphysio.example/acuity?tenantId=harbor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `appointment.scheduled \| appointment.rescheduled \| appointment.canceled \| appointment.changed \| order.completed` | Yes | The event to subscribe to. |
+| `target` | `string` | Yes | The URL to notify, on port 443 or 80. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `active`, or `disabled` after five days of failed deliveries. |
+
+
+
+---
+
+### delete
+
+`webhookSubscriptions.delete`
+
+Deletes a webhook subscription; Acuity stops notifying its URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.acuityscheduling.api.webhookSubscriptions.delete({ id: 801 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The webhook id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AcuityScheduling accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`webhookSubscriptions.list`
+
+Lists the webhook subscriptions made with the API: id, event, target URL and status (disabled after five days of failed deliveries).
+
+**Risk:** `read`
+
+```ts
+await corsair.acuityscheduling.api.webhookSubscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  event?: string | null,
+  target?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
