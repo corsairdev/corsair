@@ -12,7 +12,11 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type { Auth0AuthOptions } from './auth';
-import { auth0AccountFields, createAuth0TokenResolver } from './auth';
+import {
+	auth0AccountFields,
+	auth0UsesFactoryCredentials,
+	createAuth0TokenResolver,
+} from './auth';
 import { tryGetStoredKey } from './client';
 import {
 	auth0EndpointSchemas,
@@ -142,7 +146,12 @@ export function auth0<const T extends Auth0PluginOptions>(
 		})(),
 		keyBuilder: async (ctx: Auth0KeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (
+					auth0UsesFactoryCredentials(ctx.tenantId) &&
+					options.webhookSecret
+				) {
+					return options.webhookSecret;
+				}
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);

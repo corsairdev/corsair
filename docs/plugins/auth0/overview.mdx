@@ -6,7 +6,7 @@ description: "Manage Auth0 users, applications, organizations, connections, role
 
 Use **Auth0** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Configure the HTTPS origin of your Auth0 tenant and a machine-to-machine application's client ID and secret. Authorize the application for the Management API with the scopes each operation requires, such as read:users for users.list. Corsair caches each access token by tenant and renews it before its configured expiry. Auth0's default token lifetime is 24 hours. A scoped Management API token also works. Early access routes require the matching feature on the tenant. List endpoints expose the vendor's pagination parameters and return its original pagination fields. The SSE subscription route is excluded because Corsair endpoints return a single response. Rules and Hooks reached end of life in November 2026 and are excluded. To receive Event Stream webhooks, configure Bearer Token authorization in Auth0 and save the same token as webhookSecret or as the account webhook signature. For custom log streams, set the Authorization Token to Bearer followed by the same token. Set Content Format to JSONARRAY or JSONOBJECT so the standard Corsair HTTP handler can parse the entire request. On a shared Corsair endpoint, associate the Event Stream ID with the account as event_stream_id. Give each custom log stream a tenant-specific delivery URL.
+Configure the HTTPS origin of your Auth0 tenant and a machine-to-machine application's client ID and secret. Authorize the application for the Management API with the scopes each operation requires, such as read:users for users.list. Corsair caches each access token by tenant and renews it before its configured expiry. Auth0's default token lifetime is 24 hours. A scoped Management API token also works. Early access routes require the matching feature on the tenant. List endpoints expose the vendor's pagination parameters and return its original pagination fields. The SSE subscription route is excluded because Corsair endpoints return a single response. Rules and Hooks reached end of life in November 2026 and are excluded. To receive Event Stream webhooks, configure Bearer Token authorization in Auth0 and save the same token as the account webhook signature. The default tenant can use webhookSecret. For custom log streams, set the Authorization Token to Bearer followed by the same token. Set Content Format to JSONARRAY or JSONOBJECT so the standard Corsair HTTP handler can parse the entire request. On a shared Corsair endpoint, associate the Event Stream ID with the account as event_stream_id. Give each custom log stream a tenant-specific delivery URL.
 
 **What you get:**
 
@@ -71,7 +71,7 @@ Store the Auth0 API key before the first call: `pnpm corsair setup --plugin=auth
 
 Provider walkthrough: [Get Credentials](/plugins/auth0/get-credentials).
 
-Store instance_url with the connected account's client_id and client_secret, or pass instanceUrl, clientId and clientSecret when creating a single-tenant plugin. Use auth0(&#123; key, instanceUrl &#125;) for an explicit Management API token. For stored tokens, save api_key and instance_url on the same account.
+Set instance_url and Management API credentials on each connected account in multi-tenant setups. For the default tenant, pass instanceUrl with clientId and clientSecret, or with an existing Management API token as key. For a stored Management API token, save api_key and instance_url on the same account.
 
 ```ts
 auth0()

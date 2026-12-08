@@ -2140,11 +2140,11 @@ export const auth0EndpointMeta = {
 		description: 'Delete a client (DELETE /clients/{id}).',
 	},
 	'clients.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get client by ID (GET /clients/{id}).',
 	},
 	'clients.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get clients (GET /clients).',
 	},
 	'clients.rotateSecret': {
@@ -3696,11 +3696,11 @@ export const auth0EndpointMeta = {
 			'Get the First Confirmed Multi-factor Authentication (MFA) Enrollment.',
 	},
 	'users.findByEmail': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Search Users by Email.',
 	},
 	'users.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get a User (GET /users/{id}).',
 	},
 	'users.groups.list': {
@@ -3717,7 +3717,7 @@ export const auth0EndpointMeta = {
 		description: 'Unlink a User Identity.',
 	},
 	'users.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List or Search Users.',
 	},
 	'users.logs.list': {

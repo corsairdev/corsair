@@ -16,6 +16,10 @@ export type Auth0AuthOptions = {
 	clientSecret?: string;
 };
 
+export function auth0UsesFactoryCredentials(tenantId?: string): boolean {
+	return tenantId === undefined || tenantId === 'default';
+}
+
 type StoredGetter = () => Promise<string | null | undefined>;
 export type Auth0StoredKeys = {
 	[K in (typeof auth0AccountFields)[number] as `get_${K}`]?: StoredGetter;
@@ -64,11 +68,19 @@ async function resolveTenant(
 }
 
 export async function resolveAuth0Target(
-	ctx: { key: string; options: Auth0AuthOptions; keys?: Auth0StoredKeys },
+	ctx: {
+		key: string;
+		options: Auth0AuthOptions;
+		keys?: Auth0StoredKeys;
+		tenantId?: string;
+	},
 	_host?: string,
 ) {
+	const options: Auth0AuthOptions = auth0UsesFactoryCredentials(ctx.tenantId)
+		? ctx.options
+		: {};
 	return {
-		base: `${await resolveTenant(ctx.options, ctx.keys)}/api/v2`,
+		base: `${await resolveTenant(options, ctx.keys)}/api/v2`,
 		headers: { Authorization: `Bearer ${ctx.key}` },
 		query: {},
 		secrets: [ctx.key],
@@ -207,9 +219,12 @@ export function createAuth0TokenResolver() {
 
 	return async (
 		tenant: string,
-		options: Auth0AuthOptions & { key?: string },
+		factoryOptions: Auth0AuthOptions & { key?: string },
 		keys?: Auth0StoredKeys & { get_api_key?: StoredGetter },
 	) => {
+		const options: typeof factoryOptions = auth0UsesFactoryCredentials(tenant)
+			? factoryOptions
+			: {};
 		const explicit = Boolean(
 			options.clientId?.trim() || options.clientSecret?.trim(),
 		);

@@ -150,7 +150,7 @@ it('binds a cached client-credentials token and sends it in the Management API b
 		clientSecret: 'fixture-secret',
 	});
 	const keyBuilder = plugin.keyBuilder!;
-	const builderContext = { tenantId: 'support' } as Auth0KeyBuilderContext;
+	const builderContext = { tenantId: 'default' } as Auth0KeyBuilderContext;
 	const tokens = await Promise.all([
 		keyBuilder(builderContext, 'endpoint'),
 		keyBuilder(builderContext, 'endpoint'),
@@ -191,24 +191,34 @@ it('renews an expiring token and keeps tenants isolated', async () => {
 			Response.json({ access_token: 'renewed', expires_in: 60 }),
 		);
 	const resolve = createAuth0TokenResolver();
-	const options = {
-		instanceUrl,
-		clientId: 'm2m-client',
-		clientSecret: 'fixture-secret',
+	const factoryOptions = { instanceUrl, key: 'default-tenant-token' };
+	const stored = {
+		get_instance_url: async () => 'https://checkout.us.auth0.com',
+		get_client_id: async () => 'checkout-m2m',
+		get_client_secret: async () => 'checkout-test-secret',
 	};
-	await expect(resolve('one', options)).resolves.toBe('first');
-	await expect(resolve('two', options)).resolves.toBe('second-tenant');
+	await expect(resolve('one', factoryOptions, stored)).resolves.toBe('first');
+	await expect(resolve('two', factoryOptions, stored)).resolves.toBe(
+		'second-tenant',
+	);
 	clock.mockReturnValue(55_000);
 	await expect(
-		Promise.all([resolve('one', options), resolve('one', options)]),
+		Promise.all([
+			resolve('one', factoryOptions, stored),
+			resolve('one', factoryOptions, stored),
+		]),
 	).resolves.toEqual(['renewed', 'renewed']);
 	expect(fetch).toHaveBeenCalledTimes(3);
+	expect(fetch).toHaveBeenCalledWith(
+		'https://checkout.us.auth0.com/oauth/token',
+		expect.objectContaining({ method: 'POST' }),
+	);
 });
 
 it('uses the existing token when both optional client credential fields are blank', async () => {
 	const fetch = fetchMock();
 	await expect(
-		createAuth0TokenResolver()('one', {
+		createAuth0TokenResolver()('default', {
 			instanceUrl,
 			key: 'existing-token',
 			clientId: '',
@@ -223,7 +233,7 @@ it('preserves status and Retry-After when Auth0 rate limits the token exchange',
 		new Response(null, { status: 429, headers: { 'Retry-After': '5' } }),
 	);
 	await expect(
-		createAuth0TokenResolver()('one', {
+		createAuth0TokenResolver()('default', {
 			instanceUrl,
 			clientId: 'm2m-client',
 			clientSecret: 'fixture-secret',
@@ -239,7 +249,7 @@ it('requires a fixed tenant origin for app-provided credentials', async () => {
 	const resolve = createAuth0TokenResolver();
 	await expect(
 		resolve(
-			'one',
+			'default',
 			{ clientId: 'app-client', clientSecret: 'app-fixture-secret' },
 			stored,
 		),
@@ -247,9 +257,27 @@ it('requires a fixed tenant origin for app-provided credentials', async () => {
 		message: expect.stringContaining('Set instanceUrl'),
 	});
 	await expect(
-		resolve('one', { key: 'operator-token' }, stored),
+		resolve('default', { key: 'operator-token' }, stored),
 	).rejects.toMatchObject({
 		message: expect.stringContaining('Set instanceUrl'),
 	});
 	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('uses the connected tenant origin for a named tenant API request', async () => {
+	const fetch = fetchMock().mockResolvedValueOnce(Response.json([]));
+	await expect(
+		createAuth0Operation('users.list')(
+			{
+				...ctx,
+				tenantId: 'checkout',
+				keys: { get_instance_url: async () => 'https://checkout.us.auth0.com' },
+			} as unknown as Auth0Context,
+			{},
+		),
+	).resolves.toEqual([]);
+	expect(fetch).toHaveBeenCalledWith(
+		'https://checkout.us.auth0.com/api/v2/users',
+		expect.objectContaining({ method: 'GET' }),
+	);
 });

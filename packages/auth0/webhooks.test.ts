@@ -10,10 +10,10 @@ const ctx = { key: 'fixture-token' } as Auth0Context;
 const headers = { Authorization: 'Bearer fixture-token' };
 const cloudEvent = {
 	specversion: '1.0',
-	source: 'urn:auth0:tenant.example.com',
-	id: 'evt_fixture',
+	source: 'urn:auth0:customer-support.us.auth0.com',
+	id: 'evt_0000000000000000000000',
 	time: '2026-01-01T00:00:00Z',
-	data: { object: { id: 'example' } },
+	data: { object: { id: 'auth0|507f1f77bcf86cd799439020' } },
 };
 
 const eventFixtures = Object.entries(auth0WebhookSchemas).flatMap(
@@ -46,6 +46,13 @@ it.each(eventFixtures)(
 			data: payload,
 		});
 		await expect(
+			handler.handler({} as Auth0Context, {
+				payload,
+				headers: {},
+				hubVerified: true,
+			}),
+		).resolves.toEqual({ success: true, data: payload });
+		await expect(
 			handler.handler(ctx, {
 				payload,
 				headers: { Authorization: 'Bearer wrong' },
@@ -58,7 +65,7 @@ it.each(eventFixtures)(
 );
 
 const log = {
-	log_id: 'sample-log',
+	log_id: '90020260101120000000000000000000000000000000000000001',
 	data: {
 		date: '2026-01-01T00:00:00Z',
 		type: 's',
@@ -95,6 +102,13 @@ it.each([log, [log], JSON.stringify(log), JSON.stringify([log, log])])(
 					? [log, log]
 					: [log],
 		});
+		const verified = await hook.handler({} as Auth0Context, {
+			payload,
+			headers: {},
+			hubVerified: true,
+		});
+		expect(verified).toMatchObject({ success: true });
+		expect(verified.statusCode ?? 200).toBe(200);
 		await expect(
 			hook.handler(ctx, { payload, headers: {} }),
 		).resolves.toMatchObject({ statusCode: 401 });

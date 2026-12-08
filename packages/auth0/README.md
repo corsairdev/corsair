@@ -100,8 +100,8 @@ pnpm add @corsair-dev/auth0
 | `clients.credentials.list` | `auth0.api.clients.credentials.list` | `read` | Get client credentials. |
 | `clients.credentials.update` | `auth0.api.clients.credentials.update` | `write` | Update a client credential. |
 | `clients.delete` | `auth0.api.clients.delete` | `destructive` | Delete a client (DELETE /clients/{id}). |
-| `clients.get` | `auth0.api.clients.get` | `read` | Get client by ID (GET /clients/{id}). |
-| `clients.list` | `auth0.api.clients.list` | `read` | Get clients (GET /clients). |
+| `clients.get` | `auth0.api.clients.get` | `destructive` | Get client by ID (GET /clients/{id}). |
+| `clients.list` | `auth0.api.clients.list` | `destructive` | Get clients (GET /clients). |
 | `clients.rotateSecret` | `auth0.api.clients.rotateSecret` | `destructive` | Rotate a client secret. |
 | `clients.search` | `auth0.api.clients.search` | `read` | Search clients using SCIM or Lucene filter syntax. Early access. Requires the feature to be enabled on the tenant. |
 | `clients.update` | `auth0.api.clients.update` | `write` | Update a client (PATCH /clients/{id}). |
@@ -455,12 +455,12 @@ pnpm add @corsair-dev/auth0
 | `users.effectiveRoles.list` | `auth0.api.users.effectiveRoles.list` | `read` | List the roles for a user with sources: directly assigned or through group membership. |
 | `users.effectiveRolesSourcesGroups.list` | `auth0.api.users.effectiveRolesSourcesGroups.list` | `read` | Get a user's role source groups. |
 | `users.enrollments.get` | `auth0.api.users.enrollments.get` | `read` | Get the First Confirmed Multi-factor Authentication (MFA) Enrollment. |
-| `users.findByEmail` | `auth0.api.users.findByEmail` | `read` | Search Users by Email. |
-| `users.get` | `auth0.api.users.get` | `read` | Get a User (GET /users/{id}). |
+| `users.findByEmail` | `auth0.api.users.findByEmail` | `destructive` | Search Users by Email. |
+| `users.get` | `auth0.api.users.get` | `destructive` | Get a User (GET /users/{id}). |
 | `users.groups.list` | `auth0.api.users.groups.list` | `read` | Get user's groups (GET /users/{id}/groups). |
 | `users.identities.create` | `auth0.api.users.identities.create` | `write` | Link a User Account (POST /users/{id}/identities). |
 | `users.identities.delete` | `auth0.api.users.identities.delete` | `destructive` | Unlink a User Identity. |
-| `users.list` | `auth0.api.users.list` | `read` | List or Search Users. |
+| `users.list` | `auth0.api.users.list` | `destructive` | List or Search Users. |
 | `users.logs.list` | `auth0.api.users.logs.list` | `read` | Get user's log events. |
 | `users.multifactor.delete` | `auth0.api.users.multifactor.delete` | `destructive` | Delete a User's Multi-factor Provider. |
 | `users.multifactorActions.invalidateRememberBrowser` | `auth0.api.users.multifactorActions.invalidateRememberBrowser` | `destructive` | Invalidate All Remembered Browsers for Multi-factor Authentication (MFA). |

@@ -17,7 +17,7 @@ if (!live) {
 (live ? describe : describe.skip)('Auth0 Management API', () => {
 	it('reads one page of users with the read:users scope', async () => {
 		const listUsers = createAuth0Operation('users.list');
-		const token = await createAuth0TokenResolver()('test', {
+		const token = await createAuth0TokenResolver()('default', {
 			instanceUrl,
 			clientId,
 			clientSecret,

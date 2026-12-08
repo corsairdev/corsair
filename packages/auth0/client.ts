@@ -45,6 +45,7 @@ export type Auth0CallContext = {
 	key: string;
 	options: Auth0AuthOptions;
 	keys?: Auth0StoredKeys;
+	tenantId?: string;
 };
 
 /**
