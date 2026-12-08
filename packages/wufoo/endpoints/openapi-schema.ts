@@ -275,20 +275,11 @@ function schemaFromOpenApi(
 		let stringSchema = z.string();
 		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is one.
 		const minLength = value.minLength;
-		const maxLength = value.maxLength;
 		if (strict && typeof minLength === 'number') {
 			stringSchema = stringSchema.refine(
 				(text) => codePointsUpTo(text, minLength) >= minLength,
 				{
 					message: `Too short: expected at least ${minLength} characters`,
-				},
-			);
-		}
-		if (strict && typeof maxLength === 'number') {
-			stringSchema = stringSchema.refine(
-				(text) => codePointsUpTo(text, maxLength) <= maxLength,
-				{
-					message: `Too long: expected at most ${maxLength} characters`,
 				},
 			);
 		}
@@ -680,8 +671,8 @@ function withinBounds(number: number, value: OpenApiDocument): boolean {
 }
 
 /**
- * Counts a string's code points, stopping once past `limit`, so an oversized
- * value is refused without spreading it into an array first.
+ * Counts a string's code points, stopping once past `limit`, so a long value
+ * is checked without spreading it into an array first.
  */
 function codePointsUpTo(text: string, limit: number): number {
 	let count = 0;

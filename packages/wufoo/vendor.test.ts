@@ -44,14 +44,23 @@ function answer(
 // The docs' sample key and password (wufoo.github.io/docs, Authentication).
 const KEY = 'AOI6-LFKL-VM1Q-IEX9';
 
-function ctx(subdomain = 'fishbowl'): WufooContext {
+// The docs' sample handshake key (wufoo.github.io/docs, Webhooks).
+const HANDSHAKE = 'secret123';
+
+function ctx(
+	subdomain = 'fishbowl',
+	webhookSecret: string | null = HANDSHAKE,
+	tenantId = 'acme',
+	options: WufooContext['options'] = {},
+): WufooContext {
 	return {
 		key: KEY,
-		options: {},
-		tenantId: 'acme',
+		options,
+		tenantId,
 		keys: {
 			get_api_key: () => Promise.resolve(KEY),
 			get_subdomain: () => Promise.resolve(subdomain),
+			get_webhook_signature: () => Promise.resolve(webhookSecret),
 		},
 		db: {},
 		endpoints: {},
@@ -436,7 +445,6 @@ it('adds a webhook with the docs PUT body and deletes it by its hash', async () 
 		run('webhooks.add', {
 			identifier: 's1afea8b1vk0jf7',
 			url: 'https://www.wufoo.com',
-			handshakeKey: 'secret123',
 			metadata: true,
 		}),
 	).resolves.toEqual({ WebHookPutResult: { Hash: 'h1elg2i41wauer1' } });
@@ -444,6 +452,7 @@ it('adds a webhook with the docs PUT body and deletes it by its hash', async () 
 		method: 'PUT',
 		url: `${FISHBOWL}/forms/s1afea8b1vk0jf7/webhooks.json`,
 		// curl -X PUT -d "url=https://www.wufoo.com" -d "handshakeKey=secret123" -d "metadata=true"
+		// The handshake key is the account's stored webhook secret (X65).
 		body: 'url=https%3A%2F%2Fwww.wufoo.com&handshakeKey=secret123&metadata=true',
 	});
 	sent = [];
@@ -596,9 +605,8 @@ it('raises the live 402 a free plan gets for webhooks.add, and the 401 for a wro
 		{
 			identifier: 'z151qtr10zonru0',
 			url: 'https://hooks.wufoo.test/a',
-			handshakeKey: 'k',
 		},
-		ctx('corsairplugintest'),
+		ctx('corsairplugintest', 'k1-handshake'),
 	).catch((e: unknown) => e);
 	expect((paid as ApiError).message).toBe(
 		'Wufoo 402: Payment Required. (this needs a paid Wufoo plan)',
@@ -616,4 +624,61 @@ it('raises the live 402 a free plan gets for webhooks.add, and the 401 for a wro
 	expect((denied as ApiError).message).toContain(
 		'You must authenticate to get at the goodies.',
 	);
+});
+
+describe('webhooks.add handshake key (X65)', () => {
+	const input = {
+		identifier: 's1afea8b1vk0jf7',
+		url: 'https://hooks.wufoo.test/a',
+	};
+
+	it('sends the first stored key and keeps it out of a rebuilt error', async () => {
+		answer(
+			403,
+			'{"Text":"Form already has 10 integrations: hook-a.","HTTPCode":403}',
+			'text/html; charset=utf-8',
+		);
+		const error = await run(
+			'webhooks.add',
+			input,
+			ctx('fishbowl', 'hook-a, hook-b'),
+		).catch((e: unknown) => e);
+		expect(sent[0]?.body).toBe(
+			'url=https%3A%2F%2Fhooks.wufoo.test%2Fa&handshakeKey=hook-a',
+		);
+		expect((error as ApiError).status).toBe(403);
+		expect((error as ApiError).message).not.toContain('hook-a');
+		expect(JSON.stringify((error as ApiError).body)).not.toContain('hook-a');
+	});
+
+	it('refuses to add a webhook with no stored key, before sending anything', async () => {
+		answer(200, { WebHookPutResult: { Hash: 'h1elg2i41wauer1' } });
+		for (const stored of [null, '', ' , ']) {
+			await expect(
+				run('webhooks.add', input, ctx('fishbowl', stored)),
+			).rejects.toThrow(/needs a handshake key stored first/);
+		}
+		expect(sent).toHaveLength(0);
+	});
+
+	it('uses the webhookSecret option for the default tenant only (rule 13)', async () => {
+		answer(200, { WebHookPutResult: { Hash: 'h1elg2i41wauer1' } });
+		await run(
+			'webhooks.add',
+			input,
+			ctx('fishbowl', 'stored-key', 'default', {
+				webhookSecret: ['option-key', 'older-key'],
+			}),
+		);
+		expect(sent[0]?.body).toContain('handshakeKey=option-key');
+		sent = [];
+		// Another tenant ignores the plugin option and sends its own stored key.
+		await run(
+			'webhooks.add',
+			input,
+			ctx('fishbowl', 'tenant-key', 'acme', { webhookSecret: 'option-key' }),
+		);
+		expect(sent[0]?.body).toContain('handshakeKey=tenant-key');
+		expect(sent[0]?.body).not.toContain('option-key');
+	});
 });

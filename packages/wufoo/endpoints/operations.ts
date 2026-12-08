@@ -1,8 +1,9 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { WufooRequest } from '../client';
-import { makeWufooRequest } from '../client';
+import { makeWufooRequest, tryGetStoredKey } from '../client';
 import type { WufooContext } from '../index';
+import { secretsOf } from '../webhooks';
 import {
 	customerMapKeys,
 	getWufooInputSchema,
@@ -183,10 +184,49 @@ export function withoutApiKeys(response: unknown): unknown {
 }
 
 /**
+ * webhooks.add's `handshakeKey`: the first handshake key the tenant stored, so
+ * the secret never passes through the agent and every webhook the plugin adds
+ * carries a key its deliveries can be checked against. The default tenant's
+ * `webhookSecret` option comes first, as in the key builder; every other
+ * tenant uses its account's `webhook_signature`. With none stored the call is
+ * refused before anything is sent: a webhook without a key would deliver
+ * entries the plugin refuses.
+ */
+export async function storedHandshakeKey(
+	ctx: Pick<WufooContext, 'options' | 'tenantId'> & {
+		keys?: {
+			get_webhook_signature?: () => Promise<string | null | undefined>;
+		};
+	},
+): Promise<string> {
+	const option =
+		!ctx.tenantId || ctx.tenantId === 'default'
+			? ctx.options.webhookSecret
+			: undefined;
+	const stored =
+		option !== undefined
+			? typeof option === 'string'
+				? option
+				: option.join(',')
+			: await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_signature
+						? ctx.keys.get_webhook_signature()
+						: Promise.resolve(undefined),
+				);
+	const [first] = secretsOf(stored);
+	if (!first) {
+		throw new Error(
+			"wufoo webhooks.add needs a handshake key stored first: save one as the account's webhook secret (webhook_signature), or the webhookSecret option for the default tenant. The plugin sends it as the webhook's handshakeKey and refuses deliveries without it.",
+		);
+	}
+	return first;
+}
+
+/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path or the query string as the manifest says,
  * and the rest is the form body (entries.submit's `fields`, webhooks.add's
- * `url`, `handshakeKey` and `metadata`).
+ * `url` and `metadata`, plus the stored `handshakeKey`).
  */
 export function createWufooOperation<Id extends WufooOperationId>(
 	id: Id,
@@ -232,16 +272,27 @@ export function createWufooOperation<Id extends WufooOperationId>(
 		};
 		if (operation.request === 'form') {
 			// entries.submit sends each field as its own pair; webhooks.add its
-			// own parameters, as Wufoo names them.
+			// own parameters, as Wufoo names them, with the stored handshake key
+			// after `url` (the docs' order).
 			const form =
 				id === 'entries.submit'
 					? entryForm(id, valid.fields)
 					: new URLSearchParams();
 			if (id !== 'entries.submit') {
+				const handshakeKey =
+					id === 'webhooks.add' ? await storedHandshakeKey(ctx) : undefined;
 				for (const [name, value] of Object.entries(valid)) {
 					if (value !== undefined && value !== null) {
 						form.append(name, String(value));
 					}
+					if (name === 'url' && handshakeKey) {
+						form.append('handshakeKey', handshakeKey);
+					}
+				}
+				if (handshakeKey) {
+					if (!form.has('handshakeKey'))
+						form.append('handshakeKey', handshakeKey);
+					request.sensitive = [...(request.sensitive ?? []), handshakeKey];
 				}
 			}
 			request.body = form.toString();

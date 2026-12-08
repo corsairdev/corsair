@@ -320,8 +320,6 @@ export type WufooOperationInputs = {
 		identifier: string;
 		/** Where Wufoo posts each new entry. */
 		url: string;
-		/** A secret Wufoo sends back as `HandshakeKey` in every delivery. */
-		handshakeKey?: string;
 		/** Also send the form and field structures (`FormStructure`, `FieldStructure`) with each entry. */
 		metadata?: boolean;
 	};

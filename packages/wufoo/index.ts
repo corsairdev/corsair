@@ -39,10 +39,10 @@ export type WufooPluginOptions = WufooAuthOptions & {
 	 */
 	key?: string;
 	/**
-	 * The handshake keys (`handshakeKey` of webhooks.add) of the default
-	 * tenant's Wufoo webhooks: a list, or one string with the keys separated by
-	 * commas or spaces. Other tenants store theirs as their account's
-	 * `webhook_signature`, in the same form.
+	 * The handshake keys of the default tenant's Wufoo webhooks: a list, or one
+	 * string with the keys separated by commas or spaces. webhooks.add sends
+	 * the first one as the new webhook's `handshakeKey`. Other tenants store
+	 * theirs as their account's `webhook_signature`, in the same form.
 	 */
 	webhookSecret?: string | readonly string[];
 	hooks?: InternalWufooPlugin['hooks'];

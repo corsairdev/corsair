@@ -186,27 +186,24 @@ describe('risk levels (R8)', () => {
 });
 
 describe('string lengths', () => {
-	it('refuses an oversized value and counts code points, not UTF-16 units', () => {
+	it('counts code points, not UTF-16 units, and takes no handshakeKey input', () => {
 		const schema = getWufooInputSchema('webhooks.add');
 		const base = {
 			identifier: 's1afea8b1vk0jf7',
 			url: 'https://hooks.test/wufoo',
 		};
-		const huge = schema.safeParse({
-			...base,
-			handshakeKey: 'k'.repeat(4_000_000),
-		});
-		expect(huge.success).toBe(false);
-		expect(JSON.stringify(huge.error?.issues)).toContain('Too long');
-		// 255 emoji are 510 UTF-16 units but 255 characters: within the limit.
+		expect(schema.safeParse(base).success).toBe(true);
+		// One emoji is one character (two UTF-16 units): enough for minLength 1.
+		expect(schema.safeParse({ ...base, identifier: '\u{1F600}' }).success).toBe(
+			true,
+		);
+		const empty = schema.safeParse({ ...base, identifier: '' });
+		expect(empty.success).toBe(false);
+		expect(JSON.stringify(empty.error?.issues)).toContain('Too short');
+		// The handshake key comes from the stored webhook secret, never from the
+		// agent (X65): the input refuses it as an unknown field.
 		expect(
-			schema.safeParse({ ...base, handshakeKey: '\u{1F600}'.repeat(255) })
-				.success,
-		).toBe(true);
-		expect(
-			schema.safeParse({ ...base, handshakeKey: '\u{1F600}'.repeat(256) })
-				.success,
+			schema.safeParse({ ...base, handshakeKey: 'secret123' }).success,
 		).toBe(false);
-		expect(schema.safeParse({ ...base, handshakeKey: '' }).success).toBe(false);
 	});
 });

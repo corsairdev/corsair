@@ -77,6 +77,8 @@ function ctx(options: Record<string, string> = {}): WufooContext {
 		keys: {
 			get_api_key: () => Promise.resolve(KEY),
 			get_subdomain: () => Promise.resolve(SUBDOMAIN),
+			// webhooks.add sends the stored handshake key (X65).
+			get_webhook_signature: () => Promise.resolve('secret123'),
 		},
 		db: {},
 		// `unknown` because a test context fills only the fields the endpoints read.
