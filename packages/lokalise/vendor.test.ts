@@ -140,3 +140,34 @@ it('sends the API token in the vendor token header', async () => {
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('X-Api-Token'),
 	).toBe('lokalise-fixture-token');
 });
+
+it('uses the numeric cursor from the glossary response body', async () => {
+	const first = {
+		project_id: projectId,
+		glossary_terms: [],
+		meta: { nextCursor: 42 },
+	};
+	const second = {
+		project_id: projectId,
+		glossary_terms: [],
+		meta: { nextCursor: null },
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(first))
+		.mockResolvedValueOnce(Response.json(second));
+	const list = createLokaliseOperation('projects.glossaryTerms.list');
+	const result = await list(ctx, { project_id: projectId });
+	expect(result?.meta?.nextCursor).toBe(42);
+	await expect(
+		list(ctx, {
+			project_id: projectId,
+			cursor: result?.meta?.nextCursor ?? undefined,
+		}),
+	).resolves.toEqual(second);
+	expect(fetch).toHaveBeenNthCalledWith(
+		2,
+		'https://api.lokalise.com/api2/projects/3002780358964f9bab5a92.87762498/glossary-terms?cursor=42',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});

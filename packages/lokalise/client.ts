@@ -510,7 +510,18 @@ function unwrapped(body: unknown): unknown {
 }
 
 /** Fields an error body may use to echo back what was sent. */
-const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+const ECHO_KEYS = new Set([
+	'value',
+	'values',
+	'input',
+	'received',
+	'params',
+	'card_number',
+	'card_cvv',
+	'card_cvc',
+	'cvv',
+	'cvc',
+]);
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.

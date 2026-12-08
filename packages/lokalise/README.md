@@ -40,12 +40,12 @@ pnpm add @corsair-dev/lokalise
 | `projects.customTranslationStatuses.replace` | `lokalise.api.projects.customTranslationStatuses.replace` | `write` | Update a status (PUT /projects/{project_id}/custom_translation_statuses/{status_id}). |
 | `projects.customTranslationStatusesColors.get` | `lokalise.api.projects.customTranslationStatusesColors.get` | `read` | Retrieve available colors. |
 | `projects.delete` | `lokalise.api.projects.delete` | `destructive` | Delete a project (DELETE /projects/{project_id}). |
-| `projects.empty.replace` | `lokalise.api.projects.empty.replace` | `write` | Empty a project (PUT /projects/{project_id}/empty). |
+| `projects.empty.replace` | `lokalise.api.projects.empty.replace` | `destructive` | Empty a project (PUT /projects/{project_id}/empty). |
 | `projects.files.delete` | `lokalise.api.projects.files.delete` | `destructive` | Delete a file (DELETE /projects/{project_id}/files/{file_id}). |
 | `projects.files.list` | `lokalise.api.projects.files.list` | `read` | List all files (GET /projects/{project_id}/files). |
 | `projects.filesAsyncDownload.create` | `lokalise.api.projects.filesAsyncDownload.create` | `write` | Download files (Async). |
 | `projects.filesDownload.create` | `lokalise.api.projects.filesDownload.create` | `write` | Download files (POST /projects/{project_id}/files/download). |
-| `projects.filesUpload.create` | `lokalise.api.projects.filesUpload.create` | `write` | Upload a file (POST /projects/{project_id}/files/upload). |
+| `projects.filesUpload.create` | `lokalise.api.projects.filesUpload.create` | `destructive` | Upload a file (POST /projects/{project_id}/files/upload). |
 | `projects.get` | `lokalise.api.projects.get` | `read` | Retrieve a project (GET /projects/{project_id}). |
 | `projects.glossaryTerms.create` | `lokalise.api.projects.glossaryTerms.create` | `write` | Create glossary terms. |
 | `projects.glossaryTerms.deleteMany` | `lokalise.api.projects.glossaryTerms.deleteMany` | `destructive` | Delete glossary terms. |
@@ -88,7 +88,7 @@ pnpm add @corsair-dev/lokalise
 | `projects.tasks.delete` | `lokalise.api.projects.tasks.delete` | `destructive` | Delete a task (DELETE /projects/{project_id}/tasks/{task_id}). |
 | `projects.tasks.get` | `lokalise.api.projects.tasks.get` | `read` | Retrieve a task (GET /projects/{project_id}/tasks/{task_id}). |
 | `projects.tasks.list` | `lokalise.api.projects.tasks.list` | `read` | List all tasks (GET /projects/{project_id}/tasks). |
-| `projects.tasks.replace` | `lokalise.api.projects.tasks.replace` | `write` | Update a task (PUT /projects/{project_id}/tasks/{task_id}). |
+| `projects.tasks.replace` | `lokalise.api.projects.tasks.replace` | `destructive` | Update a task (PUT /projects/{project_id}/tasks/{task_id}). |
 | `projects.tasksEditMetrics.get` | `lokalise.api.projects.tasksEditMetrics.get` | `read` | Retrieve task edit metrics. |
 | `projects.tasksEditMetricsKeys.list` | `lokalise.api.projects.tasksEditMetricsKeys.list` | `read` | Retrieve task edit metrics by key. |
 | `projects.tasksUsageMetrics.get` | `lokalise.api.projects.tasksUsageMetrics.get` | `read` | Retrieve task usage metrics. |

@@ -7,13 +7,14 @@ export function resolveLokaliseTarget(
 	ctx: { key: string; options: LokaliseAuthOptions; keys?: LokaliseStoredKeys },
 	path?: string,
 ) {
+	const token = ctx.key.trim();
 	return {
 		base: path?.startsWith('/v1/')
 			? 'https://api.lokalise.com'
 			: 'https://api.lokalise.com/api2',
-		headers: { 'X-Api-Token': ctx.key },
+		headers: { 'X-Api-Token': token },
 		query: {},
-		secrets: [ctx.key],
+		secrets: [ctx.key, token],
 	};
 }
 

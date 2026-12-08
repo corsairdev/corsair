@@ -197,8 +197,7 @@ export type LokaliseContributors = {
 		lang_iso?: string | null;
 		/** Language name. */
 		lang_name?: string | null;
-		/** Whether the user has write access to the language. */
-		is_writable?: boolean | null;
+		is_writable?: (boolean | number) | null;
 	}> | null;
 	/** List of user permissions. */
 	admin_rights?: Array<LokaliseJsonValue> | null;
@@ -253,15 +252,22 @@ export type LokaliseDetailedTasks = {
 		language_name?: string | null;
 		/** List of users, assigned to work on the language. */
 		users?: Array<LokaliseJsonValue> | null;
-		/** List of groups, assigned to work on the language. */
-		groups?: {
-			group?: {
-				/** A unique identifier of the user group. */
-				id?: number | null;
-				/** Name of the group. */
-				name?: string | null;
-			} | null;
-		} | null;
+		groups?:
+			| (
+					| {
+							group?: {
+								/** A unique identifier of the user group. */
+								id?: number | null;
+								/** Name of the group. */
+								name?: string | null;
+							} | null;
+					  }
+					| Array<{
+							id?: number | null;
+							name?: string | null;
+					  }>
+			  )
+			| null;
 		/** List of keys identifiers, included in task for this language. */
 		keys?: Array<LokaliseJsonValue> | null;
 		/** Status of the language in the task. Allowed values are <code>completed</code>, <code>in progress</code>, <code>created</code>. */
@@ -419,44 +425,52 @@ export type LokaliseKeys = {
 	platforms?: Array<LokaliseJsonValue> | null;
 	/** List of tags for this key. */
 	tags?: Array<LokaliseJsonValue> | null;
-	/** Comments for this key. */
-	comments?: Array<{
-		/** Unique identifier of the comment. */
-		comment_id?: number | null;
-		/** The comment. */
-		comment?: string | null;
-		/** Unique identifier of a user, who has left the comment. */
-		added_by?: number | null;
-		/** E-mail of a user, who has left the comment. */
-		added_by_email?: string | null;
-		/** Date the comment has been added. */
-		added_at?: string | null;
-		/** Unix timestamp when the comment has been added. */
-		added_at_timestamp?: number | null;
-	}> | null;
-	/** Screenshots, attached to this key. */
-	screenshots?: Array<{
-		/** A unique identifier of the screenshot. */
-		screenshot_id?: number | null;
-		/** List of key identifiers, the screenshot is attached to. */
-		key_ids?: Array<LokaliseJsonValue> | null;
-		/** Link to the screenshot. */
-		url?: string | null;
-		/** Screenshot title. */
-		title?: string | null;
-		/** Description of the screenshot. */
-		description?: string | null;
-		/** List of screenshot tags. */
-		screenshot_tags?: Array<LokaliseJsonValue> | null;
-		/** Width of the screenshot, in pixels. */
-		width?: number | null;
-		/** Height of the screenshot, in pixels. */
-		height?: number | null;
-		/** Creation date of the screenshot. */
-		created_at?: string | null;
-		/** Unix timestamp when the screenshot was created. */
-		created_at_timestamp?: number | null;
-	}> | null;
+	comments?:
+		| (
+				| Array<{
+						/** Unique identifier of the comment. */
+						comment_id?: number | null;
+						/** The comment. */
+						comment?: string | null;
+						/** Unique identifier of a user, who has left the comment. */
+						added_by?: number | null;
+						/** E-mail of a user, who has left the comment. */
+						added_by_email?: string | null;
+						/** Date the comment has been added. */
+						added_at?: string | null;
+						/** Unix timestamp when the comment has been added. */
+						added_at_timestamp?: number | null;
+				  }>
+				| Record<string, LokaliseJsonValue>
+		  )
+		| null;
+	screenshots?:
+		| (
+				| Array<{
+						/** A unique identifier of the screenshot. */
+						screenshot_id?: number | null;
+						/** List of key identifiers, the screenshot is attached to. */
+						key_ids?: Array<LokaliseJsonValue> | null;
+						/** Link to the screenshot. */
+						url?: string | null;
+						/** Screenshot title. */
+						title?: string | null;
+						/** Description of the screenshot. */
+						description?: string | null;
+						/** List of screenshot tags. */
+						screenshot_tags?: Array<LokaliseJsonValue> | null;
+						/** Width of the screenshot, in pixels. */
+						width?: number | null;
+						/** Height of the screenshot, in pixels. */
+						height?: number | null;
+						/** Creation date of the screenshot. */
+						created_at?: string | null;
+						/** Unix timestamp when the screenshot was created. */
+						created_at_timestamp?: number | null;
+				  }>
+				| Record<string, LokaliseJsonValue>
+		  )
+		| null;
 	/** Translations for all languages. */
 	translations?: Array<{
 		/** Unique identifier of translation entry. */
@@ -805,8 +819,9 @@ export type LokaliseSegments = {
 	reviewed_by?: number | null;
 	/** Number of words in the translation. */
 	words?: number | null;
-	/** Array consisting of <a href="#object-translation-statuses">Custom Translation Status</a> objects. */
-	custom_translation_statuses?: Array<LokaliseJsonValue> | null;
+	custom_translation_statuses?:
+		| (Array<LokaliseJsonValue> | Record<string, LokaliseJsonValue>)
+		| null;
 };
 
 export type LokaliseSnapshots = {
@@ -816,8 +831,7 @@ export type LokaliseSnapshots = {
 	title?: string | null;
 	/** Date and time of the snapshot creation. */
 	created_at?: string | null;
-	/** Unix timestamp when the snapshot was created. */
-	created_at_timestamp?: string | null;
+	created_at_timestamp?: (string | number) | null;
 	/** Identifier of a user, who has created the snapshot. */
 	created_by?: number | null;
 	/** E-mail of a user, who has created the snapshot. */
@@ -871,15 +885,22 @@ export type LokaliseTasks = {
 		language_name?: string | null;
 		/** List of users, assigned to work on the language. */
 		users?: Array<LokaliseJsonValue> | null;
-		/** List of groups, assigned to work on the language. */
-		groups?: {
-			group?: {
-				/** A unique identifier of the user group. */
-				id?: number | null;
-				/** Name of the group. */
-				name?: string | null;
-			} | null;
-		} | null;
+		groups?:
+			| (
+					| {
+							group?: {
+								/** A unique identifier of the user group. */
+								id?: number | null;
+								/** Name of the group. */
+								name?: string | null;
+							} | null;
+					  }
+					| Array<{
+							id?: number | null;
+							name?: string | null;
+					  }>
+			  )
+			| null;
 		/** List of keys identifiers, included in task for this language. */
 		keys?: Array<LokaliseJsonValue> | null;
 		/** Status of the language in the task. Allowed values are <code>completed</code>, <code>in progress</code>, <code>created</code>. */
@@ -1136,11 +1157,10 @@ export type LokaliseTranslationProviders = {
 	/** A unique identifier of the provider. */
 	provider_id?: number | null;
 	/** Name of the provider. */
-	name?: number | null;
+	name?: string | null;
 	/** Slug of the provider. */
 	slug?: string | null;
-	/** Minimum total price per language pair. It's "0.00" if there is no minimum requirement. */
-	price_pair_min?: number | null;
+	price_pair_min?: (number | string) | null;
 	/** Provider website. */
 	website_url?: string | null;
 	/** Provider description. */
@@ -1203,8 +1223,9 @@ export type LokaliseTranslations = {
 	reviewed_by?: number | null;
 	/** Number of words in the translation. */
 	words?: number | null;
-	/** Array consisting of <a href="#object-translation-statuses">Custom Translation Status</a> objects. */
-	custom_translation_statuses?: Array<LokaliseJsonValue> | null;
+	custom_translation_statuses?:
+		| (Array<LokaliseJsonValue> | Record<string, LokaliseJsonValue>)
+		| null;
 	/** Identifier of the task, if the key is a part of one, or <code>null</code> if it's not. */
 	task_id?: number | null;
 	/** If segmentation is used then this is a segment number. If not then it defaults to 1. */
@@ -2079,8 +2100,7 @@ export type LokaliseOperationInputs = {
 			translations?: Array<{
 				/** Unique code of the language of the translation. */
 				language_iso?: string;
-				/** The actual translation. Pass as an object, in case it includes plural forms and <code>is_plural</code> is <code>true</code>. */
-				translation?: string;
+				translation?: string | { [key: string]: string };
 				/** Whether the translation is marked as Reviewed. */
 				is_reviewed?: boolean;
 				/** Whether the translation is marked as Unverified. */
@@ -2737,8 +2757,7 @@ export type LokaliseOperationInputs = {
 		project_id: string;
 		/** Unique translation identifier. */
 		translation_id: number;
-		/** The actual translation content. Use an JSON object for plural keys. */
-		translation: string;
+		translation: string | { [key: string]: string };
 		/** Whether the Unverified flag is enabled. */
 		is_unverified?: boolean;
 		/** Whether the Reviewed flag is enabled. */
@@ -3406,9 +3425,6 @@ export type LokaliseOperationOutputs = {
 			hasMore?: boolean | null;
 			nextCursor?: number | null;
 		} | null;
-	} & {
-		/** The opaque cursor for the next page when cursor mode is enabled. */
-		nextCursor?: string | null;
 	};
 	'projects.glossaryTerms.replace': {
 		data?: Array<LokaliseGlossaryTerms> | null;
@@ -3450,7 +3466,8 @@ export type LokaliseOperationOutputs = {
 	};
 	'projects.keys.updateMany': {
 		project_id?: string | null;
-		key?: LokaliseKeys | null;
+		keys?: Array<LokaliseKeys> | null;
+		errors?: Array<Record<string, LokaliseJsonValue>> | null;
 	};
 	'projects.keysComments.create': {
 		project_id?: string | null;
@@ -3693,7 +3710,7 @@ export type LokaliseOperationOutputs = {
 	};
 	'projects.webhooks.create': {
 		project_id?: string | null;
-		translations?: LokaliseWebhooks | null;
+		webhook?: LokaliseWebhooks | null;
 	};
 	'projects.webhooks.delete': {
 		project_id?: string | null;
@@ -3701,15 +3718,15 @@ export type LokaliseOperationOutputs = {
 	};
 	'projects.webhooks.get': {
 		project_id?: string | null;
-		translations?: LokaliseWebhooks | null;
+		webhook?: LokaliseWebhooks | null;
 	};
 	'projects.webhooks.list': {
 		project_id?: string | null;
-		translations?: Array<LokaliseWebhooks> | null;
+		webhooks?: Array<LokaliseWebhooks> | null;
 	};
 	'projects.webhooks.replace': {
 		project_id?: string | null;
-		translations?: LokaliseWebhooks | null;
+		webhook?: LokaliseWebhooks | null;
 	};
 	'projects.webhooksSecretRegenerate.update': {
 		project_id?: string | null;

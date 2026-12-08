@@ -589,7 +589,7 @@ export const lokaliseEndpointMeta = {
 		description: 'Delete a project (DELETE /projects/{project_id}).',
 	},
 	'projects.empty.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Empty a project (PUT /projects/{project_id}/empty).',
 	},
 	'projects.files.delete': {
@@ -611,7 +611,7 @@ export const lokaliseEndpointMeta = {
 		description: 'Download files (POST /projects/{project_id}/files/download).',
 	},
 	'projects.filesUpload.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Upload a file (POST /projects/{project_id}/files/upload).',
 	},
 	'projects.get': {
@@ -808,7 +808,7 @@ export const lokaliseEndpointMeta = {
 		description: 'List all tasks (GET /projects/{project_id}/tasks).',
 	},
 	'projects.tasks.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a task (PUT /projects/{project_id}/tasks/{task_id}).',
 	},
 	'projects.tasksEditMetrics.get': {

@@ -2369,10 +2369,6 @@
       "summary": "List glossary terms",
       "request": "none",
       "response": "json",
-      "responseHeader": {
-        "header": "X-Pagination-Next-Cursor",
-        "field": "nextCursor"
-      },
       "input": {
         "type": "object",
         "properties": {
@@ -2396,48 +2392,35 @@
         "required": ["project_id"]
       },
       "output": {
-        "allOf": [
-          {
-            "type": "object",
-            "properties": {
-              "data": {
-                "type": "array",
-                "items": {
-                  "$ref": "GlossaryTerms"
-                }
-              },
-              "meta": {
-                "type": "object",
-                "properties": {
-                  "count": {
-                    "type": "integer"
-                  },
-                  "limit": {
-                    "type": "integer"
-                  },
-                  "cursor": {
-                    "type": "integer"
-                  },
-                  "hasMore": {
-                    "type": "boolean"
-                  },
-                  "nextCursor": {
-                    "type": "integer"
-                  }
-                }
-              }
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "GlossaryTerms"
             }
           },
-          {
+          "meta": {
             "type": "object",
             "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              },
+              "cursor": {
+                "type": "integer"
+              },
+              "hasMore": {
+                "type": "boolean"
+              },
               "nextCursor": {
-                "type": ["string", "null"],
-                "description": "The opaque cursor for the next page when cursor mode is enabled."
+                "type": "integer"
               }
             }
           }
-        ]
+        }
       }
     },
     {
@@ -2657,8 +2640,18 @@
                         "description": "Unique code of the language of the translation."
                       },
                       "translation": {
-                        "type": "string",
-                        "description": "The actual translation. Pass as an object, in case it includes plural forms and <code>is_plural</code> is <code>true</code>."
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "description": "The actual translation. Pass as an object, in case it includes plural forms and <code>is_plural</code> is <code>true</code>."
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          }
+                        ]
                       },
                       "is_reviewed": {
                         "type": "boolean",
@@ -3344,8 +3337,17 @@
           "project_id": {
             "type": "string"
           },
-          "key": {
-            "$ref": "Keys"
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "Keys"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       }
@@ -5631,8 +5633,18 @@
             "x-corsair-in": "path"
           },
           "translation": {
-            "type": "string",
-            "description": "The actual translation content. Use an JSON object for plural keys."
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The actual translation content. Use an JSON object for plural keys."
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
           },
           "is_unverified": {
             "type": "boolean",
@@ -5752,7 +5764,7 @@
           "project_id": {
             "type": "string"
           },
-          "translations": {
+          "webhook": {
             "$ref": "Webhooks"
           }
         }
@@ -5826,7 +5838,7 @@
           "project_id": {
             "type": "string"
           },
-          "translations": {
+          "webhook": {
             "$ref": "Webhooks"
           }
         }
@@ -5868,7 +5880,7 @@
           "project_id": {
             "type": "string"
           },
-          "translations": {
+          "webhooks": {
             "type": "array",
             "items": {
               "$ref": "Webhooks"
@@ -5969,7 +5981,7 @@
           "project_id": {
             "type": "string"
           },
-          "translations": {
+          "webhook": {
             "$ref": "Webhooks"
           }
         }
@@ -7691,8 +7703,16 @@
                 "description": "Language name."
               },
               "is_writable": {
-                "type": "boolean",
-                "description": "Whether the user has write access to the language."
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether the user has write access to the language."
+                  },
+                  {
+                    "type": "integer",
+                    "enum": [0, 1]
+                  }
+                ]
               }
             }
           },
@@ -7815,23 +7835,41 @@
                 "description": "List of users, assigned to work on the language."
               },
               "groups": {
-                "type": "object",
-                "properties": {
-                  "group": {
+                "anyOf": [
+                  {
                     "type": "object",
                     "properties": {
-                      "id": {
-                        "type": "number",
-                        "description": "A unique identifier of the user group."
-                      },
-                      "name": {
-                        "type": "string",
-                        "description": "Name of the group."
+                      "group": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number",
+                            "description": "A unique identifier of the user group."
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Name of the group."
+                          }
+                        }
+                      }
+                    },
+                    "description": "List of groups, assigned to work on the language."
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
                       }
                     }
                   }
-                },
-                "description": "List of groups, assigned to work on the language."
+                ]
               },
               "keys": {
                 "type": "array",
@@ -8161,88 +8199,104 @@
           "description": "List of tags for this key."
         },
         "comments": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "comment_id": {
-                "type": "number",
-                "description": "Unique identifier of the comment."
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "comment_id": {
+                    "type": "number",
+                    "description": "Unique identifier of the comment."
+                  },
+                  "comment": {
+                    "type": "string",
+                    "description": "The comment."
+                  },
+                  "added_by": {
+                    "type": "number",
+                    "description": "Unique identifier of a user, who has left the comment."
+                  },
+                  "added_by_email": {
+                    "type": "string",
+                    "description": "E-mail of a user, who has left the comment."
+                  },
+                  "added_at": {
+                    "type": "string",
+                    "description": "Date the comment has been added."
+                  },
+                  "added_at_timestamp": {
+                    "type": "number",
+                    "description": "Unix timestamp when the comment has been added."
+                  }
+                }
               },
-              "comment": {
-                "type": "string",
-                "description": "The comment."
-              },
-              "added_by": {
-                "type": "number",
-                "description": "Unique identifier of a user, who has left the comment."
-              },
-              "added_by_email": {
-                "type": "string",
-                "description": "E-mail of a user, who has left the comment."
-              },
-              "added_at": {
-                "type": "string",
-                "description": "Date the comment has been added."
-              },
-              "added_at_timestamp": {
-                "type": "number",
-                "description": "Unix timestamp when the comment has been added."
-              }
+              "description": "Comments for this key."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false
             }
-          },
-          "description": "Comments for this key."
+          ]
         },
         "screenshots": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "screenshot_id": {
-                "type": "number",
-                "description": "A unique identifier of the screenshot."
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "screenshot_id": {
+                    "type": "number",
+                    "description": "A unique identifier of the screenshot."
+                  },
+                  "key_ids": {
+                    "type": "array",
+                    "items": {},
+                    "description": "List of key identifiers, the screenshot is attached to."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Link to the screenshot."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Screenshot title."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Description of the screenshot."
+                  },
+                  "screenshot_tags": {
+                    "type": "array",
+                    "items": {},
+                    "description": "List of screenshot tags."
+                  },
+                  "width": {
+                    "type": "number",
+                    "description": "Width of the screenshot, in pixels."
+                  },
+                  "height": {
+                    "type": "number",
+                    "description": "Height of the screenshot, in pixels."
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "description": "Creation date of the screenshot."
+                  },
+                  "created_at_timestamp": {
+                    "type": "number",
+                    "description": "Unix timestamp when the screenshot was created."
+                  }
+                }
               },
-              "key_ids": {
-                "type": "array",
-                "items": {},
-                "description": "List of key identifiers, the screenshot is attached to."
-              },
-              "url": {
-                "type": "string",
-                "description": "Link to the screenshot."
-              },
-              "title": {
-                "type": "string",
-                "description": "Screenshot title."
-              },
-              "description": {
-                "type": "string",
-                "description": "Description of the screenshot."
-              },
-              "screenshot_tags": {
-                "type": "array",
-                "items": {},
-                "description": "List of screenshot tags."
-              },
-              "width": {
-                "type": "number",
-                "description": "Width of the screenshot, in pixels."
-              },
-              "height": {
-                "type": "number",
-                "description": "Height of the screenshot, in pixels."
-              },
-              "created_at": {
-                "type": "string",
-                "description": "Creation date of the screenshot."
-              },
-              "created_at_timestamp": {
-                "type": "number",
-                "description": "Unix timestamp when the screenshot was created."
-              }
+              "description": "Screenshots, attached to this key."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false
             }
-          },
-          "description": "Screenshots, attached to this key."
+          ]
         },
         "translations": {
           "type": "array",
@@ -8952,9 +9006,17 @@
           "description": "Number of words in the translation."
         },
         "custom_translation_statuses": {
-          "type": "array",
-          "items": {},
-          "description": "Array consisting of <a href=\"#object-translation-statuses\">Custom Translation Status</a> objects."
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {},
+              "description": "Array consisting of <a href=\"#object-translation-statuses\">Custom Translation Status</a> objects."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false
+            }
+          ]
         }
       }
     },
@@ -8974,8 +9036,15 @@
           "description": "Date and time of the snapshot creation."
         },
         "created_at_timestamp": {
-          "type": "string",
-          "description": "Unix timestamp when the snapshot was created."
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Unix timestamp when the snapshot was created."
+            },
+            {
+              "type": "integer"
+            }
+          ]
         },
         "created_by": {
           "type": "number",
@@ -9093,23 +9162,41 @@
                 "description": "List of users, assigned to work on the language."
               },
               "groups": {
-                "type": "object",
-                "properties": {
-                  "group": {
+                "anyOf": [
+                  {
                     "type": "object",
                     "properties": {
-                      "id": {
-                        "type": "number",
-                        "description": "A unique identifier of the user group."
-                      },
-                      "name": {
-                        "type": "string",
-                        "description": "Name of the group."
+                      "group": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number",
+                            "description": "A unique identifier of the user group."
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Name of the group."
+                          }
+                        }
+                      }
+                    },
+                    "description": "List of groups, assigned to work on the language."
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
                       }
                     }
                   }
-                },
-                "description": "List of groups, assigned to work on the language."
+                ]
               },
               "keys": {
                 "type": "array",
@@ -9637,7 +9724,7 @@
           "description": "A unique identifier of the provider."
         },
         "name": {
-          "type": "number",
+          "type": "string",
           "description": "Name of the provider."
         },
         "slug": {
@@ -9645,8 +9732,15 @@
           "description": "Slug of the provider."
         },
         "price_pair_min": {
-          "type": "number",
-          "description": "Minimum total price per language pair. It's \"0.00\" if there is no minimum requirement."
+          "anyOf": [
+            {
+              "type": "number",
+              "description": "Minimum total price per language pair. It's \"0.00\" if there is no minimum requirement."
+            },
+            {
+              "type": "string"
+            }
+          ]
         },
         "website_url": {
           "type": "string",
@@ -9771,9 +9865,17 @@
           "description": "Number of words in the translation."
         },
         "custom_translation_statuses": {
-          "type": "array",
-          "items": {},
-          "description": "Array consisting of <a href=\"#object-translation-statuses\">Custom Translation Status</a> objects."
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {},
+              "description": "Array consisting of <a href=\"#object-translation-statuses\">Custom Translation Status</a> objects."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false
+            }
+          ]
         },
         "task_id": {
           "type": "number",
