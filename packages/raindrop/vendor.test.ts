@@ -724,9 +724,15 @@ describe('Backups and export', () => {
 			createRaindropOperation('backups.create')(ctx(), {}),
 		).resolves.toBe(text);
 		expect(sent[0]?.url).toBe('https://api.raindrop.io/rest/v1/backup');
-		answer({ status: 200, body: { result: true } });
+		// Seen live (2026-12-08).
+		const live = {
+			result: true,
+			message:
+				'We will send you email with html export file when it be ready! Time depends on bookmarks count and queue.',
+		};
+		answer({ status: 200, body: live });
 		await expect(
 			createRaindropOperation('backups.create')(ctx(), {}),
-		).resolves.toEqual({ result: true });
+		).resolves.toEqual(live);
 	});
 });

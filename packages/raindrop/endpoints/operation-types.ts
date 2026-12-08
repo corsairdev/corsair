@@ -813,6 +813,8 @@ export type RaindropOperationOutputs = {
 		| string
 		| {
 				result?: boolean | null;
+				/** The acknowledgment (seen live). */
+				message?: string | null;
 		  };
 	'backups.download': FileOutput;
 	'backups.list': {
