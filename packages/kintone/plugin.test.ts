@@ -1,6 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { requestDomain } from './auth';
+import { kintoneOrigin, requestDomain } from './auth';
 import { kintoneEndpointMeta } from './endpoints/catalog';
 import { kintoneOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
@@ -119,6 +119,21 @@ describe('kintone plugin', () => {
 				'endpoint',
 			),
 		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
+	it('keeps only the hostname of a pasted URL, and refuses a run of slashes at once', () => {
+		expect(kintoneOrigin('https://acme.kintone.com/k/1/')).toBe(
+			'https://acme.kintone.com',
+		);
+		expect(kintoneOrigin('acme.cybozu.com/k/')).toBe('https://acme.cybozu.com');
+		expect(() => kintoneOrigin('evil.example/acme.kintone.com')).toThrow(
+			'Kintone hostname',
+		);
+		const started = Date.now();
+		expect(() => kintoneOrigin(`${'/'.repeat(100_000)}x`)).toThrow(
+			'Kintone hostname',
+		);
+		expect(Date.now() - started).toBeLessThan(500);
 	});
 
 	it('has no webhook key: Kintone webhooks are unsigned', async () => {

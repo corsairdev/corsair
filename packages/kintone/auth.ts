@@ -27,7 +27,10 @@ const KINTONE_HOST =
 export function kintoneOrigin(domain: string): string {
 	let host = domain.trim().toLowerCase();
 	if (/^https:\/\//.test(host)) host = new URL(host).hostname;
-	host = host.replace(/\/.*$/, '');
+	// Everything from the first slash on (a path), cut by index: a regex here
+	// would backtrack over a long run of slashes (CodeQL js/polynomial-redos).
+	const slash = host.indexOf('/');
+	if (slash !== -1) host = host.slice(0, slash);
 	if (!KINTONE_HOST.test(host)) {
 		throw new Error(
 			'Enter your Kintone hostname, such as acme.kintone.com or acme.cybozu.com',
