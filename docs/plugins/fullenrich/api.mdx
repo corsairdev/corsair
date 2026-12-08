@@ -1,0 +1,1985 @@
+---
+title: "FullEnrich API reference"
+sidebarTitle: "API"
+description: "API reference for the FullEnrich plugin in Corsair: every `fullenrich.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getCredits
+
+`account.getCredits`
+
+This endpoint returns the number of credits you can currently spend with the API key used for the request. If a consumption limit is set on that key, the balance is capped by the credits remaining under the limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.account.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `any \| null` | No | Number of credits you can currently spend with this API key. Equals the workspace credit balance, or the credits remaining under the consumption limit set on the key if that is lower. Never negative. |
+
+
+
+---
+
+### verifyKey
+
+`account.verifyKey`
+
+This endpoint checks if your API key is valid.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.account.verifyKey({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `any \| null` | No | The workspace ID associated with this API key |
+
+
+
+---
+
+## Companies
+
+### lookup
+
+`companies.lookup`
+
+Look up a single company using its identifiers (domain, or professional network URL/ID). Returns the best matching company.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.companies.lookup({ domain: 'fullenrich.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | Company domain to look up. |
+| `professional_network_url` | `string` | No | Professional network URL of the company. |
+| `professional_network_id` | `number` | No | Professional network ID of the company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `object[] \| null` | No | Array containing the matching company. Returns an empty array if no match is found. |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```ts
+{
+  id?: any | null,
+  name?: any | null,
+  domain?: any | null,
+  website?: any | null,
+  description?: any | null,
+  year_founded?: any | null,
+  headcount?: any | null,
+  headcount_range?: any | null,
+  company_type?: any | null,
+  locations?: {
+    headquarters?: {
+      line1?: any | null,
+      line2?: any | null,
+      city?: any | null,
+      region?: any | null,
+      country?: any | null,
+      country_code?: any | null
+    } | null,
+    offices?: {
+      line1?: any | null,
+      line2?: any | null
+    }[] | null
+  } | null,
+  social_profiles?: {
+    professional_network?: {
+      id?: any | null,
+      url?: any | null,
+      handle?: any | null,
+      connection_count?: any | null
+    } | null
+  } | null,
+  specialties?: any[] | null,
+  technologies?: {
+    name?: any | null,
+    logo_url?: any | null
+  }[] | null,
+  industry?: {
+    main_industry?: any | null
+  } | null,
+  logo_url?: any | null,
+  revenue?: {
+    range?: any | null,
+    confidence?: any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  credits?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`companies.search`
+
+Search for companies based on various filters. Multiple filters within the same field are combined with AND logic.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.companies.search({
+	keywords: [{ value: 'contact enrichment' }],
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Number of companies to skip (use this for pagination). Maximum value is 10,000. To paginate beyond 10,000 results, use search_after instead. |
+| `limit` | `number` | No | Number of companies to return (default: 10, max: 100) |
+| `search_after` | `string` | No | Cursor-based pagination. Pass the search_after value from the previous response to get the next page. Works at any point in the result set, but is required to access results beyond the 10,000 offset limit. The search_after token does not have any expiration date. However, when the database is updated (every month), if the position of a company changes, the same search_after token might display different results. |
+| `names` | `object[]` | No | Filter by company names. Use exact_match for precise company name matching. |
+| `domains` | `object[]` | No | Filter by company domains (e.g., 'google.com', 'microsoft.com'). Exact match recommended. |
+| `professional_network_ids` | `object[]` | No | Filter by professional network IDs. |
+| `professional_network_urls` | `object[]` | No | Filter by professional network URLs. |
+| `keywords` | `object[]` | No | Filter by description of company |
+| `specialties` | `object[]` | No | Filter by specialties of company |
+| `technologies` | `object[]` | No | Filter by technologies used by the company (e.g., 'Notion', 'Fullenrich', 'AWS'). |
+| `industries` | `object[]` | No | Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing', 'Financial Services'). See [Industries](/api/v2/general/enums#company-industry) for the full list. |
+| `types` | `object[]` | No | Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](/api/v2/general/enums#company-type) for the full list. |
+| `headquarters_locations` | `object[]` | No | Filter by headquarters locations (city names, regions, or countries) |
+| `founded_years` | `object[]` | No | Filter by founding years. Useful for targeting startups (recent years) or established companies. |
+| `headcounts` | `object[]` | No | Filter by company headcounts (number of employees). Use ranges to target specific company sizes (e.g., startups: 1-50, mid-size: 50-500, enterprise: 1000+). |
+| `revenue_ranges` | `object[]` | No | Filter by company annual revenue brackets. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of accepted values. |
+| `company_ids` | `object[]` | No | Filter by specific company IDs |
+
+<AccordionGroup>
+<Accordion title="names full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="domains full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="professional_network_ids full type">
+
+```ts
+{
+  value?: number,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="professional_network_urls full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="keywords full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="specialties full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="technologies full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="industries full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="types full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="headquarters_locations full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="founded_years full type">
+
+```ts
+{
+  min?: number,
+  max?: number,
+  exclude?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="headcounts full type">
+
+```ts
+{
+  min?: number,
+  max?: number,
+  exclude?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="revenue_ranges full type">
+
+```ts
+{
+  value?: <$1M | $1M-$10M | $10M-$50M | $50M-$100M | $100M-$500M | $500M-$1B |>$1B,
+  exclude?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="company_ids full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `object[] \| null` | No | Array of companies matching the search criteria. Returns empty array if no results found. |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```ts
+{
+  id?: any | null,
+  name?: any | null,
+  domain?: any | null,
+  website?: any | null,
+  description?: any | null,
+  year_founded?: any | null,
+  headcount?: any | null,
+  headcount_range?: any | null,
+  company_type?: any | null,
+  locations?: {
+    headquarters?: {
+      line1?: any | null,
+      line2?: any | null,
+      city?: any | null,
+      region?: any | null,
+      country?: any | null,
+      country_code?: any | null
+    } | null,
+    offices?: {
+      line1?: any | null,
+      line2?: any | null
+    }[] | null
+  } | null,
+  social_profiles?: {
+    professional_network?: {
+      id?: any | null,
+      url?: any | null,
+      handle?: any | null,
+      connection_count?: any | null
+    } | null
+  } | null,
+  specialties?: any[] | null,
+  technologies?: {
+    name?: any | null,
+    logo_url?: any | null
+  }[] | null,
+  industry?: {
+    main_industry?: any | null
+  } | null,
+  logo_url?: any | null,
+  revenue?: {
+    range?: any | null,
+    confidence?: any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  total?: any | null,
+  credits?: any | null,
+  offset?: any | null,
+  search_after?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Contacts
+
+### cancelEnrichment
+
+`contacts.cancelEnrichment`
+
+Stop a contact enrichment that is in progress. Contacts that are not finished are canceled. Results found before the cancel stay available with the Get Enrichment Result endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.fullenrich.api.contacts.cancelEnrichment({ enrichment_id: '2db5ea61-1752-42cf-8ea1-ab1da060cd0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrichment_id` | `string` | Yes | The unique identifier returned when the enrichment was started |
+| `subAccountId` | `string` | No | Run the call in a sub-account's scope (its id from subAccounts.list). A job started for a sub-account is read and cancelled with the same id; without it the call is a workspace call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `status` | `any \| null` | No | Always CANCELED on success. |
+| `cost` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```ts
+{
+  credits?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### enrich
+
+`contacts.enrich`
+
+Enrich Contacts In Bulk.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.contacts.enrich({
+	name: 'Corsair test',
+	data: [{
+		first_name: 'Grégoire',
+		last_name: 'Démogé',
+		domain: 'fullenrich.com',
+		company_name: 'FullEnrich',
+		linkedin_url: 'https://www.linkedin.com/in/demoge/',
+		enrich_fields: ['contact.work_emails'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `silentFail` | `boolean` | No | Default = False. When true, a contact with invalid or missing input data (professional network URL, domain, name) is skipped instead of failing the whole request. Skipped contacts are returned in the results without enrichment data. |
+| `subAccountId` | `string` | No | Run the call in a sub-account's scope (its id from subAccounts.list). A job started for a sub-account is read and cancelled with the same id; without it the call is a workspace call. |
+| `name` | `string` | Yes | A readable name for this enrichment (visible in your dashboard) |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  first_name?: string,
+  last_name?: string,
+  domain?: string,
+  company_name?: string,
+  linkedin_url?: string,
+  enrich_fields?: (contact.work_emails | contact.phones | contact.personal_emails)[],
+  custom?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrichment_id` | `any \| null` | No | — |
+
+
+
+---
+
+### getEnrichment
+
+`contacts.getEnrichment`
+
+Use this endpoint to retrieve the result from an enrich.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.contacts.getEnrichment({ enrichment_id: '2db5ea61-1752-42cf-8ea1-ab1da060cd0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrichment_id` | `string` | Yes | The unique identifier returned when the enrichment was started |
+| `forceResults` | `boolean` | No | Default = False. This parameter forces the API to return what has been found so far, even if the enrichment is not finished. This may result in missing information and is not recommended for regular use. |
+| `subAccountId` | `string` | No | Run the call in a sub-account's scope (its id from subAccounts.list). A job started for a sub-account is read and cancelled with the same id; without it the call is a workspace call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `cost` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  input?: {
+    first_name?: any | null,
+    last_name?: any | null,
+    full_name?: any | null,
+    company_domain?: any | null,
+    company_name?: any | null,
+    professional_network_url?: any | null
+  } | null,
+  custom?: {
+  } | null,
+  contact_info?: {
+    most_probable_work_email?: {
+      email?: any | null,
+      status?: any | null,
+      byok_provider?: any | null,
+      from_cache?: any | null
+    } | null,
+    most_probable_personal_email?: {
+      email?: any | null,
+      status?: any | null,
+      byok_provider?: any | null,
+      from_cache?: any | null
+    } | null,
+    most_probable_phone?: any | null,
+    work_emails?: {
+      email?: any | null,
+      status?: any | null,
+      byok_provider?: any | null,
+      from_cache?: any | null
+    }[] | null,
+    personal_emails?: {
+      email?: any | null,
+      status?: any | null,
+      byok_provider?: any | null,
+      from_cache?: any | null
+    }[] | null,
+    phones?: {
+      number?: any | null,
+      region?: any | null,
+      line_type?: any | null,
+      line_status?: any | null,
+      ownership_match?: any | null,
+      ownership_match_confidence?: any | null,
+      connect_rate?: any | null,
+      byok_provider?: any | null,
+      from_cache?: any | null
+    }[] | null
+  } | null,
+  profile?: {
+    id?: any | null,
+    full_name?: any | null,
+    first_name?: any | null,
+    last_name?: any | null,
+    headline?: any | null,
+    description?: any | null,
+    location?: {
+      country?: any | null,
+      country_code?: any | null,
+      city?: any | null,
+      region?: any | null
+    } | null,
+    social_profiles?: {
+      professional_network?: {
+        id?: any | null,
+        url?: any | null,
+        handle?: any | null,
+        connection_count?: any | null
+      } | null
+    } | null,
+    educations?: {
+      school_name?: any | null,
+      degree?: any | null,
+      start_at?: any | null,
+      end_at?: any | null
+    }[] | null,
+    languages?: {
+      language?: any | null,
+      proficiency?: any | null
+    }[] | null,
+    skills?: any[] | null,
+    employment?: {
+      current?: {
+        title?: any | null,
+        seniority?: any | null,
+        job_functions?: {
+          function?: any | null,
+          sub_function?: any | null
+        }[] | null,
+        description?: any | null,
+        company?: {
+          id?: any | null,
+          name?: any | null,
+          domain?: any | null,
+          website?: any | null,
+          description?: any | null,
+          year_founded?: any | null,
+          headcount?: any | null,
+          headcount_range?: any | null,
+          company_type?: any | null,
+          specialties?: any[] | null,
+          technologies?: {
+            name?: any | null,
+            logo_url?: any | null
+          }[] | null,
+          locations?: {
+            headquarters?: {
+              line1?: any | null,
+              line2?: any | null,
+              city?: any | null,
+              region?: any | null,
+              country?: any | null,
+              country_code?: any | null
+            } | null,
+            offices?: {
+              line1?: any | null,
+              line2?: any | null
+            }[] | null
+          } | null,
+          industry?: {
+            main_industry?: any | null
+          } | null,
+          social_profiles?: {
+            professional_network?: {
+              id?: any | null,
+              url?: any | null,
+              handle?: any | null,
+              connection_count?: any | null
+            } | null
+          } | null,
+          logo_url?: any | null,
+          revenue?: {
+            range?: any | null,
+            confidence?: any | null
+          } | null
+        } | null,
+        is_current?: any | null,
+        start_at?: any | null,
+        end_at?: any | null
+      } | null,
+      all?: {
+        title?: any | null,
+        seniority?: any | null,
+        job_functions?: {
+          function?: any | null,
+          sub_function?: any | null
+        }[] | null,
+        description?: any | null,
+        company?: {
+          id?: any | null,
+          name?: any | null,
+          domain?: any | null,
+          website?: any | null,
+          description?: any | null,
+          year_founded?: any | null,
+          headcount?: any | null,
+          headcount_range?: any | null,
+          company_type?: any | null,
+          specialties?: any[] | null,
+          technologies?: {
+            name?: any | null,
+            logo_url?: any | null
+          }[] | null,
+          locations?: {
+            headquarters?: {
+              line1?: any | null,
+              line2?: any | null,
+              city?: any | null,
+              region?: any | null,
+              country?: any | null,
+              country_code?: any | null
+            } | null,
+            offices?: {
+              line1?: any | null,
+              line2?: any | null
+            }[] | null
+          } | null,
+          industry?: {
+            main_industry?: any | null
+          } | null,
+          social_profiles?: {
+            professional_network?: {
+              id?: any | null,
+              url?: any | null,
+              handle?: any | null,
+              connection_count?: any | null
+            } | null
+          } | null,
+          logo_url?: any | null,
+          revenue?: {
+            range?: any | null,
+            confidence?: any | null
+          } | null
+        } | null,
+        is_current?: any | null,
+        start_at?: any | null,
+        end_at?: any | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```ts
+{
+  credits?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getReverseLookup
+
+`contacts.getReverseLookup`
+
+Use this endpoint to retrieve the result from a reverse email lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.contacts.getReverseLookup({ enrichment_id: '2db5ea61-1752-42cf-8ea1-ab1da060cd0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrichment_id` | `string` | Yes | The unique identifier returned when the reverse lookup was started |
+| `subAccountId` | `string` | No | Run the call in a sub-account's scope (its id from subAccounts.list). A job started for a sub-account is read and cancelled with the same id; without it the call is a workspace call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `cost` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  input?: {
+    email?: any | null
+  } | null,
+  custom?: {
+  } | null,
+  profile?: {
+    id?: any | null,
+    full_name?: any | null,
+    first_name?: any | null,
+    last_name?: any | null,
+    headline?: any | null,
+    description?: any | null,
+    location?: {
+      country?: any | null,
+      country_code?: any | null,
+      city?: any | null,
+      region?: any | null
+    } | null,
+    social_profiles?: {
+      professional_network?: {
+        id?: any | null,
+        url?: any | null,
+        handle?: any | null,
+        connection_count?: any | null
+      } | null
+    } | null,
+    educations?: {
+      school_name?: any | null,
+      degree?: any | null,
+      start_at?: any | null,
+      end_at?: any | null
+    }[] | null,
+    languages?: {
+      language?: any | null,
+      proficiency?: any | null
+    }[] | null,
+    skills?: any[] | null,
+    employment?: {
+      current?: {
+        title?: any | null,
+        seniority?: any | null,
+        job_functions?: {
+          function?: any | null,
+          sub_function?: any | null
+        }[] | null,
+        description?: any | null,
+        company?: {
+          id?: any | null,
+          name?: any | null,
+          domain?: any | null,
+          website?: any | null,
+          description?: any | null,
+          year_founded?: any | null,
+          headcount?: any | null,
+          headcount_range?: any | null,
+          company_type?: any | null,
+          specialties?: any[] | null,
+          technologies?: {
+            name?: any | null,
+            logo_url?: any | null
+          }[] | null,
+          locations?: {
+            headquarters?: {
+              line1?: any | null,
+              line2?: any | null,
+              city?: any | null,
+              region?: any | null,
+              country?: any | null,
+              country_code?: any | null
+            } | null,
+            offices?: {
+              line1?: any | null,
+              line2?: any | null
+            }[] | null
+          } | null,
+          industry?: {
+            main_industry?: any | null
+          } | null,
+          social_profiles?: {
+            professional_network?: {
+              id?: any | null,
+              url?: any | null,
+              handle?: any | null,
+              connection_count?: any | null
+            } | null
+          } | null,
+          logo_url?: any | null,
+          revenue?: {
+            range?: any | null,
+            confidence?: any | null
+          } | null
+        } | null,
+        is_current?: any | null,
+        start_at?: any | null,
+        end_at?: any | null
+      } | null,
+      all?: {
+        title?: any | null,
+        seniority?: any | null,
+        job_functions?: {
+          function?: any | null,
+          sub_function?: any | null
+        }[] | null,
+        description?: any | null,
+        company?: {
+          id?: any | null,
+          name?: any | null,
+          domain?: any | null,
+          website?: any | null,
+          description?: any | null,
+          year_founded?: any | null,
+          headcount?: any | null,
+          headcount_range?: any | null,
+          company_type?: any | null,
+          specialties?: any[] | null,
+          technologies?: {
+            name?: any | null,
+            logo_url?: any | null
+          }[] | null,
+          locations?: {
+            headquarters?: {
+              line1?: any | null,
+              line2?: any | null,
+              city?: any | null,
+              region?: any | null,
+              country?: any | null,
+              country_code?: any | null
+            } | null,
+            offices?: {
+              line1?: any | null,
+              line2?: any | null
+            }[] | null
+          } | null,
+          industry?: {
+            main_industry?: any | null
+          } | null,
+          social_profiles?: {
+            professional_network?: {
+              id?: any | null,
+              url?: any | null,
+              handle?: any | null,
+              connection_count?: any | null
+            } | null
+          } | null,
+          logo_url?: any | null,
+          revenue?: {
+            range?: any | null,
+            confidence?: any | null
+          } | null
+        } | null,
+        is_current?: any | null,
+        start_at?: any | null,
+        end_at?: any | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```ts
+{
+  credits?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reverseLookup
+
+`contacts.reverseLookup`
+
+Reverse Contact Lookup In Bulk.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.contacts.reverseLookup({
+	name: 'Corsair test',
+	data: [{ email: 'john.snow@fullenrich.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `silentFail` | `boolean` | No | Default = False. When true, a contact with an empty or invalid email is skipped instead of failing the whole request. Skipped contacts are returned in the results without a profile. |
+| `subAccountId` | `string` | No | Run the call in a sub-account's scope (its id from subAccounts.list). A job started for a sub-account is read and cancelled with the same id; without it the call is a workspace call. |
+| `name` | `string` | Yes | A readable name for this reverse lookup (visible in your dashboard) |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  email: string,
+  custom?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrichment_id` | `any \| null` | No | — |
+
+
+
+---
+
+## People
+
+### lookup
+
+`people.lookup`
+
+Look up a single person using their identifiers (professional network URL/ID, or full name combined with a company identifier). Returns the best matching person.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.people.lookup({ person_professional_network_url: 'https://www.linkedin.com/in/demoge/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_name` | `string` | No | Full name of the person to look up. |
+| `person_professional_network_url` | `string` | No | Professional network profile URL of the person. |
+| `person_professional_network_id` | `number` | No | Professional network profile ID of the person. |
+| `company_professional_network_url` | `string` | No | Professional network URL of the company the person works for. Used to disambiguate when looking up by name. |
+| `company_professional_network_id` | `number` | No | Professional network ID of the company the person works for. Used to disambiguate when looking up by name. |
+| `company_domain` | `string` | No | Domain of the company the person works for. Used to disambiguate when looking up by name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[] \| null` | No | Array containing the matching person. Returns an empty array if no match is found. |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```ts
+{
+  id?: any | null,
+  full_name?: any | null,
+  first_name?: any | null,
+  last_name?: any | null,
+  headline?: any | null,
+  description?: any | null,
+  location?: {
+    country?: any | null,
+    country_code?: any | null,
+    city?: any | null,
+    region?: any | null
+  } | null,
+  social_profiles?: {
+    professional_network?: {
+      id?: any | null,
+      url?: any | null,
+      handle?: any | null,
+      connection_count?: any | null
+    } | null
+  } | null,
+  educations?: {
+    school_name?: any | null,
+    degree?: any | null,
+    start_at?: any | null,
+    end_at?: any | null
+  }[] | null,
+  languages?: {
+    language?: any | null,
+    proficiency?: any | null
+  }[] | null,
+  skills?: any[] | null,
+  employment?: {
+    current?: {
+      title?: any | null,
+      seniority?: any | null,
+      job_functions?: {
+        function?: any | null,
+        sub_function?: any | null
+      }[] | null,
+      description?: any | null,
+      company?: {
+        id?: any | null,
+        name?: any | null,
+        domain?: any | null,
+        website?: any | null,
+        description?: any | null,
+        year_founded?: any | null,
+        headcount?: any | null,
+        headcount_range?: any | null,
+        company_type?: any | null,
+        specialties?: any[] | null,
+        technologies?: {
+          name?: any | null,
+          logo_url?: any | null
+        }[] | null,
+        locations?: {
+          headquarters?: {
+            line1?: any | null,
+            line2?: any | null,
+            city?: any | null,
+            region?: any | null,
+            country?: any | null,
+            country_code?: any | null
+          } | null,
+          offices?: {
+            line1?: any | null,
+            line2?: any | null
+          }[] | null
+        } | null,
+        industry?: {
+          main_industry?: any | null
+        } | null,
+        social_profiles?: {
+          professional_network?: {
+            id?: any | null,
+            url?: any | null,
+            handle?: any | null,
+            connection_count?: any | null
+          } | null
+        } | null,
+        logo_url?: any | null,
+        revenue?: {
+          range?: any | null,
+          confidence?: any | null
+        } | null
+      } | null,
+      is_current?: any | null,
+      start_at?: any | null,
+      end_at?: any | null
+    } | null,
+    all?: {
+      title?: any | null,
+      seniority?: any | null,
+      job_functions?: {
+        function?: any | null,
+        sub_function?: any | null
+      }[] | null,
+      description?: any | null,
+      company?: {
+        id?: any | null,
+        name?: any | null,
+        domain?: any | null,
+        website?: any | null,
+        description?: any | null,
+        year_founded?: any | null,
+        headcount?: any | null,
+        headcount_range?: any | null,
+        company_type?: any | null,
+        specialties?: any[] | null,
+        technologies?: {
+          name?: any | null,
+          logo_url?: any | null
+        }[] | null,
+        locations?: {
+          headquarters?: {
+            line1?: any | null,
+            line2?: any | null,
+            city?: any | null,
+            region?: any | null,
+            country?: any | null,
+            country_code?: any | null
+          } | null,
+          offices?: {
+            line1?: any | null,
+            line2?: any | null
+          }[] | null
+        } | null,
+        industry?: {
+          main_industry?: any | null
+        } | null,
+        social_profiles?: {
+          professional_network?: {
+            id?: any | null,
+            url?: any | null,
+            handle?: any | null,
+            connection_count?: any | null
+          } | null
+        } | null,
+        logo_url?: any | null,
+        revenue?: {
+          range?: any | null,
+          confidence?: any | null
+        } | null
+      } | null,
+      is_current?: any | null,
+      start_at?: any | null,
+      end_at?: any | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  credits?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`people.search`
+
+Search for people based on various filters. Multiple filters within the same field are combined with AND logic.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.people.search({
+	current_company_domains: [{ value: 'fullenrich.com' }],
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Number of people to skip (use this for pagination). Maximum value is 10,000. To paginate beyond 10,000 results, use search_after instead. |
+| `limit` | `number` | No | Number of people to return (default: 10, max: 100) |
+| `search_after` | `string` | No | Cursor-based pagination. Pass the search_after value from the previous response to get the next page. Works at any point in the result set, but is required to access results beyond the 10,000 offset limit. The search_after token does not have any expiration date. However, when the database is updated (every month), if the position of a contact changes, the same search_after token might display different results. |
+| `current_company_names` | `object[]` | No | Filter by current company names. Use exact_match for precise company name matching. |
+| `current_company_domains` | `object[]` | No | Filter by current company domains (e.g., 'google.com', 'microsoft.com'). Exact match recommended for domains. |
+| `current_company_professional_network_ids` | `object[]` | No | Filter by current company professional network IDs. |
+| `current_company_professional_network_urls` | `object[]` | No | Filter by current company professional network URLs. |
+| `current_company_specialties` | `object[]` | No | Filter by current company specialties. |
+| `current_company_industries` | `object[]` | No | Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing'). See [Industries](/api/v2/general/enums#company-industry) for the full list. |
+| `current_company_technologies` | `object[]` | No | Filter by technologies used by the current company (e.g., 'Notion', 'Salesforce', 'AWS'). |
+| `past_company_names` | `object[]` | No | Filter by past company names. Useful for finding people with specific work history. |
+| `past_company_domains` | `object[]` | No | Filter by past company domains |
+| `current_company_types` | `object[]` | No | Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](/api/v2/general/enums#company-type) for the full list. |
+| `current_company_headquarters` | `object[]` | No | Filter by company headquarters locations (city names, regions, or countries) |
+| `current_company_headcounts` | `object[]` | No | Filter by company size (number of employees). Use ranges to target specific company sizes. |
+| `current_company_revenue_ranges` | `object[]` | No | Filter by the current company's annual revenue brackets. See [Company Revenue](/api/v2/general/enums#company-revenue) for the full list of accepted values. |
+| `current_company_founded_years` | `object[]` | No | Filter by company founding year. Useful for targeting startups or established companies. |
+| `current_company_ids` | `object[]` | No | Filter by specific company IDs |
+| `person_ids` | `object[]` | No | Filter by specific person IDs |
+| `person_names` | `object[]` | No | Filter by person names (first name, last name, or full name) |
+| `person_professional_network_ids` | `object[]` | No | Filter by person professional network IDs. |
+| `person_professional_network_urls` | `object[]` | No | Filter by person professional network URLs. |
+| `person_locations` | `object[]` | No | Filter by person locations (city, region, or country) |
+| `person_languages` | `object[]` | No | Filter by languages spoken by the person |
+| `person_skills` | `object[]` | No | Filter by skills (e.g., 'JavaScript', 'Python', 'Project Management') |
+| `current_position_seniority_level` | `object[]` | No | Filter by person seniority levels (e.g., 'Owner', 'Founder', 'C-level', 'Partner', 'VP', 'Head', 'Director', 'Senior', 'Manager'). See [Seniority Levels](/api/v2/general/enums#seniority) for the full list. |
+| `current_position_job_functions` | `object[]` | No | Filter by current job functions (e.g., 'Administrative', 'Sales', 'Software & Data', ...). See [Functions & Subfunctions](/api/v2/general/enums#functions-and-subfunctions) for the full list. |
+| `current_position_sub_functions` | `object[]` | No | Filter by current sub functions (e.g., 'Data Entry & Clerical', 'Account Management', 'Backend Engineering'). See [Functions & Subfunctions](/api/v2/general/enums#functions-and-subfunctions) for the full list. |
+| `current_position_titles` | `object[]` | No | Filter by current job titles (e.g., 'Software Engineer', 'Product Manager', 'CEO') |
+| `past_position_titles` | `object[]` | No | Filter by past job titles. Useful for finding people who held specific roles. |
+| `current_position_years_in` | `object[]` | No | Filter by years spent in current position. Useful for targeting people new in role or experienced. |
+| `current_company_years_at` | `object[]` | No | Filter by years at current company (tenure). Useful for targeting new hires or long-term employees. |
+| `person_universities` | `object[]` | No | Filter by universities attended (e.g., 'Stanford University', 'MIT', 'Harvard') |
+| `current_company_days_since_last_job_change` | `object[]` | No | Filter by days since last job change. Useful for finding people who recently changed jobs. |
+
+<AccordionGroup>
+<Accordion title="current_company_names full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_domains full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_professional_network_ids full type">
+
+```ts
+{
+  value?: number,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_professional_network_urls full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_specialties full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_industries full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_technologies full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="past_company_names full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="past_company_domains full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_types full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_headquarters full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_headcounts full type">
+
+```ts
+{
+  min?: number,
+  max?: number,
+  exclude?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_revenue_ranges full type">
+
+```ts
+{
+  value?: <$1M | $1M-$10M | $10M-$50M | $50M-$100M | $100M-$500M | $500M-$1B |>$1B,
+  exclude?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_founded_years full type">
+
+```ts
+{
+  min?: number,
+  max?: number,
+  exclude?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_ids full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="person_ids full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="person_names full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="person_professional_network_ids full type">
+
+```ts
+{
+  value?: number,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="person_professional_network_urls full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="person_locations full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="person_languages full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="person_skills full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_position_seniority_level full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_position_job_functions full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_position_sub_functions full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_position_titles full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="past_position_titles full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_position_years_in full type">
+
+```ts
+{
+  min?: number,
+  max?: number,
+  exclude?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_years_at full type">
+
+```ts
+{
+  min?: number,
+  max?: number,
+  exclude?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="person_universities full type">
+
+```ts
+{
+  value?: string,
+  exclude?: boolean,
+  exact_match?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="current_company_days_since_last_job_change full type">
+
+```ts
+{
+  min?: number,
+  max?: number,
+  exclude?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[] \| null` | No | Array of people matching the search criteria. Returns empty array if no results found. |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```ts
+{
+  id?: any | null,
+  full_name?: any | null,
+  first_name?: any | null,
+  last_name?: any | null,
+  headline?: any | null,
+  description?: any | null,
+  location?: {
+    country?: any | null,
+    country_code?: any | null,
+    city?: any | null,
+    region?: any | null
+  } | null,
+  social_profiles?: {
+    professional_network?: {
+      id?: any | null,
+      url?: any | null,
+      handle?: any | null,
+      connection_count?: any | null
+    } | null
+  } | null,
+  educations?: {
+    school_name?: any | null,
+    degree?: any | null,
+    start_at?: any | null,
+    end_at?: any | null
+  }[] | null,
+  languages?: {
+    language?: any | null,
+    proficiency?: any | null
+  }[] | null,
+  skills?: any[] | null,
+  employment?: {
+    current?: {
+      title?: any | null,
+      seniority?: any | null,
+      job_functions?: {
+        function?: any | null,
+        sub_function?: any | null
+      }[] | null,
+      description?: any | null,
+      company?: {
+        id?: any | null,
+        name?: any | null,
+        domain?: any | null,
+        website?: any | null,
+        description?: any | null,
+        year_founded?: any | null,
+        headcount?: any | null,
+        headcount_range?: any | null,
+        company_type?: any | null,
+        specialties?: any[] | null,
+        technologies?: {
+          name?: any | null,
+          logo_url?: any | null
+        }[] | null,
+        locations?: {
+          headquarters?: {
+            line1?: any | null,
+            line2?: any | null,
+            city?: any | null,
+            region?: any | null,
+            country?: any | null,
+            country_code?: any | null
+          } | null,
+          offices?: {
+            line1?: any | null,
+            line2?: any | null
+          }[] | null
+        } | null,
+        industry?: {
+          main_industry?: any | null
+        } | null,
+        social_profiles?: {
+          professional_network?: {
+            id?: any | null,
+            url?: any | null,
+            handle?: any | null,
+            connection_count?: any | null
+          } | null
+        } | null,
+        logo_url?: any | null,
+        revenue?: {
+          range?: any | null,
+          confidence?: any | null
+        } | null
+      } | null,
+      is_current?: any | null,
+      start_at?: any | null,
+      end_at?: any | null
+    } | null,
+    all?: {
+      title?: any | null,
+      seniority?: any | null,
+      job_functions?: {
+        function?: any | null,
+        sub_function?: any | null
+      }[] | null,
+      description?: any | null,
+      company?: {
+        id?: any | null,
+        name?: any | null,
+        domain?: any | null,
+        website?: any | null,
+        description?: any | null,
+        year_founded?: any | null,
+        headcount?: any | null,
+        headcount_range?: any | null,
+        company_type?: any | null,
+        specialties?: any[] | null,
+        technologies?: {
+          name?: any | null,
+          logo_url?: any | null
+        }[] | null,
+        locations?: {
+          headquarters?: {
+            line1?: any | null,
+            line2?: any | null,
+            city?: any | null,
+            region?: any | null,
+            country?: any | null,
+            country_code?: any | null
+          } | null,
+          offices?: {
+            line1?: any | null,
+            line2?: any | null
+          }[] | null
+        } | null,
+        industry?: {
+          main_industry?: any | null
+        } | null,
+        social_profiles?: {
+          professional_network?: {
+            id?: any | null,
+            url?: any | null,
+            handle?: any | null,
+            connection_count?: any | null
+          } | null
+        } | null,
+        logo_url?: any | null,
+        revenue?: {
+          range?: any | null,
+          confidence?: any | null
+        } | null
+      } | null,
+      is_current?: any | null,
+      start_at?: any | null,
+      end_at?: any | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  total?: any | null,
+  credits?: any | null,
+  offset?: any | null,
+  search_after?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sub Accounts
+
+### create
+
+`subAccounts.create`
+
+Create a sub-account in the workspace associated with the API key. This workspace-level management request must not include the Sub-Account-ID header.
+
+**Risk:** `write`
+
+```ts
+await corsair.fullenrich.api.subAccounts.create({ name: 'Acme Europe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A unique name for the sub-account. Leading and trailing whitespace is removed before storage. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | The sub-account ID. Use this value in the Sub-Account-ID header for scoped API calls. |
+| `workspace_id` | `any \| null` | No | The ID of the workspace that owns the sub-account. |
+| `name` | `any \| null` | No | The sub-account name. |
+| `archived` | `any \| null` | No | Whether the sub-account is archived. |
+| `created_at` | `any \| null` | No | When the sub-account was created. |
+| `updated_at` | `any \| null` | No | When the sub-account was last updated. |
+
+
+
+---
+
+### get
+
+`subAccounts.get`
+
+Retrieve a sub-account by ID, including an archived sub-account. This workspace-level management request must not include the Sub-Account-ID header.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.subAccounts.get({ sub_account_id: '70ff6a88-6291-417d-b6cd-04f1ca123470' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_account_id` | `string` | Yes | The sub-account ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | The sub-account ID. Use this value in the Sub-Account-ID header for scoped API calls. |
+| `workspace_id` | `any \| null` | No | The ID of the workspace that owns the sub-account. |
+| `name` | `any \| null` | No | The sub-account name. |
+| `archived` | `any \| null` | No | Whether the sub-account is archived. |
+| `created_at` | `any \| null` | No | When the sub-account was created. |
+| `updated_at` | `any \| null` | No | When the sub-account was last updated. |
+
+
+
+---
+
+### list
+
+`subAccounts.list`
+
+List sub-accounts in the workspace associated with the API key. Archived sub-accounts are excluded by default. This workspace-level management request must not include the Sub-Account-ID header.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullenrich.api.subAccounts.list({ archived: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | Whether to include archived sub-accounts in addition to active sub-accounts. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: any | null,
+  workspace_id?: any | null,
+  name?: any | null,
+  archived?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`subAccounts.update`
+
+Rename, archive, or restore a sub-account. Provide at least one of name or archived. This workspace-level management request must not include the Sub-Account-ID header.
+
+**Risk:** `write`
+
+```ts
+await corsair.fullenrich.api.subAccounts.update({ sub_account_id: '70ff6a88-6291-417d-b6cd-04f1ca123470', name: 'Acme France' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_account_id` | `string` | Yes | The sub-account ID. |
+| `name` | `string` | No | A new unique name for the sub-account. Leading and trailing whitespace is removed before storage. |
+| `archived` | `boolean` | No | Set to true to archive the sub-account or false to restore it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | The sub-account ID. Use this value in the Sub-Account-ID header for scoped API calls. |
+| `workspace_id` | `any \| null` | No | The ID of the workspace that owns the sub-account. |
+| `name` | `any \| null` | No | The sub-account name. |
+| `archived` | `any \| null` | No | Whether the sub-account is archived. |
+| `created_at` | `any \| null` | No | When the sub-account was created. |
+| `updated_at` | `any \| null` | No | When the sub-account was last updated. |
+
+
+
+---
