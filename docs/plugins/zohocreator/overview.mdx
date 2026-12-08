@@ -8,12 +8,15 @@ Use **Zoho Creator** through Corsair: one client, typed API calls.
 
 Set `region` for OAuth consent when your account is outside the US. For
 API calls and token refreshes, Corsair uses the data center on the account's
-stored `api_domain` if Zoho returned one.
+stored `api_domain` when available. The plugin-level region and proxy apply
+to the default tenant. For a direct connection, store the token response’s
+API domain with `keys.set_api_domain` when provisioning the account.
 
 Creator records have app-defined field link names. Use `fields.list`
 to discover the names before sending a record. For paged results, copy
 `nextCursor` into the next request's `recordCursor`. Published operations
-use a component private link. Corsair omits the OAuth header on those calls.
+use a component private link and work without an OAuth connection. Use the
+published component’s data center when setting up the default tenant.
 
 Creator has no native outbound webhook for these API events.
 
@@ -131,7 +134,7 @@ await tenant.zohocreator.api.applications.list({});
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.zohocreator.api.records.create({
-	accountOwnerName: 'sample-owner',
+	accountOwnerName: 'jason18',
 	appLinkName: 'Inventory',
 	formLinkName: 'Items',
 	data: [{ Item_Name: 'Desk' }],

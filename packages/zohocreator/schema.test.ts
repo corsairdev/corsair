@@ -119,7 +119,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		if (!operation) throw new Error('Required manifest operation is missing');
 		const schema = getZohoCreatorInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [

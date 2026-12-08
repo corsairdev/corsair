@@ -8,12 +8,15 @@ recommendedAuth: oauth_2
 overviewNote: |
   Set `region` for OAuth consent when your account is outside the US. For
   API calls and token refreshes, Corsair uses the data center on the account's
-  stored `api_domain` if Zoho returned one.
+  stored `api_domain` when available. The plugin-level region and proxy apply
+  to the default tenant. For a direct connection, store the token response’s
+  API domain with `keys.set_api_domain` when provisioning the account.
 
   Creator records have app-defined field link names. Use `fields.list`
   to discover the names before sending a record. For paged results, copy
   `nextCursor` into the next request's `recordCursor`. Published operations
-  use a component private link. Corsair omits the OAuth header on those calls.
+  use a component private link and work without an OAuth connection. Use the
+  published component’s data center when setting up the default tenant.
 
   Creator has no native outbound webhook for these API events.
 examples:
@@ -24,61 +27,61 @@ examples:
   write:
     path: records.create
     title: Add a record to a form
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "formLinkName": "Items", "data": [{"Item_Name": "Desk"}]}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "formLinkName": "Items", "data": [{"Item_Name": "Desk"}]}
 apiExamples:
   applications.list:
     args: {}
   applications.listByWorkspace:
-    args: {"accountOwnerName": "sample-owner"}
+    args: {"accountOwnerName": "jason18"}
   bulkInsert.create:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "formLinkName": "Items"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "formLinkName": "Items"}
   bulkInsert.download:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "formLinkName": "Items", "jobId": "12347"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "formLinkName": "Items", "jobId": "12347"}
   bulkInsert.get:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "formLinkName": "Items", "jobId": "12347"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "formLinkName": "Items", "jobId": "12347"}
   bulkInsert.setAction:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "formLinkName": "Items", "jobId": "12347", "action": "start"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "formLinkName": "Items", "jobId": "12347", "action": "start"}
   bulkInsert.upload:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "formLinkName": "Items", "jobId": "12347", "file": {"base64": "SXRlbV9OYW1lCkRlc2sK", "filename": "items.csv", "contentType": "text/csv"}}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "formLinkName": "Items", "jobId": "12347", "file": {"base64": "SXRlbV9OYW1lCkRlc2sK", "filename": "items.csv", "contentType": "text/csv"}}
   bulkRead.create:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items"}
   bulkRead.download:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "jobId": "12347"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "jobId": "12347"}
   bulkRead.get:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "jobId": "12347"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "jobId": "12347"}
   fields.list:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "formLinkName": "Items"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "formLinkName": "Items"}
   files.download:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345", "fieldLinkName": "Attachment"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345", "fieldLinkName": "Attachment"}
   files.downloadFromSubform:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345", "subformLinkName": "Line_Items", "fieldLinkName": "Attachment", "subformRecordId": "12346"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345", "subformLinkName": "Line_Items", "fieldLinkName": "Attachment", "subformRecordId": "12346"}
   files.upload:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345", "fieldLinkName": "Attachment", "file": {"base64": "SXRlbV9OYW1lCkRlc2sK", "filename": "items.csv", "contentType": "text/csv"}}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345", "fieldLinkName": "Attachment", "file": {"base64": "SXRlbV9OYW1lCkRlc2sK", "filename": "items.csv", "contentType": "text/csv"}}
   forms.list:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory"}
   pages.list:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory"}
   publishedRecords.create:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "formLinkName": "Items", "privateLink": "fixture-published-link", "data": {"Item_Name": "Desk"}}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "formLinkName": "Items", "privateLink": "1223456789poiuyytrewq", "data": {"Item_Name": "Desk"}}
   publishedRecords.get:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345", "privateLink": "fixture-published-link"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345", "privateLink": "1223456789poiuyytrewq"}
   publishedRecords.list:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "privateLink": "fixture-published-link", "recordCursor": "fixture-cursor"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "privateLink": "1223456789poiuyytrewq", "recordCursor": "78S2Z3W4X5p56"}
   records.create:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "formLinkName": "Items", "data": [{"Item_Name": "Desk"}]}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "formLinkName": "Items", "data": [{"Item_Name": "Desk"}]}
   records.delete:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345"}
   records.deleteMany:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "criteria": "(Status == \"Ready\")", "process_until_limit": true}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "criteria": "(Status == \"Ready\")", "process_until_limit": true}
   records.get:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345"}
   records.list:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordCursor": "fixture-cursor", "max_records": 200, "field_config": "custom", "fields": ["Item_Name"], "environment": "development"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordCursor": "78S2Z3W4X5p56", "max_records": 200, "field_config": "custom", "fields": ["Item_Name"], "environment": "development"}
   records.update:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345", "data": {"Status": "Ready"}}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "recordId": "12345", "data": {"Status": "Ready"}}
   records.updateMany:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory", "reportLinkName": "All_Items", "criteria": "(Status == \"Ready\")", "data": {"Status": "Ready"}, "process_until_limit": true}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory", "reportLinkName": "All_Items", "criteria": "(Status == \"Ready\")", "data": {"Status": "Ready"}, "process_until_limit": true}
   reports.list:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory"}
   sections.list:
-    args: {"accountOwnerName": "sample-owner", "appLinkName": "Inventory"}
+    args: {"accountOwnerName": "jason18", "appLinkName": "Inventory"}

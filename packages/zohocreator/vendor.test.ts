@@ -177,6 +177,62 @@ test('uses the regional OAuth endpoint and the documented application auth heade
 	).toBe('Zoho-oauthtoken fixture-access-token');
 });
 
+test('uses the component private link for all published routes without a connection', async () => {
+	const result = { code: 3000, data: [{ ID: '3888833000000114027' }] };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(() => Promise.resolve(json(result)));
+	const createResult = { code: 3000, data: { ID: '3888833000000114027' } };
+	fetch
+		.mockResolvedValueOnce(json(createResult))
+		.mockResolvedValueOnce(json(createResult));
+	const { publishedRecords } = createCorsair({
+		plugins: [zohocreator({ region: 'eu' })],
+	}).zohocreator.api;
+	const privateLink = '1223456789poiuyytrewq';
+	await expect(
+		publishedRecords.create({
+			...account,
+			formLinkName: 'Orders',
+			privateLink,
+			data: { Single_Line: 'Warehouse' },
+		}),
+	).resolves.toEqual(createResult);
+	await expect(
+		publishedRecords.get({
+			...report,
+			recordId: '3888833000000114027',
+			privateLink,
+		}),
+	).resolves.toEqual(createResult);
+	await expect(
+		publishedRecords.list({ ...report, privateLink }),
+	).resolves.toMatchObject({ page: result });
+	expect(
+		fetch.mock.calls.map(([url, request]) => [
+			String(url),
+			request?.method,
+			new Headers(request?.headers).get('authorization'),
+		]),
+	).toEqual([
+		[
+			'https://www.zohoapis.eu/creator/v2.1/publish/jason18/zylker-store/form/Orders?privatelink=1223456789poiuyytrewq',
+			'POST',
+			null,
+		],
+		[
+			'https://www.zohoapis.eu/creator/v2.1/publish/jason18/zylker-store/report/All_Orders/3888833000000114027?privatelink=1223456789poiuyytrewq',
+			'GET',
+			null,
+		],
+		[
+			'https://www.zohoapis.eu/creator/v2.1/publish/jason18/zylker-store/report/All_Orders?privatelink=1223456789poiuyytrewq',
+			'GET',
+			null,
+		],
+	]);
+});
+
 test('preserves a JSON attachment with a non-provider code field', async () => {
 	const content = '{"code":200,"value":"report"}';
 	jest.spyOn(globalThis, 'fetch').mockResolvedValue(

@@ -23,6 +23,7 @@ import {
 	zohocreatorEndpointSchemas,
 	zohocreatorEndpointsNested,
 } from './endpoints/catalog';
+import { zohocreatorOperations } from './endpoints/manifest';
 import type {
 	ZohoCreatorEndpointInputs,
 	ZohoCreatorEndpointOutputs,
@@ -166,7 +167,18 @@ export function zohocreator<const T extends ZohoCreatorPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ZohoCreatorKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (
+				ctx.meteredOperationId &&
+				zohocreatorOperations.some(
+					(op) => op.id === ctx.meteredOperationId && op.noAuth,
+				)
+			)
+				return '';
+			if (
+				(ctx.tenantId === undefined || ctx.tenantId === 'default') &&
+				options.key
+			)
+				return options.key;
 			if (ctx.authType === 'managed') {
 				if (!ctx.hub)
 					throw new Error(
