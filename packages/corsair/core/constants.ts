@@ -924,6 +924,7 @@ export const BaseProviders = [
 	'winstonai',
 	'wise',
 	'wisprflow',
+	'wistia',
 	'witai',
 	'wix',
 	'wiza',
@@ -1876,6 +1877,7 @@ export const ProviderDisplayNames = {
 	winstonai: 'Winston AI',
 	wise: 'Wise',
 	wisprflow: 'Wispr Flow',
+	wistia: 'Wistia',
 	witai: 'WitAi',
 	wix: 'Wix',
 	wiza: 'Wiza',
@@ -2835,6 +2837,7 @@ export type AllProviders =
 	| 'winstonai'
 	| 'wise'
 	| 'wisprflow'
+	| 'wistia'
 	| 'witai'
 	| 'wix'
 	| 'wiza'
