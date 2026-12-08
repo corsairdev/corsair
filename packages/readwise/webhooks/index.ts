@@ -109,10 +109,10 @@ const documentFields = {
  * What a handler and its hooks get: the payload without `secret`, which is
  * the webhook's credential, not data.
  */
-function eventSchema<T extends EventName>(
-	event: T,
-	fields: typeof highlightFields | typeof documentFields,
-) {
+function eventSchema<
+	T extends EventName,
+	F extends typeof highlightFields | typeof documentFields,
+>(event: T, fields: F) {
 	return z.looseObject({
 		event_type: z.literal(event),
 		...fields,
@@ -234,7 +234,11 @@ function eventHandler<K extends keyof typeof schemas>(
 /** Readwise's "Test Endpoint" request: an empty POST with no content type. */
 function isEmptyDelivery(body: unknown): boolean {
 	if (body === undefined || body === null) return true;
-	if (typeof body === 'string') return body.trim() === '';
+	if (typeof body === 'string') {
+		// processWebhook hands a parsed `{}` on as the raw body '{}'.
+		const text = body.trim();
+		return text === '' || /^\{\s*\}$/.test(text);
+	}
 	return (
 		typeof body === 'object' &&
 		!Array.isArray(body) &&

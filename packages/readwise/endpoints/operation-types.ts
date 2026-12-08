@@ -2,7 +2,8 @@
 // fetched 2026-12-08); readwise-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
-// response fields at runtime. Regenerate rather than edit.
+// response fields at runtime. The plugin generator is kept outside the repo: a
+// change to an operation goes in readwise-manifest.json and here together.
 
 export type ReadwiseJsonValue =
 	| null

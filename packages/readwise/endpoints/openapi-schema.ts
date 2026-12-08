@@ -199,6 +199,9 @@ function schemaFromOpenApi(
 			// Built in place, not behind z.lazy: Studio's form builder doesn't
 			// unwrap ZodLazy, so a referenced object (a nested request
 			// fields) would show as a disabled field.
+			if (!Object.hasOwn(readwiseDefinitions, reference)) {
+				throw new Error(`readwise-manifest.json: no definition ${reference}`);
+			}
 			building.add(cacheKey);
 			try {
 				schema = schemaFromOpenApi(readwiseDefinitions[reference], mode, cache);

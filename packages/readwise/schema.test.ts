@@ -48,7 +48,7 @@ describe('readwise-manifest.json', () => {
 				if (
 					key === '$ref' &&
 					typeof inner === 'string' &&
-					!(inner in readwiseDefinitions)
+					!Object.hasOwn(readwiseDefinitions, inner)
 				) {
 					missing.add(inner);
 				}

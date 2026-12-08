@@ -112,9 +112,16 @@ describe('every operation', () => {
 			if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {
+				// An answer that may be a plain list gets an empty one.
+				const listMember =
+					Array.isArray(output.anyOf) &&
+					output.anyOf.some(
+						(member: unknown) =>
+							(member as { type?: unknown }).type === 'array',
+					);
 				reply(
 					200,
-					output.type === 'array'
+					output.type === 'array' || listMember
 						? []
 						: output.type === 'string'
 							? 'ok'
@@ -289,6 +296,27 @@ describe('errors', () => {
 		expect(text).not.toContain(KEY);
 		expect(clean.url).toBe(`${READWISE_API_BASE}/records/{id}`);
 		expect(clean.status).toBe(422);
+	});
+
+	it('scrubs a sent string that comes back trimmed', () => {
+		const error = new ApiError(
+			{
+				method: 'POST',
+				url: '/api/v3/save/',
+				body: { title: '  A private reading list  ' },
+			},
+			{
+				url: `${READWISE_API_BASE}/api/v3/save/`,
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: { detail: 'Title "A private reading list" is too long' },
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY);
+		expect(JSON.stringify(clean.body)).not.toContain('private reading');
+		expect(clean.message).not.toContain('private reading');
 	});
 
 	it('scrubs the strings it was told are sensitive', () => {

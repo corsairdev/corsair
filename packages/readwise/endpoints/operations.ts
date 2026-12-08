@@ -126,6 +126,11 @@ export function queryValue(value: unknown, join?: string): unknown {
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
  */
+/** Operations answered with a plain list or a page holding it under this key. */
+const PAGE_LIST_KEY: Partial<Record<string, string>> = {
+	'bookTags.list': 'results',
+};
+
 export function createReadwiseOperation<Id extends ReadwiseOperationId>(
 	id: Id,
 ): ReadwiseOperationEndpoint<Id> {
@@ -201,6 +206,21 @@ export function createReadwiseOperation<Id extends ReadwiseOperationId>(
 				throw new Error(`Readwise ${id} answered without a valid JSON body`);
 			}
 			response = result;
+		}
+
+		// An answer that is a list or a page: the page must carry its list, or any
+		// object (an error body sent with a 200) would pass as an empty page.
+		const listKey = PAGE_LIST_KEY[id];
+		if (
+			listKey &&
+			typeof response === 'object' &&
+			response !== null &&
+			!Array.isArray(response) &&
+			!Array.isArray((response as Record<string, unknown>)[listKey])
+		) {
+			throw new Error(
+				`Readwise ${id} response did not match its documented schema: ${listKey}: expected a list`,
+			);
 		}
 
 		// The output schema is built from the documented response; a body that

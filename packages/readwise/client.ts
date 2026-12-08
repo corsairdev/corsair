@@ -336,8 +336,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+			// Readwise may quote a value back trimmed, so both forms are scrubbed.
+			for (const text of new Set([value, value.trim()])) {
+				if (text.length >= (secret ? 1 : 2) && !found.has(text)) {
+					found.set(text, text.length < WHOLE_WORD_BELOW);
+				}
 			}
 			return;
 		}

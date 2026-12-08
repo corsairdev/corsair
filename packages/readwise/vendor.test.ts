@@ -623,5 +623,10 @@ describe('Documents (Reader API v3)', () => {
 		await expect(
 			createReadwiseOperation('bookTags.list')(ctx(), { id: 1776 }),
 		).resolves.toEqual(page);
+		// An object without `results` is neither shape.
+		answer({ status: 200, body: { detail: 'Request failed.' } });
+		await expect(
+			createReadwiseOperation('bookTags.list')(ctx(), { id: 1776 }),
+		).rejects.toThrow('did not match its documented schema');
 	});
 });

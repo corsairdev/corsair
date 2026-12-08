@@ -4,6 +4,7 @@ import type { ReadwiseContext } from './index';
 import { readwise } from './index';
 import {
 	matchReadwiseWebhook,
+	ReadwiseHighlightCreatedSchema,
 	readwiseWebhooksNested,
 	secretsOf,
 	verifyReadwiseSecret,
@@ -510,6 +511,10 @@ describe('Test Endpoint', () => {
 		await expect(
 			handler(ctxWith(LIVE_SECRET), { payload: {}, headers, rawBody: '' }),
 		).resolves.toEqual({ success: true, data: {} });
+		// A framework that parsed the empty body to {} reaches processWebhook as '{}'.
+		await expect(
+			handler(ctxWith(LIVE_SECRET), { payload: {}, headers, rawBody: '{}' }),
+		).resolves.toEqual({ success: true, data: {} });
 		await expect(
 			handler(ctxWith(LIVE_SECRET), {
 				payload: highlightCreated,
@@ -517,6 +522,17 @@ describe('Test Endpoint', () => {
 				rawBody: JSON.stringify(highlightCreated),
 			}),
 		).resolves.toMatchObject({ success: false, statusCode: 400 });
+	});
+});
+
+describe('schemas', () => {
+	it("keeps each event's own field types", () => {
+		const { secret: _secret, ...data } = highlightCreated;
+		const parsed = ReadwiseHighlightCreatedSchema.parse(data);
+		// Type-checked: a highlight's id is a number and its text a string.
+		const id: number = parsed.id;
+		const text: string = parsed.text;
+		expect([typeof id, typeof text]).toEqual(['number', 'string']);
 	});
 });
 

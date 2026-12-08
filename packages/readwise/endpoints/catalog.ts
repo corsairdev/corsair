@@ -215,7 +215,7 @@ export const readwiseEndpointMeta = {
 	'highlights.export': {
 		riskLevel: 'read',
 		description:
-			"Pulls the account's highlights grouped by book, every field included. Page through with `pageCursor` until `nextPageCursor` is null; later, pass `updatedAfter` (the time of the last pull) to get only what changed, and `includeDeleted: true` to learn about deletions. All dates are UTC.",
+			"Pulls the account's highlights grouped by book, every field included. Page through with `pageCursor` until `nextPageCursor` is null; later, pass `updatedAfter` to get only what changed, and `includeDeleted: true` to learn about deletions. For `updatedAfter`, note the time before the first page request of a pull and keep it only once every page has arrived: a highlight changed during the pull then comes back next time, so upsert by `id`. All dates are UTC.",
 	},
 	'highlights.get': {
 		riskLevel: 'read',
