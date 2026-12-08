@@ -144,10 +144,10 @@ export function judgeme<const T extends JudgeMePluginOptions>(
 		keyBuilder: async (ctx: JudgeMeKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				const signingKey =
-					(await tryGetStoredKey(() => ctx.keys?.get_api_key())) ??
 					(!ctx.tenantId || ctx.tenantId === 'default'
 						? options.key
-						: undefined);
+						: undefined) ??
+					(await tryGetStoredKey(() => ctx.keys?.get_api_key()));
 				if (!signingKey)
 					throw new AuthMissingError('judgeme', 'webhook_signature');
 				return signingKey;

@@ -53,6 +53,17 @@ describe('judgeme plugin', () => {
 		);
 	});
 
+	it('uses an inline webhook key only for the default tenant', async () => {
+		const getKey = keyBuilderOf(judgeme({ key: 'inline-fixture' }));
+		const keys = { get_api_key: async () => 'stored-fixture' };
+		await expect(
+			getKey({ tenantId: 'default', keys }, 'webhook'),
+		).resolves.toBe('inline-fixture');
+		await expect(getKey({ tenantId: 'shop-b', keys }, 'webhook')).resolves.toBe(
+			'stored-fixture',
+		);
+	});
+
 	it('reads the stored key', async () => {
 		const plugin = judgeme({ shopDomain: 'fixture.myshopify.com' });
 		await expect(
