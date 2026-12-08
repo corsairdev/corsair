@@ -480,6 +480,7 @@ export const BaseProviders = [
 	'magicpatterns',
 	'mailbluster',
 	'mailboxlayer',
+	'mailboxvalidator',
 	'mailcheck',
 	'mailchimp',
 	'mailcoach',
@@ -1360,6 +1361,7 @@ export const ProviderDisplayNames = {
 	lusha: 'Lusha',
 	mailbluster: 'MailBluster',
 	mailboxlayer: 'MailboxLayer',
+	mailboxvalidator: 'MailboxValidator',
 	mailcheck: 'Mailcheck',
 	mailchimp: 'Mailchimp',
 	mailcoach: 'Mailcoach',
@@ -2247,6 +2249,7 @@ export type AllProviders =
 	| 'lusha'
 	| 'mailbluster'
 	| 'mailboxlayer'
+	| 'mailboxvalidator'
 	| 'mailcheck'
 	| 'mailchimp'
 	| 'mailcoach'
