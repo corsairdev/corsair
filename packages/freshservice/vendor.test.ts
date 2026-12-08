@@ -8,6 +8,19 @@ const ctx = {
 	$getAccountId: async () => '',
 } as FreshserviceContext;
 const base = 'https://example-company.freshservice.com';
+it('reads the object in a single-location response', async () => {
+	const payload = { locations: { id: 1, name: 'Head Office' } };
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(payload));
+	await expect(
+		createFreshserviceOperation('locations.get')(ctx, { id: 1 }),
+	).resolves.toEqual(payload);
+	expect(String(fetcher.mock.calls[0]?.[0])).toMatch(
+		/\/api\/v2\/locations\/1$/,
+	);
+});
+
 afterEach(() => jest.restoreAllMocks());
 
 it('requests two numbered ticket pages with the documented Basic authorization', async () => {

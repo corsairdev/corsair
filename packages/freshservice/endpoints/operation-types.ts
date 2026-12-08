@@ -110,7 +110,7 @@ export const FRESHSERVICE_OPERATION_IDS = [
 	'tasks.updateForChanges',
 	'tasks.updateForProblems',
 	'tickets.create',
-	'tickets.createChildTicket',
+	'tickets.createChild',
 	'tickets.createRequestedItems',
 	'tickets.delete',
 	'tickets.demote',
@@ -821,7 +821,7 @@ export type FreshserviceOperationInputs = {
 			display_id?: number;
 		};
 	};
-	'tickets.createChildTicket': {
+	'tickets.createChild': {
 		parent_id: number;
 		description?: string;
 		subject?: string;
@@ -2122,10 +2122,10 @@ export type FreshserviceOperationOutputs = {
 		success: true;
 	};
 	'locations.get': {
-		locations?: Array<{
+		locations?: {
 			id?: number | null;
 			name?: string | null;
-		}> | null;
+		} | null;
 	};
 	'locations.list': {
 		locations?: Array<{
@@ -3097,7 +3097,7 @@ export type FreshserviceOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'tickets.createChildTicket': {
+	'tickets.createChild': {
 		ticket?: {
 			cc_emails?: Array<string> | null;
 			fwd_emails?: Array<FreshserviceJsonValue> | null;

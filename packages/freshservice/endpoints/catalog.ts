@@ -147,7 +147,7 @@ export const freshserviceEndpointsNested = {
 	},
 	tickets: {
 		create: op('tickets.create'),
-		createChildTicket: op('tickets.createChildTicket'),
+		createChild: op('tickets.createChild'),
 		createRequestedItems: op('tickets.createRequestedItems'),
 		delete: op('tickets.delete'),
 		demote: op('tickets.demote'),
@@ -271,9 +271,7 @@ export const freshserviceEndpointSchemas = {
 	'tasks.updateForChanges': freshserviceSchemaEntry('tasks.updateForChanges'),
 	'tasks.updateForProblems': freshserviceSchemaEntry('tasks.updateForProblems'),
 	'tickets.create': freshserviceSchemaEntry('tickets.create'),
-	'tickets.createChildTicket': freshserviceSchemaEntry(
-		'tickets.createChildTicket',
-	),
+	'tickets.createChild': freshserviceSchemaEntry('tickets.createChild'),
 	'tickets.createRequestedItems': freshserviceSchemaEntry(
 		'tickets.createRequestedItems',
 	),
@@ -701,7 +699,7 @@ export const freshserviceEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Create a Ticket in Freshservice.',
 	},
-	'tickets.createChildTicket': {
+	'tickets.createChild': {
 		riskLevel: 'destructive',
 		description: 'Create a Child Ticket',
 	},

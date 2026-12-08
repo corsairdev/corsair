@@ -109,7 +109,7 @@ pnpm add @corsair-dev/freshservice
 | `tasks.updateForChanges` | `freshservice.api.tasks.updateForChanges` | `write` | Update a Task in Freshservice. |
 | `tasks.updateForProblems` | `freshservice.api.tasks.updateForProblems` | `write` | Update a Task in Freshservice. |
 | `tickets.create` | `freshservice.api.tickets.create` | `destructive` | Create a Ticket in Freshservice. |
-| `tickets.createChildTicket` | `freshservice.api.tickets.createChildTicket` | `destructive` | Create a Child Ticket |
+| `tickets.createChild` | `freshservice.api.tickets.createChild` | `destructive` | Create a Child Ticket |
 | `tickets.createRequestedItems` | `freshservice.api.tickets.createRequestedItems` | `write` | Add Catalog Item to Existing Service Request |
 | `tickets.delete` | `freshservice.api.tickets.delete` | `destructive` | Delete a Ticket in Freshservice. |
 | `tickets.demote` | `freshservice.api.tickets.demote` | `write` | Demote an incident from a major incident |
