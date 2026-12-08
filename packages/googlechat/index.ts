@@ -25,8 +25,8 @@ import {
 } from './webhooks';
 
 const authConfig = {
-	oauth_2: { account: ['pubsub_subscription'] },
-	managed: { account: ['pubsub_subscription'] },
+	oauth_2: { account: ['events_subscription'] },
+	managed: { account: ['events_subscription'] },
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://oauth2.googleapis.com/token';
 const defaultAuthType = 'oauth_2' as const;
@@ -38,7 +38,7 @@ export type GoogleChatPluginOptions = {
 	hooks?: GoogleChatPlugin<GoogleChatPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
-	pubsub?: import('./webhooks').PubSubResolver;
+	pubsub?: import('./webhooks').EventsSubscriptionResolver;
 	webhookHooks?: GoogleChatPlugin<GoogleChatPluginOptions>['webhookHooks'];
 };
 

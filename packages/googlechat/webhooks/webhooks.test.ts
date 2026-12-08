@@ -18,6 +18,14 @@ const other = {
 	serviceAccountEmail: 'other-push@other-project.iam.gserviceaccount.com',
 	subscription: 'projects/other-project/subscriptions/chat-push',
 };
+// Workspace Events subscriptions (`ce-source`): one per space each tenant subscribed to.
+const ACME_EVENTS = 'subscriptions/chat-spaces-czpBQUFBem16azdYVQ';
+const ACME_SECOND_EVENTS = 'subscriptions/chat-spaces-czpBQUFBNFhvRWs4';
+const GLOBEX_EVENTS = 'subscriptions/chat-spaces-czpBQUFBdFRxUk1z';
+const owned: Record<string, string[]> = {
+	acme: [ACME_EVENTS, ACME_SECOND_EVENTS],
+	globex: [GLOBEX_EVENTS],
+};
 const encode = (value: unknown) =>
 	Buffer.from(JSON.stringify(value)).toString('base64url');
 
@@ -64,14 +72,14 @@ function delivery(
 	type: string,
 	data: unknown,
 	subscription = pubsub.subscription,
+	events = ACME_EVENTS,
 ) {
 	return {
 		message: {
 			attributes: {
 				'ce-datacontenttype': 'application/json',
 				'ce-id': 'spaces/AAAAzmzk7XU/spaceEvents/MTY5NDEyMjI1NjI2MDEyNw',
-				'ce-source':
-					'//workspaceevents.googleapis.com/subscriptions/chat-spaces-czpBQUFBem16azdYVQ',
+				'ce-source': `//workspaceevents.googleapis.com/${events}`,
 				'ce-specversion': '1.0',
 				'ce-subject': '//chat.googleapis.com/spaces/AAAAzmzk7XU',
 				'ce-time': '2023-09-07T21:37:53.274191Z',
@@ -79,8 +87,7 @@ function delivery(
 			},
 			data: Buffer.from(JSON.stringify(data)).toString('base64'),
 			messageId: '8814962838392614',
-			orderingKey:
-				'//workspaceevents.googleapis.com/subscriptions/chat-spaces-czpBQUFBem16azdYVQ',
+			orderingKey: `//workspaceevents.googleapis.com/${events}`,
 			publishTime: '2023-09-07T21:37:53.713Z',
 		},
 		subscription,
@@ -88,12 +95,16 @@ function delivery(
 }
 
 type Ctx = Parameters<typeof webhooks.messages.created.handler>[0];
+// One push subscription for every tenant (as Hub runs it), except `other`, a tenant on its own Pub/Sub project.
+const resolver = (tenant: string | undefined, events: string) =>
+	tenant === 'other'
+		? other
+		: owned[tenant ?? '']?.includes(events)
+			? pubsub
+			: undefined;
 const ctx = {
 	tenantId: 'acme',
-	options: {
-		pubsub: (tenant: string | undefined) =>
-			tenant === 'acme' ? pubsub : other,
-	},
+	options: { pubsub: resolver },
 } as unknown as Ctx;
 
 afterEach(() => jest.restoreAllMocks());
@@ -120,6 +131,7 @@ it('accepts an authenticated push, decodes the event data and keeps the CloudEve
 		statusCode: 200,
 		data: {
 			subscription: pubsub.subscription,
+			eventsSubscription: ACME_EVENTS,
 			messageId: '8814962838392614',
 			publishTime: '2023-09-07T21:37:53.713Z',
 			type: 'google.workspace.chat.message.v1.created',
@@ -235,31 +247,73 @@ it('matches every documented Chat and subscription lifecycle type and nothing el
 	);
 });
 
-it('routes each push subscription to its own account link', () => {
-	expect(
-		pluginTenantWebhookMatcher({
-			body: delivery('google.workspace.chat.space.v1.updated', {}),
-			headers: {},
-		}),
-	).toEqual({
-		linkType: 'pubsub_subscription',
-		externalId: pubsub.subscription,
+it('routes two tenants on one push subscription by their own Workspace Events subscriptions', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => keys('google-key-1'));
+	const headers = { authorization: `Bearer ${token()}` };
+	const type = 'google.workspace.chat.message.v1.created';
+	const acme = delivery(type, messageData, pubsub.subscription, ACME_EVENTS);
+	const acmeSecond = delivery(
+		type,
+		messageData,
+		pubsub.subscription,
+		ACME_SECOND_EVENTS,
+	);
+	const globex = delivery(
+		type,
+		messageData,
+		pubsub.subscription,
+		GLOBEX_EVENTS,
+	);
+	// Same push subscription, three links: the tenant's own subscription decides.
+	expect(pluginTenantWebhookMatcher({ body: acme, headers })).toEqual({
+		linkType: 'events_subscription',
+		externalId: ACME_EVENTS,
 	});
 	expect(
-		pluginTenantWebhookMatcher({
-			body: JSON.stringify(
-				delivery(
-					'google.workspace.chat.space.v1.updated',
-					{},
-					other.subscription,
-				),
-			),
-			headers: {},
-		}),
+		pluginTenantWebhookMatcher({ body: JSON.stringify(acmeSecond), headers }),
 	).toEqual({
-		linkType: 'pubsub_subscription',
-		externalId: other.subscription,
+		linkType: 'events_subscription',
+		externalId: ACME_SECOND_EVENTS,
 	});
+	expect(pluginTenantWebhookMatcher({ body: globex, headers })).toEqual({
+		linkType: 'events_subscription',
+		externalId: GLOBEX_EVENTS,
+	});
+	const globexCtx = { ...ctx, tenantId: 'globex' } as Ctx;
+	await expect(
+		webhooks.messages.created.handler(ctx, { headers, payload: acmeSecond }),
+	).resolves.toMatchObject({
+		success: true,
+		data: { eventsSubscription: ACME_SECOND_EVENTS },
+	});
+	await expect(
+		webhooks.messages.created.handler(globexCtx, { headers, payload: globex }),
+	).resolves.toMatchObject({
+		success: true,
+		data: { eventsSubscription: GLOBEX_EVENTS },
+	});
+	// A valid push token does not let one tenant receive another tenant's events.
+	await expect(
+		webhooks.messages.created.handler(globexCtx, { headers, payload: acme }),
+	).resolves.toEqual({
+		success: false,
+		statusCode: 400,
+		error: 'Invalid Google Chat event delivery',
+	});
+	// No Workspace Events source: nothing to route by, and refused.
+	const unsourced = delivery(type, messageData);
+	unsourced.message.attributes['ce-source'] =
+		'//pubsub.googleapis.com/projects/acme-chat-events/topics/chat-events';
+	expect(pluginTenantWebhookMatcher({ body: unsourced, headers })).toBeNull();
+	await expect(
+		webhooks.messages.created.handler(ctx, {
+			headers,
+			payload: unsourced,
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({ success: false, statusCode: 400 });
 });
 
 it('accepts a Hub-verified delivery with no local verifier and rejects data that is not base64 JSON', async () => {

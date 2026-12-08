@@ -5,13 +5,26 @@ import type {
 } from 'corsair/core';
 import { z } from 'zod';
 import type { GoogleChatContext } from '../index';
+import type { PubSubOptions } from './pubsub-auth';
 import { verifyPubSub } from './pubsub-auth';
 
-export type { PubSubResolver } from './pubsub-auth';
+/**
+ * Given the tenant a delivery reached and the Workspace Events subscription
+ * it came from (`subscriptions/ID`, the CloudEvent's `ce-source`), returns the
+ * Pub/Sub push identity to verify, or undefined when that tenant did not
+ * create that subscription. The push subscription in the result is only the
+ * channel (JWT audience and service account): Hub may share it across tenants.
+ */
+export type EventsSubscriptionResolver = (
+	tenantId: string | undefined,
+	eventsSubscription: string,
+) => PubSubOptions | undefined | Promise<PubSubOptions | undefined>;
 
 // Google Workspace Events delivers Chat events to a Cloud Pub/Sub topic as CloudEvents.
 // An authenticated push subscription forwards each one wrapped as
-// { message: { attributes: { 'ce-type', 'ce-subject', ... }, data: base64(JSON) }, subscription }.
+// { message: { attributes: { 'ce-type', 'ce-source', ... }, data: base64(JSON) }, subscription }.
+// `ce-source` names the Workspace Events subscription that produced the event, which belongs to
+// one tenant; the Pub/Sub push subscription (`subscription`) is only the delivery channel.
 // https://developers.google.com/workspace/events#structure
 // https://developers.google.com/workspace/events/guides/events-chat
 
@@ -46,9 +59,21 @@ const envelope = z.looseObject({
 
 type Envelope = z.infer<typeof envelope>;
 
+/** `//workspaceevents.googleapis.com/subscriptions/ID`, the `ce-source` of every Chat and lifecycle event. */
+const EVENTS_SOURCE =
+	/^\/\/workspaceevents\.googleapis\.com\/(subscriptions\/[A-Za-z0-9_-]+)$/;
+
+/** The Workspace Events subscription (`subscriptions/ID`) a delivery came from. */
+function eventsSubscriptionOf(push: Envelope): string | undefined {
+	return EVENTS_SOURCE.exec(push.message.attributes['ce-source'] ?? '')?.[1];
+}
+
 /** The CloudEvent carried by one Pub/Sub delivery, with its `data` decoded from base64 JSON. */
 const chatEvent = z.looseObject({
+	/** The Pub/Sub push subscription that delivered the event. */
 	subscription: z.string(),
+	/** The Workspace Events subscription that produced it (`subscriptions/ID`). */
+	eventsSubscription: z.string(),
 	messageId: z.string(),
 	publishTime: z.string().nullish(),
 	type: z.string(),
@@ -80,13 +105,17 @@ function decodeData(
 	}
 }
 
-function toEvent(push: Envelope): GoogleChatEvent | undefined {
+function toEvent(
+	push: Envelope,
+	eventsSubscription: string,
+): GoogleChatEvent | undefined {
 	const data = decodeData(push.message.data);
 	if (!data) return undefined;
 	const attributes = push.message.attributes;
 	const type = attributes['ce-type'];
 	return {
 		subscription: push.subscription,
+		eventsSubscription,
 		messageId: push.message.messageId,
 		publishTime: push.message.publishTime ?? null,
 		type,
@@ -124,8 +153,12 @@ function createWebhook(
 		match: (request) => accepted.has(typeOf(request) ?? ''),
 		handler: async (ctx, request) => {
 			const push = envelope.safeParse(request.payload);
+			const eventsSubscription = push.success
+				? eventsSubscriptionOf(push.data)
+				: undefined;
 			if (
 				!push.success ||
+				!eventsSubscription ||
 				!accepted.has(push.data.message.attributes['ce-type'])
 			) {
 				return {
@@ -135,9 +168,11 @@ function createWebhook(
 				};
 			}
 			if (!request.hubVerified) {
+				// The tenant must own the Workspace Events subscription; the push
+				// subscription and its token only prove the delivery came from Pub/Sub.
 				const expected = await ctx.options.pubsub?.(
 					ctx.tenantId,
-					push.data.subscription,
+					eventsSubscription,
 				);
 				if (!expected || push.data.subscription !== expected.subscription) {
 					return {
@@ -154,7 +189,7 @@ function createWebhook(
 					};
 				}
 			}
-			const event = toEvent(push.data);
+			const event = toEvent(push.data, eventsSubscription);
 			if (!event) {
 				return {
 					success: false,
@@ -282,9 +317,18 @@ export function pluginWebhookMatcher(request: RawWebhookRequest) {
 	return knownTypes.has(typeOf(request) ?? '');
 }
 
+/**
+ * Routes a delivery by the Workspace Events subscription in `ce-source`, which
+ * one tenant created, never by the Pub/Sub push subscription, which Hub may
+ * share across tenants. Each subscription a tenant creates is one
+ * `events_subscription` link, so a tenant can have several.
+ */
 export function pluginTenantWebhookMatcher(request: RawWebhookRequest) {
 	const push = envelope.safeParse(readPayload(request));
-	return push.success
-		? { linkType: 'pubsub_subscription', externalId: push.data.subscription }
+	const eventsSubscription = push.success
+		? eventsSubscriptionOf(push.data)
+		: undefined;
+	return eventsSubscription
+		? { linkType: 'events_subscription', externalId: eventsSubscription }
 		: null;
 }
