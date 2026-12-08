@@ -193,8 +193,8 @@ export type RaindropRaindrop = {
 	broken?: boolean | null;
 	/** The permanent copy: `status` (`ready`, `retry`, `failed`, `invalid-origin`, `invalid-timeout` or `invalid-size`), `size`, `created`. */
 	cache?: Record<string, RaindropJsonValue> | null;
-	/** The original author (`_id`, `fullName`) when someone else created it in a shared collection. */
-	creatorRef?: Record<string, RaindropJsonValue> | null;
+	/** The original author: `{ _id, fullName }`, or just the user id in raindrops.createMany answers. */
+	creatorRef?: (Record<string, RaindropJsonValue> | number) | null;
 	/** An uploaded file: `name`, `size`, `type`. */
 	file?: Record<string, RaindropJsonValue> | null;
 	/** Marked as favorite. */
