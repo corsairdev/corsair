@@ -396,9 +396,17 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
 			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string') visit(entry, depth + 1, secret);
-				else if (typeof File !== 'undefined' && entry instanceof File) {
+			value.forEach((entry, name) => {
+				if (typeof entry === 'string') {
+					visit(entry, depth + 1, secret);
+					if (name === 'keyvalues') {
+						try {
+							visit(JSON.parse(entry), depth + 1, true);
+						} catch {
+							// The encoded field value is already covered.
+						}
+					}
+				} else if (typeof File !== 'undefined' && entry instanceof File) {
 					visit(entry.name, depth + 1, secret);
 				}
 			});

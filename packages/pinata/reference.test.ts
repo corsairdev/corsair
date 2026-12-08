@@ -190,3 +190,34 @@ it('rejects a malformed returned API credential', async () => {
 		/did not match its documented schema/,
 	);
 });
+
+it('redacts upload metadata values echoed individually by Pinata', async () => {
+	const value = 'private-customer-reference';
+	const request = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message: `Rejected metadata value ${value}` },
+				{ status: 400 },
+			),
+		);
+	const result = await api.files
+		.upload({
+			file: { base64: 'aGVsbG8=', filename: 'hello.txt' },
+			keyvalues: { customer: value },
+		})
+		.catch((error: unknown) => error);
+	expect(request).toHaveBeenCalledWith(
+		'https://uploads.pinata.cloud/v3/files',
+		expect.objectContaining({ method: 'POST', body: expect.any(FormData) }),
+	);
+	expect((request.mock.calls[0]?.[1]?.body as FormData).get('keyvalues')).toBe(
+		JSON.stringify({ customer: value }),
+	);
+	expect(result).toBeInstanceOf(ApiError);
+	expect(result).toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Rejected metadata value [REDACTED]'),
+	});
+	expect(JSON.stringify(result)).not.toContain(value);
+});
