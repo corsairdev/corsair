@@ -20,13 +20,10 @@ it('uses BambooHR bracket parameters for employee filters and cursor pagination'
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValue(Response.json({ data: [] }));
 	try {
-		await createBambooHROperation('employees.list')(
-			apiContext,
-			{
-				filter: { ids: [123, 124], firstName: 'Taylor' },
-				page: { after: 'opaque', limit: 3 },
-			},
-		);
+		await createBambooHROperation('employees.list')(apiContext, {
+			filter: { ids: [123, 124], firstName: 'Taylor' },
+			page: { after: 'opaque', limit: 3 },
+		});
 		const url = new URL(String(fetch.mock.calls[0]?.[0]));
 		expect(url.origin).toBe('https://example-company.bamboohr.com');
 		expect(url.pathname).toBe('/api/v1/employees');
