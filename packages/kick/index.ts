@@ -186,9 +186,13 @@ export function kick<const T extends KickPluginOptions>(
 						'api_key',
 						'Set the Kick application ID and secret',
 					);
-				const token = await getKickAppToken(clientId, clientSecret);
+				const token = await getKickAppToken(
+					ctx.tenantId,
+					clientId,
+					clientSecret,
+				);
 				(ctx as Record<string, unknown>)._refreshAuth = () =>
-					getKickAppToken(clientId, clientSecret, token);
+					getKickAppToken(ctx.tenantId, clientId, clientSecret, token);
 				return token;
 			}
 			if (tenantOptions.key) return tenantOptions.key;

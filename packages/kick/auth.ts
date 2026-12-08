@@ -1,4 +1,3 @@
-import { createHmac, randomBytes } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
@@ -13,43 +12,54 @@ const tokenFailure = z.object({
 	message: z.string().optional(),
 });
 type Token = { value: string; expiresAt: number };
-const tokenCacheKey = randomBytes(32);
-const tokens = new Map<string, Token>();
-const pendingTokens = new Map<string, Promise<Token>>();
+type AppCredentials = { clientId: string; clientSecret: string };
+const tokens = new Map<string, AppCredentials & Token>();
+const pendingTokens = new Map<
+	string,
+	AppCredentials & { token: Promise<Token> }
+>();
 
 export async function getKickAppToken(
+	tenantId: string,
 	clientId: string,
 	clientSecret: string,
 	rejected?: string,
 ): Promise<string> {
-	const id = createHmac('sha256', tokenCacheKey)
-		.update(JSON.stringify([clientId, clientSecret]))
-		.digest('hex');
-	const active = tokens.get(id);
-	if (active && active.expiresAt > Date.now() && active.value !== rejected)
+	const active = tokens.get(tenantId);
+	if (
+		active?.clientId === clientId &&
+		active.clientSecret === clientSecret &&
+		active.expiresAt > Date.now() &&
+		active.value !== rejected
+	)
 		return active.value;
-	const inFlight = pendingTokens.get(id);
-	if (inFlight) return (await inFlight).value;
-	tokens.delete(id);
-	const pending = exchange(clientId, clientSecret);
-	pendingTokens.set(id, pending);
+	const inFlight = pendingTokens.get(tenantId);
+	if (inFlight?.clientId === clientId && inFlight.clientSecret === clientSecret)
+		return (await inFlight.token).value;
+	tokens.delete(tenantId);
+	const pending = {
+		clientId,
+		clientSecret,
+		token: exchange(clientId, clientSecret),
+	};
+	pendingTokens.set(tenantId, pending);
 	try {
-		const token = await pending;
-		if (tokens.size >= 128) {
-			const oldest = tokens.keys().next().value;
-			if (oldest !== undefined) tokens.delete(oldest);
+		const token = await pending.token;
+		if (pendingTokens.get(tenantId) === pending) {
+			if (tokens.size >= 128) {
+				const oldest = tokens.keys().next().value;
+				if (oldest !== undefined) tokens.delete(oldest);
+			}
+			tokens.set(tenantId, { ...token, clientId, clientSecret });
 		}
-		tokens.set(id, token);
 		return token.value;
 	} finally {
-		if (pendingTokens.get(id) === pending) pendingTokens.delete(id);
+		if (pendingTokens.get(tenantId) === pending) pendingTokens.delete(tenantId);
 	}
 }
 
-export function invalidateKickAppToken(token: string) {
-	for (const [id, active] of tokens) {
-		if (active.value === token) tokens.delete(id);
-	}
+export function invalidateKickAppToken(tenantId: string, token: string) {
+	if (tokens.get(tenantId)?.value === token) tokens.delete(tenantId);
 }
 
 async function exchange(

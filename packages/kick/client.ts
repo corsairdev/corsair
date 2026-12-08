@@ -43,6 +43,7 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type KickCallContext = {
 	key: string;
+	tenantId?: string;
 };
 
 /**
@@ -178,7 +179,8 @@ export async function makeKickRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			if (error.status === 401) invalidateKickAppToken(ctx.key);
+			if (error.status === 401)
+				invalidateKickAppToken(ctx.tenantId ?? 'default', ctx.key);
 			throw withoutRequestData(error, ctx.key, base, options.sensitive);
 		}
 		throw error;
