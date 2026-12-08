@@ -15,7 +15,7 @@ pnpm add @corsair-dev/googleadsense
 | `accounts.get` | `googleadsense.api.accounts.get` | `read` | Gets information about the selected AdSense account. |
 | `accounts.getAdBlockingRecoveryTag` | `googleadsense.api.accounts.getAdBlockingRecoveryTag` | `read` | Gets the ad blocking recovery tag of an account. |
 | `accounts.list` | `googleadsense.api.accounts.list` | `read` | Lists all accounts available to this user. |
-| `accounts.listChildAccounts` | `googleadsense.api.accounts.listChildAccounts` | `read` | Lists all accounts directly managed by the given AdSense account. |
+| `accounts.listChildren` | `googleadsense.api.accounts.listChildren` | `read` | Lists all accounts directly managed by the given AdSense account. |
 | `adClients.get` | `googleadsense.api.adClients.get` | `read` | Gets the ad client from the given resource name. |
 | `adClients.getAdCode` | `googleadsense.api.adClients.getAdCode` | `read` | Gets the AdSense code for a given ad client. This returns what was previously known as the 'auto ad code'. This is only supported for ad clients with a product_code of AFC. For more information, see [About the AdSense code](https://support.google.com/adsense/answer/9274634). |
 | `adClients.list` | `googleadsense.api.adClients.list` | `read` | Lists all the ad clients available in an account. |

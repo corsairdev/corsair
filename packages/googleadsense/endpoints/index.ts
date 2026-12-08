@@ -10,7 +10,7 @@ export const endpoints = {
 			'accounts.getAdBlockingRecoveryTag',
 		),
 		list: createEndpoint('accounts.list'),
-		listChildAccounts: createEndpoint('accounts.listChildAccounts'),
+		listChildren: createEndpoint('accounts.listChildren'),
 	},
 	adClients: {
 		get: createEndpoint('adClients.get'),
@@ -66,7 +66,7 @@ export const endpointMeta = {
 		'accounts.getAdBlockingRecoveryTag',
 	),
 	'accounts.list': metaFor('accounts.list'),
-	'accounts.listChildAccounts': metaFor('accounts.listChildAccounts'),
+	'accounts.listChildren': metaFor('accounts.listChildren'),
 	'adClients.get': metaFor('adClients.get'),
 	'adClients.getAdCode': metaFor('adClients.getAdCode'),
 	'adClients.list': metaFor('adClients.list'),

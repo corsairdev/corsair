@@ -4,7 +4,7 @@ export type GoogleAdSenseEndpointInputs = {
 	'accounts.get': { name: string };
 	'accounts.getAdBlockingRecoveryTag': { name: string };
 	'accounts.list': { pageSize?: number; pageToken?: string };
-	'accounts.listChildAccounts': {
+	'accounts.listChildren': {
 		pageSize?: number;
 		pageToken?: string;
 		parent: string;
@@ -558,7 +558,7 @@ export type GoogleAdSenseEndpointOutputs = {
 	'accounts.get': Out_adsense_Account | null;
 	'accounts.getAdBlockingRecoveryTag': Out_adsense_AdBlockingRecoveryTag | null;
 	'accounts.list': Out_adsense_ListAccountsResponse | null;
-	'accounts.listChildAccounts': Out_adsense_ListChildAccountsResponse | null;
+	'accounts.listChildren': Out_adsense_ListChildAccountsResponse | null;
 	'adClients.get': Out_adsense_AdClient | null;
 	'adClients.getAdCode': Out_adsense_AdClientAdCode | null;
 	'adClients.list': Out_adsense_ListAdClientsResponse | null;
