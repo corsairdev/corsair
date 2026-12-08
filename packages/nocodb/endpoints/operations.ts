@@ -8,6 +8,42 @@ const validationOptions = z
 		validation: z.boolean().optional(),
 	})
 	.strict();
+const numberWriteOptions = z
+	.object({
+		abbreviate: z
+			.enum(['none', 'auto', 'thousand', 'million', 'billion', 'trillion'])
+			.optional(),
+		separator: z
+			.enum([
+				'locale',
+				'none_period',
+				'none_comma',
+				'comma_period',
+				'period_comma',
+				'space_period',
+				'space_comma',
+			])
+			.optional(),
+		locale_string: z.boolean().optional(),
+	})
+	.strict();
+const numberWriteField = z
+	.object({
+		type: z.literal('Number').optional(),
+		options: numberWriteOptions.optional(),
+	})
+	.passthrough();
+const decimalWriteField = z
+	.object({
+		type: z.literal('Decimal').optional(),
+		options: numberWriteOptions
+			.extend({
+				precision: z.number().min(0).max(8).optional(),
+			})
+			.optional(),
+	})
+	.passthrough();
+
 const numericPrecision = z.union([
 	z.number().int().min(0).max(8),
 	z.string().regex(/^[0-8]$/),
@@ -1533,70 +1569,8 @@ export const NocoDBOperationDefinitions = {
 													options: validationOptions.optional(),
 												})
 												.passthrough(),
-											z
-												.object({
-													type: z.literal('Number').optional(),
-													options: z
-														.object({
-															precision: numericPrecision.optional(),
-															abbreviate: z
-																.union([
-																	z.literal('none'),
-																	z.literal('auto'),
-																	z.literal('thousand'),
-																	z.literal('million'),
-																	z.literal('billion'),
-																	z.literal('trillion'),
-																])
-																.optional(),
-															separator: z
-																.union([
-																	z.literal('locale'),
-																	z.literal('none_period'),
-																	z.literal('none_comma'),
-																	z.literal('comma_period'),
-																	z.literal('period_comma'),
-																	z.literal('space_period'),
-																	z.literal('space_comma'),
-																])
-																.optional(),
-														})
-														.strict()
-														.optional(),
-												})
-												.passthrough(),
-											z
-												.object({
-													type: z.literal('Decimal').optional(),
-													options: z
-														.object({
-															abbreviate: z
-																.union([
-																	z.literal('none'),
-																	z.literal('auto'),
-																	z.literal('thousand'),
-																	z.literal('million'),
-																	z.literal('billion'),
-																	z.literal('trillion'),
-																])
-																.optional(),
-															precision: z.number().min(0).max(8).optional(),
-															separator: z
-																.union([
-																	z.literal('locale'),
-																	z.literal('none_period'),
-																	z.literal('none_comma'),
-																	z.literal('comma_period'),
-																	z.literal('period_comma'),
-																	z.literal('space_period'),
-																	z.literal('space_comma'),
-																])
-																.optional(),
-														})
-														.strict()
-														.optional(),
-												})
-												.passthrough(),
+											numberWriteField,
+											decimalWriteField,
 											z
 												.object({
 													type: z.literal('Currency').optional(),
@@ -6109,70 +6083,8 @@ export const NocoDBOperationDefinitions = {
 									options: validationOptions.optional(),
 								})
 								.passthrough(),
-							z
-								.object({
-									type: z.literal('Number').optional(),
-									options: z
-										.object({
-											precision: numericPrecision.optional(),
-											abbreviate: z
-												.union([
-													z.literal('none'),
-													z.literal('auto'),
-													z.literal('thousand'),
-													z.literal('million'),
-													z.literal('billion'),
-													z.literal('trillion'),
-												])
-												.optional(),
-											separator: z
-												.union([
-													z.literal('locale'),
-													z.literal('none_period'),
-													z.literal('none_comma'),
-													z.literal('comma_period'),
-													z.literal('period_comma'),
-													z.literal('space_period'),
-													z.literal('space_comma'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
-							z
-								.object({
-									type: z.literal('Decimal').optional(),
-									options: z
-										.object({
-											abbreviate: z
-												.union([
-													z.literal('none'),
-													z.literal('auto'),
-													z.literal('thousand'),
-													z.literal('million'),
-													z.literal('billion'),
-													z.literal('trillion'),
-												])
-												.optional(),
-											precision: z.number().min(0).max(8).optional(),
-											separator: z
-												.union([
-													z.literal('locale'),
-													z.literal('none_period'),
-													z.literal('none_comma'),
-													z.literal('comma_period'),
-													z.literal('period_comma'),
-													z.literal('space_period'),
-													z.literal('space_comma'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
+							numberWriteField,
+							decimalWriteField,
 							z
 								.object({
 									type: z.literal('Currency').optional(),
@@ -8394,40 +8306,8 @@ export const NocoDBOperationDefinitions = {
 									options: validationOptions.optional(),
 								})
 								.passthrough(),
-							z
-								.object({
-									type: z
-										.union([z.literal('Number'), z.literal('Decimal')])
-										.optional(),
-									options: z
-										.object({
-											precision: numericPrecision.optional(),
-											abbreviate: z
-												.union([
-													z.literal('none'),
-													z.literal('auto'),
-													z.literal('thousand'),
-													z.literal('million'),
-													z.literal('billion'),
-													z.literal('trillion'),
-												])
-												.optional(),
-											separator: z
-												.union([
-													z.literal('locale'),
-													z.literal('none_period'),
-													z.literal('none_comma'),
-													z.literal('comma_period'),
-													z.literal('period_comma'),
-													z.literal('space_period'),
-													z.literal('space_comma'),
-												])
-												.optional(),
-										})
-										.strict()
-										.optional(),
-								})
-								.passthrough(),
+							numberWriteField,
+							decimalWriteField,
 							z.object({ type: z.literal('JSON').optional() }).passthrough(),
 							z
 								.object({

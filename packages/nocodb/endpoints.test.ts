@@ -120,39 +120,63 @@ describe('NocoDB operation registry', () => {
 		},
 	);
 
-	it('sends field option spellings from the v3 write examples', async () => {
-		const ctx = { key: 'fixture' };
-		const fields = [
-			{ title: 'Email', type: 'Email', options: { validation: true } },
-			{
-				title: 'Currency',
-				type: 'Currency',
-				options: { locale: 'en-US', code: 'USD' },
-			},
-		];
-		const table = NocoDBOperationTestCases.find(
-			(entry) => entry.key === 'tableCreate',
-		);
-		if (!table) throw new Error('Missing table-create fixture');
-		reply(table.output);
-		const body = { title: 'Table', fields };
-		await executeNocoDBOperation(ctx, 'tableCreate', {
-			path: { baseId: 'base' },
-			body,
-		});
-		expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual(body);
-		reply({});
-		const number = {
-			title: 'Number',
-			type: 'Number',
-			options: { precision: '4' },
-		};
-		await executeNocoDBOperation(ctx, 'fieldCreate', {
-			path: { baseId: 'base', tableId: 'table' },
-			body: number,
-		});
-		expect(JSON.parse(calls[1]?.body ?? '{}')).toEqual(number);
-	});
+	it.each(['tableCreate', 'fieldCreate', 'fieldUpdate'] as const)(
+		'%s validates numeric options and sends canonical field options',
+		async (key) => {
+			const fixture = NocoDBOperationTestCases.find(
+				(entry) => entry.key === key,
+			);
+			if (!fixture) throw new Error(`Missing fixture for ${key}`);
+			reply(fixture.output);
+			const { path } = fixture.input;
+			function send(type: string, options: object) {
+				const field = { title: 'Example', type, options };
+				const body =
+					key === 'tableCreate' ? { title: 'Table', fields: [field] } : field;
+				return executeNocoDBOperation({ key: 'fixture' }, key, { path, body });
+			}
+			for (const precision of [4, '4']) {
+				await expect(send('Number', { precision })).rejects.toThrow();
+			}
+			await expect(send('Decimal', { precision: '4' })).rejects.toThrow();
+			expect(globalThis.fetch).not.toHaveBeenCalled();
+
+			const cases: [string, object, object][] = [
+				[
+					'Number',
+					{ separator: 'locale', locale_string: true },
+					{ separator: 'locale', locale_string: true },
+				],
+				['Decimal', { precision: 4 }, { precision: 4 }],
+				[
+					'Currency',
+					{ locale: 'de-DE', code: 'EUR' },
+					{ currency_locale: 'de-DE', currency_code: 'EUR' },
+				],
+				[
+					'Currency',
+					{ code: 'USD', currency_code: 'EUR' },
+					{ currency_code: 'EUR' },
+				],
+				['Email', { validation: true }, { validate: true }],
+				['URL', { validation: false }, { validate: false }],
+				[
+					'PhoneNumber',
+					{ validation: true, validate: false },
+					{ validate: false },
+				],
+				['SingleLineText', { code: 'custom' }, { code: 'custom' }],
+			];
+			for (const [type, options, expected] of cases) {
+				await send(type, options);
+				const wire = JSON.parse(calls[calls.length - 1]?.body ?? '{}');
+				const field = { title: 'Example', type, options: expected };
+				expect(wire).toEqual(
+					key === 'tableCreate' ? { title: 'Table', fields: [field] } : field,
+				);
+			}
+		},
+	);
 
 	it.each(['.', '..'])(
 		'rejects reserved segment %s before fetching',

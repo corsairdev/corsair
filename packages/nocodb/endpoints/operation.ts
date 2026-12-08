@@ -1,4 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import { asRecord } from 'corsair/core';
 import type { NocoDBRequestConfig } from '../client';
 import { makeNocoDBRequest } from '../client';
 import type { NocoDBContext } from '../index';
@@ -15,6 +16,42 @@ export type NocoDBCallContext = {
 	key?: string;
 	options?: NocoDBRequestConfig;
 };
+
+function normalizeFieldWrite(field: object): object {
+	const entry = asRecord(field);
+	const options = asRecord(entry?.options);
+	if (!entry || !options) return field;
+	if (entry.type === 'Currency') {
+		const { code, locale, ...canonical } = options;
+		if (code !== undefined) canonical.currency_code ??= code;
+		if (locale !== undefined) canonical.currency_locale ??= locale;
+		return { ...entry, options: canonical };
+	}
+	if (
+		entry.type === 'Email' ||
+		entry.type === 'PhoneNumber' ||
+		entry.type === 'URL'
+	) {
+		const { validation, ...canonical } = options;
+		if (validation !== undefined) canonical.validate ??= validation;
+		return { ...entry, options: canonical };
+	}
+	return field;
+}
+
+function normalizeWriteBody(
+	key: NocoDBOperationKey,
+	body: NocoDBOperationInput['body'],
+) {
+	if (key !== 'tableCreate' && key !== 'fieldCreate' && key !== 'fieldUpdate')
+		return body;
+	const entry = asRecord(body);
+	if (!entry) return body;
+	if (key !== 'tableCreate') return normalizeFieldWrite(entry);
+	return Array.isArray(entry.fields)
+		? { ...entry, fields: entry.fields.map(normalizeFieldWrite) }
+		: body;
+}
 
 async function requestNocoDBOperation(
 	context: NocoDBCallContext,
@@ -46,7 +83,7 @@ async function requestNocoDBOperation(
 			method: definition.method,
 			baseUrl: context.options?.baseUrl,
 			authHeader: context.options?.authHeader,
-			body: input.body,
+			body: normalizeWriteBody(key, input.body),
 			query: input.query,
 		},
 	);
