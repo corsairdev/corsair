@@ -7,7 +7,7 @@ import type {
 import { ApiError, request } from 'corsair/http';
 
 /**
- * TikTokAds's HTTP API (https://business-api.tiktok.com/portal/docs?id=1735713875563521). Every route takes a TikTok for Business access token in the `Access-Token` header in
+ * TikTok Ads's HTTP API (https://business-api.tiktok.com/portal/docs?id=1735713875563521). Every route takes a TikTok for Business access token in
  * the `Access-Token` header.
  */
 export const TIKTOKADS_API_BASE =
