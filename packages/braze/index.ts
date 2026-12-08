@@ -40,7 +40,7 @@ export type BrazePluginOptions = {
 	/** A Braze REST API key with the permissions needed for the operations you use. */
 	key?: string;
 	/**
-	 * Optional API base override. Defaults to https://rest.iad-01.braze.com.
+	 * Default tenant’s Braze REST instance. Defaults to https://rest.iad-01.braze.com.
 	 */
 	baseUrl?: string;
 	hooks?: InternalBrazePlugin['hooks'];

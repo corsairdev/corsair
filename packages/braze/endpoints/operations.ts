@@ -293,7 +293,7 @@ export function nextCursorFrom(
 	return value;
 }
 
-function catalogNextCursor(link: string | null): string | null {
+function linkNextCursor(link: string | null): string | null {
 	if (!link) return null;
 	const links = [...link.matchAll(/<([^>]+)>([^<]*)/g)];
 	const next = links.find((match) =>
@@ -458,13 +458,13 @@ export function createBrazeOperation<Id extends BrazeOperationId>(
 			// counting as a success.
 			decodeMaybeEmpty(id, await makeBrazeRequest(ctx, request));
 			response = { success: true };
-		} else if (id === 'catalogItems.list') {
+		} else if (operation.linkCursor) {
 			const page = await makeBrazeHeaderPagedRequest(ctx, request, 'link');
 			response =
 				typeof page.body === 'object' &&
 				page.body !== null &&
 				!Array.isArray(page.body)
-					? { ...page.body, nextCursor: catalogNextCursor(page.header) }
+					? { ...page.body, nextCursor: linkNextCursor(page.header) }
 					: page.body;
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;

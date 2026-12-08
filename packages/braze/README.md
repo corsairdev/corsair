@@ -57,8 +57,8 @@ pnpm add @corsair-dev/braze
 | `catalogs.deleteField` | `braze.api.catalogs.deleteField` | `destructive` | Delete catalog field. |
 | `catalogs.deleteSelection` | `braze.api.catalogs.deleteSelection` | `destructive` | Delete catalog selection. |
 | `catalogs.list` | `braze.api.catalogs.list` | `read` | List catalogs in Braze. |
-| `cdi.getSyncStatus` | `braze.api.cdi.getSyncStatus` | `read` | List job sync status. |
 | `cdi.listIntegrations` | `braze.api.cdi.listIntegrations` | `read` | List integrations in Braze. |
+| `cdi.listJobSyncStatuses` | `braze.api.cdi.listJobSyncStatuses` | `read` | List job sync status. |
 | `cdi.sync` | `braze.api.cdi.sync` | `destructive` | Trigger a sync in Braze. |
 | `contentBlocks.create` | `braze.api.contentBlocks.create` | `write` | Create a Content Block. |
 | `contentBlocks.get` | `braze.api.contentBlocks.get` | `read` | Get Content Block information. |
@@ -67,7 +67,7 @@ pnpm add @corsair-dev/braze
 | `contentBlocks.listTranslations` | `braze.api.contentBlocks.listTranslations` | `read` | View all translations for a Content Block. |
 | `contentBlocks.replaceTranslations` | `braze.api.contentBlocks.replaceTranslations` | `write` | Update translation in a Content Block. |
 | `contentBlocks.update` | `braze.api.contentBlocks.update` | `write` | Update a Content Block. |
-| `customAttributes.get` | `braze.api.customAttributes.get` | `read` | Export custom attributes. |
+| `customAttributes.list` | `braze.api.customAttributes.list` | `read` | Export custom attributes. |
 | `dataObjects.create` | `braze.api.dataObjects.create` | `write` | Create data object in Braze. |
 | `dataObjects.createObjectRelationships` | `braze.api.dataObjects.createObjectRelationships` | `write` | Create object relationship. |
 | `dataObjects.delete` | `braze.api.dataObjects.delete` | `destructive` | Delete data object in Braze. |
@@ -100,9 +100,9 @@ pnpm add @corsair-dev/braze
 | `email.removeBounce` | `braze.api.email.removeBounce` | `destructive` | Remove hard bounced emails. |
 | `email.removeSpamReport` | `braze.api.email.removeSpamReport` | `destructive` | Remove email addresses from spam list. |
 | `email.updateStatus` | `braze.api.email.updateStatus` | `destructive` | Change email subscription status. |
-| `events.get` | `braze.api.events.get` | `read` | Export custom events. |
 | `events.list` | `braze.api.events.list` | `read` | Export custom events list. |
 | `events.listDataSeries` | `braze.api.events.listDataSeries` | `read` | Export custom events analytics. |
+| `events.listDetails` | `braze.api.events.listDetails` | `read` | Export custom events. |
 | `kpi.listDauDataSeries` | `braze.api.kpi.listDauDataSeries` | `read` | Export daily active users by date. |
 | `kpi.listMauDataSeries` | `braze.api.kpi.listMauDataSeries` | `read` | Export monthly active users for last 30 days. |
 | `kpi.listNewUsersDataSeries` | `braze.api.kpi.listNewUsersDataSeries` | `read` | Export daily new users by date. |
@@ -150,7 +150,7 @@ pnpm add @corsair-dev/braze
 | `users.exportGlobalControlGroup` | `braze.api.users.exportGlobalControlGroup` | `read` | Export user profile by Global Control Group. |
 | `users.exportIds` | `braze.api.users.exportIds` | `read` | Export user profile by identifier. |
 | `users.exportSegment` | `braze.api.users.exportSegment` | `read` | Export user profile by segment. |
-| `users.identify` | `braze.api.users.identify` | `write` | ## Case sensitivity The `alias_name` field is case-sensitive. |
+| `users.identify` | `braze.api.users.identify` | `destructive` | ## Case sensitivity The `alias_name` field is case-sensitive. |
 | `users.merge` | `braze.api.users.merge` | `destructive` | Merge users in Braze. |
 | `users.removeExternalIds` | `braze.api.users.removeExternalIds` | `destructive` | Remove external ID in Braze. |
 | `users.renameExternalIds` | `braze.api.users.renameExternalIds` | `destructive` | ## How renaming works When you call this endpoint, it assigns a new primary `external_id` to a user profile while simultaneously converting the previous primary `external_id` into a deprecated external ID. |

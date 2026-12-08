@@ -79,6 +79,21 @@ describe('braze plugin', () => {
 		);
 	});
 
+	it('refuses an arbitrary stored tenant domain', async () => {
+		const plugin = braze();
+		const tenant = {
+			tenantId: 'workspace-eu',
+			keys: {
+				get_api_key: async () => 'tenant-rest-key',
+				get_api_domain: async () => 'https://hooks.northwind.test',
+			},
+		};
+		const key = await keyBuilderOf(plugin)(tenant, 'endpoint');
+		expect(() => baseUrlOf({ ...tenant, key, options: {} })).toThrow(
+			'documented Braze REST instance',
+		);
+	});
+
 	it('asks for a connection when no key is stored', async () => {
 		const plugin = braze();
 		await expect(

@@ -67,7 +67,7 @@ export const brazeEndpointsNested = {
 		list: op('catalogs.list'),
 	},
 	cdi: {
-		getSyncStatus: op('cdi.getSyncStatus'),
+		listJobSyncStatuses: op('cdi.listJobSyncStatuses'),
 		listIntegrations: op('cdi.listIntegrations'),
 		sync: op('cdi.sync'),
 	},
@@ -81,7 +81,7 @@ export const brazeEndpointsNested = {
 		update: op('contentBlocks.update'),
 	},
 	customAttributes: {
-		get: op('customAttributes.get'),
+		list: op('customAttributes.list'),
 	},
 	dataObjects: {
 		create: op('dataObjects.create'),
@@ -128,7 +128,7 @@ export const brazeEndpointsNested = {
 		updateStatus: op('email.updateStatus'),
 	},
 	events: {
-		get: op('events.get'),
+		listDetails: op('events.listDetails'),
 		list: op('events.list'),
 		listDataSeries: op('events.listDataSeries'),
 	},
@@ -277,7 +277,7 @@ export const brazeEndpointSchemas = {
 	'catalogs.deleteField': brazeSchemaEntry('catalogs.deleteField'),
 	'catalogs.deleteSelection': brazeSchemaEntry('catalogs.deleteSelection'),
 	'catalogs.list': brazeSchemaEntry('catalogs.list'),
-	'cdi.getSyncStatus': brazeSchemaEntry('cdi.getSyncStatus'),
+	'cdi.listJobSyncStatuses': brazeSchemaEntry('cdi.listJobSyncStatuses'),
 	'cdi.listIntegrations': brazeSchemaEntry('cdi.listIntegrations'),
 	'cdi.sync': brazeSchemaEntry('cdi.sync'),
 	'contentBlocks.create': brazeSchemaEntry('contentBlocks.create'),
@@ -293,7 +293,7 @@ export const brazeEndpointSchemas = {
 		'contentBlocks.replaceTranslations',
 	),
 	'contentBlocks.update': brazeSchemaEntry('contentBlocks.update'),
-	'customAttributes.get': brazeSchemaEntry('customAttributes.get'),
+	'customAttributes.list': brazeSchemaEntry('customAttributes.list'),
 	'dataObjects.create': brazeSchemaEntry('dataObjects.create'),
 	'dataObjects.createObjectRelationships': brazeSchemaEntry(
 		'dataObjects.createObjectRelationships',
@@ -350,7 +350,7 @@ export const brazeEndpointSchemas = {
 	'email.removeBounce': brazeSchemaEntry('email.removeBounce'),
 	'email.removeSpamReport': brazeSchemaEntry('email.removeSpamReport'),
 	'email.updateStatus': brazeSchemaEntry('email.updateStatus'),
-	'events.get': brazeSchemaEntry('events.get'),
+	'events.listDetails': brazeSchemaEntry('events.listDetails'),
 	'events.list': brazeSchemaEntry('events.list'),
 	'events.listDataSeries': brazeSchemaEntry('events.listDataSeries'),
 	'kpi.listDauDataSeries': brazeSchemaEntry('kpi.listDauDataSeries'),
@@ -641,7 +641,7 @@ export const brazeEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List catalogs in Braze.',
 	},
-	'cdi.getSyncStatus': {
+	'cdi.listJobSyncStatuses': {
 		riskLevel: 'read',
 		description: 'List job sync status.',
 	},
@@ -683,7 +683,7 @@ export const brazeEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update a Content Block.',
 	},
-	'customAttributes.get': {
+	'customAttributes.list': {
 		riskLevel: 'read',
 		description: 'Export custom attributes.',
 	},
@@ -825,7 +825,7 @@ export const brazeEndpointMeta = {
 		irreversible: true,
 		description: 'Change email subscription status.',
 	},
-	'events.get': {
+	'events.listDetails': {
 		riskLevel: 'read',
 		description: 'Export custom events.',
 	},

@@ -58,7 +58,7 @@ export const BRAZE_OPERATION_IDS = [
 	'catalogs.deleteField',
 	'catalogs.deleteSelection',
 	'catalogs.list',
-	'cdi.getSyncStatus',
+	'cdi.listJobSyncStatuses',
 	'cdi.listIntegrations',
 	'cdi.sync',
 	'contentBlocks.create',
@@ -68,7 +68,7 @@ export const BRAZE_OPERATION_IDS = [
 	'contentBlocks.listTranslations',
 	'contentBlocks.replaceTranslations',
 	'contentBlocks.update',
-	'customAttributes.get',
+	'customAttributes.list',
 	'dataObjects.create',
 	'dataObjects.createObjectRelationships',
 	'dataObjects.delete',
@@ -101,7 +101,7 @@ export const BRAZE_OPERATION_IDS = [
 	'email.removeBounce',
 	'email.removeSpamReport',
 	'email.updateStatus',
-	'events.get',
+	'events.listDetails',
 	'events.list',
 	'events.listDataSeries',
 	'kpi.listDauDataSeries',
@@ -1976,6 +1976,8 @@ export type BrazeBraze18Integration = {
 export type BrazeBraze18IntegrationListResponse = {
 	results?: Array<BrazeBraze18Integration> | null;
 	message?: string | null;
+	/** Cursor from the Link header, or null on the last page. */
+	nextCursor: string | null;
 };
 
 export type BrazeBraze19JobSyncStatus = {
@@ -1996,6 +1998,8 @@ export type BrazeBraze19JobSyncStatus = {
 export type BrazeBraze19JobSyncStatusResponse = {
 	results?: Array<BrazeBraze19JobSyncStatus> | null;
 	message?: string | null;
+	/** Cursor from the Link header, or null on the last page. */
+	nextCursor: string | null;
 };
 
 export type BrazeBraze1CatalogFieldResponse = {
@@ -3346,6 +3350,8 @@ export type BrazeBraze63CustomAttributesResponse = {
 	/** Returns 'success' when the request completes without errors. */
 	message?: string | null;
 	attributes?: Array<BrazeBraze63CustomAttribute> | null;
+	/** Cursor from the Link header, or null on the last page. */
+	nextCursor: string | null;
 };
 
 export type BrazeBraze64CustomEventDataPoint = {
@@ -3378,6 +3384,8 @@ export type BrazeBraze65CustomEventsDataResponse = {
 	/** Returns 'success' when the request completes without errors. */
 	message?: string | null;
 	events?: Array<BrazeBraze65CustomEvent> | null;
+	/** Cursor from the Link header, or null on the last page. */
+	nextCursor: string | null;
 };
 
 export type BrazeBraze66KpiDailyNewUsersDateResponse = {
@@ -3779,7 +3787,7 @@ export type BrazeBraze9CatalogItemsDetailsBulkResponse = {
 	items?: Array<BrazeBraze9CatalogItem> | null;
 	message?: string | null;
 	/** Pass this cursor to read the next page. Null on the last page. */
-	nextCursor?: string | null;
+	nextCursor: string | null;
 };
 
 export type BrazeOperationInputs = {
@@ -4167,7 +4175,7 @@ export type BrazeOperationInputs = {
 		selection_name: string;
 	};
 	'catalogs.list': Record<string, never>;
-	'cdi.getSyncStatus': {
+	'cdi.listJobSyncStatuses': {
 		/** Integration ID. */
 		integration_id: string;
 		/** Determines the pagination of the sync status. */
@@ -4226,7 +4234,7 @@ export type BrazeOperationInputs = {
 		state?: 'active' | 'draft';
 		tags?: Array<string>;
 	};
-	'customAttributes.get': {
+	'customAttributes.list': {
 		/** Determines the pagination of the custom attributes. */
 		cursor?: string;
 	};
@@ -4502,7 +4510,7 @@ export type BrazeOperationInputs = {
 		/** Either "subscribed", "unsubscribed", or "opted_in". */
 		subscription_state: string;
 	};
-	'events.get': {
+	'events.listDetails': {
 		/** Determines the pagination of the custom events. */
 		cursor?: string;
 	};
@@ -5044,7 +5052,7 @@ export type BrazeOperationOutputs = {
 	'catalogs.deleteField': BrazeBraze1CatalogFieldResponse;
 	'catalogs.deleteSelection': BrazeBraze16CatalogSelectionResponse;
 	'catalogs.list': BrazeBraze14ListCatalogsResponse;
-	'cdi.getSyncStatus': BrazeBraze19JobSyncStatusResponse;
+	'cdi.listJobSyncStatuses': BrazeBraze19JobSyncStatusResponse;
 	'cdi.listIntegrations': BrazeBraze18IntegrationListResponse;
 	'cdi.sync': BrazeBraze20JobSyncResponse;
 	'contentBlocks.create': {
@@ -5089,7 +5097,7 @@ export type BrazeOperationOutputs = {
 		created_at?: string | null;
 		message?: string | null;
 	};
-	'customAttributes.get': BrazeBraze63CustomAttributesResponse;
+	'customAttributes.list': BrazeBraze63CustomAttributesResponse;
 	'dataObjects.create': BrazeBraze33DataObjectResponse;
 	'dataObjects.createObjectRelationships': BrazeBraze25ObjectRelationshipResponse;
 	'dataObjects.delete': BrazeBraze29DeleteDataObjectResponse;
@@ -5122,7 +5130,7 @@ export type BrazeOperationOutputs = {
 	'email.removeBounce': BrazeBraze52RemoveHardBouncesResponse;
 	'email.removeSpamReport': BrazeBraze53RemoveSpamResponse;
 	'email.updateStatus': BrazeBraze51EmailSubscriptionStatusResponse;
-	'events.get': BrazeBraze65CustomEventsDataResponse;
+	'events.listDetails': BrazeBraze65CustomEventsDataResponse;
 	'events.list': BrazeBraze54EventsListResponse;
 	'events.listDataSeries': BrazeBraze64CustomEventsAnalyticsResponse;
 	'kpi.listDauDataSeries': BrazeBraze67KpiDauDateResponse;

@@ -34,6 +34,7 @@ const OperationSchema = z
 		response: z.enum(['json', 'file', 'text', 'empty']),
 		/** A JSON route that may also answer with no body. */
 		emptyOk: z.literal(true).optional(),
+		linkCursor: z.literal(true).optional(),
 		/** The input field that holds the whole body (a JSON array, a file). */
 		bodyField: z.string().optional(),
 		/** The content type a `binary` body is sent as. */

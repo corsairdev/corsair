@@ -45,6 +45,7 @@ export const brazeCallBaseUrl = Symbol('brazeCallBaseUrl');
 export type BrazeCallContext = {
 	[brazeCallBaseUrl]?: string;
 	key: string;
+	tenantId?: string;
 	options: { baseUrl?: string };
 };
 
@@ -97,19 +98,47 @@ export type BrazeRequest = {
 	sensitive?: string[];
 };
 
-/** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else Braze's own. */
+// REST instances listed in https://www.braze.com/docs/api/basics.
+const BRAZE_REST_HOSTS = new Set([
+	'rest.iad-01.braze.com',
+	'rest.iad-02.braze.com',
+	'rest.iad-03.braze.com',
+	'rest.iad-04.braze.com',
+	'rest.iad-05.braze.com',
+	'rest.iad-06.braze.com',
+	'rest.iad-07.braze.com',
+	'rest.iad-08.braze.com',
+	'rest.us-10.braze.com',
+	'rest.fra-01.braze.eu',
+	'rest.fra-02.braze.eu',
+	'rest.au-01.braze.com',
+	'rest.id-01.braze.com',
+	'rest.jp-01.braze.com',
+	'rest.kr-01.braze.com',
+]);
+
 export function baseUrlOf(ctx: BrazeCallContext): string {
-	const configured = ctx[brazeCallBaseUrl] ?? ctx.options.baseUrl?.trim();
+	const configured =
+		ctx[brazeCallBaseUrl] ??
+		((ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.baseUrl?.trim()
+			: undefined);
 	if (!configured) return BRAZE_API_BASE;
-	const url = new URL(configured);
-	// The key travels in a header: plain http only to this machine (a local proxy).
-	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
-		throw new Error(
-			'Braze baseUrl must be an https URL (plain http only for localhost)',
-		);
+	const url = URL.parse(configured);
+	if (
+		!url ||
+		url.protocol !== 'https:' ||
+		!BRAZE_REST_HOSTS.has(url.hostname) ||
+		url.port ||
+		url.username ||
+		url.password ||
+		url.pathname !== '/' ||
+		url.search ||
+		url.hash
+	) {
+		throw new Error('Use a documented Braze REST instance origin');
 	}
-	return configured.replace(/\/+$/, '');
+	return url.origin;
 }
 
 function configFor(

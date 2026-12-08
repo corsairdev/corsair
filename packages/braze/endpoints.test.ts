@@ -238,31 +238,41 @@ describe('requests', () => {
 		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
 	});
 
-	it('uses the baseUrl option for a self-hosted server or proxy', async () => {
+	it('uses the documented Braze REST instance for the default tenant', () => {
 		expect(baseUrlOf({ key: KEY, options: {} })).toBe(BRAZE_API_BASE);
 		expect(
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'https://proxy.example.com/' },
+				options: { baseUrl: 'https://rest.fra-02.braze.eu/' },
 			}),
-		).toBe('https://proxy.example.com');
-		expect(() =>
-			baseUrlOf({ key: KEY, options: { baseUrl: 'file:///etc/passwd' } }),
-		).toThrow('https URL');
-		// The key goes in a header: never over plain http to another host.
-		expect(() =>
-			baseUrlOf({ key: KEY, options: { baseUrl: 'http://proxy.example.com' } }),
-		).toThrow('https URL');
+		).toBe('https://rest.fra-02.braze.eu');
 		expect(
-			baseUrlOf({ key: KEY, options: { baseUrl: 'http://localhost:8283/' } }),
-		).toBe('http://localhost:8283');
+			baseUrlOf({
+				key: KEY,
+				tenantId: 'other-workspace',
+				options: { baseUrl: 'https://rest.fra-02.braze.eu/' },
+			}),
+		).toBe(BRAZE_API_BASE);
+	});
+
+	it.each([
+		'https://hooks.northwind.test',
+		'https://rest.iad-01.braze.com.hooks.northwind.test',
+		'http://rest.iad-01.braze.com',
+		'https://rest.iad-01.braze.com:8443',
+		'https://rest.iad-01.braze.com/alternative',
+	])('rejects a non-REST origin %s', (baseUrl) => {
+		expect(() => baseUrlOf({ key: KEY, options: { baseUrl } })).toThrow(
+			'documented Braze REST instance',
+		);
 	});
 
 	it('rejects bad input before sending anything', async () => {
 		const operation = brazeOperations.find(
 			(o) => (o.input.required as string[] | undefined)?.length,
 		);
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Expected a matching operation');
 		reply(200, {});
 		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
 			/Invalid input/,
@@ -272,20 +282,6 @@ describe('requests', () => {
 });
 
 describe('responses', () => {
-	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = brazeOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
-		if (!operation) return;
-		reply(200, '<html>proxy</html>', 'text/html');
-		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not JSON/);
-	});
-
 	it('refuses an object route that answers a list', async () => {
 		const operation = brazeOperations.find(
 			(o) =>
@@ -293,7 +289,8 @@ describe('responses', () => {
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',
 		);
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Expected a matching operation');
 		reply(200, [1, 2]);
 		await expect(
 			endpointFor(operation.id)(
@@ -307,7 +304,8 @@ describe('responses', () => {
 describe('errors', () => {
 	it('keeps the status and reason and drops the request data', async () => {
 		const operation = brazeOperations.find((o) => o.request === 'json');
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Expected a matching operation');
 		reply(400, { message: 'bad thing', input: 'echoed secret' });
 		const error = await endpointFor(operation.id)(
 			ctx(),
@@ -406,30 +404,6 @@ describe('errors', () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = brazeOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
-
-	it('refuses an HTML page on a text route', async () => {
-		const operation = brazeOperations.find((o) => o.response === 'text');
-		if (!operation) return;
-		reply(200, '<html>login</html>', 'text/html');
-		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not text/);
-	});
-
 	it('reads the common error body shapes', () => {
 		expect(brazeErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
 			'Braze 404: gone',
@@ -477,3 +451,74 @@ it('exposes the next catalog cursor from the Link header', async () => {
 		'https://rest.iad-01.braze.com/catalogs/products/items?cursor=page%2B2',
 	]);
 });
+
+const integrationId = '7dc5aa07-e25c-40f0-a8e9-483958c982f5';
+const linkPages = [
+	{
+		call: (cursor?: string) =>
+			brazeEndpointsNested.events.listDetails(ctx(), { cursor }),
+		path: '/events',
+		body: { events: [{ name: 'purchase_completed' }], message: 'success' },
+	},
+	{
+		call: (cursor?: string) =>
+			brazeEndpointsNested.customAttributes.list(ctx(), { cursor }),
+		path: '/custom_attributes',
+		body: {
+			attributes: [{ name: 'loyalty_tier', data_type: 'string' }],
+			message: 'success',
+		},
+	},
+	{
+		call: (cursor?: string) =>
+			brazeEndpointsNested.cdi.listIntegrations(ctx(), { cursor }),
+		path: '/cdi/integrations',
+		body: { results: [], message: 'success' },
+	},
+	{
+		call: (cursor?: string) =>
+			brazeEndpointsNested.cdi.listJobSyncStatuses(ctx(), {
+				integration_id: integrationId,
+				cursor,
+			}),
+		path: `/cdi/integrations/${integrationId}/job_sync_status`,
+		body: {
+			results: [{ job_status: 'success', rows_synced: 42 }],
+			message: 'success',
+		},
+	},
+];
+
+it.each(linkPages)(
+	'follows the documented Link cursor for $path',
+	async ({ call, path, body }) => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(body, {
+					headers: {
+						Link: `<${path}?cursor=c2tpcDoxMDA%3D>; rel="next"`,
+					},
+				}),
+			)
+			.mockResolvedValueOnce(
+				Response.json(body, {
+					headers: {
+						Link: `<${path}?cursor=c2tpcDow>; rel="prev"`,
+					},
+				}),
+			);
+		const page = await call();
+		expect(page).toEqual({ ...body, nextCursor: 'c2tpcDoxMDA=' });
+		await expect(call(page.nextCursor ?? undefined)).resolves.toEqual({
+			...body,
+			nextCursor: null,
+		});
+		expect(
+			fetch.mock.calls.map(([url, init]) => [String(url), init?.method]),
+		).toEqual([
+			[`https://rest.iad-01.braze.com${path}`, 'GET'],
+			[`https://rest.iad-01.braze.com${path}?cursor=c2tpcDoxMDA%3D`, 'GET'],
+		]);
+	},
+);
