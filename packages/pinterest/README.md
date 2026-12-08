@@ -12,16 +12,16 @@ pnpm add @corsair-dev/pinterest
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `abTests.create` | `pinterest.api.abTests.create` | `write` | Create AB test and associate experiment campaigns. |
+| `abTests.create` | `pinterest.api.abTests.create` | `destructive` | Create AB test and associate experiment campaigns. |
 | `abTests.get` | `pinterest.api.abTests.get` | `read` | Get AB test data and experiment campaign association data. |
 | `abTests.list` | `pinterest.api.abTests.list` | `read` | List AB tests for an ad account. |
-| `abTests.update` | `pinterest.api.abTests.update` | `write` | Update an existing ab test and, when versions change, its experiment cell / campaign associations. |
+| `abTests.update` | `pinterest.api.abTests.update` | `destructive` | Update an existing ab test and, when versions change, its experiment cell / campaign associations. |
 | `adAccountRequests.accept` | `pinterest.api.adAccountRequests.accept` | `destructive` | Accept AOAA requests. |
 | `adAccountRequests.create` | `pinterest.api.adAccountRequests.create` | `destructive` | Create a request for an Agency Owned Ad Account (AOAA). |
 | `adAccountRequests.delete` | `pinterest.api.adAccountRequests.delete` | `destructive` | Deletes the Agency Owned Ad Account (AOAA) request created by the business. |
 | `adAccountRequests.list` | `pinterest.api.adAccountRequests.list` | `read` | Get Agency Owned Ad Account (AOAA) requests. |
 | `adAccountRequests.reject` | `pinterest.api.adAccountRequests.reject` | `destructive` | Reject AOAA requests. |
-| `adAccountRequests.update` | `pinterest.api.adAccountRequests.update` | `write` | Update a request for an Agency Owned Ad Account (AOAA). |
+| `adAccountRequests.update` | `pinterest.api.adAccountRequests.update` | `destructive` | Update a request for an Agency Owned Ad Account (AOAA). |
 | `adAccounts.create` | `pinterest.api.adAccounts.create` | `write` | Create a new ad account. |
 | `adAccounts.deleteSandbox` | `pinterest.api.adAccounts.deleteSandbox` | `destructive` | Delete ads data for ad account in API Sandbox. |
 | `adAccounts.get` | `pinterest.api.adAccounts.get` | `read` | Get ad account in Pinterest. |
@@ -62,11 +62,11 @@ pnpm add @corsair-dev/pinterest
 | `advancedAuction.getItems` | `pinterest.api.advancedAuction.getItems` | `read` | Get item bid options (POST). |
 | `advancedAuction.submitItems` | `pinterest.api.advancedAuction.submitItems` | `destructive` | Operate on item level bid options. |
 | `advertiserEvents.create` | `pinterest.api.advertiserEvents.create` | `write` | Create advertiser defined events. |
-| `advertiserEvents.delete` | `pinterest.api.advertiserEvents.delete` | `destructive` | Delete advertiser defined events. |
+| `advertiserEvents.deleteMany` | `pinterest.api.advertiserEvents.deleteMany` | `destructive` | Delete advertiser defined events. |
 | `advertiserEvents.list` | `pinterest.api.advertiserEvents.list` | `read` | Get advertiser defined events. |
 | `advertiserEvents.update` | `pinterest.api.advertiserEvents.update` | `write` | Update advertiser defined events. |
 | `assetGroups.create` | `pinterest.api.assetGroups.create` | `write` | Create a new asset group. |
-| `assetGroups.delete` | `pinterest.api.assetGroups.delete` | `destructive` | Delete asset groups. |
+| `assetGroups.deleteMany` | `pinterest.api.assetGroups.deleteMany` | `destructive` | Delete asset groups. |
 | `assetGroups.update` | `pinterest.api.assetGroups.update` | `write` | Update asset groups. |
 | `audiences.create` | `pinterest.api.audiences.create` | `write` | Create a new audience for the ad account. |
 | `audiences.get` | `pinterest.api.audiences.get` | `read` | Get a specific audience given the audience ID. |
@@ -88,7 +88,8 @@ pnpm add @corsair-dev/pinterest
 | `boards.get` | `pinterest.api.boards.get` | `read` | Get a board owned by the operation user_account - or a group board that has been shared with this account. |
 | `boards.list` | `pinterest.api.boards.list` | `read` | List boards in Pinterest. |
 | `boards.listPins` | `pinterest.api.boards.listPins` | `read` | Get a list of the Pins on a board owned by the "operation user_account" - or on a group board that has been shared with this account. |
-| `boards.update` | `pinterest.api.boards.update` | `write` | Update a board owned by the "operating user_account". |
+| `boards.search` | `pinterest.api.boards.search` | `read` | Search user's boards. |
+| `boards.update` | `pinterest.api.boards.update` | `destructive` | Update a board owned by the "operating user_account". |
 | `boardSections.create` | `pinterest.api.boardSections.create` | `write` | Create board section. |
 | `boardSections.delete` | `pinterest.api.boardSections.delete` | `destructive` | Delete board section. |
 | `boardSections.list` | `pinterest.api.boardSections.list` | `read` | Get a list of all board sections from a board owned by the "operation user_account" - or a group board that has been shared with this account. |
@@ -115,14 +116,14 @@ pnpm add @corsair-dev/pinterest
 | `businessInvites.create` | `pinterest.api.businessInvites.create` | `destructive` | Create invites or requests. |
 | `businessInvites.list` | `pinterest.api.businessInvites.list` | `read` | Get invites/requests. |
 | `businessInvites.respond` | `pinterest.api.businessInvites.respond` | `destructive` | Accept or decline an invite/request. |
-| `businessMembers.delete` | `pinterest.api.businessMembers.delete` | `destructive` | Terminate business memberships. |
 | `businessMembers.deleteAssetAccess` | `pinterest.api.businessMembers.deleteAssetAccess` | `destructive` | Delete member access to asset. |
+| `businessMembers.deleteMany` | `pinterest.api.businessMembers.deleteMany` | `destructive` | Terminate business memberships. |
 | `businessMembers.list` | `pinterest.api.businessMembers.list` | `read` | Get business members. |
 | `businessMembers.listAssets` | `pinterest.api.businessMembers.listAssets` | `read` | Get assets assigned to a member. |
 | `businessMembers.update` | `pinterest.api.businessMembers.update` | `destructive` | Update member's business role. |
 | `businessMembers.updateAssetAccess` | `pinterest.api.businessMembers.updateAssetAccess` | `destructive` | Assign/Update member asset permissions. |
-| `businessPartners.delete` | `pinterest.api.businessPartners.delete` | `destructive` | Terminate business partnerships. |
 | `businessPartners.deleteAssetAccess` | `pinterest.api.businessPartners.deleteAssetAccess` | `destructive` | Delete partner access to asset. |
+| `businessPartners.deleteMany` | `pinterest.api.businessPartners.deleteMany` | `destructive` | Terminate business partnerships. |
 | `businessPartners.list` | `pinterest.api.businessPartners.list` | `read` | Get business partners. |
 | `businessPartners.listAssets` | `pinterest.api.businessPartners.listAssets` | `read` | Get assets assigned to a partner or assets assigned by a partner. |
 | `businessPartners.requestAssetAccess` | `pinterest.api.businessPartners.requestAssetAccess` | `destructive` | Create a request to access an existing partner's assets. |
@@ -137,17 +138,17 @@ pnpm add @corsair-dev/pinterest
 | `campaigns.getTargetingAnalytics` | `pinterest.api.campaigns.getTargetingAnalytics` | `read` | Get targeting analytics for campaigns. |
 | `campaigns.list` | `pinterest.api.campaigns.list` | `read` | Get a list of the campaigns in the specified `ad_account_id`, filtered by the specified options. |
 | `campaigns.update` | `pinterest.api.campaigns.update` | `destructive` | Update multiple ad campaigns based on campaign_ids. |
-| `catalogFeeds.create` | `pinterest.api.catalogFeeds.create` | `write` | Create a new feed owned by the "operation user_account". |
+| `catalogFeeds.create` | `pinterest.api.catalogFeeds.create` | `destructive` | Create a new feed owned by the "operation user_account". |
 | `catalogFeeds.delete` | `pinterest.api.catalogFeeds.delete` | `destructive` | Delete a feed owned by the "operation user_account". |
-| `catalogFeeds.get` | `pinterest.api.catalogFeeds.get` | `read` | Get a single feed owned by the "operation user_account". |
+| `catalogFeeds.get` | `pinterest.api.catalogFeeds.get` | `destructive` | Get a single feed owned by the "operation user_account". |
 | `catalogFeeds.ingest` | `pinterest.api.catalogFeeds.ingest` | `write` | Ingest items for a given feed owned by the "operation user_account". |
-| `catalogFeeds.list` | `pinterest.api.catalogFeeds.list` | `read` | Fetch feeds owned by the "operation user_account". |
+| `catalogFeeds.list` | `pinterest.api.catalogFeeds.list` | `destructive` | Fetch feeds owned by the "operation user_account". |
 | `catalogFeeds.listProcessingResults` | `pinterest.api.catalogFeeds.listProcessingResults` | `read` | List feed processing results. |
-| `catalogFeeds.update` | `pinterest.api.catalogFeeds.update` | `write` | Update a feed owned by the "operation user_account". |
-| `catalogItems.batch` | `pinterest.api.catalogItems.batch` | `write` | Operate on item batch. |
+| `catalogFeeds.update` | `pinterest.api.catalogFeeds.update` | `destructive` | Update a feed owned by the "operation user_account". |
 | `catalogItems.getBatch` | `pinterest.api.catalogItems.getBatch` | `read` | Get item batch status. |
 | `catalogItems.list` | `pinterest.api.catalogItems.list` | `read` | Get catalogs items (POST). |
 | `catalogItems.listIssues` | `pinterest.api.catalogItems.listIssues` | `read` | List item validation issues for a given feed processing result owned by the "operation user_account". |
+| `catalogItems.runBatch` | `pinterest.api.catalogItems.runBatch` | `destructive` | Operate on item batch. |
 | `catalogReports.create` | `pinterest.api.catalogReports.create` | `write` | Build catalogs report. |
 | `catalogReports.get` | `pinterest.api.catalogReports.get` | `read` | This returns a URL to a report given a token returned from [Build catalogs report](/docs/api/v5/#operation/reports/create). |
 | `catalogReports.getStats` | `pinterest.api.catalogReports.getStats` | `read` | List aggregated numbers of issues for a catalog owned by the "operation user_account". |
@@ -177,12 +178,12 @@ pnpm add @corsair-dev/pinterest
 | `customerLists.get` | `pinterest.api.customerLists.get` | `read` | Gets a specific customer list given the customer list ID. |
 | `customerLists.getUpload` | `pinterest.api.customerLists.getUpload` | `read` | Get customer list upload. |
 | `customerLists.list` | `pinterest.api.customerLists.list` | `read` | Get a set of customer lists including id and name based on the filters provided. |
-| `customerLists.runUpload` | `pinterest.api.customerLists.runUpload` | `write` | Run customer list upload. |
+| `customerLists.runUpload` | `pinterest.api.customerLists.runUpload` | `destructive` | Run customer list upload. |
 | `customerLists.update` | `pinterest.api.customerLists.update` | `destructive` | Update customer list. |
 | `customerSegments.create` | `pinterest.api.customerSegments.create` | `write` | Create customer segments. |
 | `customerSegments.list` | `pinterest.api.customerSegments.list` | `read` | List customer segments. |
 | `customerSegments.update` | `pinterest.api.customerSegments.update` | `write` | Update customer segments. |
-| `keywords.create` | `pinterest.api.keywords.create` | `write` | Create keywords for the following entity types (advertiser, campaign, ad group, or ad). |
+| `keywords.create` | `pinterest.api.keywords.create` | `destructive` | Create keywords for the following entity types (advertiser, campaign, ad group, or ad). |
 | `keywords.getCountryMetrics` | `pinterest.api.keywords.getCountryMetrics` | `read` | Get country's keyword metrics. |
 | `keywords.list` | `pinterest.api.keywords.list` | `read` | Get a list of keywords based on the filters provided. |
 | `keywords.update` | `pinterest.api.keywords.update` | `destructive` | Update one or more keywords' bid and archived fields. |
@@ -198,21 +199,21 @@ pnpm add @corsair-dev/pinterest
 | `leadForms.update` | `pinterest.api.leadForms.update` | `write` | **This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager.** Update lead forms. |
 | `leadsExports.create` | `pinterest.api.leadsExports.create` | `write` | Create a request to export leads collected from a lead ad. |
 | `leadsExports.get` | `pinterest.api.leadsExports.get` | `read` | Get the lead export from the lead export create call. |
-| `leadSubscriptions.create` | `pinterest.api.leadSubscriptions.create` | `write` | Create lead ads subscription. |
+| `leadSubscriptions.create` | `pinterest.api.leadSubscriptions.create` | `destructive` | Create lead ads subscription. |
 | `leadSubscriptions.delete` | `pinterest.api.leadSubscriptions.delete` | `destructive` | Delete lead ads subscription. |
-| `leadSubscriptions.get` | `pinterest.api.leadSubscriptions.get` | `read` | Get lead ads subscription by ID. |
-| `leadSubscriptions.list` | `pinterest.api.leadSubscriptions.list` | `read` | Get lead ads subscriptions. |
-| `localInventory.batch` | `pinterest.api.localInventory.batch` | `write` | Operate on local inventory item batch. |
+| `leadSubscriptions.get` | `pinterest.api.leadSubscriptions.get` | `destructive` | Get lead ads subscription by ID. |
+| `leadSubscriptions.list` | `pinterest.api.leadSubscriptions.list` | `destructive` | Get lead ads subscriptions. |
 | `localInventory.query` | `pinterest.api.localInventory.query` | `read` | Get local inventory items (POST). |
+| `localInventory.runBatch` | `pinterest.api.localInventory.runBatch` | `destructive` | Operate on local inventory item batch. |
 | `localStores.create` | `pinterest.api.localStores.create` | `write` | Create a local store for a catalog owned by the "operation user_account". |
-| `localStores.delete` | `pinterest.api.localStores.delete` | `destructive` | Delete multiple local stores for a catalog owned by the "operation user_account". |
+| `localStores.deleteMany` | `pinterest.api.localStores.deleteMany` | `destructive` | Delete multiple local stores for a catalog owned by the "operation user_account". |
 | `localStores.list` | `pinterest.api.localStores.list` | `read` | Fetch local stores for a catalog owned by the "operation user_account". |
 | `localStores.update` | `pinterest.api.localStores.update` | `write` | Update a local store for a catalog owned by the "operation user_account". |
 | `media.get` | `pinterest.api.media.get` | `read` | Get media upload details. |
 | `media.list` | `pinterest.api.media.list` | `read` | List media uploads filtered by given parameters. |
 | `media.registerUpload` | `pinterest.api.media.registerUpload` | `write` | Register media upload. |
 | `mediaLibrary.create` | `pinterest.api.mediaLibrary.create` | `write` | Create one or more media library assets for a business. |
-| `mediaLibrary.delete` | `pinterest.api.mediaLibrary.delete` | `destructive` | Delete one or more media library assets for a business. |
+| `mediaLibrary.deleteMany` | `pinterest.api.mediaLibrary.deleteMany` | `destructive` | Delete one or more media library assets for a business. |
 | `mediaLibrary.get` | `pinterest.api.mediaLibrary.get` | `read` | Get a single media library asset for a business. |
 | `mediaLibrary.list` | `pinterest.api.mediaLibrary.list` | `read` | Get media library assets for a business. |
 | `mediaLibrary.update` | `pinterest.api.mediaLibrary.update` | `write` | Edit one or more media library assets for a business. |
@@ -238,8 +239,10 @@ pnpm add @corsair-dev/pinterest
 | `pins.getManyAnalytics` | `pinterest.api.pins.getManyAnalytics` | `read` | Get multiple Pin analytics. |
 | `pins.list` | `pinterest.api.pins.list` | `read` | Get a list of the Pins owned by the "operation user_account". |
 | `pins.listProductTags` | `pinterest.api.pins.listProductTags` | `read` | Get product tags for pin. |
-| `pins.save` | `pinterest.api.pins.save` | `write` | Save a Pin on a board or board section owned by the "operation user_account". |
-| `pins.update` | `pinterest.api.pins.update` | `write` | Update a pin owned by the "operating user_account". |
+| `pins.save` | `pinterest.api.pins.save` | `destructive` | Save a Pin on a board or board section owned by the "operation user_account". |
+| `pins.search` | `pinterest.api.pins.search` | `read` | Search for pins for the "operation user_account". |
+| `pins.searchPartner` | `pinterest.api.pins.searchPartner` | `read` | Search pins by a given search term. |
+| `pins.update` | `pinterest.api.pins.update` | `destructive` | Update a pin owned by the "operating user_account". |
 | `productGroupPromotions.create` | `pinterest.api.productGroupPromotions.create` | `destructive` | Create product group promotions. |
 | `productGroupPromotions.get` | `pinterest.api.productGroupPromotions.get` | `read` | Get a product group promotion by id. |
 | `productGroupPromotions.list` | `pinterest.api.productGroupPromotions.list` | `read` | Get product group promotions. |
@@ -254,12 +257,12 @@ pnpm add @corsair-dev/pinterest
 | `productGroups.listProducts` | `pinterest.api.productGroups.listProducts` | `read` | List products by product group. |
 | `productGroups.listProductsByFilter` | `pinterest.api.productGroups.listProductsByFilter` | `read` | List products by filter. |
 | `productGroups.update` | `pinterest.api.productGroups.update` | `write` | Update single product group. |
-| `promotions.create` | `pinterest.api.promotions.create` | `write` | Create multiple new promotions. |
+| `promotions.create` | `pinterest.api.promotions.create` | `destructive` | Create multiple new promotions. |
 | `promotions.delete` | `pinterest.api.promotions.delete` | `destructive` | Delete promotion by id. |
 | `promotions.get` | `pinterest.api.promotions.get` | `read` | Get a promotion by its Pinterest-specific id. |
 | `promotions.list` | `pinterest.api.promotions.list` | `read` | Gets all promotions associated with an ad account ID that can be applied to an ad group. |
 | `promotions.listAppliedEntities` | `pinterest.api.promotions.listAppliedEntities` | `read` | List of ad groups using promotions IDs. |
-| `promotions.update` | `pinterest.api.promotions.update` | `write` | Update multiple promotions. |
+| `promotions.update` | `pinterest.api.promotions.update` | `destructive` | Update multiple promotions. |
 | `reports.create` | `pinterest.api.reports.create` | `write` | Create async request for an account analytics report. |
 | `reports.createBrandCategorySku` | `pinterest.api.reports.createBrandCategorySku` | `write` | Create a request for a brand, category, SKU report. |
 | `reports.createMmm` | `pinterest.api.reports.createMmm` | `write` | Create a request for a Marketing Mix Modeling (MMM) report. |
@@ -274,12 +277,9 @@ pnpm add @corsair-dev/pinterest
 | `resources.listDeliveryMetrics` | `pinterest.api.resources.listDeliveryMetrics` | `read` | Get available metrics' definitions. |
 | `resources.listLeadFormQuestions` | `pinterest.api.resources.listLeadFormQuestions` | `read` | Get lead form questions. |
 | `resources.listTargetingOptions` | `pinterest.api.resources.listTargetingOptions` | `read` | Get targeting options. |
-| `schedules.create` | `pinterest.api.schedules.create` | `write` | Batch create schedules. |
+| `schedules.create` | `pinterest.api.schedules.create` | `destructive` | Batch create schedules. |
 | `schedules.list` | `pinterest.api.schedules.list` | `read` | Get schedules for a specific advertiser. |
-| `schedules.update` | `pinterest.api.schedules.update` | `write` | Update one or more schedules. |
-| `search.boards` | `pinterest.api.search.boards` | `read` | Search user's boards. |
-| `search.partnerPins` | `pinterest.api.search.partnerPins` | `read` | Search pins by a given search term. |
-| `search.pins` | `pinterest.api.search.pins` | `read` | Search for pins for the "operation user_account". |
+| `schedules.update` | `pinterest.api.schedules.update` | `destructive` | Update one or more schedules. |
 | `ssio.createInsertionOrder` | `pinterest.api.ssio.createInsertionOrder` | `destructive` | Create insertion order through SSIO. |
 | `ssio.getAccount` | `pinterest.api.ssio.getAccount` | `read` | Get Salesforce account details including bill-to information. |
 | `ssio.getInsertionOrderStatus` | `pinterest.api.ssio.getInsertionOrderStatus` | `read` | Get insertion order status by pin order id. |
@@ -302,7 +302,7 @@ pnpm add @corsair-dev/pinterest
 | `trends.listKeywords` | `pinterest.api.trends.listKeywords` | `read` | List trending keywords. |
 | `trends.listProductCategoryDetails` | `pinterest.api.trends.listProductCategoryDetails` | `read` | Get product category details. |
 | `trends.listTrendingProductCategories` | `pinterest.api.trends.listTrendingProductCategories` | `read` | Get a list of growing Shopping Product Categories. |
-| `userAccount.follow` | `pinterest.api.userAccount.follow` | `write` | Use this request, as a signed-in user, to follow another user. |
+| `userAccount.follow` | `pinterest.api.userAccount.follow` | `destructive` | Use this request, as a signed-in user, to follow another user. |
 | `userAccount.get` | `pinterest.api.userAccount.get` | `read` | Get account information for the "operation user_account" - By default, the "operation user_account" is the token user_account. |
 | `userAccount.getAnalytics` | `pinterest.api.userAccount.getAnalytics` | `read` | Get user account analytics. |
 | `userAccount.getTopPins` | `pinterest.api.userAccount.getTopPins` | `read` | Get user account top pins analytics. |

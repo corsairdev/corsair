@@ -1,15 +1,9 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
-import type { BinaryResponse, FileInput } from 'corsair/http';
-import { resolveFileInput, toFileOutput } from 'corsair/http';
+import type { BinaryResponse } from 'corsair/http';
 import type { PinterestRequest } from '../client';
-import {
-	makePinterestHeaderPagedRequest,
-	makePinterestRequest,
-	PINTEREST_UPLOAD_MAX_BYTES,
-} from '../client';
+import { makePinterestRequest } from '../client';
 import type { PinterestContext } from '../index';
-import type { PinterestOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
 	getPinterestInputSchema,
@@ -78,113 +72,6 @@ export function describeIssues(
 		.join('; ');
 }
 
-// `unknown` because a form value is a validated scalar, file, list or object.
-function isFileValue(value: unknown): value is FileInput | Blob {
-	if (typeof Blob !== 'undefined' && value instanceof Blob) return true;
-	if (typeof value === 'string') return false;
-	return (
-		typeof value === 'object' &&
-		value !== null &&
-		!Array.isArray(value) &&
-		('base64' in value || 'url' in value)
-	);
-}
-
-/** Top-level input fields that hold a file. */
-export function fileFields(
-	operation: PinterestOperationDefinition,
-): Set<string> {
-	const names = new Set<string>();
-	const properties = operation.input.properties;
-	if (typeof properties !== 'object' || properties === null) return names;
-	for (const [name, schema] of Object.entries(properties)) {
-		if (typeof schema !== 'object' || schema === null) continue;
-		// `unknown` because a property schema is raw provider JSON Schema.
-		const record = schema as Record<string, unknown>;
-		const items = record.items as Record<string, unknown> | undefined;
-		if (record.format === 'binary' || items?.format === 'binary') {
-			names.add(name);
-		}
-	}
-	return names;
-}
-
-// `unknown` because the value is a validated file input of any accepted form.
-async function bytesOf(value: unknown, maxBytes = PINTEREST_UPLOAD_MAX_BYTES) {
-	return resolveFileInput(value as FileInput, {
-		maxBytes,
-		fallbackName: 'file',
-	});
-}
-
-/**
- * The multipart form for an upload route. Each file field is turned into bytes
- * with core's `resolveFileInput` (a public URL is downloaded, base64 is
- * decoded) before the form is built; a bare string in a file field is a URL.
- * Other values go as text (objects and lists as JSON).
- */
-async function buildForm(
-	operation: PinterestOperationDefinition,
-	// `unknown` because the body fields are validated per operation.
-	body: Record<string, unknown>,
-	wire: (name: string) => string,
-): Promise<FormData> {
-	const files = fileFields(operation);
-	const form = new FormData();
-	for (const [name, value] of Object.entries(body)) {
-		if (value === undefined || value === null) continue;
-		const key = wire(name);
-		if (files.has(name)) {
-			const list = Array.isArray(value) ? value : [value];
-			for (const item of list) {
-				if (isFileValue(item) || typeof item === 'string') {
-					const resolved = await bytesOf(item, operation.maxUploadBytes);
-					form.append(key, resolved.file, resolved.filename);
-				}
-			}
-		} else if (Array.isArray(value)) {
-			for (const item of value) {
-				form.append(
-					key,
-					typeof item === 'object' ? JSON.stringify(item) : String(item),
-				);
-			}
-		} else {
-			form.append(
-				key,
-				typeof value === 'object' ? JSON.stringify(value) : String(value),
-			);
-		}
-	}
-	return form;
-}
-
-/** File extensions for the content types downloads come back as. */
-const EXTENSIONS: Record<string, string> = {
-	'application/pdf': 'pdf',
-	'application/zip': 'zip',
-	'application/json': 'json',
-	'text/csv': 'csv',
-	'text/plain': 'txt',
-	'image/png': 'png',
-	'image/jpeg': 'jpg',
-	'image/webp': 'webp',
-	'video/mp4': 'mp4',
-};
-
-/**
- * What to call a downloaded file, from the operation and the content type:
- * `pinterest-sessions-downloads-list.zip`.
- */
-export function fileNameFor(id: string, contentType?: string | null): string {
-	const what = id
-		.replace(/\./g, '-')
-		.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	const extension = EXTENSIONS[type];
-	return `pinterest-${what}${extension ? `.${extension}` : ''}`;
-}
-
 /** Marks a 2xx that came back without a body. */
 const EMPTY = Symbol('empty');
 
@@ -204,31 +91,6 @@ export function decodeMaybeEmpty(id: string, value: unknown): unknown {
 		// The body itself stays out of the message: it can hold user data.
 		throw new Error(`Pinterest ${id} answered with a body that is not JSON`);
 	}
-}
-
-/**
- * A download's body is usable when it isn't empty or an HTML page (a login
- * page, a proxy error), unless the route documents HTML.
- */
-export function isUsableFile(
-	operation: PinterestOperationDefinition,
-	bytes: Uint8Array,
-	contentType: string | null | undefined,
-): boolean {
-	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
-	if (type.includes('html')) return false;
-	// An empty file is a file when it comes back with a type the route
-	// documents; an empty body without one is a proxy or a dropped answer.
-	if (bytes.byteLength === 0) {
-		return (operation.fileTypes ?? []).some(
-			(t) => t.toLowerCase() === type && type !== '',
-		);
-	}
-	const head = new TextDecoder()
-		.decode(bytes.subarray(0, 1024))
-		.replace(/^[\s﻿]+/, '');
-	return !/^<(!doctype html|html)/i.test(head);
 }
 
 // `unknown` because the value came from core's binary transport.
@@ -270,31 +132,6 @@ export function encodeSlashPath(value: string): string {
 		throw new Error('Invalid Pinterest file path');
 	}
 	return segments.map(encodeURIComponent).join('/');
-}
-
-/** The longest next-page token passed back; anything longer is not one. */
-const MAX_CURSOR_LENGTH = 8192;
-
-/**
- * The next-page token from a paging header: null when the header is missing
- * or blank (the last page). A value with spaces or non-ASCII characters, or
- * one too long to be a token, is an error rather than a last page, so a
- * broken header never reads as "no more events".
- */
-export function nextCursorFrom(
-	id: string,
-	header: string,
-	raw: string | null,
-): string | null {
-	if (raw === null) return null;
-	const value = raw.trim();
-	if (value.length === 0) return null;
-	if (value.length > MAX_CURSOR_LENGTH || !/^[\x21-\x7E]+$/.test(value)) {
-		throw new Error(
-			`Pinterest ${id} sent a ${header} header that is not a token`,
-		);
-	}
-	return value;
 }
 
 /**
@@ -374,7 +211,6 @@ export function createPinterestOperation<Id extends PinterestOperationId>(
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
@@ -386,76 +222,17 @@ export function createPinterestOperation<Id extends PinterestOperationId>(
 		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
-		} else if (operation.request === 'multipart') {
-			request.body = await buildForm(operation, valid, wire);
-		} else if (operation.request === 'form') {
-			const form = new URLSearchParams();
-			for (const [name, value] of Object.entries(body)) {
-				if (value === null) continue;
-				form.append(
-					name,
-					typeof value === 'object' ? JSON.stringify(value) : String(value),
-				);
-			}
-			request.body = form.toString();
-			request.mediaType = 'application/x-www-form-urlencoded';
-		} else if (operation.request === 'binary') {
-			const resolved = await bytesOf(rawBody, operation.maxUploadBytes);
-			request.body = resolved.file;
-			request.mediaType = operation.bodyMediaType;
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
-		if (operation.response === 'file') {
-			request.responseType = 'binary';
-			const binary = await makePinterestRequest(ctx, request);
-			if (!isBinaryResponse(binary))
-				throw new Error('Pinterest returned no file');
-			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
-				throw new Error(`Pinterest ${id} answered without a file`);
-			}
-			response = toFileOutput(binary.bytes, binary.contentType, {
-				filename: fileNameFor(id, binary.contentType),
-			});
-		} else if (operation.response === 'text') {
-			request.responseType = 'binary';
-			request.headers = {
-				Accept: 'text/plain, text/markdown, */*',
-				...headers,
-			};
-			const binary = await makePinterestRequest(ctx, request);
-			if (!isBinaryResponse(binary))
-				throw new Error('Pinterest returned no body');
-			// A text route answers text; an HTML page is a proxy or login page.
-			const type = (binary.contentType ?? '').toLowerCase();
-			if (!type.startsWith('text/') || type.startsWith('text/html')) {
-				throw new Error(
-					`Pinterest ${id} answered with ${type || 'no content type'}, not text`,
-				);
-			}
-			response = {
-				text: new TextDecoder().decode(binary.bytes),
-				contentType: binary.contentType ?? null,
-			};
-		} else if (operation.response === 'empty') {
+		if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than Pinterest (a proxy page) and throw instead of
 			// counting as a success.
 			decodeMaybeEmpty(id, await makePinterestRequest(ctx, request));
 			response = { success: true };
-		} else if (operation.headerCursor) {
-			const paging = operation.headerCursor;
-			const page = await makePinterestHeaderPagedRequest(
-				ctx,
-				request,
-				paging.header,
-			);
-			response = {
-				[paging.items]: page.body,
-				nextCursor: nextCursorFrom(id, paging.header, page.header),
-			};
 		} else {
 			let result = await makePinterestRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a

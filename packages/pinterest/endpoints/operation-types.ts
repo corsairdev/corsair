@@ -65,11 +65,11 @@ export const PINTEREST_OPERATION_IDS = [
 	'advancedAuction.getItems',
 	'advancedAuction.submitItems',
 	'advertiserEvents.create',
-	'advertiserEvents.delete',
+	'advertiserEvents.deleteMany',
 	'advertiserEvents.list',
 	'advertiserEvents.update',
 	'assetGroups.create',
-	'assetGroups.delete',
+	'assetGroups.deleteMany',
 	'assetGroups.update',
 	'audiences.create',
 	'audiences.get',
@@ -96,6 +96,7 @@ export const PINTEREST_OPERATION_IDS = [
 	'boards.get',
 	'boards.list',
 	'boards.listPins',
+	'boards.search',
 	'boards.update',
 	'bulk.createDownload',
 	'bulk.get',
@@ -114,14 +115,14 @@ export const PINTEREST_OPERATION_IDS = [
 	'businessInvites.create',
 	'businessInvites.list',
 	'businessInvites.respond',
-	'businessMembers.delete',
 	'businessMembers.deleteAssetAccess',
+	'businessMembers.deleteMany',
 	'businessMembers.list',
 	'businessMembers.listAssets',
 	'businessMembers.update',
 	'businessMembers.updateAssetAccess',
-	'businessPartners.delete',
 	'businessPartners.deleteAssetAccess',
+	'businessPartners.deleteMany',
 	'businessPartners.list',
 	'businessPartners.listAssets',
 	'businessPartners.requestAssetAccess',
@@ -147,10 +148,10 @@ export const PINTEREST_OPERATION_IDS = [
 	'catalogFeeds.list',
 	'catalogFeeds.listProcessingResults',
 	'catalogFeeds.update',
-	'catalogItems.batch',
 	'catalogItems.getBatch',
 	'catalogItems.list',
 	'catalogItems.listIssues',
+	'catalogItems.runBatch',
 	'catalogReports.create',
 	'catalogReports.get',
 	'catalogReports.getStats',
@@ -205,17 +206,17 @@ export const PINTEREST_OPERATION_IDS = [
 	'leadSubscriptions.list',
 	'leadsExports.create',
 	'leadsExports.get',
-	'localInventory.batch',
 	'localInventory.query',
+	'localInventory.runBatch',
 	'localStores.create',
-	'localStores.delete',
+	'localStores.deleteMany',
 	'localStores.list',
 	'localStores.update',
 	'media.get',
 	'media.list',
 	'media.registerUpload',
 	'mediaLibrary.create',
-	'mediaLibrary.delete',
+	'mediaLibrary.deleteMany',
 	'mediaLibrary.get',
 	'mediaLibrary.list',
 	'mediaLibrary.update',
@@ -242,6 +243,8 @@ export const PINTEREST_OPERATION_IDS = [
 	'pins.list',
 	'pins.listProductTags',
 	'pins.save',
+	'pins.search',
+	'pins.searchPartner',
 	'pins.update',
 	'productGroupPromotions.create',
 	'productGroupPromotions.get',
@@ -280,9 +283,6 @@ export const PINTEREST_OPERATION_IDS = [
 	'schedules.create',
 	'schedules.list',
 	'schedules.update',
-	'search.boards',
-	'search.partnerPins',
-	'search.pins',
 	'ssio.createInsertionOrder',
 	'ssio.getAccount',
 	'ssio.getInsertionOrderStatus',
@@ -12983,7 +12983,7 @@ export type PinterestOperationInputs = {
 		/** List of advertiser defined events to create or update */
 		items: Array<PinterestAdvertiserDefinedEventInputInput>;
 	};
-	'advertiserEvents.delete': {
+	'advertiserEvents.deleteMany': {
 		/** Unique identifier of an ad account. */
 		ad_account_id: string;
 		/** List of event names to delete */
@@ -13010,7 +13010,7 @@ export type PinterestOperationInputs = {
 		/** Asset group types. */
 		asset_group_types: PinterestAssetGroupTypesCreateInput;
 	};
-	'assetGroups.delete': {
+	'assetGroups.deleteMany': {
 		/** Unique identifier of the requesting business. */
 		business_id: string;
 		asset_groups_to_delete: Array<PinterestPinterestLibIntegerFormatTypeInput>;
@@ -13301,6 +13301,16 @@ export type PinterestOperationInputs = {
 		/** Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. */
 		page_size?: number;
 	};
+	'boards.search': {
+		/** Unique identifier of an ad account. */
+		ad_account_id?: string;
+		/** Search query. Can contain pin description keywords or comma-separated pin IDs. */
+		query?: string;
+		/** Cursor used to fetch the next page of items */
+		bookmark?: string;
+		/** Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. */
+		page_size?: number;
+	};
 	'boards.update': {
 		board_id: string;
 		/** Unique identifier of an ad account. */
@@ -13509,16 +13519,16 @@ export type PinterestOperationInputs = {
 	'businessInvites.respond': {
 		invites: Array<PinterestAuthRespondInvitesBodyItemInput>;
 	};
-	'businessMembers.delete': {
-		/** Business id */
-		business_id: string;
-		members: Array<PinterestDeleteBusinessMembershipMemberInput>;
-	};
 	'businessMembers.deleteAssetAccess': {
 		/** Unique identifier of the requesting business. */
 		business_id: string;
 		/** List of members asset access to be deleted */
 		accesses: Array<PinterestDeleteMemberAssetAccessItemInput>;
+	};
+	'businessMembers.deleteMany': {
+		/** Business id */
+		business_id: string;
+		members: Array<PinterestDeleteBusinessMembershipMemberInput>;
 	};
 	'businessMembers.list': {
 		/** Unique identifier of the requesting business. */
@@ -13575,18 +13585,18 @@ export type PinterestOperationInputs = {
 		/** List of member asset accesses to assign or update. */
 		accesses?: Array<PinterestUpdateMemberAssetAccessItemInput>;
 	};
-	'businessPartners.delete': {
-		/** Unique identifier of the requesting business. */
-		business_id: string;
-		/** A list of partner ids to be deleted */
-		partner_ids: Array<PinterestBusinessPartnerIdTypeInput>;
-		partner_type?: PinterestNullablePartnerTypeInput | null;
-	};
 	'businessPartners.deleteAssetAccess': {
 		/** Unique identifier of the requesting business. */
 		business_id: string;
 		/** List of partner asset accesses to delete. */
 		accesses: Array<PinterestDeletePartnerAssetAccessItemInput>;
+	};
+	'businessPartners.deleteMany': {
+		/** Unique identifier of the requesting business. */
+		business_id: string;
+		/** A list of partner ids to be deleted */
+		partner_ids: Array<PinterestBusinessPartnerIdTypeInput>;
+		partner_type?: PinterestNullablePartnerTypeInput | null;
 	};
 	'businessPartners.list': {
 		/** Unique identifier of the requesting business. */
@@ -13904,17 +13914,6 @@ export type PinterestOperationInputs = {
 		preferred_processing_schedule?: PinterestCatalogsFeedProcessingScheduleInput;
 		status?: PinterestCatalogsStatusInput;
 	};
-	'catalogItems.batch': {
-		/** Unique identifier of an ad account. */
-		ad_account_id?: string;
-		catalog_id?: (PinterestPinterestLibIntegerFormatTypeInput);
-		catalog_type?: "RETAIL" | "HOTEL" | "CREATIVE_ASSETS";
-		country: PinterestCountryInput;
-		items: (Array<PinterestCatalogsRetailBatchRequestItemsItemsInput> | Array<PinterestCatalogsHotelBatchItemInput> | Array<PinterestCatalogsCreativeAssetsBatchItemInput> | (Array<PinterestItemUpdateBatchRecordInput> | Array<PinterestItemUpsertBatchRecordInput> | Array<PinterestItemCreateBatchRecordInput> | Array<PinterestItemDeleteDiscontinuedBatchRecordInput> | Array<PinterestItemDeleteBatchRecordInput>));
-		/** We recommend using the CatalogsLocale values. */
-		language: (PinterestCatalogsLocaleInput | PinterestLanguageInput);
-		operation?: "UPDATE" | "UPSERT" | "CREATE" | "DELETE_DISCONTINUED" | "DELETE";
-	};
 	'catalogItems.getBatch': {
 		/** Id of a catalogs items batch to fetch */
 		batch_id: PinterestPinterestLibIntegerFormatTypeInput;
@@ -13942,6 +13941,17 @@ export type PinterestOperationInputs = {
 		bookmark?: string;
 		/** Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. */
 		page_size?: number;
+	};
+	'catalogItems.runBatch': {
+		/** Unique identifier of an ad account. */
+		ad_account_id?: string;
+		catalog_id?: (PinterestPinterestLibIntegerFormatTypeInput);
+		catalog_type?: "RETAIL" | "HOTEL" | "CREATIVE_ASSETS";
+		country: PinterestCountryInput;
+		items: (Array<PinterestCatalogsRetailBatchRequestItemsItemsInput> | Array<PinterestCatalogsHotelBatchItemInput> | Array<PinterestCatalogsCreativeAssetsBatchItemInput> | (Array<PinterestItemUpdateBatchRecordInput> | Array<PinterestItemUpsertBatchRecordInput> | Array<PinterestItemCreateBatchRecordInput> | Array<PinterestItemDeleteDiscontinuedBatchRecordInput> | Array<PinterestItemDeleteBatchRecordInput>));
+		/** We recommend using the CatalogsLocale values. */
+		language: (PinterestCatalogsLocaleInput | PinterestLanguageInput);
+		operation?: "UPDATE" | "UPSERT" | "CREATE" | "DELETE_DISCONTINUED" | "DELETE";
 	};
 	'catalogReports.create': {
 		/** Unique identifier of an ad account. */
@@ -14412,14 +14422,6 @@ export type PinterestOperationInputs = {
 		/** lead_export_id token returned from the create a lead export endpoint */
 		leads_export_id: string;
 	};
-	'localInventory.batch': {
-		/** Unique identifier of a catalog. */
-		catalog_id: string;
-		/** Unique identifier of an ad account. */
-		ad_account_id?: string;
-		/** Array of inventory operations. Up to 1000 items per request. */
-		operations: Array<PinterestLocalInventoryOperationInput>;
-	};
 	'localInventory.query': {
 		/** Unique identifier of a catalog. */
 		catalog_id: string;
@@ -14428,6 +14430,14 @@ export type PinterestOperationInputs = {
 		/** Array of local inventory item identifiers. Each item requires an item_id and store_code pair. Up to 1000 items. */
 		item_filters: Array<PinterestItemIdStoreCodePairInput>;
 	};
+	'localInventory.runBatch': {
+		/** Unique identifier of a catalog. */
+		catalog_id: string;
+		/** Unique identifier of an ad account. */
+		ad_account_id?: string;
+		/** Array of inventory operations. Up to 1000 items per request. */
+		operations: Array<PinterestLocalInventoryOperationInput>;
+	};
 	'localStores.create': {
 		/** Unique identifier of a catalog. */
 		catalog_id: string;
@@ -14435,7 +14445,7 @@ export type PinterestOperationInputs = {
 		ad_account_id?: string;
 		items: Array<PinterestLocalStoreCreateInput>;
 	};
-	'localStores.delete': {
+	'localStores.deleteMany': {
 		/** Unique identifier of a catalog. */
 		catalog_id: string;
 		/** List of local store IDs to filter by. */
@@ -14482,7 +14492,7 @@ export type PinterestOperationInputs = {
 		/** Assets to create */
 		assets: Array<PinterestMediaLibraryAssetCreateEntryInput>;
 	};
-	'mediaLibrary.delete': {
+	'mediaLibrary.deleteMany': {
 		/** Identifier of the business that owns the media library. */
 		business_id: string;
 		/** IDs of the assets to delete. Between 1 and 100 ids may be deleted per request. */
@@ -14735,6 +14745,26 @@ export type PinterestOperationInputs = {
 		board_id?: string | null;
 		/** Unique identifier of the board section to which the pin will be saved. */
 		board_section_id?: string | null;
+	};
+	'pins.search': {
+		/** Unique identifier of an ad account. */
+		ad_account_id?: string;
+		/** Search query. Can contain pin description keywords or comma-separated pin IDs. */
+		query: string;
+		/** Cursor used to fetch the next page of items */
+		bookmark?: string;
+	};
+	'pins.searchPartner': {
+		/** Search term to look up pins. */
+		term: string;
+		/** Two letter ISO 3166-1 alpha-2 country code. Supported values: `AU`, `CA`, `GB`, `IE`, `NZ`, and `US`. Other codes are not currently supported. */
+		country_code: string;
+		/** Cursor used to fetch the next page of items */
+		bookmark?: string;
+		/** Search locale. */
+		locale?: string;
+		/** Max search result size */
+		limit?: number;
 	};
 	'pins.update': {
 		pin_id: string;
@@ -15148,36 +15178,6 @@ export type PinterestOperationInputs = {
 	'schedules.update': {
 		ad_account_id: string;
 		items: Array<PinterestScheduleBatchUpdateInput>;
-	};
-	'search.boards': {
-		/** Unique identifier of an ad account. */
-		ad_account_id?: string;
-		/** Search query. Can contain pin description keywords or comma-separated pin IDs. */
-		query?: string;
-		/** Cursor used to fetch the next page of items */
-		bookmark?: string;
-		/** Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. */
-		page_size?: number;
-	};
-	'search.partnerPins': {
-		/** Search term to look up pins. */
-		term: string;
-		/** Two letter ISO 3166-1 alpha-2 country code. Supported values: `AU`, `CA`, `GB`, `IE`, `NZ`, and `US`. Other codes are not currently supported. */
-		country_code: string;
-		/** Cursor used to fetch the next page of items */
-		bookmark?: string;
-		/** Search locale. */
-		locale?: string;
-		/** Max search result size */
-		limit?: number;
-	};
-	'search.pins': {
-		/** Unique identifier of an ad account. */
-		ad_account_id?: string;
-		/** Search query. Can contain pin description keywords or comma-separated pin IDs. */
-		query: string;
-		/** Cursor used to fetch the next page of items */
-		bookmark?: string;
 	};
 	'ssio.createInsertionOrder': {
 		/** Unique identifier of an ad account. */
@@ -15680,7 +15680,7 @@ export type PinterestOperationOutputs = {
 	'advertiserEvents.create': {
 		items?: Array<PinterestAdvertiserDefinedEventProcessingRecord> | null;
 	};
-	'advertiserEvents.delete': {
+	'advertiserEvents.deleteMany': {
 		items?: Array<PinterestAdvertiserDefinedEventProcessingRecord> | null;
 	};
 	'advertiserEvents.list': {
@@ -15690,7 +15690,7 @@ export type PinterestOperationOutputs = {
 		items?: Array<PinterestAdvertiserDefinedEventProcessingRecord> | null;
 	};
 	'assetGroups.create': PinterestAssetGroupInput;
-	'assetGroups.delete': PinterestAssetGroupDeletion;
+	'assetGroups.deleteMany': PinterestAssetGroupDeletion;
 	'assetGroups.update': PinterestAssetGroupModification;
 	'audiences.create': PinterestAdAccountsAudience;
 	'audiences.get': PinterestAdAccountsAudience;
@@ -15744,6 +15744,10 @@ export type PinterestOperationOutputs = {
 		bookmark?: string | null;
 		items?: Array<PinterestPinRead> | null;
 	};
+	'boards.search': {
+		bookmark?: string | null;
+		items?: Array<PinterestBoard> | null;
+	};
 	'boards.update': PinterestBoardWithUpdatePrivacy;
 	'bulk.createDownload': PinterestBulkDownload;
 	'bulk.get': PinterestBulkJobData;
@@ -15777,10 +15781,10 @@ export type PinterestOperationOutputs = {
 		items?: Array<PinterestInviteResponse> | null;
 	};
 	'businessInvites.respond': PinterestRespondToInvitesResponseArray;
-	'businessMembers.delete': {
+	'businessMembers.deleteAssetAccess': PinterestDeleteMemberAccessResultsResponseArray;
+	'businessMembers.deleteMany': {
 		deleted_members?: Array<PinterestPinterestLibIntegerFormatType> | null;
 	};
-	'businessMembers.deleteAssetAccess': PinterestDeleteMemberAccessResultsResponseArray;
 	'businessMembers.list': {
 		bookmark?: string | null;
 		items?: Array<PinterestUserBusinessRoleBinding> | null;
@@ -15788,8 +15792,8 @@ export type PinterestOperationOutputs = {
 	'businessMembers.listAssets': PinterestBusinessMemberAssetsGetResponse;
 	'businessMembers.update': PinterestUpdateBusinessMembershipsResponse;
 	'businessMembers.updateAssetAccess': PinterestUpdateMemberAssetsResultsResponseArray;
-	'businessPartners.delete': PinterestDeleteBusinessPartners;
 	'businessPartners.deleteAssetAccess': PinterestDeletePartnerAssetAccessResultsResponseArray;
+	'businessPartners.deleteMany': PinterestDeleteBusinessPartners;
 	'businessPartners.list': PinterestBusinessPartnersGetResponse;
 	'businessPartners.listAssets': {
 		bookmark?: string | null;
@@ -15840,7 +15844,6 @@ export type PinterestOperationOutputs = {
 		items?: Array<PinterestCatalogsFeedProcessingResult> | null;
 	};
 	'catalogFeeds.update': PinterestCatalogsFeed;
-	'catalogItems.batch': PinterestCatalogsItemsBatch;
 	'catalogItems.getBatch': PinterestCatalogsItemsBatch;
 	'catalogItems.list': {
 		items?: Array<PinterestItemResponse> | null;
@@ -15849,6 +15852,7 @@ export type PinterestOperationOutputs = {
 		bookmark?: string | null;
 		items?: Array<PinterestCatalogsItemValidationIssues> | null;
 	};
+	'catalogItems.runBatch': PinterestCatalogsItemsBatch;
 	'catalogReports.create': PinterestCatalogsCreateReportResponse;
 	'catalogReports.get': PinterestCatalogsReport;
 	'catalogReports.getStats': {
@@ -15951,8 +15955,8 @@ export type PinterestOperationOutputs = {
 	};
 	'leadsExports.create': PinterestLeadsExports;
 	'leadsExports.get': PinterestLeadsExportResponseData;
-	'localInventory.batch': (PinterestSupplementalItemsBatchResponse | PinterestLocalInventoryItemsBatch);
 	'localInventory.query': PinterestLocalInventoryItemsGet;
+	'localInventory.runBatch': (PinterestSupplementalItemsBatchResponse | PinterestLocalInventoryItemsBatch);
 	'localStores.create': (Array<{
 		/** Created/updated resource on success or error details on failure */
 		data?: (PinterestLocalStore | {
@@ -15961,7 +15965,7 @@ export type PinterestOperationOutputs = {
 			exceptions?: PinterestPinterestLibError | null;
 		}) | null;
 	}> | Array<PinterestLocalStore>);
-	'localStores.delete': (Array<{
+	'localStores.deleteMany': (Array<{
 		/** The ID of the local store. */
 		id?: string | null;
 		status?: (PinterestPinterestLibStatus204 | PinterestPinterestLibError) | null;
@@ -15985,7 +15989,7 @@ export type PinterestOperationOutputs = {
 	};
 	'media.registerUpload': PinterestMediaUpload;
 	'mediaLibrary.create': PinterestMediaLibraryAssetsCreateResult;
-	'mediaLibrary.delete': (PinterestMediaLibraryAssetsDeleteResult) | { /** Pinterest accepted the call; it answered with no body. */ success: true; };
+	'mediaLibrary.deleteMany': (PinterestMediaLibraryAssetsDeleteResult) | { /** Pinterest accepted the call; it answered with no body. */ success: true; };
 	'mediaLibrary.get': PinterestMediaLibraryAsset;
 	'mediaLibrary.list': PinterestMediaLibraryAssetsListResponse;
 	'mediaLibrary.update': PinterestMediaLibraryAssetsUpdateResult;
@@ -16024,6 +16028,14 @@ export type PinterestOperationOutputs = {
 	};
 	'pins.listProductTags': PinterestProductTagsResponse;
 	'pins.save': PinterestPin;
+	'pins.search': {
+		bookmark?: string | null;
+		items?: Array<PinterestPin> | null;
+	};
+	'pins.searchPartner': {
+		bookmark?: string | null;
+		items?: Array<PinterestSummaryPin> | null;
+	};
 	'pins.update': PinterestPin;
 	'productGroupPromotions.create': PinterestProductGroupPromotions;
 	'productGroupPromotions.get': PinterestProductGroupPromotion;
@@ -16112,18 +16124,6 @@ export type PinterestOperationOutputs = {
 			exceptions?: PinterestPinterestLibError | null;
 		}) | null;
 	}>;
-	'search.boards': {
-		bookmark?: string | null;
-		items?: Array<PinterestBoard> | null;
-	};
-	'search.partnerPins': {
-		bookmark?: string | null;
-		items?: Array<PinterestSummaryPin> | null;
-	};
-	'search.pins': {
-		bookmark?: string | null;
-		items?: Array<PinterestPin> | null;
-	};
 	'ssio.createInsertionOrder': PinterestSSIOInsertionOrder;
 	'ssio.getAccount': PinterestSSIOAccount;
 	'ssio.getInsertionOrderStatus': PinterestSSIOInsertionOrderStatusResponse;

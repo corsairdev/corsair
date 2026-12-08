@@ -146,16 +146,46 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('requires approval for credential-revealing GETs', () => {
 		const wrong = pinterestOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
 					pinterestEndpointMeta[o.id as keyof typeof pinterestEndpointMeta]
-						.riskLevel !== 'read',
+						.riskLevel !==
+					([
+						'catalogFeeds.get',
+						'catalogFeeds.list',
+						'leadSubscriptions.get',
+						'leadSubscriptions.list',
+					].includes(o.id)
+						? 'destructive'
+						: 'read'),
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
+	});
+
+	it('marks every other method write or destructive, except reads sent as POST', () => {
+		const postReads = new Set<string>([
+			'adGroups.getAudienceSizing',
+			'adGroups.getBidFloor',
+			'ads.createPreview',
+			'advancedAuction.getItems',
+			'campaigns.createAdPreview',
+			'campaigns.getDeliveryEstimates',
+			'catalogItems.list',
+			'localInventory.query',
+			'productGroups.listProductsByFilter',
+		]);
+		const risk = (id: string) =>
+			pinterestEndpointMeta[id as keyof typeof pinterestEndpointMeta].riskLevel;
+		const wrong = pinterestOperations
+			.filter((o) => o.method !== 'GET' && !postReads.has(o.id))
+			.filter((o) => risk(o.id) === 'read')
+			.map((o) => o.id);
+		expect(wrong).toEqual([]);
+		for (const id of postReads) expect(risk(id)).toBe('read');
 	});
 
 	it('gives every operation a description', () => {

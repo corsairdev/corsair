@@ -74,13 +74,13 @@ export const pinterestEndpointsNested = {
 	},
 	advertiserEvents: {
 		create: op('advertiserEvents.create'),
-		delete: op('advertiserEvents.delete'),
+		deleteMany: op('advertiserEvents.deleteMany'),
 		list: op('advertiserEvents.list'),
 		update: op('advertiserEvents.update'),
 	},
 	assetGroups: {
 		create: op('assetGroups.create'),
-		delete: op('assetGroups.delete'),
+		deleteMany: op('assetGroups.deleteMany'),
 		update: op('assetGroups.update'),
 	},
 	audiences: {
@@ -117,6 +117,7 @@ export const pinterestEndpointsNested = {
 		get: op('boards.get'),
 		list: op('boards.list'),
 		listPins: op('boards.listPins'),
+		search: op('boards.search'),
 		update: op('boards.update'),
 	},
 	bulk: {
@@ -147,16 +148,16 @@ export const pinterestEndpointsNested = {
 		respond: op('businessInvites.respond'),
 	},
 	businessMembers: {
-		delete: op('businessMembers.delete'),
 		deleteAssetAccess: op('businessMembers.deleteAssetAccess'),
+		deleteMany: op('businessMembers.deleteMany'),
 		list: op('businessMembers.list'),
 		listAssets: op('businessMembers.listAssets'),
 		update: op('businessMembers.update'),
 		updateAssetAccess: op('businessMembers.updateAssetAccess'),
 	},
 	businessPartners: {
-		delete: op('businessPartners.delete'),
 		deleteAssetAccess: op('businessPartners.deleteAssetAccess'),
+		deleteMany: op('businessPartners.deleteMany'),
 		list: op('businessPartners.list'),
 		listAssets: op('businessPartners.listAssets'),
 		requestAssetAccess: op('businessPartners.requestAssetAccess'),
@@ -190,10 +191,10 @@ export const pinterestEndpointsNested = {
 		update: op('catalogFeeds.update'),
 	},
 	catalogItems: {
-		batch: op('catalogItems.batch'),
 		getBatch: op('catalogItems.getBatch'),
 		list: op('catalogItems.list'),
 		listIssues: op('catalogItems.listIssues'),
+		runBatch: op('catalogItems.runBatch'),
 	},
 	catalogReports: {
 		create: op('catalogReports.create'),
@@ -276,12 +277,12 @@ export const pinterestEndpointsNested = {
 		get: op('leadsExports.get'),
 	},
 	localInventory: {
-		batch: op('localInventory.batch'),
 		query: op('localInventory.query'),
+		runBatch: op('localInventory.runBatch'),
 	},
 	localStores: {
 		create: op('localStores.create'),
-		delete: op('localStores.delete'),
+		deleteMany: op('localStores.deleteMany'),
 		list: op('localStores.list'),
 		update: op('localStores.update'),
 	},
@@ -292,7 +293,7 @@ export const pinterestEndpointsNested = {
 	},
 	mediaLibrary: {
 		create: op('mediaLibrary.create'),
-		delete: op('mediaLibrary.delete'),
+		deleteMany: op('mediaLibrary.deleteMany'),
 		get: op('mediaLibrary.get'),
 		list: op('mediaLibrary.list'),
 		update: op('mediaLibrary.update'),
@@ -329,6 +330,8 @@ export const pinterestEndpointsNested = {
 		list: op('pins.list'),
 		listProductTags: op('pins.listProductTags'),
 		save: op('pins.save'),
+		search: op('pins.search'),
+		searchPartner: op('pins.searchPartner'),
 		update: op('pins.update'),
 	},
 	productGroupPromotions: {
@@ -381,11 +384,6 @@ export const pinterestEndpointsNested = {
 		create: op('schedules.create'),
 		list: op('schedules.list'),
 		update: op('schedules.update'),
-	},
-	search: {
-		boards: op('search.boards'),
-		partnerPins: op('search.partnerPins'),
-		pins: op('search.pins'),
 	},
 	ssio: {
 		createInsertionOrder: op('ssio.createInsertionOrder'),
@@ -528,11 +526,13 @@ export const pinterestEndpointSchemas = {
 		'advancedAuction.submitItems',
 	),
 	'advertiserEvents.create': pinterestSchemaEntry('advertiserEvents.create'),
-	'advertiserEvents.delete': pinterestSchemaEntry('advertiserEvents.delete'),
+	'advertiserEvents.deleteMany': pinterestSchemaEntry(
+		'advertiserEvents.deleteMany',
+	),
 	'advertiserEvents.list': pinterestSchemaEntry('advertiserEvents.list'),
 	'advertiserEvents.update': pinterestSchemaEntry('advertiserEvents.update'),
 	'assetGroups.create': pinterestSchemaEntry('assetGroups.create'),
-	'assetGroups.delete': pinterestSchemaEntry('assetGroups.delete'),
+	'assetGroups.deleteMany': pinterestSchemaEntry('assetGroups.deleteMany'),
 	'assetGroups.update': pinterestSchemaEntry('assetGroups.update'),
 	'audiences.create': pinterestSchemaEntry('audiences.create'),
 	'audiences.get': pinterestSchemaEntry('audiences.get'),
@@ -569,6 +569,7 @@ export const pinterestEndpointSchemas = {
 	'boards.get': pinterestSchemaEntry('boards.get'),
 	'boards.list': pinterestSchemaEntry('boards.list'),
 	'boards.listPins': pinterestSchemaEntry('boards.listPins'),
+	'boards.search': pinterestSchemaEntry('boards.search'),
 	'boards.update': pinterestSchemaEntry('boards.update'),
 	'bulk.createDownload': pinterestSchemaEntry('bulk.createDownload'),
 	'bulk.get': pinterestSchemaEntry('bulk.get'),
@@ -603,9 +604,11 @@ export const pinterestEndpointSchemas = {
 	'businessInvites.create': pinterestSchemaEntry('businessInvites.create'),
 	'businessInvites.list': pinterestSchemaEntry('businessInvites.list'),
 	'businessInvites.respond': pinterestSchemaEntry('businessInvites.respond'),
-	'businessMembers.delete': pinterestSchemaEntry('businessMembers.delete'),
 	'businessMembers.deleteAssetAccess': pinterestSchemaEntry(
 		'businessMembers.deleteAssetAccess',
+	),
+	'businessMembers.deleteMany': pinterestSchemaEntry(
+		'businessMembers.deleteMany',
 	),
 	'businessMembers.list': pinterestSchemaEntry('businessMembers.list'),
 	'businessMembers.listAssets': pinterestSchemaEntry(
@@ -615,9 +618,11 @@ export const pinterestEndpointSchemas = {
 	'businessMembers.updateAssetAccess': pinterestSchemaEntry(
 		'businessMembers.updateAssetAccess',
 	),
-	'businessPartners.delete': pinterestSchemaEntry('businessPartners.delete'),
 	'businessPartners.deleteAssetAccess': pinterestSchemaEntry(
 		'businessPartners.deleteAssetAccess',
+	),
+	'businessPartners.deleteMany': pinterestSchemaEntry(
+		'businessPartners.deleteMany',
 	),
 	'businessPartners.list': pinterestSchemaEntry('businessPartners.list'),
 	'businessPartners.listAssets': pinterestSchemaEntry(
@@ -664,10 +669,10 @@ export const pinterestEndpointSchemas = {
 		'catalogFeeds.listProcessingResults',
 	),
 	'catalogFeeds.update': pinterestSchemaEntry('catalogFeeds.update'),
-	'catalogItems.batch': pinterestSchemaEntry('catalogItems.batch'),
 	'catalogItems.getBatch': pinterestSchemaEntry('catalogItems.getBatch'),
 	'catalogItems.list': pinterestSchemaEntry('catalogItems.list'),
 	'catalogItems.listIssues': pinterestSchemaEntry('catalogItems.listIssues'),
+	'catalogItems.runBatch': pinterestSchemaEntry('catalogItems.runBatch'),
 	'catalogReports.create': pinterestSchemaEntry('catalogReports.create'),
 	'catalogReports.get': pinterestSchemaEntry('catalogReports.get'),
 	'catalogReports.getStats': pinterestSchemaEntry('catalogReports.getStats'),
@@ -754,17 +759,17 @@ export const pinterestEndpointSchemas = {
 	'leadSubscriptions.list': pinterestSchemaEntry('leadSubscriptions.list'),
 	'leadsExports.create': pinterestSchemaEntry('leadsExports.create'),
 	'leadsExports.get': pinterestSchemaEntry('leadsExports.get'),
-	'localInventory.batch': pinterestSchemaEntry('localInventory.batch'),
 	'localInventory.query': pinterestSchemaEntry('localInventory.query'),
+	'localInventory.runBatch': pinterestSchemaEntry('localInventory.runBatch'),
 	'localStores.create': pinterestSchemaEntry('localStores.create'),
-	'localStores.delete': pinterestSchemaEntry('localStores.delete'),
+	'localStores.deleteMany': pinterestSchemaEntry('localStores.deleteMany'),
 	'localStores.list': pinterestSchemaEntry('localStores.list'),
 	'localStores.update': pinterestSchemaEntry('localStores.update'),
 	'media.get': pinterestSchemaEntry('media.get'),
 	'media.list': pinterestSchemaEntry('media.list'),
 	'media.registerUpload': pinterestSchemaEntry('media.registerUpload'),
 	'mediaLibrary.create': pinterestSchemaEntry('mediaLibrary.create'),
-	'mediaLibrary.delete': pinterestSchemaEntry('mediaLibrary.delete'),
+	'mediaLibrary.deleteMany': pinterestSchemaEntry('mediaLibrary.deleteMany'),
 	'mediaLibrary.get': pinterestSchemaEntry('mediaLibrary.get'),
 	'mediaLibrary.list': pinterestSchemaEntry('mediaLibrary.list'),
 	'mediaLibrary.update': pinterestSchemaEntry('mediaLibrary.update'),
@@ -791,6 +796,8 @@ export const pinterestEndpointSchemas = {
 	'pins.list': pinterestSchemaEntry('pins.list'),
 	'pins.listProductTags': pinterestSchemaEntry('pins.listProductTags'),
 	'pins.save': pinterestSchemaEntry('pins.save'),
+	'pins.search': pinterestSchemaEntry('pins.search'),
+	'pins.searchPartner': pinterestSchemaEntry('pins.searchPartner'),
 	'pins.update': pinterestSchemaEntry('pins.update'),
 	'productGroupPromotions.create': pinterestSchemaEntry(
 		'productGroupPromotions.create',
@@ -861,9 +868,6 @@ export const pinterestEndpointSchemas = {
 	'schedules.create': pinterestSchemaEntry('schedules.create'),
 	'schedules.list': pinterestSchemaEntry('schedules.list'),
 	'schedules.update': pinterestSchemaEntry('schedules.update'),
-	'search.boards': pinterestSchemaEntry('search.boards'),
-	'search.partnerPins': pinterestSchemaEntry('search.partnerPins'),
-	'search.pins': pinterestSchemaEntry('search.pins'),
 	'ssio.createInsertionOrder': pinterestSchemaEntry(
 		'ssio.createInsertionOrder',
 	),
@@ -944,7 +948,8 @@ export const pinterestEndpointSchemas = {
 
 export const pinterestEndpointMeta = {
 	'abTests.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Create AB test and associate experiment campaigns.',
 	},
 	'abTests.get': {
@@ -956,7 +961,8 @@ export const pinterestEndpointMeta = {
 		description: 'List AB tests for an ad account.',
 	},
 	'abTests.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Update an existing ab test and, when versions change, its experiment cell / campaign associations.',
 	},
@@ -986,7 +992,8 @@ export const pinterestEndpointMeta = {
 		description: 'Reject AOAA requests.',
 	},
 	'adAccountRequests.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Update a request for an Agency Owned Ad Account (AOAA).',
 	},
 	'adAccounts.create': {
@@ -1163,7 +1170,7 @@ export const pinterestEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create advertiser defined events.',
 	},
-	'advertiserEvents.delete': {
+	'advertiserEvents.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete advertiser defined events.',
@@ -1180,7 +1187,7 @@ export const pinterestEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create a new asset group.',
 	},
-	'assetGroups.delete': {
+	'assetGroups.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete asset groups.',
@@ -1299,8 +1306,13 @@ export const pinterestEndpointMeta = {
 		description:
 			'Get a list of the Pins on a board owned by the "operation user_account" - or on a group board that has been shared with this account.',
 	},
+	'boards.search': {
+		riskLevel: 'read',
+		description: "Search user's boards.",
+	},
 	'boards.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Update a board owned by the "operating user_account".',
 	},
 	'bulk.createDownload': {
@@ -1379,15 +1391,15 @@ export const pinterestEndpointMeta = {
 		irreversible: true,
 		description: 'Accept or decline an invite/request.',
 	},
-	'businessMembers.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Terminate business memberships.',
-	},
 	'businessMembers.deleteAssetAccess': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete member access to asset.',
+	},
+	'businessMembers.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Terminate business memberships.',
 	},
 	'businessMembers.list': {
 		riskLevel: 'read',
@@ -1407,15 +1419,15 @@ export const pinterestEndpointMeta = {
 		irreversible: true,
 		description: 'Assign/Update member asset permissions.',
 	},
-	'businessPartners.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Terminate business partnerships.',
-	},
 	'businessPartners.deleteAssetAccess': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete partner access to asset.',
+	},
+	'businessPartners.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Terminate business partnerships.',
 	},
 	'businessPartners.list': {
 		riskLevel: 'read',
@@ -1497,7 +1509,8 @@ export const pinterestEndpointMeta = {
 		description: 'Update multiple ad campaigns based on campaign_ids.',
 	},
 	'catalogFeeds.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Create a new feed owned by the "operation user_account".',
 	},
 	'catalogFeeds.delete': {
@@ -1506,7 +1519,7 @@ export const pinterestEndpointMeta = {
 		description: 'Delete a feed owned by the "operation user_account".',
 	},
 	'catalogFeeds.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get a single feed owned by the "operation user_account".',
 	},
 	'catalogFeeds.ingest': {
@@ -1515,7 +1528,7 @@ export const pinterestEndpointMeta = {
 			'Ingest items for a given feed owned by the "operation user_account".',
 	},
 	'catalogFeeds.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Fetch feeds owned by the "operation user_account".',
 	},
 	'catalogFeeds.listProcessingResults': {
@@ -1523,12 +1536,9 @@ export const pinterestEndpointMeta = {
 		description: 'List feed processing results.',
 	},
 	'catalogFeeds.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Update a feed owned by the "operation user_account".',
-	},
-	'catalogItems.batch': {
-		riskLevel: 'write',
-		description: 'Operate on item batch.',
 	},
 	'catalogItems.getBatch': {
 		riskLevel: 'read',
@@ -1542,6 +1552,11 @@ export const pinterestEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'List item validation issues for a given feed processing result owned by the "operation user_account".',
+	},
+	'catalogItems.runBatch': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Operate on item batch.',
 	},
 	'catalogReports.create': {
 		riskLevel: 'write',
@@ -1670,7 +1685,8 @@ export const pinterestEndpointMeta = {
 			'Get a set of customer lists including id and name based on the filters provided.',
 	},
 	'customerLists.runUpload': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Run customer list upload.',
 	},
 	'customerLists.update': {
@@ -1691,7 +1707,8 @@ export const pinterestEndpointMeta = {
 		description: 'Update customer segments.',
 	},
 	'keywords.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Create keywords for the following entity types (advertiser, campaign, ad group, or ad).',
 	},
@@ -1756,7 +1773,8 @@ export const pinterestEndpointMeta = {
 			"**This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager.** Update lead forms.",
 	},
 	'leadSubscriptions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Create lead ads subscription.',
 	},
 	'leadSubscriptions.delete': {
@@ -1765,11 +1783,11 @@ export const pinterestEndpointMeta = {
 		description: 'Delete lead ads subscription.',
 	},
 	'leadSubscriptions.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get lead ads subscription by ID.',
 	},
 	'leadSubscriptions.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get lead ads subscriptions.',
 	},
 	'leadsExports.create': {
@@ -1780,20 +1798,21 @@ export const pinterestEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get the lead export from the lead export create call.',
 	},
-	'localInventory.batch': {
-		riskLevel: 'write',
-		description: 'Operate on local inventory item batch.',
-	},
 	'localInventory.query': {
 		riskLevel: 'read',
 		description: 'Get local inventory items (POST).',
+	},
+	'localInventory.runBatch': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Operate on local inventory item batch.',
 	},
 	'localStores.create': {
 		riskLevel: 'write',
 		description:
 			'Create a local store for a catalog owned by the "operation user_account".',
 	},
-	'localStores.delete': {
+	'localStores.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -1825,7 +1844,7 @@ export const pinterestEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create one or more media library assets for a business.',
 	},
-	'mediaLibrary.delete': {
+	'mediaLibrary.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete one or more media library assets for a business.',
@@ -1943,12 +1962,22 @@ export const pinterestEndpointMeta = {
 		description: 'Get product tags for pin.',
 	},
 	'pins.save': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Save a Pin on a board or board section owned by the "operation user_account".',
 	},
+	'pins.search': {
+		riskLevel: 'read',
+		description: 'Search for pins for the "operation user_account".',
+	},
+	'pins.searchPartner': {
+		riskLevel: 'read',
+		description: 'Search pins by a given search term.',
+	},
 	'pins.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Update a pin owned by the "operating user_account".',
 	},
 	'productGroupPromotions.create': {
@@ -2015,7 +2044,8 @@ export const pinterestEndpointMeta = {
 		description: 'Update single product group.',
 	},
 	'promotions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Create multiple new promotions.',
 	},
 	'promotions.delete': {
@@ -2037,7 +2067,8 @@ export const pinterestEndpointMeta = {
 		description: 'List of ad groups using promotions IDs.',
 	},
 	'promotions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Update multiple promotions.',
 	},
 	'reportTemplates.createReport': {
@@ -2098,7 +2129,8 @@ export const pinterestEndpointMeta = {
 		description: 'Get targeting options.',
 	},
 	'schedules.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Batch create schedules.',
 	},
 	'schedules.list': {
@@ -2106,20 +2138,9 @@ export const pinterestEndpointMeta = {
 		description: 'Get schedules for a specific advertiser.',
 	},
 	'schedules.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Update one or more schedules.',
-	},
-	'search.boards': {
-		riskLevel: 'read',
-		description: "Search user's boards.",
-	},
-	'search.partnerPins': {
-		riskLevel: 'read',
-		description: 'Search pins by a given search term.',
-	},
-	'search.pins': {
-		riskLevel: 'read',
-		description: 'Search for pins for the "operation user_account".',
 	},
 	'ssio.createInsertionOrder': {
 		riskLevel: 'destructive',
@@ -2215,7 +2236,8 @@ export const pinterestEndpointMeta = {
 		description: 'Get a list of growing Shopping Product Categories.',
 	},
 	'userAccount.follow': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Use this request, as a signed-in user, to follow another user.',
 	},

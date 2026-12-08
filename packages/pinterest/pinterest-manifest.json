@@ -3122,7 +3122,7 @@
 			}
 		},
 		{
-			"id": "advertiserEvents.delete",
+			"id": "advertiserEvents.deleteMany",
 			"method": "DELETE",
 			"path": "/ad_accounts/{ad_account_id}/advertiser_defined_events",
 			"tag": "conversions",
@@ -3301,7 +3301,7 @@
 			}
 		},
 		{
-			"id": "assetGroups.delete",
+			"id": "assetGroups.deleteMany",
 			"method": "DELETE",
 			"path": "/businesses/{business_id}/asset_groups",
 			"tag": "business_access_assets",
@@ -4806,6 +4806,63 @@
 			}
 		},
 		{
+			"id": "boards.search",
+			"method": "GET",
+			"path": "/search/boards",
+			"tag": "search",
+			"summary": "Search user's boards",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"ad_account_id": {
+						"type": "string",
+						"maxLength": 18,
+						"pattern": "^\\d+$",
+						"description": "Unique identifier of an ad account.",
+						"x-corsair-in": "query"
+					},
+					"query": {
+						"type": "string",
+						"description": "Search query. Can contain pin description keywords or comma-separated pin IDs.",
+						"x-corsair-in": "query"
+					},
+					"bookmark": {
+						"type": "string",
+						"description": "Cursor used to fetch the next page of items",
+						"x-corsair-in": "query"
+					},
+					"page_size": {
+						"type": "integer",
+						"default": 25,
+						"maximum": 250,
+						"minimum": 1,
+						"description": "Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information.",
+						"x-corsair-in": "query"
+					}
+				}
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"bookmark": {
+						"type": "string",
+						"nullable": true
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "Board"
+						}
+					}
+				},
+				"required": [
+					"items"
+				]
+			}
+		},
+		{
 			"id": "boards.update",
 			"method": "PATCH",
 			"path": "/boards/{board_id}",
@@ -5845,7 +5902,45 @@
 			}
 		},
 		{
-			"id": "businessMembers.delete",
+			"id": "businessMembers.deleteAssetAccess",
+			"method": "DELETE",
+			"path": "/businesses/{business_id}/members/assets/access",
+			"tag": "business_access_assets",
+			"summary": "Delete member access to asset",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"business_id": {
+						"type": "string",
+						"maxLength": 20,
+						"minLength": 1,
+						"pattern": "^\\d+$",
+						"description": "Unique identifier of the requesting business.",
+						"x-corsair-in": "path"
+					},
+					"accesses": {
+						"description": "List of members asset access to be deleted",
+						"type": "array",
+						"items": {
+							"$ref": "DeleteMemberAssetAccessItem"
+						},
+						"maxItems": 100,
+						"minItems": 1
+					}
+				},
+				"required": [
+					"business_id",
+					"accesses"
+				]
+			},
+			"output": {
+				"$ref": "DeleteMemberAccessResultsResponseArray"
+			}
+		},
+		{
+			"id": "businessMembers.deleteMany",
 			"method": "DELETE",
 			"path": "/businesses/{business_id}/members",
 			"tag": "business_access_relationships",
@@ -5887,44 +5982,6 @@
 						}
 					}
 				}
-			}
-		},
-		{
-			"id": "businessMembers.deleteAssetAccess",
-			"method": "DELETE",
-			"path": "/businesses/{business_id}/members/assets/access",
-			"tag": "business_access_assets",
-			"summary": "Delete member access to asset",
-			"request": "json",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"business_id": {
-						"type": "string",
-						"maxLength": 20,
-						"minLength": 1,
-						"pattern": "^\\d+$",
-						"description": "Unique identifier of the requesting business.",
-						"x-corsair-in": "path"
-					},
-					"accesses": {
-						"description": "List of members asset access to be deleted",
-						"type": "array",
-						"items": {
-							"$ref": "DeleteMemberAssetAccessItem"
-						},
-						"maxItems": 100,
-						"minItems": 1
-					}
-				},
-				"required": [
-					"business_id",
-					"accesses"
-				]
-			},
-			"output": {
-				"$ref": "DeleteMemberAccessResultsResponseArray"
 			}
 		},
 		{
@@ -6193,7 +6250,45 @@
 			}
 		},
 		{
-			"id": "businessPartners.delete",
+			"id": "businessPartners.deleteAssetAccess",
+			"method": "DELETE",
+			"path": "/businesses/{business_id}/partners/assets",
+			"tag": "business_access_assets",
+			"summary": "Delete partner access to asset",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"business_id": {
+						"type": "string",
+						"maxLength": 20,
+						"minLength": 1,
+						"pattern": "^\\d+$",
+						"description": "Unique identifier of the requesting business.",
+						"x-corsair-in": "path"
+					},
+					"accesses": {
+						"description": "List of partner asset accesses to delete.",
+						"type": "array",
+						"items": {
+							"$ref": "DeletePartnerAssetAccessItem"
+						},
+						"maxItems": 50,
+						"minItems": 1
+					}
+				},
+				"required": [
+					"business_id",
+					"accesses"
+				]
+			},
+			"output": {
+				"$ref": "DeletePartnerAssetAccessResultsResponseArray"
+			}
+		},
+		{
+			"id": "businessPartners.deleteMany",
 			"method": "DELETE",
 			"path": "/businesses/{business_id}/partners",
 			"tag": "business_access_relationships",
@@ -6236,44 +6331,6 @@
 			},
 			"output": {
 				"$ref": "DeleteBusinessPartners"
-			}
-		},
-		{
-			"id": "businessPartners.deleteAssetAccess",
-			"method": "DELETE",
-			"path": "/businesses/{business_id}/partners/assets",
-			"tag": "business_access_assets",
-			"summary": "Delete partner access to asset",
-			"request": "json",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"business_id": {
-						"type": "string",
-						"maxLength": 20,
-						"minLength": 1,
-						"pattern": "^\\d+$",
-						"description": "Unique identifier of the requesting business.",
-						"x-corsair-in": "path"
-					},
-					"accesses": {
-						"description": "List of partner asset accesses to delete.",
-						"type": "array",
-						"items": {
-							"$ref": "DeletePartnerAssetAccessItem"
-						},
-						"maxItems": 50,
-						"minItems": 1
-					}
-				},
-				"required": [
-					"business_id",
-					"accesses"
-				]
-			},
-			"output": {
-				"$ref": "DeletePartnerAssetAccessResultsResponseArray"
 			}
 		},
 		{
@@ -7992,171 +8049,6 @@
 			}
 		},
 		{
-			"id": "catalogItems.batch",
-			"method": "POST",
-			"path": "/catalogs/items/batch",
-			"tag": "catalog_items",
-			"summary": "Operate on item batch",
-			"request": "json",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"ad_account_id": {
-						"type": "string",
-						"maxLength": 18,
-						"pattern": "^\\d+$",
-						"description": "Unique identifier of an ad account.",
-						"x-corsair-in": "query"
-					},
-					"catalog_id": {
-						"anyOf": [
-							{
-								"description": "Catalog id pertaining to the retail item. If not provided, default to oldest retail catalog",
-								"allOf": [
-									{
-										"$ref": "Pinterest.Lib.IntegerFormatType"
-									}
-								]
-							},
-							{
-								"description": "Catalog id pertaining to the hotel item. If not provided, default to oldest hotel catalog",
-								"allOf": [
-									{
-										"$ref": "Pinterest.Lib.IntegerFormatType"
-									}
-								]
-							},
-							{
-								"description": "Catalog id pertaining to the creative assets item. If not provided, default to oldest creative assets catalog",
-								"allOf": [
-									{
-										"$ref": "Pinterest.Lib.IntegerFormatType"
-									}
-								]
-							}
-						]
-					},
-					"catalog_type": {
-						"type": "string",
-						"enum": [
-							"RETAIL",
-							"HOTEL",
-							"CREATIVE_ASSETS"
-						]
-					},
-					"country": {
-						"$ref": "Country"
-					},
-					"items": {
-						"anyOf": [
-							{
-								"description": "Array with catalogs item operations",
-								"type": "array",
-								"items": {
-									"$ref": "CatalogsRetailBatchRequestItemsItems"
-								},
-								"maxItems": 1000,
-								"minItems": 1
-							},
-							{
-								"description": "Array with catalogs item operations",
-								"type": "array",
-								"items": {
-									"$ref": "CatalogsHotelBatchItem"
-								},
-								"maxItems": 1000,
-								"minItems": 1
-							},
-							{
-								"description": "Array with creative assets item operations",
-								"type": "array",
-								"items": {
-									"$ref": "CatalogsCreativeAssetsBatchItem"
-								},
-								"maxItems": 1000,
-								"minItems": 1
-							},
-							{
-								"anyOf": [
-									{
-										"description": "Array with catalogs items",
-										"type": "array",
-										"items": {
-											"$ref": "ItemUpdateBatchRecord"
-										},
-										"maxItems": 1000,
-										"minItems": 1
-									},
-									{
-										"description": "Array with catalogs items",
-										"type": "array",
-										"items": {
-											"$ref": "ItemUpsertBatchRecord"
-										},
-										"maxItems": 1000,
-										"minItems": 1
-									},
-									{
-										"description": "Array with catalogs items",
-										"type": "array",
-										"items": {
-											"$ref": "ItemCreateBatchRecord"
-										},
-										"maxItems": 1000,
-										"minItems": 1
-									},
-									{
-										"description": "Array with catalogs items",
-										"type": "array",
-										"items": {
-											"$ref": "ItemDeleteDiscontinuedBatchRecord"
-										}
-									},
-									{
-										"description": "Array with catalogs items",
-										"type": "array",
-										"items": {
-											"$ref": "ItemDeleteBatchRecord"
-										}
-									}
-								]
-							}
-						]
-					},
-					"language": {
-						"description": "We recommend using the CatalogsLocale values.",
-						"anyOf": [
-							{
-								"$ref": "CatalogsLocale"
-							},
-							{
-								"$ref": "Language"
-							}
-						]
-					},
-					"operation": {
-						"type": "string",
-						"enum": [
-							"UPDATE",
-							"UPSERT",
-							"CREATE",
-							"DELETE_DISCONTINUED",
-							"DELETE"
-						]
-					}
-				},
-				"required": [
-					"country",
-					"items",
-					"language"
-				]
-			},
-			"output": {
-				"$ref": "CatalogsItemsBatch"
-			}
-		},
-		{
 			"id": "catalogItems.getBatch",
 			"method": "GET",
 			"path": "/catalogs/items/batch/{batch_id}",
@@ -8319,6 +8211,171 @@
 				"required": [
 					"items"
 				]
+			}
+		},
+		{
+			"id": "catalogItems.runBatch",
+			"method": "POST",
+			"path": "/catalogs/items/batch",
+			"tag": "catalog_items",
+			"summary": "Operate on item batch",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"ad_account_id": {
+						"type": "string",
+						"maxLength": 18,
+						"pattern": "^\\d+$",
+						"description": "Unique identifier of an ad account.",
+						"x-corsair-in": "query"
+					},
+					"catalog_id": {
+						"anyOf": [
+							{
+								"description": "Catalog id pertaining to the retail item. If not provided, default to oldest retail catalog",
+								"allOf": [
+									{
+										"$ref": "Pinterest.Lib.IntegerFormatType"
+									}
+								]
+							},
+							{
+								"description": "Catalog id pertaining to the hotel item. If not provided, default to oldest hotel catalog",
+								"allOf": [
+									{
+										"$ref": "Pinterest.Lib.IntegerFormatType"
+									}
+								]
+							},
+							{
+								"description": "Catalog id pertaining to the creative assets item. If not provided, default to oldest creative assets catalog",
+								"allOf": [
+									{
+										"$ref": "Pinterest.Lib.IntegerFormatType"
+									}
+								]
+							}
+						]
+					},
+					"catalog_type": {
+						"type": "string",
+						"enum": [
+							"RETAIL",
+							"HOTEL",
+							"CREATIVE_ASSETS"
+						]
+					},
+					"country": {
+						"$ref": "Country"
+					},
+					"items": {
+						"anyOf": [
+							{
+								"description": "Array with catalogs item operations",
+								"type": "array",
+								"items": {
+									"$ref": "CatalogsRetailBatchRequestItemsItems"
+								},
+								"maxItems": 1000,
+								"minItems": 1
+							},
+							{
+								"description": "Array with catalogs item operations",
+								"type": "array",
+								"items": {
+									"$ref": "CatalogsHotelBatchItem"
+								},
+								"maxItems": 1000,
+								"minItems": 1
+							},
+							{
+								"description": "Array with creative assets item operations",
+								"type": "array",
+								"items": {
+									"$ref": "CatalogsCreativeAssetsBatchItem"
+								},
+								"maxItems": 1000,
+								"minItems": 1
+							},
+							{
+								"anyOf": [
+									{
+										"description": "Array with catalogs items",
+										"type": "array",
+										"items": {
+											"$ref": "ItemUpdateBatchRecord"
+										},
+										"maxItems": 1000,
+										"minItems": 1
+									},
+									{
+										"description": "Array with catalogs items",
+										"type": "array",
+										"items": {
+											"$ref": "ItemUpsertBatchRecord"
+										},
+										"maxItems": 1000,
+										"minItems": 1
+									},
+									{
+										"description": "Array with catalogs items",
+										"type": "array",
+										"items": {
+											"$ref": "ItemCreateBatchRecord"
+										},
+										"maxItems": 1000,
+										"minItems": 1
+									},
+									{
+										"description": "Array with catalogs items",
+										"type": "array",
+										"items": {
+											"$ref": "ItemDeleteDiscontinuedBatchRecord"
+										}
+									},
+									{
+										"description": "Array with catalogs items",
+										"type": "array",
+										"items": {
+											"$ref": "ItemDeleteBatchRecord"
+										}
+									}
+								]
+							}
+						]
+					},
+					"language": {
+						"description": "We recommend using the CatalogsLocale values.",
+						"anyOf": [
+							{
+								"$ref": "CatalogsLocale"
+							},
+							{
+								"$ref": "Language"
+							}
+						]
+					},
+					"operation": {
+						"type": "string",
+						"enum": [
+							"UPDATE",
+							"UPSERT",
+							"CREATE",
+							"DELETE_DISCONTINUED",
+							"DELETE"
+						]
+					}
+				},
+				"required": [
+					"country",
+					"items",
+					"language"
+				]
+			},
+			"output": {
+				"$ref": "CatalogsItemsBatch"
 			}
 		},
 		{
@@ -10857,7 +10914,51 @@
 			}
 		},
 		{
-			"id": "localInventory.batch",
+			"id": "localInventory.query",
+			"method": "POST",
+			"path": "/catalogs/{catalog_id}/local_inventory_items/query",
+			"tag": "catalog_supplemental",
+			"summary": "Get local inventory items (POST)",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"catalog_id": {
+						"type": "string",
+						"maxLength": 19,
+						"pattern": "^\\d+$",
+						"description": "Unique identifier of a catalog.",
+						"x-corsair-in": "path"
+					},
+					"ad_account_id": {
+						"type": "string",
+						"maxLength": 18,
+						"pattern": "^\\d+$",
+						"description": "Unique identifier of an ad account.",
+						"x-corsair-in": "query"
+					},
+					"item_filters": {
+						"description": "Array of local inventory item identifiers. Each item requires an item_id and store_code pair. Up to 1000 items.",
+						"type": "array",
+						"items": {
+							"$ref": "ItemIdStoreCodePair"
+						},
+						"maxItems": 1000,
+						"minItems": 1
+					}
+				},
+				"required": [
+					"catalog_id",
+					"item_filters"
+				]
+			},
+			"output": {
+				"$ref": "LocalInventoryItemsGet"
+			}
+		},
+		{
+			"id": "localInventory.runBatch",
 			"method": "POST",
 			"path": "/catalogs/{catalog_id}/local_inventory_items/batch",
 			"tag": "catalog_supplemental",
@@ -10905,50 +11006,6 @@
 						"$ref": "LocalInventoryItemsBatch"
 					}
 				]
-			}
-		},
-		{
-			"id": "localInventory.query",
-			"method": "POST",
-			"path": "/catalogs/{catalog_id}/local_inventory_items/query",
-			"tag": "catalog_supplemental",
-			"summary": "Get local inventory items (POST)",
-			"request": "json",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"catalog_id": {
-						"type": "string",
-						"maxLength": 19,
-						"pattern": "^\\d+$",
-						"description": "Unique identifier of a catalog.",
-						"x-corsair-in": "path"
-					},
-					"ad_account_id": {
-						"type": "string",
-						"maxLength": 18,
-						"pattern": "^\\d+$",
-						"description": "Unique identifier of an ad account.",
-						"x-corsair-in": "query"
-					},
-					"item_filters": {
-						"description": "Array of local inventory item identifiers. Each item requires an item_id and store_code pair. Up to 1000 items.",
-						"type": "array",
-						"items": {
-							"$ref": "ItemIdStoreCodePair"
-						},
-						"maxItems": 1000,
-						"minItems": 1
-					}
-				},
-				"required": [
-					"catalog_id",
-					"item_filters"
-				]
-			},
-			"output": {
-				"$ref": "LocalInventoryItemsGet"
 			}
 		},
 		{
@@ -11038,7 +11095,7 @@
 			}
 		},
 		{
-			"id": "localStores.delete",
+			"id": "localStores.deleteMany",
 			"method": "DELETE",
 			"path": "/catalogs/{catalog_id}/local_stores",
 			"tag": "catalog_supplemental",
@@ -11391,7 +11448,7 @@
 			}
 		},
 		{
-			"id": "mediaLibrary.delete",
+			"id": "mediaLibrary.deleteMany",
 			"method": "DELETE",
 			"path": "/media_library/businesses/{business_id}/assets",
 			"tag": "media_library",
@@ -12659,6 +12716,122 @@
 			},
 			"output": {
 				"$ref": "Pin"
+			}
+		},
+		{
+			"id": "pins.search",
+			"method": "GET",
+			"path": "/search/pins",
+			"tag": "search",
+			"summary": "Search user's Pins",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"ad_account_id": {
+						"type": "string",
+						"maxLength": 18,
+						"pattern": "^\\d+$",
+						"description": "Unique identifier of an ad account.",
+						"x-corsair-in": "query"
+					},
+					"query": {
+						"type": "string",
+						"description": "Search query. Can contain pin description keywords or comma-separated pin IDs.",
+						"x-corsair-in": "query"
+					},
+					"bookmark": {
+						"type": "string",
+						"description": "Cursor used to fetch the next page of items",
+						"x-corsair-in": "query"
+					}
+				},
+				"required": [
+					"query"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"bookmark": {
+						"type": "string",
+						"nullable": true
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "Pin"
+						}
+					}
+				},
+				"required": [
+					"items"
+				]
+			}
+		},
+		{
+			"id": "pins.searchPartner",
+			"method": "GET",
+			"path": "/search/partner/pins",
+			"tag": "search",
+			"summary": "Search pins by a given search term",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"term": {
+						"type": "string",
+						"description": "Search term to look up pins.",
+						"x-corsair-in": "query"
+					},
+					"country_code": {
+						"type": "string",
+						"description": "Two letter ISO 3166-1 alpha-2 country code. Supported values: `AU`, `CA`, `GB`, `IE`, `NZ`, and `US`. Other codes are not currently supported.",
+						"x-corsair-in": "query"
+					},
+					"bookmark": {
+						"type": "string",
+						"description": "Cursor used to fetch the next page of items",
+						"x-corsair-in": "query"
+					},
+					"locale": {
+						"type": "string",
+						"description": "Search locale.",
+						"x-corsair-in": "query"
+					},
+					"limit": {
+						"type": "integer",
+						"default": 10,
+						"maximum": 50,
+						"minimum": 1,
+						"description": "Max search result size",
+						"x-corsair-in": "query"
+					}
+				},
+				"required": [
+					"term",
+					"country_code"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"bookmark": {
+						"type": "string",
+						"nullable": true
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "SummaryPin"
+						}
+					}
+				},
+				"required": [
+					"items"
+				]
 			}
 		},
 		{
@@ -14969,179 +15142,6 @@
 						}
 					}
 				}
-			}
-		},
-		{
-			"id": "search.boards",
-			"method": "GET",
-			"path": "/search/boards",
-			"tag": "search",
-			"summary": "Search user's boards",
-			"request": "none",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"ad_account_id": {
-						"type": "string",
-						"maxLength": 18,
-						"pattern": "^\\d+$",
-						"description": "Unique identifier of an ad account.",
-						"x-corsair-in": "query"
-					},
-					"query": {
-						"type": "string",
-						"description": "Search query. Can contain pin description keywords or comma-separated pin IDs.",
-						"x-corsair-in": "query"
-					},
-					"bookmark": {
-						"type": "string",
-						"description": "Cursor used to fetch the next page of items",
-						"x-corsair-in": "query"
-					},
-					"page_size": {
-						"type": "integer",
-						"default": 25,
-						"maximum": 250,
-						"minimum": 1,
-						"description": "Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information.",
-						"x-corsair-in": "query"
-					}
-				}
-			},
-			"output": {
-				"type": "object",
-				"properties": {
-					"bookmark": {
-						"type": "string",
-						"nullable": true
-					},
-					"items": {
-						"type": "array",
-						"items": {
-							"$ref": "Board"
-						}
-					}
-				},
-				"required": [
-					"items"
-				]
-			}
-		},
-		{
-			"id": "search.partnerPins",
-			"method": "GET",
-			"path": "/search/partner/pins",
-			"tag": "search",
-			"summary": "Search pins by a given search term",
-			"request": "none",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"term": {
-						"type": "string",
-						"description": "Search term to look up pins.",
-						"x-corsair-in": "query"
-					},
-					"country_code": {
-						"type": "string",
-						"description": "Two letter ISO 3166-1 alpha-2 country code. Supported values: `AU`, `CA`, `GB`, `IE`, `NZ`, and `US`. Other codes are not currently supported.",
-						"x-corsair-in": "query"
-					},
-					"bookmark": {
-						"type": "string",
-						"description": "Cursor used to fetch the next page of items",
-						"x-corsair-in": "query"
-					},
-					"locale": {
-						"type": "string",
-						"description": "Search locale.",
-						"x-corsair-in": "query"
-					},
-					"limit": {
-						"type": "integer",
-						"default": 10,
-						"maximum": 50,
-						"minimum": 1,
-						"description": "Max search result size",
-						"x-corsair-in": "query"
-					}
-				},
-				"required": [
-					"term",
-					"country_code"
-				]
-			},
-			"output": {
-				"type": "object",
-				"properties": {
-					"bookmark": {
-						"type": "string",
-						"nullable": true
-					},
-					"items": {
-						"type": "array",
-						"items": {
-							"$ref": "SummaryPin"
-						}
-					}
-				},
-				"required": [
-					"items"
-				]
-			}
-		},
-		{
-			"id": "search.pins",
-			"method": "GET",
-			"path": "/search/pins",
-			"tag": "search",
-			"summary": "Search user's Pins",
-			"request": "none",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"ad_account_id": {
-						"type": "string",
-						"maxLength": 18,
-						"pattern": "^\\d+$",
-						"description": "Unique identifier of an ad account.",
-						"x-corsair-in": "query"
-					},
-					"query": {
-						"type": "string",
-						"description": "Search query. Can contain pin description keywords or comma-separated pin IDs.",
-						"x-corsair-in": "query"
-					},
-					"bookmark": {
-						"type": "string",
-						"description": "Cursor used to fetch the next page of items",
-						"x-corsair-in": "query"
-					}
-				},
-				"required": [
-					"query"
-				]
-			},
-			"output": {
-				"type": "object",
-				"properties": {
-					"bookmark": {
-						"type": "string",
-						"nullable": true
-					},
-					"items": {
-						"type": "array",
-						"items": {
-							"$ref": "Pin"
-						}
-					}
-				},
-				"required": [
-					"items"
-				]
 			}
 		},
 		{

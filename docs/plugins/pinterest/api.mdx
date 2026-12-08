@@ -16,7 +16,7 @@ description: "API reference for the Pinterest plugin in Corsair: every `pinteres
 
 Create AB test and associate experiment campaigns.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.abTests.create({
@@ -241,7 +241,7 @@ await corsair.pinterest.api.abTests.list({ ad_account_id: '549755885175' });
 
 Update an existing ab test and, when versions change, its experiment cell / campaign associations.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.abTests.update({
@@ -540,7 +540,7 @@ await corsair.pinterest.api.adAccountRequests.reject({
 
 Update a request for an Agency Owned Ad Account (AOAA).
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.adAccountRequests.update({ business_id: '689613899099765649', partner_id: '879750245867626567', agency_owned_ad_account_request_id: '5229509131303' });
@@ -3898,16 +3898,16 @@ await corsair.pinterest.api.advertiserEvents.create({
 
 ---
 
-### delete
+### deleteMany
 
-`advertiserEvents.delete`
+`advertiserEvents.deleteMany`
 
 Delete advertiser defined events.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pinterest.api.advertiserEvents.delete({
+await corsair.pinterest.api.advertiserEvents.deleteMany({
 	ad_account_id: '549755885175',
 	event_names: ['northwind-eventnames'],
 });
@@ -4145,16 +4145,16 @@ await corsair.pinterest.api.assetGroups.create({
 
 ---
 
-### delete
+### deleteMany
 
-`assetGroups.delete`
+`assetGroups.deleteMany`
 
 Delete asset groups.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pinterest.api.assetGroups.delete({
+await corsair.pinterest.api.assetGroups.deleteMany({
 	business_id: '689613899099765649',
 	asset_groups_to_delete: ['2859857184972'],
 });
@@ -5877,13 +5877,74 @@ await corsair.pinterest.api.boards.listPins({ board_id: '549755885175' });
 
 ---
 
+### search
+
+`boards.search`
+
+Search user's boards.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.boards.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `query` | `string` | No | Search query. Can contain pin description keywords or comma-separated pin IDs. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  board_pins_modified_at?: string | null,
+  collaborator_count?: number | null,
+  created_at?: string | null,
+  description?: string | null | null,
+  follower_count?: number | null,
+  id?: string | null,
+  is_ads_only?: boolean | null,
+  media?: {
+    image_cover_url?: string | null | null,
+    pin_thumbnail_urls?: string[] | null
+  } | null,
+  name?: string | null,
+  owner?: {
+    username?: string | null
+  } | null,
+  pin_count?: number | null,
+  privacy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### update
 
 `boards.update`
 
 Update a board owned by the "operating user_account".
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.boards.update({ board_id: '549755885175' });
@@ -10550,52 +10611,6 @@ await corsair.pinterest.api.businessInvites.respond({
 
 ## Business Members
 
-### delete
-
-`businessMembers.delete`
-
-Terminate business memberships.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.pinterest.api.businessMembers.delete({
-	business_id: '689613899099765649',
-	members: [{ business_role: 'EMPLOYEE', member_id: '140943737684417' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `business_id` | `string` | Yes | Business id |
-| `members` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="members full type">
-
-```ts
-{
-  business_role: EMPLOYEE | BIZ_ADMIN,
-  member_id: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deleted_members` | `string[] \| null` | No | — |
-
-
-
----
-
 ### deleteAssetAccess
 
 `businessMembers.deleteAssetAccess`
@@ -10649,6 +10664,52 @@ await corsair.pinterest.api.businessMembers.deleteAssetAccess({
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### deleteMany
+
+`businessMembers.deleteMany`
+
+Terminate business memberships.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessMembers.deleteMany({
+	business_id: '689613899099765649',
+	members: [{ business_role: 'EMPLOYEE', member_id: '140943737684417' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Business id |
+| `members` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```ts
+{
+  business_role: EMPLOYEE | BIZ_ADMIN,
+  member_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_members` | `string[] \| null` | No | — |
 
 
 
@@ -10940,41 +11001,6 @@ await corsair.pinterest.api.businessMembers.updateAssetAccess({ business_id: '68
 
 ## Business Partners
 
-### delete
-
-`businessPartners.delete`
-
-Terminate business partnerships.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.pinterest.api.businessPartners.delete({
-	business_id: '689613899099765649',
-	partner_ids: ['879750245867626567'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
-| `partner_ids` | `string[]` | Yes | A list of partner ids to be deleted |
-| `partner_type` | `INTERNAL \| EXTERNAL \| null \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deleted_partners` | `string[] \| null` | No | — |
-
-
-
----
-
 ### deleteAssetAccess
 
 `businessPartners.deleteAssetAccess`
@@ -11032,6 +11058,41 @@ await corsair.pinterest.api.businessPartners.deleteAssetAccess({
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### deleteMany
+
+`businessPartners.deleteMany`
+
+Terminate business partnerships.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessPartners.deleteMany({
+	business_id: '689613899099765649',
+	partner_ids: ['879750245867626567'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `partner_ids` | `string[]` | Yes | A list of partner ids to be deleted |
+| `partner_type` | `INTERNAL \| EXTERNAL \| null \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_partners` | `string[] \| null` | No | — |
 
 
 
@@ -12358,7 +12419,7 @@ await corsair.pinterest.api.campaigns.update({
 
 Create a new feed owned by the "operation user_account".
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.catalogFeeds.create({ format: 'TSV', location: 'https://www.northwind-outfitters.com/feeds/products.csv', name: 'Summer collection' });
@@ -12587,7 +12648,7 @@ await corsair.pinterest.api.catalogFeeds.delete({ feed_id: '2680059592705' });
 
 Get a single feed owned by the "operation user_account".
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.pinterest.api.catalogFeeds.get({ feed_id: '2680059592705' });
@@ -12718,7 +12779,7 @@ await corsair.pinterest.api.catalogFeeds.ingest({ feed_id: '2680059592705' });
 
 Fetch feeds owned by the "operation user_account".
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.pinterest.api.catalogFeeds.list({});
@@ -13238,7 +13299,7 @@ await corsair.pinterest.api.catalogFeeds.listProcessingResults({ feed_id: '26800
 
 Update a feed owned by the "operation user_account".
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.catalogFeeds.update({ feed_id: '2680059592705' });
@@ -13361,1018 +13422,6 @@ await corsair.pinterest.api.catalogFeeds.update({ feed_id: '2680059592705' });
 ---
 
 ## Catalog Items
-
-### batch
-
-`catalogItems.batch`
-
-Operate on item batch.
-
-**Risk:** `write`
-
-```ts
-await corsair.pinterest.api.catalogItems.batch({
-	country: 'AD',
-	items: [{
-		attributes: {},
-		item_id: '111111111',
-		operation: 'CREATE',
-	}],
-	language: 'af-ZA',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
-| `catalog_id` | `string \| string \| string` | No | — |
-| `catalog_type` | `RETAIL \| HOTEL \| CREATIVE_ASSETS` | No | — |
-| `country` | `AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| YT \| ZA \| ZM \| ZW` | Yes | Country ID from ISO 3166-1 alpha-2. |
-| `items` | `object[]` | Yes | — |
-| `language` | `af-ZA \| ar-SA \| bg-BG \| bn-IN \| cs-CZ \| da-DK \| de \| el-GR \| en-AU \| en-CA \| en-GB \| en-IN \| en-US \| es-419 \| es-AR \| es-ES \| es-MX \| fi-FI \| fr \| fr-CA \| he-IL \| hi-IN \| hr-HR \| hu-HU \| id-ID \| it \| ja \| ko-KR \| ms-MY \| nb-NO \| nl \| pl-PL \| pt-BR \| pt-PT \| ro-RO \| ru-RU \| sk-SK \| sv-SE \| te-IN \| th-TH \| tl-PH \| tr \| uk-UA \| vi-VN \| zh-CN \| zh-TW \| AM \| AR \| AZ \| BG \| BN \| BS \| CA \| CS \| DA \| DV \| DZ \| DE \| EL \| EN \| ES \| ET \| FA \| FI \| FR \| HE \| HI \| HR \| HU \| HY \| ID \| IN \| IS \| IT \| IW \| JA \| KA \| KM \| KO \| LO \| LT \| LV \| MK \| MN \| MS \| MY \| NB \| NE \| NL \| NO \| PL \| PT \| RO \| RU \| SK \| SL \| SQ \| SR \| SV \| TL \| UK \| VI \| TE \| TH \| TR \| XX \| ZH` | Yes | We recommend using the CatalogsLocale values. |
-| `operation` | `UPDATE \| UPSERT \| CREATE \| DELETE_DISCONTINUED \| DELETE` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-(
-  {
-    attributes: {
-      ad_image_0_link?: string | null,
-      ad_image_0_tag?: string | null,
-      ad_image_10_link?: string | null,
-      ad_image_10_tag?: string | null,
-      ad_image_11_link?: string | null,
-      ad_image_11_tag?: string | null,
-      ad_image_12_link?: string | null,
-      ad_image_12_tag?: string | null,
-      ad_image_13_link?: string | null,
-      ad_image_13_tag?: string | null,
-      ad_image_14_link?: string | null,
-      ad_image_14_tag?: string | null,
-      ad_image_15_link?: string | null,
-      ad_image_15_tag?: string | null,
-      ad_image_16_link?: string | null,
-      ad_image_16_tag?: string | null,
-      ad_image_17_link?: string | null,
-      ad_image_17_tag?: string | null,
-      ad_image_18_link?: string | null,
-      ad_image_18_tag?: string | null,
-      ad_image_19_link?: string | null,
-      ad_image_19_tag?: string | null,
-      ad_image_1_link?: string | null,
-      ad_image_1_tag?: string | null,
-      ad_image_2_link?: string | null,
-      ad_image_2_tag?: string | null,
-      ad_image_3_link?: string | null,
-      ad_image_3_tag?: string | null,
-      ad_image_4_link?: string | null,
-      ad_image_4_tag?: string | null,
-      ad_image_5_link?: string | null,
-      ad_image_5_tag?: string | null,
-      ad_image_6_link?: string | null,
-      ad_image_6_tag?: string | null,
-      ad_image_7_link?: string | null,
-      ad_image_7_tag?: string | null,
-      ad_image_8_link?: string | null,
-      ad_image_8_tag?: string | null,
-      ad_image_9_link?: string | null,
-      ad_image_9_tag?: string | null,
-      ad_link?: string | null,
-      ad_video_0_link?: string | null,
-      ad_video_0_tag?: string | null,
-      ad_video_1_link?: string | null,
-      ad_video_1_tag?: string | null,
-      ad_video_2_link?: string | null,
-      ad_video_2_tag?: string | null,
-      additional_image_link?: string[] | null,
-      adult?: boolean | null,
-      age_group?: string | null,
-      ai_disclosures?: {
-        disclosure: (ai_modified | synthetic_performer)[],
-        url: string
-      }[],
-      android_deep_link?: string,
-      availability?: string,
-      average_review_rating?: number | null,
-      brand?: string | null,
-      checkout_enabled?: boolean | null,
-      color?: string | null,
-      condition?: string | null,
-      custom_label_0?: string | null,
-      custom_label_1?: string | null,
-      custom_label_2?: string | null,
-      custom_label_3?: string | null,
-      custom_label_4?: string | null,
-      custom_number_0?: number | null,
-      custom_number_1?: number | null,
-      custom_number_2?: number | null,
-      custom_number_3?: number | null,
-      custom_number_4?: number | null,
-      description?: string,
-      excluded_destination?: string[] | null,
-      free_shipping_label?: boolean | null,
-      free_shipping_limit?: string | null,
-      gender?: string | null,
-      google_product_category?: string | null,
-      gtin?: string | null | number | null | null,
-      id?: string,
-      image_link?: string | string[],
-      installment_price?: string | null,
-      ios_deep_link?: string,
-      item_group_id?: string | null,
-      last_updated_time?: number | null,
-      link?: string,
-      material?: string | null,
-      min_ad_price?: string | null,
-      mobile_link?: string | null,
-      mpn?: string | null,
-      number_of_ratings?: number | null,
-      number_of_reviews?: number | null,
-      overlay_id?: string | null,
-      pattern?: string | null,
-      price?: string,
-      product_type?: string | null,
-      promotion_id?: string | null,
-      sale_price?: string | null,
-      sale_price_effective_date?: string | null,
-      save_pin_disabled?: boolean,
-      shipping?: string | null,
-      shipping_height?: string | null,
-      shipping_weight?: string | null,
-      shipping_width?: string | null,
-      size?: string | null,
-      size_system?: string | null,
-      size_type?: string | null,
-      tax?: string | null,
-      title?: string,
-      unit_pricing_base_measure?: string | null,
-      unit_pricing_measure?: string | null,
-      variant_names?: string[] | null,
-      variant_values?: string[] | null,
-      video_link?: string | null
-    },
-    item_id: string,
-    operation: CREATE
-  } | {
-    attributes: {
-      ad_image_0_link?: string | null,
-      ad_image_0_tag?: string | null,
-      ad_image_10_link?: string | null,
-      ad_image_10_tag?: string | null,
-      ad_image_11_link?: string | null,
-      ad_image_11_tag?: string | null,
-      ad_image_12_link?: string | null,
-      ad_image_12_tag?: string | null,
-      ad_image_13_link?: string | null,
-      ad_image_13_tag?: string | null,
-      ad_image_14_link?: string | null,
-      ad_image_14_tag?: string | null,
-      ad_image_15_link?: string | null,
-      ad_image_15_tag?: string | null,
-      ad_image_16_link?: string | null,
-      ad_image_16_tag?: string | null,
-      ad_image_17_link?: string | null,
-      ad_image_17_tag?: string | null,
-      ad_image_18_link?: string | null,
-      ad_image_18_tag?: string | null,
-      ad_image_19_link?: string | null,
-      ad_image_19_tag?: string | null,
-      ad_image_1_link?: string | null,
-      ad_image_1_tag?: string | null,
-      ad_image_2_link?: string | null,
-      ad_image_2_tag?: string | null,
-      ad_image_3_link?: string | null,
-      ad_image_3_tag?: string | null,
-      ad_image_4_link?: string | null,
-      ad_image_4_tag?: string | null,
-      ad_image_5_link?: string | null,
-      ad_image_5_tag?: string | null,
-      ad_image_6_link?: string | null,
-      ad_image_6_tag?: string | null,
-      ad_image_7_link?: string | null,
-      ad_image_7_tag?: string | null,
-      ad_image_8_link?: string | null,
-      ad_image_8_tag?: string | null,
-      ad_image_9_link?: string | null,
-      ad_image_9_tag?: string | null,
-      ad_link?: string | null,
-      ad_video_0_link?: string | null,
-      ad_video_0_tag?: string | null,
-      ad_video_1_link?: string | null,
-      ad_video_1_tag?: string | null,
-      ad_video_2_link?: string | null,
-      ad_video_2_tag?: string | null,
-      adult?: boolean | null,
-      age_group?: string | null,
-      android_deep_link?: string,
-      availability?: string,
-      average_review_rating?: number | null,
-      brand?: string | null,
-      checkout_enabled?: boolean | null,
-      color?: string | null,
-      condition?: string | null,
-      custom_label_0?: string | null,
-      custom_label_1?: string | null,
-      custom_label_2?: string | null,
-      custom_label_3?: string | null,
-      custom_label_4?: string | null,
-      custom_number_0?: number | null,
-      custom_number_1?: number | null,
-      custom_number_2?: number | null,
-      custom_number_3?: number | null,
-      custom_number_4?: number | null,
-      description?: string,
-      excluded_destination?: string[] | null,
-      free_shipping_label?: boolean | null,
-      free_shipping_limit?: string | null,
-      gender?: string | null,
-      google_product_category?: string | null,
-      gtin?: string | null | number | null | null,
-      id?: string,
-      installment_price?: string | null,
-      ios_deep_link?: string,
-      item_group_id?: string | null,
-      last_updated_time?: number | null,
-      link?: string,
-      material?: string | null,
-      min_ad_price?: string | null,
-      mobile_link?: string | null,
-      mpn?: string | null,
-      number_of_ratings?: number | null,
-      number_of_reviews?: number | null,
-      overlay_id?: string | null,
-      pattern?: string | null,
-      price?: string,
-      product_type?: string | null,
-      promotion_id?: string | null,
-      sale_price?: string | null,
-      sale_price_effective_date?: string | null,
-      shipping?: string | null,
-      shipping_height?: string | null,
-      shipping_weight?: string | null,
-      shipping_width?: string | null,
-      size?: string | null,
-      size_system?: string | null,
-      size_type?: string | null,
-      tax?: string | null,
-      title?: string,
-      unit_pricing_base_measure?: string | null,
-      unit_pricing_measure?: string | null,
-      variant_names?: string[] | null,
-      variant_values?: string[] | null,
-      enhanced_title_desc_status?: READY_FOR_REVIEW | PUBLISHED | ARCHIVED
-    },
-    item_id: string,
-    operation: UPDATE,
-    update_mask?: (ad_link | adult | age_group | availability | average_review_rating | brand | checkout_enabled | color | condition | custom_label_0 | custom_label_1 | custom_label_2 | custom_label_3 | custom_label_4 | custom_number_0 | custom_number_1 | custom_number_2 | custom_number_3 | custom_number_4 | description | excluded_destination | free_shipping_label | free_shipping_limit | gender | google_product_category | gtin | item_group_id | last_updated_time | link | material | min_ad_price | mpn | number_of_ratings | number_of_reviews | pattern | price | product_type | sale_price | shipping | shipping_height | shipping_weight | shipping_width | size | size_system | size_type | tax | title | variant_names | variant_values | promotion_id | overlay_id)[] | null
-  } | {
-    attributes: {
-      ad_image_0_link?: string | null,
-      ad_image_0_tag?: string | null,
-      ad_image_10_link?: string | null,
-      ad_image_10_tag?: string | null,
-      ad_image_11_link?: string | null,
-      ad_image_11_tag?: string | null,
-      ad_image_12_link?: string | null,
-      ad_image_12_tag?: string | null,
-      ad_image_13_link?: string | null,
-      ad_image_13_tag?: string | null,
-      ad_image_14_link?: string | null,
-      ad_image_14_tag?: string | null,
-      ad_image_15_link?: string | null,
-      ad_image_15_tag?: string | null,
-      ad_image_16_link?: string | null,
-      ad_image_16_tag?: string | null,
-      ad_image_17_link?: string | null,
-      ad_image_17_tag?: string | null,
-      ad_image_18_link?: string | null,
-      ad_image_18_tag?: string | null,
-      ad_image_19_link?: string | null,
-      ad_image_19_tag?: string | null,
-      ad_image_1_link?: string | null,
-      ad_image_1_tag?: string | null,
-      ad_image_2_link?: string | null,
-      ad_image_2_tag?: string | null,
-      ad_image_3_link?: string | null,
-      ad_image_3_tag?: string | null,
-      ad_image_4_link?: string | null,
-      ad_image_4_tag?: string | null,
-      ad_image_5_link?: string | null,
-      ad_image_5_tag?: string | null,
-      ad_image_6_link?: string | null,
-      ad_image_6_tag?: string | null,
-      ad_image_7_link?: string | null,
-      ad_image_7_tag?: string | null,
-      ad_image_8_link?: string | null,
-      ad_image_8_tag?: string | null,
-      ad_image_9_link?: string | null,
-      ad_image_9_tag?: string | null,
-      ad_link?: string | null,
-      ad_video_0_link?: string | null,
-      ad_video_0_tag?: string | null,
-      ad_video_1_link?: string | null,
-      ad_video_1_tag?: string | null,
-      ad_video_2_link?: string | null,
-      ad_video_2_tag?: string | null,
-      additional_image_link?: string[] | null,
-      adult?: boolean | null,
-      age_group?: string | null,
-      ai_disclosures?: {
-        disclosure: (ai_modified | synthetic_performer)[],
-        url: string
-      }[],
-      android_deep_link?: string,
-      availability?: string,
-      average_review_rating?: number | null,
-      brand?: string | null,
-      checkout_enabled?: boolean | null,
-      color?: string | null,
-      condition?: string | null,
-      custom_label_0?: string | null,
-      custom_label_1?: string | null,
-      custom_label_2?: string | null,
-      custom_label_3?: string | null,
-      custom_label_4?: string | null,
-      custom_number_0?: number | null,
-      custom_number_1?: number | null,
-      custom_number_2?: number | null,
-      custom_number_3?: number | null,
-      custom_number_4?: number | null,
-      description?: string,
-      enhanced_title_desc_status?: READY_FOR_REVIEW | PUBLISHED | ARCHIVED,
-      excluded_destination?: string[] | null,
-      free_shipping_label?: boolean | null,
-      free_shipping_limit?: string | null,
-      gender?: string | null,
-      google_product_category?: string | null,
-      gtin?: string | null | number | null | null,
-      id?: string,
-      image_link?: string | string[],
-      installment_price?: string | null,
-      ios_deep_link?: string,
-      item_group_id?: string | null,
-      last_updated_time?: number | null,
-      link?: string,
-      material?: string | null,
-      min_ad_price?: string | null,
-      mobile_link?: string | null,
-      mpn?: string | null,
-      number_of_ratings?: number | null,
-      number_of_reviews?: number | null,
-      overlay_id?: string | null,
-      pattern?: string | null,
-      price?: string,
-      product_type?: string | null,
-      promotion_id?: string | null,
-      sale_price?: string | null,
-      sale_price_effective_date?: string | null,
-      save_pin_disabled?: boolean,
-      shipping?: string | null,
-      shipping_height?: string | null,
-      shipping_weight?: string | null,
-      shipping_width?: string | null,
-      size?: string | null,
-      size_system?: string | null,
-      size_type?: string | null,
-      tax?: string | null,
-      title?: string,
-      unit_pricing_base_measure?: string | null,
-      unit_pricing_measure?: string | null,
-      variant_names?: string[] | null,
-      variant_values?: string[] | null,
-      video_link?: string | null
-    },
-    item_id: string,
-    operation: UPSERT
-  } | {
-    item_id: string,
-    last_updated_time?: number,
-    operation: DELETE
-  }
-)[] | (
-  {
-    attributes: {
-      address?: {
-        addr1?: string,
-        city?: string,
-        country?: string,
-        postal_code?: string,
-        region?: string
-      },
-      base_price?: string | null,
-      brand?: string | null,
-      category?: string | null,
-      custom_label_0?: string | null,
-      custom_label_1?: string | null,
-      custom_label_2?: string | null,
-      custom_label_3?: string | null,
-      custom_label_4?: string | null,
-      description?: string | null,
-      guest_ratings?: {
-        max_score?: number | null,
-        number_of_reviewers?: number | null,
-        rating_system?: string | null,
-        score?: number | null
-      },
-      latitude?: number,
-      link?: string | null,
-      longitude?: number | null,
-      name?: string | null,
-      neighborhood?: string[] | null,
-      sale_price?: string | null,
-      additional_image_link?: string[] | null,
-      ai_disclosures?: {
-        disclosure: (ai_modified | synthetic_performer)[],
-        url: string
-      }[],
-      main_image?: {
-        link?: string,
-        tag?: string[] | null
-      }
-    },
-    hotel_id: string,
-    operation: CREATE
-  } | {
-    attributes: {
-      address?: {
-        addr1?: string,
-        city?: string,
-        country?: string,
-        postal_code?: string,
-        region?: string
-      },
-      base_price?: string | null,
-      brand?: string | null,
-      category?: string | null,
-      custom_label_0?: string | null,
-      custom_label_1?: string | null,
-      custom_label_2?: string | null,
-      custom_label_3?: string | null,
-      custom_label_4?: string | null,
-      description?: string | null,
-      guest_ratings?: {
-        max_score?: number | null,
-        number_of_reviewers?: number | null,
-        rating_system?: string | null,
-        score?: number | null
-      },
-      latitude?: number,
-      link?: string | null,
-      longitude?: number | null,
-      name?: string | null,
-      neighborhood?: string[] | null,
-      sale_price?: string | null,
-      additional_image_link?: string[] | null,
-      ai_disclosures?: {
-        disclosure: (ai_modified | synthetic_performer)[],
-        url: string
-      }[],
-      main_image?: {
-        link?: string,
-        tag?: string[] | null
-      }
-    },
-    hotel_id: string,
-    operation: UPSERT
-  } | {
-    attributes: {
-      address?: {
-        addr1?: string,
-        city?: string,
-        country?: string,
-        postal_code?: string,
-        region?: string
-      },
-      base_price?: string | null,
-      brand?: string | null,
-      category?: string | null,
-      custom_label_0?: string | null,
-      custom_label_1?: string | null,
-      custom_label_2?: string | null,
-      custom_label_3?: string | null,
-      custom_label_4?: string | null,
-      description?: string | null,
-      guest_ratings?: {
-        max_score?: number | null,
-        number_of_reviewers?: number | null,
-        rating_system?: string | null,
-        score?: number | null
-      },
-      latitude?: number,
-      link?: string | null,
-      longitude?: number | null,
-      name?: string | null,
-      neighborhood?: string[] | null,
-      sale_price?: string | null
-    },
-    hotel_id: string,
-    operation: UPDATE
-  } | {
-    hotel_id: string,
-    operation: DELETE
-  }
-)[] | (
-  {
-    attributes: {
-      android_deep_link?: string | null,
-      custom_label_0?: string | null,
-      custom_label_1?: string | null,
-      custom_label_2?: string | null,
-      custom_label_3?: string | null,
-      custom_label_4?: string | null,
-      description?: string,
-      google_product_category?: string | null,
-      ios_deep_link?: string | null,
-      link?: string,
-      title?: string,
-      visibility?: string | null,
-      ai_disclosures?: {
-        disclosure: (ai_modified | synthetic_performer)[],
-        url: string
-      }[],
-      image_link?: string,
-      video_link?: string
-    },
-    creative_assets_id: string,
-    operation: CREATE
-  } | {
-    attributes: {
-      android_deep_link?: string | null,
-      custom_label_0?: string | null,
-      custom_label_1?: string | null,
-      custom_label_2?: string | null,
-      custom_label_3?: string | null,
-      custom_label_4?: string | null,
-      description?: string,
-      google_product_category?: string | null,
-      ios_deep_link?: string | null,
-      link?: string,
-      title?: string,
-      visibility?: string | null,
-      ai_disclosures?: {
-        disclosure: (ai_modified | synthetic_performer)[],
-        url: string
-      }[],
-      image_link?: string,
-      video_link?: string
-    },
-    creative_assets_id: string,
-    operation: UPSERT
-  } | {
-    attributes: {
-      android_deep_link?: string | null,
-      custom_label_0?: string | null,
-      custom_label_1?: string | null,
-      custom_label_2?: string | null,
-      custom_label_3?: string | null,
-      custom_label_4?: string | null,
-      description?: string,
-      google_product_category?: string | null,
-      ios_deep_link?: string | null,
-      link?: string,
-      title?: string,
-      visibility?: string | null
-    },
-    creative_assets_id: string,
-    operation: UPDATE
-  } | {
-    creative_assets_id: string,
-    operation: DELETE
-  }
-)[] | {
-  attributes?: {
-    ad_image_0_link?: string | null,
-    ad_image_0_tag?: string | null,
-    ad_image_10_link?: string | null,
-    ad_image_10_tag?: string | null,
-    ad_image_11_link?: string | null,
-    ad_image_11_tag?: string | null,
-    ad_image_12_link?: string | null,
-    ad_image_12_tag?: string | null,
-    ad_image_13_link?: string | null,
-    ad_image_13_tag?: string | null,
-    ad_image_14_link?: string | null,
-    ad_image_14_tag?: string | null,
-    ad_image_15_link?: string | null,
-    ad_image_15_tag?: string | null,
-    ad_image_16_link?: string | null,
-    ad_image_16_tag?: string | null,
-    ad_image_17_link?: string | null,
-    ad_image_17_tag?: string | null,
-    ad_image_18_link?: string | null,
-    ad_image_18_tag?: string | null,
-    ad_image_19_link?: string | null,
-    ad_image_19_tag?: string | null,
-    ad_image_1_link?: string | null,
-    ad_image_1_tag?: string | null,
-    ad_image_2_link?: string | null,
-    ad_image_2_tag?: string | null,
-    ad_image_3_link?: string | null,
-    ad_image_3_tag?: string | null,
-    ad_image_4_link?: string | null,
-    ad_image_4_tag?: string | null,
-    ad_image_5_link?: string | null,
-    ad_image_5_tag?: string | null,
-    ad_image_6_link?: string | null,
-    ad_image_6_tag?: string | null,
-    ad_image_7_link?: string | null,
-    ad_image_7_tag?: string | null,
-    ad_image_8_link?: string | null,
-    ad_image_8_tag?: string | null,
-    ad_image_9_link?: string | null,
-    ad_image_9_tag?: string | null,
-    ad_link?: string | null,
-    ad_video_0_link?: string | null,
-    ad_video_0_tag?: string | null,
-    ad_video_1_link?: string | null,
-    ad_video_1_tag?: string | null,
-    ad_video_2_link?: string | null,
-    ad_video_2_tag?: string | null,
-    adult?: boolean | null,
-    age_group?: string | null,
-    android_deep_link?: string,
-    availability?: string,
-    average_review_rating?: number | null,
-    brand?: string | null,
-    checkout_enabled?: boolean | null,
-    color?: string | null,
-    condition?: string | null,
-    custom_label_0?: string | null,
-    custom_label_1?: string | null,
-    custom_label_2?: string | null,
-    custom_label_3?: string | null,
-    custom_label_4?: string | null,
-    custom_number_0?: number | null,
-    custom_number_1?: number | null,
-    custom_number_2?: number | null,
-    custom_number_3?: number | null,
-    custom_number_4?: number | null,
-    description?: string,
-    excluded_destination?: string[] | null,
-    free_shipping_label?: boolean | null,
-    free_shipping_limit?: string | null,
-    gender?: string | null,
-    google_product_category?: string | null,
-    gtin?: string | null | number | null | null,
-    id?: string,
-    installment_price?: string | null,
-    ios_deep_link?: string,
-    item_group_id?: string | null,
-    last_updated_time?: number | null,
-    link?: string,
-    material?: string | null,
-    min_ad_price?: string | null,
-    mobile_link?: string | null,
-    mpn?: string | null,
-    number_of_ratings?: number | null,
-    number_of_reviews?: number | null,
-    overlay_id?: string | null,
-    pattern?: string | null,
-    price?: string,
-    product_type?: string | null,
-    promotion_id?: string | null,
-    sale_price?: string | null,
-    sale_price_effective_date?: string | null,
-    shipping?: string | null,
-    shipping_height?: string | null,
-    shipping_weight?: string | null,
-    shipping_width?: string | null,
-    size?: string | null,
-    size_system?: string | null,
-    size_type?: string | null,
-    tax?: string | null,
-    title?: string,
-    unit_pricing_base_measure?: string | null,
-    unit_pricing_measure?: string | null,
-    variant_names?: string[] | null,
-    variant_values?: string[] | null,
-    enhanced_title_desc_status?: READY_FOR_REVIEW | PUBLISHED | ARCHIVED
-  },
-  item_id?: string,
-  update_mask?: (ad_link | adult | age_group | availability | average_review_rating | brand | checkout_enabled | color | condition | custom_label_0 | custom_label_1 | custom_label_2 | custom_label_3 | custom_label_4 | custom_number_0 | custom_number_1 | custom_number_2 | custom_number_3 | custom_number_4 | description | excluded_destination | free_shipping_label | free_shipping_limit | gender | google_product_category | gtin | item_group_id | last_updated_time | link | material | min_ad_price | mpn | number_of_ratings | number_of_reviews | pattern | price | product_type | sale_price | shipping | shipping_height | shipping_weight | shipping_width | size | size_system | size_type | tax | title | variant_names | variant_values | promotion_id | overlay_id)[] | null
-}[] | {
-  attributes?: {
-    ad_image_0_link?: string | null,
-    ad_image_0_tag?: string | null,
-    ad_image_10_link?: string | null,
-    ad_image_10_tag?: string | null,
-    ad_image_11_link?: string | null,
-    ad_image_11_tag?: string | null,
-    ad_image_12_link?: string | null,
-    ad_image_12_tag?: string | null,
-    ad_image_13_link?: string | null,
-    ad_image_13_tag?: string | null,
-    ad_image_14_link?: string | null,
-    ad_image_14_tag?: string | null,
-    ad_image_15_link?: string | null,
-    ad_image_15_tag?: string | null,
-    ad_image_16_link?: string | null,
-    ad_image_16_tag?: string | null,
-    ad_image_17_link?: string | null,
-    ad_image_17_tag?: string | null,
-    ad_image_18_link?: string | null,
-    ad_image_18_tag?: string | null,
-    ad_image_19_link?: string | null,
-    ad_image_19_tag?: string | null,
-    ad_image_1_link?: string | null,
-    ad_image_1_tag?: string | null,
-    ad_image_2_link?: string | null,
-    ad_image_2_tag?: string | null,
-    ad_image_3_link?: string | null,
-    ad_image_3_tag?: string | null,
-    ad_image_4_link?: string | null,
-    ad_image_4_tag?: string | null,
-    ad_image_5_link?: string | null,
-    ad_image_5_tag?: string | null,
-    ad_image_6_link?: string | null,
-    ad_image_6_tag?: string | null,
-    ad_image_7_link?: string | null,
-    ad_image_7_tag?: string | null,
-    ad_image_8_link?: string | null,
-    ad_image_8_tag?: string | null,
-    ad_image_9_link?: string | null,
-    ad_image_9_tag?: string | null,
-    ad_link?: string | null,
-    ad_video_0_link?: string | null,
-    ad_video_0_tag?: string | null,
-    ad_video_1_link?: string | null,
-    ad_video_1_tag?: string | null,
-    ad_video_2_link?: string | null,
-    ad_video_2_tag?: string | null,
-    additional_image_link?: string[] | null,
-    adult?: boolean | null,
-    age_group?: string | null,
-    ai_disclosures?: {
-      disclosure: (ai_modified | synthetic_performer)[],
-      url: string
-    }[],
-    android_deep_link?: string,
-    availability?: string,
-    average_review_rating?: number | null,
-    brand?: string | null,
-    checkout_enabled?: boolean | null,
-    color?: string | null,
-    condition?: string | null,
-    custom_label_0?: string | null,
-    custom_label_1?: string | null,
-    custom_label_2?: string | null,
-    custom_label_3?: string | null,
-    custom_label_4?: string | null,
-    custom_number_0?: number | null,
-    custom_number_1?: number | null,
-    custom_number_2?: number | null,
-    custom_number_3?: number | null,
-    custom_number_4?: number | null,
-    description?: string,
-    enhanced_title_desc_status?: READY_FOR_REVIEW | PUBLISHED | ARCHIVED,
-    excluded_destination?: string[] | null,
-    free_shipping_label?: boolean | null,
-    free_shipping_limit?: string | null,
-    gender?: string | null,
-    google_product_category?: string | null,
-    gtin?: string | null | number | null | null,
-    id?: string,
-    image_link?: string | string[],
-    installment_price?: string | null,
-    ios_deep_link?: string,
-    item_group_id?: string | null,
-    last_updated_time?: number | null,
-    link?: string,
-    material?: string | null,
-    min_ad_price?: string | null,
-    mobile_link?: string | null,
-    mpn?: string | null,
-    number_of_ratings?: number | null,
-    number_of_reviews?: number | null,
-    overlay_id?: string | null,
-    pattern?: string | null,
-    price?: string,
-    product_type?: string | null,
-    promotion_id?: string | null,
-    sale_price?: string | null,
-    sale_price_effective_date?: string | null,
-    save_pin_disabled?: boolean,
-    shipping?: string | null,
-    shipping_height?: string | null,
-    shipping_weight?: string | null,
-    shipping_width?: string | null,
-    size?: string | null,
-    size_system?: string | null,
-    size_type?: string | null,
-    tax?: string | null,
-    title?: string,
-    unit_pricing_base_measure?: string | null,
-    unit_pricing_measure?: string | null,
-    variant_names?: string[] | null,
-    variant_values?: string[] | null,
-    video_link?: string | null
-  },
-  item_id?: string
-}[] | {
-  attributes?: {
-    ad_image_0_link?: string | null,
-    ad_image_0_tag?: string | null,
-    ad_image_10_link?: string | null,
-    ad_image_10_tag?: string | null,
-    ad_image_11_link?: string | null,
-    ad_image_11_tag?: string | null,
-    ad_image_12_link?: string | null,
-    ad_image_12_tag?: string | null,
-    ad_image_13_link?: string | null,
-    ad_image_13_tag?: string | null,
-    ad_image_14_link?: string | null,
-    ad_image_14_tag?: string | null,
-    ad_image_15_link?: string | null,
-    ad_image_15_tag?: string | null,
-    ad_image_16_link?: string | null,
-    ad_image_16_tag?: string | null,
-    ad_image_17_link?: string | null,
-    ad_image_17_tag?: string | null,
-    ad_image_18_link?: string | null,
-    ad_image_18_tag?: string | null,
-    ad_image_19_link?: string | null,
-    ad_image_19_tag?: string | null,
-    ad_image_1_link?: string | null,
-    ad_image_1_tag?: string | null,
-    ad_image_2_link?: string | null,
-    ad_image_2_tag?: string | null,
-    ad_image_3_link?: string | null,
-    ad_image_3_tag?: string | null,
-    ad_image_4_link?: string | null,
-    ad_image_4_tag?: string | null,
-    ad_image_5_link?: string | null,
-    ad_image_5_tag?: string | null,
-    ad_image_6_link?: string | null,
-    ad_image_6_tag?: string | null,
-    ad_image_7_link?: string | null,
-    ad_image_7_tag?: string | null,
-    ad_image_8_link?: string | null,
-    ad_image_8_tag?: string | null,
-    ad_image_9_link?: string | null,
-    ad_image_9_tag?: string | null,
-    ad_link?: string | null,
-    ad_video_0_link?: string | null,
-    ad_video_0_tag?: string | null,
-    ad_video_1_link?: string | null,
-    ad_video_1_tag?: string | null,
-    ad_video_2_link?: string | null,
-    ad_video_2_tag?: string | null,
-    additional_image_link?: string[] | null,
-    adult?: boolean | null,
-    age_group?: string | null,
-    ai_disclosures?: {
-      disclosure: (ai_modified | synthetic_performer)[],
-      url: string
-    }[],
-    android_deep_link?: string,
-    availability?: string,
-    average_review_rating?: number | null,
-    brand?: string | null,
-    checkout_enabled?: boolean | null,
-    color?: string | null,
-    condition?: string | null,
-    custom_label_0?: string | null,
-    custom_label_1?: string | null,
-    custom_label_2?: string | null,
-    custom_label_3?: string | null,
-    custom_label_4?: string | null,
-    custom_number_0?: number | null,
-    custom_number_1?: number | null,
-    custom_number_2?: number | null,
-    custom_number_3?: number | null,
-    custom_number_4?: number | null,
-    description?: string,
-    excluded_destination?: string[] | null,
-    free_shipping_label?: boolean | null,
-    free_shipping_limit?: string | null,
-    gender?: string | null,
-    google_product_category?: string | null,
-    gtin?: string | null | number | null | null,
-    id?: string,
-    image_link?: string | string[],
-    installment_price?: string | null,
-    ios_deep_link?: string,
-    item_group_id?: string | null,
-    last_updated_time?: number | null,
-    link?: string,
-    material?: string | null,
-    min_ad_price?: string | null,
-    mobile_link?: string | null,
-    mpn?: string | null,
-    number_of_ratings?: number | null,
-    number_of_reviews?: number | null,
-    overlay_id?: string | null,
-    pattern?: string | null,
-    price?: string,
-    product_type?: string | null,
-    promotion_id?: string | null,
-    sale_price?: string | null,
-    sale_price_effective_date?: string | null,
-    save_pin_disabled?: boolean,
-    shipping?: string | null,
-    shipping_height?: string | null,
-    shipping_weight?: string | null,
-    shipping_width?: string | null,
-    size?: string | null,
-    size_system?: string | null,
-    size_type?: string | null,
-    tax?: string | null,
-    title?: string,
-    unit_pricing_base_measure?: string | null,
-    unit_pricing_measure?: string | null,
-    variant_names?: string[] | null,
-    variant_values?: string[] | null,
-    video_link?: string | null
-  },
-  item_id?: string
-}[] | {
-  item_id?: string
-}[] | {
-  item_id?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  batch_id?: string | null,
-  catalog_type?: string | null,
-  completed_time?: string | null | null,
-  created_time?: string | null | null,
-  items?: {
-    errors?: {
-      attribute?: string | null,
-      code?: number | null,
-      message?: string | null
-    }[] | null,
-    item_id?: string | null,
-    status?: string | null,
-    warnings?: {
-      attribute?: string | null,
-      code?: number | null,
-      message?: string | null
-    }[] | null
-  }[] | null,
-  status?: string | null
-} | {
-  batch_id?: string | null,
-  catalog_type?: string | null,
-  completed_time?: string | null | null,
-  created_time?: string | null,
-  items?: {
-    errors?: {
-      attribute?: string | null,
-      code?: number | null,
-      message?: string | null
-    }[] | null,
-    hotel_id?: string | null,
-    status?: string | null,
-    warnings?: {
-      attribute?: string | null,
-      code?: number | null,
-      message?: string | null
-    }[] | null
-  }[] | null,
-  status?: string | null
-} | {
-  batch_id?: string | null,
-  catalog_type?: string | null,
-  completed_time?: string | null | null,
-  created_time?: string | null,
-  items?: {
-    creative_assets_id?: string | null,
-    errors?: {
-      attribute?: string | null,
-      code?: number | null,
-      message?: string | null
-    }[] | null,
-    status?: string | null,
-    warnings?: {
-      attribute?: string | null,
-      code?: number | null,
-      message?: string | null
-    }[] | null
-  }[] | null,
-  status?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
 
 ### getBatch
 
@@ -16206,6 +15255,1018 @@ await corsair.pinterest.api.catalogItems.listIssues({ processing_result_id: '527
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+### runBatch
+
+`catalogItems.runBatch`
+
+Operate on item batch.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.catalogItems.runBatch({
+	country: 'AD',
+	items: [{
+		attributes: {},
+		item_id: '111111111',
+		operation: 'CREATE',
+	}],
+	language: 'af-ZA',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `catalog_id` | `string \| string \| string` | No | — |
+| `catalog_type` | `RETAIL \| HOTEL \| CREATIVE_ASSETS` | No | — |
+| `country` | `AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| YT \| ZA \| ZM \| ZW` | Yes | Country ID from ISO 3166-1 alpha-2. |
+| `items` | `object[]` | Yes | — |
+| `language` | `af-ZA \| ar-SA \| bg-BG \| bn-IN \| cs-CZ \| da-DK \| de \| el-GR \| en-AU \| en-CA \| en-GB \| en-IN \| en-US \| es-419 \| es-AR \| es-ES \| es-MX \| fi-FI \| fr \| fr-CA \| he-IL \| hi-IN \| hr-HR \| hu-HU \| id-ID \| it \| ja \| ko-KR \| ms-MY \| nb-NO \| nl \| pl-PL \| pt-BR \| pt-PT \| ro-RO \| ru-RU \| sk-SK \| sv-SE \| te-IN \| th-TH \| tl-PH \| tr \| uk-UA \| vi-VN \| zh-CN \| zh-TW \| AM \| AR \| AZ \| BG \| BN \| BS \| CA \| CS \| DA \| DV \| DZ \| DE \| EL \| EN \| ES \| ET \| FA \| FI \| FR \| HE \| HI \| HR \| HU \| HY \| ID \| IN \| IS \| IT \| IW \| JA \| KA \| KM \| KO \| LO \| LT \| LV \| MK \| MN \| MS \| MY \| NB \| NE \| NL \| NO \| PL \| PT \| RO \| RU \| SK \| SL \| SQ \| SR \| SV \| TL \| UK \| VI \| TE \| TH \| TR \| XX \| ZH` | Yes | We recommend using the CatalogsLocale values. |
+| `operation` | `UPDATE \| UPSERT \| CREATE \| DELETE_DISCONTINUED \| DELETE` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+(
+  {
+    attributes: {
+      ad_image_0_link?: string | null,
+      ad_image_0_tag?: string | null,
+      ad_image_10_link?: string | null,
+      ad_image_10_tag?: string | null,
+      ad_image_11_link?: string | null,
+      ad_image_11_tag?: string | null,
+      ad_image_12_link?: string | null,
+      ad_image_12_tag?: string | null,
+      ad_image_13_link?: string | null,
+      ad_image_13_tag?: string | null,
+      ad_image_14_link?: string | null,
+      ad_image_14_tag?: string | null,
+      ad_image_15_link?: string | null,
+      ad_image_15_tag?: string | null,
+      ad_image_16_link?: string | null,
+      ad_image_16_tag?: string | null,
+      ad_image_17_link?: string | null,
+      ad_image_17_tag?: string | null,
+      ad_image_18_link?: string | null,
+      ad_image_18_tag?: string | null,
+      ad_image_19_link?: string | null,
+      ad_image_19_tag?: string | null,
+      ad_image_1_link?: string | null,
+      ad_image_1_tag?: string | null,
+      ad_image_2_link?: string | null,
+      ad_image_2_tag?: string | null,
+      ad_image_3_link?: string | null,
+      ad_image_3_tag?: string | null,
+      ad_image_4_link?: string | null,
+      ad_image_4_tag?: string | null,
+      ad_image_5_link?: string | null,
+      ad_image_5_tag?: string | null,
+      ad_image_6_link?: string | null,
+      ad_image_6_tag?: string | null,
+      ad_image_7_link?: string | null,
+      ad_image_7_tag?: string | null,
+      ad_image_8_link?: string | null,
+      ad_image_8_tag?: string | null,
+      ad_image_9_link?: string | null,
+      ad_image_9_tag?: string | null,
+      ad_link?: string | null,
+      ad_video_0_link?: string | null,
+      ad_video_0_tag?: string | null,
+      ad_video_1_link?: string | null,
+      ad_video_1_tag?: string | null,
+      ad_video_2_link?: string | null,
+      ad_video_2_tag?: string | null,
+      additional_image_link?: string[] | null,
+      adult?: boolean | null,
+      age_group?: string | null,
+      ai_disclosures?: {
+        disclosure: (ai_modified | synthetic_performer)[],
+        url: string
+      }[],
+      android_deep_link?: string,
+      availability?: string,
+      average_review_rating?: number | null,
+      brand?: string | null,
+      checkout_enabled?: boolean | null,
+      color?: string | null,
+      condition?: string | null,
+      custom_label_0?: string | null,
+      custom_label_1?: string | null,
+      custom_label_2?: string | null,
+      custom_label_3?: string | null,
+      custom_label_4?: string | null,
+      custom_number_0?: number | null,
+      custom_number_1?: number | null,
+      custom_number_2?: number | null,
+      custom_number_3?: number | null,
+      custom_number_4?: number | null,
+      description?: string,
+      excluded_destination?: string[] | null,
+      free_shipping_label?: boolean | null,
+      free_shipping_limit?: string | null,
+      gender?: string | null,
+      google_product_category?: string | null,
+      gtin?: string | null | number | null | null,
+      id?: string,
+      image_link?: string | string[],
+      installment_price?: string | null,
+      ios_deep_link?: string,
+      item_group_id?: string | null,
+      last_updated_time?: number | null,
+      link?: string,
+      material?: string | null,
+      min_ad_price?: string | null,
+      mobile_link?: string | null,
+      mpn?: string | null,
+      number_of_ratings?: number | null,
+      number_of_reviews?: number | null,
+      overlay_id?: string | null,
+      pattern?: string | null,
+      price?: string,
+      product_type?: string | null,
+      promotion_id?: string | null,
+      sale_price?: string | null,
+      sale_price_effective_date?: string | null,
+      save_pin_disabled?: boolean,
+      shipping?: string | null,
+      shipping_height?: string | null,
+      shipping_weight?: string | null,
+      shipping_width?: string | null,
+      size?: string | null,
+      size_system?: string | null,
+      size_type?: string | null,
+      tax?: string | null,
+      title?: string,
+      unit_pricing_base_measure?: string | null,
+      unit_pricing_measure?: string | null,
+      variant_names?: string[] | null,
+      variant_values?: string[] | null,
+      video_link?: string | null
+    },
+    item_id: string,
+    operation: CREATE
+  } | {
+    attributes: {
+      ad_image_0_link?: string | null,
+      ad_image_0_tag?: string | null,
+      ad_image_10_link?: string | null,
+      ad_image_10_tag?: string | null,
+      ad_image_11_link?: string | null,
+      ad_image_11_tag?: string | null,
+      ad_image_12_link?: string | null,
+      ad_image_12_tag?: string | null,
+      ad_image_13_link?: string | null,
+      ad_image_13_tag?: string | null,
+      ad_image_14_link?: string | null,
+      ad_image_14_tag?: string | null,
+      ad_image_15_link?: string | null,
+      ad_image_15_tag?: string | null,
+      ad_image_16_link?: string | null,
+      ad_image_16_tag?: string | null,
+      ad_image_17_link?: string | null,
+      ad_image_17_tag?: string | null,
+      ad_image_18_link?: string | null,
+      ad_image_18_tag?: string | null,
+      ad_image_19_link?: string | null,
+      ad_image_19_tag?: string | null,
+      ad_image_1_link?: string | null,
+      ad_image_1_tag?: string | null,
+      ad_image_2_link?: string | null,
+      ad_image_2_tag?: string | null,
+      ad_image_3_link?: string | null,
+      ad_image_3_tag?: string | null,
+      ad_image_4_link?: string | null,
+      ad_image_4_tag?: string | null,
+      ad_image_5_link?: string | null,
+      ad_image_5_tag?: string | null,
+      ad_image_6_link?: string | null,
+      ad_image_6_tag?: string | null,
+      ad_image_7_link?: string | null,
+      ad_image_7_tag?: string | null,
+      ad_image_8_link?: string | null,
+      ad_image_8_tag?: string | null,
+      ad_image_9_link?: string | null,
+      ad_image_9_tag?: string | null,
+      ad_link?: string | null,
+      ad_video_0_link?: string | null,
+      ad_video_0_tag?: string | null,
+      ad_video_1_link?: string | null,
+      ad_video_1_tag?: string | null,
+      ad_video_2_link?: string | null,
+      ad_video_2_tag?: string | null,
+      adult?: boolean | null,
+      age_group?: string | null,
+      android_deep_link?: string,
+      availability?: string,
+      average_review_rating?: number | null,
+      brand?: string | null,
+      checkout_enabled?: boolean | null,
+      color?: string | null,
+      condition?: string | null,
+      custom_label_0?: string | null,
+      custom_label_1?: string | null,
+      custom_label_2?: string | null,
+      custom_label_3?: string | null,
+      custom_label_4?: string | null,
+      custom_number_0?: number | null,
+      custom_number_1?: number | null,
+      custom_number_2?: number | null,
+      custom_number_3?: number | null,
+      custom_number_4?: number | null,
+      description?: string,
+      excluded_destination?: string[] | null,
+      free_shipping_label?: boolean | null,
+      free_shipping_limit?: string | null,
+      gender?: string | null,
+      google_product_category?: string | null,
+      gtin?: string | null | number | null | null,
+      id?: string,
+      installment_price?: string | null,
+      ios_deep_link?: string,
+      item_group_id?: string | null,
+      last_updated_time?: number | null,
+      link?: string,
+      material?: string | null,
+      min_ad_price?: string | null,
+      mobile_link?: string | null,
+      mpn?: string | null,
+      number_of_ratings?: number | null,
+      number_of_reviews?: number | null,
+      overlay_id?: string | null,
+      pattern?: string | null,
+      price?: string,
+      product_type?: string | null,
+      promotion_id?: string | null,
+      sale_price?: string | null,
+      sale_price_effective_date?: string | null,
+      shipping?: string | null,
+      shipping_height?: string | null,
+      shipping_weight?: string | null,
+      shipping_width?: string | null,
+      size?: string | null,
+      size_system?: string | null,
+      size_type?: string | null,
+      tax?: string | null,
+      title?: string,
+      unit_pricing_base_measure?: string | null,
+      unit_pricing_measure?: string | null,
+      variant_names?: string[] | null,
+      variant_values?: string[] | null,
+      enhanced_title_desc_status?: READY_FOR_REVIEW | PUBLISHED | ARCHIVED
+    },
+    item_id: string,
+    operation: UPDATE,
+    update_mask?: (ad_link | adult | age_group | availability | average_review_rating | brand | checkout_enabled | color | condition | custom_label_0 | custom_label_1 | custom_label_2 | custom_label_3 | custom_label_4 | custom_number_0 | custom_number_1 | custom_number_2 | custom_number_3 | custom_number_4 | description | excluded_destination | free_shipping_label | free_shipping_limit | gender | google_product_category | gtin | item_group_id | last_updated_time | link | material | min_ad_price | mpn | number_of_ratings | number_of_reviews | pattern | price | product_type | sale_price | shipping | shipping_height | shipping_weight | shipping_width | size | size_system | size_type | tax | title | variant_names | variant_values | promotion_id | overlay_id)[] | null
+  } | {
+    attributes: {
+      ad_image_0_link?: string | null,
+      ad_image_0_tag?: string | null,
+      ad_image_10_link?: string | null,
+      ad_image_10_tag?: string | null,
+      ad_image_11_link?: string | null,
+      ad_image_11_tag?: string | null,
+      ad_image_12_link?: string | null,
+      ad_image_12_tag?: string | null,
+      ad_image_13_link?: string | null,
+      ad_image_13_tag?: string | null,
+      ad_image_14_link?: string | null,
+      ad_image_14_tag?: string | null,
+      ad_image_15_link?: string | null,
+      ad_image_15_tag?: string | null,
+      ad_image_16_link?: string | null,
+      ad_image_16_tag?: string | null,
+      ad_image_17_link?: string | null,
+      ad_image_17_tag?: string | null,
+      ad_image_18_link?: string | null,
+      ad_image_18_tag?: string | null,
+      ad_image_19_link?: string | null,
+      ad_image_19_tag?: string | null,
+      ad_image_1_link?: string | null,
+      ad_image_1_tag?: string | null,
+      ad_image_2_link?: string | null,
+      ad_image_2_tag?: string | null,
+      ad_image_3_link?: string | null,
+      ad_image_3_tag?: string | null,
+      ad_image_4_link?: string | null,
+      ad_image_4_tag?: string | null,
+      ad_image_5_link?: string | null,
+      ad_image_5_tag?: string | null,
+      ad_image_6_link?: string | null,
+      ad_image_6_tag?: string | null,
+      ad_image_7_link?: string | null,
+      ad_image_7_tag?: string | null,
+      ad_image_8_link?: string | null,
+      ad_image_8_tag?: string | null,
+      ad_image_9_link?: string | null,
+      ad_image_9_tag?: string | null,
+      ad_link?: string | null,
+      ad_video_0_link?: string | null,
+      ad_video_0_tag?: string | null,
+      ad_video_1_link?: string | null,
+      ad_video_1_tag?: string | null,
+      ad_video_2_link?: string | null,
+      ad_video_2_tag?: string | null,
+      additional_image_link?: string[] | null,
+      adult?: boolean | null,
+      age_group?: string | null,
+      ai_disclosures?: {
+        disclosure: (ai_modified | synthetic_performer)[],
+        url: string
+      }[],
+      android_deep_link?: string,
+      availability?: string,
+      average_review_rating?: number | null,
+      brand?: string | null,
+      checkout_enabled?: boolean | null,
+      color?: string | null,
+      condition?: string | null,
+      custom_label_0?: string | null,
+      custom_label_1?: string | null,
+      custom_label_2?: string | null,
+      custom_label_3?: string | null,
+      custom_label_4?: string | null,
+      custom_number_0?: number | null,
+      custom_number_1?: number | null,
+      custom_number_2?: number | null,
+      custom_number_3?: number | null,
+      custom_number_4?: number | null,
+      description?: string,
+      enhanced_title_desc_status?: READY_FOR_REVIEW | PUBLISHED | ARCHIVED,
+      excluded_destination?: string[] | null,
+      free_shipping_label?: boolean | null,
+      free_shipping_limit?: string | null,
+      gender?: string | null,
+      google_product_category?: string | null,
+      gtin?: string | null | number | null | null,
+      id?: string,
+      image_link?: string | string[],
+      installment_price?: string | null,
+      ios_deep_link?: string,
+      item_group_id?: string | null,
+      last_updated_time?: number | null,
+      link?: string,
+      material?: string | null,
+      min_ad_price?: string | null,
+      mobile_link?: string | null,
+      mpn?: string | null,
+      number_of_ratings?: number | null,
+      number_of_reviews?: number | null,
+      overlay_id?: string | null,
+      pattern?: string | null,
+      price?: string,
+      product_type?: string | null,
+      promotion_id?: string | null,
+      sale_price?: string | null,
+      sale_price_effective_date?: string | null,
+      save_pin_disabled?: boolean,
+      shipping?: string | null,
+      shipping_height?: string | null,
+      shipping_weight?: string | null,
+      shipping_width?: string | null,
+      size?: string | null,
+      size_system?: string | null,
+      size_type?: string | null,
+      tax?: string | null,
+      title?: string,
+      unit_pricing_base_measure?: string | null,
+      unit_pricing_measure?: string | null,
+      variant_names?: string[] | null,
+      variant_values?: string[] | null,
+      video_link?: string | null
+    },
+    item_id: string,
+    operation: UPSERT
+  } | {
+    item_id: string,
+    last_updated_time?: number,
+    operation: DELETE
+  }
+)[] | (
+  {
+    attributes: {
+      address?: {
+        addr1?: string,
+        city?: string,
+        country?: string,
+        postal_code?: string,
+        region?: string
+      },
+      base_price?: string | null,
+      brand?: string | null,
+      category?: string | null,
+      custom_label_0?: string | null,
+      custom_label_1?: string | null,
+      custom_label_2?: string | null,
+      custom_label_3?: string | null,
+      custom_label_4?: string | null,
+      description?: string | null,
+      guest_ratings?: {
+        max_score?: number | null,
+        number_of_reviewers?: number | null,
+        rating_system?: string | null,
+        score?: number | null
+      },
+      latitude?: number,
+      link?: string | null,
+      longitude?: number | null,
+      name?: string | null,
+      neighborhood?: string[] | null,
+      sale_price?: string | null,
+      additional_image_link?: string[] | null,
+      ai_disclosures?: {
+        disclosure: (ai_modified | synthetic_performer)[],
+        url: string
+      }[],
+      main_image?: {
+        link?: string,
+        tag?: string[] | null
+      }
+    },
+    hotel_id: string,
+    operation: CREATE
+  } | {
+    attributes: {
+      address?: {
+        addr1?: string,
+        city?: string,
+        country?: string,
+        postal_code?: string,
+        region?: string
+      },
+      base_price?: string | null,
+      brand?: string | null,
+      category?: string | null,
+      custom_label_0?: string | null,
+      custom_label_1?: string | null,
+      custom_label_2?: string | null,
+      custom_label_3?: string | null,
+      custom_label_4?: string | null,
+      description?: string | null,
+      guest_ratings?: {
+        max_score?: number | null,
+        number_of_reviewers?: number | null,
+        rating_system?: string | null,
+        score?: number | null
+      },
+      latitude?: number,
+      link?: string | null,
+      longitude?: number | null,
+      name?: string | null,
+      neighborhood?: string[] | null,
+      sale_price?: string | null,
+      additional_image_link?: string[] | null,
+      ai_disclosures?: {
+        disclosure: (ai_modified | synthetic_performer)[],
+        url: string
+      }[],
+      main_image?: {
+        link?: string,
+        tag?: string[] | null
+      }
+    },
+    hotel_id: string,
+    operation: UPSERT
+  } | {
+    attributes: {
+      address?: {
+        addr1?: string,
+        city?: string,
+        country?: string,
+        postal_code?: string,
+        region?: string
+      },
+      base_price?: string | null,
+      brand?: string | null,
+      category?: string | null,
+      custom_label_0?: string | null,
+      custom_label_1?: string | null,
+      custom_label_2?: string | null,
+      custom_label_3?: string | null,
+      custom_label_4?: string | null,
+      description?: string | null,
+      guest_ratings?: {
+        max_score?: number | null,
+        number_of_reviewers?: number | null,
+        rating_system?: string | null,
+        score?: number | null
+      },
+      latitude?: number,
+      link?: string | null,
+      longitude?: number | null,
+      name?: string | null,
+      neighborhood?: string[] | null,
+      sale_price?: string | null
+    },
+    hotel_id: string,
+    operation: UPDATE
+  } | {
+    hotel_id: string,
+    operation: DELETE
+  }
+)[] | (
+  {
+    attributes: {
+      android_deep_link?: string | null,
+      custom_label_0?: string | null,
+      custom_label_1?: string | null,
+      custom_label_2?: string | null,
+      custom_label_3?: string | null,
+      custom_label_4?: string | null,
+      description?: string,
+      google_product_category?: string | null,
+      ios_deep_link?: string | null,
+      link?: string,
+      title?: string,
+      visibility?: string | null,
+      ai_disclosures?: {
+        disclosure: (ai_modified | synthetic_performer)[],
+        url: string
+      }[],
+      image_link?: string,
+      video_link?: string
+    },
+    creative_assets_id: string,
+    operation: CREATE
+  } | {
+    attributes: {
+      android_deep_link?: string | null,
+      custom_label_0?: string | null,
+      custom_label_1?: string | null,
+      custom_label_2?: string | null,
+      custom_label_3?: string | null,
+      custom_label_4?: string | null,
+      description?: string,
+      google_product_category?: string | null,
+      ios_deep_link?: string | null,
+      link?: string,
+      title?: string,
+      visibility?: string | null,
+      ai_disclosures?: {
+        disclosure: (ai_modified | synthetic_performer)[],
+        url: string
+      }[],
+      image_link?: string,
+      video_link?: string
+    },
+    creative_assets_id: string,
+    operation: UPSERT
+  } | {
+    attributes: {
+      android_deep_link?: string | null,
+      custom_label_0?: string | null,
+      custom_label_1?: string | null,
+      custom_label_2?: string | null,
+      custom_label_3?: string | null,
+      custom_label_4?: string | null,
+      description?: string,
+      google_product_category?: string | null,
+      ios_deep_link?: string | null,
+      link?: string,
+      title?: string,
+      visibility?: string | null
+    },
+    creative_assets_id: string,
+    operation: UPDATE
+  } | {
+    creative_assets_id: string,
+    operation: DELETE
+  }
+)[] | {
+  attributes?: {
+    ad_image_0_link?: string | null,
+    ad_image_0_tag?: string | null,
+    ad_image_10_link?: string | null,
+    ad_image_10_tag?: string | null,
+    ad_image_11_link?: string | null,
+    ad_image_11_tag?: string | null,
+    ad_image_12_link?: string | null,
+    ad_image_12_tag?: string | null,
+    ad_image_13_link?: string | null,
+    ad_image_13_tag?: string | null,
+    ad_image_14_link?: string | null,
+    ad_image_14_tag?: string | null,
+    ad_image_15_link?: string | null,
+    ad_image_15_tag?: string | null,
+    ad_image_16_link?: string | null,
+    ad_image_16_tag?: string | null,
+    ad_image_17_link?: string | null,
+    ad_image_17_tag?: string | null,
+    ad_image_18_link?: string | null,
+    ad_image_18_tag?: string | null,
+    ad_image_19_link?: string | null,
+    ad_image_19_tag?: string | null,
+    ad_image_1_link?: string | null,
+    ad_image_1_tag?: string | null,
+    ad_image_2_link?: string | null,
+    ad_image_2_tag?: string | null,
+    ad_image_3_link?: string | null,
+    ad_image_3_tag?: string | null,
+    ad_image_4_link?: string | null,
+    ad_image_4_tag?: string | null,
+    ad_image_5_link?: string | null,
+    ad_image_5_tag?: string | null,
+    ad_image_6_link?: string | null,
+    ad_image_6_tag?: string | null,
+    ad_image_7_link?: string | null,
+    ad_image_7_tag?: string | null,
+    ad_image_8_link?: string | null,
+    ad_image_8_tag?: string | null,
+    ad_image_9_link?: string | null,
+    ad_image_9_tag?: string | null,
+    ad_link?: string | null,
+    ad_video_0_link?: string | null,
+    ad_video_0_tag?: string | null,
+    ad_video_1_link?: string | null,
+    ad_video_1_tag?: string | null,
+    ad_video_2_link?: string | null,
+    ad_video_2_tag?: string | null,
+    adult?: boolean | null,
+    age_group?: string | null,
+    android_deep_link?: string,
+    availability?: string,
+    average_review_rating?: number | null,
+    brand?: string | null,
+    checkout_enabled?: boolean | null,
+    color?: string | null,
+    condition?: string | null,
+    custom_label_0?: string | null,
+    custom_label_1?: string | null,
+    custom_label_2?: string | null,
+    custom_label_3?: string | null,
+    custom_label_4?: string | null,
+    custom_number_0?: number | null,
+    custom_number_1?: number | null,
+    custom_number_2?: number | null,
+    custom_number_3?: number | null,
+    custom_number_4?: number | null,
+    description?: string,
+    excluded_destination?: string[] | null,
+    free_shipping_label?: boolean | null,
+    free_shipping_limit?: string | null,
+    gender?: string | null,
+    google_product_category?: string | null,
+    gtin?: string | null | number | null | null,
+    id?: string,
+    installment_price?: string | null,
+    ios_deep_link?: string,
+    item_group_id?: string | null,
+    last_updated_time?: number | null,
+    link?: string,
+    material?: string | null,
+    min_ad_price?: string | null,
+    mobile_link?: string | null,
+    mpn?: string | null,
+    number_of_ratings?: number | null,
+    number_of_reviews?: number | null,
+    overlay_id?: string | null,
+    pattern?: string | null,
+    price?: string,
+    product_type?: string | null,
+    promotion_id?: string | null,
+    sale_price?: string | null,
+    sale_price_effective_date?: string | null,
+    shipping?: string | null,
+    shipping_height?: string | null,
+    shipping_weight?: string | null,
+    shipping_width?: string | null,
+    size?: string | null,
+    size_system?: string | null,
+    size_type?: string | null,
+    tax?: string | null,
+    title?: string,
+    unit_pricing_base_measure?: string | null,
+    unit_pricing_measure?: string | null,
+    variant_names?: string[] | null,
+    variant_values?: string[] | null,
+    enhanced_title_desc_status?: READY_FOR_REVIEW | PUBLISHED | ARCHIVED
+  },
+  item_id?: string,
+  update_mask?: (ad_link | adult | age_group | availability | average_review_rating | brand | checkout_enabled | color | condition | custom_label_0 | custom_label_1 | custom_label_2 | custom_label_3 | custom_label_4 | custom_number_0 | custom_number_1 | custom_number_2 | custom_number_3 | custom_number_4 | description | excluded_destination | free_shipping_label | free_shipping_limit | gender | google_product_category | gtin | item_group_id | last_updated_time | link | material | min_ad_price | mpn | number_of_ratings | number_of_reviews | pattern | price | product_type | sale_price | shipping | shipping_height | shipping_weight | shipping_width | size | size_system | size_type | tax | title | variant_names | variant_values | promotion_id | overlay_id)[] | null
+}[] | {
+  attributes?: {
+    ad_image_0_link?: string | null,
+    ad_image_0_tag?: string | null,
+    ad_image_10_link?: string | null,
+    ad_image_10_tag?: string | null,
+    ad_image_11_link?: string | null,
+    ad_image_11_tag?: string | null,
+    ad_image_12_link?: string | null,
+    ad_image_12_tag?: string | null,
+    ad_image_13_link?: string | null,
+    ad_image_13_tag?: string | null,
+    ad_image_14_link?: string | null,
+    ad_image_14_tag?: string | null,
+    ad_image_15_link?: string | null,
+    ad_image_15_tag?: string | null,
+    ad_image_16_link?: string | null,
+    ad_image_16_tag?: string | null,
+    ad_image_17_link?: string | null,
+    ad_image_17_tag?: string | null,
+    ad_image_18_link?: string | null,
+    ad_image_18_tag?: string | null,
+    ad_image_19_link?: string | null,
+    ad_image_19_tag?: string | null,
+    ad_image_1_link?: string | null,
+    ad_image_1_tag?: string | null,
+    ad_image_2_link?: string | null,
+    ad_image_2_tag?: string | null,
+    ad_image_3_link?: string | null,
+    ad_image_3_tag?: string | null,
+    ad_image_4_link?: string | null,
+    ad_image_4_tag?: string | null,
+    ad_image_5_link?: string | null,
+    ad_image_5_tag?: string | null,
+    ad_image_6_link?: string | null,
+    ad_image_6_tag?: string | null,
+    ad_image_7_link?: string | null,
+    ad_image_7_tag?: string | null,
+    ad_image_8_link?: string | null,
+    ad_image_8_tag?: string | null,
+    ad_image_9_link?: string | null,
+    ad_image_9_tag?: string | null,
+    ad_link?: string | null,
+    ad_video_0_link?: string | null,
+    ad_video_0_tag?: string | null,
+    ad_video_1_link?: string | null,
+    ad_video_1_tag?: string | null,
+    ad_video_2_link?: string | null,
+    ad_video_2_tag?: string | null,
+    additional_image_link?: string[] | null,
+    adult?: boolean | null,
+    age_group?: string | null,
+    ai_disclosures?: {
+      disclosure: (ai_modified | synthetic_performer)[],
+      url: string
+    }[],
+    android_deep_link?: string,
+    availability?: string,
+    average_review_rating?: number | null,
+    brand?: string | null,
+    checkout_enabled?: boolean | null,
+    color?: string | null,
+    condition?: string | null,
+    custom_label_0?: string | null,
+    custom_label_1?: string | null,
+    custom_label_2?: string | null,
+    custom_label_3?: string | null,
+    custom_label_4?: string | null,
+    custom_number_0?: number | null,
+    custom_number_1?: number | null,
+    custom_number_2?: number | null,
+    custom_number_3?: number | null,
+    custom_number_4?: number | null,
+    description?: string,
+    enhanced_title_desc_status?: READY_FOR_REVIEW | PUBLISHED | ARCHIVED,
+    excluded_destination?: string[] | null,
+    free_shipping_label?: boolean | null,
+    free_shipping_limit?: string | null,
+    gender?: string | null,
+    google_product_category?: string | null,
+    gtin?: string | null | number | null | null,
+    id?: string,
+    image_link?: string | string[],
+    installment_price?: string | null,
+    ios_deep_link?: string,
+    item_group_id?: string | null,
+    last_updated_time?: number | null,
+    link?: string,
+    material?: string | null,
+    min_ad_price?: string | null,
+    mobile_link?: string | null,
+    mpn?: string | null,
+    number_of_ratings?: number | null,
+    number_of_reviews?: number | null,
+    overlay_id?: string | null,
+    pattern?: string | null,
+    price?: string,
+    product_type?: string | null,
+    promotion_id?: string | null,
+    sale_price?: string | null,
+    sale_price_effective_date?: string | null,
+    save_pin_disabled?: boolean,
+    shipping?: string | null,
+    shipping_height?: string | null,
+    shipping_weight?: string | null,
+    shipping_width?: string | null,
+    size?: string | null,
+    size_system?: string | null,
+    size_type?: string | null,
+    tax?: string | null,
+    title?: string,
+    unit_pricing_base_measure?: string | null,
+    unit_pricing_measure?: string | null,
+    variant_names?: string[] | null,
+    variant_values?: string[] | null,
+    video_link?: string | null
+  },
+  item_id?: string
+}[] | {
+  attributes?: {
+    ad_image_0_link?: string | null,
+    ad_image_0_tag?: string | null,
+    ad_image_10_link?: string | null,
+    ad_image_10_tag?: string | null,
+    ad_image_11_link?: string | null,
+    ad_image_11_tag?: string | null,
+    ad_image_12_link?: string | null,
+    ad_image_12_tag?: string | null,
+    ad_image_13_link?: string | null,
+    ad_image_13_tag?: string | null,
+    ad_image_14_link?: string | null,
+    ad_image_14_tag?: string | null,
+    ad_image_15_link?: string | null,
+    ad_image_15_tag?: string | null,
+    ad_image_16_link?: string | null,
+    ad_image_16_tag?: string | null,
+    ad_image_17_link?: string | null,
+    ad_image_17_tag?: string | null,
+    ad_image_18_link?: string | null,
+    ad_image_18_tag?: string | null,
+    ad_image_19_link?: string | null,
+    ad_image_19_tag?: string | null,
+    ad_image_1_link?: string | null,
+    ad_image_1_tag?: string | null,
+    ad_image_2_link?: string | null,
+    ad_image_2_tag?: string | null,
+    ad_image_3_link?: string | null,
+    ad_image_3_tag?: string | null,
+    ad_image_4_link?: string | null,
+    ad_image_4_tag?: string | null,
+    ad_image_5_link?: string | null,
+    ad_image_5_tag?: string | null,
+    ad_image_6_link?: string | null,
+    ad_image_6_tag?: string | null,
+    ad_image_7_link?: string | null,
+    ad_image_7_tag?: string | null,
+    ad_image_8_link?: string | null,
+    ad_image_8_tag?: string | null,
+    ad_image_9_link?: string | null,
+    ad_image_9_tag?: string | null,
+    ad_link?: string | null,
+    ad_video_0_link?: string | null,
+    ad_video_0_tag?: string | null,
+    ad_video_1_link?: string | null,
+    ad_video_1_tag?: string | null,
+    ad_video_2_link?: string | null,
+    ad_video_2_tag?: string | null,
+    additional_image_link?: string[] | null,
+    adult?: boolean | null,
+    age_group?: string | null,
+    ai_disclosures?: {
+      disclosure: (ai_modified | synthetic_performer)[],
+      url: string
+    }[],
+    android_deep_link?: string,
+    availability?: string,
+    average_review_rating?: number | null,
+    brand?: string | null,
+    checkout_enabled?: boolean | null,
+    color?: string | null,
+    condition?: string | null,
+    custom_label_0?: string | null,
+    custom_label_1?: string | null,
+    custom_label_2?: string | null,
+    custom_label_3?: string | null,
+    custom_label_4?: string | null,
+    custom_number_0?: number | null,
+    custom_number_1?: number | null,
+    custom_number_2?: number | null,
+    custom_number_3?: number | null,
+    custom_number_4?: number | null,
+    description?: string,
+    excluded_destination?: string[] | null,
+    free_shipping_label?: boolean | null,
+    free_shipping_limit?: string | null,
+    gender?: string | null,
+    google_product_category?: string | null,
+    gtin?: string | null | number | null | null,
+    id?: string,
+    image_link?: string | string[],
+    installment_price?: string | null,
+    ios_deep_link?: string,
+    item_group_id?: string | null,
+    last_updated_time?: number | null,
+    link?: string,
+    material?: string | null,
+    min_ad_price?: string | null,
+    mobile_link?: string | null,
+    mpn?: string | null,
+    number_of_ratings?: number | null,
+    number_of_reviews?: number | null,
+    overlay_id?: string | null,
+    pattern?: string | null,
+    price?: string,
+    product_type?: string | null,
+    promotion_id?: string | null,
+    sale_price?: string | null,
+    sale_price_effective_date?: string | null,
+    save_pin_disabled?: boolean,
+    shipping?: string | null,
+    shipping_height?: string | null,
+    shipping_weight?: string | null,
+    shipping_width?: string | null,
+    size?: string | null,
+    size_system?: string | null,
+    size_type?: string | null,
+    tax?: string | null,
+    title?: string,
+    unit_pricing_base_measure?: string | null,
+    unit_pricing_measure?: string | null,
+    variant_names?: string[] | null,
+    variant_values?: string[] | null,
+    video_link?: string | null
+  },
+  item_id?: string
+}[] | {
+  item_id?: string
+}[] | {
+  item_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  batch_id?: string | null,
+  catalog_type?: string | null,
+  completed_time?: string | null | null,
+  created_time?: string | null | null,
+  items?: {
+    errors?: {
+      attribute?: string | null,
+      code?: number | null,
+      message?: string | null
+    }[] | null,
+    item_id?: string | null,
+    status?: string | null,
+    warnings?: {
+      attribute?: string | null,
+      code?: number | null,
+      message?: string | null
+    }[] | null
+  }[] | null,
+  status?: string | null
+} | {
+  batch_id?: string | null,
+  catalog_type?: string | null,
+  completed_time?: string | null | null,
+  created_time?: string | null,
+  items?: {
+    errors?: {
+      attribute?: string | null,
+      code?: number | null,
+      message?: string | null
+    }[] | null,
+    hotel_id?: string | null,
+    status?: string | null,
+    warnings?: {
+      attribute?: string | null,
+      code?: number | null,
+      message?: string | null
+    }[] | null
+  }[] | null,
+  status?: string | null
+} | {
+  batch_id?: string | null,
+  catalog_type?: string | null,
+  completed_time?: string | null | null,
+  created_time?: string | null,
+  items?: {
+    creative_assets_id?: string | null,
+    errors?: {
+      attribute?: string | null,
+      code?: number | null,
+      message?: string | null
+    }[] | null,
+    status?: string | null,
+    warnings?: {
+      attribute?: string | null,
+      code?: number | null,
+      message?: string | null
+    }[] | null
+  }[] | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -18340,7 +18401,7 @@ await corsair.pinterest.api.customerLists.list({ ad_account_id: '549755885175' }
 
 Run customer list upload.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.customerLists.runUpload({ ad_account_id: '549755885175', customer_list_id: '5497558859876', customer_list_upload_id: '5497558860001' });
@@ -18609,7 +18670,7 @@ await corsair.pinterest.api.customerSegments.update({ ad_account_id: '5497558851
 
 Create keywords for the following entity types (advertiser, campaign, ad group, or ad).
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.keywords.create({
@@ -19667,7 +19728,7 @@ await corsair.pinterest.api.leadsExports.get({ ad_account_id: '549755885175', le
 
 Create lead ads subscription.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.leadSubscriptions.create({ ad_account_id: '549755885175', webhook_url: 'https://www.northwind-outfitters.com/products/canvas-tote' });
@@ -19768,7 +19829,7 @@ await corsair.pinterest.api.leadSubscriptions.delete({ ad_account_id: '549755885
 
 Get lead ads subscription by ID.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.pinterest.api.leadSubscriptions.get({ ad_account_id: '549755885175', subscription_id: '8078432025948590686' });
@@ -19807,7 +19868,7 @@ await corsair.pinterest.api.leadSubscriptions.get({ ad_account_id: '549755885175
 
 Get lead ads subscriptions.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.pinterest.api.leadSubscriptions.list({ ad_account_id: '549755885175' });
@@ -19855,16 +19916,88 @@ await corsair.pinterest.api.leadSubscriptions.list({ ad_account_id: '54975588517
 
 ## Local Inventory
 
-### batch
+### query
 
-`localInventory.batch`
+`localInventory.query`
+
+Get local inventory items (POST).
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.localInventory.query({
+	catalog_id: '4836859046874',
+	item_filters: [{ item_id: '111111111', store_code: 'store_1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `item_filters` | `object[]` | Yes | Array of local inventory item identifiers. Each item requires an item_id and store_code pair. Up to 1000 items. |
+
+<AccordionGroup>
+<Accordion title="item_filters full type">
+
+```ts
+{
+  item_id: string,
+  store_code: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of local inventory items |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  ad_link?: string | null,
+  availability?: string | null,
+  created_at?: number | null,
+  item_id?: string | null,
+  last_updated_time?: number | null,
+  price?: string | null,
+  sale_price?: string | null,
+  store_metadata?: {
+    geohash?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    store_code?: string | null,
+    store_id?: string | null,
+    store_name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### runBatch
+
+`localInventory.runBatch`
 
 Operate on local inventory item batch.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pinterest.api.localInventory.batch({
+await corsair.pinterest.api.localInventory.runBatch({
 	catalog_id: '4836859046874',
 	operations: [{
 		operation: 'CREATE',
@@ -19986,78 +20119,6 @@ await corsair.pinterest.api.localInventory.batch({
 
 ---
 
-### query
-
-`localInventory.query`
-
-Get local inventory items (POST).
-
-**Risk:** `read`
-
-```ts
-await corsair.pinterest.api.localInventory.query({
-	catalog_id: '4836859046874',
-	item_filters: [{ item_id: '111111111', store_code: 'store_1' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
-| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
-| `item_filters` | `object[]` | Yes | Array of local inventory item identifiers. Each item requires an item_id and store_code pair. Up to 1000 items. |
-
-<AccordionGroup>
-<Accordion title="item_filters full type">
-
-```ts
-{
-  item_id: string,
-  store_code: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | Array of local inventory items |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  ad_link?: string | null,
-  availability?: string | null,
-  created_at?: number | null,
-  item_id?: string | null,
-  last_updated_time?: number | null,
-  price?: string | null,
-  sale_price?: string | null,
-  store_metadata?: {
-    geohash?: string | null,
-    latitude?: number | null,
-    longitude?: number | null,
-    store_code?: string | null,
-    store_id?: string | null,
-    store_name?: string | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ## Local Stores
 
 ### create
@@ -20155,16 +20216,16 @@ await corsair.pinterest.api.localStores.create({
 
 ---
 
-### delete
+### deleteMany
 
-`localStores.delete`
+`localStores.deleteMany`
 
 Delete multiple local stores for a catalog owned by the "operation user_account".
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pinterest.api.localStores.delete({
+await corsair.pinterest.api.localStores.deleteMany({
 	catalog_id: '4836859046874',
 	ids: ['1106385754497'],
 });
@@ -20542,16 +20603,16 @@ await corsair.pinterest.api.mediaLibrary.create({
 
 ---
 
-### delete
+### deleteMany
 
-`mediaLibrary.delete`
+`mediaLibrary.deleteMany`
 
 Delete one or more media library assets for a business.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.pinterest.api.mediaLibrary.delete({
+await corsair.pinterest.api.mediaLibrary.deleteMany({
 	business_id: '689613899099765649',
 	asset_ids: ['549755885175'],
 });
@@ -25477,7 +25538,7 @@ await corsair.pinterest.api.pins.listProductTags({ pin_id: '813744226420795884' 
 
 Save a Pin on a board or board section owned by the "operation user_account".
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.pins.save({ pin_id: '813744226420795884' });
@@ -25693,13 +25754,402 @@ await corsair.pinterest.api.pins.save({ pin_id: '813744226420795884' });
 
 ---
 
+### search
+
+`pins.search`
+
+Search for pins for the "operation user_account".
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.pins.search({ query: 'canvas tote' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `query` | `string` | Yes | Search query. Can contain pin description keywords or comma-separated pin IDs. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  ai_disclosures?: {
+    values?: string[] | null
+  } | null,
+  board_id?: string | null,
+  board_owner?: {
+    username?: string | null
+  } | null,
+  board_section_id?: string | null | null,
+  created_at?: string | null,
+  creative_type?: string | null | null,
+  dominant_color?: string | null | null,
+  has_been_promoted?: boolean | null,
+  id?: string | null,
+  is_owner?: boolean | null,
+  is_product?: boolean | null,
+  is_removable?: boolean | null | null,
+  is_standard?: boolean | null,
+  media?: {
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null
+  } | {
+    cover_image_url?: string | null,
+    duration?: number | null | null,
+    height?: number | null | null,
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null,
+    video_url?: string | null | null,
+    video_url_hls?: string | null | null,
+    width?: number | null | null
+  } | {
+    items?: {
+      description?: string | null | null,
+      images?: {
+        1200x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        150x150?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        400x300?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        600x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null
+      } | null,
+      item_type?: string | null,
+      link?: string | null | null,
+      title?: string | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: {
+      cover_image_url?: string | null,
+      duration?: number | null | null,
+      height?: number | null | null,
+      item_type?: string | null,
+      video_url?: string | null | null,
+      video_url_hls?: string | null | null,
+      width?: number | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: (
+      {
+        description?: string | null | null,
+        images?: {
+          1200x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          150x150?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          400x300?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          600x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null
+        } | null,
+        item_type?: string | null,
+        link?: string | null | null,
+        title?: string | null | null
+      } | {
+        cover_image_url?: string | null,
+        duration?: number | null | null,
+        height?: number | null | null,
+        item_type?: string | null,
+        video_url?: string | null | null,
+        video_url_hls?: string | null | null,
+        width?: number | null | null
+      }
+    )[] | null,
+    media_type?: string | null
+  } | null,
+  parent_pin_id?: string | null | null,
+  pin_metrics?: {
+  } | null | null,
+  alt_text?: string | null | null,
+  description?: string | null | null,
+  link?: string | null | null,
+  title?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchPartner
+
+`pins.searchPartner`
+
+Search pins by a given search term.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.pins.searchPartner({ term: 'northwind-term', country_code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | Yes | Search term to look up pins. |
+| `country_code` | `string` | Yes | Two letter ISO 3166-1 alpha-2 country code. Supported values: `AU`, `CA`, `GB`, `IE`, `NZ`, and `US`. Other codes are not currently supported. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `locale` | `string` | No | Search locale. |
+| `limit` | `number` | No | Max search result size |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  alt_text?: string | null | null,
+  description?: string | null | null,
+  id?: string | null,
+  link?: string | null | null,
+  media?: {
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null
+  } | {
+    cover_image_url?: string | null,
+    duration?: number | null | null,
+    height?: number | null | null,
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null,
+    video_url?: string | null | null,
+    video_url_hls?: string | null | null,
+    width?: number | null | null
+  } | {
+    items?: {
+      description?: string | null | null,
+      images?: {
+        1200x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        150x150?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        400x300?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        600x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null
+      } | null,
+      item_type?: string | null,
+      link?: string | null | null,
+      title?: string | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: {
+      cover_image_url?: string | null,
+      duration?: number | null | null,
+      height?: number | null | null,
+      item_type?: string | null,
+      video_url?: string | null | null,
+      video_url_hls?: string | null | null,
+      width?: number | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: (
+      {
+        description?: string | null | null,
+        images?: {
+          1200x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          150x150?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          400x300?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          600x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null
+        } | null,
+        item_type?: string | null,
+        link?: string | null | null,
+        title?: string | null | null
+      } | {
+        cover_image_url?: string | null,
+        duration?: number | null | null,
+        height?: number | null | null,
+        item_type?: string | null,
+        video_url?: string | null | null,
+        video_url_hls?: string | null | null,
+        width?: number | null | null
+      }
+    )[] | null,
+    media_type?: string | null
+  } | null,
+  title?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### update
 
 `pins.update`
 
 Update a pin owned by the "operating user_account".
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.pins.update({ pin_id: '813744226420795884' });
@@ -35840,7 +36290,7 @@ await corsair.pinterest.api.productGroups.update({ product_group_id: '4437271939
 
 Create multiple new promotions.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.promotions.create({
@@ -36257,7 +36707,7 @@ await corsair.pinterest.api.promotions.listAppliedEntities({
 
 Update multiple promotions.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.promotions.update({
@@ -36989,7 +37439,7 @@ await corsair.pinterest.api.resources.listTargetingOptions({ targeting_type: 'AP
 
 Batch create schedules.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.schedules.create({
@@ -37261,7 +37711,7 @@ await corsair.pinterest.api.schedules.list({
 
 Update one or more schedules.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.schedules.update({
@@ -37392,458 +37842,6 @@ await corsair.pinterest.api.schedules.update({
 ```
 </Accordion>
 </AccordionGroup>
-
-
----
-
-## Search
-
-### boards
-
-`search.boards`
-
-Search user's boards.
-
-**Risk:** `read`
-
-```ts
-await corsair.pinterest.api.search.boards({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
-| `query` | `string` | No | Search query. Can contain pin description keywords or comma-separated pin IDs. |
-| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
-| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `bookmark` | `string \| null \| null` | No | — |
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  board_pins_modified_at?: string | null,
-  collaborator_count?: number | null,
-  created_at?: string | null,
-  description?: string | null | null,
-  follower_count?: number | null,
-  id?: string | null,
-  is_ads_only?: boolean | null,
-  media?: {
-    image_cover_url?: string | null | null,
-    pin_thumbnail_urls?: string[] | null
-  } | null,
-  name?: string | null,
-  owner?: {
-    username?: string | null
-  } | null,
-  pin_count?: number | null,
-  privacy?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### partnerPins
-
-`search.partnerPins`
-
-Search pins by a given search term.
-
-**Risk:** `read`
-
-```ts
-await corsair.pinterest.api.search.partnerPins({ term: 'northwind-term', country_code: 'US' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `term` | `string` | Yes | Search term to look up pins. |
-| `country_code` | `string` | Yes | Two letter ISO 3166-1 alpha-2 country code. Supported values: `AU`, `CA`, `GB`, `IE`, `NZ`, and `US`. Other codes are not currently supported. |
-| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
-| `locale` | `string` | No | Search locale. |
-| `limit` | `number` | No | Max search result size |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `bookmark` | `string \| null \| null` | No | — |
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  alt_text?: string | null | null,
-  description?: string | null | null,
-  id?: string | null,
-  link?: string | null | null,
-  media?: {
-    images?: {
-      1200x?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      150x150?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      400x300?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      600x?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null
-    } | null,
-    media_type?: string | null
-  } | {
-    cover_image_url?: string | null,
-    duration?: number | null | null,
-    height?: number | null | null,
-    images?: {
-      1200x?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      150x150?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      400x300?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      600x?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null
-    } | null,
-    media_type?: string | null,
-    video_url?: string | null | null,
-    video_url_hls?: string | null | null,
-    width?: number | null | null
-  } | {
-    items?: {
-      description?: string | null | null,
-      images?: {
-        1200x?: {
-          height?: number | null | null,
-          url?: string | null,
-          width?: number | null | null
-        } | null,
-        150x150?: {
-          height?: number | null | null,
-          url?: string | null,
-          width?: number | null | null
-        } | null,
-        400x300?: {
-          height?: number | null | null,
-          url?: string | null,
-          width?: number | null | null
-        } | null,
-        600x?: {
-          height?: number | null | null,
-          url?: string | null,
-          width?: number | null | null
-        } | null
-      } | null,
-      item_type?: string | null,
-      link?: string | null | null,
-      title?: string | null | null
-    }[] | null,
-    media_type?: string | null
-  } | {
-    items?: {
-      cover_image_url?: string | null,
-      duration?: number | null | null,
-      height?: number | null | null,
-      item_type?: string | null,
-      video_url?: string | null | null,
-      video_url_hls?: string | null | null,
-      width?: number | null | null
-    }[] | null,
-    media_type?: string | null
-  } | {
-    items?: (
-      {
-        description?: string | null | null,
-        images?: {
-          1200x?: {
-            height?: number | null | null,
-            url?: string | null,
-            width?: number | null | null
-          } | null,
-          150x150?: {
-            height?: number | null | null,
-            url?: string | null,
-            width?: number | null | null
-          } | null,
-          400x300?: {
-            height?: number | null | null,
-            url?: string | null,
-            width?: number | null | null
-          } | null,
-          600x?: {
-            height?: number | null | null,
-            url?: string | null,
-            width?: number | null | null
-          } | null
-        } | null,
-        item_type?: string | null,
-        link?: string | null | null,
-        title?: string | null | null
-      } | {
-        cover_image_url?: string | null,
-        duration?: number | null | null,
-        height?: number | null | null,
-        item_type?: string | null,
-        video_url?: string | null | null,
-        video_url_hls?: string | null | null,
-        width?: number | null | null
-      }
-    )[] | null,
-    media_type?: string | null
-  } | null,
-  title?: string | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### pins
-
-`search.pins`
-
-Search for pins for the "operation user_account".
-
-**Risk:** `read`
-
-```ts
-await corsair.pinterest.api.search.pins({ query: 'canvas tote' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
-| `query` | `string` | Yes | Search query. Can contain pin description keywords or comma-separated pin IDs. |
-| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `bookmark` | `string \| null \| null` | No | — |
-| `items` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  ai_disclosures?: {
-    values?: string[] | null
-  } | null,
-  board_id?: string | null,
-  board_owner?: {
-    username?: string | null
-  } | null,
-  board_section_id?: string | null | null,
-  created_at?: string | null,
-  creative_type?: string | null | null,
-  dominant_color?: string | null | null,
-  has_been_promoted?: boolean | null,
-  id?: string | null,
-  is_owner?: boolean | null,
-  is_product?: boolean | null,
-  is_removable?: boolean | null | null,
-  is_standard?: boolean | null,
-  media?: {
-    images?: {
-      1200x?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      150x150?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      400x300?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      600x?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null
-    } | null,
-    media_type?: string | null
-  } | {
-    cover_image_url?: string | null,
-    duration?: number | null | null,
-    height?: number | null | null,
-    images?: {
-      1200x?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      150x150?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      400x300?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null,
-      600x?: {
-        height?: number | null | null,
-        url?: string | null,
-        width?: number | null | null
-      } | null
-    } | null,
-    media_type?: string | null,
-    video_url?: string | null | null,
-    video_url_hls?: string | null | null,
-    width?: number | null | null
-  } | {
-    items?: {
-      description?: string | null | null,
-      images?: {
-        1200x?: {
-          height?: number | null | null,
-          url?: string | null,
-          width?: number | null | null
-        } | null,
-        150x150?: {
-          height?: number | null | null,
-          url?: string | null,
-          width?: number | null | null
-        } | null,
-        400x300?: {
-          height?: number | null | null,
-          url?: string | null,
-          width?: number | null | null
-        } | null,
-        600x?: {
-          height?: number | null | null,
-          url?: string | null,
-          width?: number | null | null
-        } | null
-      } | null,
-      item_type?: string | null,
-      link?: string | null | null,
-      title?: string | null | null
-    }[] | null,
-    media_type?: string | null
-  } | {
-    items?: {
-      cover_image_url?: string | null,
-      duration?: number | null | null,
-      height?: number | null | null,
-      item_type?: string | null,
-      video_url?: string | null | null,
-      video_url_hls?: string | null | null,
-      width?: number | null | null
-    }[] | null,
-    media_type?: string | null
-  } | {
-    items?: (
-      {
-        description?: string | null | null,
-        images?: {
-          1200x?: {
-            height?: number | null | null,
-            url?: string | null,
-            width?: number | null | null
-          } | null,
-          150x150?: {
-            height?: number | null | null,
-            url?: string | null,
-            width?: number | null | null
-          } | null,
-          400x300?: {
-            height?: number | null | null,
-            url?: string | null,
-            width?: number | null | null
-          } | null,
-          600x?: {
-            height?: number | null | null,
-            url?: string | null,
-            width?: number | null | null
-          } | null
-        } | null,
-        item_type?: string | null,
-        link?: string | null | null,
-        title?: string | null | null
-      } | {
-        cover_image_url?: string | null,
-        duration?: number | null | null,
-        height?: number | null | null,
-        item_type?: string | null,
-        video_url?: string | null | null,
-        video_url_hls?: string | null | null,
-        width?: number | null | null
-      }
-    )[] | null,
-    media_type?: string | null
-  } | null,
-  parent_pin_id?: string | null | null,
-  pin_metrics?: {
-  } | null | null,
-  alt_text?: string | null | null,
-  description?: string | null | null,
-  link?: string | null | null,
-  title?: string | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
 
 
 ---
@@ -39454,7 +39452,7 @@ await corsair.pinterest.api.trends.listTrendingProductCategories({ region: 'US' 
 
 Use this request, as a signed-in user, to follow another user.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.pinterest.api.userAccount.follow({ username: 'carpmedia' });

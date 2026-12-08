@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { baseUrlOf, PINTEREST_API_BASE } from './client';
 import { errorHandlers } from './error-handlers';
 import { pinterest } from './index';
 
@@ -215,4 +216,77 @@ it('asks for comma-separated scopes and refreshes with HTTP Basic client auth', 
 	).resolves.toBe('fresh-access');
 	expect(keys.set_access_token).toHaveBeenCalledWith('fresh-access');
 	expect(keys.set_refresh_token).toHaveBeenCalledWith('rotated-refresh');
+});
+
+// Pinterest's rate-limit page (developers.pinterest.com/docs/reference/rate-limits/)
+// documents `x-ratelimit-reset` as the seconds until the window resets. The
+// spec gives a 429 no example body, so this one uses its generic error shape
+// with the 429 description as the message.
+const rateLimited = (reset: string) =>
+	Response.json(
+		{
+			code: 429,
+			message:
+				'The user has sent too many requests in a given amount of time and is being rate limited.',
+		},
+		{ status: 429, headers: { 'x-ratelimit-reset': reset } },
+	);
+
+it('retries a 429 after the seconds in x-ratelimit-reset', async () => {
+	let calls = 0;
+	global.fetch = jest.fn(async () => {
+		calls += 1;
+		return calls === 1
+			? rateLimited('1')
+			: Response.json({ items: [board], bookmark: null });
+	});
+	const started = Date.now();
+	await expect(api().boards.list({ page_size: 1 })).resolves.toEqual({
+		items: [board],
+		bookmark: null,
+	});
+	expect(calls).toBe(2);
+	expect(Date.now() - started).toBeGreaterThanOrEqual(900);
+});
+
+it('raises a spent daily quota at once instead of waiting hours', async () => {
+	global.fetch = jest.fn(async () => rateLimited('43200'));
+	const error = (await api()
+		.boards.list({ page_size: 1 })
+		.catch((cause: unknown) => cause)) as ApiError;
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error.status).toBe(429);
+	expect(error.retryAfter).toBe(43_200_000);
+	expect(global.fetch).toHaveBeenCalledTimes(1);
+	expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
+});
+
+it("gives a named tenant its own key and Pinterest's base, not the factory options", async () => {
+	const sandbox = 'https://api-sandbox.pinterest.com/v5';
+	const options = { baseUrl: sandbox };
+	expect(baseUrlOf({ key: 'k', options })).toBe(sandbox);
+	expect(baseUrlOf({ key: 'k', tenantId: 'default', options })).toBe(sandbox);
+	expect(baseUrlOf({ key: 'k', tenantId: 'northwind', options })).toBe(
+		PINTEREST_API_BASE,
+	);
+	const plugin = pinterest({
+		authType: 'api_key',
+		key: 'factory-token',
+		baseUrl: sandbox,
+	});
+	const buildKey = plugin.keyBuilder as unknown as (
+		ctx: {
+			authType: 'api_key';
+			tenantId: string;
+			keys: { get_api_key: () => Promise<string> };
+		},
+		source: 'endpoint',
+	) => Promise<string>;
+	const keys = { get_api_key: async () => 'northwind-token' };
+	await expect(
+		buildKey({ authType: 'api_key', tenantId: 'northwind', keys }, 'endpoint'),
+	).resolves.toBe('northwind-token');
+	await expect(
+		buildKey({ authType: 'api_key', tenantId: 'default', keys }, 'endpoint'),
+	).resolves.toBe('factory-token');
 });

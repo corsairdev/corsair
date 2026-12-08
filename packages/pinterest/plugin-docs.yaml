@@ -6,7 +6,7 @@ domain: pinterest.com
 description: "Manage Pinterest pins, boards, ad accounts, campaigns, ad groups, ads, audiences, catalogs and analytics through the v5 REST API."
 recommendedAuth: oauth_2
 overviewNote: |
-  Covers Pinterest's v5 REST API for the connected user: pins, boards and sections, user account analytics, ad accounts, campaigns, ad groups, ads, audiences, conversion tags, catalogs, business access and trends. Connect with your own Pinterest developer app (OAuth authorization code; the plugin requests scopes that cover these operations) or pass an access token. Trial access apps can only create Pins and ads in Pinterest's sandbox; Standard access needs Pinterest's app review. Partner-only routes (commerce integrations, retail media network contracts, measurement partner events) and the OAuth token routes are left out.
+  Covers Pinterest's v5 REST API for the connected user: pins, boards and sections, user account analytics, ad accounts, campaigns, ad groups, ads, audiences, conversion tags, catalogs, business access and trends. Connect with your own Pinterest developer app (OAuth authorization code with HTTP Basic client auth; the plugin requests scopes that cover these operations) or pass an access token. With Trial access an app makes 1,000 requests a day, and the Pins and boards it creates are visible only to their creator; Standard access (production rate limits) needs Pinterest's review. Apps created before 25 September 2025 get a refresh token that keeps working only if the code exchange sends `continuous_refresh=true`, which Corsair's sign-in doesn't send, so use an app created on or after that date. Set `baseUrl` to `https://api-sandbox.pinterest.com/v5` for Pinterest's ads sandbox. Partner-only routes (commerce integrations, retail media network contracts, measurement partner events) and the OAuth token routes are left out.
 examples:
   read:
     path: boards.list
@@ -117,7 +117,7 @@ apiExamples:
     args: {"catalog_id": "4836859046874", "items": [{"country": "AD", "item_id": "111111111", "language": "AM", "bid_options": {}, "operation": "UPSERT", "update_mask": ["BID"]}]}
   advertiserEvents.create:
     args: {"ad_account_id": "549755885175", "items": [{"name": "Summer collection", "mapped_conversion_type": "SIGNUP"}]}
-  advertiserEvents.delete:
+  advertiserEvents.deleteMany:
     args: {"ad_account_id": "549755885175", "event_names": ["northwind-eventnames"]}
   advertiserEvents.list:
     args: {"ad_account_id": "549755885175"}
@@ -125,7 +125,7 @@ apiExamples:
     args: {"ad_account_id": "549755885175", "items": [{"name": "Summer collection", "mapped_conversion_type": "SIGNUP"}]}
   assetGroups.create:
     args: {"business_id": "689613899099765649", "asset_group_description": "Asset group that has ad accounts used in Canada", "asset_group_name": "Canada Ad Accounts", "asset_group_types": ["BRAND"]}
-  assetGroups.delete:
+  assetGroups.deleteMany:
     args: {"business_id": "689613899099765649", "asset_groups_to_delete": ["2859857184972"]}
   assetGroups.update:
     args: {"business_id": "689613899099765649"}
@@ -179,6 +179,8 @@ apiExamples:
     args: {}
   boards.listPins:
     args: {"board_id": "549755885175"}
+  boards.search:
+    args: {}
   boards.update:
     args: {"board_id": "549755885175"}
   bulk.createDownload:
@@ -215,10 +217,10 @@ apiExamples:
     args: {"business_id": "689613899099765649"}
   businessInvites.respond:
     args: {"invites": [{"action": {"accept_invite": true}, "invite_id": "5229509131303440095"}]}
-  businessMembers.delete:
-    args: {"business_id": "689613899099765649", "members": [{"business_role": "EMPLOYEE", "member_id": "140943737684417"}]}
   businessMembers.deleteAssetAccess:
     args: {"business_id": "689613899099765649", "accesses": [{"asset_id": "549755885175", "member_id": "140943737684417"}]}
+  businessMembers.deleteMany:
+    args: {"business_id": "689613899099765649", "members": [{"business_role": "EMPLOYEE", "member_id": "140943737684417"}]}
   businessMembers.list:
     args: {"business_id": "689613899099765649"}
   businessMembers.listAssets:
@@ -227,10 +229,10 @@ apiExamples:
     args: {"business_id": "689613899099765649", "items": [{"business_role": "EMPLOYEE", "member_id": "140943737684417"}]}
   businessMembers.updateAssetAccess:
     args: {"business_id": "689613899099765649"}
-  businessPartners.delete:
-    args: {"business_id": "689613899099765649", "partner_ids": ["879750245867626567"]}
   businessPartners.deleteAssetAccess:
     args: {"business_id": "689613899099765649", "accesses": [{"asset_id": "549755885175", "partner_id": "879750245867626567"}]}
+  businessPartners.deleteMany:
+    args: {"business_id": "689613899099765649", "partner_ids": ["879750245867626567"]}
   businessPartners.list:
     args: {"business_id": "689613899099765649"}
   businessPartners.listAssets:
@@ -281,14 +283,14 @@ apiExamples:
     args: {"feed_id": "2680059592705"}
   catalogFeeds.update:
     args: {"feed_id": "2680059592705"}
-  catalogItems.batch:
-    args: {"country": "AD", "items": [{"attributes": {}, "item_id": "111111111", "operation": "CREATE"}], "language": "af-ZA"}
   catalogItems.getBatch:
     args: {"batch_id": "595953100599279259"}
   catalogItems.list:
     args: {"country": "AD", "filters": {"catalog_type": "RETAIL", "item_ids": ["northwind-itemids"]}, "language": "af-ZA"}
   catalogItems.listIssues:
     args: {"processing_result_id": "5274485883231234"}
+  catalogItems.runBatch:
+    args: {"country": "AD", "items": [{"attributes": {}, "item_id": "111111111", "operation": "CREATE"}], "language": "af-ZA"}
   catalogReports.create:
     args: {"catalog_type": "RETAIL", "report": {"feed_id": "2680059592705", "report_type": "FEED_INGESTION_ISSUES"}}
   catalogReports.get:
@@ -397,13 +399,13 @@ apiExamples:
     args: {"ad_account_id": "549755885175", "ad_id": "687201361754", "start_date": "2026-11-01", "end_date": "2026-11-30"}
   leadsExports.get:
     args: {"ad_account_id": "549755885175", "leads_export_id": "123456789012"}
-  localInventory.batch:
-    args: {"catalog_id": "4836859046874", "operations": [{"operation": "CREATE", "item_id": "111111111", "store_code": "store_1", "attributes": {"price": "24.99 USD", "availability": "in stock"}}]}
   localInventory.query:
     args: {"catalog_id": "4836859046874", "item_filters": [{"item_id": "111111111", "store_code": "store_1"}]}
+  localInventory.runBatch:
+    args: {"catalog_id": "4836859046874", "operations": [{"operation": "CREATE", "item_id": "111111111", "store_code": "store_1", "attributes": {"price": "24.99 USD", "availability": "in stock"}}]}
   localStores.create:
     args: {"catalog_id": "4836859046874", "items": [{"store_code": "store_1", "name": "Summer collection", "country": "AD"}]}
-  localStores.delete:
+  localStores.deleteMany:
     args: {"catalog_id": "4836859046874", "ids": ["1106385754497"]}
   localStores.list:
     args: {"catalog_id": "4836859046874"}
@@ -417,7 +419,7 @@ apiExamples:
     args: {"media_type": "tvsci_ads_video"}
   mediaLibrary.create:
     args: {"business_id": "689613899099765649", "assets": [{"name": "Summer collection"}]}
-  mediaLibrary.delete:
+  mediaLibrary.deleteMany:
     args: {"business_id": "689613899099765649", "asset_ids": ["549755885175"]}
   mediaLibrary.get:
     args: {"business_id": "689613899099765649", "asset_id": "549755885175"}
@@ -471,6 +473,10 @@ apiExamples:
     args: {"pin_id": "813744226420795884"}
   pins.save:
     args: {"pin_id": "813744226420795884"}
+  pins.search:
+    args: {"query": "canvas tote"}
+  pins.searchPartner:
+    args: {"term": "northwind-term", "country_code": "US"}
   pins.update:
     args: {"pin_id": "813744226420795884"}
   productGroupPromotions.create:
@@ -547,12 +553,6 @@ apiExamples:
     args: {"ad_account_id": "549755885175", "entity_ids": ["549755885175"]}
   schedules.update:
     args: {"ad_account_id": "549755885175", "items": [{"id": "1106385754497", "schedule_id": "2680059591111"}]}
-  search.boards:
-    args: {}
-  search.partnerPins:
-    args: {"term": "northwind-term", "country_code": "US"}
-  search.pins:
-    args: {"query": "canvas tote"}
   ssio.createInsertionOrder:
     args: {"ad_account_id": "549755885175", "accepted_terms_id": "3e3dd022-5ad9-57d6-b5dd-ff448d5ea3bc", "billing_contact_email": "ada@northwind-outfitters.com", "billing_contact_firstname": "Mary", "billing_contact_lastname": "Smith", "billto_billing_address_id": "3c8eff91-c631-5faa-a886-b94239f360be", "billto_business_address_id": "88ced779-5689-50de-8660-b72cbd4b9de5", "billto_company_id": "49abb077-bd33-5b9b-90db-5829dfda9706", "currency_info": "UNK", "media_contact_email": "ada@northwind-outfitters.com", "media_contact_firstname": "John", "media_contact_lastname": "Doe", "order_line_type": "BUDGET", "order_name": "northwind-ordername", "pmp_id": "da883af4-3875-538c-ad89-0138bdb9f7d7", "po_number": "northwind-ponumber", "start_date": "2026-11-01"}
   ssio.getAccount:
