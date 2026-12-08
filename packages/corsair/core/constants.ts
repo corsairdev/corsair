@@ -873,6 +873,7 @@ export const BaseProviders = [
 	'xero',
 	'xquik',
 	'yandex',
+	'yelp',
 	'ynab',
 	'youcom',
 	'youtube',
@@ -1753,6 +1754,7 @@ export const ProviderDisplayNames = {
 	xero: 'Xero',
 	xquik: 'XQuik',
 	yandex: 'Yandex',
+	yelp: 'Yelp',
 	ynab: 'YNAB',
 	youcom: 'You.com',
 	youtube: 'YouTube',
@@ -2640,6 +2642,7 @@ export type AllProviders =
 	| 'xero'
 	| 'xquik'
 	| 'yandex'
+	| 'yelp'
 	| 'ynab'
 	| 'youcom'
 	| 'youtube'
