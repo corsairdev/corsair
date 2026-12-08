@@ -689,7 +689,7 @@ export type EodhdOperationInputs = {
 		pageLimit?: number;
 		/** Pagination offset (0-1000000). */
 		pageOffset?: number;
-	};
+	} & ({ filterDateEq: string } | { filterSymbol: string });
 	'calendars.getUpcomingEarnings': {
 		/** Start date for earnings data, in 'YYYY-MM-DD' format. Defaults to today if not provided. */
 		from?: string;

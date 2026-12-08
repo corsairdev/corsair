@@ -131,6 +131,20 @@ describe('schemas', () => {
 		);
 	});
 
+	it('requires a symbol or an exact date for the dividend calendar', () => {
+		const schema = getEodhdInputSchema('calendars.getUpcomingDividends');
+		expect(schema.safeParse({}).success).toBe(false);
+		expect(schema.safeParse({ filterDateFrom: '2026-08-01' }).success).toBe(
+			false,
+		);
+		expect(schema.safeParse({ filterSymbol: 'AAPL.US' }).success).toBe(true);
+		expect(schema.safeParse({ filterDateEq: '2026-08-10' }).success).toBe(true);
+		expect(
+			schema.safeParse({ filterSymbol: 'AAPL.US', filterDateEq: '2026-08-10' })
+				.success,
+		).toBe(true);
+	});
+
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
 		for (const operation of eodhdOperations) {
