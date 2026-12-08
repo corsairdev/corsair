@@ -509,7 +509,7 @@ export const deeplEndpointMeta = {
 			'Create a real-time voice session and return the WebSocket URL and ephemeral token used to stream audio.',
 	},
 	'voice.reconnect': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Request Reconnection.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof deeplEndpointsNested>;

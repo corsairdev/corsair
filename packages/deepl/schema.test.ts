@@ -175,7 +175,7 @@ describe('risk levels (R8)', () => {
 					deeplEndpointMeta[o.id as keyof typeof deeplEndpointMeta]
 						.riskLevel !==
 					(['GET /v3/voice/realtime'].includes(`GET ${o.path}`)
-						? 'write'
+						? 'destructive'
 						: 'read'),
 			)
 			.map((o) => o.id);

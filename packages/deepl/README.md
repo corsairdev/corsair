@@ -79,7 +79,7 @@ pnpm add @corsair-dev/deepl
 | `translationMemories.startImport` | `deepl.api.translationMemories.startImport` | `write` | Import a translation memory. |
 | `usage.get` | `deepl.api.usage.get` | `read` | Check Usage and Limits. |
 | `voice.createRealtimeSession` | `deepl.api.voice.createRealtimeSession` | `destructive` | Create a real-time voice session and return the WebSocket URL and ephemeral token used to stream audio. |
-| `voice.reconnect` | `deepl.api.voice.reconnect` | `write` | Request Reconnection. |
+| `voice.reconnect` | `deepl.api.voice.reconnect` | `destructive` | Request Reconnection. |
 
 ## Auth
 
