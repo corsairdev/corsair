@@ -24178,8 +24178,8 @@ export type HaloPSAOperationInputs = {
 		nonsystem?: boolean;
 		/** (bool) Only get actions that are not the most recent. */
 		penultimate?: boolean;
-		/** Halo ID of the Ticket the Action belongs to */
-		ticket_id?: number;
+		/** The ticket the action belongs to, as actions.list returns it (ticket_id). Halo answers 400 "ticket_id must be specified." without it. */
+		ticket_id: number;
 	};
 	'actions.list': {
 		/** Filters the response to only return Actions where the name of the Action exactly matches (not case sensitive) */

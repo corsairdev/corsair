@@ -394,6 +394,25 @@ describe('HaloPSA API, literal docs examples', () => {
 		);
 	});
 
+	it('needs the ticket to read an action, and replaces an email address in the error (live 400)', async () => {
+		respond([[400, 'No action found for jane.doe@northwindlabs.co']]);
+		const key = await boundKey();
+		// Without ticket_id the call never leaves: Halo answers 400 "ticket_id must be specified." (live).
+		await expect(
+			createHaloPSAOperation('actions.get')(context(key), { id: 3 } as never),
+		).rejects.toThrow('Invalid input for halopsa actions.get');
+		expect(sent).toHaveLength(1);
+		const error = await createHaloPSAOperation('actions.get')(context(key), {
+			id: 3,
+			ticket_id: 2155,
+		}).catch((caught: unknown) => caught);
+		expect(sent[1]?.url).toBe(`https://${HOST}/api/Actions/3?ticket_id=2155`);
+		expect((error as ApiError).message).toBe(
+			'HaloPSA 400: No action found for [email]',
+		);
+		expect(JSON.stringify((error as ApiError).body)).not.toContain('jane.doe');
+	});
+
 	it('drops stored credentials from answers, at any depth, and keeps switches', async () => {
 		respond([
 			[
