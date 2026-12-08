@@ -108,3 +108,23 @@ it('preserves the gateway error code and reason with the HTTP status', async () 
 		message: 'Fireworks 404 (5): Model not found',
 	});
 });
+
+it('reads model metadata without starting or enqueueing inference', async () => {
+	const { api, fetchMock } = connect();
+	const model = {
+		name: 'accounts/fireworks/models/llama-v3p1-8b-instruct',
+		displayName: 'Llama 3.1 8B Instruct',
+	};
+	fetchMock.mockResolvedValueOnce(Response.json(model));
+	await expect(
+		api.models.get({
+			account_id: 'fireworks',
+			model_id: 'llama-v3p1-8b-instruct',
+		}),
+	).resolves.toEqual(model);
+	expect(fetchMock.mock.calls[0]?.[0]).toBe(
+		'https://api.fireworks.ai/v1/accounts/fireworks/models/llama-v3p1-8b-instruct',
+	);
+	expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('GET');
+	expect(fetchMock.mock.calls[0]?.[1]?.body).toBeUndefined();
+});
