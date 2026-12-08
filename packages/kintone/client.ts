@@ -84,12 +84,6 @@ export type KintoneRequest = {
 	body?: unknown;
 	/** The content type of a raw body. */
 	mediaType?: string;
-	/**
-	 * Path values the operation already encoded itself (a file path whose
-	 * slashes stay): sent as they are, while the route keeps its placeholder,
-	 * so error URLs never show them.
-	 */
-	rawPathValues?: Set<string>;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
 	timeoutMs?: number;
@@ -146,19 +140,13 @@ export function routedRequest(options: KintoneRequest): KintoneRequest {
 	return { ...options, path, query };
 }
 
-function configFor(
-	base: string,
-	key: string,
-	timeoutMs?: number,
-	rawPathValues?: Set<string>,
-) {
+function configFor(base: string, key: string, timeoutMs?: number) {
 	return {
 		BASE: base,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		ENCODE_PATH: (value: string) =>
-			rawPathValues?.has(value) ? value : encodeKintonePathValue(value),
+		ENCODE_PATH: (value: string) => encodeKintonePathValue(value),
 		TIMEOUT: Math.ceil(timeoutMs ?? KINTONE_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
@@ -186,12 +174,6 @@ function mediaTypeFor(options: KintoneRequest): string | undefined {
 	if (typeof FormData !== 'undefined' && body instanceof FormData) {
 		return undefined;
 	}
-	if (
-		typeof URLSearchParams !== 'undefined' &&
-		body instanceof URLSearchParams
-	) {
-		return 'application/x-www-form-urlencoded';
-	}
 	return 'application/json';
 }
 
@@ -208,12 +190,7 @@ export async function makeKintoneRequest(
 	}
 	const options = routedRequest(callerOptions);
 	const base = await baseUrlOf(ctx);
-	const config = configFor(
-		base,
-		ctx.key,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
+	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -399,7 +376,7 @@ type SentString = { text: string; wholeWord: boolean };
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a memory, a name), so length doesn't exempt
+ * Any of them can be user data (a field value, a name), so length doesn't exempt
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */

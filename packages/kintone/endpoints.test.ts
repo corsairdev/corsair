@@ -114,8 +114,6 @@ describe('every operation', () => {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
 			} else if (operation.response === 'text') {
 				reply(200, '# profile', 'text/markdown');
-			} else if (operation.response === 'empty') {
-				reply(204, undefined);
 			} else {
 				reply(
 					200,
@@ -131,11 +129,8 @@ describe('every operation', () => {
 				);
 			}
 			const args = docs.apiExamples[id]?.args ?? {};
-			const result = await endpointFor(id)(ctx(), args);
+			await endpointFor(id)(ctx(), args);
 			expect(calls).toHaveLength(1);
-			if (operation.response === 'empty') {
-				expect(result).toEqual({ success: true });
-			}
 			const url = new URL(String(calls[0]?.url));
 			const base = new URL(KINTONE_API_BASE);
 			const properties = (operation.input.properties ?? {}) as Record<
@@ -327,9 +322,14 @@ describe('errors', () => {
 			new File([new Uint8Array([1])], 'alice@example.test.pdf'),
 		);
 		const error = new ApiError(
-			{ method: 'POST', url: '/upload', formData: undefined, body: form },
 			{
-				url: `${KINTONE_API_BASE}/upload`,
+				method: 'POST',
+				url: '/k/v1/file.json',
+				formData: undefined,
+				body: form,
+			},
+			{
+				url: `${KINTONE_API_BASE}/k/v1/file.json`,
 				ok: false,
 				status: 400,
 				statusText: 'Bad',
