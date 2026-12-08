@@ -110,15 +110,12 @@ describe('error handlers', () => {
 
 	it('retries a 5xx only for reads', async () => {
 		await expect(
-			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
+			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET', '/v2/incidents')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = incidentioOperations.find((o) => o.method === 'DELETE');
-		if (write) {
-			await expect(
-				errorHandlers.SERVER_ERROR.handler(
-					apiError(503, write.method, write.path),
-				),
-			).resolves.toEqual({ maxRetries: 0 });
-		}
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, 'DELETE', '/v3/catalog_entries/{id}'),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
 	});
 });

@@ -1523,7 +1523,7 @@ export const incidentioEndpointMeta = {
 		description: 'Update Escalation Paths V3.',
 	},
 	'escalations.cancel': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'CancelEscalation Escalations V3.',
 	},
 	'escalations.checkPermissions': {
@@ -1610,7 +1610,7 @@ export const incidentioEndpointMeta = {
 			'Ping Heartbeat V2 (POST /v2/heartbeat/{alert_source_config_id}/ping).',
 	},
 	'heartbeat.ping.get': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'Ping Heartbeat V2 (GET /v2/heartbeat/{alert_source_config_id}/ping).',
 	},
@@ -1957,7 +1957,7 @@ export const incidentioEndpointMeta = {
 		description: 'Publish Pay Reports V2.',
 	},
 	'payReports.unpublish': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Unpublish Pay Reports V2.',
 	},
 	'policies.create': {

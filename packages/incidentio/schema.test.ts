@@ -182,13 +182,13 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('marks read-only GET routes read and the heartbeat ping write', () => {
 		const wrong = incidentioOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
 					incidentioEndpointMeta[o.id as keyof typeof incidentioEndpointMeta]
-						.riskLevel !== 'read',
+						.riskLevel !== (o.id === 'heartbeat.ping.get' ? 'write' : 'read'),
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);

@@ -372,7 +372,7 @@ Create Alert Attachments V2.
 **Risk:** `write`
 
 ```ts
-await corsair.incidentio.api.alertAttachments.create({ url: 'https://incident.io/article' });
+await corsair.incidentio.api.alertAttachments.create({ url: 'https://checkout.test/runbooks/checkout-errors', alert_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
 ```
 
 **Input**
@@ -738,7 +738,12 @@ CreateHTTP Alert Events V2.
 **Risk:** `destructive`
 
 ```ts
-await corsair.incidentio.api.alertEvents.ingest({ alert_source_config_id: '01GW2G3V0S59R238FAHPDS1R66', status: 'firing', title: 'Checkout requests failing' });
+await corsair.incidentio.api.alertEvents.ingest({
+	alert_source_config_id: '01GW2G3V0S59R238FAHPDS1R66',
+	status: 'firing',
+	title: 'Checkout requests failing',
+	deduplication_key: 'checkout-api-5xx-eu-west-1',
+});
 ```
 
 **Input**
@@ -1878,7 +1883,7 @@ Create Alert Notes V1.
 **Risk:** `write`
 
 ```ts
-await corsair.incidentio.api.alertNotes.create({ content: 'Customer reports **checkout 500s** starting ~14:32 UTC. Investigating `payments-api`.\n\n- Error rate: ~12% on `/checkout`\n- Region: `eu-west-1`\n- See [dashboard](https://grafana.incident.io/d/abc)\n' });
+await corsair.incidentio.api.alertNotes.create({ content: 'Customer reports **checkout 500s** starting ~14:32 UTC. Investigating `payments-api`.\n\n- Error rate: ~12% on `/checkout`\n- Region: `eu-west-1`\n- See [dashboard](https://grafana.incident.io/d/abc)\n', alert_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
 ```
 
 **Input**
@@ -9286,6 +9291,7 @@ await corsair.incidentio.api.announcementRules.create({
 	mode: 'live_and_closed',
 	name: 'Checkout API',
 	update_sharing_mode: 'none',
+	slack_channel_ids: ['C04PYM40K4A'],
 });
 ```
 
@@ -9601,6 +9607,7 @@ await corsair.incidentio.api.announcementRules.replace({
 	mode: 'live_and_closed',
 	name: 'Checkout API',
 	update_sharing_mode: 'none',
+	slack_channel_ids: ['C04PYM40K4A'],
 });
 ```
 
@@ -19569,7 +19576,7 @@ await corsair.incidentio.api.escalationPathTemplates.replace({
 
 CancelEscalation Escalations V3.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.incidentio.api.escalations.cancel({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
@@ -19648,7 +19655,7 @@ Create Escalations V3.
 **Risk:** `destructive`
 
 ```ts
-await corsair.incidentio.api.escalations.create({ idempotency_key: '2024-01-15-abc123', title: 'Checkout requests failing' });
+await corsair.incidentio.api.escalations.create({ idempotency_key: '2024-01-15-abc123', title: 'Checkout requests failing', escalation_path_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
 ```
 
 **Input**
@@ -20001,7 +20008,7 @@ ReassignEscalation Escalations V3.
 **Risk:** `destructive`
 
 ```ts
-await corsair.incidentio.api.escalations.reassign({ escalation_id: '01G0J1EXE7AXZ2C93K61WBPYEH' });
+await corsair.incidentio.api.escalations.reassign({ escalation_id: '01G0J1EXE7AXZ2C93K61WBPYEH', escalation_path_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
 ```
 
 **Input**
@@ -20161,7 +20168,7 @@ ConnectExternalIssue Follow-ups V3.
 **Risk:** `write`
 
 ```ts
-await corsair.incidentio.api.followUps.connectExternalIssue({ id: '01FCNDV6P870EA6S7TK1DSYDG0', provider: 'asana', url: 'https://incident.io/article' });
+await corsair.incidentio.api.followUps.connectExternalIssue({ id: '01FCNDV6P870EA6S7TK1DSYDG0', provider: 'asana', url: 'https://app.asana.com/0/1201442953016174/1201442953016175' });
 ```
 
 **Input**
@@ -21138,7 +21145,7 @@ await corsair.incidentio.api.heartbeat.ping.create({ alert_source_config_id: '01
 
 Ping Heartbeat V2 (GET /v2/heartbeat/&#123;alert_source_config_id&#125;/ping).
 
-**Risk:** `read`
+**Risk:** `write`
 
 ```ts
 await corsair.incidentio.api.heartbeat.ping.get({ alert_source_config_id: '01GW2G3V0S59R238FAHPDS1R66' });
@@ -24111,7 +24118,7 @@ await corsair.incidentio.api.incidents.connectExternalIssue({
 	id: '01FCNDV6P870EA6S7TK1DSYDG0',
 	issue_template_id: '01GBA8J19SMXQWPJMX3P2ESCVG',
 	provider: 'asana',
-	url: 'https://incident.io/article',
+	url: 'https://app.asana.com/0/1201442953016174/1201442953016175',
 });
 ```
 
@@ -27943,11 +27950,11 @@ await corsair.incidentio.api.maintenanceWindows.create({
 			param_bindings: [{}],
 		}],
 	}],
-	end_at: '2026-04-09T10:00:00Z',
+	end_at: '2026-12-15T12:00:00Z',
 	lead: {},
 	name: 'Checkout API',
 	show_in_sidebar: true,
-	start_at: '2026-04-09T10:00:00Z',
+	start_at: '2026-12-15T10:00:00Z',
 });
 ```
 
@@ -28485,11 +28492,11 @@ await corsair.incidentio.api.maintenanceWindows.replace({
 			param_bindings: [{}],
 		}],
 	}],
-	end_at: '2026-04-09T10:00:00Z',
+	end_at: '2026-12-15T12:00:00Z',
 	lead: {},
 	name: 'Checkout API',
 	show_in_sidebar: true,
-	start_at: '2026-04-09T10:00:00Z',
+	start_at: '2026-12-15T10:00:00Z',
 });
 ```
 
@@ -29149,10 +29156,10 @@ CreateOneOffRule Pay Configs V2.
 ```ts
 await corsair.incidentio.api.payConfigs.oneOffRules.create({
 	pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH',
-	end_at: '2026-04-09T10:00:00Z',
+	end_at: '2026-12-15T12:00:00Z',
 	name: 'Checkout API',
 	rate_cents: 1,
-	start_at: '2026-04-09T10:00:00Z',
+	start_at: '2026-12-15T10:00:00Z',
 });
 ```
 
@@ -29327,10 +29334,10 @@ UpdateOneOffRule Pay Configs V2.
 await corsair.incidentio.api.payConfigs.oneOffRules.replace({
 	pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH',
 	id: '01FCNDV6P870EA6S7TK1DSYDG0',
-	end_at: '2026-04-09T10:00:00Z',
+	end_at: '2026-12-15T12:00:00Z',
 	name: 'Checkout API',
 	rate_cents: 1,
-	start_at: '2026-04-09T10:00:00Z',
+	start_at: '2026-12-15T10:00:00Z',
 });
 ```
 
@@ -29697,6 +29704,7 @@ await corsair.incidentio.api.payReports.create({
 	name: 'Checkout API',
 	schedule_ids: ['01FCNDV6P870EA6S7TK1DSYDG0'],
 	start_date: '2026-03-01',
+	pay_config_id: '01FCNDV6P870EA6S7TK1DSYDG0',
 });
 ```
 
@@ -30122,7 +30130,7 @@ Publish Pay Reports V2.
 ```ts
 await corsair.incidentio.api.payReports.publish({
 	id: '01FCNDV6P870EA6S7TK1DSYDG0',
-	cc_emails: ['ada@incident.io'],
+	cc_emails: [],
 	send_user_breakdowns: 'send',
 });
 ```
@@ -30199,7 +30207,7 @@ await corsair.incidentio.api.payReports.publish({
 
 Unpublish Pay Reports V2.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.incidentio.api.payReports.unpublish({ id: '01FCNDV6P870EA6S7TK1DSYDG0', unpublish_reason: 'The date range is wrong and one schedule was incorrectly synced.' });
@@ -33445,12 +33453,12 @@ CreateOverride Schedules V2.
 
 ```ts
 await corsair.incidentio.api.scheduleOverrides.create({
-	end_at: '2026-04-09T10:00:00Z',
+	end_at: '2026-12-15T12:00:00Z',
 	layer_id: '01G0J1EXE7AXZ2C93K61WBPYNH',
 	rotation_id: '01G0J1EXE7AXZ2C93K61WBPYEH',
 	schedule_id: '01G0J1EXE7AXZ2C93K61WBPYEH',
-	start_at: '2026-04-09T10:00:00Z',
-	user: {},
+	start_at: '2026-12-15T10:00:00Z',
+	user: { id: '01G0J1EXE7AXZ2C93K61WBPYEH' },
 });
 ```
 
@@ -33681,11 +33689,11 @@ UpdateOverride Schedules V2.
 ```ts
 await corsair.incidentio.api.scheduleOverrides.replace({
 	id: '01FCNDV6P870EA6S7TK1DSYDG0',
-	end_at: '2026-04-09T10:00:00Z',
+	end_at: '2026-12-15T12:00:00Z',
 	layer_id: '01G0J1EXE7AXZ2C93K61WBPYNH',
 	rotation_id: '01G0J1EXE7AXZ2C93K61WBPYEH',
-	start_at: '2026-04-09T10:00:00Z',
-	user: {},
+	start_at: '2026-12-15T10:00:00Z',
+	user: { id: '01G0J1EXE7AXZ2C93K61WBPYEH' },
 });
 ```
 
@@ -36441,13 +36449,13 @@ CreateStatusPageMaintenance Status Pages V2.
 ```ts
 await corsair.incidentio.api.statusPageMaintenances.create({
 	affected_component_ids: ['01FCNDV6P870EA6S7TK1DSYDG0'],
-	end_at: '2026-04-09T10:00:00Z',
+	end_at: '2026-12-15T12:00:00Z',
 	idempotency_key: 'maintenance-12345-abcde',
 	maintenance_status: 'maintenance_scheduled',
 	message: 'Planned maintenance has been scheduled to upgrade our infrastructure. We expect minimal disruption, but some features may be briefly unavailable.',
 	name: 'Checkout API',
 	notify_subscribers: true,
-	start_at: '2026-04-09T10:00:00Z',
+	start_at: '2026-12-15T10:00:00Z',
 	status_page_id: '01FCNDV6P870EA6S7TK1DSYDG0',
 });
 ```
@@ -36694,9 +36702,9 @@ UpdateStatusPageMaintenance Status Pages V2.
 ```ts
 await corsair.incidentio.api.statusPageMaintenances.replace({
 	status_page_maintenance_id: '01FCNDV6P870EA6S7TK1DSYDG1',
-	end_at: '2026-04-09T10:00:00Z',
+	end_at: '2026-12-15T12:00:00Z',
 	name: 'Checkout API',
-	start_at: '2026-04-09T10:00:00Z',
+	start_at: '2026-12-15T10:00:00Z',
 });
 ```
 
@@ -36835,7 +36843,7 @@ await corsair.incidentio.api.statusPageRetrospectiveIncidents.create({
 	idempotency_key: 'historical-incident-2021-08-17',
 	name: 'Checkout API',
 	status_page_id: '01FCNDV6P870EA6S7TK1DSYDG0',
-	updates: [{ incident_status: 'investigating', message: 'We are currently investigating reports of elevated error rates affecting our API.', published_at: '2026-04-09T10:00:00Z' }],
+	updates: [{ incident_status: 'investigating', message: 'We are currently investigating reports of elevated error rates affecting our API.', published_at: '2026-04-09T10:00:00Z' }, { incident_status: 'resolved', message: 'Checkout has recovered. We are monitoring for further errors.', published_at: '2026-04-09T11:00:00Z' }],
 });
 ```
 
@@ -36921,8 +36929,8 @@ ShowStatusPageComponentAvailability Status Pages V2.
 
 ```ts
 await corsair.incidentio.api.statusPages.componentsAvailability.get({
-	start_at: '2026-04-09T10:00:00Z',
-	end_at: '2026-04-09T10:00:00Z',
+	start_at: '2026-12-15T10:00:00Z',
+	end_at: '2026-12-15T12:00:00Z',
 	status_page_id: '01FCNDV6P870EA6S7TK1DSYDG0',
 	component_id: '01FCNDV6P870EA6S7TK1DSYDG1',
 });

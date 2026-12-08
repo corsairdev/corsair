@@ -126,7 +126,7 @@ pnpm add @corsair-dev/incidentio
 | `escalationPathTemplates.get` | `incidentio.api.escalationPathTemplates.get` | `read` | Show Escalation Path Templates V3. |
 | `escalationPathTemplates.list` | `incidentio.api.escalationPathTemplates.list` | `read` | List Escalation Path Templates V3. |
 | `escalationPathTemplates.replace` | `incidentio.api.escalationPathTemplates.replace` | `destructive` | Update Escalation Path Templates V3. |
-| `escalations.cancel` | `incidentio.api.escalations.cancel` | `write` | CancelEscalation Escalations V3. |
+| `escalations.cancel` | `incidentio.api.escalations.cancel` | `destructive` | CancelEscalation Escalations V3. |
 | `escalations.checkPermissions` | `incidentio.api.escalations.checkPermissions` | `read` | CheckEscalationPermissions Escalations V3. |
 | `escalations.create` | `incidentio.api.escalations.create` | `destructive` | Create Escalations V3. |
 | `escalations.get` | `incidentio.api.escalations.get` | `read` | Show Escalations V3 (GET /v3/escalations/{id}). |
@@ -147,7 +147,7 @@ pnpm add @corsair-dev/incidentio
 | `glossaryEntries.replace` | `incidentio.api.glossaryEntries.replace` | `write` | Update Glossary Entries V2. |
 | `glossaryEntries.updateRanks` | `incidentio.api.glossaryEntries.updateRanks` | `write` | UpdateRanks Glossary Entries V2. |
 | `heartbeat.ping.create` | `incidentio.api.heartbeat.ping.create` | `write` | Ping Heartbeat V2 (POST /v2/heartbeat/{alert_source_config_id}/ping). |
-| `heartbeat.ping.get` | `incidentio.api.heartbeat.ping.get` | `read` | Ping Heartbeat V2 (GET /v2/heartbeat/{alert_source_config_id}/ping). |
+| `heartbeat.ping.get` | `incidentio.api.heartbeat.ping.get` | `write` | Ping Heartbeat V2 (GET /v2/heartbeat/{alert_source_config_id}/ping). |
 | `incidentActivityLogEntries.list` | `incidentio.api.incidentActivityLogEntries.list` | `read` | List Incident Activity Log Entries V2. |
 | `incidentAlerts.create` | `incidentio.api.incidentAlerts.create` | `write` | CreateIncidentAlert Alerts V2. |
 | `incidentAlerts.list` | `incidentio.api.incidentAlerts.list` | `read` | ListIncidentAlerts Alerts V2. |
@@ -231,7 +231,7 @@ pnpm add @corsair-dev/incidentio
 | `payReports.get` | `incidentio.api.payReports.get` | `read` | Show Pay Reports V2 (GET /v2/pay_reports/{id}). |
 | `payReports.list` | `incidentio.api.payReports.list` | `read` | List Pay Reports V2 (GET /v2/pay_reports). |
 | `payReports.publish` | `incidentio.api.payReports.publish` | `destructive` | Publish Pay Reports V2. |
-| `payReports.unpublish` | `incidentio.api.payReports.unpublish` | `write` | Unpublish Pay Reports V2. |
+| `payReports.unpublish` | `incidentio.api.payReports.unpublish` | `destructive` | Unpublish Pay Reports V2. |
 | `policies.create` | `incidentio.api.policies.create` | `write` | Create Policies V2 (POST /v2/policies). |
 | `policies.delete` | `incidentio.api.policies.delete` | `destructive` | Delete Policies V2 (DELETE /v2/policies/{id}). |
 | `policies.get` | `incidentio.api.policies.get` | `read` | Show Policies V2 (GET /v2/policies/{id}). |

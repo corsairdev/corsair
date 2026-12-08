@@ -178,3 +178,20 @@ it('rejects an incident page larger than the documented limit', async () => {
 	).rejects.toThrow(/page_size/);
 	expect(fetch).not.toHaveBeenCalled();
 });
+
+it('does not retry heartbeat signals sent with GET', async () => {
+	const error = new ApiError(
+		{ method: 'GET', url: '/v2/heartbeat/{alert_source_config_id}/ping' },
+		{
+			url: 'https://api.incident.io/v2/heartbeat/01FCNDV6P870EA6S7TK1DSYDG0/ping',
+			ok: false,
+			status: 503,
+			statusText: 'Service Unavailable',
+			body: { message: 'Service Unavailable' },
+		},
+		'Incident.io 503: Service Unavailable',
+	);
+	await expect(errorHandlers.SERVER_ERROR.handler(error)).resolves.toEqual({
+		maxRetries: 0,
+	});
+});

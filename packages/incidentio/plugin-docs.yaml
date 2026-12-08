@@ -6,7 +6,7 @@ domain: incident.io
 description: "Manage incident.io incidents, catalog entries, alerts, schedules, escalation paths, and status pages."
 recommendedAuth: api_key
 overviewNote: |
-  Create a scoped API key in incident.io. List operations with pagination_meta.after accept that cursor as after on the next request. For webhooks, configure a separate endpoint and signing secret for each Corsair tenant. Keep the raw request body for Svix signature verification.
+  Create a scoped API key in incident.io. List operations with pagination_meta.after accept that cursor as after on the next request. For webhooks, configure a separate endpoint and signing secret for each Corsair tenant. Keep the raw request body for Svix signature verification. For scheduleEntries.list, use pagination_meta.after as entry_window_start for the next page and keep the original entry_window_end. Reuse deduplication_key for repeat deliveries of the same alert. Use microsoft_teams_channel_ids instead of slack_channel_ids for Teams announcement destinations. Substitute a task URL from your own Asana workspace. Use future times for upcoming maintenance and schedule overrides. Choose the pay configuration for the shifts in your report and include only authorized CC recipients when publishing.
 examples:
   read:
     path: incidents.list
@@ -28,7 +28,7 @@ apiExamples:
   actions.replace:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "description": "Call the fire brigade", "status": "outstanding"}
   alertAttachments.create:
-    args: {"url": "https://incident.io/article"}
+    args: {"url": "https://checkout.test/runbooks/checkout-errors", "alert_id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   alertAttachments.delete:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   alertAttachments.list:
@@ -44,7 +44,7 @@ apiExamples:
   alertAttributes.replace:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "array": true, "name": "Checkout API", "type": "CatalogEntry[\"01GW2G3V0S59R238FAHPDS1R67\"]"}
   alertEvents.ingest:
-    args: {"alert_source_config_id": "01GW2G3V0S59R238FAHPDS1R66", "status": "firing", "title": "Checkout requests failing"}
+    args: {"alert_source_config_id": "01GW2G3V0S59R238FAHPDS1R66", "status": "firing", "title": "Checkout requests failing", "deduplication_key": "checkout-api-5xx-eu-west-1"}
   alertGroupingPreferences.create:
     args: {"default": {"settings": {"enabled": true}}, "kind": "default"}
   alertGroupingPreferences.delete:
@@ -56,7 +56,7 @@ apiExamples:
   alertGroupingPreferences.replace:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "default": {"settings": {"enabled": true}}}
   alertNotes.create:
-    args: {"content": "Customer reports **checkout 500s** starting ~14:32 UTC. Investigating `payments-api`.\n\n- Error rate: ~12% on `/checkout`\n- Region: `eu-west-1`\n- See [dashboard](https://grafana.incident.io/d/abc)\n"}
+    args: {"content": "Customer reports **checkout 500s** starting ~14:32 UTC. Investigating `payments-api`.\n\n- Error rate: ~12% on `/checkout`\n- Region: `eu-west-1`\n- See [dashboard](https://grafana.incident.io/d/abc)\n", "alert_id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   alertNotes.delete:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   alertNotes.get:
@@ -112,7 +112,7 @@ apiExamples:
   alerts.setTags:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "tags": ["service:checkout"]}
   announcementRules.create:
-    args: {"condition_groups": [{"conditions": [{"subject": "incident.severity", "operation": "one_of", "param_bindings": [{}]}]}], "mode": "live_and_closed", "name": "Checkout API", "update_sharing_mode": "none"}
+    args: {"condition_groups": [{"conditions": [{"subject": "incident.severity", "operation": "one_of", "param_bindings": [{}]}]}], "mode": "live_and_closed", "name": "Checkout API", "update_sharing_mode": "none", "slack_channel_ids": ["C04PYM40K4A"]}
   announcementRules.delete:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   announcementRules.get:
@@ -120,7 +120,7 @@ apiExamples:
   announcementRules.list:
     args: {}
   announcementRules.replace:
-    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "condition_groups": [{"conditions": [{"subject": "incident.severity", "operation": "one_of", "param_bindings": [{}]}]}], "mode": "live_and_closed", "name": "Checkout API", "update_sharing_mode": "none"}
+    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "condition_groups": [{"conditions": [{"subject": "incident.severity", "operation": "one_of", "param_bindings": [{}]}]}], "mode": "live_and_closed", "name": "Checkout API", "update_sharing_mode": "none", "slack_channel_ids": ["C04PYM40K4A"]}
   announcementTemplates.create:
     args: {"name": "Checkout API"}
   announcementTemplates.delete:
@@ -250,17 +250,17 @@ apiExamples:
   escalations.checkPermissions:
     args: {"escalation_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "user_ids": ["01G0J1EXE7AXZ2C93K61WBPYEH"]}
   escalations.create:
-    args: {"idempotency_key": "2024-01-15-abc123", "title": "Checkout requests failing"}
+    args: {"idempotency_key": "2024-01-15-abc123", "title": "Checkout requests failing", "escalation_path_id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   escalations.get:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   escalations.list:
     args: {}
   escalations.reassign:
-    args: {"escalation_id": "01G0J1EXE7AXZ2C93K61WBPYEH"}
+    args: {"escalation_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "escalation_path_id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   escalations.respond:
     args: {"escalation_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "response": "ack"}
   followUps.connectExternalIssue:
-    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "provider": "asana", "url": "https://incident.io/article"}
+    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "provider": "asana", "url": "https://app.asana.com/0/1201442953016174/1201442953016175"}
   followUps.create:
     args: {"incident_id": "01FCNDV6P870EA6S7TK1DSYD5H", "title": "Checkout requests failing"}
   followUps.createFromLink:
@@ -380,7 +380,7 @@ apiExamples:
   incidentUpdates.list:
     args: {}
   incidents.connectExternalIssue:
-    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "issue_template_id": "01GBA8J19SMXQWPJMX3P2ESCVG", "provider": "asana", "url": "https://incident.io/article"}
+    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "issue_template_id": "01GBA8J19SMXQWPJMX3P2ESCVG", "provider": "asana", "url": "https://app.asana.com/0/1201442953016174/1201442953016175"}
   incidents.create:
     args: {"name": "Our database is sad", "mode": "test", "visibility": "public", "severity_id": "01FH5TZRWMNAFB0DZ23FD1TV96", "idempotency_key": "checkout-network-error-2026-12-08"}
   incidents.edit:
@@ -398,7 +398,7 @@ apiExamples:
   ipRanges.list:
     args: {}
   maintenanceWindows.create:
-    args: {"alert_condition_groups": [{"conditions": [{"subject": "incident.severity", "operation": "one_of", "param_bindings": [{}]}]}], "end_at": "2026-04-09T10:00:00Z", "lead": {}, "name": "Checkout API", "show_in_sidebar": true, "start_at": "2026-04-09T10:00:00Z"}
+    args: {"alert_condition_groups": [{"conditions": [{"subject": "incident.severity", "operation": "one_of", "param_bindings": [{}]}]}], "end_at": "2026-12-15T12:00:00Z", "lead": {}, "name": "Checkout API", "show_in_sidebar": true, "start_at": "2026-12-15T10:00:00Z"}
   maintenanceWindows.delete:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   maintenanceWindows.get:
@@ -406,7 +406,7 @@ apiExamples:
   maintenanceWindows.list:
     args: {}
   maintenanceWindows.replace:
-    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "alert_condition_groups": [{"conditions": [{"subject": "incident.severity", "operation": "one_of", "param_bindings": [{}]}]}], "end_at": "2026-04-09T10:00:00Z", "lead": {}, "name": "Checkout API", "show_in_sidebar": true, "start_at": "2026-04-09T10:00:00Z"}
+    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "alert_condition_groups": [{"conditions": [{"subject": "incident.severity", "operation": "one_of", "param_bindings": [{}]}]}], "end_at": "2026-12-15T12:00:00Z", "lead": {}, "name": "Checkout API", "show_in_sidebar": true, "start_at": "2026-12-15T10:00:00Z"}
   managedResources.create:
     args: {"annotations": {}, "resource_id": "abc123", "resource_type": "access_grant"}
   onCallNotificationPauses.get:
@@ -422,7 +422,7 @@ apiExamples:
   payConfigs.list:
     args: {}
   payConfigs.oneOffRules.create:
-    args: {"pay_config_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "end_at": "2026-04-09T10:00:00Z", "name": "Checkout API", "rate_cents": 1, "start_at": "2026-04-09T10:00:00Z"}
+    args: {"pay_config_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "end_at": "2026-12-15T12:00:00Z", "name": "Checkout API", "rate_cents": 1, "start_at": "2026-12-15T10:00:00Z"}
   payConfigs.oneOffRules.delete:
     args: {"pay_config_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   payConfigs.oneOffRules.get:
@@ -430,7 +430,7 @@ apiExamples:
   payConfigs.oneOffRules.list:
     args: {"pay_config_id": "01G0J1EXE7AXZ2C93K61WBPYEH"}
   payConfigs.oneOffRules.replace:
-    args: {"pay_config_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "id": "01FCNDV6P870EA6S7TK1DSYDG0", "end_at": "2026-04-09T10:00:00Z", "name": "Checkout API", "rate_cents": 1, "start_at": "2026-04-09T10:00:00Z"}
+    args: {"pay_config_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "id": "01FCNDV6P870EA6S7TK1DSYDG0", "end_at": "2026-12-15T12:00:00Z", "name": "Checkout API", "rate_cents": 1, "start_at": "2026-12-15T10:00:00Z"}
   payConfigs.replace:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "base_rate_cents": 1, "currency": "GBP", "name": "Checkout API", "rate_time_unit": "hour", "timezone": "Europe/London"}
   payConfigs.weeklyRules.create:
@@ -444,7 +444,7 @@ apiExamples:
   payConfigs.weeklyRules.replace:
     args: {"pay_config_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "id": "01FCNDV6P870EA6S7TK1DSYDG0", "end_time": "17:00", "rate_cents": 1, "start_time": "09:00", "weekdays": ["monday"]}
   payReports.create:
-    args: {"end_date": "2026-03-31", "name": "Checkout API", "schedule_ids": ["01FCNDV6P870EA6S7TK1DSYDG0"], "start_date": "2026-03-01"}
+    args: {"end_date": "2026-03-31", "name": "Checkout API", "schedule_ids": ["01FCNDV6P870EA6S7TK1DSYDG0"], "start_date": "2026-03-01", "pay_config_id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   payReports.delete:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   payReports.download.get:
@@ -454,7 +454,7 @@ apiExamples:
   payReports.list:
     args: {}
   payReports.publish:
-    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "cc_emails": ["ada@incident.io"], "send_user_breakdowns": "send"}
+    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "cc_emails": [], "send_user_breakdowns": "send"}
   payReports.unpublish:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "unpublish_reason": "The date range is wrong and one schedule was incorrectly synced."}
   policies.create:
@@ -488,7 +488,7 @@ apiExamples:
   scheduleEntries.list:
     args: {"schedule_id": "01FDAG4SAP5TYPT98WGR2N7W91"}
   scheduleOverrides.create:
-    args: {"end_at": "2026-04-09T10:00:00Z", "layer_id": "01G0J1EXE7AXZ2C93K61WBPYNH", "rotation_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "schedule_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "start_at": "2026-04-09T10:00:00Z", "user": {}}
+    args: {"end_at": "2026-12-15T12:00:00Z", "layer_id": "01G0J1EXE7AXZ2C93K61WBPYNH", "rotation_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "schedule_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "start_at": "2026-12-15T10:00:00Z", "user": {"id": "01G0J1EXE7AXZ2C93K61WBPYEH"}}
   scheduleOverrides.delete:
     args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   scheduleOverrides.get:
@@ -496,7 +496,7 @@ apiExamples:
   scheduleOverrides.list:
     args: {"schedule_id": "01FDAG4SAP5TYPT98WGR2N7W91"}
   scheduleOverrides.replace:
-    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "end_at": "2026-04-09T10:00:00Z", "layer_id": "01G0J1EXE7AXZ2C93K61WBPYNH", "rotation_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "start_at": "2026-04-09T10:00:00Z", "user": {}}
+    args: {"id": "01FCNDV6P870EA6S7TK1DSYDG0", "end_at": "2026-12-15T12:00:00Z", "layer_id": "01G0J1EXE7AXZ2C93K61WBPYNH", "rotation_id": "01G0J1EXE7AXZ2C93K61WBPYEH", "start_at": "2026-12-15T10:00:00Z", "user": {"id": "01G0J1EXE7AXZ2C93K61WBPYEH"}}
   scheduleSyncTargets.create:
     args: {"schedule_sync_target": {"add_bot_to_group": true}}
   scheduleSyncTargets.delete:
@@ -582,7 +582,7 @@ apiExamples:
   statusPageMaintenanceUpdates.create:
     args: {"message": "Scheduled maintenance is underway for our database infrastructure. Some services may experience brief interruptions during this window.", "notify_subscribers": true, "status_page_maintenance_id": "01FCNDV6P870EA6S7TK1DSYDG1"}
   statusPageMaintenances.create:
-    args: {"affected_component_ids": ["01FCNDV6P870EA6S7TK1DSYDG0"], "end_at": "2026-04-09T10:00:00Z", "idempotency_key": "maintenance-12345-abcde", "maintenance_status": "maintenance_scheduled", "message": "Planned maintenance has been scheduled to upgrade our infrastructure. We expect minimal disruption, but some features may be briefly unavailable.", "name": "Checkout API", "notify_subscribers": true, "start_at": "2026-04-09T10:00:00Z", "status_page_id": "01FCNDV6P870EA6S7TK1DSYDG0"}
+    args: {"affected_component_ids": ["01FCNDV6P870EA6S7TK1DSYDG0"], "end_at": "2026-12-15T12:00:00Z", "idempotency_key": "maintenance-12345-abcde", "maintenance_status": "maintenance_scheduled", "message": "Planned maintenance has been scheduled to upgrade our infrastructure. We expect minimal disruption, but some features may be briefly unavailable.", "name": "Checkout API", "notify_subscribers": true, "start_at": "2026-12-15T10:00:00Z", "status_page_id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   statusPageMaintenances.delete:
     args: {"status_page_maintenance_id": "01FCNDV6P870EA6S7TK1DSYDG1"}
   statusPageMaintenances.get:
@@ -590,13 +590,13 @@ apiExamples:
   statusPageMaintenances.list:
     args: {"status_page_id": "01FCNDV6P870EA6S7TK1DSYDG0"}
   statusPageMaintenances.replace:
-    args: {"status_page_maintenance_id": "01FCNDV6P870EA6S7TK1DSYDG1", "end_at": "2026-04-09T10:00:00Z", "name": "Checkout API", "start_at": "2026-04-09T10:00:00Z"}
+    args: {"status_page_maintenance_id": "01FCNDV6P870EA6S7TK1DSYDG1", "end_at": "2026-12-15T12:00:00Z", "name": "Checkout API", "start_at": "2026-12-15T10:00:00Z"}
   statusPageRetrospectiveIncidents.create:
-    args: {"idempotency_key": "historical-incident-2021-08-17", "name": "Checkout API", "status_page_id": "01FCNDV6P870EA6S7TK1DSYDG0", "updates": [{"incident_status": "investigating", "message": "We are currently investigating reports of elevated error rates affecting our API.", "published_at": "2026-04-09T10:00:00Z"}]}
+    args: {"idempotency_key": "historical-incident-2021-08-17", "name": "Checkout API", "status_page_id": "01FCNDV6P870EA6S7TK1DSYDG0", "updates": [{"incident_status": "investigating", "message": "We are currently investigating reports of elevated error rates affecting our API.", "published_at": "2026-04-09T10:00:00Z"}, {"incident_status": "resolved", "message": "Checkout has recovered. We are monitoring for further errors.", "published_at": "2026-04-09T11:00:00Z"}]}
   statusPageStructures.get:
     args: {"status_page_id": "abc123"}
   statusPages.componentsAvailability.get:
-    args: {"start_at": "2026-04-09T10:00:00Z", "end_at": "2026-04-09T10:00:00Z", "status_page_id": "01FCNDV6P870EA6S7TK1DSYDG0", "component_id": "01FCNDV6P870EA6S7TK1DSYDG1"}
+    args: {"start_at": "2026-12-15T10:00:00Z", "end_at": "2026-12-15T12:00:00Z", "status_page_id": "01FCNDV6P870EA6S7TK1DSYDG0", "component_id": "01FCNDV6P870EA6S7TK1DSYDG1"}
   statusPages.customers.get:
     args: {"status_page_id": "01FCNDV6P870EA6S7TK1DSYDG0", "customer_id": "acme-corp"}
   statusPages.get:

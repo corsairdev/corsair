@@ -29,7 +29,6 @@ const READ_ROUTES = new Set(
 function isRead(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
 	const method = error.request?.method;
-	if (method === 'GET') return true;
 	return READ_ROUTES.has(`${method} ${error.request?.url}`);
 }
 
@@ -88,8 +87,7 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
-		// incident.io documents no idempotency keys.
+		// Only reads are retried because a write may already have happened.
 		handler: async (error: Error) =>
 			isRead(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
