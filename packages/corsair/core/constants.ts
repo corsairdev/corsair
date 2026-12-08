@@ -21,6 +21,7 @@ export const BaseProviders = [
 	'activecampaign',
 	'activetrail',
 	'addresszen',
+	'adyen',
 	'adyntel',
 	'aeroleads',
 	'affinda',
@@ -901,6 +902,7 @@ export const ProviderDisplayNames = {
 	activecampaign: 'ActiveCampaign',
 	activetrail: 'Active Trail',
 	addresszen: 'Addresszen',
+	adyen: 'Adyen',
 	adyntel: 'Adyntel',
 	aeroleads: 'Aeroleads',
 	affinda: 'Affinda',
@@ -1788,6 +1790,7 @@ export type AllProviders =
 	| 'activecampaign'
 	| 'activetrail'
 	| 'addresszen'
+	| 'adyen'
 	| 'adyntel'
 	| 'aeroleads'
 	| 'affinda'
