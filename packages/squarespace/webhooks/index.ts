@@ -86,6 +86,11 @@ function parseBody(body: unknown): unknown {
 
 function eventTopic(request: RawWebhookRequest): Topic | undefined {
 	if (!signatureHeader(request)) return undefined;
+	return topicFromBody(request);
+}
+
+// Per-event routing reads the body only: Hub retries and replays drop signature headers.
+function topicFromBody(request: RawWebhookRequest): Topic | undefined {
 	const body = parseBody(request.body);
 	if (
 		typeof body !== 'object' ||
@@ -147,7 +152,7 @@ function webhookFor<T extends Topic>(
 > {
 	const schema = schemaFor(topic);
 	return {
-		match: (request) => eventTopic(request) === topic,
+		match: (request) => topicFromBody(request) === topic,
 		handler: async (ctx, request) => {
 			if (
 				request.hubVerified !== true &&

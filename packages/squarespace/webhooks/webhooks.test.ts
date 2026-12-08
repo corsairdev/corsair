@@ -1,6 +1,9 @@
 import { createHmac } from 'node:crypto';
+import { processWebhook } from 'corsair';
 import type { CorsairWebhook } from 'corsair/core';
+import { createCorsair } from 'corsair/core';
 import type { SquarespaceContext } from '../index';
+import { squarespace } from '../index';
 import {
 	matchSquarespaceWebhook,
 	protectSquarespaceWebhookHooks,
@@ -105,3 +108,39 @@ it('keeps forged direct deliveries out of before hooks', async () => {
 	});
 	expect(before).toHaveBeenCalledTimes(2);
 });
+
+// Hub stores a delivery's headers for retries and replays without these
+// (corsairdev/hub deliver-and-record.ts UNSTORED_HEADER), so the retry has to
+// route without them.
+const HUB_UNSTORED_HEADER = /authorization|cookie|signature|secret|token|key/i;
+
+it.each(Object.entries(examples))(
+	'routes a Hub retry of %s that carries no signature headers',
+	async (topic, data) => {
+		const headers = Object.fromEntries(
+			Object.entries({
+				'content-type': 'application/json',
+				'squarespace-signature': 'a'.repeat(64),
+			}).filter(([header]) => !HUB_UNSTORED_HEADER.test(header)),
+		);
+		const result = await processWebhook(
+			createCorsair({ plugins: [squarespace()] }),
+			headers,
+			JSON.stringify({
+				id: 'fixture-notification',
+				websiteId: 'fixture-site',
+				subscriptionId: 'fixture-subscription',
+				createdOn: '2026-12-08T12:00:00Z',
+				topic,
+				data,
+			}),
+			undefined,
+			{ plugin: 'squarespace', hubVerified: true },
+		);
+		expect(result).toMatchObject({
+			plugin: 'squarespace',
+			action: topic,
+			response: { success: true },
+		});
+	},
+);
