@@ -371,10 +371,49 @@ function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** Replaces every sent string inside an error body with [REDACTED]. */
+// The characters around an `@` that can belong to an address.
+const LOCAL_CHAR = /[A-Za-z0-9._%+-]/;
+const DOMAIN_CHAR = /[A-Za-z0-9.-]/;
+const DOMAIN = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+
+/**
+ * Replaces email addresses with `[email]`, as core does in the errors it
+ * builds: an error reason can name a participant the call never sent. Each
+ * `@` is widened to the address characters around it (so `email=a@b.test!`
+ * loses the address but keeps `email=` and `!`), and a trailing `.` stays
+ * outside. Every character is looked at once or twice, so long text stays
+ * linear.
+ */
+function withoutEmails(text: string): string {
+	let at = text.indexOf('@');
+	if (at === -1) return text;
+	let out = '';
+	let copied = 0;
+	while (at !== -1) {
+		let start = at;
+		while (start > copied && LOCAL_CHAR.test(text[start - 1] as string)) {
+			start -= 1;
+		}
+		let end = at + 1;
+		while (end < text.length && DOMAIN_CHAR.test(text[end] as string)) {
+			end += 1;
+		}
+		while (end > at + 1 && /[.-]/.test(text[end - 1] as string)) end -= 1;
+		if (start < at && DOMAIN.test(text.slice(at + 1, end))) {
+			out += `${text.slice(copied, start)}[email]`;
+			copied = end;
+		}
+		at = text.indexOf('@', Math.max(end, at + 1));
+	}
+	return out + text.slice(copied);
+}
+
+/**
+ * Replaces every sent string inside an error body with [REDACTED], and every
+ * email address with [email].
+ */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
 		let text = value;
@@ -389,7 +428,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text;
+		return withoutEmails(text);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
@@ -397,11 +436,15 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let masked = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			result[name === key ? key : `${REDACTED}#${masked++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
 		}
 		return result;
 	}

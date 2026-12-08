@@ -189,3 +189,20 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+describe('string lengths (shared runtime fix, X64)', () => {
+	it('refuses an oversized value before copying it, and counts code points, not UTF-16 units', () => {
+		const schema = getReadwiseInputSchema('bookTags.create');
+		const base = { id: 42 };
+		const huge = schema.safeParse({ ...base, name: 'k'.repeat(4_000_000) });
+		expect(huge.success).toBe(false);
+		expect(JSON.stringify(huge.error?.issues)).toContain('Too long');
+		// 127 emoji are 254 UTF-16 units but 127 characters: within the limit.
+		expect(
+			schema.safeParse({ ...base, name: '\u{1F600}'.repeat(127) }).success,
+		).toBe(true);
+		expect(
+			schema.safeParse({ ...base, name: '\u{1F600}'.repeat(128) }).success,
+		).toBe(false);
+	});
+});
