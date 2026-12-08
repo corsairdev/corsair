@@ -6,7 +6,7 @@ domain: pinata.cloud
 description: "Manage public and private IPFS files, groups, pins, gateways, and API keys."
 recommendedAuth: api_key
 overviewNote: |
-  Use a Pinata JWT with permissions for the operations you need. File and group calls select the public or private IPFS network. Upload and file-vector requests use the Pinata uploads host. Store the webhook signing secret separately from the API JWT.
+  Use a Pinata JWT with permissions for the operations you need. File and group calls select the public or private IPFS network. Upload and file-vector requests use the Pinata uploads host. In the Pinata webhook dashboard, create an endpoint and copy its Svix signing secret. Store it with `corsair.withTenant(tenantId).pinata.keys.set_webhook_signature(secret)`, or configure `pinata({ webhookSecret: secret })` for a single workspace. Store that workspace ID with `set_tenant_external_id` for automatic tenant routing and pass the raw body to `processWebhook`.
 examples:
   read:
     path: files.list
@@ -18,9 +18,13 @@ examples:
     args: {"network": "public", "name": "Test Group 3"}
 apiExamples:
   files.createDownloadUrl:
-    args: {"url": "https://content.example.com/files/bafybeigdyrzt", "date": 1796688000, "expires": 60, "method": "GET"}
+    call: >-
+       {"url": "https://content.example.com/files/bafybeigdyrzt", "date": Math.floor(Date.now() / 1000), "expires": 60, "method": "GET"}
+    args: {"url": "https://content.example.com/files/bafybeigdyrzt", "date": 1, "expires": 60, "method": "GET"}
   files.createUploadUrl:
-    args: {"date": 1796688000, "expires": 60, "filename": "hello.txt"}
+    call: >-
+       {"date": Math.floor(Date.now() / 1000), "expires": 60, "filename": "hello.txt"}
+    args: {"date": 1, "expires": 60, "filename": "hello.txt"}
   files.delete:
     args: {"network": "public", "id": "01919461-6d4c-7456-870d-0d1faeb90f46"}
   files.get:

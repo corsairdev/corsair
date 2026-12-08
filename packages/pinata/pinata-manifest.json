@@ -216,7 +216,7 @@
           },
           "group": {
             "type": "string",
-            "description": "Filter fils by group_id. Pass `null` to show files that are not part of a group",
+            "description": "Filter files by group ID, or pass the string \"null\" to list ungrouped files.",
             "x-corsair-in": "query"
           },
           "mimeType": {
@@ -238,7 +238,8 @@
             "type": "object",
             "additionalProperties": true,
             "description": "Filter by key values in file metadata",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "x-corsair-name": "keyvalues"
           },
           "limit": {
             "type": "integer",
@@ -399,7 +400,7 @@
           "file": {
             "type": "string",
             "format": "binary",
-            "description": "File object you want to upload"
+            "description": "File to upload, up to 50 MiB through Corsair. For larger files, create a signed upload URL with files.createUploadUrl and upload directly to Pinata."
           },
           "name": {
             "type": "string",
@@ -427,7 +428,7 @@
             "description": "UnixFS import profile used to hash the upload. `v1` (default) produces a CIDv1 (`bafy…`) with raw leaves, 256 KiB chunks and up to 174 links per node, matching `ipfs add --cid-version=1`. `v0` produces a legacy CIDv0 (`Qm…`) with dag-pb leaves, matching `ipfs add --cid-version=0`. `unixfs-v1-2025` produces a CIDv1 using the [IPIP-499](https://github.com/ipfs/specs/pull/499) profile — 1 MiB chunks and up to 1024 links per node — matching kubo's `test-cid-v1-wide` config profile. The profile is fixed when the upload is created and cannot be changed while resuming it."
           }
         },
-        "required": ["file", "network"]
+        "required": ["file"]
       },
       "output": {
         "type": "object",
@@ -636,10 +637,10 @@
               "country",
               "region",
               "user_agent",
-              "referrer",
+              "referer",
               "file_name"
             ],
-            "description": "Attribute to aggregaate results by, must be `cid`, `country`, `region`, `user_agent`, `referer`, or `file_name`.",
+            "description": "Attribute to aggregate by: cid, country, region, user_agent, referer, or file_name.",
             "x-corsair-in": "query"
           },
           "sort_by": {
@@ -1719,7 +1720,18 @@
         "required": ["keyName"]
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "JWT": {
+            "type": "string"
+          },
+          "pinata_api_key": {
+            "type": "string"
+          },
+          "pinata_api_secret": {
+            "type": "string"
+          }
+        }
       }
     },
     {

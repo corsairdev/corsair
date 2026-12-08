@@ -313,6 +313,7 @@ export function createPinataOperation<Id extends PinataOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (id === 'files.upload') valid.network ??= 'private';
 		const fields = pinataInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;

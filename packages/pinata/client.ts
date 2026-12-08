@@ -109,8 +109,15 @@ export function baseUrlOf(ctx: PinataCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return PINATA_API_BASE;
 	const url = new URL(configured);
-	if (url.href.includes('?') || url.href.includes('#')) {
-		throw new Error('Pinata baseUrl cannot include a query or fragment');
+	if (
+		url.username ||
+		url.password ||
+		url.href.includes('?') ||
+		url.href.includes('#')
+	) {
+		throw new Error(
+			'Pinata baseUrl cannot include credentials, a query or a fragment',
+		);
 	}
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
@@ -183,7 +190,7 @@ export async function makePinataRequest(
 		throw new AuthMissingError('pinata', 'api_key');
 	}
 	const base =
-		ctx.options.baseUrl || !UPLOAD_PATHS.has(options.path)
+		ctx.options.baseUrl?.trim() || !UPLOAD_PATHS.has(options.path)
 			? baseUrlOf(ctx)
 			: PINATA_UPLOADS_API_BASE;
 	const config = configFor(

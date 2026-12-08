@@ -19,12 +19,7 @@ Create Download Link.
 **Risk:** `write`
 
 ```ts
-await corsair.pinata.api.files.createDownloadUrl({
-	url: 'https://content.example.com/files/bafybeigdyrzt',
-	date: 1796688000,
-	expires: 60,
-	method: 'GET',
-});
+await corsair.pinata.api.files.createDownloadUrl({"url": "https://content.example.com/files/bafybeigdyrzt", "date": Math.floor(Date.now() / 1000), "expires": 60, "method": "GET"});
 ```
 
 **Input**
@@ -57,7 +52,7 @@ Create Signed Upload URL.
 **Risk:** `write`
 
 ```ts
-await corsair.pinata.api.files.createUploadUrl({ date: 1796688000, expires: 60, filename: 'hello.txt' });
+await corsair.pinata.api.files.createUploadUrl({"date": Math.floor(Date.now() / 1000), "expires": 60, "filename": "hello.txt"});
 ```
 
 **Input**
@@ -185,7 +180,7 @@ await corsair.pinata.api.files.list({ network: 'public', limit: 1 });
 |------|------|----------|-------------|
 | `network` | `public \| private` | Yes | Target either the public or private IPFS network |
 | `name` | `string` | No | Filter files by name |
-| `group` | `string` | No | Filter fils by group_id. Pass `null` to show files that are not part of a group |
+| `group` | `string` | No | Filter files by group ID, or pass the string "null" to list ungrouped files. |
 | `mimeType` | `string` | No | Filter files by mime_type |
 | `cid` | `string` | No | Filter files by CID |
 | `cidPending` | `boolean` | No | Return only files that are still waiting for a CID |
@@ -321,8 +316,8 @@ await corsair.pinata.api.files.upload({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `network` | `public \| private` | Yes | Determine if the file should be uploaded to either the public or private IPFS network. If not designated it will default to private. |
-| `file` | `string \| object \| custom` | Yes | File object you want to upload |
+| `network` | `public \| private` | No | Determine if the file should be uploaded to either the public or private IPFS network. If not designated it will default to private. |
+| `file` | `string \| object \| custom` | Yes | File to upload, up to 50 MiB through Corsair. For larger files, create a signed upload URL with files.createUploadUrl and upload directly to Pinata. |
 | `name` | `string` | No | Add a custom name for the file |
 | `group_id` | `string` | No | ID of the group you would like to upload |
 | `keyvalues` | `Record<string, string>` | No | Add additional key value metadata to files upon upload |
@@ -484,7 +479,7 @@ await corsair.pinata.api.gatewayAnalytics.top({
 | `gateway_domain` | `string` | Yes | Gateway domain to filter by |
 | `start_date` | `string` | Yes | Start date of aggregation in the format `YYYY-MM-DD` |
 | `end_date` | `string` | Yes | End date of aggregation in the format `YYYY-MM-DD` |
-| `by` | `cid \| country \| region \| user_agent \| referrer \| file_name` | Yes | Attribute to aggregaate results by, must be `cid`, `country`, `region`, `user_agent`, `referer`, or `file_name`. |
+| `by` | `cid \| country \| region \| user_agent \| referer \| file_name` | Yes | Attribute to aggregate by: cid, country, region, user_agent, referer, or file_name. |
 | `sort_by` | `requests \| bandwidth` | Yes | Sort data by either `requests` or `bandwidth` |
 | `cid` | `string` | No | Filter by CID |
 | `file_name` | `string` | No | Filter by file name |
@@ -1462,7 +1457,14 @@ await corsair.pinata.api.keys.create({
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JWT` | `string \| null` | No | — |
+| `pinata_api_key` | `string \| null` | No | — |
+| `pinata_api_secret` | `string \| null` | No | — |
+
 
 
 ---

@@ -142,3 +142,51 @@ it('sends the JWT as a bearer token to the uploads host', async () => {
 	);
 	await expect(api.files.uploadLimits({})).resolves.toEqual(result);
 });
+
+it('uses the documented query names for metadata and ungrouped files', async () => {
+	const payload = { data: { files: [] } };
+	expectCall(
+		'GET',
+		'https://api.pinata.cloud/v3/files/public?group=null&keyvalues%5Benv%5D=prod',
+		Response.json(payload),
+	);
+	await expect(
+		api.files.list({
+			network: 'public',
+			group: 'null',
+			metadata: { env: 'prod' },
+		}),
+	).resolves.toEqual(payload);
+});
+
+it('defaults uploads to private and keeps the uploads host for a blank override', async () => {
+	const own = createCorsair({
+		plugins: [pinata({ key: 'fixture-jwt', baseUrl: ' ' })],
+	}).pinata.api;
+	const payload = { data: { id: 'file-1' } };
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(async (url, init) => {
+			expect(String(url)).toBe('https://uploads.pinata.cloud/v3/files');
+			expect(init?.method).toBe('POST');
+			expect(init?.body).toBeInstanceOf(FormData);
+			expect((init?.body as FormData).get('network')).toBe('private');
+			return Response.json(payload);
+		});
+	await expect(
+		own.files.upload({ file: { base64: 'aGVsbG8=', filename: 'hello.txt' } }),
+	).resolves.toEqual(payload);
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('rejects a malformed returned API credential', async () => {
+	expectCall(
+		'POST',
+		'https://api.pinata.cloud/v3/api_keys',
+		Response.json({ JWT: 123 }),
+		{ keyName: 'fixture' },
+	);
+	await expect(api.keys.create({ keyName: 'fixture' })).rejects.toThrow(
+		/did not match its documented schema/,
+	);
+});

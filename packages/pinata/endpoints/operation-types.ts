@@ -115,7 +115,7 @@ export type PinataOperationInputs = {
 		network: 'public' | 'private';
 		/** Filter files by name */
 		name?: string;
-		/** Filter fils by group_id. Pass `null` to show files that are not part of a group */
+		/** Filter files by group ID, or pass the string "null" to list ungrouped files. */
 		group?: string;
 		/** Filter files by mime_type */
 		mimeType?: string;
@@ -143,8 +143,8 @@ export type PinataOperationInputs = {
 	};
 	'files.upload': {
 		/** Determine if the file should be uploaded to either the public or private IPFS network. If not designated it will default to private. */
-		network: 'public' | 'private';
-		/** File object you want to upload */
+		network?: 'public' | 'private';
+		/** File to upload, up to 50 MiB through Corsair. For larger files, create a signed upload URL with files.createUploadUrl and upload directly to Pinata. */
 		file: FileInput;
 		/** Add a custom name for the file */
 		name?: string;
@@ -204,8 +204,8 @@ export type PinataOperationInputs = {
 		start_date: string;
 		/** End date of aggregation in the format `YYYY-MM-DD` */
 		end_date: string;
-		/** Attribute to aggregaate results by, must be `cid`, `country`, `region`, `user_agent`, `referer`, or `file_name`. */
-		by: 'cid' | 'country' | 'region' | 'user_agent' | 'referrer' | 'file_name';
+		/** Attribute to aggregate by: cid, country, region, user_agent, referer, or file_name. */
+		by: 'cid' | 'country' | 'region' | 'user_agent' | 'referer' | 'file_name';
 		/** Sort data by either `requests` or `bandwidth` */
 		sort_by: 'requests' | 'bandwidth';
 		/** Filter by CID */
@@ -687,7 +687,11 @@ export type PinataOperationOutputs = {
 			created_at?: string | null;
 		} | null;
 	};
-	'keys.create': Record<string, PinataJsonValue>;
+	'keys.create': {
+		JWT?: string | null;
+		pinata_api_key?: string | null;
+		pinata_api_secret?: string | null;
+	};
 	'keys.list': Record<string, PinataJsonValue>;
 	'keys.revoke': Record<string, PinataJsonValue>;
 	'pins.cancel': Record<string, PinataJsonValue>;
