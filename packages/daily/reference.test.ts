@@ -110,14 +110,12 @@ it('authenticates a documented room list with the bound domain key', async () =>
 });
 
 it('maps the Daily error envelope and preserves its info', async () => {
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			reply(400, {
-				error: 'invalid-request-error',
-				info: 'room name is already in use',
-			}),
-		);
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		reply(400, {
+			error: 'invalid-request-error',
+			info: 'room name is already in use',
+		}),
+	);
 	const error = await createDailyOperation('rooms.create')(context, {
 		name: 'my-room',
 	}).catch((err: unknown) => err);
