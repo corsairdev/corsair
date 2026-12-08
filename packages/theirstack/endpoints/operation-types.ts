@@ -3759,16 +3759,23 @@ export type TheirstackOperationInputs = {
 		/** IDs of the webhook events to retry. */
 		webhook_event_ids: Array<number>;
 	};
-	'webhookSubscriptions.sendTest': {
-		/** ID of an existing webhook to test. When provided, url and event_type are loaded from the stored webhook. Body fields (url, secret) can override stored values. */
-		webhook_id?: number | null;
-		/** URL to send the test event to. Required when webhook_id is not provided. */
-		url?: string | null;
-		/** Type of event to simulate. Required when webhook_id is not provided. */
-		event_type?: TheirstackWebhookEventTypeInput | null;
-		/** Secret used to sign webhook payloads with HMAC-SHA256. If set, deliveries include an X-TheirStack-Signature-256 header. */
+	'webhookSubscriptions.sendTest': (
+		| {
+				/** The stored webhook to test. Body fields can override the stored URL and secret. */
+				webhook_id: number;
+				url?: string | null;
+				event_type?: TheirstackWebhookEventTypeInput | null;
+		  }
+		| {
+				webhook_id?: null;
+				/** Destination for an ad hoc delivery. */
+				url: string;
+				event_type: TheirstackWebhookEventTypeInput;
+		  }
+	) & {
+		/** Optional signing secret for the delivery. */
 		secret?: string | null;
-		/** Payload version to send the test event in, to try a version before moving the webhook to it. Defaults to the webhook's version, or the latest when webhook_id is not provided. */
+		/** Payload API version to test. */
 		api_version?: TheirstackWebhookApiVersionInput | null;
 	};
 	'webhookSubscriptions.setStatus': {

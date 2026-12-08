@@ -469,6 +469,18 @@ export function theirstackOperationFor(
 
 function buildInputSchema(operation: TheirstackOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'webhookSubscriptions.sendTest') {
+		return schema.superRefine((input, ctx) => {
+			if (!isRecord(input) || typeof input.webhook_id === 'number') return;
+			if (typeof input.url === 'string' && typeof input.event_type === 'string')
+				return;
+			ctx.addIssue({
+				code: 'custom',
+				path: ['url'],
+				message: 'Provide a webhook ID or a URL and event type',
+			});
+		});
+	}
 	if (
 		operation.id === 'savedSearches.create' ||
 		operation.id === 'savedSearches.update'
