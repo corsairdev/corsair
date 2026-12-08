@@ -138,6 +138,7 @@ export function createMeshyOperation<Id extends MeshyOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		refuseRefineOnlyModel(id, valid);
 		const fields = meshyInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -235,4 +236,22 @@ export function createMeshyOperation<Id extends MeshyOperationId>(
 		);
 		return parsedOutput.data as MeshyOperationOutputs[Id];
 	};
+}
+
+/**
+ * Text to 3D takes `meshy-7` and `meshy-n1` as `ai_model` on a refine only
+ * (`mode: 'refine'`). A one-call or preview task with either returns 400, so it
+ * is refused before sending.
+ */
+export function refuseRefineOnlyModel(
+	id: string,
+	input: Record<string, unknown>,
+): void {
+	if (id !== 'textTo3d.create' || input.mode === 'refine') return;
+	const model = input.ai_model;
+	if (model === 'meshy-7' || model === 'meshy-n1') {
+		throw new Error(
+			`Invalid input for meshy textTo3d.create: ai_model "${model}" is for a refine (mode: "refine") only; a one-call or preview task takes meshy-7.1, latest or another listed model`,
+		);
+	}
 }

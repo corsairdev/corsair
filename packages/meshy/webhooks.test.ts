@@ -155,11 +155,18 @@ describe('Meshy task webhooks', () => {
 			data: { ...succeeded, webhook_test: false },
 		});
 		expect(
-			meshyWebhookSchemas['tasks.succeeded'].payload.parse({
-				...succeeded,
-				webhook_test: false,
-			}),
+			meshyWebhookSchemas['tasks.succeeded'].response.parse(result.data),
 		).toMatchObject({ id: succeeded.id, status: 'SUCCEEDED' });
+	});
+
+	it('describes the body Meshy sends as the payload, without webhook_test', () => {
+		// `before` hooks get Meshy's body as is, so the payload schema must accept it.
+		const schemas = meshyWebhookSchemas['tasks.succeeded'];
+		expect(schemas.payload.safeParse(succeeded).success).toBe(true);
+		expect(schemas.response.safeParse(succeeded).success).toBe(false);
+		expect(
+			schemas.payload.safeParse({ ...succeeded, status: 'FAILED' }).success,
+		).toBe(false);
 	});
 
 	it('marks a Send test delivery', async () => {

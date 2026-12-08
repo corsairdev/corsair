@@ -281,12 +281,13 @@ function schemaFromOpenApi(
 		schema = strict ? enumSchema(members) : openScalarSchema(type, members);
 	} else if (type === 'string') {
 		let stringSchema = z.string();
-		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is one.
+		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is
+		// one. Counted in place, since a value can be a data URI of many megabytes.
 		const minLength = value.minLength;
 		const maxLength = value.maxLength;
 		if (strict && typeof minLength === 'number') {
 			stringSchema = stringSchema.refine(
-				(text) => [...text].length >= minLength,
+				(text) => hasMinCodePoints(text, minLength),
 				{
 					message: `Too short: expected at least ${minLength} characters`,
 				},
@@ -294,7 +295,7 @@ function schemaFromOpenApi(
 		}
 		if (strict && typeof maxLength === 'number') {
 			stringSchema = stringSchema.refine(
-				(text) => [...text].length <= maxLength,
+				(text) => hasMaxCodePoints(text, maxLength),
 				{
 					message: `Too long: expected at most ${maxLength} characters`,
 				},
@@ -336,6 +337,14 @@ function schemaFromOpenApi(
 		}
 		if (strict && typeof value.exclusiveMaximum === 'number') {
 			numberSchema = numberSchema.lt(value.exclusiveMaximum);
+		}
+		// A step such as Meshy's 0.5 seconds; zod's check allows for binary rounding.
+		if (
+			strict &&
+			typeof value.multipleOf === 'number' &&
+			value.multipleOf > 0
+		) {
+			numberSchema = numberSchema.multipleOf(value.multipleOf);
 		}
 		schema = numberSchema;
 	} else if (type === 'boolean') {
@@ -700,4 +709,34 @@ function withinBounds(number: number, value: OpenApiDocument): boolean {
 	if (typeof exclusiveMaximum === 'number' && number >= exclusiveMaximum)
 		return false;
 	return true;
+}
+
+/** Whether `text` has at least `min` code points. */
+function hasMinCodePoints(text: string, min: number): boolean {
+	// A code point is one or two UTF-16 units, so the length settles most cases.
+	if (text.length < min) return false;
+	if (text.length >= 2 * min) return true;
+	return countCodePoints(text, min) >= min;
+}
+
+/** Whether `text` has at most `max` code points. */
+function hasMaxCodePoints(text: string, max: number): boolean {
+	if (text.length <= max) return true;
+	if (text.length > 2 * max) return false;
+	return countCodePoints(text, max + 1) <= max;
+}
+
+/** Counts the code points of `text`, stopping at `stop`, without copying it. */
+function countCodePoints(text: string, stop: number): number {
+	let count = 0;
+	for (let index = 0; index < text.length && count < stop; index++) {
+		const unit = text.charCodeAt(index);
+		// A high surrogate followed by a low one is one code point; a lone one counts alone.
+		if (unit >= 0xd800 && unit <= 0xdbff) {
+			const next = text.charCodeAt(index + 1);
+			if (next >= 0xdc00 && next <= 0xdfff) index++;
+		}
+		count++;
+	}
+	return count;
 }

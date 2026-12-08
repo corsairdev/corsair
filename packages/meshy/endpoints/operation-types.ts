@@ -86,7 +86,7 @@ export type MeshyAnimateOutput = {
 
 /** An Animation task (`type` is `animate`). */
 export type MeshyAnimateTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'animate' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyAnimateOutput | null;
 };
@@ -123,7 +123,7 @@ export type MeshyBalance = {
 
 /** A Convert task (`type` is `convert`). */
 export type MeshyConvertTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'convert' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyMeshOutput | null;
 };
@@ -150,14 +150,14 @@ export type MeshyImageTo3DOutput = {
 
 /** An Image to 3D task (`type` is `image-to-3d`). */
 export type MeshyImageTo3DTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'image-to-3d' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyImageTo3DOutput | null;
 };
 
 /** An Image to Image task (`type` is `image-to-image`), single image or multi-view. */
 export type MeshyImageToImageTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'image-to-image' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyImageGenOutput | null;
 };
@@ -191,7 +191,7 @@ export type MeshyModel3DOutput = {
 
 /** A Model Edit task (`type` is `model-edit`). Its `output.model_urls` has one untextured `glb`, whose faces are numbered anew. */
 export type MeshyModelEditTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'model-edit' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyModelWithThumbnailOutput | null;
 };
@@ -227,7 +227,7 @@ export type MeshyModelWithThumbnailOutput = {
 
 /** A Multi-Image to 3D task (`type` is `multi-image-to-3d`). */
 export type MeshyMultiImageTo3DTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'multi-image-to-3d' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyImageTo3DOutput | null;
 };
@@ -282,7 +282,7 @@ export type MeshyPrintAnalyzeOutputThinWalls = {
 
 /** An Analyze Printability task (`type` is `print-analyze`). */
 export type MeshyPrintAnalyzeTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'print-analyze' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyPrintAnalyzeOutput | null;
 };
@@ -303,7 +303,7 @@ export type MeshyPrintIntendedPrint = {
 
 /** A Multi-Color Print task (`type` is `print-multi-color`). */
 export type MeshyPrintMultiColorTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'print-multi-color' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyModelOnlyOutput | null;
 };
@@ -335,7 +335,7 @@ export type MeshyPrintRepairOutputReport = {
 
 /** A Repair Printability task (`type` is `print-repair`). It has one more top-level field, `intended_print`. */
 export type MeshyPrintRepairTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'print-repair' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyPrintRepairOutput | null;
 	/** The print Meshy checks, present from the create response on and in every status. Absent only on a task created on v1 without a printer type or print size. */
@@ -355,7 +355,7 @@ export type MeshyPrintSplitOutput = {
 
 /** An Auto Split task (`type` is `print-split`). It can carry one more top-level field, `prompt_ignored`. */
 export type MeshyPrintSplitTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'print-split' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyPrintSplitOutput | null;
 	/** Present, and `true`, when the prompt named no parts and Meshy split the model into the parts it identified instead. Known at create time, so it is reported from the create response on and in every status. Absent otherwise. */
@@ -376,28 +376,28 @@ export type MeshyReliefOutput = {
 
 /** A Relief task (`type` is `relief`). */
 export type MeshyReliefTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'relief' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyReliefOutput | null;
 };
 
 /** A Remesh task (`type` is `remesh`). */
 export type MeshyRemeshTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'remesh' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyModel3DOutput | null;
 };
 
 /** A Resize task (`type` is `resize`). */
 export type MeshyResizeTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'resize' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyMeshOutput | null;
 };
 
 /** A Retexture task (`type` is `retexture`). */
 export type MeshyRetextureTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'retexture' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyModel3DOutput | null;
 };
@@ -430,7 +430,7 @@ export type MeshyRigOutputBasicAnimations = {
 
 /** A Rigging task (`type` is `rig`). */
 export type MeshyRigTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'rig' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyRigOutput | null;
 };
@@ -457,7 +457,7 @@ export type MeshyRiggingCheckReason = {
 
 /** A Rigging Check task (`type` is `rig-check`). It fails with `task_error.code` `moderation_blocked` when content moderation blocks the model's preview image, and with `task_error.type` `service_unavailable` when Meshy couldn't check the model. Meshy refunds the credit of a failed task. */
 export type MeshyRiggingCheckTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'rig-check' | null;
 	/** The answer, or `null` until the task succeeds. */
 	output?: MeshyRiggingCheckOutput | null;
 };
@@ -560,14 +560,14 @@ export type MeshyTextTo3DOutput = {
 
 /** A Text to 3D task. `type` is `text-to-3d-preview` or `text-to-3d-refine` for the two-step flow, or `text-to-3d` for a one-call task. */
 export type MeshyTextTo3DTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'text-to-3d' | 'text-to-3d-preview' | 'text-to-3d-refine' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyTextTo3DOutput | null;
 };
 
 /** A Text to Image task (`type` is `text-to-image`), single image or multi-view. */
 export type MeshyTextToImageTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'text-to-image' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyImageGenOutput | null;
 };
@@ -586,7 +586,7 @@ export type MeshyTextToMotionOutput = {
 
 /** A Text to Motion task (`type` is `text-to-motion`). */
 export type MeshyTextToMotionTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'text-to-motion' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyTextToMotionOutput | null;
 };
@@ -611,7 +611,7 @@ export type MeshyThumbnailURLs = {
 
 /** A UV Unwrap task (`type` is `uv-unwrap`). */
 export type MeshyUVUnwrapTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'uv-unwrap' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyModelWithThumbnailOutput | null;
 };
@@ -667,7 +667,7 @@ export type MeshyVideoToMotionOutput = {
 
 /** A Video to Motion task (`type` is `video-to-motion`). */
 export type MeshyVideoToMotionTask = MeshyTaskBase & {
-	type?: string | null;
+	type?: 'video-to-motion' | null;
 	/** The results, or `null` until the task succeeds. */
 	output?: MeshyVideoToMotionOutput | null;
 };
@@ -750,7 +750,9 @@ export type MeshyOperationInputs = {
 		/** An image that guides the texture, as a public http(s) URL or a data URI, in the same formats and sizes as `image_url`. Used only when `should_texture` is true. With `texture_model` `meshy-n1`, it's the front view to texture from (the input image when you leave it out). */
 		texture_image_url?: string;
 		/** The files to produce. Only these formats are generated. Leaving it out, or sending `null` or an empty list, gives `["glb"]`. STL and 3MF files are scaled down to at most 150 mm on the longest side; a smaller model keeps its size. A quad mesh keeps its quads in OBJ and FBX; GLB, STL, USDZ and 3MF… */
-		target_formats?: Array<'glb' | 'obj' | 'fbx' | 'stl' | 'usdz' | '3mf'>;
+		target_formats?: Array<
+			'glb' | 'obj' | 'fbx' | 'stl' | 'usdz' | '3mf'
+		> | null;
 		/** Whether to remesh the model after generation. The default is `true` with `meshy-6-lite` and `false` with every other model. Ignored with Smart Topology models. */
 		should_remesh?: boolean | null;
 		/** Mesh topology of the remeshed model, or of the `meshy-t3-preview` mesh. Defaults to `quad` with `meshy-t3-preview` and `triangle` with every other model. `meshy-t2.5`, `meshy-t2` and `meshy-smart-topology-latest` make triangles only, so `quad` with them returns `400`. A quad mesh with… */
@@ -860,7 +862,9 @@ export type MeshyOperationInputs = {
 		/** One to four images of the object that guide the texture, in the same formats and sizes as `image_urls`. They can differ from `image_urls`. The first image is the main reference. An empty list, or sending it with `texture_prompt` or `texture_image_url`, returns `400`. */
 		texture_image_urls?: Array<string>;
 		/** The files to produce. Only these formats are generated. Leaving it out, or sending `null` or an empty list, gives `["glb"]`. STL and 3MF files are scaled down to at most 150 mm on the longest side; a smaller model keeps its size. */
-		target_formats?: Array<'glb' | 'obj' | 'fbx' | 'stl' | 'usdz' | '3mf'>;
+		target_formats?: Array<
+			'glb' | 'obj' | 'fbx' | 'stl' | 'usdz' | '3mf'
+		> | null;
 		/** Whether to remesh the model after generation. The default is `true` with `meshy-6-lite` and `false` with every other model. */
 		should_remesh?: boolean | null;
 		/** Mesh topology of the remeshed model. */
@@ -1025,7 +1029,7 @@ export type MeshyOperationInputs = {
 		/** The files to produce. Only these formats are generated. Leaving it out, or sending `null` or an empty list, gives `["glb"]`. A `quad` mesh keeps its quads in OBJ and FBX files. STL and 3MF files of a model Meshy generated are scaled down to at most 150 mm on the longest side; uploaded and… */
 		target_formats?: Array<
 			'glb' | 'obj' | 'fbx' | 'stl' | 'usdz' | 'blend' | '3mf'
-		>;
+		> | null;
 		/** The width and height, in pixels, of the task's preview images: `512` or `1024`. It applies to `output.thumbnail_url` and to any optional preview you request. Any other value returns `400`. */
 		thumbnail_resolution?: 512 | 1024;
 	};
@@ -1069,7 +1073,9 @@ export type MeshyOperationInputs = {
 		/** Remove highlights and shadows from the base color texture. Ignored, because the texture models that `texture_model` takes don't use it. */
 		remove_lighting?: boolean | null;
 		/** The files to produce. Only these formats are generated. Leaving it out, or sending `null` or an empty list, gives `["glb"]`. STL and 3MF files of a model Meshy generated are scaled down to at most 150 mm on the longest side; uploaded and resized models keep their own size. */
-		target_formats?: Array<'glb' | 'obj' | 'fbx' | 'stl' | 'usdz' | '3mf'>;
+		target_formats?: Array<
+			'glb' | 'obj' | 'fbx' | 'stl' | 'usdz' | '3mf'
+		> | null;
 		/** The width and height, in pixels, of the task's preview images: `512` or `1024`. It applies to `output.thumbnail_url` and to any optional preview you request. Any other value returns `400`. */
 		thumbnail_resolution?: 512 | 1024;
 	};
@@ -1146,7 +1152,9 @@ export type MeshyOperationInputs = {
 			| 'meshy-t2'
 			| 'meshy-t3-preview'
 			| 'meshy-standard-latest'
-			| 'meshy-smart-topology-latest';
+			| 'meshy-smart-topology-latest'
+			| 'meshy-7'
+			| 'meshy-n1';
 		/** Leave it out: `ai_model` picks the model. Still accepted for backward compatibility: `standard`, or `smart-topology` with a Smart Topology `ai_model`. With `smart-topology` and no `ai_model`, the model `meshy-smart-topology-latest` points to (Meshy T2.5) is used. `standard` with a Smart Topology… */
 		model_type?: 'standard' | 'smart-topology';
 		/** Geometry detail. `2k` adds the Ultra pass, and `4k` adds a super-resolution pass after it. Both need `meshy-7.5`, `meshy-7.1` or `latest`; another model returns `400`. One-call and preview tasks only: a refine returns `400` for any value, `standard` included. */

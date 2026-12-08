@@ -152,7 +152,7 @@ export const meshyEndpointMeta = {
 	'print.analyze': {
 		riskLevel: 'write',
 		description:
-			'Checks whether a 3D model is ready to print: holes, non-manifold edges, degenerate faces, and walls too thin for your printer. Wall thickness is always checked, by default for an FDM print 150 mm tall (see `PrintAnalyzeRequest`). It never changes the model. The endpoint is free (`consumed_credits` is 0) and works on every plan, including the free plan, so it never returns `402`. Returns `202` with the task object (`type` `print-analyze`). If `input_task_id` names a task Meshy has already analyzed at the same printer type and print size, the task is created already SUCCEEDED, the `202` body has the result in `output` and there is no `Retry-After` header; a webhook is still sent. Check `status` before you poll tasks.get.',
+			'Checks whether a 3D model is ready to print: holes, non-manifold edges, degenerate faces, and walls too thin for your printer. Wall thickness is always checked, by default for an FDM print 150 mm tall (see `PrintAnalyzeRequest`). It never changes the model. The endpoint is free (`consumed_credits` is 0) and works on every plan, including the free plan, so it never returns `402`. Returns `202` with the task object (`type` `print-analyze`). If `input_task_id` names a task Meshy has already analyzed at the same printer type and print size, the task is created already SUCCEEDED, the `202` body has the result in `output`; a webhook is still sent. Check `status` before you poll tasks.get.',
 	},
 	'print.createMultiColor': {
 		riskLevel: 'destructive',
@@ -207,7 +207,7 @@ export const meshyEndpointMeta = {
 	'tasks.get': {
 		riskLevel: 'read',
 		description:
-			'Returns one task of any type, including tasks created on v1. Read every v2 task here: there are no per-endpoint read routes on v2. While the task is `PENDING` or `IN_PROGRESS`, the `Retry-After` header says how many seconds to wait before you get it again. Creative Lab tasks, and tasks that were not created through the API, return `404`.',
+			'Returns one task of any type, including tasks created on v1. Read every v2 task here: there are no per-endpoint read routes on v2. While the task is `PENDING` or `IN_PROGRESS`, read it again after about 5 seconds: Meshy sends the wait in a `Retry-After` header, which this operation does not return, and its docs use 5 seconds when the header is missing. A webhook avoids polling. Creative Lab tasks, and tasks that were not created through the API, return `404`.',
 	},
 	'tasks.list': {
 		riskLevel: 'read',

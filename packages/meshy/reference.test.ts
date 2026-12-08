@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { meshyOperationFor } from './endpoints/openapi-schema';
 import { meshy } from './index';
 
 jest.mock('corsair/core', () => ({
@@ -266,4 +267,133 @@ it('lists tasks with the documented filters', async () => {
 			sort_by: '+created_at',
 		}),
 	).resolves.toEqual({ data: [], has_more: false });
+});
+
+// https://docs.meshy.ai/api/v2/text-to-motion: `duration` runs from 2 to 10 seconds in 0.5-second
+// steps; "Other values return 400".
+it('refuses a Text to Motion duration off the 0.5-second step before any request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.textToMotion.create({ prompt: 'A person waves', duration: 4.25 }),
+	).rejects.toThrow(/duration/);
+	expect(fetch).not.toHaveBeenCalled();
+	expectCall(
+		'POST',
+		'https://api.meshy.ai/openapi/v2/text-to-motion',
+		Response.json({ ...pending, type: 'text-to-motion' }, { status: 202 }),
+		(init) => {
+			expect(JSON.parse(String(init?.body))).toEqual({
+				prompt: 'A person waves',
+				duration: 4.5,
+			});
+		},
+	);
+	await expect(
+		api.textToMotion.create({ prompt: 'A person waves', duration: 4.5 }),
+	).resolves.toMatchObject({ type: 'text-to-motion' });
+});
+
+// The prompt limit counts characters, so 400 emoji (800 UTF-16 units) fit and 401 don't.
+it('counts a length limit in characters, not UTF-16 units', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.textToMotion.create({ prompt: '😀'.repeat(401), duration: 3 }),
+	).rejects.toThrow(/prompt/);
+	await expect(
+		api.textToMotion.create({ prompt: '', duration: 3 }),
+	).rejects.toThrow(/prompt/);
+	expect(fetch).not.toHaveBeenCalled();
+	expectCall(
+		'POST',
+		'https://api.meshy.ai/openapi/v2/text-to-motion',
+		Response.json({ ...pending, type: 'text-to-motion' }, { status: 202 }),
+	);
+	await expect(
+		api.textToMotion.create({ prompt: '😀'.repeat(400), duration: 3 }),
+	).resolves.toMatchObject({ type: 'text-to-motion' });
+});
+
+// https://docs.meshy.ai/api/v2/image-to-3d: "Leaving it out, or sending `null` or an empty list,
+// gives `["glb"]`."
+it('sends target_formats: null for the default format', async () => {
+	expectCall(
+		'POST',
+		'https://api.meshy.ai/openapi/v2/image-to-3d',
+		Response.json(pending, { status: 202 }),
+		(init) => {
+			expect(JSON.parse(String(init?.body))).toMatchObject({
+				target_formats: null,
+			});
+		},
+	);
+	await expect(
+		api.imageTo3d.create({
+			image_url:
+				'https://docs.meshy.ai/images/api/quick-start/source-photo.webp',
+			texture_model: 'meshy-7',
+			target_formats: null,
+		}),
+	).resolves.toMatchObject({ id: TASK });
+});
+
+// https://docs.meshy.ai/api/v2/text-to-3d: a refine takes `meshy-7` and `meshy-n1` as `ai_model`;
+// a one-call or preview task with either returns 400.
+it('takes refine-only texture models on a refine and refuses them elsewhere', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.textTo3d.create({ prompt: 'a monster mask', ai_model: 'meshy-n1' }),
+	).rejects.toThrow(/refine/);
+	await expect(
+		api.textTo3d.create({
+			mode: 'preview',
+			prompt: 'a monster mask',
+			ai_model: 'meshy-7',
+		}),
+	).rejects.toThrow(/refine/);
+	expect(fetch).not.toHaveBeenCalled();
+	expectCall(
+		'POST',
+		'https://api.meshy.ai/openapi/v2/text-to-3d',
+		Response.json(
+			{ ...pending, type: 'text-to-3d-refine', result: TASK },
+			{ status: 202 },
+		),
+		(init) => {
+			expect(JSON.parse(String(init?.body))).toEqual({
+				mode: 'refine',
+				preview_task_id: TASK,
+				ai_model: 'meshy-7',
+			});
+		},
+	);
+	await api.textTo3d.create({
+		mode: 'refine',
+		preview_task_id: TASK,
+		ai_model: 'meshy-7',
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+// https://docs.meshy.ai/api/v2/tasks: `type` says which `output` a task has.
+it('narrows a task from tasks.get by its type', async () => {
+	expectCall(
+		'GET',
+		`https://api.meshy.ai/openapi/v2/tasks/${TASK}`,
+		Response.json({
+			...pending,
+			type: 'text-to-image',
+			status: 'SUCCEEDED',
+			output: { image_urls: ['https://assets.meshy.ai/example/image.png'] },
+		}),
+	);
+	const task = await api.tasks.get({ id: TASK });
+	// Type-checks only because `type` narrows `output` to the Text to Image shape.
+	const urls = task.type === 'text-to-image' ? task.output?.image_urls : null;
+	expect(urls).toEqual(['https://assets.meshy.ai/example/image.png']);
+});
+
+// https://docs.meshy.ai/api/v2/print: Meshy downloads `model_url` (up to 120 seconds) before it
+// answers the create, so the request waits longer than the 60-second default.
+it('gives print.analyze time for the model download', () => {
+	expect(meshyOperationFor('print.analyze').timeoutMs).toBe(150_000);
 });

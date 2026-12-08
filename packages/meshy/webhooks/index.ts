@@ -43,7 +43,11 @@ const task = z.looseObject({
 	created_at: z.number().nullish(),
 	started_at: z.number().nullish(),
 	finished_at: z.number().nullish(),
-	/** When the download URLs in `output` stop working, in Unix milliseconds. */
+	/**
+	 * When the download URLs in `output` stop working, in Unix milliseconds:
+	 * 3 days after `finished_at`. Always `null` for the three Text to 3D task
+	 * types and on Enterprise plans, which keep files.
+	 */
 	expires_at: z.number().nullish(),
 	preceding_tasks: z.number().nullish(),
 	consumed_credits: z.number().nullish(),
@@ -70,6 +74,9 @@ const delivery = task.extend({
 	 */
 	webhook_test: z.boolean(),
 });
+/** What Meshy POSTs: the v2 task object. */
+export type MeshyTaskWebhookBody = z.infer<typeof task>;
+/** What the handler returns: Meshy's body plus `webhook_test`. */
 export type MeshyTaskWebhookPayload = z.infer<typeof delivery>;
 
 function parse(
@@ -179,11 +186,7 @@ export function verifyMeshyWebhookSecret(
 
 function webhook(
 	status: DeliveredStatus,
-): CorsairWebhook<
-	MeshyContext,
-	MeshyTaskWebhookPayload,
-	MeshyTaskWebhookPayload
-> {
+): CorsairWebhook<MeshyContext, MeshyTaskWebhookBody, MeshyTaskWebhookPayload> {
 	return {
 		match: (request) => v2Task(request)?.status === status,
 		handler: async (ctx, request) => {
@@ -224,9 +227,14 @@ export const meshyWebhooksNested = {
 	},
 };
 
+// `payload` is the body Meshy sends, which `before` hooks receive as is;
+// `response` adds `webhook_test`, which the handler sets.
 function webhookSchema(status: DeliveredStatus, description: string) {
-	const shape = delivery.extend({ status: z.literal(status) });
-	return { description, payload: shape, response: shape };
+	return {
+		description,
+		payload: task.extend({ status: z.literal(status) }),
+		response: delivery.extend({ status: z.literal(status) }),
+	};
 }
 
 const handling =
@@ -239,7 +247,7 @@ export const meshyWebhookSchemas = {
 	),
 	'tasks.succeeded': webhookSchema(
 		'SUCCEEDED',
-		`A task finished; its results are in \`output\`, and the download URLs stop working at \`expires_at\`. ${handling}`,
+		`A task finished; its results are in \`output\`. The download URLs stop working at \`expires_at\`, 3 days after the task finished; \`expires_at\` is \`null\` for the three Text to 3D task types and on Enterprise plans, whose files are kept. ${handling}`,
 	),
 	'tasks.failed': webhookSchema(
 		'FAILED',

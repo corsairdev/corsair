@@ -251,7 +251,7 @@
             "description": "An image that guides the texture, as a public http(s) URL or a data URI, in the same formats and sizes as `image_url`. Used only when `should_texture` is true. With `texture_model` `meshy-n1`, it's the front view to texture from (the input image when you leave it out)."
           },
           "target_formats": {
-            "type": "array",
+            "type": ["array", "null"],
             "items": {
               "type": "string",
               "enum": ["glb", "obj", "fbx", "stl", "usdz", "3mf"]
@@ -584,7 +584,7 @@
             "description": "One to four images of the object that guide the texture, in the same formats and sizes as `image_urls`. They can differ from `image_urls`. The first image is the main reference. An empty list, or sending it with `texture_prompt` or `texture_image_url`, returns `400`."
           },
           "target_formats": {
-            "type": "array",
+            "type": ["array", "null"],
             "items": {
               "type": "string",
               "enum": ["glb", "obj", "fbx", "stl", "usdz", "3mf"]
@@ -693,6 +693,7 @@
       "summary": "Create an Analyze Printability task",
       "request": "json",
       "response": "json",
+      "timeoutMs": 150000,
       "input": {
         "type": "object",
         "properties": {
@@ -1110,7 +1111,7 @@
             "description": "Adaptive face count, from `1` (ultra) to `4` (low): the face count follows the model's surface area. Replaces `target_polycount` when set."
           },
           "target_formats": {
-            "type": "array",
+            "type": ["array", "null"],
             "items": {
               "type": "string",
               "enum": ["glb", "obj", "fbx", "stl", "usdz", "blend", "3mf"]
@@ -1257,7 +1258,7 @@
             "description": "Remove highlights and shadows from the base color texture. Ignored, because the texture models that `texture_model` takes don't use it."
           },
           "target_formats": {
-            "type": "array",
+            "type": ["array", "null"],
             "items": {
               "type": "string",
               "enum": ["glb", "obj", "fbx", "stl", "usdz", "3mf"]
@@ -1516,10 +1517,12 @@
               "meshy-t2",
               "meshy-t3-preview",
               "meshy-standard-latest",
-              "meshy-smart-topology-latest"
+              "meshy-smart-topology-latest",
+              "meshy-7",
+              "meshy-n1"
             ],
             "default": "latest",
-            "description": "Pick the model from what the user is making. See the \"Choose by project\" table at https://docs.meshy.ai/api/v2/models.md. For a game asset, a character to rig, or a face-count budget, send `meshy-t2.5` (or `meshy-t2`) with `target_polycount`. The model to use: - `latest` (Meshy 7.5), `meshy-7.5`, `meshy-7.1`, `meshy-6`, `meshy-6-lite`. - `meshy-standard-latest`: works like `latest`. - `meshy-t2.5` and `meshy-t2`: Smart Topology, a clean triangle mesh at the face count you set with `target_polycount`. `meshy-t2.5` has sharper detail for game assets. - `meshy-t3-preview`: Meshy T3 Preview, a Smart Topology model that makes a quad mesh by default, or triangles with `topology: triangle`. - `meshy-smart-topology-latest`: Meshy T2.5. Its results can change when a new model takes its place; send `meshy-t2.5` for results that don't. The `latest` default applies to one-call and preview tasks. On a refine, leave it out to texture with the model that matches the preview; a Smart Topology preview is then textured with Meshy 7. On a refine, `ai_model` picks the texture model only, because the mesh comes from the preview. It takes `meshy-7`, `latest` (the newest texture model, now Meshy 7), `meshy-6`, `meshy-6-lite` and `meshy-n1`. `meshy-7.5` and `meshy-7.1` are also accepted, and texture with Meshy 7. Meshy ignores `texture_model` on a refine. A `meshy-t2`, `meshy-t2.5` or triangle `meshy-t3-preview` preview has no Meshy 6 Lite texturing: a refine of one with `meshy-6-lite` textures with Meshy 6, so with `enable_pbr: true` it also returns an emission map. A `meshy-6-lite` refine of a Meshy 6, Meshy 6 Lite or Meshy 7 preview returns none, and neither does a refine of a Smart Topology preview that doesn't set `ai_model`. A refine of a `meshy-t3-preview` quad preview keeps its quads in OBJ and FBX. Leave `ai_model` out or send `meshy-7`. `meshy-6`, `meshy-6-lite` and `meshy-n1` would drop the quads, so they return `400` (`input_task_unsupported`). A refine also takes `meshy-n1`, which this list leaves out because a one-call or preview task with it returns `400`. It makes a 2K base color texture from `texture_image_url`, or from the reference image a `meshy-7.5`, `meshy-7.1` or `latest` preview stores. Any other preview returns `400` unless you send `texture_image_url`. With `meshy-n1`, `texture_prompt`, `enable_pbr: true`, `remove_lighting: true`, `texture_resolution` `4k` or `8k`, a quad preview (a `meshy-t3-preview` quad mesh, or one remeshed to quads), and a preview of more than 7,999,999 triangles return `400`. A one-call task with `meshy-7` returns `400`: send `meshy-7.1`."
+            "description": "Pick the model from what the user is making. See the \"Choose by project\" table at https://docs.meshy.ai/api/v2/models.md. For a game asset, a character to rig, or a face-count budget, send `meshy-t2.5` (or `meshy-t2`) with `target_polycount`. The model to use: - `latest` (Meshy 7.5), `meshy-7.5`, `meshy-7.1`, `meshy-6`, `meshy-6-lite`. - `meshy-standard-latest`: works like `latest`. - `meshy-t2.5` and `meshy-t2`: Smart Topology, a clean triangle mesh at the face count you set with `target_polycount`. `meshy-t2.5` has sharper detail for game assets. - `meshy-t3-preview`: Meshy T3 Preview, a Smart Topology model that makes a quad mesh by default, or triangles with `topology: triangle`. - `meshy-smart-topology-latest`: Meshy T2.5. Its results can change when a new model takes its place; send `meshy-t2.5` for results that don't. The `latest` default applies to one-call and preview tasks. On a refine, leave it out to texture with the model that matches the preview; a Smart Topology preview is then textured with Meshy 7. On a refine, `ai_model` picks the texture model only, because the mesh comes from the preview. It takes `meshy-7`, `latest` (the newest texture model, now Meshy 7), `meshy-6`, `meshy-6-lite` and `meshy-n1`. `meshy-7.5` and `meshy-7.1` are also accepted, and texture with Meshy 7. Meshy ignores `texture_model` on a refine. A `meshy-t2`, `meshy-t2.5` or triangle `meshy-t3-preview` preview has no Meshy 6 Lite texturing: a refine of one with `meshy-6-lite` textures with Meshy 6, so with `enable_pbr: true` it also returns an emission map. A `meshy-6-lite` refine of a Meshy 6, Meshy 6 Lite or Meshy 7 preview returns none, and neither does a refine of a Smart Topology preview that doesn't set `ai_model`. A refine of a `meshy-t3-preview` quad preview keeps its quads in OBJ and FBX. Leave `ai_model` out or send `meshy-7`. `meshy-6`, `meshy-6-lite` and `meshy-n1` would drop the quads, so they return `400` (`input_task_unsupported`). A refine also takes `meshy-n1`. It makes a 2K base color texture from `texture_image_url`, or from the reference image a `meshy-7.5`, `meshy-7.1` or `latest` preview stores. Any other preview returns `400` unless you send `texture_image_url`. With `meshy-n1`, `texture_prompt`, `enable_pbr: true`, `remove_lighting: true`, `texture_resolution` `4k` or `8k`, a quad preview (a `meshy-t3-preview` quad mesh, or one remeshed to quads), and a preview of more than 7,999,999 triangles return `400`. A one-call task with `meshy-7` returns `400`: send `meshy-7.1`. `meshy-7` and `meshy-n1` are for a refine only: Corsair refuses either on a one-call or preview task, which Meshy would answer with `400`."
           },
           "model_type": {
             "type": "string",
@@ -1741,7 +1744,8 @@
             "type": "number",
             "minimum": 2,
             "maximum": 10,
-            "description": "The clip length in seconds, from 2 to 10 in steps of 0.5, such as `3` or `4.5`. Other values return 400 `duration must be between 2 and 10 seconds in 0.5 second steps`."
+            "description": "The clip length in seconds, from 2 to 10 in steps of 0.5, such as `3` or `4.5`. Other values return 400 `duration must be between 2 and 10 seconds in 0.5 second steps`.",
+            "multipleOf": 0.5
           },
           "mode": {
             "type": "string",
