@@ -133,16 +133,60 @@ const KEYS_TTL_MS = 5 * 60_000;
 const MISSING_TTL_MS = 60_000;
 /** Cached keys that fail are read again at most this often (a rotated key). */
 const REFRESH_AFTER_MS = 30_000;
+/** Cached configs and environments; past this the oldest entry goes first. */
 const MAX_CACHED = 1_000;
 /** The most webhooks one config and environment's keys are read from. */
 const MAX_WEBHOOKS = 10;
+/**
+ * API lookups (a config and environment not cached, or a refresh) one tenant
+ * and API key may start per minute. Anyone can post a delivery naming random
+ * ids, so each tenant's key gets a budget; a real account has few configs.
+ */
+const MAX_LOOKUPS_PER_MINUTE = 20;
+const LOOKUP_WINDOW_MS = 60_000;
 
 type CachedKeys = { keys: string[]; fetchedAt: number };
 const keyCache = new Map<string, CachedKeys>();
+type LookupBudget = { windowStart: number; used: number };
+const lookupBudgets = new Map<string, LookupBudget>();
 
-/** Drops every signing key read from the API (tests). */
+/** Drops every signing key read from the API and every lookup budget (tests). */
 export function clearConfigCatWebhookKeys(): void {
 	keyCache.clear();
+	lookupBudgets.clear();
+}
+
+/** Stores an entry as the newest; past `max` entries the oldest is dropped (a Map keeps insertion order). */
+export function setNewest<V>(
+	map: Map<string, V>,
+	key: string,
+	value: V,
+	max: number,
+): void {
+	map.delete(key);
+	map.set(key, value);
+	while (map.size > max) {
+		const oldest = map.keys().next().value;
+		if (oldest === undefined) break;
+		map.delete(oldest);
+	}
+}
+
+/** A tenant's key spent its lookups for this minute: the delivery is refused with 429 and ConfigCat retries it. */
+class LookupLimitError extends Error {}
+
+/** Takes one lookup from the owner's budget for the current minute. */
+function takeLookup(owner: string): boolean {
+	const now = Date.now();
+	const current = lookupBudgets.get(owner);
+	const budget =
+		current && now - current.windowStart < LOOKUP_WINDOW_MS
+			? current
+			: { windowStart: now, used: 0 };
+	if (budget.used >= MAX_LOOKUPS_PER_MINUTE) return false;
+	budget.used += 1;
+	setNewest(lookupBudgets, owner, budget, MAX_CACHED);
+	return true;
 }
 
 /**
@@ -199,6 +243,7 @@ async function signingKeysFor(
 	// Keyed by the credentials too (in memory only): keys read with one
 	// account's API key never verify a delivery for another plugin instance or
 	// tenant. A JSON array, so no two parts can run into each other.
+	const owner = JSON.stringify([ctx.tenantId ?? 'default', key]);
 	const cacheKey = JSON.stringify([
 		ctx.tenantId ?? 'default',
 		key,
@@ -211,6 +256,7 @@ async function signingKeysFor(
 	if (cached && fresh && !(refresh && age >= REFRESH_AFTER_MS)) {
 		return cached.keys;
 	}
+	if (!takeLookup(owner)) throw new LookupLimitError();
 	const call = { key, options: ctx.options };
 	const keys: string[] = [];
 	try {
@@ -264,8 +310,7 @@ async function signingKeysFor(
 			throw error;
 		}
 	}
-	if (keyCache.size >= MAX_CACHED) keyCache.clear();
-	keyCache.set(cacheKey, { keys, fetchedAt: Date.now() });
+	setNewest(keyCache, cacheKey, { keys, fetchedAt: Date.now() }, MAX_CACHED);
 	return keys;
 }
 
@@ -302,7 +347,20 @@ function webhook(): CorsairWebhook<
 	return {
 		match: (request) => Boolean(deliveryHeaders(request.headers)),
 		handler: async (ctx, request) => {
-			if (request.hubVerified !== true && !(await verifiedFor(ctx, request))) {
+			let verified = request.hubVerified === true;
+			if (!verified) {
+				try {
+					verified = await verifiedFor(ctx, request);
+				} catch (error) {
+					if (!(error instanceof LookupLimitError)) throw error;
+					return {
+						success: false,
+						statusCode: 429,
+						error: 'Too many ConfigCat signing-key lookups; retry later',
+					};
+				}
+			}
+			if (!verified) {
 				return {
 					success: false,
 					statusCode: 401,

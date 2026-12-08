@@ -6,7 +6,7 @@ domain: configcat.com
 description: "Manage ConfigCat feature flags and their values per environment, configs, environments, segments, tags, change requests, webhooks, permission groups, members and audit logs."
 recommendedAuth: api_key
 overviewNote: |
-  Create Public API credentials in ConfigCat under My account > Public API credentials, then store the user name and password joined with a colon as the API key. The credentials act with your own permissions. Flag value routes come in two versions: settingValues.* for configs on evaluation version v1 and settingValuesV2.* for v2 configs (the default for new configs). Webhooks: create one with webhooks.create and content set to CONFIGCAT_WEBHOOK_CONTENT; ConfigCat signs each request with the webhook's signing keys, and the plugin reads them with the API key, so no webhook secret has to be stored. Store the account's organization_id too (from organizations.list): each delivery names its organization, and Corsair routes it to the account that stored that id.
+  Create Public API credentials in ConfigCat under My account > Public API credentials, then store the user name and password joined with a colon as the API key. The credentials act with your own permissions. Flag value routes come in two versions: settingValues.* for configs on evaluation version v1 and settingFormulas.* for v2 configs (the default for new configs; ConfigCat calls a v2 flag's value, targeting rules and percentage options its evaluation formula). Webhooks: create one with webhooks.create and content set to CONFIGCAT_WEBHOOK_CONTENT; ConfigCat signs each request with the webhook's signing keys, and the plugin reads them with the API key, so no webhook secret has to be stored. Store the account's organization_id too (from organizations.list): each delivery names its organization, and Corsair routes it to the account that stored that id.
 examples:
   read:
     path: settings.list
@@ -177,6 +177,16 @@ apiExamples:
     args: {"productId": "1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6"}
   segments.update:
     args: {"segmentId": "5a6b7c8d-9eaf-4b01-82c3-e4f5a6b7c8d9", "name": "Beta testers", "comparisonAttribute": "Email", "comparator": "isOneOf", "comparisonValue": "ada@acme.com,grace@acme.com"}
+  settingFormulas.get:
+    args: {"environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "settingId": 482193}
+  settingFormulas.list:
+    args: {"configId": "2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6", "environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7"}
+  settingFormulas.replace:
+    args: {"environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "settingId": 482193, "defaultValue": {"boolValue": true}, "targetingRules": [], "reason": "Turn on for the 2.4 release"}
+  settingFormulas.update:
+    args: {"environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "settingId": 482193, "reason": "Turn on for the 2.4 release", "operations": [{"op": "replace", "path": "/defaultValue/boolValue", "value": true}]}
+  settingFormulas.updateMany:
+    args: {"configId": "2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6", "environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "reason": "Turn on for the 2.4 release", "updateFormulas": [{"settingId": 482193, "defaultValue": {"boolValue": true}}]}
   settingValues.get:
     args: {"environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "settingId": 482193}
   settingValues.list:
@@ -187,16 +197,6 @@ apiExamples:
     args: {"configId": "2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6", "environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "reason": "Turn on for the 2.4 release", "settingValues": [{"settingId": 482193, "value": true, "rolloutRules": [], "rolloutPercentageItems": []}]}
   settingValues.update:
     args: {"environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "settingId": 482193, "reason": "Turn on for the 2.4 release", "operations": [{"op": "replace", "path": "/value", "value": true}]}
-  settingValuesV2.get:
-    args: {"environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "settingId": 482193}
-  settingValuesV2.list:
-    args: {"configId": "2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6", "environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7"}
-  settingValuesV2.replace:
-    args: {"environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "settingId": 482193, "defaultValue": {"boolValue": true}, "targetingRules": [], "reason": "Turn on for the 2.4 release"}
-  settingValuesV2.update:
-    args: {"environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "settingId": 482193, "reason": "Turn on for the 2.4 release", "operations": [{"op": "replace", "path": "/defaultValue/boolValue", "value": true}]}
-  settingValuesV2.updateMany:
-    args: {"configId": "2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6", "environmentId": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", "reason": "Turn on for the 2.4 release", "updateFormulas": [{"settingId": 482193, "defaultValue": {"boolValue": true}}]}
   settings.codeReferences.list:
     args: {"settingId": 482193}
   settings.create:

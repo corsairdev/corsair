@@ -4744,9 +4744,9 @@ await corsair.configcat.api.organizations.getLimitations({ organizationId: '4f5a
 
 `organizations.getUsage`
 
-Returns the current usage and quota information for an Organization. You can optionally filter the result by Product using the `productId` query parameter. The response includes monthly aggregate values, detailed request statistics, and quota limits used to monitor consumption and over-limit conditions.
+Returns an organization's usage and quotas: monthly totals, quota limits and over-limit flags, and detailed request statistics (filter them by product with productId). Each detailed statistic names the SDK key its requests came in with, and an SDK key is a secret: anyone holding one can read that config's flag values. The free test organization had no SDK traffic, so whether ConfigCat masks the key there was not seen live.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.configcat.api.organizations.getUsage({ organizationId: '4f5a6b7c-8d9e-4fa0-b1c2-d3e4f5a6b7c8' });
@@ -5442,9 +5442,9 @@ await corsair.configcat.api.permissionGroups.list({ productId: '1c2e3f4a-5b6c-4d
 
 `permissionGroups.update`
 
-Updates a Permission Group identified by the `permissionGroupId` parameter.
+Replaces a permission group's name and permissions. Every member of the group gets the new permissions at once, so this widens or narrows access for all of them.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.configcat.api.permissionGroups.update({ permissionGroupId: 30218, name: 'Release managers', canDeleteSetting: false });
@@ -7081,6 +7081,1289 @@ await corsair.configcat.api.segments.update({
 
 ---
 
+## Setting Formulas
+
+### get
+
+`settingFormulas.get`
+
+Returns a flag's value, targeting rules and percentage options in one environment (configs on evaluation version v2).
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.settingFormulas.get({ environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7', settingId: 482193 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `settingId` | `number` | Yes | The id of the Setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastVersionId` | `string \| null` | No | The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. |
+| `defaultValue` | `object \| null` | No | Represents the value of a Feature Flag or Setting. |
+| `targetingRules` | `object[] \| null` | No | The targeting rules of the Feature Flag or Setting. |
+| `setting` | `object \| null` | No | Metadata of a Feature Flag or Setting. |
+| `updatedAt` | `string \| null \| null` | No | The last updated date and time when the Feature Flag or Setting. |
+| `percentageEvaluationAttribute` | `string \| null \| null` | No | The user attribute used for percentage evaluation. If not set, it defaults to the `Identifier` user object attribute. |
+| `lastUpdaterUserEmail` | `string \| null \| null` | No | The email of the user who last updated the Feature Flag or Setting. |
+| `lastUpdaterUserFullName` | `string \| null \| null` | No | The name of the user who last updated the Feature Flag or Setting. |
+| `integrationLinks` | `object[] \| null` | No | The integration links attached to the Feature Flag or Setting. |
+| `settingTags` | `object[] \| null` | No | The tags attached to the Feature Flag or Setting. |
+| `settingIdsWherePrerequisite` | `number[] \| null` | No | List of Feature Flag and Setting IDs where the actual Feature Flag or Setting is prerequisite. |
+| `changeRequestCount` | `number \| null` | No | The number of change requests for the Feature Flag or Setting. |
+| `config` | `object \| null` | No | Details of the Config. |
+| `environment` | `object \| null` | No | Details of the Environment. |
+| `readOnly` | `boolean \| null` | No | Indicates whether you have Read-only access to the Environment. |
+| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
+| `approveRequired` | `boolean \| null` | No | Indicates that a mandatory approval is required for saving and publishing. |
+| `canBypassApproval` | `boolean \| null` | No | Indicates whether the user can bypass the approval flow. |
+| `reasonRequired` | `boolean \| null` | No | Indicates that a mandatory note required for saving and publishing. |
+
+<AccordionGroup>
+<Accordion title="defaultValue full type">
+
+```ts
+{
+  boolValue?: boolean | null | null,
+  stringValue?: string | null | null,
+  intValue?: number | null | null,
+  doubleValue?: number | null | null,
+  predefinedVariationId?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetingRules full type">
+
+```ts
+{
+  conditions?: {
+    userCondition?: {
+      comparisonAttribute?: string | null,
+      comparator?: string | null,
+      comparisonValue?: {
+        stringValue?: string | null | null,
+        doubleValue?: number | null | null,
+        listValue?: {
+          value?: string | null,
+          hint?: string | null | null
+        }[] | null | null
+      } | null
+    } | null | null,
+    segmentCondition?: {
+      segmentId?: string | null,
+      comparator?: string | null
+    } | null | null,
+    prerequisiteFlagCondition?: {
+      prerequisiteSettingId?: number | null,
+      comparator?: string | null,
+      prerequisiteComparisonValue?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null
+    } | null | null
+  }[] | null,
+  percentageOptions?: {
+    percentage?: number | null,
+    value?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null
+  }[] | null,
+  value?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null,
+    predefinedVariationId?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="setting full type">
+
+```ts
+{
+  settingId?: number | null,
+  key?: string | null,
+  name?: string | null,
+  hint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  order?: number | null,
+  createdAt?: string | null | null,
+  creatorEmail?: string | null | null,
+  creatorFullName?: string | null | null,
+  predefinedVariations?: {
+    value?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null
+    } | null,
+    name?: string | null | null,
+    hint?: string | null | null,
+    predefinedVariationId?: string | null
+  }[] | null,
+  isWatching?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integrationLinks full type">
+
+```ts
+{
+  key?: string | null,
+  description?: string | null | null,
+  integrationLinkType?: string | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settingTags full type">
+
+```ts
+{
+  settingTagId?: number | null,
+  tagId?: number | null,
+  name?: string | null,
+  color?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```ts
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  configId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  migratedConfigId?: string | null | null,
+  evaluationVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```ts
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="featureFlagLimitations full type">
+
+```ts
+{
+  maxPercentageOptionCount?: number | null,
+  maxTargetingRuleCount?: number | null,
+  maxComparisonValueLength?: number | null,
+  maxComparisonValueListLength?: number | null,
+  maxComparisonValueListItemLength?: number | null,
+  maxStringFlagValueLength?: number | null,
+  maxConditionPerTargetingRuleCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`settingFormulas.list`
+
+Returns the evaluation formulas of every flag in a config, in one environment (configs on evaluation version v2).
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.settingFormulas.list({ configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6', environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | Details of the Config. |
+| `environment` | `object \| null` | No | Details of the Environment. |
+| `readOnly` | `boolean \| null` | No | Indicates whether you have Read-only access to the Environment. |
+| `settingFormulas` | `object[] \| null` | No | Evaluation descriptors of each updated Feature Flag and Setting. |
+| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
+| `approveRequired` | `boolean \| null` | No | Indicates that a mandatory approval is required for saving and publishing. |
+| `canBypassApproval` | `boolean \| null` | No | Indicates whether the user can bypass the approval flow. |
+| `reasonRequired` | `boolean \| null` | No | Indicates that a mandatory note is required for saving and publishing. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  configId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  migratedConfigId?: string | null | null,
+  evaluationVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```ts
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settingFormulas full type">
+
+```ts
+{
+  lastVersionId?: string | null,
+  defaultValue?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null,
+    predefinedVariationId?: string | null | null
+  } | null,
+  targetingRules?: {
+    conditions?: {
+      userCondition?: {
+        comparisonAttribute?: string | null,
+        comparator?: string | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null
+      } | null | null,
+      segmentCondition?: {
+        segmentId?: string | null,
+        comparator?: string | null
+      } | null | null,
+      prerequisiteFlagCondition?: {
+        prerequisiteSettingId?: number | null,
+        comparator?: string | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null
+      } | null | null
+    }[] | null,
+    percentageOptions?: {
+      percentage?: number | null,
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null
+    }[] | null,
+    value?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null | null
+  }[] | null,
+  setting?: {
+    settingId?: number | null,
+    key?: string | null,
+    name?: string | null,
+    hint?: string | null | null,
+    settingType?: string | null,
+    isJson?: boolean | null,
+    order?: number | null,
+    createdAt?: string | null | null,
+    creatorEmail?: string | null | null,
+    creatorFullName?: string | null | null,
+    predefinedVariations?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null
+      } | null,
+      name?: string | null | null,
+      hint?: string | null | null,
+      predefinedVariationId?: string | null
+    }[] | null,
+    isWatching?: boolean | null
+  } | null,
+  updatedAt?: string | null | null,
+  percentageEvaluationAttribute?: string | null | null,
+  lastUpdaterUserEmail?: string | null | null,
+  lastUpdaterUserFullName?: string | null | null,
+  integrationLinks?: {
+    key?: string | null,
+    description?: string | null | null,
+    integrationLinkType?: string | null,
+    url?: string | null | null
+  }[] | null,
+  settingTags?: {
+    settingTagId?: number | null,
+    tagId?: number | null,
+    name?: string | null,
+    color?: string | null | null
+  }[] | null,
+  settingIdsWherePrerequisite?: number[] | null,
+  changeRequestCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="featureFlagLimitations full type">
+
+```ts
+{
+  maxPercentageOptionCount?: number | null,
+  maxTargetingRuleCount?: number | null,
+  maxComparisonValueLength?: number | null,
+  maxComparisonValueListLength?: number | null,
+  maxComparisonValueListItemLength?: number | null,
+  maxStringFlagValueLength?: number | null,
+  maxConditionPerTargetingRuleCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replace
+
+`settingFormulas.replace`
+
+Replaces a flag's evaluation formula (value, targeting rules, percentage options) in one environment (configs on evaluation version v2). Live SDKs serve the new value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.settingFormulas.replace({
+	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
+	settingId: 482193,
+	defaultValue: { boolValue: true },
+	targetingRules: [],
+	reason: 'Turn on for the 2.4 release',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `settingId` | `number` | Yes | The id of the Setting. |
+| `reason` | `string` | No | The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. |
+| `bypassApproval` | `boolean` | No | Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. |
+| `latestVersionId` | `string` | No | Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models. |
+| `defaultValue` | `object` | Yes | Represents the value of a Feature Flag or Setting. |
+| `targetingRules` | `object[] \| null` | No | The targeting rules of the Feature Flag or Setting. |
+| `percentageEvaluationAttribute` | `string \| null` | No | The user attribute used for percentage evaluation. If not set, it defaults to the `Identifier` user object attribute. |
+
+<AccordionGroup>
+<Accordion title="defaultValue full type">
+
+```ts
+{
+  boolValue?: boolean | null,
+  stringValue?: string | null,
+  intValue?: number | null,
+  doubleValue?: number | null,
+  predefinedVariationId?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="targetingRules full type">
+
+```ts
+{
+  conditions?: {
+    userCondition?: {
+      comparisonAttribute: string,
+      comparator: isOneOf | isNotOneOf | containsAnyOf | doesNotContainAnyOf | semVerIsOneOf | semVerIsNotOneOf | semVerLess | semVerLessOrEquals | semVerGreater | semVerGreaterOrEquals | numberEquals | numberDoesNotEqual | numberLess | numberLessOrEquals | numberGreater | numberGreaterOrEquals | sensitiveIsOneOf | sensitiveIsNotOneOf | dateTimeBefore | dateTimeAfter | sensitiveTextEquals | sensitiveTextDoesNotEqual | sensitiveTextStartsWithAnyOf | sensitiveTextNotStartsWithAnyOf | sensitiveTextEndsWithAnyOf | sensitiveTextNotEndsWithAnyOf | sensitiveArrayContainsAnyOf | sensitiveArrayDoesNotContainAnyOf | textEquals | textDoesNotEqual | textStartsWithAnyOf | textNotStartsWithAnyOf | textEndsWithAnyOf | textNotEndsWithAnyOf | arrayContainsAnyOf | arrayDoesNotContainAnyOf,
+      comparisonValue: {
+        stringValue?: string | null,
+        doubleValue?: number | null,
+        listValue?: {
+          value: string,
+          hint?: string | null
+        }[] | null
+      }
+    } | null,
+    segmentCondition?: {
+      segmentId: string,
+      comparator: isIn | isNotIn
+    } | null,
+    prerequisiteFlagCondition?: {
+      prerequisiteSettingId: number,
+      comparator: equals | doesNotEqual,
+      prerequisiteComparisonValue: {
+        boolValue?: boolean | null,
+        stringValue?: string | null,
+        intValue?: number | null,
+        doubleValue?: number | null,
+        predefinedVariationId?: string | null
+      }
+    } | null
+  }[] | null,
+  percentageOptions?: {
+    percentage: number,
+    value: {
+      boolValue?: boolean | null,
+      stringValue?: string | null,
+      intValue?: number | null,
+      doubleValue?: number | null,
+      predefinedVariationId?: string | null
+    }
+  }[] | null,
+  value?: {
+    boolValue?: boolean | null,
+    stringValue?: string | null,
+    intValue?: number | null,
+    doubleValue?: number | null,
+    predefinedVariationId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastVersionId` | `string \| null` | No | The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. |
+| `defaultValue` | `object \| null` | No | Represents the value of a Feature Flag or Setting. |
+| `targetingRules` | `object[] \| null` | No | The targeting rules of the Feature Flag or Setting. |
+| `setting` | `object \| null` | No | Metadata of a Feature Flag or Setting. |
+| `updatedAt` | `string \| null \| null` | No | The last updated date and time when the Feature Flag or Setting. |
+| `percentageEvaluationAttribute` | `string \| null \| null` | No | The user attribute used for percentage evaluation. If not set, it defaults to the `Identifier` user object attribute. |
+| `lastUpdaterUserEmail` | `string \| null \| null` | No | The email of the user who last updated the Feature Flag or Setting. |
+| `lastUpdaterUserFullName` | `string \| null \| null` | No | The name of the user who last updated the Feature Flag or Setting. |
+| `integrationLinks` | `object[] \| null` | No | The integration links attached to the Feature Flag or Setting. |
+| `settingTags` | `object[] \| null` | No | The tags attached to the Feature Flag or Setting. |
+| `settingIdsWherePrerequisite` | `number[] \| null` | No | List of Feature Flag and Setting IDs where the actual Feature Flag or Setting is prerequisite. |
+| `changeRequestCount` | `number \| null` | No | The number of change requests for the Feature Flag or Setting. |
+| `config` | `object \| null` | No | Details of the Config. |
+| `environment` | `object \| null` | No | Details of the Environment. |
+| `readOnly` | `boolean \| null` | No | Indicates whether you have Read-only access to the Environment. |
+| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
+| `approveRequired` | `boolean \| null` | No | Indicates that a mandatory approval is required for saving and publishing. |
+| `canBypassApproval` | `boolean \| null` | No | Indicates whether the user can bypass the approval flow. |
+| `reasonRequired` | `boolean \| null` | No | Indicates that a mandatory note required for saving and publishing. |
+
+<AccordionGroup>
+<Accordion title="defaultValue full type">
+
+```ts
+{
+  boolValue?: boolean | null | null,
+  stringValue?: string | null | null,
+  intValue?: number | null | null,
+  doubleValue?: number | null | null,
+  predefinedVariationId?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetingRules full type">
+
+```ts
+{
+  conditions?: {
+    userCondition?: {
+      comparisonAttribute?: string | null,
+      comparator?: string | null,
+      comparisonValue?: {
+        stringValue?: string | null | null,
+        doubleValue?: number | null | null,
+        listValue?: {
+          value?: string | null,
+          hint?: string | null | null
+        }[] | null | null
+      } | null
+    } | null | null,
+    segmentCondition?: {
+      segmentId?: string | null,
+      comparator?: string | null
+    } | null | null,
+    prerequisiteFlagCondition?: {
+      prerequisiteSettingId?: number | null,
+      comparator?: string | null,
+      prerequisiteComparisonValue?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null
+    } | null | null
+  }[] | null,
+  percentageOptions?: {
+    percentage?: number | null,
+    value?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null
+  }[] | null,
+  value?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null,
+    predefinedVariationId?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="setting full type">
+
+```ts
+{
+  settingId?: number | null,
+  key?: string | null,
+  name?: string | null,
+  hint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  order?: number | null,
+  createdAt?: string | null | null,
+  creatorEmail?: string | null | null,
+  creatorFullName?: string | null | null,
+  predefinedVariations?: {
+    value?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null
+    } | null,
+    name?: string | null | null,
+    hint?: string | null | null,
+    predefinedVariationId?: string | null
+  }[] | null,
+  isWatching?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integrationLinks full type">
+
+```ts
+{
+  key?: string | null,
+  description?: string | null | null,
+  integrationLinkType?: string | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settingTags full type">
+
+```ts
+{
+  settingTagId?: number | null,
+  tagId?: number | null,
+  name?: string | null,
+  color?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```ts
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  configId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  migratedConfigId?: string | null | null,
+  evaluationVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```ts
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="featureFlagLimitations full type">
+
+```ts
+{
+  maxPercentageOptionCount?: number | null,
+  maxTargetingRuleCount?: number | null,
+  maxComparisonValueLength?: number | null,
+  maxComparisonValueListLength?: number | null,
+  maxComparisonValueListItemLength?: number | null,
+  maxStringFlagValueLength?: number | null,
+  maxConditionPerTargetingRuleCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`settingFormulas.update`
+
+Updates a flag's evaluation formula in one environment with JSON Patch operations (configs on evaluation version v2). Live SDKs serve the new value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.settingFormulas.update({
+	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
+	settingId: 482193,
+	reason: 'Turn on for the 2.4 release',
+	operations: [{ op: 'replace', path: '/defaultValue/boolValue', value: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `settingId` | `number` | Yes | The id of the Setting. |
+| `reason` | `string` | No | The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. |
+| `bypassApproval` | `boolean` | No | Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. |
+| `latestVersionId` | `string` | No | Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models. |
+| `operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```ts
+{
+  op: unknown | add | remove | replace | move | copy | test,
+  path: string,
+  from?: string | null,
+  value?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  lastVersionId?: string | null,
+  defaultValue?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null,
+    predefinedVariationId?: string | null | null
+  } | null,
+  targetingRules?: {
+    conditions?: {
+      userCondition?: {
+        comparisonAttribute?: string | null,
+        comparator?: string | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null
+      } | null | null,
+      segmentCondition?: {
+        segmentId?: string | null,
+        comparator?: string | null
+      } | null | null,
+      prerequisiteFlagCondition?: {
+        prerequisiteSettingId?: number | null,
+        comparator?: string | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null
+      } | null | null
+    }[] | null,
+    percentageOptions?: {
+      percentage?: number | null,
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null
+    }[] | null,
+    value?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null | null
+  }[] | null,
+  setting?: {
+    settingId?: number | null,
+    key?: string | null,
+    name?: string | null,
+    hint?: string | null | null,
+    settingType?: string | null,
+    isJson?: boolean | null,
+    order?: number | null,
+    createdAt?: string | null | null,
+    creatorEmail?: string | null | null,
+    creatorFullName?: string | null | null,
+    predefinedVariations?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null
+      } | null,
+      name?: string | null | null,
+      hint?: string | null | null,
+      predefinedVariationId?: string | null
+    }[] | null,
+    isWatching?: boolean | null
+  } | null,
+  updatedAt?: string | null | null,
+  percentageEvaluationAttribute?: string | null | null,
+  lastUpdaterUserEmail?: string | null | null,
+  lastUpdaterUserFullName?: string | null | null,
+  integrationLinks?: {
+    key?: string | null,
+    description?: string | null | null,
+    integrationLinkType?: string | null,
+    url?: string | null | null
+  }[] | null,
+  settingTags?: {
+    settingTagId?: number | null,
+    tagId?: number | null,
+    name?: string | null,
+    color?: string | null | null
+  }[] | null,
+  settingIdsWherePrerequisite?: number[] | null,
+  changeRequestCount?: number | null,
+  config?: {
+    product?: {
+      organization?: {
+        organizationId?: string | null,
+        name?: string | null
+      } | null,
+      productId?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      order?: number | null,
+      reasonRequired?: boolean | null,
+      approveRequired?: boolean | null
+    } | null,
+    configId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    migratedConfigId?: string | null | null,
+    evaluationVersion?: string | null
+  } | null,
+  environment?: {
+    product?: {
+      organization?: {
+        organizationId?: string | null,
+        name?: string | null
+      } | null,
+      productId?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      order?: number | null,
+      reasonRequired?: boolean | null,
+      approveRequired?: boolean | null
+    } | null,
+    environmentId?: string | null,
+    name?: string | null,
+    color?: string | null | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  readOnly?: boolean | null,
+  featureFlagLimitations?: {
+    maxPercentageOptionCount?: number | null,
+    maxTargetingRuleCount?: number | null,
+    maxComparisonValueLength?: number | null,
+    maxComparisonValueListLength?: number | null,
+    maxComparisonValueListItemLength?: number | null,
+    maxStringFlagValueLength?: number | null,
+    maxConditionPerTargetingRuleCount?: number | null
+  } | null,
+  approveRequired?: boolean | null,
+  canBypassApproval?: boolean | null,
+  reasonRequired?: boolean | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateMany
+
+`settingFormulas.updateMany`
+
+Updates the evaluation formulas of several flags in a config, in one environment (configs on evaluation version v2). Live SDKs serve the new values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.settingFormulas.updateMany({
+	configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6',
+	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
+	reason: 'Turn on for the 2.4 release',
+	updateFormulas: [{
+		settingId: 482193,
+		defaultValue: { boolValue: true },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `reason` | `string` | No | The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. |
+| `bypassApproval` | `boolean` | No | Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. |
+| `latestVersionId` | `string` | No | Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models. |
+| `updateFormulas` | `object[]` | No | Evaluation descriptors of each updated Feature Flag and Setting. |
+
+<AccordionGroup>
+<Accordion title="updateFormulas full type">
+
+```ts
+{
+  defaultValue: {
+    boolValue?: boolean | null,
+    stringValue?: string | null,
+    intValue?: number | null,
+    doubleValue?: number | null,
+    predefinedVariationId?: string | null
+  },
+  targetingRules?: {
+    conditions?: {
+      userCondition?: {
+        comparisonAttribute: string,
+        comparator: isOneOf | isNotOneOf | containsAnyOf | doesNotContainAnyOf | semVerIsOneOf | semVerIsNotOneOf | semVerLess | semVerLessOrEquals | semVerGreater | semVerGreaterOrEquals | numberEquals | numberDoesNotEqual | numberLess | numberLessOrEquals | numberGreater | numberGreaterOrEquals | sensitiveIsOneOf | sensitiveIsNotOneOf | dateTimeBefore | dateTimeAfter | sensitiveTextEquals | sensitiveTextDoesNotEqual | sensitiveTextStartsWithAnyOf | sensitiveTextNotStartsWithAnyOf | sensitiveTextEndsWithAnyOf | sensitiveTextNotEndsWithAnyOf | sensitiveArrayContainsAnyOf | sensitiveArrayDoesNotContainAnyOf | textEquals | textDoesNotEqual | textStartsWithAnyOf | textNotStartsWithAnyOf | textEndsWithAnyOf | textNotEndsWithAnyOf | arrayContainsAnyOf | arrayDoesNotContainAnyOf,
+        comparisonValue: {
+          stringValue?: string | null,
+          doubleValue?: number | null,
+          listValue?: {
+            value: string,
+            hint?: string | null
+          }[] | null
+        }
+      } | null,
+      segmentCondition?: {
+        segmentId: string,
+        comparator: isIn | isNotIn
+      } | null,
+      prerequisiteFlagCondition?: {
+        prerequisiteSettingId: number,
+        comparator: equals | doesNotEqual,
+        prerequisiteComparisonValue: {
+          boolValue?: boolean | null,
+          stringValue?: string | null,
+          intValue?: number | null,
+          doubleValue?: number | null,
+          predefinedVariationId?: string | null
+        }
+      } | null
+    }[] | null,
+    percentageOptions?: {
+      percentage: number,
+      value: {
+        boolValue?: boolean | null,
+        stringValue?: string | null,
+        intValue?: number | null,
+        doubleValue?: number | null,
+        predefinedVariationId?: string | null
+      }
+    }[] | null,
+    value?: {
+      boolValue?: boolean | null,
+      stringValue?: string | null,
+      intValue?: number | null,
+      doubleValue?: number | null,
+      predefinedVariationId?: string | null
+    } | null
+  }[] | null,
+  percentageEvaluationAttribute?: string | null,
+  settingId?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | Details of the Config. |
+| `environment` | `object \| null` | No | Details of the Environment. |
+| `readOnly` | `boolean \| null` | No | Indicates whether you have Read-only access to the Environment. |
+| `settingFormulas` | `object[] \| null` | No | Evaluation descriptors of each updated Feature Flag and Setting. |
+| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
+| `approveRequired` | `boolean \| null` | No | Indicates that a mandatory approval is required for saving and publishing. |
+| `canBypassApproval` | `boolean \| null` | No | Indicates whether the user can bypass the approval flow. |
+| `reasonRequired` | `boolean \| null` | No | Indicates that a mandatory note is required for saving and publishing. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  configId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  migratedConfigId?: string | null | null,
+  evaluationVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```ts
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settingFormulas full type">
+
+```ts
+{
+  lastVersionId?: string | null,
+  defaultValue?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null,
+    predefinedVariationId?: string | null | null
+  } | null,
+  targetingRules?: {
+    conditions?: {
+      userCondition?: {
+        comparisonAttribute?: string | null,
+        comparator?: string | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null
+      } | null | null,
+      segmentCondition?: {
+        segmentId?: string | null,
+        comparator?: string | null
+      } | null | null,
+      prerequisiteFlagCondition?: {
+        prerequisiteSettingId?: number | null,
+        comparator?: string | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null
+      } | null | null
+    }[] | null,
+    percentageOptions?: {
+      percentage?: number | null,
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null
+    }[] | null,
+    value?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null | null
+  }[] | null,
+  setting?: {
+    settingId?: number | null,
+    key?: string | null,
+    name?: string | null,
+    hint?: string | null | null,
+    settingType?: string | null,
+    isJson?: boolean | null,
+    order?: number | null,
+    createdAt?: string | null | null,
+    creatorEmail?: string | null | null,
+    creatorFullName?: string | null | null,
+    predefinedVariations?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null
+      } | null,
+      name?: string | null | null,
+      hint?: string | null | null,
+      predefinedVariationId?: string | null
+    }[] | null,
+    isWatching?: boolean | null
+  } | null,
+  updatedAt?: string | null | null,
+  percentageEvaluationAttribute?: string | null | null,
+  lastUpdaterUserEmail?: string | null | null,
+  lastUpdaterUserFullName?: string | null | null,
+  integrationLinks?: {
+    key?: string | null,
+    description?: string | null | null,
+    integrationLinkType?: string | null,
+    url?: string | null | null
+  }[] | null,
+  settingTags?: {
+    settingTagId?: number | null,
+    tagId?: number | null,
+    name?: string | null,
+    color?: string | null | null
+  }[] | null,
+  settingIdsWherePrerequisite?: number[] | null,
+  changeRequestCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="featureFlagLimitations full type">
+
+```ts
+{
+  maxPercentageOptionCount?: number | null,
+  maxTargetingRuleCount?: number | null,
+  maxComparisonValueLength?: number | null,
+  maxComparisonValueListLength?: number | null,
+  maxComparisonValueListItemLength?: number | null,
+  maxStringFlagValueLength?: number | null,
+  maxConditionPerTargetingRuleCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Settings
 
 ### codeReferences.list
@@ -8695,1289 +9978,6 @@ await corsair.configcat.api.settingValues.update({
 ```
 </Accordion>
 </AccordionGroup>
-
-
----
-
-## Setting Values V2
-
-### get
-
-`settingValuesV2.get`
-
-Returns a flag's value, targeting rules and percentage options in one environment (configs on evaluation version v2).
-
-**Risk:** `read`
-
-```ts
-await corsair.configcat.api.settingValuesV2.get({ environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7', settingId: 482193 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `environmentId` | `string` | Yes | The identifier of the Environment. |
-| `settingId` | `number` | Yes | The id of the Setting. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `lastVersionId` | `string \| null` | No | The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. |
-| `defaultValue` | `object \| null` | No | Represents the value of a Feature Flag or Setting. |
-| `targetingRules` | `object[] \| null` | No | The targeting rules of the Feature Flag or Setting. |
-| `setting` | `object \| null` | No | Metadata of a Feature Flag or Setting. |
-| `updatedAt` | `string \| null \| null` | No | The last updated date and time when the Feature Flag or Setting. |
-| `percentageEvaluationAttribute` | `string \| null \| null` | No | The user attribute used for percentage evaluation. If not set, it defaults to the `Identifier` user object attribute. |
-| `lastUpdaterUserEmail` | `string \| null \| null` | No | The email of the user who last updated the Feature Flag or Setting. |
-| `lastUpdaterUserFullName` | `string \| null \| null` | No | The name of the user who last updated the Feature Flag or Setting. |
-| `integrationLinks` | `object[] \| null` | No | The integration links attached to the Feature Flag or Setting. |
-| `settingTags` | `object[] \| null` | No | The tags attached to the Feature Flag or Setting. |
-| `settingIdsWherePrerequisite` | `number[] \| null` | No | List of Feature Flag and Setting IDs where the actual Feature Flag or Setting is prerequisite. |
-| `changeRequestCount` | `number \| null` | No | The number of change requests for the Feature Flag or Setting. |
-| `config` | `object \| null` | No | Details of the Config. |
-| `environment` | `object \| null` | No | Details of the Environment. |
-| `readOnly` | `boolean \| null` | No | Indicates whether you have Read-only access to the Environment. |
-| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
-| `approveRequired` | `boolean \| null` | No | Indicates that a mandatory approval is required for saving and publishing. |
-| `canBypassApproval` | `boolean \| null` | No | Indicates whether the user can bypass the approval flow. |
-| `reasonRequired` | `boolean \| null` | No | Indicates that a mandatory note required for saving and publishing. |
-
-<AccordionGroup>
-<Accordion title="defaultValue full type">
-
-```ts
-{
-  boolValue?: boolean | null | null,
-  stringValue?: string | null | null,
-  intValue?: number | null | null,
-  doubleValue?: number | null | null,
-  predefinedVariationId?: string | null | null
-} | null
-```
-</Accordion>
-
-<Accordion title="targetingRules full type">
-
-```ts
-{
-  conditions?: {
-    userCondition?: {
-      comparisonAttribute?: string | null,
-      comparator?: string | null,
-      comparisonValue?: {
-        stringValue?: string | null | null,
-        doubleValue?: number | null | null,
-        listValue?: {
-          value?: string | null,
-          hint?: string | null | null
-        }[] | null | null
-      } | null
-    } | null | null,
-    segmentCondition?: {
-      segmentId?: string | null,
-      comparator?: string | null
-    } | null | null,
-    prerequisiteFlagCondition?: {
-      prerequisiteSettingId?: number | null,
-      comparator?: string | null,
-      prerequisiteComparisonValue?: {
-        boolValue?: boolean | null | null,
-        stringValue?: string | null | null,
-        intValue?: number | null | null,
-        doubleValue?: number | null | null,
-        predefinedVariationId?: string | null | null
-      } | null
-    } | null | null
-  }[] | null,
-  percentageOptions?: {
-    percentage?: number | null,
-    value?: {
-      boolValue?: boolean | null | null,
-      stringValue?: string | null | null,
-      intValue?: number | null | null,
-      doubleValue?: number | null | null,
-      predefinedVariationId?: string | null | null
-    } | null
-  }[] | null,
-  value?: {
-    boolValue?: boolean | null | null,
-    stringValue?: string | null | null,
-    intValue?: number | null | null,
-    doubleValue?: number | null | null,
-    predefinedVariationId?: string | null | null
-  } | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="setting full type">
-
-```ts
-{
-  settingId?: number | null,
-  key?: string | null,
-  name?: string | null,
-  hint?: string | null | null,
-  settingType?: string | null,
-  isJson?: boolean | null,
-  order?: number | null,
-  createdAt?: string | null | null,
-  creatorEmail?: string | null | null,
-  creatorFullName?: string | null | null,
-  predefinedVariations?: {
-    value?: {
-      boolValue?: boolean | null | null,
-      stringValue?: string | null | null,
-      intValue?: number | null | null,
-      doubleValue?: number | null | null
-    } | null,
-    name?: string | null | null,
-    hint?: string | null | null,
-    predefinedVariationId?: string | null
-  }[] | null,
-  isWatching?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="integrationLinks full type">
-
-```ts
-{
-  key?: string | null,
-  description?: string | null | null,
-  integrationLinkType?: string | null,
-  url?: string | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="settingTags full type">
-
-```ts
-{
-  settingTagId?: number | null,
-  tagId?: number | null,
-  name?: string | null,
-  color?: string | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="config full type">
-
-```ts
-{
-  product?: {
-    organization?: {
-      organizationId?: string | null,
-      name?: string | null
-    } | null,
-    productId?: string | null,
-    name?: string | null,
-    description?: string | null | null,
-    order?: number | null,
-    reasonRequired?: boolean | null,
-    approveRequired?: boolean | null
-  } | null,
-  configId?: string | null,
-  name?: string | null,
-  description?: string | null | null,
-  order?: number | null,
-  migratedConfigId?: string | null | null,
-  evaluationVersion?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="environment full type">
-
-```ts
-{
-  product?: {
-    organization?: {
-      organizationId?: string | null,
-      name?: string | null
-    } | null,
-    productId?: string | null,
-    name?: string | null,
-    description?: string | null | null,
-    order?: number | null,
-    reasonRequired?: boolean | null,
-    approveRequired?: boolean | null
-  } | null,
-  environmentId?: string | null,
-  name?: string | null,
-  color?: string | null | null,
-  description?: string | null | null,
-  order?: number | null,
-  reasonRequired?: boolean | null,
-  approveRequired?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="featureFlagLimitations full type">
-
-```ts
-{
-  maxPercentageOptionCount?: number | null,
-  maxTargetingRuleCount?: number | null,
-  maxComparisonValueLength?: number | null,
-  maxComparisonValueListLength?: number | null,
-  maxComparisonValueListItemLength?: number | null,
-  maxStringFlagValueLength?: number | null,
-  maxConditionPerTargetingRuleCount?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### list
-
-`settingValuesV2.list`
-
-Returns the evaluation formulas of every flag in a config, in one environment (configs on evaluation version v2).
-
-**Risk:** `read`
-
-```ts
-await corsair.configcat.api.settingValuesV2.list({ configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6', environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `configId` | `string` | Yes | The identifier of the Config. |
-| `environmentId` | `string` | Yes | The identifier of the Environment. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `config` | `object \| null` | No | Details of the Config. |
-| `environment` | `object \| null` | No | Details of the Environment. |
-| `readOnly` | `boolean \| null` | No | Indicates whether you have Read-only access to the Environment. |
-| `settingFormulas` | `object[] \| null` | No | Evaluation descriptors of each updated Feature Flag and Setting. |
-| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
-| `approveRequired` | `boolean \| null` | No | Indicates that a mandatory approval is required for saving and publishing. |
-| `canBypassApproval` | `boolean \| null` | No | Indicates whether the user can bypass the approval flow. |
-| `reasonRequired` | `boolean \| null` | No | Indicates that a mandatory note is required for saving and publishing. |
-
-<AccordionGroup>
-<Accordion title="config full type">
-
-```ts
-{
-  product?: {
-    organization?: {
-      organizationId?: string | null,
-      name?: string | null
-    } | null,
-    productId?: string | null,
-    name?: string | null,
-    description?: string | null | null,
-    order?: number | null,
-    reasonRequired?: boolean | null,
-    approveRequired?: boolean | null
-  } | null,
-  configId?: string | null,
-  name?: string | null,
-  description?: string | null | null,
-  order?: number | null,
-  migratedConfigId?: string | null | null,
-  evaluationVersion?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="environment full type">
-
-```ts
-{
-  product?: {
-    organization?: {
-      organizationId?: string | null,
-      name?: string | null
-    } | null,
-    productId?: string | null,
-    name?: string | null,
-    description?: string | null | null,
-    order?: number | null,
-    reasonRequired?: boolean | null,
-    approveRequired?: boolean | null
-  } | null,
-  environmentId?: string | null,
-  name?: string | null,
-  color?: string | null | null,
-  description?: string | null | null,
-  order?: number | null,
-  reasonRequired?: boolean | null,
-  approveRequired?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="settingFormulas full type">
-
-```ts
-{
-  lastVersionId?: string | null,
-  defaultValue?: {
-    boolValue?: boolean | null | null,
-    stringValue?: string | null | null,
-    intValue?: number | null | null,
-    doubleValue?: number | null | null,
-    predefinedVariationId?: string | null | null
-  } | null,
-  targetingRules?: {
-    conditions?: {
-      userCondition?: {
-        comparisonAttribute?: string | null,
-        comparator?: string | null,
-        comparisonValue?: {
-          stringValue?: string | null | null,
-          doubleValue?: number | null | null,
-          listValue?: {
-            value?: string | null,
-            hint?: string | null | null
-          }[] | null | null
-        } | null
-      } | null | null,
-      segmentCondition?: {
-        segmentId?: string | null,
-        comparator?: string | null
-      } | null | null,
-      prerequisiteFlagCondition?: {
-        prerequisiteSettingId?: number | null,
-        comparator?: string | null,
-        prerequisiteComparisonValue?: {
-          boolValue?: boolean | null | null,
-          stringValue?: string | null | null,
-          intValue?: number | null | null,
-          doubleValue?: number | null | null,
-          predefinedVariationId?: string | null | null
-        } | null
-      } | null | null
-    }[] | null,
-    percentageOptions?: {
-      percentage?: number | null,
-      value?: {
-        boolValue?: boolean | null | null,
-        stringValue?: string | null | null,
-        intValue?: number | null | null,
-        doubleValue?: number | null | null,
-        predefinedVariationId?: string | null | null
-      } | null
-    }[] | null,
-    value?: {
-      boolValue?: boolean | null | null,
-      stringValue?: string | null | null,
-      intValue?: number | null | null,
-      doubleValue?: number | null | null,
-      predefinedVariationId?: string | null | null
-    } | null | null
-  }[] | null,
-  setting?: {
-    settingId?: number | null,
-    key?: string | null,
-    name?: string | null,
-    hint?: string | null | null,
-    settingType?: string | null,
-    isJson?: boolean | null,
-    order?: number | null,
-    createdAt?: string | null | null,
-    creatorEmail?: string | null | null,
-    creatorFullName?: string | null | null,
-    predefinedVariations?: {
-      value?: {
-        boolValue?: boolean | null | null,
-        stringValue?: string | null | null,
-        intValue?: number | null | null,
-        doubleValue?: number | null | null
-      } | null,
-      name?: string | null | null,
-      hint?: string | null | null,
-      predefinedVariationId?: string | null
-    }[] | null,
-    isWatching?: boolean | null
-  } | null,
-  updatedAt?: string | null | null,
-  percentageEvaluationAttribute?: string | null | null,
-  lastUpdaterUserEmail?: string | null | null,
-  lastUpdaterUserFullName?: string | null | null,
-  integrationLinks?: {
-    key?: string | null,
-    description?: string | null | null,
-    integrationLinkType?: string | null,
-    url?: string | null | null
-  }[] | null,
-  settingTags?: {
-    settingTagId?: number | null,
-    tagId?: number | null,
-    name?: string | null,
-    color?: string | null | null
-  }[] | null,
-  settingIdsWherePrerequisite?: number[] | null,
-  changeRequestCount?: number | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="featureFlagLimitations full type">
-
-```ts
-{
-  maxPercentageOptionCount?: number | null,
-  maxTargetingRuleCount?: number | null,
-  maxComparisonValueLength?: number | null,
-  maxComparisonValueListLength?: number | null,
-  maxComparisonValueListItemLength?: number | null,
-  maxStringFlagValueLength?: number | null,
-  maxConditionPerTargetingRuleCount?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### replace
-
-`settingValuesV2.replace`
-
-Replaces a flag's evaluation formula (value, targeting rules, percentage options) in one environment (configs on evaluation version v2). Live SDKs serve the new value.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.configcat.api.settingValuesV2.replace({
-	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
-	settingId: 482193,
-	defaultValue: { boolValue: true },
-	targetingRules: [],
-	reason: 'Turn on for the 2.4 release',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `environmentId` | `string` | Yes | The identifier of the Environment. |
-| `settingId` | `number` | Yes | The id of the Setting. |
-| `reason` | `string` | No | The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. |
-| `bypassApproval` | `boolean` | No | Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. |
-| `latestVersionId` | `string` | No | Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models. |
-| `defaultValue` | `object` | Yes | Represents the value of a Feature Flag or Setting. |
-| `targetingRules` | `object[] \| null` | No | The targeting rules of the Feature Flag or Setting. |
-| `percentageEvaluationAttribute` | `string \| null` | No | The user attribute used for percentage evaluation. If not set, it defaults to the `Identifier` user object attribute. |
-
-<AccordionGroup>
-<Accordion title="defaultValue full type">
-
-```ts
-{
-  boolValue?: boolean | null,
-  stringValue?: string | null,
-  intValue?: number | null,
-  doubleValue?: number | null,
-  predefinedVariationId?: string | null
-}
-```
-</Accordion>
-
-<Accordion title="targetingRules full type">
-
-```ts
-{
-  conditions?: {
-    userCondition?: {
-      comparisonAttribute: string,
-      comparator: isOneOf | isNotOneOf | containsAnyOf | doesNotContainAnyOf | semVerIsOneOf | semVerIsNotOneOf | semVerLess | semVerLessOrEquals | semVerGreater | semVerGreaterOrEquals | numberEquals | numberDoesNotEqual | numberLess | numberLessOrEquals | numberGreater | numberGreaterOrEquals | sensitiveIsOneOf | sensitiveIsNotOneOf | dateTimeBefore | dateTimeAfter | sensitiveTextEquals | sensitiveTextDoesNotEqual | sensitiveTextStartsWithAnyOf | sensitiveTextNotStartsWithAnyOf | sensitiveTextEndsWithAnyOf | sensitiveTextNotEndsWithAnyOf | sensitiveArrayContainsAnyOf | sensitiveArrayDoesNotContainAnyOf | textEquals | textDoesNotEqual | textStartsWithAnyOf | textNotStartsWithAnyOf | textEndsWithAnyOf | textNotEndsWithAnyOf | arrayContainsAnyOf | arrayDoesNotContainAnyOf,
-      comparisonValue: {
-        stringValue?: string | null,
-        doubleValue?: number | null,
-        listValue?: {
-          value: string,
-          hint?: string | null
-        }[] | null
-      }
-    } | null,
-    segmentCondition?: {
-      segmentId: string,
-      comparator: isIn | isNotIn
-    } | null,
-    prerequisiteFlagCondition?: {
-      prerequisiteSettingId: number,
-      comparator: equals | doesNotEqual,
-      prerequisiteComparisonValue: {
-        boolValue?: boolean | null,
-        stringValue?: string | null,
-        intValue?: number | null,
-        doubleValue?: number | null,
-        predefinedVariationId?: string | null
-      }
-    } | null
-  }[] | null,
-  percentageOptions?: {
-    percentage: number,
-    value: {
-      boolValue?: boolean | null,
-      stringValue?: string | null,
-      intValue?: number | null,
-      doubleValue?: number | null,
-      predefinedVariationId?: string | null
-    }
-  }[] | null,
-  value?: {
-    boolValue?: boolean | null,
-    stringValue?: string | null,
-    intValue?: number | null,
-    doubleValue?: number | null,
-    predefinedVariationId?: string | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `lastVersionId` | `string \| null` | No | The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. |
-| `defaultValue` | `object \| null` | No | Represents the value of a Feature Flag or Setting. |
-| `targetingRules` | `object[] \| null` | No | The targeting rules of the Feature Flag or Setting. |
-| `setting` | `object \| null` | No | Metadata of a Feature Flag or Setting. |
-| `updatedAt` | `string \| null \| null` | No | The last updated date and time when the Feature Flag or Setting. |
-| `percentageEvaluationAttribute` | `string \| null \| null` | No | The user attribute used for percentage evaluation. If not set, it defaults to the `Identifier` user object attribute. |
-| `lastUpdaterUserEmail` | `string \| null \| null` | No | The email of the user who last updated the Feature Flag or Setting. |
-| `lastUpdaterUserFullName` | `string \| null \| null` | No | The name of the user who last updated the Feature Flag or Setting. |
-| `integrationLinks` | `object[] \| null` | No | The integration links attached to the Feature Flag or Setting. |
-| `settingTags` | `object[] \| null` | No | The tags attached to the Feature Flag or Setting. |
-| `settingIdsWherePrerequisite` | `number[] \| null` | No | List of Feature Flag and Setting IDs where the actual Feature Flag or Setting is prerequisite. |
-| `changeRequestCount` | `number \| null` | No | The number of change requests for the Feature Flag or Setting. |
-| `config` | `object \| null` | No | Details of the Config. |
-| `environment` | `object \| null` | No | Details of the Environment. |
-| `readOnly` | `boolean \| null` | No | Indicates whether you have Read-only access to the Environment. |
-| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
-| `approveRequired` | `boolean \| null` | No | Indicates that a mandatory approval is required for saving and publishing. |
-| `canBypassApproval` | `boolean \| null` | No | Indicates whether the user can bypass the approval flow. |
-| `reasonRequired` | `boolean \| null` | No | Indicates that a mandatory note required for saving and publishing. |
-
-<AccordionGroup>
-<Accordion title="defaultValue full type">
-
-```ts
-{
-  boolValue?: boolean | null | null,
-  stringValue?: string | null | null,
-  intValue?: number | null | null,
-  doubleValue?: number | null | null,
-  predefinedVariationId?: string | null | null
-} | null
-```
-</Accordion>
-
-<Accordion title="targetingRules full type">
-
-```ts
-{
-  conditions?: {
-    userCondition?: {
-      comparisonAttribute?: string | null,
-      comparator?: string | null,
-      comparisonValue?: {
-        stringValue?: string | null | null,
-        doubleValue?: number | null | null,
-        listValue?: {
-          value?: string | null,
-          hint?: string | null | null
-        }[] | null | null
-      } | null
-    } | null | null,
-    segmentCondition?: {
-      segmentId?: string | null,
-      comparator?: string | null
-    } | null | null,
-    prerequisiteFlagCondition?: {
-      prerequisiteSettingId?: number | null,
-      comparator?: string | null,
-      prerequisiteComparisonValue?: {
-        boolValue?: boolean | null | null,
-        stringValue?: string | null | null,
-        intValue?: number | null | null,
-        doubleValue?: number | null | null,
-        predefinedVariationId?: string | null | null
-      } | null
-    } | null | null
-  }[] | null,
-  percentageOptions?: {
-    percentage?: number | null,
-    value?: {
-      boolValue?: boolean | null | null,
-      stringValue?: string | null | null,
-      intValue?: number | null | null,
-      doubleValue?: number | null | null,
-      predefinedVariationId?: string | null | null
-    } | null
-  }[] | null,
-  value?: {
-    boolValue?: boolean | null | null,
-    stringValue?: string | null | null,
-    intValue?: number | null | null,
-    doubleValue?: number | null | null,
-    predefinedVariationId?: string | null | null
-  } | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="setting full type">
-
-```ts
-{
-  settingId?: number | null,
-  key?: string | null,
-  name?: string | null,
-  hint?: string | null | null,
-  settingType?: string | null,
-  isJson?: boolean | null,
-  order?: number | null,
-  createdAt?: string | null | null,
-  creatorEmail?: string | null | null,
-  creatorFullName?: string | null | null,
-  predefinedVariations?: {
-    value?: {
-      boolValue?: boolean | null | null,
-      stringValue?: string | null | null,
-      intValue?: number | null | null,
-      doubleValue?: number | null | null
-    } | null,
-    name?: string | null | null,
-    hint?: string | null | null,
-    predefinedVariationId?: string | null
-  }[] | null,
-  isWatching?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="integrationLinks full type">
-
-```ts
-{
-  key?: string | null,
-  description?: string | null | null,
-  integrationLinkType?: string | null,
-  url?: string | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="settingTags full type">
-
-```ts
-{
-  settingTagId?: number | null,
-  tagId?: number | null,
-  name?: string | null,
-  color?: string | null | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="config full type">
-
-```ts
-{
-  product?: {
-    organization?: {
-      organizationId?: string | null,
-      name?: string | null
-    } | null,
-    productId?: string | null,
-    name?: string | null,
-    description?: string | null | null,
-    order?: number | null,
-    reasonRequired?: boolean | null,
-    approveRequired?: boolean | null
-  } | null,
-  configId?: string | null,
-  name?: string | null,
-  description?: string | null | null,
-  order?: number | null,
-  migratedConfigId?: string | null | null,
-  evaluationVersion?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="environment full type">
-
-```ts
-{
-  product?: {
-    organization?: {
-      organizationId?: string | null,
-      name?: string | null
-    } | null,
-    productId?: string | null,
-    name?: string | null,
-    description?: string | null | null,
-    order?: number | null,
-    reasonRequired?: boolean | null,
-    approveRequired?: boolean | null
-  } | null,
-  environmentId?: string | null,
-  name?: string | null,
-  color?: string | null | null,
-  description?: string | null | null,
-  order?: number | null,
-  reasonRequired?: boolean | null,
-  approveRequired?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="featureFlagLimitations full type">
-
-```ts
-{
-  maxPercentageOptionCount?: number | null,
-  maxTargetingRuleCount?: number | null,
-  maxComparisonValueLength?: number | null,
-  maxComparisonValueListLength?: number | null,
-  maxComparisonValueListItemLength?: number | null,
-  maxStringFlagValueLength?: number | null,
-  maxConditionPerTargetingRuleCount?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### update
-
-`settingValuesV2.update`
-
-Updates a flag's evaluation formula in one environment with JSON Patch operations (configs on evaluation version v2). Live SDKs serve the new value.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.configcat.api.settingValuesV2.update({
-	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
-	settingId: 482193,
-	reason: 'Turn on for the 2.4 release',
-	operations: [{ op: 'replace', path: '/defaultValue/boolValue', value: true }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `environmentId` | `string` | Yes | The identifier of the Environment. |
-| `settingId` | `number` | Yes | The id of the Setting. |
-| `reason` | `string` | No | The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. |
-| `bypassApproval` | `boolean` | No | Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. |
-| `latestVersionId` | `string` | No | Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models. |
-| `operations` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="operations full type">
-
-```ts
-{
-  op: unknown | add | remove | replace | move | copy | test,
-  path: string,
-  from?: string | null,
-  value?: any | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  lastVersionId?: string | null,
-  defaultValue?: {
-    boolValue?: boolean | null | null,
-    stringValue?: string | null | null,
-    intValue?: number | null | null,
-    doubleValue?: number | null | null,
-    predefinedVariationId?: string | null | null
-  } | null,
-  targetingRules?: {
-    conditions?: {
-      userCondition?: {
-        comparisonAttribute?: string | null,
-        comparator?: string | null,
-        comparisonValue?: {
-          stringValue?: string | null | null,
-          doubleValue?: number | null | null,
-          listValue?: {
-            value?: string | null,
-            hint?: string | null | null
-          }[] | null | null
-        } | null
-      } | null | null,
-      segmentCondition?: {
-        segmentId?: string | null,
-        comparator?: string | null
-      } | null | null,
-      prerequisiteFlagCondition?: {
-        prerequisiteSettingId?: number | null,
-        comparator?: string | null,
-        prerequisiteComparisonValue?: {
-          boolValue?: boolean | null | null,
-          stringValue?: string | null | null,
-          intValue?: number | null | null,
-          doubleValue?: number | null | null,
-          predefinedVariationId?: string | null | null
-        } | null
-      } | null | null
-    }[] | null,
-    percentageOptions?: {
-      percentage?: number | null,
-      value?: {
-        boolValue?: boolean | null | null,
-        stringValue?: string | null | null,
-        intValue?: number | null | null,
-        doubleValue?: number | null | null,
-        predefinedVariationId?: string | null | null
-      } | null
-    }[] | null,
-    value?: {
-      boolValue?: boolean | null | null,
-      stringValue?: string | null | null,
-      intValue?: number | null | null,
-      doubleValue?: number | null | null,
-      predefinedVariationId?: string | null | null
-    } | null | null
-  }[] | null,
-  setting?: {
-    settingId?: number | null,
-    key?: string | null,
-    name?: string | null,
-    hint?: string | null | null,
-    settingType?: string | null,
-    isJson?: boolean | null,
-    order?: number | null,
-    createdAt?: string | null | null,
-    creatorEmail?: string | null | null,
-    creatorFullName?: string | null | null,
-    predefinedVariations?: {
-      value?: {
-        boolValue?: boolean | null | null,
-        stringValue?: string | null | null,
-        intValue?: number | null | null,
-        doubleValue?: number | null | null
-      } | null,
-      name?: string | null | null,
-      hint?: string | null | null,
-      predefinedVariationId?: string | null
-    }[] | null,
-    isWatching?: boolean | null
-  } | null,
-  updatedAt?: string | null | null,
-  percentageEvaluationAttribute?: string | null | null,
-  lastUpdaterUserEmail?: string | null | null,
-  lastUpdaterUserFullName?: string | null | null,
-  integrationLinks?: {
-    key?: string | null,
-    description?: string | null | null,
-    integrationLinkType?: string | null,
-    url?: string | null | null
-  }[] | null,
-  settingTags?: {
-    settingTagId?: number | null,
-    tagId?: number | null,
-    name?: string | null,
-    color?: string | null | null
-  }[] | null,
-  settingIdsWherePrerequisite?: number[] | null,
-  changeRequestCount?: number | null,
-  config?: {
-    product?: {
-      organization?: {
-        organizationId?: string | null,
-        name?: string | null
-      } | null,
-      productId?: string | null,
-      name?: string | null,
-      description?: string | null | null,
-      order?: number | null,
-      reasonRequired?: boolean | null,
-      approveRequired?: boolean | null
-    } | null,
-    configId?: string | null,
-    name?: string | null,
-    description?: string | null | null,
-    order?: number | null,
-    migratedConfigId?: string | null | null,
-    evaluationVersion?: string | null
-  } | null,
-  environment?: {
-    product?: {
-      organization?: {
-        organizationId?: string | null,
-        name?: string | null
-      } | null,
-      productId?: string | null,
-      name?: string | null,
-      description?: string | null | null,
-      order?: number | null,
-      reasonRequired?: boolean | null,
-      approveRequired?: boolean | null
-    } | null,
-    environmentId?: string | null,
-    name?: string | null,
-    color?: string | null | null,
-    description?: string | null | null,
-    order?: number | null,
-    reasonRequired?: boolean | null,
-    approveRequired?: boolean | null
-  } | null,
-  readOnly?: boolean | null,
-  featureFlagLimitations?: {
-    maxPercentageOptionCount?: number | null,
-    maxTargetingRuleCount?: number | null,
-    maxComparisonValueLength?: number | null,
-    maxComparisonValueListLength?: number | null,
-    maxComparisonValueListItemLength?: number | null,
-    maxStringFlagValueLength?: number | null,
-    maxConditionPerTargetingRuleCount?: number | null
-  } | null,
-  approveRequired?: boolean | null,
-  canBypassApproval?: boolean | null,
-  reasonRequired?: boolean | null
-} | {
-  success: true
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### updateMany
-
-`settingValuesV2.updateMany`
-
-Updates the evaluation formulas of several flags in a config, in one environment (configs on evaluation version v2). Live SDKs serve the new values.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.configcat.api.settingValuesV2.updateMany({
-	configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6',
-	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
-	reason: 'Turn on for the 2.4 release',
-	updateFormulas: [{
-		settingId: 482193,
-		defaultValue: { boolValue: true },
-	}],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `configId` | `string` | Yes | The identifier of the Config. |
-| `environmentId` | `string` | Yes | The identifier of the Environment. |
-| `reason` | `string` | No | The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. |
-| `bypassApproval` | `boolean` | No | Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. |
-| `latestVersionId` | `string` | No | Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models. |
-| `updateFormulas` | `object[]` | No | Evaluation descriptors of each updated Feature Flag and Setting. |
-
-<AccordionGroup>
-<Accordion title="updateFormulas full type">
-
-```ts
-{
-  defaultValue: {
-    boolValue?: boolean | null,
-    stringValue?: string | null,
-    intValue?: number | null,
-    doubleValue?: number | null,
-    predefinedVariationId?: string | null
-  },
-  targetingRules?: {
-    conditions?: {
-      userCondition?: {
-        comparisonAttribute: string,
-        comparator: isOneOf | isNotOneOf | containsAnyOf | doesNotContainAnyOf | semVerIsOneOf | semVerIsNotOneOf | semVerLess | semVerLessOrEquals | semVerGreater | semVerGreaterOrEquals | numberEquals | numberDoesNotEqual | numberLess | numberLessOrEquals | numberGreater | numberGreaterOrEquals | sensitiveIsOneOf | sensitiveIsNotOneOf | dateTimeBefore | dateTimeAfter | sensitiveTextEquals | sensitiveTextDoesNotEqual | sensitiveTextStartsWithAnyOf | sensitiveTextNotStartsWithAnyOf | sensitiveTextEndsWithAnyOf | sensitiveTextNotEndsWithAnyOf | sensitiveArrayContainsAnyOf | sensitiveArrayDoesNotContainAnyOf | textEquals | textDoesNotEqual | textStartsWithAnyOf | textNotStartsWithAnyOf | textEndsWithAnyOf | textNotEndsWithAnyOf | arrayContainsAnyOf | arrayDoesNotContainAnyOf,
-        comparisonValue: {
-          stringValue?: string | null,
-          doubleValue?: number | null,
-          listValue?: {
-            value: string,
-            hint?: string | null
-          }[] | null
-        }
-      } | null,
-      segmentCondition?: {
-        segmentId: string,
-        comparator: isIn | isNotIn
-      } | null,
-      prerequisiteFlagCondition?: {
-        prerequisiteSettingId: number,
-        comparator: equals | doesNotEqual,
-        prerequisiteComparisonValue: {
-          boolValue?: boolean | null,
-          stringValue?: string | null,
-          intValue?: number | null,
-          doubleValue?: number | null,
-          predefinedVariationId?: string | null
-        }
-      } | null
-    }[] | null,
-    percentageOptions?: {
-      percentage: number,
-      value: {
-        boolValue?: boolean | null,
-        stringValue?: string | null,
-        intValue?: number | null,
-        doubleValue?: number | null,
-        predefinedVariationId?: string | null
-      }
-    }[] | null,
-    value?: {
-      boolValue?: boolean | null,
-      stringValue?: string | null,
-      intValue?: number | null,
-      doubleValue?: number | null,
-      predefinedVariationId?: string | null
-    } | null
-  }[] | null,
-  percentageEvaluationAttribute?: string | null,
-  settingId?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `config` | `object \| null` | No | Details of the Config. |
-| `environment` | `object \| null` | No | Details of the Environment. |
-| `readOnly` | `boolean \| null` | No | Indicates whether you have Read-only access to the Environment. |
-| `settingFormulas` | `object[] \| null` | No | Evaluation descriptors of each updated Feature Flag and Setting. |
-| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
-| `approveRequired` | `boolean \| null` | No | Indicates that a mandatory approval is required for saving and publishing. |
-| `canBypassApproval` | `boolean \| null` | No | Indicates whether the user can bypass the approval flow. |
-| `reasonRequired` | `boolean \| null` | No | Indicates that a mandatory note is required for saving and publishing. |
-
-<AccordionGroup>
-<Accordion title="config full type">
-
-```ts
-{
-  product?: {
-    organization?: {
-      organizationId?: string | null,
-      name?: string | null
-    } | null,
-    productId?: string | null,
-    name?: string | null,
-    description?: string | null | null,
-    order?: number | null,
-    reasonRequired?: boolean | null,
-    approveRequired?: boolean | null
-  } | null,
-  configId?: string | null,
-  name?: string | null,
-  description?: string | null | null,
-  order?: number | null,
-  migratedConfigId?: string | null | null,
-  evaluationVersion?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="environment full type">
-
-```ts
-{
-  product?: {
-    organization?: {
-      organizationId?: string | null,
-      name?: string | null
-    } | null,
-    productId?: string | null,
-    name?: string | null,
-    description?: string | null | null,
-    order?: number | null,
-    reasonRequired?: boolean | null,
-    approveRequired?: boolean | null
-  } | null,
-  environmentId?: string | null,
-  name?: string | null,
-  color?: string | null | null,
-  description?: string | null | null,
-  order?: number | null,
-  reasonRequired?: boolean | null,
-  approveRequired?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="settingFormulas full type">
-
-```ts
-{
-  lastVersionId?: string | null,
-  defaultValue?: {
-    boolValue?: boolean | null | null,
-    stringValue?: string | null | null,
-    intValue?: number | null | null,
-    doubleValue?: number | null | null,
-    predefinedVariationId?: string | null | null
-  } | null,
-  targetingRules?: {
-    conditions?: {
-      userCondition?: {
-        comparisonAttribute?: string | null,
-        comparator?: string | null,
-        comparisonValue?: {
-          stringValue?: string | null | null,
-          doubleValue?: number | null | null,
-          listValue?: {
-            value?: string | null,
-            hint?: string | null | null
-          }[] | null | null
-        } | null
-      } | null | null,
-      segmentCondition?: {
-        segmentId?: string | null,
-        comparator?: string | null
-      } | null | null,
-      prerequisiteFlagCondition?: {
-        prerequisiteSettingId?: number | null,
-        comparator?: string | null,
-        prerequisiteComparisonValue?: {
-          boolValue?: boolean | null | null,
-          stringValue?: string | null | null,
-          intValue?: number | null | null,
-          doubleValue?: number | null | null,
-          predefinedVariationId?: string | null | null
-        } | null
-      } | null | null
-    }[] | null,
-    percentageOptions?: {
-      percentage?: number | null,
-      value?: {
-        boolValue?: boolean | null | null,
-        stringValue?: string | null | null,
-        intValue?: number | null | null,
-        doubleValue?: number | null | null,
-        predefinedVariationId?: string | null | null
-      } | null
-    }[] | null,
-    value?: {
-      boolValue?: boolean | null | null,
-      stringValue?: string | null | null,
-      intValue?: number | null | null,
-      doubleValue?: number | null | null,
-      predefinedVariationId?: string | null | null
-    } | null | null
-  }[] | null,
-  setting?: {
-    settingId?: number | null,
-    key?: string | null,
-    name?: string | null,
-    hint?: string | null | null,
-    settingType?: string | null,
-    isJson?: boolean | null,
-    order?: number | null,
-    createdAt?: string | null | null,
-    creatorEmail?: string | null | null,
-    creatorFullName?: string | null | null,
-    predefinedVariations?: {
-      value?: {
-        boolValue?: boolean | null | null,
-        stringValue?: string | null | null,
-        intValue?: number | null | null,
-        doubleValue?: number | null | null
-      } | null,
-      name?: string | null | null,
-      hint?: string | null | null,
-      predefinedVariationId?: string | null
-    }[] | null,
-    isWatching?: boolean | null
-  } | null,
-  updatedAt?: string | null | null,
-  percentageEvaluationAttribute?: string | null | null,
-  lastUpdaterUserEmail?: string | null | null,
-  lastUpdaterUserFullName?: string | null | null,
-  integrationLinks?: {
-    key?: string | null,
-    description?: string | null | null,
-    integrationLinkType?: string | null,
-    url?: string | null | null
-  }[] | null,
-  settingTags?: {
-    settingTagId?: number | null,
-    tagId?: number | null,
-    name?: string | null,
-    color?: string | null | null
-  }[] | null,
-  settingIdsWherePrerequisite?: number[] | null,
-  changeRequestCount?: number | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="featureFlagLimitations full type">
-
-```ts
-{
-  maxPercentageOptionCount?: number | null,
-  maxTargetingRuleCount?: number | null,
-  maxComparisonValueLength?: number | null,
-  maxComparisonValueListLength?: number | null,
-  maxComparisonValueListItemLength?: number | null,
-  maxStringFlagValueLength?: number | null,
-  maxConditionPerTargetingRuleCount?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
 
 
 ---

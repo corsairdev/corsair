@@ -93,16 +93,16 @@ export const CONFIGCAT_OPERATION_IDS = [
 	'segments.get',
 	'segments.list',
 	'segments.update',
+	'settingFormulas.get',
+	'settingFormulas.list',
+	'settingFormulas.replace',
+	'settingFormulas.update',
+	'settingFormulas.updateMany',
 	'settingValues.get',
 	'settingValues.list',
 	'settingValues.replace',
 	'settingValues.replaceMany',
 	'settingValues.update',
-	'settingValuesV2.get',
-	'settingValuesV2.list',
-	'settingValuesV2.replace',
-	'settingValuesV2.update',
-	'settingValuesV2.updateMany',
 	'settings.codeReferences.list',
 	'settings.create',
 	'settings.delete',
@@ -2829,6 +2829,62 @@ export type ConfigCatOperationInputs = {
 		comparator?: ConfigCatRolloutRuleComparatorInput | null;
 		comparisonValue?: string | null;
 	};
+	'settingFormulas.get': {
+		/** The identifier of the Environment. */
+		environmentId: string;
+		/** The id of the Setting. */
+		settingId: number;
+	};
+	'settingFormulas.list': {
+		/** The identifier of the Config. */
+		configId: string;
+		/** The identifier of the Environment. */
+		environmentId: string;
+	};
+	'settingFormulas.replace': {
+		/** The identifier of the Environment. */
+		environmentId: string;
+		/** The id of the Setting. */
+		settingId: number;
+		/** The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. */
+		reason?: string;
+		/** Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. */
+		bypassApproval?: boolean;
+		/** Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a… */
+		latestVersionId?: string;
+		defaultValue: ConfigCatUpdateValueModelInput;
+		/** The targeting rules of the Feature Flag or Setting. */
+		targetingRules?: Array<ConfigCatUpdateTargetingRuleModelInput> | null;
+		/** The user attribute used for percentage evaluation. If not set, it defaults to the `Identifier` user object attribute. */
+		percentageEvaluationAttribute?: string | null;
+	};
+	'settingFormulas.update': {
+		/** The identifier of the Environment. */
+		environmentId: string;
+		/** The id of the Setting. */
+		settingId: number;
+		/** The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. */
+		reason?: string;
+		/** Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. */
+		bypassApproval?: boolean;
+		/** Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a… */
+		latestVersionId?: string;
+		operations: Array<ConfigCatJsonPatchOperationInput>;
+	};
+	'settingFormulas.updateMany': {
+		/** The identifier of the Config. */
+		configId: string;
+		/** The identifier of the Environment. */
+		environmentId: string;
+		/** The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. */
+		reason?: string;
+		/** Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. */
+		bypassApproval?: boolean;
+		/** Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a… */
+		latestVersionId?: string;
+		/** Evaluation descriptors of each updated Feature Flag and Setting. */
+		updateFormulas?: Array<ConfigCatUpdateEvaluationFormulaWithIdModelInput>;
+	};
 	'settingValues.get': {
 		/** The identifier of the Environment. */
 		environmentId: string;
@@ -2873,62 +2929,6 @@ export type ConfigCatOperationInputs = {
 		/** The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. */
 		reason?: string;
 		operations: Array<ConfigCatJsonPatchOperationInput>;
-	};
-	'settingValuesV2.get': {
-		/** The identifier of the Environment. */
-		environmentId: string;
-		/** The id of the Setting. */
-		settingId: number;
-	};
-	'settingValuesV2.list': {
-		/** The identifier of the Config. */
-		configId: string;
-		/** The identifier of the Environment. */
-		environmentId: string;
-	};
-	'settingValuesV2.replace': {
-		/** The identifier of the Environment. */
-		environmentId: string;
-		/** The id of the Setting. */
-		settingId: number;
-		/** The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. */
-		reason?: string;
-		/** Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. */
-		bypassApproval?: boolean;
-		/** Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a… */
-		latestVersionId?: string;
-		defaultValue: ConfigCatUpdateValueModelInput;
-		/** The targeting rules of the Feature Flag or Setting. */
-		targetingRules?: Array<ConfigCatUpdateTargetingRuleModelInput> | null;
-		/** The user attribute used for percentage evaluation. If not set, it defaults to the `Identifier` user object attribute. */
-		percentageEvaluationAttribute?: string | null;
-	};
-	'settingValuesV2.update': {
-		/** The identifier of the Environment. */
-		environmentId: string;
-		/** The id of the Setting. */
-		settingId: number;
-		/** The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. */
-		reason?: string;
-		/** Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. */
-		bypassApproval?: boolean;
-		/** Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a… */
-		latestVersionId?: string;
-		operations: Array<ConfigCatJsonPatchOperationInput>;
-	};
-	'settingValuesV2.updateMany': {
-		/** The identifier of the Config. */
-		configId: string;
-		/** The identifier of the Environment. */
-		environmentId: string;
-		/** The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. */
-		reason?: string;
-		/** Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission. */
-		bypassApproval?: boolean;
-		/** Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a… */
-		latestVersionId?: string;
-		/** Evaluation descriptors of each updated Feature Flag and Setting. */
-		updateFormulas?: Array<ConfigCatUpdateEvaluationFormulaWithIdModelInput>;
 	};
 	'settings.codeReferences.list': {
 		/** The identifier of the Feature Flag or Setting. */
@@ -3217,6 +3217,15 @@ export type ConfigCatOperationOutputs = {
 	'segments.get': ConfigCatSegmentModel;
 	'segments.list': Array<ConfigCatSegmentListModel>;
 	'segments.update': ConfigCatSegmentModel;
+	'settingFormulas.get': ConfigCatSettingFormulaModel;
+	'settingFormulas.list': ConfigCatConfigSettingFormulasModel;
+	'settingFormulas.replace': ConfigCatSettingFormulaModel;
+	'settingFormulas.update':
+		| ConfigCatSettingFormulaModel
+		| {
+				/** ConfigCat accepted the call; it answered with no body. */ success: true;
+		  };
+	'settingFormulas.updateMany': ConfigCatConfigSettingFormulasModel;
 	'settingValues.get': ConfigCatSettingValueModel;
 	'settingValues.list': ConfigCatConfigSettingValuesModel;
 	'settingValues.replace': ConfigCatSettingValueModel;
@@ -3226,15 +3235,6 @@ export type ConfigCatOperationOutputs = {
 		| {
 				/** ConfigCat accepted the call; it answered with no body. */ success: true;
 		  };
-	'settingValuesV2.get': ConfigCatSettingFormulaModel;
-	'settingValuesV2.list': ConfigCatConfigSettingFormulasModel;
-	'settingValuesV2.replace': ConfigCatSettingFormulaModel;
-	'settingValuesV2.update':
-		| ConfigCatSettingFormulaModel
-		| {
-				/** ConfigCat accepted the call; it answered with no body. */ success: true;
-		  };
-	'settingValuesV2.updateMany': ConfigCatConfigSettingFormulasModel;
 	'settings.codeReferences.list': Array<ConfigCatCodeReferenceModel>;
 	'settings.create': ConfigCatSettingModel;
 	'settings.delete': {

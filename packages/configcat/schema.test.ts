@@ -189,6 +189,7 @@ describe('risk levels (R8)', () => {
 		const overrides = new Map<string, string>([
 			['integrations.get', 'destructive'],
 			['integrations.list', 'destructive'],
+			['organizations.getUsage', 'destructive'],
 			['proxyProfiles.get', 'destructive'],
 			['proxyProfiles.list', 'destructive'],
 			['proxyProfiles.sdkKeys.list', 'destructive'],

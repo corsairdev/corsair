@@ -11,7 +11,7 @@ import {
 	createConfigCatOperation,
 	verifyConfigCatSignature,
 } from './index';
-import { configcatWebhooks } from './webhooks';
+import { configcatWebhooks, setNewest } from './webhooks';
 
 // Hand-written wire cases with literal URLs, bodies and responses. Responses are
 // real ConfigCat answers from the 12-08 live test account (emails replaced);
@@ -93,7 +93,7 @@ it('sends a v2 flag change as a bare JSON Patch array with the reason in the que
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValue(Response.json(FORMULA));
 	await expect(
-		createConfigCatOperation('settingValuesV2.update')(ctx(), {
+		createConfigCatOperation('settingFormulas.update')(ctx(), {
 			environmentId: ENVIRONMENT_ID,
 			settingId: 1019673,
 			reason: 'Turn on for the test environment',
@@ -404,6 +404,66 @@ describe('webhook signatures', () => {
 			plugin: 'configcat',
 			response: { success: false, statusCode: 401 },
 		});
+	});
+
+	it('caps the API lookups a flood of made-up config ids can start, then answers 429 without calling', async () => {
+		clearConfigCatWebhookKeys();
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(
+				async () => new Response('Resource not found', { status: 404 }),
+			);
+		const corsair = createCorsair({ plugins: [configcat({ key: KEY })] });
+		const timestamp = String(Math.floor(Date.now() / 1000));
+		const forged = (n: number) => {
+			const configId = `08df5544-9488-400c-8792-${String(n).padStart(12, '0')}`;
+			const body = JSON.stringify({
+				configId,
+				configName: 'Main Config',
+				environmentId: ENVIRONMENT_ID,
+				environmentName: 'Test Environment',
+				changeNotes: '',
+				changedBy: 'nobody',
+				changeDetails: [],
+			});
+			const id = `9b3d4e5f6a7b8c9d0e1f2a3b4c5d${String(n).padStart(4, '0')}`;
+			const signature = createHmac(
+				'sha256',
+				'configcat_whsk_bm90LWEtcmVhbC1rZXk=',
+			)
+				.update(id + timestamp + body)
+				.digest('base64');
+			return processWebhook(
+				corsair,
+				{
+					'content-type': 'application/json',
+					'x-configcat-webhook-id': id,
+					'x-configcat-webhook-timestamp': timestamp,
+					'x-configcat-webhook-signature-v1': signature,
+				},
+				body,
+			);
+		};
+		const statuses: unknown[] = [];
+		for (let n = 0; n < 25; n++) {
+			const result = await forged(n);
+			statuses.push(
+				(result as { response?: { statusCode?: number } }).response?.statusCode,
+			);
+		}
+		// 20 lookups (one config read each, 404), then refused with no call.
+		expect(fetch).toHaveBeenCalledTimes(20);
+		expect(statuses.slice(0, 20)).toEqual(Array(20).fill(401));
+		expect(statuses.slice(20)).toEqual(Array(5).fill(429));
+	});
+
+	it('drops the oldest cached entry past the cap instead of clearing the cache', () => {
+		const map = new Map<string, number>();
+		for (let n = 0; n < 5; n++) setNewest(map, `k${n}`, n, 3);
+		expect([...map.keys()]).toEqual(['k2', 'k3', 'k4']);
+		setNewest(map, 'k2', 2, 3);
+		setNewest(map, 'k5', 5, 3);
+		expect([...map.keys()]).toEqual(['k4', 'k2', 'k5']);
 	});
 
 	it('verifies two webhooks with different signing keys, read per config with the API key', async () => {

@@ -139,19 +139,19 @@ export const configcatEndpointsNested = {
 		list: op('segments.list'),
 		update: op('segments.update'),
 	},
+	settingFormulas: {
+		get: op('settingFormulas.get'),
+		list: op('settingFormulas.list'),
+		replace: op('settingFormulas.replace'),
+		update: op('settingFormulas.update'),
+		updateMany: op('settingFormulas.updateMany'),
+	},
 	settingValues: {
 		get: op('settingValues.get'),
 		list: op('settingValues.list'),
 		replace: op('settingValues.replace'),
 		replaceMany: op('settingValues.replaceMany'),
 		update: op('settingValues.update'),
-	},
-	settingValuesV2: {
-		get: op('settingValuesV2.get'),
-		list: op('settingValuesV2.list'),
-		replace: op('settingValuesV2.replace'),
-		update: op('settingValuesV2.update'),
-		updateMany: op('settingValuesV2.updateMany'),
 	},
 	settings: {
 		codeReferences: {
@@ -321,6 +321,13 @@ export const configcatEndpointSchemas = {
 	'segments.get': configcatSchemaEntry('segments.get'),
 	'segments.list': configcatSchemaEntry('segments.list'),
 	'segments.update': configcatSchemaEntry('segments.update'),
+	'settingFormulas.get': configcatSchemaEntry('settingFormulas.get'),
+	'settingFormulas.list': configcatSchemaEntry('settingFormulas.list'),
+	'settingFormulas.replace': configcatSchemaEntry('settingFormulas.replace'),
+	'settingFormulas.update': configcatSchemaEntry('settingFormulas.update'),
+	'settingFormulas.updateMany': configcatSchemaEntry(
+		'settingFormulas.updateMany',
+	),
 	'settingValues.get': configcatSchemaEntry('settingValues.get'),
 	'settingValues.list': configcatSchemaEntry('settingValues.list'),
 	'settingValues.replace': configcatSchemaEntry('settingValues.replace'),
@@ -328,13 +335,6 @@ export const configcatEndpointSchemas = {
 		'settingValues.replaceMany',
 	),
 	'settingValues.update': configcatSchemaEntry('settingValues.update'),
-	'settingValuesV2.get': configcatSchemaEntry('settingValuesV2.get'),
-	'settingValuesV2.list': configcatSchemaEntry('settingValuesV2.list'),
-	'settingValuesV2.replace': configcatSchemaEntry('settingValuesV2.replace'),
-	'settingValuesV2.update': configcatSchemaEntry('settingValuesV2.update'),
-	'settingValuesV2.updateMany': configcatSchemaEntry(
-		'settingValuesV2.updateMany',
-	),
 	'settings.codeReferences.list': configcatSchemaEntry(
 		'settings.codeReferences.list',
 	),
@@ -575,9 +575,9 @@ export const configcatEndpointMeta = {
 			'Returns the limitations of an Organization identified by the `organizationId`.',
 	},
 	'organizations.getUsage': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Returns the current usage and quota information for an Organization. You can optionally filter the result by Product using the `productId` query parameter. The response includes monthly aggregate values, detailed request statistics, and quota limits used to monitor consumption and over-limit conditions.',
+			"Returns an organization's usage and quotas: monthly totals, quota limits and over-limit flags, and detailed request statistics (filter them by product with productId). Each detailed statistic names the SDK key its requests came in with, and an SDK key is a secret: anyone holding one can read that config's flag values. The free test organization had no SDK traffic, so whether ConfigCat masks the key there was not seen live.",
 	},
 	'organizations.invitations.list': {
 		riskLevel: 'read',
@@ -627,9 +627,9 @@ export const configcatEndpointMeta = {
 			'Returns the list of the Permission Groups that belongs to the given Product identified by the `productId` parameter, which can be obtained from the List Products endpoint.',
 	},
 	'permissionGroups.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates a Permission Group identified by the `permissionGroupId` parameter.',
+			"Replaces a permission group's name and permissions. Every member of the group gets the new permissions at once, so this widens or narrows access for all of them.",
 	},
 	'products.create': {
 		riskLevel: 'write',
@@ -765,6 +765,31 @@ export const configcatEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Updates a Segment identified by the `segmentId` parameter.',
 	},
+	'settingFormulas.get': {
+		riskLevel: 'read',
+		description:
+			"Returns a flag's value, targeting rules and percentage options in one environment (configs on evaluation version v2).",
+	},
+	'settingFormulas.list': {
+		riskLevel: 'read',
+		description:
+			'Returns the evaluation formulas of every flag in a config, in one environment (configs on evaluation version v2).',
+	},
+	'settingFormulas.replace': {
+		riskLevel: 'destructive',
+		description:
+			"Replaces a flag's evaluation formula (value, targeting rules, percentage options) in one environment (configs on evaluation version v2). Live SDKs serve the new value.",
+	},
+	'settingFormulas.update': {
+		riskLevel: 'destructive',
+		description:
+			"Updates a flag's evaluation formula in one environment with JSON Patch operations (configs on evaluation version v2). Live SDKs serve the new value.",
+	},
+	'settingFormulas.updateMany': {
+		riskLevel: 'destructive',
+		description:
+			'Updates the evaluation formulas of several flags in a config, in one environment (configs on evaluation version v2). Live SDKs serve the new values.',
+	},
 	'settingValues.get': {
 		riskLevel: 'read',
 		description:
@@ -789,31 +814,6 @@ export const configcatEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			"Updates a flag's value and targeting rules in one environment with JSON Patch operations (configs on evaluation version v1). Live SDKs serve the new value.",
-	},
-	'settingValuesV2.get': {
-		riskLevel: 'read',
-		description:
-			"Returns a flag's value, targeting rules and percentage options in one environment (configs on evaluation version v2).",
-	},
-	'settingValuesV2.list': {
-		riskLevel: 'read',
-		description:
-			'Returns the evaluation formulas of every flag in a config, in one environment (configs on evaluation version v2).',
-	},
-	'settingValuesV2.replace': {
-		riskLevel: 'destructive',
-		description:
-			"Replaces a flag's evaluation formula (value, targeting rules, percentage options) in one environment (configs on evaluation version v2). Live SDKs serve the new value.",
-	},
-	'settingValuesV2.update': {
-		riskLevel: 'destructive',
-		description:
-			"Updates a flag's evaluation formula in one environment with JSON Patch operations (configs on evaluation version v2). Live SDKs serve the new value.",
-	},
-	'settingValuesV2.updateMany': {
-		riskLevel: 'destructive',
-		description:
-			'Updates the evaluation formulas of several flags in a config, in one environment (configs on evaluation version v2). Live SDKs serve the new values.',
 	},
 	'settings.codeReferences.list': {
 		riskLevel: 'read',

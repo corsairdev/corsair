@@ -2973,6 +2973,229 @@
       }
     },
     {
+      "id": "settingFormulas.get",
+      "method": "GET",
+      "path": "/v2/environments/{environmentId}/settings/{settingId}/value",
+      "tag": "Feature Flag & Setting values V2",
+      "summary": "Get value",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "environmentId": {
+            "type": "string",
+            "description": "The identifier of the Environment.",
+            "x-corsair-in": "path"
+          },
+          "settingId": {
+            "type": "integer",
+            "description": "The id of the Setting.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["environmentId", "settingId"]
+      },
+      "output": {
+        "$ref": "SettingFormulaModel"
+      }
+    },
+    {
+      "id": "settingFormulas.list",
+      "method": "GET",
+      "path": "/v2/configs/{configId}/environments/{environmentId}/values",
+      "tag": "Feature Flag & Setting values V2",
+      "summary": "Get values",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "configId": {
+            "type": "string",
+            "description": "The identifier of the Config.",
+            "x-corsair-in": "path"
+          },
+          "environmentId": {
+            "type": "string",
+            "description": "The identifier of the Environment.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["configId", "environmentId"]
+      },
+      "output": {
+        "$ref": "ConfigSettingFormulasModel"
+      }
+    },
+    {
+      "id": "settingFormulas.replace",
+      "method": "PUT",
+      "path": "/v2/environments/{environmentId}/settings/{settingId}/value",
+      "tag": "Feature Flag & Setting values V2",
+      "summary": "Replace value",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "environmentId": {
+            "type": "string",
+            "description": "The identifier of the Environment.",
+            "x-corsair-in": "path"
+          },
+          "settingId": {
+            "type": "integer",
+            "description": "The id of the Setting.",
+            "x-corsair-in": "path"
+          },
+          "reason": {
+            "type": "string",
+            "description": "The reason note for the Audit Log if the Product's \"Config changes require a reason\" preference is turned on.",
+            "x-corsair-in": "query"
+          },
+          "bypassApproval": {
+            "type": "boolean",
+            "description": "Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission.",
+            "x-corsair-in": "query"
+          },
+          "latestVersionId": {
+            "type": "string",
+            "description": "Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models.",
+            "x-corsair-in": "query"
+          },
+          "defaultValue": {
+            "$ref": "UpdateValueModel"
+          },
+          "targetingRules": {
+            "type": "array",
+            "items": {
+              "$ref": "UpdateTargetingRuleModel"
+            },
+            "description": "The targeting rules of the Feature Flag or Setting.",
+            "nullable": true
+          },
+          "percentageEvaluationAttribute": {
+            "maxLength": 1000,
+            "type": "string",
+            "description": "The user attribute used for percentage evaluation. If not set, it defaults to the `Identifier` user object attribute.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["environmentId", "settingId", "defaultValue"]
+      },
+      "output": {
+        "$ref": "SettingFormulaModel"
+      }
+    },
+    {
+      "id": "settingFormulas.update",
+      "method": "PATCH",
+      "path": "/v2/environments/{environmentId}/settings/{settingId}/value",
+      "tag": "Feature Flag & Setting values V2",
+      "summary": "Update value",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "bodyField": "operations",
+      "input": {
+        "type": "object",
+        "properties": {
+          "environmentId": {
+            "type": "string",
+            "description": "The identifier of the Environment.",
+            "x-corsair-in": "path"
+          },
+          "settingId": {
+            "type": "integer",
+            "description": "The id of the Setting.",
+            "x-corsair-in": "path"
+          },
+          "reason": {
+            "type": "string",
+            "description": "The reason note for the Audit Log if the Product's \"Config changes require a reason\" preference is turned on.",
+            "x-corsair-in": "query"
+          },
+          "bypassApproval": {
+            "type": "boolean",
+            "description": "Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission.",
+            "x-corsair-in": "query"
+          },
+          "latestVersionId": {
+            "type": "string",
+            "description": "Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models.",
+            "x-corsair-in": "query"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "JsonPatchOperation"
+            },
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["environmentId", "settingId", "operations"]
+      },
+      "output": {
+        "$ref": "SettingFormulaModel"
+      }
+    },
+    {
+      "id": "settingFormulas.updateMany",
+      "method": "POST",
+      "path": "/v2/configs/{configId}/environments/{environmentId}/values",
+      "tag": "Feature Flag & Setting values V2",
+      "summary": "Post values",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "configId": {
+            "type": "string",
+            "description": "The identifier of the Config.",
+            "x-corsair-in": "path"
+          },
+          "environmentId": {
+            "type": "string",
+            "description": "The identifier of the Environment.",
+            "x-corsair-in": "path"
+          },
+          "reason": {
+            "type": "string",
+            "description": "The reason note for the Audit Log if the Product's \"Config changes require a reason\" preference is turned on.",
+            "x-corsair-in": "query"
+          },
+          "bypassApproval": {
+            "type": "boolean",
+            "description": "Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission.",
+            "x-corsair-in": "query"
+          },
+          "latestVersionId": {
+            "type": "string",
+            "description": "Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models.",
+            "x-corsair-in": "query"
+          },
+          "updateFormulas": {
+            "type": "array",
+            "items": {
+              "$ref": "UpdateEvaluationFormulaWithIdModel"
+            },
+            "description": "Evaluation descriptors of each updated Feature Flag and Setting."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["configId", "environmentId"]
+      },
+      "output": {
+        "$ref": "ConfigSettingFormulasModel"
+      }
+    },
+    {
       "id": "settingValues.get",
       "method": "GET",
       "path": "/v1/environments/{environmentId}/settings/{settingId}/value",
@@ -3168,229 +3391,6 @@
       },
       "output": {
         "$ref": "SettingValueModel"
-      }
-    },
-    {
-      "id": "settingValuesV2.get",
-      "method": "GET",
-      "path": "/v2/environments/{environmentId}/settings/{settingId}/value",
-      "tag": "Feature Flag & Setting values V2",
-      "summary": "Get value",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "environmentId": {
-            "type": "string",
-            "description": "The identifier of the Environment.",
-            "x-corsair-in": "path"
-          },
-          "settingId": {
-            "type": "integer",
-            "description": "The id of the Setting.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["environmentId", "settingId"]
-      },
-      "output": {
-        "$ref": "SettingFormulaModel"
-      }
-    },
-    {
-      "id": "settingValuesV2.list",
-      "method": "GET",
-      "path": "/v2/configs/{configId}/environments/{environmentId}/values",
-      "tag": "Feature Flag & Setting values V2",
-      "summary": "Get values",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "configId": {
-            "type": "string",
-            "description": "The identifier of the Config.",
-            "x-corsair-in": "path"
-          },
-          "environmentId": {
-            "type": "string",
-            "description": "The identifier of the Environment.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["configId", "environmentId"]
-      },
-      "output": {
-        "$ref": "ConfigSettingFormulasModel"
-      }
-    },
-    {
-      "id": "settingValuesV2.replace",
-      "method": "PUT",
-      "path": "/v2/environments/{environmentId}/settings/{settingId}/value",
-      "tag": "Feature Flag & Setting values V2",
-      "summary": "Replace value",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "environmentId": {
-            "type": "string",
-            "description": "The identifier of the Environment.",
-            "x-corsair-in": "path"
-          },
-          "settingId": {
-            "type": "integer",
-            "description": "The id of the Setting.",
-            "x-corsair-in": "path"
-          },
-          "reason": {
-            "type": "string",
-            "description": "The reason note for the Audit Log if the Product's \"Config changes require a reason\" preference is turned on.",
-            "x-corsair-in": "query"
-          },
-          "bypassApproval": {
-            "type": "boolean",
-            "description": "Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission.",
-            "x-corsair-in": "query"
-          },
-          "latestVersionId": {
-            "type": "string",
-            "description": "Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models.",
-            "x-corsair-in": "query"
-          },
-          "defaultValue": {
-            "$ref": "UpdateValueModel"
-          },
-          "targetingRules": {
-            "type": "array",
-            "items": {
-              "$ref": "UpdateTargetingRuleModel"
-            },
-            "description": "The targeting rules of the Feature Flag or Setting.",
-            "nullable": true
-          },
-          "percentageEvaluationAttribute": {
-            "maxLength": 1000,
-            "type": "string",
-            "description": "The user attribute used for percentage evaluation. If not set, it defaults to the `Identifier` user object attribute.",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false,
-        "required": ["environmentId", "settingId", "defaultValue"]
-      },
-      "output": {
-        "$ref": "SettingFormulaModel"
-      }
-    },
-    {
-      "id": "settingValuesV2.update",
-      "method": "PATCH",
-      "path": "/v2/environments/{environmentId}/settings/{settingId}/value",
-      "tag": "Feature Flag & Setting values V2",
-      "summary": "Update value",
-      "request": "json",
-      "response": "json",
-      "emptyOk": true,
-      "bodyField": "operations",
-      "input": {
-        "type": "object",
-        "properties": {
-          "environmentId": {
-            "type": "string",
-            "description": "The identifier of the Environment.",
-            "x-corsair-in": "path"
-          },
-          "settingId": {
-            "type": "integer",
-            "description": "The id of the Setting.",
-            "x-corsair-in": "path"
-          },
-          "reason": {
-            "type": "string",
-            "description": "The reason note for the Audit Log if the Product's \"Config changes require a reason\" preference is turned on.",
-            "x-corsair-in": "query"
-          },
-          "bypassApproval": {
-            "type": "boolean",
-            "description": "Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission.",
-            "x-corsair-in": "query"
-          },
-          "latestVersionId": {
-            "type": "string",
-            "description": "Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models.",
-            "x-corsair-in": "query"
-          },
-          "operations": {
-            "type": "array",
-            "items": {
-              "$ref": "JsonPatchOperation"
-            },
-            "x-corsair-in": "rawBody"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["environmentId", "settingId", "operations"]
-      },
-      "output": {
-        "$ref": "SettingFormulaModel"
-      }
-    },
-    {
-      "id": "settingValuesV2.updateMany",
-      "method": "POST",
-      "path": "/v2/configs/{configId}/environments/{environmentId}/values",
-      "tag": "Feature Flag & Setting values V2",
-      "summary": "Post values",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "configId": {
-            "type": "string",
-            "description": "The identifier of the Config.",
-            "x-corsair-in": "path"
-          },
-          "environmentId": {
-            "type": "string",
-            "description": "The identifier of the Environment.",
-            "x-corsair-in": "path"
-          },
-          "reason": {
-            "type": "string",
-            "description": "The reason note for the Audit Log if the Product's \"Config changes require a reason\" preference is turned on.",
-            "x-corsair-in": "query"
-          },
-          "bypassApproval": {
-            "type": "boolean",
-            "description": "Whether to bypass the approval process and directly apply the change. This is only applicable for users with bypass approval permission.",
-            "x-corsair-in": "query"
-          },
-          "latestVersionId": {
-            "type": "string",
-            "description": "Optional. The version identifier of the last change made to the Feature Flag or Setting in the Environment. It can be used to make sure concurrent updates are not overwriting each other. If provided and the version identifier does not match the current version, the update will be rejected with a 409 Conflict response. The latest version id can be acquired from the `LastVersionId` property of the response models.",
-            "x-corsair-in": "query"
-          },
-          "updateFormulas": {
-            "type": "array",
-            "items": {
-              "$ref": "UpdateEvaluationFormulaWithIdModel"
-            },
-            "description": "Evaluation descriptors of each updated Feature Flag and Setting."
-          }
-        },
-        "additionalProperties": false,
-        "required": ["configId", "environmentId"]
-      },
-      "output": {
-        "$ref": "ConfigSettingFormulasModel"
       }
     },
     {
