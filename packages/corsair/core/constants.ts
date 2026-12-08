@@ -503,6 +503,7 @@ export const BaseProviders = [
 	'loomio',
 	'loops',
 	'loyverse',
+	'lucid',
 	'lusha',
 	'magichour',
 	'magicpatterns',
@@ -1429,6 +1430,7 @@ export const ProviderDisplayNames = {
 	loomio: 'Loomio',
 	loops: 'Loops',
 	loyverse: 'Loyverse',
+	lucid: 'Lucid',
 	magichour: 'Magic Hour',
 	magicpatterns: 'Magic Patterns',
 	lusha: 'Lusha',
@@ -2362,6 +2364,7 @@ export type AllProviders =
 	| 'loomio'
 	| 'loops'
 	| 'loyverse'
+	| 'lucid'
 	| 'magichour'
 	| 'magicpatterns'
 	| 'lusha'
