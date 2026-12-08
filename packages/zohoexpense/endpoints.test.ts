@@ -408,6 +408,26 @@ describe('errors', () => {
 		expect(clean.status).toBe(422);
 	});
 
+	it('scrubs a large provider response that repeats a submitted value', () => {
+		const reference = 'receipt-asset-285';
+		const message = `Invalid receipt: ${reference.repeat(150_000)}`;
+		const error = new ApiError(
+			{ method: 'POST', url: '/receipts', body: { reference } },
+			{
+				url: `${ZOHOEXPENSE_API_BASE}/receipts`,
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: { message },
+			},
+			'Bad Request',
+		);
+		const clean = withoutRequestData(error, KEY);
+		expect(clean.status).toBe(400);
+		expect(clean.message).toContain('Invalid receipt: [REDACTED]');
+		expect(clean.message.includes(reference)).toBe(false);
+	});
+
 	it('scrubs file names and map keys the caller chose', () => {
 		const form = new FormData();
 		form.append('note', 'quarterly plan');

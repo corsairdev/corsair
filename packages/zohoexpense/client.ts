@@ -836,14 +836,18 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
 		const matches = [
-			...value.matchAll(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi),
+			...value.matchAll(
+				/\b[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,253}\.[A-Z]{2,63}\b/gi,
+			),
 		];
 		for (const item of sent) {
 			const escaped = escapeRegExp(item.text);
 			const pattern = item.wholeWord
 				? `(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9])`
 				: escaped;
-			matches.push(...value.matchAll(new RegExp(pattern, 'g')));
+			for (const match of value.matchAll(new RegExp(pattern, 'g'))) {
+				matches.push(match);
+			}
 		}
 		const spans = matches.map((match) => ({
 			start: match.index ?? 0,

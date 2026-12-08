@@ -892,13 +892,13 @@ export const zohoexpenseEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Record a reimbursement for one expense report. Use the optional date, amount, currency, notes and reference to describe the payment.',
+			'Record a reimbursement for one approved report with an account that has reimbursement permission. Offline reimbursements that require an account_id are unsupported.',
 	},
 	'reports.reimburseMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Record reimbursements for a comma-separated list of report IDs. You can include the reimbursement date and reference.',
+			'Record reimbursements for approved report IDs with an account that has reimbursement permission. Offline reimbursements that require an account_id are unsupported.',
 	},
 	'reports.reject': {
 		riskLevel: 'destructive',
