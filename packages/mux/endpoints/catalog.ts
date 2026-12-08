@@ -830,7 +830,7 @@ export const muxEndpointMeta = {
 		description: 'Enable a live stream.',
 	},
 	'liveStreams.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Retrieve a live stream.',
 	},
 	'liveStreams.getPlaybackId': {
@@ -838,11 +838,11 @@ export const muxEndpointMeta = {
 		description: 'Retrieve a live stream playback ID.',
 	},
 	'liveStreams.getSimulcastTarget': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Retrieve a live stream simulcast target.',
 	},
 	'liveStreams.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Lists the live streams that currently exist in the current environment.',
 	},
@@ -857,19 +857,19 @@ export const muxEndpointMeta = {
 		description: 'Signal a live stream is finished.',
 	},
 	'liveStreams.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a live stream.',
 	},
 	'liveStreams.updateEmbeddedSubtitles': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: "Update a live stream's embedded subtitles.",
 	},
 	'liveStreams.updateGeneratedSubtitles': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: "Update a live stream's generated subtitles.",
 	},
 	'liveStreams.updateNewAssetSettingsStaticRenditions': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update live stream static renditions for new assets.',
 	},
 	'metrics.getTimeseriesData': {
@@ -956,7 +956,7 @@ export const muxEndpointMeta = {
 		description: 'Update the User Agent Restriction.',
 	},
 	'signingKeys.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a signing key.',
 	},
 	'signingKeys.delete': {
@@ -1062,7 +1062,7 @@ export const muxEndpointMeta = {
 			'Returns a list of video views which match the filters and have a `view_end` within the specified timeframe.',
 	},
 	'webhooks.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Creates a new webhook for the current environment.',
 	},
 	'webhooks.delete': {

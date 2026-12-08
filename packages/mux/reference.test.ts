@@ -148,6 +148,13 @@ it.each(Object.keys(muxEventTypes) as (keyof typeof muxEventTypes)[])(
 		await expect(
 			handler.handler(ctx, { rawBody, payload, headers }),
 		).resolves.toEqual({ success: true, data: payload });
+		const deliveredFromHub = await handler.handler({} as MuxContext, {
+			hubVerified: true,
+			headers: {},
+			payload: payload,
+		});
+		expect(deliveredFromHub).toMatchObject({ success: true, data: payload });
+		expect(deliveredFromHub?.statusCode ?? 200).toBe(200);
 		await expect(
 			handler.handler(ctx, { rawBody: rawBody + ' ', payload, headers }),
 		).resolves.toMatchObject({ success: false, statusCode: 401 });

@@ -130,6 +130,7 @@ export function mux<const T extends MuxPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: MuxKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
 				const secret =
 					ctx.tenantId === 'default' && options.webhookSecret
@@ -138,7 +139,7 @@ export function mux<const T extends MuxPluginOptions>(
 				if (!secret) throw new AuthMissingError('mux', 'webhook_signature');
 				return secret;
 			}
-			if (options.key) return options.key;
+			if (isDefaultTenant && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

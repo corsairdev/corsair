@@ -94,16 +94,16 @@ pnpm add @corsair-dev/mux
 | `liveStreams.deleteSimulcastTarget` | `mux.api.liveStreams.deleteSimulcastTarget` | `destructive` | Delete a live stream simulcast target. |
 | `liveStreams.disable` | `mux.api.liveStreams.disable` | `destructive` | Disable a live stream. |
 | `liveStreams.enable` | `mux.api.liveStreams.enable` | `destructive` | Enable a live stream. |
-| `liveStreams.get` | `mux.api.liveStreams.get` | `read` | Retrieve a live stream. |
+| `liveStreams.get` | `mux.api.liveStreams.get` | `destructive` | Retrieve a live stream. |
 | `liveStreams.getPlaybackId` | `mux.api.liveStreams.getPlaybackId` | `read` | Retrieve a live stream playback ID. |
-| `liveStreams.getSimulcastTarget` | `mux.api.liveStreams.getSimulcastTarget` | `read` | Retrieve a live stream simulcast target. |
-| `liveStreams.list` | `mux.api.liveStreams.list` | `read` | Lists the live streams that currently exist in the current environment. |
+| `liveStreams.getSimulcastTarget` | `mux.api.liveStreams.getSimulcastTarget` | `destructive` | Retrieve a live stream simulcast target. |
+| `liveStreams.list` | `mux.api.liveStreams.list` | `destructive` | Lists the live streams that currently exist in the current environment. |
 | `liveStreams.resetStreamKey` | `mux.api.liveStreams.resetStreamKey` | `destructive` | Reset a live stream's stream key. |
 | `liveStreams.signalComplete` | `mux.api.liveStreams.signalComplete` | `destructive` | Signal a live stream is finished. |
-| `liveStreams.update` | `mux.api.liveStreams.update` | `write` | Update a live stream. |
-| `liveStreams.updateEmbeddedSubtitles` | `mux.api.liveStreams.updateEmbeddedSubtitles` | `write` | Update a live stream's embedded subtitles. |
-| `liveStreams.updateGeneratedSubtitles` | `mux.api.liveStreams.updateGeneratedSubtitles` | `write` | Update a live stream's generated subtitles. |
-| `liveStreams.updateNewAssetSettingsStaticRenditions` | `mux.api.liveStreams.updateNewAssetSettingsStaticRenditions` | `write` | Update live stream static renditions for new assets. |
+| `liveStreams.update` | `mux.api.liveStreams.update` | `destructive` | Update a live stream. |
+| `liveStreams.updateEmbeddedSubtitles` | `mux.api.liveStreams.updateEmbeddedSubtitles` | `destructive` | Update a live stream's embedded subtitles. |
+| `liveStreams.updateGeneratedSubtitles` | `mux.api.liveStreams.updateGeneratedSubtitles` | `destructive` | Update a live stream's generated subtitles. |
+| `liveStreams.updateNewAssetSettingsStaticRenditions` | `mux.api.liveStreams.updateNewAssetSettingsStaticRenditions` | `destructive` | Update live stream static renditions for new assets. |
 | `metrics.getTimeseriesData` | `mux.api.metrics.getTimeseriesData` | `read` | Get metric timeseries data. |
 | `metrics.listAllMetricValues` | `mux.api.metrics.listAllMetricValues` | `read` | List all metric values. |
 | `metrics.listBreakdownValues` | `mux.api.metrics.listBreakdownValues` | `read` | List breakdown values. |
@@ -124,7 +124,7 @@ pnpm add @corsair-dev/mux
 | `playbackRestrictions.list` | `mux.api.playbackRestrictions.list` | `read` | List Playback Restrictions. |
 | `playbackRestrictions.updateReferrerDomainRestriction` | `mux.api.playbackRestrictions.updateReferrerDomainRestriction` | `write` | Update the Referrer Playback Restriction. |
 | `playbackRestrictions.updateUserAgentRestriction` | `mux.api.playbackRestrictions.updateUserAgentRestriction` | `write` | Update the User Agent Restriction. |
-| `signingKeys.create` | `mux.api.signingKeys.create` | `write` | Create a signing key. |
+| `signingKeys.create` | `mux.api.signingKeys.create` | `destructive` | Create a signing key. |
 | `signingKeys.delete` | `mux.api.signingKeys.delete` | `destructive` | Delete a signing key. |
 | `signingKeys.get` | `mux.api.signingKeys.get` | `read` | Retrieve a signing key. |
 | `signingKeys.list` | `mux.api.signingKeys.list` | `read` | Returns a list of signing keys. |
@@ -149,7 +149,7 @@ pnpm add @corsair-dev/mux
 | `utilities.getWhoami` | `mux.api.utilities.getWhoami` | `read` | Retrieve information about your current access token. |
 | `videoViews.get` | `mux.api.videoViews.get` | `read` | Returns the details of a video view. |
 | `videoViews.list` | `mux.api.videoViews.list` | `read` | Returns a list of video views which match the filters and have a `view_end` within the specified timeframe. |
-| `webhooks.create` | `mux.api.webhooks.create` | `write` | Creates a new webhook for the current environment. |
+| `webhooks.create` | `mux.api.webhooks.create` | `destructive` | Creates a new webhook for the current environment. |
 | `webhooks.delete` | `mux.api.webhooks.delete` | `destructive` | Deletes an existing webhook. |
 | `webhooks.get` | `mux.api.webhooks.get` | `read` | Retrieves the details of a webhook that has previously been created. |
 | `webhooks.list` | `mux.api.webhooks.list` | `read` | Returns a list of webhooks configured for the current environment, sorted by creation time with the most recently created first. |

@@ -96,7 +96,10 @@ function handlerFor(type: string): Handler {
 			}
 			let body: unknown;
 			try {
-				body = JSON.parse(request.rawBody ?? '');
+				body =
+					request.rawBody === undefined
+						? request.payload
+						: JSON.parse(request.rawBody);
 			} catch {
 				return {
 					success: false,
