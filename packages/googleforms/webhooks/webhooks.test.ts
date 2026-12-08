@@ -91,6 +91,7 @@ describe('Google Forms authenticated Pub/Sub delivery', () => {
 		);
 		expect(await handler.handler(ctx, { headers, payload })).toEqual({
 			success: true,
+			statusCode: 200,
 			data: payload,
 		});
 		expect(
@@ -125,7 +126,7 @@ describe('Google Forms authenticated Pub/Sub delivery', () => {
 				headers: { authorization: `Bearer ${rotated}` },
 				payload,
 			}),
-		).toEqual({ success: true, data: payload });
+		).toEqual({ success: true, statusCode: 200, data: payload });
 		expect(fetchKeys).toHaveBeenCalledTimes(1);
 		const invalid = rotated.replace(/\.[^.]+$/, '.invalid');
 		expect(
@@ -151,5 +152,42 @@ describe('Google Forms authenticated Pub/Sub delivery', () => {
 				payload: delivery,
 			}),
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
+	});
+});
+
+it('accepts both Hub-verified event types without a local verifier', async () => {
+	const { schemaChanged, responsesChanged } = webhooks.forms;
+	const ctx = { options: {}, tenantId: 'forms-tenant' } as Parameters<
+		typeof schemaChanged.handler
+	>[0];
+	const schemaPayload = { message, subscription: pubsub.subscription };
+	const responsesPayload = {
+		...schemaPayload,
+		message: {
+			...message,
+			attributes: { ...message.attributes, eventType: 'RESPONSES' as const },
+		},
+	};
+	await expect(
+		schemaChanged.handler(ctx, {
+			headers: {},
+			payload: schemaPayload,
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({
+		success: true,
+		statusCode: 200,
+		data: schemaPayload,
+	});
+	await expect(
+		responsesChanged.handler(ctx, {
+			headers: {},
+			payload: responsesPayload,
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({
+		success: true,
+		statusCode: 200,
+		data: responsesPayload,
 	});
 });

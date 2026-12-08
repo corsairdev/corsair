@@ -76,7 +76,7 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 function reasonCode(value: unknown): string | undefined {
-	// Google's status and ErrorInfo reason are symbolic codes. Free-form messages and metadata can echo request data.
+	// Google's status and ErrorInfo reason are symbolic codes.
 	return typeof value === 'string' && /^[A-Za-z][A-Za-z0-9_]{1,79}$/.test(value)
 		? value
 		: undefined;
@@ -126,9 +126,77 @@ export function isGoogleQuotaError(error: ApiError) {
 	);
 }
 
-function sanitize(error: unknown) {
+function diagnosticMessage(value: unknown, sent: unknown[]) {
+	const message = record(value).message;
+	if (typeof message !== 'string') return undefined;
+
+	const echoes = new Set<string>();
+	function collect(input: unknown) {
+		if (typeof input === 'string' && input.length > 1) {
+			echoes.add(input);
+			echoes.add(JSON.stringify(input).slice(1, -1));
+			echoes.add(encodeURIComponent(input.toWellFormed()));
+		} else if (Array.isArray(input)) {
+			input.forEach(collect);
+		} else if (input && Object.getPrototypeOf(input) === Object.prototype) {
+			Object.values(input).forEach(collect);
+		}
+	}
+	sent.forEach(collect);
+
+	const escaped = [...echoes]
+		.filter((echo) => echo.length <= message.length)
+		.sort((a, b) => b.length - a.length)
+		.map((echo) => echo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+	const privateValues = [
+		String.raw`[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}`,
+		String.raw`\bBearer\s+[\w.~+/-]+=*`,
+		...escaped,
+	];
+	return (
+		message
+			.replace(new RegExp(privateValues.join('|'), 'gi'), '[redacted]')
+			.replace(/[\u0000-\u001f\u007f]/g, ' ')
+			.trim()
+			.slice(0, 500) || undefined
+	);
+}
+
+export function googleErrorDescription(
+	value: unknown,
+	sent: unknown[],
+	httpStatus?: number,
+) {
+	const code = record(value).code;
+	return [
+		typeof code === 'number' && code !== httpStatus ? String(code) : undefined,
+		googleErrorReason(value),
+		diagnosticMessage(value, sent),
+	]
+		.filter(Boolean)
+		.join(': ');
+}
+
+function sanitize(
+	error: unknown,
+	key: string,
+	options: ApiRequestOptions,
+	sentArgs?: unknown,
+) {
 	if (!(error instanceof ApiError)) return error;
-	const reason = googleErrorReason(record(error.body).error);
+	const reason = googleErrorDescription(
+		record(error.body).error,
+		[
+			key,
+			options.url,
+			sentArgs,
+			options.path,
+			options.query,
+			options.headers,
+			options.body,
+		],
+		error.status,
+	);
 	const requestInfo = { method: error.request.method, url: '/' };
 	const window = exhaustedQuota(error)
 		? ' (daily or monthly quota exhausted)'
@@ -157,6 +225,7 @@ export async function sendRequest(
 	ctx: RequestContext,
 	options: ApiRequestOptions,
 	timeout?: number,
+	sentArgs?: unknown,
 ): Promise<unknown> {
 	if (!ctx.key) throw new AuthMissingError('googleforms', 'oauth_2');
 	try {
@@ -167,7 +236,7 @@ export async function sendRequest(
 			error.status !== 401 ||
 			!ctx._refreshAuth
 		) {
-			throw sanitize(error);
+			throw sanitize(error, ctx.key, options, sentArgs);
 		}
 		try {
 			ctx.key = await ctx._refreshAuth();
@@ -189,7 +258,7 @@ export async function sendRequest(
 		try {
 			return await send(base, ctx.key, options, timeout);
 		} catch (retryError) {
-			throw sanitize(retryError);
+			throw sanitize(retryError, ctx.key, options, sentArgs);
 		}
 	}
 }

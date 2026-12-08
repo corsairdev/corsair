@@ -49,28 +49,34 @@ function createWebhook<Type extends 'SCHEMA' | 'RESPONSES'>(
 		match: (request) => schema.safeParse(readPayload(request)).success,
 		handler: async (ctx, request) => {
 			const event = schema.safeParse(request.payload);
-			const expected =
-				event.success &&
-				(await ctx.options.pubsub?.(ctx.tenantId, event.data.subscription));
-			if (
-				!event.success ||
-				!expected ||
-				event.data.subscription !== expected.subscription
-			) {
+			if (!event.success) {
 				return {
 					success: false,
 					statusCode: 400,
 					error: 'Invalid Google Forms webhook delivery',
 				};
 			}
-			if (!(await verifyPubSub(request.headers, expected))) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid Pub/Sub identity',
-				};
+			if (!request.hubVerified) {
+				const expected = await ctx.options.pubsub?.(
+					ctx.tenantId,
+					event.data.subscription,
+				);
+				if (!expected || event.data.subscription !== expected.subscription) {
+					return {
+						success: false,
+						statusCode: 400,
+						error: 'Invalid Google Forms webhook delivery',
+					};
+				}
+				if (!(await verifyPubSub(request.headers, expected))) {
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'Invalid Pub/Sub identity',
+					};
+				}
 			}
-			return { success: true, data: event.data };
+			return { success: true, statusCode: 200, data: event.data };
 		},
 	};
 }
