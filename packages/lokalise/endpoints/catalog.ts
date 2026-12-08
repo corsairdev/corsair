@@ -63,13 +63,9 @@ export const lokaliseEndpointsNested = {
 		},
 		files: {
 			delete: op('projects.files.delete'),
+			download: op('projects.files.download'),
+			downloadAsync: op('projects.files.downloadAsync'),
 			list: op('projects.files.list'),
-		},
-		filesAsyncDownload: {
-			create: op('projects.filesAsyncDownload.create'),
-		},
-		filesDownload: {
-			create: op('projects.filesDownload.create'),
 		},
 		filesUpload: {
 			create: op('projects.filesUpload.create'),
@@ -157,10 +153,8 @@ export const lokaliseEndpointsNested = {
 			delete: op('projects.webhooks.delete'),
 			get: op('projects.webhooks.get'),
 			list: op('projects.webhooks.list'),
+			regenerateSecret: op('projects.webhooks.regenerateSecret'),
 			replace: op('projects.webhooks.replace'),
-		},
-		webhooksSecretRegenerate: {
-			update: op('projects.webhooksSecretRegenerate.update'),
 		},
 	},
 	system: {
@@ -292,12 +286,10 @@ export const lokaliseEndpointSchemas = {
 	'projects.empty.replace': lokaliseSchemaEntry('projects.empty.replace'),
 	'projects.files.delete': lokaliseSchemaEntry('projects.files.delete'),
 	'projects.files.list': lokaliseSchemaEntry('projects.files.list'),
-	'projects.filesAsyncDownload.create': lokaliseSchemaEntry(
-		'projects.filesAsyncDownload.create',
+	'projects.files.downloadAsync': lokaliseSchemaEntry(
+		'projects.files.downloadAsync',
 	),
-	'projects.filesDownload.create': lokaliseSchemaEntry(
-		'projects.filesDownload.create',
-	),
+	'projects.files.download': lokaliseSchemaEntry('projects.files.download'),
 	'projects.filesUpload.create': lokaliseSchemaEntry(
 		'projects.filesUpload.create',
 	),
@@ -396,8 +388,8 @@ export const lokaliseEndpointSchemas = {
 	'projects.webhooks.get': lokaliseSchemaEntry('projects.webhooks.get'),
 	'projects.webhooks.list': lokaliseSchemaEntry('projects.webhooks.list'),
 	'projects.webhooks.replace': lokaliseSchemaEntry('projects.webhooks.replace'),
-	'projects.webhooksSecretRegenerate.update': lokaliseSchemaEntry(
-		'projects.webhooksSecretRegenerate.update',
+	'projects.webhooks.regenerateSecret': lokaliseSchemaEntry(
+		'projects.webhooks.regenerateSecret',
 	),
 	'system.languages.list': lokaliseSchemaEntry('system.languages.list'),
 	'teams.billingDetails.create': lokaliseSchemaEntry(
@@ -602,11 +594,11 @@ export const lokaliseEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List all files (GET /projects/{project_id}/files).',
 	},
-	'projects.filesAsyncDownload.create': {
+	'projects.files.downloadAsync': {
 		riskLevel: 'write',
 		description: 'Download files (Async).',
 	},
-	'projects.filesDownload.create': {
+	'projects.files.download': {
 		riskLevel: 'write',
 		description: 'Download files (POST /projects/{project_id}/files/download).',
 	},
@@ -850,12 +842,12 @@ export const lokaliseEndpointMeta = {
 			'Delete a webhook (DELETE /projects/{project_id}/webhooks/{webhook_id}).',
 	},
 	'projects.webhooks.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Retrieve a webhook (GET /projects/{project_id}/webhooks/{webhook_id}).',
 	},
 	'projects.webhooks.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List all webhooks (GET /projects/{project_id}/webhooks).',
 	},
 	'projects.webhooks.replace': {
@@ -863,7 +855,7 @@ export const lokaliseEndpointMeta = {
 		description:
 			'Update a webhook (PUT /projects/{project_id}/webhooks/{webhook_id}).',
 	},
-	'projects.webhooksSecretRegenerate.update': {
+	'projects.webhooks.regenerateSecret': {
 		riskLevel: 'destructive',
 		description: 'Regenerate a webhook secret.',
 	},

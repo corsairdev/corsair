@@ -46,8 +46,8 @@ export const LOKALISE_OPERATION_IDS = [
 	'projects.empty.replace',
 	'projects.files.delete',
 	'projects.files.list',
-	'projects.filesAsyncDownload.create',
-	'projects.filesDownload.create',
+	'projects.files.downloadAsync',
+	'projects.files.download',
 	'projects.filesUpload.create',
 	'projects.get',
 	'projects.glossaryTerms.create',
@@ -104,7 +104,7 @@ export const LOKALISE_OPERATION_IDS = [
 	'projects.webhooks.get',
 	'projects.webhooks.list',
 	'projects.webhooks.replace',
-	'projects.webhooksSecretRegenerate.update',
+	'projects.webhooks.regenerateSecret',
 	'system.languages.list',
 	'teams.billingDetails.create',
 	'teams.billingDetails.get',
@@ -1710,7 +1710,7 @@ export type LokaliseOperationInputs = {
 		/** Return results starting from this page. */
 		page?: number;
 	};
-	'projects.filesAsyncDownload.create': {
+	'projects.files.downloadAsync': {
 		/** A unique project identifier */
 		project_id: string;
 		/** File format (e.g. json, strings, xml). Must be file extension of any of the file formats we support. May also be <code>ios_sdk</code> or <code>android_sdk</code> for respective OTA SDK bundles. */
@@ -1825,7 +1825,7 @@ export type LokaliseOperationInputs = {
 		/** (ARB export only). Export the minimum required structure for use in production. Don't include metadata such as context, comments and screenshots. */
 		compact?: boolean;
 	};
-	'projects.filesDownload.create': {
+	'projects.files.download': {
 		/** A unique project identifier */
 		project_id: string;
 		/** File format (e.g. json, strings, xml). Must be file extension of any of the file formats we support. May also be <code>ios_sdk</code> or <code>android_sdk</code> for respective OTA SDK bundles. */
@@ -2874,7 +2874,7 @@ export type LokaliseOperationInputs = {
 			lang_iso_codes?: Array<string>;
 		}>;
 	};
-	'projects.webhooksSecretRegenerate.update': {
+	'projects.webhooks.regenerateSecret': {
 		/** A unique project identifier */
 		project_id: string;
 		/** A unique identifier of the webhook. */
@@ -3380,10 +3380,10 @@ export type LokaliseOperationOutputs = {
 		project_id?: string | null;
 		files?: Array<LokaliseFiles> | null;
 	};
-	'projects.filesAsyncDownload.create': {
+	'projects.files.downloadAsync': {
 		process_id?: string | null;
 	};
-	'projects.filesDownload.create': {
+	'projects.files.download': {
 		project_id?: string | null;
 		bundle_url?: string | null;
 	};
@@ -3734,7 +3734,7 @@ export type LokaliseOperationOutputs = {
 		project_id?: string | null;
 		webhook?: LokaliseWebhooks | null;
 	};
-	'projects.webhooksSecretRegenerate.update': {
+	'projects.webhooks.regenerateSecret': {
 		project_id?: string | null;
 		secret?: string | null;
 	};

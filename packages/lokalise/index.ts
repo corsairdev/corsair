@@ -146,21 +146,23 @@ export function lokalise<const T extends LokalisePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: LokaliseKeyBuilderContext, source) => {
+			const tenantOptions: LokalisePluginOptions =
+				ctx.tenantId === undefined || ctx.tenantId === 'default' ? options : {};
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (tenantOptions.webhookSecret) return tenantOptions.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
 				return secret ?? '';
 			}
-			if (options.key) {
+			if (tenantOptions.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveLokaliseTarget({
-					key: options.key,
-					options,
+					key: tenantOptions.key,
+					options: tenantOptions,
 					keys: ctx.keys,
 				});
-				return options.key;
+				return tenantOptions.key;
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
@@ -168,8 +170,12 @@ export function lokalise<const T extends LokalisePluginOptions>(
 			if (!storedKey) throw new AuthMissingError('lokalise', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkLokaliseStoredPairing(options, ctx.keys);
-			await resolveLokaliseTarget({ key: storedKey, options, keys: ctx.keys });
+			await checkLokaliseStoredPairing(tenantOptions, ctx.keys);
+			await resolveLokaliseTarget({
+				key: storedKey,
+				options: tenantOptions,
+				keys: ctx.keys,
+			});
 			return storedKey;
 		},
 	} satisfies InternalLokalisePlugin;

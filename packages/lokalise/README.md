@@ -42,9 +42,9 @@ pnpm add @corsair-dev/lokalise
 | `projects.delete` | `lokalise.api.projects.delete` | `destructive` | Delete a project (DELETE /projects/{project_id}). |
 | `projects.empty.replace` | `lokalise.api.projects.empty.replace` | `destructive` | Empty a project (PUT /projects/{project_id}/empty). |
 | `projects.files.delete` | `lokalise.api.projects.files.delete` | `destructive` | Delete a file (DELETE /projects/{project_id}/files/{file_id}). |
+| `projects.files.download` | `lokalise.api.projects.files.download` | `write` | Download files (POST /projects/{project_id}/files/download). |
+| `projects.files.downloadAsync` | `lokalise.api.projects.files.downloadAsync` | `write` | Download files (Async). |
 | `projects.files.list` | `lokalise.api.projects.files.list` | `read` | List all files (GET /projects/{project_id}/files). |
-| `projects.filesAsyncDownload.create` | `lokalise.api.projects.filesAsyncDownload.create` | `write` | Download files (Async). |
-| `projects.filesDownload.create` | `lokalise.api.projects.filesDownload.create` | `write` | Download files (POST /projects/{project_id}/files/download). |
 | `projects.filesUpload.create` | `lokalise.api.projects.filesUpload.create` | `destructive` | Upload a file (POST /projects/{project_id}/files/upload). |
 | `projects.get` | `lokalise.api.projects.get` | `read` | Retrieve a project (GET /projects/{project_id}). |
 | `projects.glossaryTerms.create` | `lokalise.api.projects.glossaryTerms.create` | `write` | Create glossary terms. |
@@ -98,10 +98,10 @@ pnpm add @corsair-dev/lokalise
 | `projects.translations.replace` | `lokalise.api.projects.translations.replace` | `write` | Update a translation. |
 | `projects.webhooks.create` | `lokalise.api.projects.webhooks.create` | `write` | Create a webhook (POST /projects/{project_id}/webhooks). |
 | `projects.webhooks.delete` | `lokalise.api.projects.webhooks.delete` | `destructive` | Delete a webhook (DELETE /projects/{project_id}/webhooks/{webhook_id}). |
-| `projects.webhooks.get` | `lokalise.api.projects.webhooks.get` | `read` | Retrieve a webhook (GET /projects/{project_id}/webhooks/{webhook_id}). |
-| `projects.webhooks.list` | `lokalise.api.projects.webhooks.list` | `read` | List all webhooks (GET /projects/{project_id}/webhooks). |
+| `projects.webhooks.get` | `lokalise.api.projects.webhooks.get` | `destructive` | Retrieve a webhook (GET /projects/{project_id}/webhooks/{webhook_id}). |
+| `projects.webhooks.list` | `lokalise.api.projects.webhooks.list` | `destructive` | List all webhooks (GET /projects/{project_id}/webhooks). |
+| `projects.webhooks.regenerateSecret` | `lokalise.api.projects.webhooks.regenerateSecret` | `destructive` | Regenerate a webhook secret. |
 | `projects.webhooks.replace` | `lokalise.api.projects.webhooks.replace` | `write` | Update a webhook (PUT /projects/{project_id}/webhooks/{webhook_id}). |
-| `projects.webhooksSecretRegenerate.update` | `lokalise.api.projects.webhooksSecretRegenerate.update` | `destructive` | Regenerate a webhook secret. |
 | `system.languages.list` | `lokalise.api.system.languages.list` | `read` | List system languages. |
 | `teams.billingDetails.create` | `lokalise.api.teams.billingDetails.create` | `write` | Create team user billing details. |
 | `teams.billingDetails.get` | `lokalise.api.teams.billingDetails.get` | `read` | Retrieve team user billing details. |

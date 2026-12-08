@@ -20,8 +20,8 @@ Create a card (POST /payment_cards).
 
 ```ts
 await corsair.lokalise.api.paymentCards.create({
-	number: 'example',
-	cvc: 'example',
+	number: '4242424242424242',
+	cvc: '123',
 	exp_month: 1,
 	exp_year: 1,
 });
@@ -915,7 +915,7 @@ Get bulk deletion job status.
 **Risk:** `read`
 
 ```ts
-await corsair.lokalise.api.projects.contributorsJobs.get({ project_id: '3002780358964f9bab5a92.87762498', job_id: 'example' });
+await corsair.lokalise.api.projects.contributorsJobs.get({ project_id: '3002780358964f9bab5a92.87762498', job_id: '03e2f534ba11de6eef20264c16ef4e4146c5cba1' });
 ```
 
 **Input**
@@ -1132,7 +1132,7 @@ Create a status (POST /projects/&#123;project_id&#125;/custom_translation_status
 **Risk:** `write`
 
 ```ts
-await corsair.lokalise.api.projects.customTranslationStatuses.create({ project_id: '3002780358964f9bab5a92.87762498', title: 'example', color: 'example' });
+await corsair.lokalise.api.projects.customTranslationStatuses.create({ project_id: '3002780358964f9bab5a92.87762498', title: 'Reviewed by doctors', color: '#ff9f1a' });
 ```
 
 **Input**
@@ -1457,141 +1457,16 @@ await corsair.lokalise.api.projects.files.delete({ project_id: '3002780358964f9b
 
 ---
 
-### files.list
+### files.download
 
-`projects.files.list`
-
-List all files (GET /projects/&#123;project_id&#125;/files).
-
-**Risk:** `read`
-
-```ts
-await corsair.lokalise.api.projects.files.list({ project_id: '3002780358964f9bab5a92.87762498' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `project_id` | `string` | Yes | A unique project identifier |
-| `filter_filename` | `string` | No | Set filename filter for the list. |
-| `limit` | `number` | No | Number of items to include (max 5000). |
-| `page` | `number` | No | Return results starting from this page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `project_id` | `string \| null` | No | — |
-| `files` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="files full type">
-
-```ts
-{
-  file_id?: number | null,
-  filename?: string | null,
-  key_count?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### filesAsyncDownload.create
-
-`projects.filesAsyncDownload.create`
-
-Download files (Async).
-
-**Risk:** `write`
-
-```ts
-await corsair.lokalise.api.projects.filesAsyncDownload.create({ project_id: '3002780358964f9bab5a92.87762498', format: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `project_id` | `string` | Yes | A unique project identifier |
-| `format` | `string` | Yes | File format (e.g. json, strings, xml). Must be file extension of any of the file formats we support. May also be &lt;code&gt;ios_sdk&lt;/code&gt; or &lt;code&gt;android_sdk&lt;/code&gt; for respective OTA SDK bundles. |
-| `original_filenames` | `boolean` | No | Enable to use original filenames/formats. If set to &lt;code&gt;false&lt;/code&gt; all keys will be export to a single file per language. Always &lt;code&gt;false&lt;/code&gt; for the &lt;code&gt;offline_xliff&lt;/code&gt; format. |
-| `bundle_structure` | `string` | No | Bundle structure, used when &lt;code&gt;original_filenames&lt;/code&gt; set to &lt;code&gt;false&lt;/code&gt;). Allowed placeholders are &lt;code&gt;%LANG_ISO%&lt;/code&gt;, &lt;code&gt;%LANG_NAME%&lt;/code&gt;, &lt;code&gt;%FORMAT%&lt;/code&gt; and &lt;code&gt;%PROJECT_NAME%&lt;/code&gt;). Defaults to &lt;code&gt;locale/%LANG_ISO%.%FORMAT%&lt;/code&gt;, or &lt;code&gt;%LANG_ISO%.lproj/Localizable.%FORMAT%&lt;/code&gt; for the &lt;code&gt;ios_sdk&lt;/code&gt; format. |
-| `directory_prefix` | `string` | No | Directory prefix in the bundle, used when &lt;code&gt;original_filenames&lt;/code&gt; set to &lt;code&gt;true&lt;/code&gt;). Allowed placeholder is &lt;code&gt;%LANG_ISO%&lt;/code&gt;. Defaults to &lt;code&gt;%LANG_ISO%/&lt;/code&gt;, or &lt;code&gt;%LANG_ISO%.lproj/&lt;/code&gt; for &lt;code&gt;strings&lt;/code&gt; and &lt;code&gt;stringsdict&lt;/code&gt;, and &lt;code&gt;values-%LANG_ISO%/&lt;/code&gt; for &lt;code&gt;xml&lt;/code&gt;. |
-| `all_platforms` | `boolean` | No | Enable to include all platform keys. If disabled, only the keys, associated with the platform of the &lt;code&gt;format&lt;/code&gt; will be exported. |
-| `filter_langs` | `string[]` | No | List of languages to export. Omit this parameter for all languages. |
-| `filter_data` | `(last_reviewed_only \| nonhidden \| reviewed \| reviewed_only \| translated \| untranslated \| verified)[]` | No | Narrow export data range. Allowed values are &lt;code&gt;translated&lt;/code&gt; or &lt;code&gt;untranslated&lt;/code&gt;, &lt;code&gt;reviewed&lt;/code&gt; (or &lt;code&gt;reviewed_only&lt;/code&gt;), &lt;code&gt;last_reviewed_only&lt;/code&gt;, &lt;code&gt;verified&lt;/code&gt; and &lt;code&gt;nonhidden&lt;/code&gt;. |
-| `filter_filenames` | `string[]` | No | Only keys attributed to selected files will be included. Leave empty for all. |
-| `add_newline_eof` | `boolean` | No | Enable to add new line at end of file (if supported by format). |
-| `custom_translation_status_ids` | `string[]` | No | Only translations attributed to selected custom statuses will be included. Leave empty for all. |
-| `include_tags` | `string[]` | No | Narrow export range to tags specified. |
-| `exclude_tags` | `string[]` | No | Specify to exclude keys with these tags. |
-| `export_sort` | `string` | No | Export key sort mode. Allowed value are &lt;code&gt;first_added&lt;/code&gt;, &lt;code&gt;last_added&lt;/code&gt;, &lt;code&gt;last_updated&lt;/code&gt;, &lt;code&gt;a_z&lt;/code&gt;, &lt;code&gt;z_a&lt;/code&gt;. |
-| `export_empty_as` | `base \| empty \| null \| skip` | No | Select how you would like empty translations to be exported. Allowed values are &lt;code&gt;empty&lt;/code&gt; to keep empty, &lt;code&gt;base&lt;/code&gt; to replace with the base language value, &lt;code&gt;null&lt;/code&gt; to replace with null (YAML export only), or &lt;code&gt;skip&lt;/code&gt; to omit. |
-| `export_null_as` | `empty \| null` | No | (Ruby on Rails YAML export only) Select how you would like null (void) translations to be exported. Allowed values are &lt;code&gt;null&lt;/code&gt; to keep null, &lt;code&gt;empty&lt;/code&gt; to replace with empty string. |
-| `include_comments` | `boolean` | No | Enable to include key comments and description in exported file (if supported by the format). |
-| `include_description` | `boolean` | No | Enable to include key description in exported file (if supported by the format). |
-| `include_pids` | `string[]` | No | Other projects ID's, which keys should be included with this export. |
-| `triggers` | `(amazons3 \| azure \| bitbucket \| gcs \| github \| gitlab)[]` | No | Trigger integration exports (must be enabled in project settings). Allowed values are &lt;code&gt;amazons3&lt;/code&gt;, &lt;code&gt;gcs&lt;/code&gt;, &lt;code&gt;github&lt;/code&gt;, &lt;code&gt;github-enterprise&lt;/code&gt;, &lt;code&gt;gitlab&lt;/code&gt;, &lt;code&gt;bitbucket&lt;/code&gt;, &lt;code&gt;bitbucket-enterprise&lt;/code&gt;, &lt;code&gt;azure&lt;/code&gt;. |
-| `filter_repositories` | `string[]` | No | Pull requests will be created only for listed repositories (&lt;code&gt;organization/repository&lt;/code&gt; format). Leave empty array to process all configured integrations by platform only. |
-| `replace_breaks` | `boolean` | No | Enable to replace line breaks in exported translations with \\n. |
-| `disable_references` | `boolean` | No | Enable to skip automatic replace of key reference placeholders (e.g. [%key:hello_world%]) with their corresponding translations. |
-| `plural_format` | `array \| generic \| i18next \| i18next_v4 \| icu \| json_string \| symfony` | No | Override the default plural format for the file type. Allowed values are &lt;code&gt;json_string&lt;/code&gt;, &lt;code&gt;icu&lt;/code&gt;, &lt;code&gt;array&lt;/code&gt;, &lt;code&gt;generic&lt;/code&gt;, &lt;code&gt;symfony&lt;/code&gt;, &lt;code&gt;i18next&lt;/code&gt;, &lt;code&gt;i18next_v4&lt;/code&gt;. See Plurals and placeholders for more information about plural support for specific file formats. |
-| `placeholder_format` | `icu \| ios \| net \| printf \| symfony \| i18n \| raw` | No | Override the default placeholder format for the file type. Allowed values are &lt;code&gt;printf&lt;/code&gt;, &lt;code&gt;ios&lt;/code&gt;, &lt;code&gt;icu&lt;/code&gt;, &lt;code&gt;net&lt;/code&gt;, &lt;code&gt;symfony&lt;/code&gt;, &lt;code&gt;i18n&lt;/code&gt;, &lt;code&gt;raw&lt;/code&gt;). See Plurals and placeholders for more information. |
-| `webhook_url` | `string` | No | Once the export is complete, sends a HTTP POST with the generated bundle URL to the specified URL. |
-| `language_mapping` | `object[]` | No | List of languages to override default iso codes for this export. |
-| `icu_numeric` | `boolean` | No | If enabled, plural forms &lt;code&gt;zero&lt;/code&gt;, &lt;code&gt;one&lt;/code&gt; and &lt;code&gt;two&lt;/code&gt; will be replaced with &lt;code&gt;=0&lt;/code&gt;, &lt;code&gt;=1&lt;/code&gt; and &lt;code&gt;=2&lt;/code&gt; respectively. Only works for ICU plural format. |
-| `escape_percent` | `boolean` | No | Only works for printf placeholder format. When enabled, all universal percent placeholders "[%]" will be always exported as "%%". |
-| `indentation` | `1sp \| 2sp \| 3sp \| 4sp \| 5sp \| 6sp \| 7sp \| 8sp \| default \| tab` | No | Provide to override default indentation in supported files. Allowed values are &lt;code&gt;default&lt;/code&gt;, &lt;code&gt;1sp&lt;/code&gt;, &lt;code&gt;2sp&lt;/code&gt;, &lt;code&gt;3sp&lt;/code&gt;, &lt;code&gt;4sp&lt;/code&gt;, &lt;code&gt;5sp&lt;/code&gt;, &lt;code&gt;6sp&lt;/code&gt;, &lt;code&gt;7sp&lt;/code&gt;, &lt;code&gt;8sp&lt;/code&gt; and &lt;code&gt;tab&lt;/code&gt;. |
-| `yaml_include_root` | `boolean` | No | (YAML export only). Enable to include language ISO code as root key. |
-| `json_unescaped_slashes` | `boolean` | No | (JSON export only). Enable to leave forward slashes unescaped. |
-| `java_properties_encoding` | `string` | No | (Java Properties export only). Encoding for .properties files. Allowed values are &lt;code&gt;utf-8&lt;/code&gt; and &lt;code&gt;latin-1&lt;/code&gt;. |
-| `java_properties_separator` | `string` | No | (Java Properties export only). Separator for keys/values in .properties files. Allowed values are &lt;code&gt;=&lt;/code&gt; and &lt;code&gt;:&lt;/code&gt;. |
-| `bundle_description` | `string` | No | Description of the created bundle. Applies to &lt;code&gt;ios_sdk&lt;/code&gt; or &lt;code&gt;android_sdk&lt;/code&gt; OTA SDK bundles. |
-| `filter_task_id` | `number` | No | Only keys attributed to the task will be included. Available only for offline_xliff file format. |
-| `compact` | `boolean` | No | (ARB export only). Export the minimum required structure for use in production. Don't include metadata such as context, comments and screenshots. |
-
-<AccordionGroup>
-<Accordion title="language_mapping full type">
-
-```ts
-{
-  original_language_iso?: string,
-  custom_language_iso?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `process_id` | `string \| null` | No | — |
-
-
-
----
-
-### filesDownload.create
-
-`projects.filesDownload.create`
+`projects.files.download`
 
 Download files (POST /projects/&#123;project_id&#125;/files/download).
 
 **Risk:** `write`
 
 ```ts
-await corsair.lokalise.api.projects.filesDownload.create({ project_id: '3002780358964f9bab5a92.87762498', format: 'example' });
+await corsair.lokalise.api.projects.files.download({ project_id: '3002780358964f9bab5a92.87762498', format: 'json' });
 ```
 
 **Input**
@@ -1661,6 +1536,131 @@ await corsair.lokalise.api.projects.filesDownload.create({ project_id: '30027803
 
 ---
 
+### files.downloadAsync
+
+`projects.files.downloadAsync`
+
+Download files (Async).
+
+**Risk:** `write`
+
+```ts
+await corsair.lokalise.api.projects.files.downloadAsync({ project_id: '3002780358964f9bab5a92.87762498', format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | A unique project identifier |
+| `format` | `string` | Yes | File format (e.g. json, strings, xml). Must be file extension of any of the file formats we support. May also be &lt;code&gt;ios_sdk&lt;/code&gt; or &lt;code&gt;android_sdk&lt;/code&gt; for respective OTA SDK bundles. |
+| `original_filenames` | `boolean` | No | Enable to use original filenames/formats. If set to &lt;code&gt;false&lt;/code&gt; all keys will be export to a single file per language. Always &lt;code&gt;false&lt;/code&gt; for the &lt;code&gt;offline_xliff&lt;/code&gt; format. |
+| `bundle_structure` | `string` | No | Bundle structure, used when &lt;code&gt;original_filenames&lt;/code&gt; set to &lt;code&gt;false&lt;/code&gt;). Allowed placeholders are &lt;code&gt;%LANG_ISO%&lt;/code&gt;, &lt;code&gt;%LANG_NAME%&lt;/code&gt;, &lt;code&gt;%FORMAT%&lt;/code&gt; and &lt;code&gt;%PROJECT_NAME%&lt;/code&gt;). Defaults to &lt;code&gt;locale/%LANG_ISO%.%FORMAT%&lt;/code&gt;, or &lt;code&gt;%LANG_ISO%.lproj/Localizable.%FORMAT%&lt;/code&gt; for the &lt;code&gt;ios_sdk&lt;/code&gt; format. |
+| `directory_prefix` | `string` | No | Directory prefix in the bundle, used when &lt;code&gt;original_filenames&lt;/code&gt; set to &lt;code&gt;true&lt;/code&gt;). Allowed placeholder is &lt;code&gt;%LANG_ISO%&lt;/code&gt;. Defaults to &lt;code&gt;%LANG_ISO%/&lt;/code&gt;, or &lt;code&gt;%LANG_ISO%.lproj/&lt;/code&gt; for &lt;code&gt;strings&lt;/code&gt; and &lt;code&gt;stringsdict&lt;/code&gt;, and &lt;code&gt;values-%LANG_ISO%/&lt;/code&gt; for &lt;code&gt;xml&lt;/code&gt;. |
+| `all_platforms` | `boolean` | No | Enable to include all platform keys. If disabled, only the keys, associated with the platform of the &lt;code&gt;format&lt;/code&gt; will be exported. |
+| `filter_langs` | `string[]` | No | List of languages to export. Omit this parameter for all languages. |
+| `filter_data` | `(last_reviewed_only \| nonhidden \| reviewed \| reviewed_only \| translated \| untranslated \| verified)[]` | No | Narrow export data range. Allowed values are &lt;code&gt;translated&lt;/code&gt; or &lt;code&gt;untranslated&lt;/code&gt;, &lt;code&gt;reviewed&lt;/code&gt; (or &lt;code&gt;reviewed_only&lt;/code&gt;), &lt;code&gt;last_reviewed_only&lt;/code&gt;, &lt;code&gt;verified&lt;/code&gt; and &lt;code&gt;nonhidden&lt;/code&gt;. |
+| `filter_filenames` | `string[]` | No | Only keys attributed to selected files will be included. Leave empty for all. |
+| `add_newline_eof` | `boolean` | No | Enable to add new line at end of file (if supported by format). |
+| `custom_translation_status_ids` | `string[]` | No | Only translations attributed to selected custom statuses will be included. Leave empty for all. |
+| `include_tags` | `string[]` | No | Narrow export range to tags specified. |
+| `exclude_tags` | `string[]` | No | Specify to exclude keys with these tags. |
+| `export_sort` | `string` | No | Export key sort mode. Allowed value are &lt;code&gt;first_added&lt;/code&gt;, &lt;code&gt;last_added&lt;/code&gt;, &lt;code&gt;last_updated&lt;/code&gt;, &lt;code&gt;a_z&lt;/code&gt;, &lt;code&gt;z_a&lt;/code&gt;. |
+| `export_empty_as` | `base \| empty \| null \| skip` | No | Select how you would like empty translations to be exported. Allowed values are &lt;code&gt;empty&lt;/code&gt; to keep empty, &lt;code&gt;base&lt;/code&gt; to replace with the base language value, &lt;code&gt;null&lt;/code&gt; to replace with null (YAML export only), or &lt;code&gt;skip&lt;/code&gt; to omit. |
+| `export_null_as` | `empty \| null` | No | (Ruby on Rails YAML export only) Select how you would like null (void) translations to be exported. Allowed values are &lt;code&gt;null&lt;/code&gt; to keep null, &lt;code&gt;empty&lt;/code&gt; to replace with empty string. |
+| `include_comments` | `boolean` | No | Enable to include key comments and description in exported file (if supported by the format). |
+| `include_description` | `boolean` | No | Enable to include key description in exported file (if supported by the format). |
+| `include_pids` | `string[]` | No | Other projects ID's, which keys should be included with this export. |
+| `triggers` | `(amazons3 \| azure \| bitbucket \| gcs \| github \| gitlab)[]` | No | Trigger integration exports (must be enabled in project settings). Allowed values are &lt;code&gt;amazons3&lt;/code&gt;, &lt;code&gt;gcs&lt;/code&gt;, &lt;code&gt;github&lt;/code&gt;, &lt;code&gt;github-enterprise&lt;/code&gt;, &lt;code&gt;gitlab&lt;/code&gt;, &lt;code&gt;bitbucket&lt;/code&gt;, &lt;code&gt;bitbucket-enterprise&lt;/code&gt;, &lt;code&gt;azure&lt;/code&gt;. |
+| `filter_repositories` | `string[]` | No | Pull requests will be created only for listed repositories (&lt;code&gt;organization/repository&lt;/code&gt; format). Leave empty array to process all configured integrations by platform only. |
+| `replace_breaks` | `boolean` | No | Enable to replace line breaks in exported translations with \\n. |
+| `disable_references` | `boolean` | No | Enable to skip automatic replace of key reference placeholders (e.g. [%key:hello_world%]) with their corresponding translations. |
+| `plural_format` | `array \| generic \| i18next \| i18next_v4 \| icu \| json_string \| symfony` | No | Override the default plural format for the file type. Allowed values are &lt;code&gt;json_string&lt;/code&gt;, &lt;code&gt;icu&lt;/code&gt;, &lt;code&gt;array&lt;/code&gt;, &lt;code&gt;generic&lt;/code&gt;, &lt;code&gt;symfony&lt;/code&gt;, &lt;code&gt;i18next&lt;/code&gt;, &lt;code&gt;i18next_v4&lt;/code&gt;. See Plurals and placeholders for more information about plural support for specific file formats. |
+| `placeholder_format` | `icu \| ios \| net \| printf \| symfony \| i18n \| raw` | No | Override the default placeholder format for the file type. Allowed values are &lt;code&gt;printf&lt;/code&gt;, &lt;code&gt;ios&lt;/code&gt;, &lt;code&gt;icu&lt;/code&gt;, &lt;code&gt;net&lt;/code&gt;, &lt;code&gt;symfony&lt;/code&gt;, &lt;code&gt;i18n&lt;/code&gt;, &lt;code&gt;raw&lt;/code&gt;). See Plurals and placeholders for more information. |
+| `webhook_url` | `string` | No | Once the export is complete, sends a HTTP POST with the generated bundle URL to the specified URL. |
+| `language_mapping` | `object[]` | No | List of languages to override default iso codes for this export. |
+| `icu_numeric` | `boolean` | No | If enabled, plural forms &lt;code&gt;zero&lt;/code&gt;, &lt;code&gt;one&lt;/code&gt; and &lt;code&gt;two&lt;/code&gt; will be replaced with &lt;code&gt;=0&lt;/code&gt;, &lt;code&gt;=1&lt;/code&gt; and &lt;code&gt;=2&lt;/code&gt; respectively. Only works for ICU plural format. |
+| `escape_percent` | `boolean` | No | Only works for printf placeholder format. When enabled, all universal percent placeholders "[%]" will be always exported as "%%". |
+| `indentation` | `1sp \| 2sp \| 3sp \| 4sp \| 5sp \| 6sp \| 7sp \| 8sp \| default \| tab` | No | Provide to override default indentation in supported files. Allowed values are &lt;code&gt;default&lt;/code&gt;, &lt;code&gt;1sp&lt;/code&gt;, &lt;code&gt;2sp&lt;/code&gt;, &lt;code&gt;3sp&lt;/code&gt;, &lt;code&gt;4sp&lt;/code&gt;, &lt;code&gt;5sp&lt;/code&gt;, &lt;code&gt;6sp&lt;/code&gt;, &lt;code&gt;7sp&lt;/code&gt;, &lt;code&gt;8sp&lt;/code&gt; and &lt;code&gt;tab&lt;/code&gt;. |
+| `yaml_include_root` | `boolean` | No | (YAML export only). Enable to include language ISO code as root key. |
+| `json_unescaped_slashes` | `boolean` | No | (JSON export only). Enable to leave forward slashes unescaped. |
+| `java_properties_encoding` | `string` | No | (Java Properties export only). Encoding for .properties files. Allowed values are &lt;code&gt;utf-8&lt;/code&gt; and &lt;code&gt;latin-1&lt;/code&gt;. |
+| `java_properties_separator` | `string` | No | (Java Properties export only). Separator for keys/values in .properties files. Allowed values are &lt;code&gt;=&lt;/code&gt; and &lt;code&gt;:&lt;/code&gt;. |
+| `bundle_description` | `string` | No | Description of the created bundle. Applies to &lt;code&gt;ios_sdk&lt;/code&gt; or &lt;code&gt;android_sdk&lt;/code&gt; OTA SDK bundles. |
+| `filter_task_id` | `number` | No | Only keys attributed to the task will be included. Available only for offline_xliff file format. |
+| `compact` | `boolean` | No | (ARB export only). Export the minimum required structure for use in production. Don't include metadata such as context, comments and screenshots. |
+
+<AccordionGroup>
+<Accordion title="language_mapping full type">
+
+```ts
+{
+  original_language_iso?: string,
+  custom_language_iso?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `process_id` | `string \| null` | No | — |
+
+
+
+---
+
+### files.list
+
+`projects.files.list`
+
+List all files (GET /projects/&#123;project_id&#125;/files).
+
+**Risk:** `read`
+
+```ts
+await corsair.lokalise.api.projects.files.list({ project_id: '3002780358964f9bab5a92.87762498' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | A unique project identifier |
+| `filter_filename` | `string` | No | Set filename filter for the list. |
+| `limit` | `number` | No | Number of items to include (max 5000). |
+| `page` | `number` | No | Return results starting from this page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```ts
+{
+  file_id?: number | null,
+  filename?: string | null,
+  key_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### filesUpload.create
 
 `projects.filesUpload.create`
@@ -1672,9 +1672,9 @@ Upload a file (POST /projects/&#123;project_id&#125;/files/upload).
 ```ts
 await corsair.lokalise.api.projects.filesUpload.create({
 	project_id: '3002780358964f9bab5a92.87762498',
-	data: 'example',
-	filename: 'example',
-	lang_iso: 'example',
+	data: 'D94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGL.....',
+	filename: 'index.json',
+	lang_iso: 'en',
 });
 ```
 
@@ -1854,8 +1854,8 @@ Create glossary terms.
 await corsair.lokalise.api.projects.glossaryTerms.create({
 	project_id: '3002780358964f9bab5a92.87762498',
 	terms: [{
-		term: 'example',
-		description: 'example',
+		term: 'Checkout',
+		description: 'iOS + Android strings of TheApp. https://theapp.com',
 		caseSensitive: true,
 		translatable: true,
 		forbidden: true,
@@ -2447,7 +2447,7 @@ Delete multiple keys.
 ```ts
 await corsair.lokalise.api.projects.keys.deleteMany({
 	project_id: '3002780358964f9bab5a92.87762498',
-	keys: ['example'],
+	keys: ['checkout.button'],
 });
 ```
 
@@ -3353,7 +3353,7 @@ await corsair.lokalise.api.projects.keysSegments.replace({
 	key_id: 1,
 	language_iso: 'en',
 	segment_number: 1,
-	value: 'example',
+	value: 'Quick brown fox jumps over the lazy dog.',
 });
 ```
 
@@ -3763,7 +3763,7 @@ Retrieve a process (GET /projects/&#123;project_id&#125;/processes/&#123;process
 **Risk:** `read`
 
 ```ts
-await corsair.lokalise.api.projects.processes.get({ project_id: '3002780358964f9bab5a92.87762498', process_id: 'example' });
+await corsair.lokalise.api.projects.processes.get({ project_id: '3002780358964f9bab5a92.87762498', process_id: '03e2f534ba11de6eef20264c16ef4e4146c5cba1' });
 ```
 
 **Input**
@@ -4497,7 +4497,7 @@ Create a task (POST /projects/&#123;project_id&#125;/tasks).
 **Risk:** `destructive`
 
 ```ts
-await corsair.lokalise.api.projects.tasks.create({ project_id: '3002780358964f9bab5a92.87762498', title: 'example' });
+await corsair.lokalise.api.projects.tasks.create({ project_id: '3002780358964f9bab5a92.87762498', title: 'Voicemail messages' });
 ```
 
 **Input**
@@ -5485,7 +5485,7 @@ Create a webhook (POST /projects/&#123;project_id&#125;/webhooks).
 ```ts
 await corsair.lokalise.api.projects.webhooks.create({
 	project_id: '3002780358964f9bab5a92.87762498',
-	url: 'https://example.com/article',
+	url: 'https://checkout.test/article',
 	events: ['project.branch.added'],
 });
 ```
@@ -5553,7 +5553,7 @@ Delete a webhook (DELETE /projects/&#123;project_id&#125;/webhooks/&#123;webhook
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.lokalise.api.projects.webhooks.delete({ project_id: '3002780358964f9bab5a92.87762498', webhook_id: 'example' });
+await corsair.lokalise.api.projects.webhooks.delete({ project_id: '3002780358964f9bab5a92.87762498', webhook_id: '03e2f534ba11de6eef20264c16ef4e4146c5cba1' });
 ```
 
 **Input**
@@ -5582,10 +5582,10 @@ await corsair.lokalise.api.projects.webhooks.delete({ project_id: '3002780358964
 
 Retrieve a webhook (GET /projects/&#123;project_id&#125;/webhooks/&#123;webhook_id&#125;).
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
-await corsair.lokalise.api.projects.webhooks.get({ project_id: '3002780358964f9bab5a92.87762498', webhook_id: 'example' });
+await corsair.lokalise.api.projects.webhooks.get({ project_id: '3002780358964f9bab5a92.87762498', webhook_id: '03e2f534ba11de6eef20264c16ef4e4146c5cba1' });
 ```
 
 **Input**
@@ -5633,7 +5633,7 @@ await corsair.lokalise.api.projects.webhooks.get({ project_id: '3002780358964f9b
 
 List all webhooks (GET /projects/&#123;project_id&#125;/webhooks).
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.lokalise.api.projects.webhooks.list({ project_id: '3002780358964f9bab5a92.87762498' });
@@ -5679,6 +5679,38 @@ await corsair.lokalise.api.projects.webhooks.list({ project_id: '3002780358964f9
 
 ---
 
+### webhooks.regenerateSecret
+
+`projects.webhooks.regenerateSecret`
+
+Regenerate a webhook secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lokalise.api.projects.webhooks.regenerateSecret({ project_id: '3002780358964f9bab5a92.87762498', webhook_id: '03e2f534ba11de6eef20264c16ef4e4146c5cba1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | A unique project identifier |
+| `webhook_id` | `string` | Yes | A unique identifier of the webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+
+
+
+---
+
 ### webhooks.replace
 
 `projects.webhooks.replace`
@@ -5688,7 +5720,7 @@ Update a webhook (PUT /projects/&#123;project_id&#125;/webhooks/&#123;webhook_id
 **Risk:** `write`
 
 ```ts
-await corsair.lokalise.api.projects.webhooks.replace({ project_id: '3002780358964f9bab5a92.87762498', webhook_id: 'example' });
+await corsair.lokalise.api.projects.webhooks.replace({ project_id: '3002780358964f9bab5a92.87762498', webhook_id: '03e2f534ba11de6eef20264c16ef4e4146c5cba1' });
 ```
 
 **Input**
@@ -5741,38 +5773,6 @@ await corsair.lokalise.api.projects.webhooks.replace({ project_id: '300278035896
 ```
 </Accordion>
 </AccordionGroup>
-
-
-
----
-
-### webhooksSecretRegenerate.update
-
-`projects.webhooksSecretRegenerate.update`
-
-Regenerate a webhook secret.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.lokalise.api.projects.webhooksSecretRegenerate.update({ project_id: '3002780358964f9bab5a92.87762498', webhook_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `project_id` | `string` | Yes | A unique project identifier |
-| `webhook_id` | `string` | Yes | A unique identifier of the webhook. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `project_id` | `string \| null` | No | — |
-| `secret` | `string \| null` | No | — |
 
 
 
@@ -5840,9 +5840,9 @@ Create team user billing details.
 ```ts
 await corsair.lokalise.api.teams.billingDetails.create({
 	team_id: 1,
-	billing_email: 'ada@example.com',
-	country_code: 'example',
-	zip: 'example',
+	billing_email: 'ada@checkout.test',
+	country_code: 'LV',
+	zip: 'LV-1234',
 });
 ```
 
@@ -5933,9 +5933,9 @@ Update team user billing details.
 ```ts
 await corsair.lokalise.api.teams.billingDetails.replace({
 	team_id: 1,
-	billing_email: 'ada@example.com',
-	country_code: 'example',
-	zip: 'example',
+	billing_email: 'ada@checkout.test',
+	country_code: 'LV',
+	zip: 'LV-1234',
 });
 ```
 
@@ -6380,7 +6380,7 @@ Add members to group.
 await corsair.lokalise.api.teams.groupsMembersAdd.replace({
 	team_id: 1,
 	group_id: 1,
-	users: ['example'],
+	users: ['420'],
 });
 ```
 
@@ -6446,7 +6446,7 @@ Remove members from group.
 await corsair.lokalise.api.teams.groupsMembersRemove.replace({
 	team_id: 1,
 	group_id: 1,
-	users: ['example'],
+	users: ['420'],
 });
 ```
 
@@ -6512,7 +6512,7 @@ Add projects to group.
 await corsair.lokalise.api.teams.groupsProjectsAdd.replace({
 	team_id: 1,
 	group_id: 1,
-	projects: ['example'],
+	projects: ['963054665b7c313dd9b323.35886655'],
 });
 ```
 
@@ -6578,7 +6578,7 @@ Remove projects from group.
 await corsair.lokalise.api.teams.groupsProjectsRemove.replace({
 	team_id: 1,
 	group_id: 1,
-	projects: ['example'],
+	projects: ['963054665b7c313dd9b323.35886655'],
 });
 ```
 
@@ -6708,11 +6708,11 @@ Create an order (POST /teams/&#123;team_id&#125;/orders).
 await corsair.lokalise.api.teams.orders.create({
 	team_id: 1,
 	project_id: '3002780358964f9bab5a92.87762498',
-	briefing: 'example',
-	source_language_iso: 'example',
-	target_language_isos: ['example'],
-	keys: ['example'],
-	provider_slug: 'example',
+	briefing: 'Terms of use of our app.',
+	source_language_iso: 'en_US',
+	target_language_isos: ['fr'],
+	keys: ['checkout.button'],
+	provider_slug: 'gengo',
 	translation_tier: 1,
 });
 ```
@@ -6793,7 +6793,7 @@ Retrieve an order (GET /teams/&#123;team_id&#125;/orders/&#123;order_id&#125;).
 **Risk:** `read`
 
 ```ts
-await corsair.lokalise.api.teams.orders.get({ team_id: 1, order_id: 'example' });
+await corsair.lokalise.api.teams.orders.get({ team_id: 1, order_id: '03e2f534ba11de6eef20264c16ef4e4146c5cba1' });
 ```
 
 **Input**
@@ -7611,7 +7611,7 @@ Retrieve a basic user data.
 **Risk:** `read`
 
 ```ts
-await corsair.lokalise.api.users.get({ user_id: 'example' });
+await corsair.lokalise.api.users.get({ user_id: '420' });
 ```
 
 **Input**

@@ -15,6 +15,13 @@ it('answers the documented initial ping without a previously registered signing 
 			payload,
 		}),
 	).resolves.toEqual({ success: true, statusCode: 200, data: payload });
+	await expect(
+		lokaliseWebhooks.setup.ping.handler({} as LokaliseContext, {
+			headers,
+			payload,
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, statusCode: 200, data: payload });
 });
 
 it('checks the Lokalise secret, routes by Webhook-Id, and preserves the event payload', async () => {
@@ -40,4 +47,14 @@ it('checks the Lokalise secret, routes by Webhook-Id, and preserves the event pa
 	await expect(
 		lokaliseWebhooks.events.received.handler(ctx, { headers: {}, payload }),
 	).resolves.toMatchObject({ statusCode: 401 });
+	const verified = await lokaliseWebhooks.events.received.handler(
+		{} as LokaliseContext,
+		{
+			headers: {},
+			payload: payload,
+			hubVerified: true,
+		},
+	);
+	expect(verified).toMatchObject({ success: true, data: payload });
+	expect(verified.statusCode ?? 200).toBe(200);
 });
