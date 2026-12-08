@@ -9,7 +9,7 @@ export function resolveWiseTarget(
 	const domain = ctx.options.sandbox ? 'api.wise-sandbox.com' : 'api.wise.com';
 	return {
 		base: `https://${domain}/2026Q4`,
-		headers: { Authorization: `Bearer ${ctx.key}` },
+		headers: { ...(ctx.key ? { Authorization: `Bearer ${ctx.key}` } : {}) },
 		query: {},
 		secrets: [],
 	};

@@ -57,6 +57,7 @@ export const wiseEndpointsNested = {
 	quotes: {
 		compare: op('quotes.compare'),
 		create: op('quotes.create'),
+		createForProfile: op('quotes.createForProfile'),
 	},
 	rates: {
 		list: op('rates.list'),
@@ -128,6 +129,7 @@ export const wiseEndpointSchemas = {
 	'profiles.updatePersonal': wiseSchemaEntry('profiles.updatePersonal'),
 	'quotes.compare': wiseSchemaEntry('quotes.compare'),
 	'quotes.create': wiseSchemaEntry('quotes.create'),
+	'quotes.createForProfile': wiseSchemaEntry('quotes.createForProfile'),
 	'rates.list': wiseSchemaEntry('rates.list'),
 	'transfers.cancel': wiseSchemaEntry('transfers.cancel'),
 	'transfers.create': wiseSchemaEntry('transfers.create'),
@@ -313,6 +315,11 @@ export const wiseEndpointMeta = {
 	'quotes.create': {
 		riskLevel: 'read',
 		description: 'Create a quote (unauthenticated). Wise POST /quotes.',
+	},
+	'quotes.createForProfile': {
+		riskLevel: 'write',
+		description:
+			'Create a profile quote for a transfer. Wise POST /profiles/{profileId}/quotes.',
 	},
 	'rates.list': {
 		riskLevel: 'read',

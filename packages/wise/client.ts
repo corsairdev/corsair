@@ -120,8 +120,7 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429 three times, honouring `Retry-After` in seconds, with a backoff of 1, 2 and 4 seconds when the header is missing.
  */
 export const WISE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -157,7 +156,7 @@ export async function makeWiseRequest(
 	ctx: WiseCallContext,
 	options: WiseRequest,
 ): Promise<unknown> {
-	if (!ctx.key) {
+	if (!ctx.key && !(options.method === 'POST' && options.path === '/quotes')) {
 		throw new AuthMissingError('wise', 'api_key');
 	}
 	const target = await resolveWiseTarget(ctx, options.host);

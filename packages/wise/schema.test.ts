@@ -12,7 +12,7 @@ import {
 import { WISE_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = wiseOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 47;
+const OPERATION_COUNT = 48;
 
 describe('wise-manifest.json', () => {
 	it('matches the manifest schema', () => {

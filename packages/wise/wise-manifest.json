@@ -2830,6 +2830,110 @@
       }
     },
     {
+      "id": "quotes.createForProfile",
+      "method": "POST",
+      "path": "/profiles/{profileId}/quotes",
+      "tag": "quote",
+      "summary": "Create an authenticated quote",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profileId": {
+            "type": "integer",
+            "description": "Personal or business profile ID.",
+            "x-corsair-in": "path"
+          },
+          "correlationId": {
+            "type": "string",
+            "maxLength": 36,
+            "description": "Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id).",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-External-Correlation-Id",
+            "x-corsair-name": "X-External-Correlation-Id"
+          },
+          "sourceCurrency": {
+            "type": "string",
+            "description": "Source (sending) currency code."
+          },
+          "targetCurrency": {
+            "type": "string",
+            "description": "Target (receiving) currency code."
+          },
+          "sourceAmount": {
+            "type": ["number", "null"],
+            "description": "Amount in source currency. Either `sourceAmount` or `targetAmount` is required, never both."
+          },
+          "targetAmount": {
+            "type": ["number", "null"],
+            "description": "Amount in target currency."
+          },
+          "targetAccount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "_Optional_. This is the ID of transfer recipient, found in the create recipient response. If provided, can be used as an alternative to [updating the quote](/api-reference/quote/quoteupdate)."
+          },
+          "payOut": {
+            "type": ["string", "null"],
+            "description": "_Optional_. Preferred payout method. \n\nDefault value is `BANK_TRANSFER`. \n\nExamples of other accepted values include `BALANCE`, `SWIFT`, `SWIFT_OUR`, `ALIPAY`, and `INTERAC`.\n"
+          },
+          "preferredPayIn": {
+            "type": ["string", "null"],
+            "description": "_Optional_. Preferred payin method. Use `BANK_TRANSFER` to return this method at the top of the response's results."
+          },
+          "creationContext": {
+            "type": "object",
+            "description": "Used to pass additional metadata about the intended transfer.",
+            "properties": {
+              "flow": {
+                "type": "string",
+                "description": "_Optional_. Used to pass flow type for the creation flow on the quote. It should always be `MASS_PAY` for batch transfers funded via payin sessions."
+              }
+            }
+          },
+          "paymentMetadata": {
+            "type": "object",
+            "description": "_Optional_. Used to pass additional metadata about the intended transfer.",
+            "properties": {
+              "transferNature": {
+                "type": "string",
+                "description": "_Optional_. Used to pass transfer nature for calculating proper tax amounts (IOF) for transfers to and from BRL. Accepted values are shown dynamically in transfer requirements."
+              }
+            }
+          },
+          "pricingConfiguration": {
+            "type": "object",
+            "description": "Required when configured for your client ID. Includes a `pricingConfiguration` to be used for pricing calculations with the quote.",
+            "properties": {
+              "fee": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "Identifies the type of fee to be configured. Options include only `OVERRIDE`."
+                  },
+                  "variable": {
+                    "type": "number",
+                    "description": "The selected variable percentage, in decimal format, that should be used in the `pricingConfiguration`."
+                  },
+                  "fixed": {
+                    "type": "number",
+                    "description": "The selected fixed fee that should be used in the `pricingConfiguration`. Always considered in source currency."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["profileId", "sourceCurrency", "targetCurrency"]
+      },
+      "output": {
+        "$ref": "quote"
+      }
+    },
+    {
       "id": "rates.list",
       "method": "GET",
       "path": "/rates",

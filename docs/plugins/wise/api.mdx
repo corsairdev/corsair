@@ -2655,6 +2655,204 @@ await corsair.wise.api.quotes.create({ sourceCurrency: 'example', targetCurrency
 
 ---
 
+### createForProfile
+
+`quotes.createForProfile`
+
+Create a profile quote for a transfer. Wise POST /profiles/&#123;profileId&#125;/quotes.
+
+**Risk:** `write`
+
+```ts
+await corsair.wise.api.quotes.createForProfile({
+	profileId: 101,
+	sourceCurrency: 'GBP',
+	targetCurrency: 'USD',
+	sourceAmount: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | Personal or business profile ID. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). |
+| `sourceCurrency` | `string` | Yes | Source (sending) currency code. |
+| `targetCurrency` | `string` | Yes | Target (receiving) currency code. |
+| `sourceAmount` | `number \| null` | No | Amount in source currency. Either `sourceAmount` or `targetAmount` is required, never both. |
+| `targetAmount` | `number \| null` | No | Amount in target currency. |
+| `targetAccount` | `number` | No | _Optional_. This is the ID of transfer recipient, found in the create recipient response. If provided, can be used as an alternative to [updating the quote](/api-reference/quote/quoteupdate). |
+| `payOut` | `string \| null` | No | _Optional_. Preferred payout method. <br /><br />Default value is `BANK_TRANSFER`. <br /><br />Examples of other accepted values include `BALANCE`, `SWIFT`, `SWIFT_OUR`, `ALIPAY`, and `INTERAC`.<br /> |
+| `preferredPayIn` | `string \| null` | No | _Optional_. Preferred payin method. Use `BANK_TRANSFER` to return this method at the top of the response's results. |
+| `creationContext` | `object` | No | Used to pass additional metadata about the intended transfer. |
+| `paymentMetadata` | `object` | No | _Optional_. Used to pass additional metadata about the intended transfer. |
+| `pricingConfiguration` | `object` | No | Required when configured for your client ID. Includes a `pricingConfiguration` to be used for pricing calculations with the quote. |
+
+<AccordionGroup>
+<Accordion title="creationContext full type">
+
+```ts
+{
+  flow?: string
+}
+```
+</Accordion>
+
+<Accordion title="paymentMetadata full type">
+
+```ts
+{
+  transferNature?: string
+}
+```
+</Accordion>
+
+<Accordion title="pricingConfiguration full type">
+
+```ts
+{
+  fee?: {
+    type?: string,
+    variable?: number,
+    fixed?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of this quote (GUID format). |
+| `sourceCurrency` | `string \| null` | No | Source (sending) currency code. |
+| `targetCurrency` | `string \| null` | No | Target (receive) currency code. |
+| `sourceAmount` | `number \| null` | No | Amount in source currency to send. |
+| `targetAmount` | `number \| null` | No | Amount in target currency to be received by the recipient. |
+| `payOut` | `string \| null` | No | Mechanism Wise uses to deliver the transfer. Provided for information purposes. |
+| `preferredPayIn` | `string \| null` | No | Preferred pay-in method. |
+| `rate` | `number \| null` | No | Exchange rate value used for the conversion. |
+| `createdTime` | `string \| null` | No | Quote created timestamp. |
+| `user` | `number \| null` | No | User ID that created the quote. |
+| `profile` | `number \| null` | No | Personal or business profile ID. |
+| `rateType` | `string \| null` | No | Whether the rate is fixed or floating. |
+| `rateExpirationTime` | `string \| null` | No | Date and time the locked rate expires. |
+| `guaranteedTargetAmountAllowed` | `boolean \| null` | No | Indicates whether guaranteed target amount is allowed. |
+| `targetAmountAllowed` | `boolean \| null` | No | Indicates whether target amount is allowed. |
+| `guaranteedTargetAmount` | `boolean \| null` | No | Indicates whether the target amount is guaranteed. |
+| `providedAmountType` | `string \| null` | No | Indicates whether the quote was created as source or target. |
+| `pricingConfiguration` | `object \| null` | No | Allows partners to override pricing configurations on a transfer level. |
+| `paymentOptions` | `object[] \| null` | No | List of the methods available to pay for the transfer. |
+| `status` | `string \| null` | No | Current status of the quote. |
+| `expirationTime` | `string \| null` | No | The date and time the quote expires. |
+| `notices` | `object[] \| null` | No | Messages to display to the user. May be empty (`[]`) if there are no messages. |
+
+<AccordionGroup>
+<Accordion title="pricingConfiguration full type">
+
+```ts
+{
+  fee?: {
+    type?: string | null,
+    variable?: number | null,
+    fixed?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentOptions full type">
+
+```ts
+{
+  disabled?: boolean | null,
+  estimatedDelivery?: string | null,
+  formattedEstimatedDelivery?: string | null,
+  estimatedDeliveryDelays?: {
+    reason?: string | null
+  }[] | null,
+  fee?: {
+    transferwise?: number | null,
+    payIn?: number | null,
+    discount?: number | null,
+    partner?: number | null,
+    total?: number | null
+  } | null,
+  price?: {
+    priceSetId?: number | null,
+    total?: {
+      type?: string | null,
+      label?: string | null,
+      value?: {
+        amount?: number | null,
+        currency?: string | null,
+        label?: string | null
+      } | null,
+      explanation?: {
+      } | null
+    } | null,
+    items?: {
+      id?: string | null,
+      type?: string | null,
+      label?: string | null,
+      value?: {
+        amount?: number | null,
+        currency?: string | null,
+        label?: string | null
+      } | null,
+      explanation?: {
+        plainText?: string | null,
+        markdown?: string | null
+      } | null
+    }[] | null,
+    deferredFee?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    calculatedOn?: {
+      unroundedAmountToConvert?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null
+  } | null,
+  sourceAmount?: number | null,
+  targetAmount?: number | null,
+  sourceCurrency?: string | null,
+  targetCurrency?: string | null,
+  payIn?: string | null,
+  payOut?: string | null,
+  allowedProfileTypes?: string[] | null,
+  payInProduct?: string | null,
+  feePercentage?: number | null,
+  disabledReason?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notices full type">
+
+```ts
+{
+  text?: string | null,
+  link?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Rates
 
 ### list

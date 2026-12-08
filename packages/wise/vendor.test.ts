@@ -131,3 +131,42 @@ it('uses the personal token as a Bearer credential on the profiles route', async
 		'Bearer mock-personal-token',
 	);
 });
+
+it('builds a preview without a key and a transfer quote with a profile token', async () => {
+	const preview = createCorsair({ plugins: [wise()] }).wise.api;
+	const authenticated = createCorsair({
+		plugins: [wise({ key: 'fixture-personal-token' })],
+	}).wise.api;
+	const input = {
+		sourceCurrency: 'GBP',
+		targetCurrency: 'USD',
+		sourceAmount: 100,
+	};
+	const quoteId = '11144c35-9fe8-4c32-b7fd-d05c2a7734bf';
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ rate: 1.25 }))
+		.mockResolvedValueOnce(Response.json({ id: quoteId }));
+	await expect(preview.quotes.create(input)).resolves.toMatchObject({
+		rate: 1.25,
+	});
+	await expect(
+		authenticated.quotes.createForProfile({ profileId: 101, ...input }),
+	).resolves.toMatchObject({ id: quoteId });
+	expect(
+		fetch.mock.calls.map(([url, request]) => [
+			String(url),
+			request?.method,
+			new Headers(request?.headers).get('authorization'),
+			JSON.parse(String(request?.body)),
+		]),
+	).toEqual([
+		['https://api.wise.com/2026Q4/quotes', 'POST', null, input],
+		[
+			'https://api.wise.com/2026Q4/profiles/101/quotes',
+			'POST',
+			'Bearer fixture-personal-token',
+			input,
+		],
+	]);
+});

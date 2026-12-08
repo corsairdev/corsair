@@ -28,6 +28,7 @@ import { WiseSchema } from './schema';
 import {
 	matchWiseTenantWebhook,
 	matchWiseWebhook,
+	protectWiseWebhookHooks,
 	wiseWebhookSchemas,
 	wiseWebhooks,
 } from './webhooks';
@@ -37,6 +38,7 @@ export type WisePluginOptions = WiseAuthOptions & {
 	/** Personal API token from your Wise account. */
 	key?: string;
 	hooks?: InternalWisePlugin['hooks'];
+	webhookHooks?: InternalWisePlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof wiseEndpointsNested>;
 };
@@ -110,6 +112,7 @@ export function wise<const T extends WisePluginOptions>(
 		schema: WiseSchema,
 		options: options,
 		hooks: options.hooks,
+		webhookHooks: protectWiseWebhookHooks(options.webhookHooks),
 		endpoints: wiseEndpointsNested,
 		webhooks: wiseWebhooks,
 		webhookSchemas: wiseWebhookSchemas,
@@ -132,7 +135,8 @@ export function wise<const T extends WisePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: WiseKeyBuilderContext, source) => {
-			if (source !== 'endpoint') return '';
+			if (source !== 'endpoint' || ctx.meteredOperationId === 'quotes.create')
+				return '';
 			if (options.key) return options.key;
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (!storedKey) throw new AuthMissingError('wise', 'api_key');

@@ -48,6 +48,7 @@ export const WISE_OPERATION_IDS = [
 	'profiles.updatePersonal',
 	'quotes.compare',
 	'quotes.create',
+	'quotes.createForProfile',
 	'rates.list',
 	'transfers.cancel',
 	'transfers.create',
@@ -1626,6 +1627,52 @@ export type WiseOperationInputs = {
 			};
 		};
 	};
+	'quotes.createForProfile': {
+		/** Personal or business profile ID. */
+		profileId: number;
+		/** Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](/guides/developer/headers/correlation-id). */
+		correlationId?: string;
+		/** Source (sending) currency code. */
+		sourceCurrency: string;
+		/** Target (receiving) currency code. */
+		targetCurrency: string;
+		/** Amount in source currency. Either `sourceAmount` or `targetAmount` is required, never both. */
+		sourceAmount?: number | null;
+		/** Amount in target currency. */
+		targetAmount?: number | null;
+		/** _Optional_. This is the ID of transfer recipient, found in the create recipient response. If provided, can be used as an alternative to [updating the quote](/api-reference/quote/quoteupdate). */
+		targetAccount?: number;
+		/** _Optional_. Preferred payout method.
+
+	Default value is `BANK_TRANSFER`.
+
+	Examples of other accepted values include `BALANCE`, `SWIFT`, `SWIFT_OUR`, `ALIPAY`, and `INTERAC`.
+	 */
+		payOut?: string | null;
+		/** _Optional_. Preferred payin method. Use `BANK_TRANSFER` to return this method at the top of the response's results. */
+		preferredPayIn?: string | null;
+		/** Used to pass additional metadata about the intended transfer. */
+		creationContext?: {
+			/** _Optional_. Used to pass flow type for the creation flow on the quote. It should always be `MASS_PAY` for batch transfers funded via payin sessions. */
+			flow?: string;
+		};
+		/** _Optional_. Used to pass additional metadata about the intended transfer. */
+		paymentMetadata?: {
+			/** _Optional_. Used to pass transfer nature for calculating proper tax amounts (IOF) for transfers to and from BRL. Accepted values are shown dynamically in transfer requirements. */
+			transferNature?: string;
+		};
+		/** Required when configured for your client ID. Includes a `pricingConfiguration` to be used for pricing calculations with the quote. */
+		pricingConfiguration?: {
+			fee?: {
+				/** Identifies the type of fee to be configured. Options include only `OVERRIDE`. */
+				type?: string;
+				/** The selected variable percentage, in decimal format, that should be used in the `pricingConfiguration`. */
+				variable?: number;
+				/** The selected fixed fee that should be used in the `pricingConfiguration`. Always considered in source currency. */
+				fixed?: number;
+			};
+		};
+	};
 	'rates.list': {
 		/** Source (send) currency code. */
 		source?: string;
@@ -2212,6 +2259,7 @@ export type WiseOperationOutputs = {
 	};
 	'quotes.compare': WiseComparison;
 	'quotes.create': WiseQuote;
+	'quotes.createForProfile': WiseQuote;
 	'rates.list': Array<{
 		/** Exchange rate value. */
 		rate?: number | null;
