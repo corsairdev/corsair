@@ -346,6 +346,7 @@ export const BaseProviders = [
 	'firecrawl',
 	'fireflies',
 	'fireworks',
+	'fishaudio',
 	'fixer',
 	'flexisign',
 	'float',
@@ -453,6 +454,7 @@ export const BaseProviders = [
 	'highlevel',
 	'hive',
 	'honeybadger',
+	'honeycomb',
 	'honeyhive',
 	'hookdeck',
 	'hotspotsystem',
@@ -544,6 +546,7 @@ export const BaseProviders = [
 	'lob',
 	'logodev',
 	'lokalise',
+	'looker',
 	'lookerstudio',
 	'loomio',
 	'loops',
@@ -1000,7 +1003,9 @@ export const BaseProviders = [
 	'zohobookings',
 	'zohobooks',
 	'zohobugtracker',
+	'zohocalendar',
 	'zohocampaigns',
+	'zohocliq',
 	'zohocreator',
 	'zohocrm',
 	'zohodesk',
@@ -1012,7 +1017,9 @@ export const BaseProviders = [
 	'zohomail',
 	'zohomeeting',
 	'zohopeople',
+	'zohoprojects',
 	'zohorecruit',
+	'zohosalesiq',
 	'zohosheet',
 	'zohosign',
 	'zohoworkdrive',
@@ -1354,6 +1361,7 @@ export const ProviderDisplayNames = {
 	firecrawl: 'Firecrawl',
 	fireflies: 'Fireflies',
 	fireworks: 'Fireworks AI',
+	fishaudio: 'Fish Audio',
 	fixer: 'Fixer',
 	flexisign: 'Flexisign',
 	float: 'Float',
@@ -1461,6 +1469,7 @@ export const ProviderDisplayNames = {
 	highlevel: 'HighLevel',
 	hive: 'Hive',
 	honeybadger: 'Honeybadger',
+	honeycomb: 'Honeycomb',
 	honeyhive: 'HoneyHive',
 	hookdeck: 'Hookdeck',
 	hotspotsystem: 'HotspotSystem',
@@ -1552,6 +1561,7 @@ export const ProviderDisplayNames = {
 	lob: 'Lob',
 	logodev: 'Logo.dev',
 	lokalise: 'Lokalise',
+	looker: 'Looker',
 	lookerstudio: 'Looker Studio',
 	loomio: 'Loomio',
 	loops: 'Loops',
@@ -2008,7 +2018,9 @@ export const ProviderDisplayNames = {
 	zohobookings: 'Zoho Bookings',
 	zohobooks: 'Zoho Books',
 	zohobugtracker: 'Zoho BugTracker',
+	zohocalendar: 'Zoho Calendar',
 	zohocampaigns: 'Zoho Campaigns',
+	zohocliq: 'Zoho Cliq',
 	zohocreator: 'Zoho Creator',
 	zohocrm: 'Zoho CRM',
 	zohodesk: 'Zoho Desk',
@@ -2020,7 +2032,9 @@ export const ProviderDisplayNames = {
 	zohomail: 'Zoho Mail',
 	zohomeeting: 'Zoho Meeting',
 	zohopeople: 'Zoho People',
+	zohoprojects: 'Zoho Projects',
 	zohorecruit: 'Zoho Recruit',
+	zohosalesiq: 'Zoho SalesIQ',
 	zohosheet: 'Zoho Sheet',
 	zohosign: 'Zoho Sign',
 	zohoworkdrive: 'Zoho WorkDrive',
@@ -2369,6 +2383,7 @@ export type AllProviders =
 	| 'firecrawl'
 	| 'fireflies'
 	| 'fireworks'
+	| 'fishaudio'
 	| 'fixer'
 	| 'flexisign'
 	| 'float'
@@ -2476,6 +2491,7 @@ export type AllProviders =
 	| 'highlevel'
 	| 'hive'
 	| 'honeybadger'
+	| 'honeycomb'
 	| 'honeyhive'
 	| 'hookdeck'
 	| 'hotspotsystem'
@@ -2567,6 +2583,7 @@ export type AllProviders =
 	| 'lob'
 	| 'logodev'
 	| 'lokalise'
+	| 'looker'
 	| 'lookerstudio'
 	| 'loomio'
 	| 'loops'
@@ -3023,7 +3040,9 @@ export type AllProviders =
 	| 'zohobookings'
 	| 'zohobooks'
 	| 'zohobugtracker'
+	| 'zohocalendar'
 	| 'zohocampaigns'
+	| 'zohocliq'
 	| 'zohocreator'
 	| 'zohocrm'
 	| 'zohodesk'
@@ -3035,7 +3054,9 @@ export type AllProviders =
 	| 'zohomail'
 	| 'zohomeeting'
 	| 'zohopeople'
+	| 'zohoprojects'
 	| 'zohorecruit'
+	| 'zohosalesiq'
 	| 'zohosheet'
 	| 'zohosign'
 	| 'zohoworkdrive'
