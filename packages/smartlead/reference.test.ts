@@ -235,7 +235,13 @@ it.each(
 	'verifies %s and returns the documented event payload',
 	async (name, eventType) => {
 		const body = { ...signedSample, event_type: eventType };
-		const request = delivery({ ...body, secret_key: 'legacy-fixture' });
+		const request = delivery({
+			...body,
+			secret_key: 'retired-signature-field',
+			sl_lead_email: 'lead@northwind.test',
+			reply_message: { text: 'Reply text', html: '<p>Reply text</p>' },
+			sent_message: { text: 'Sent text', html: '<p>Sent text</p>' },
+		});
 		const webhook = smartleadWebhooksNested.events[name];
 		expect(webhook.match(request as RawWebhookRequest)).toBe(true);
 		expect(matchSmartleadTenant(request as RawWebhookRequest)).toEqual({

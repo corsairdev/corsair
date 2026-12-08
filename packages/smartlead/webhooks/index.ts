@@ -49,15 +49,16 @@ const routingSchema = z.object({
 });
 
 function schemaFor<T extends EventType>(type: T) {
-	return z.looseObject({
+	return z.object({
 		event_type: z.literal(type),
 		webhook_id: externalId,
 		campaign_id: externalId,
-		app_url: z.string().nullish(),
 		event_id: z.string().nullish(),
 		campaign_name: z.string().nullish(),
 		sequence_number: z.number().nullish(),
 		is_test: z.boolean().nullish(),
+		time_sent: z.string().nullish(),
+		message_id: z.union([z.string(), z.number()]).nullish(),
 	});
 }
 
@@ -113,21 +114,6 @@ export function verifySmartleadWebhook(
 	});
 }
 
-const privateField =
-	/^(?:(?:[a-z]+_)?email(?:_address|_body)?|(?:[a-z]+_)?name|secret_key|from|to|(?:[a-z]+_)?subject|body|(?:custom_email_)?message|reply_text|phone(?:_number)?)$/i;
-
-function redactCampaignEvent(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(redactCampaignEvent);
-	if (value && typeof value === 'object') {
-		return Object.fromEntries(
-			Object.entries(value)
-				.filter(([key]) => key === 'campaign_name' || !privateField.test(key))
-				.map(([key, inner]) => [key, redactCampaignEvent(inner)]),
-		);
-	}
-	return value;
-}
-
 function handlerFor<T extends EventType>(
 	type: T,
 ): CorsairWebhook<SmartleadContext, unknown, Event<T>> {
@@ -156,8 +142,7 @@ function handlerFor<T extends EventType>(
 					error: 'Invalid Smartlead event',
 				};
 			}
-			const data = redactCampaignEvent(parsed.data);
-			return { success: true, statusCode: 200, data: data as Event<T> };
+			return { success: true, statusCode: 200, data: parsed.data };
 		},
 	};
 }
