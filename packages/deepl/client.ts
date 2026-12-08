@@ -255,7 +255,17 @@ export function withoutRequestData(
 			...error.request,
 			query: originalQuery ?? error.request.query,
 		}),
-	].sort((a, b) => b.text.length - a.text.length);
+	]
+		.flatMap((item) => {
+			const trimmed = item.text.trim();
+			return trimmed && trimmed !== item.text
+				? [
+						item,
+						{ text: trimmed, wholeWord: trimmed.length < WHOLE_WORD_BELOW },
+					]
+				: [item];
+		})
+		.sort((a, b) => b.text.length - a.text.length);
 	const providerBody = withoutEchoedValues(error.body);
 	const body = scrubSent(providerBody, sent);
 	const statusText = scrubSent(error.statusText, sent) as string;

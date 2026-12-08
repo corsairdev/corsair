@@ -450,3 +450,25 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('scrubs a trimmed echo of padded source text from a provider reason', () => {
+	const address = 'customer@example.test';
+	const error = new ApiError(
+		{
+			method: 'POST',
+			url: '/v2/translate',
+			body: { text: [`  ${address}  `] },
+		},
+		{
+			url: DEEPL_API_BASE,
+			ok: false,
+			status: 400,
+			statusText: 'Bad Request',
+			body: { message: `Invalid input ${address}` },
+		},
+		'Bad Request',
+	);
+	const clean = withoutRequestData(error, KEY);
+	expect(clean.message).toContain('Invalid input [REDACTED]');
+	expect(JSON.stringify(clean.body)).not.toContain(address);
+});
