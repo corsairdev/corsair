@@ -34,10 +34,6 @@ export type ScrapflyPluginOptions = {
 	/** Copy the API key of a project from the Scrapfly dashboard (scrapfly.io/dashboard). */
 	key?: string;
 	/**
-	 * Override the Scrapfly API base URL, for example to use a proxy.
-	 */
-	baseUrl?: string;
-	/**
 	 * Webhook signing secrets: one secret, or secrets by webhook name (scrape
 	 * and crawler webhooks, from the dashboard's webhook page) and by alert
 	 * uuid (an alert's `hmac_key`). Left out, the plugin reads the account's

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
 import {
-	baseUrlOf,
 	SCRAPFLY_API_BASE,
 	scrapflyErrorMessage,
 	withoutRequestData,
@@ -18,7 +17,7 @@ type Captured = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
-	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	// `unknown` because the sent body is a JSON string or a Blob.
 	body: unknown;
 };
 
@@ -231,29 +230,6 @@ describe('requests', () => {
 		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
 	});
 
-	it('uses the baseUrl option for a proxy', async () => {
-		expect(baseUrlOf({ key: KEY, options: {} })).toBe(SCRAPFLY_API_BASE);
-		expect(
-			baseUrlOf({
-				key: KEY,
-				options: { baseUrl: 'https://proxy.corp.internal/' },
-			}),
-		).toBe('https://proxy.corp.internal');
-		expect(() =>
-			baseUrlOf({ key: KEY, options: { baseUrl: 'file:///etc/passwd' } }),
-		).toThrow('https URL');
-		// The key goes in a header: never over plain http to another host.
-		expect(() =>
-			baseUrlOf({
-				key: KEY,
-				options: { baseUrl: 'http://proxy.corp.internal' },
-			}),
-		).toThrow('https URL');
-		expect(
-			baseUrlOf({ key: KEY, options: { baseUrl: 'http://localhost:8283/' } }),
-		).toBe('http://localhost:8283');
-	});
-
 	it('rejects bad input before sending anything', async () => {
 		const operation = scrapflyOperations.find(
 			(o) => (o.input.required as string[] | undefined)?.length,
@@ -332,33 +308,26 @@ describe('errors', () => {
 		expect(clean.status).toBe(422);
 	});
 
-	it('scrubs file names and map keys the caller chose', () => {
-		const form = new FormData();
-		form.append('note', 'quarterly plan');
-		form.append(
-			'file',
-			new File([new Uint8Array([1])], 'alice@example.test.pdf'),
-		);
+	it('scrubs map keys the caller chose', () => {
 		const error = new ApiError(
-			{ method: 'POST', url: '/upload', formData: undefined, body: form },
 			{
-				url: `${SCRAPFLY_API_BASE}/upload`,
+				method: 'POST',
+				url: '/crawl/schedules',
+				body: { metadata: { 'bob@example.test': 'x' } },
+			},
+			{
+				url: `${SCRAPFLY_API_BASE}/crawl/schedules`,
 				ok: false,
 				status: 400,
 				statusText: 'Bad',
-				body: {
-					message:
-						'alice@example.test.pdf rejected; key bob@example.test unknown; quarterly plan',
-				},
+				body: { message: 'key bob@example.test unknown' },
 			},
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY, SCRAPFLY_API_BASE, [
 			'bob@example.test',
 		]);
-		expect(clean.message).not.toContain('alice@example.test');
 		expect(clean.message).not.toContain('bob@example.test');
-		expect(clean.message).not.toContain('quarterly plan');
 	});
 
 	it('finds the keys a caller chose inside map fields', () => {

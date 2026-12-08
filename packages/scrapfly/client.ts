@@ -39,7 +39,6 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type ScrapflyCallContext = {
 	key: string;
-	options: { baseUrl?: string };
 };
 
 /**
@@ -69,54 +68,24 @@ export type ScrapflyRequest = {
 	body?: unknown;
 	/** The content type of a raw body. */
 	mediaType?: string;
-	/**
-	 * Path values the operation already encoded itself (a file path whose
-	 * slashes stay): sent as they are, while the route keeps its placeholder,
-	 * so error URLs never show them.
-	 */
-	rawPathValues?: Set<string>;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
 	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys) and file names. Scrubbed from error bodies like the
+	 * (metadata keys). Scrubbed from error bodies like the
 	 * values sent.
 	 */
 	sensitive?: string[];
 };
 
-/** The API base: the plugin's `baseUrl` option (a proxy), else Scrapfly's own. */
-export function baseUrlOf(ctx: ScrapflyCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
-	if (!configured) return SCRAPFLY_API_BASE;
-	const url = new URL(configured);
-	if (url.href.includes('?') || url.href.includes('#')) {
-		throw new Error('Scrapfly baseUrl cannot include a query or fragment');
-	}
-	// The key travels in a header: plain http only to this machine (a local proxy).
-	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
-		throw new Error(
-			'Scrapfly baseUrl must be an https URL (plain http only for localhost)',
-		);
-	}
-	return configured.replace(/\/+$/, '');
-}
-
-function configFor(
-	base: string,
-	key: string,
-	timeoutMs?: number,
-	rawPathValues?: Set<string>,
-) {
+function configFor(base: string, key: string, timeoutMs?: number) {
 	return {
 		BASE: base,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		ENCODE_PATH: (value: string) =>
-			rawPathValues?.has(value) ? value : encodeScrapflyPathValue(value),
+		ENCODE_PATH: encodeScrapflyPathValue,
 		TIMEOUT: Math.ceil(timeoutMs ?? SCRAPFLY_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
@@ -141,17 +110,8 @@ function mediaTypeFor(options: ScrapflyRequest): string | undefined {
 	if (options.mediaType) return options.mediaType;
 	const body = options.body;
 	if (body === undefined) return undefined;
-	if (typeof FormData !== 'undefined' && body instanceof FormData) {
-		return undefined;
-	}
 	// A Blob carries its own type; core sends it as is.
 	if (typeof Blob !== 'undefined' && body instanceof Blob) return undefined;
-	if (
-		typeof URLSearchParams !== 'undefined' &&
-		body instanceof URLSearchParams
-	) {
-		return 'application/x-www-form-urlencoded';
-	}
 	return 'application/json';
 }
 
@@ -166,13 +126,8 @@ export async function makeScrapflyRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('scrapfly', 'api_key');
 	}
-	const base = baseUrlOf(ctx);
-	const config = configFor(
-		base,
-		ctx.key,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
+	const base = SCRAPFLY_API_BASE;
+	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -353,16 +308,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			for (const item of value) visit(item, depth + 1, secret);
 			return;
 		}
-		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string') visit(entry, depth + 1, secret);
-				else if (typeof File !== 'undefined' && entry instanceof File) {
-					visit(entry.name, depth + 1, secret);
-				}
-			});
-			return;
-		}
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
@@ -482,9 +427,7 @@ export function scrapflyRequestUrl(
 	const path = options.path.replace(/\{([^}]+)\}/g, (match, name: string) => {
 		const value = options.pathParameters?.[name];
 		if (value === undefined) return match;
-		return options.rawPathValues?.has(value)
-			? value
-			: encodeScrapflyPathValue(value);
+		return encodeScrapflyPathValue(value);
 	});
 	const parts: string[] = [];
 	// `unknown` because query values are validated scalars, lists or maps.
@@ -570,13 +513,8 @@ export async function makeScrapflyMeteredRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('scrapfly', 'api_key');
 	}
-	const base = baseUrlOf(ctx);
-	const config = configFor(
-		base,
-		ctx.key,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
+	const base = SCRAPFLY_API_BASE;
+	const config = configFor(base, ctx.key, options.timeoutMs);
 	const url = scrapflyRequestUrl(base, options);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
