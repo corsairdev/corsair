@@ -1,6 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { transloaditAccountFields } from './auth';
+import { resolveTransloaditTarget, transloaditAccountFields } from './auth';
 import { transloaditOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import type { TransloaditPluginOptions } from './index';
@@ -172,6 +172,7 @@ it('uses explicit default webhook secrets without key storage', async () => {
 });
 
 it('keeps a newer bearer when a stale request receives an unauthorized response', async () => {
+	const tenantId = 'stale-request-team';
 	const credentials = {
 		authKey: 'fixture-race-key',
 		authSecret: 'fixture-race-secret',
@@ -189,18 +190,110 @@ it('keeps a newer bearer when a stale request receives an unauthorized response'
 			Response.json({ access_token: 'fixture-next-bearer', expires_in: 10 }),
 		);
 	try {
-		const old = await getTransloaditToken(credentials);
+		const old = await getTransloaditToken(tenantId, credentials);
 		now.mockReturnValue(111_000);
-		const current = await getTransloaditToken(credentials);
-		invalidateTransloaditToken(credentials, old);
-		await expect(getTransloaditToken(credentials)).resolves.toBe(current);
+		const current = await getTransloaditToken(tenantId, credentials);
+		invalidateTransloaditToken(tenantId, credentials, old);
+		await expect(getTransloaditToken(tenantId, credentials)).resolves.toBe(
+			current,
+		);
 		expect(fetch).toHaveBeenCalledTimes(2);
-		invalidateTransloaditToken(credentials, current);
-		await expect(getTransloaditToken(credentials)).resolves.toBe(
+		invalidateTransloaditToken(tenantId, credentials, current);
+		await expect(getTransloaditToken(tenantId, credentials)).resolves.toBe(
 			'fixture-next-bearer',
 		);
 	} finally {
 		now.mockRestore();
+		fetch.mockRestore();
+	}
+});
+
+it('caches bearers per tenant when stored workspace credentials change', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected Transloadit token exchange'));
+	try {
+		for (const token of ['east-bearer', 'west-bearer', 'east-rotated-bearer']) {
+			fetch.mockResolvedValueOnce(
+				Response.json({ access_token: token, expires_in: 3600 }),
+			);
+		}
+		const buildKey = keyBuilderOf(transloadit());
+		const tokenFor = async (tenantId: string, secret: string) => {
+			const key = await buildKey(
+				{
+					tenantId,
+					keys: {
+						get_api_key: async () => 'fixture-workspace-key',
+						get_auth_secret: async () => secret,
+					},
+				},
+				'endpoint',
+			);
+			const target = await resolveTransloaditTarget(
+				{ tenantId, key },
+				undefined,
+				'GET',
+				'/templates',
+			);
+			return target.accessToken;
+		};
+		await expect(tokenFor('east', 'fixture-east-secret')).resolves.toBe(
+			'east-bearer',
+		);
+		await expect(tokenFor('west', 'fixture-west-secret')).resolves.toBe(
+			'west-bearer',
+		);
+		await expect(tokenFor('east', 'fixture-east-secret')).resolves.toBe(
+			'east-bearer',
+		);
+		await expect(tokenFor('east', 'fixture-west-secret')).resolves.toBe(
+			'east-rotated-bearer',
+		);
+		await expect(tokenFor('west', 'fixture-west-secret')).resolves.toBe(
+			'west-bearer',
+		);
+		await expect(tokenFor('east', 'fixture-west-secret')).resolves.toBe(
+			'east-rotated-bearer',
+		);
+		expect(fetch).toHaveBeenCalledTimes(3);
+	} finally {
+		fetch.mockRestore();
+	}
+});
+
+it('keeps the rotated bearer when an older exchange finishes last', async () => {
+	const tenantId = 'rotating-workspace';
+	const oldCredentials = {
+		authKey: 'fixture-workspace-key',
+		authSecret: 'fixture-old-secret',
+	};
+	const newCredentials = {
+		...oldCredentials,
+		authSecret: 'fixture-new-secret',
+	};
+	const firstResponse = Promise.withResolvers<Response>();
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected Transloadit token exchange'))
+		.mockReturnValueOnce(firstResponse.promise)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'new-bearer', expires_in: 3600 }),
+		);
+	try {
+		const first = getTransloaditToken(tenantId, oldCredentials);
+		await expect(getTransloaditToken(tenantId, newCredentials)).resolves.toBe(
+			'new-bearer',
+		);
+		firstResponse.resolve(
+			Response.json({ access_token: 'old-bearer', expires_in: 3600 }),
+		);
+		await expect(first).resolves.toBe('old-bearer');
+		await expect(getTransloaditToken(tenantId, newCredentials)).resolves.toBe(
+			'new-bearer',
+		);
+		expect(fetch).toHaveBeenCalledTimes(2);
+	} finally {
 		fetch.mockRestore();
 	}
 });

@@ -44,6 +44,7 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type TransloaditCallContext = {
 	key: string;
+	tenantId?: string;
 	options: TransloaditAuthOptions;
 	keys?: TransloaditStoredKeys;
 };
@@ -200,6 +201,7 @@ export async function makeTransloaditRequest(
 		if (error instanceof ApiError) {
 			if (error.status === 401 && target.accessToken) {
 				invalidateTransloaditToken(
+					ctx.tenantId ?? 'default',
 					transloaditCredentials(ctx.key),
 					target.accessToken,
 				);

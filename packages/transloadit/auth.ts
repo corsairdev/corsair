@@ -31,7 +31,7 @@ export function transloaditCredentials(key: string): Credentials {
 }
 
 export async function resolveTransloaditTarget(
-	ctx: { key: string },
+	ctx: { key: string; tenantId?: string },
 	host: string | undefined,
 	method: string,
 	path: string,
@@ -43,7 +43,10 @@ export async function resolveTransloaditTarget(
 		(path === '/assembly_notifications/{assemblyId}' && method === 'GET');
 	const accessToken = capability
 		? undefined
-		: await getTransloaditToken(transloaditCredentials(ctx.key));
+		: await getTransloaditToken(
+				ctx.tenantId ?? 'default',
+				transloaditCredentials(ctx.key),
+			);
 	const headers: Record<string, string> = accessToken
 		? { Authorization: `Bearer ${accessToken}` }
 		: {};
