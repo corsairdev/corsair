@@ -784,6 +784,7 @@ export const BaseProviders = [
 	'scrapecreators',
 	'scrapedo',
 	'scrapegraphai',
+	'scrapfly',
 	'scrapingant',
 	'screenshotfyi',
 	'screenshotone',
@@ -1802,6 +1803,7 @@ export const ProviderDisplayNames = {
 	scrapecreators: 'ScrapeCreators',
 	scrapedo: 'Scrape.do',
 	scrapegraphai: 'ScrapeGraphAI',
+	scrapfly: 'Scrapfly',
 	scrapingant: 'ScrapingAnt',
 	screenshotfyi: 'Screenshot.fyi',
 	screenshotone: 'ScreenshotOne',
@@ -2827,6 +2829,7 @@ export type AllProviders =
 	| 'scrapecreators'
 	| 'scrapedo'
 	| 'scrapegraphai'
+	| 'scrapfly'
 	| 'scrapingant'
 	| 'screenshotfyi'
 	| 'screenshotone'

@@ -1,0 +1,4237 @@
+---
+title: "Scrapfly API reference"
+sidebarTitle: "API"
+description: "API reference for the Scrapfly plugin in Corsair: every `scrapfly.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the account, project and subscription details, with the credits used and left.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```ts
+{
+  account_id?: any | null,
+  currency?: any | null,
+  suspended?: any | null,
+  suspension_reason?: any | null,
+  timezone?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```ts
+{
+  allow_extra_usage?: any | null,
+  allowed_networks?: any | null,
+  budget_limit?: any | null,
+  budget_spent?: any | null,
+  concurrency_limit?: any | null,
+  name?: any | null,
+  quota_reached?: any | null,
+  scrape_request_count?: any | null,
+  scrape_request_limit?: any | null,
+  tags?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```ts
+{
+  billing?: {
+    current_extra_scrape_request_price?: any | null,
+    extra_scrape_request_price_per_10k?: any | null,
+    ongoing_payment?: any | null,
+    plan_price?: any | null
+  } | null,
+  extra_scrape_allowed?: any | null,
+  max_concurrency?: any | null,
+  period?: {
+    end?: any | null,
+    start?: any | null
+  } | null,
+  plan_name?: any | null,
+  usage?: {
+    schedule?: any | null,
+    scrape?: any | null,
+    spider?: any | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Alerts
+
+### get
+
+`alerts.get`
+
+Get one alert definition, including its webhook signing secret (hmac_key).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.alerts.get({ alert_uuid: '01HXYZ123456789ABCDEF01234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_uuid` | `string` | Yes | The alert id (`alert_uuid`, from the dashboard or an alert webhook). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### listMetricFamilies
+
+`alerts.listMetricFamilies`
+
+List the metrics an alert can watch, with their unit, product and allowed dimensions.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.alerts.listMetricFamilies({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: any | null,
+  display_name?: any | null,
+  description?: any | null,
+  unit?: any | null,
+  product?: any | null,
+  source_table?: any | null,
+  expression?: any | null,
+  bucket_grain_minutes?: any | null,
+  allowed_dimensions?: any | null,
+  default_sustained_minutes?: any | null,
+  time_column?: any | null,
+  project_column?: any | null,
+  default_comparator?: any | null,
+  default_threshold?: any | null,
+  zero_rows_is_zero?: any | null,
+  tag_dimensions?: {
+    endpoint_slug?: any | null
+  } | null,
+  source?: any | null,
+  account_wide?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### test
+
+`alerts.test`
+
+Send a test notification (transition test_fire) to every channel configured on an alert.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.alerts.test({ alert_uuid: '01HXYZ123456789ABCDEF01234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_uuid` | `string` | Yes | The alert id (`alert_uuid`, from the dashboard or an alert webhook). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Crawls
+
+### cancel
+
+`crawls.cancel`
+
+Cancel a running crawl; the pages already crawled stay available.
+
+**Risk:** `write`
+
+```ts
+await corsair.scrapfly.api.crawls.cancel({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`crawls.create`
+
+Start a crawl of a website from a seed URL or a URL list, with content formats, extraction and limits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawls.create({
+	url: 'https://web-scraping.dev/products',
+	page_limit: 3,
+	content_formats: ['markdown'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | Starting URL for the crawl. Must be a valid HTTP/HTTPS URL, as a plain string of the JSON body. Examples: `https://web-scraping.dev`, `https://example.com/blog`. Leave it out when you send url_list or remote_url_list. |
+| `page_limit` | `number` | No | Maximum pages to crawl, 5000 at most. Left out or set to `0`, the crawl stops at 500 pages. Reaching it ends the crawl successfully with the pages it visited (`state.stop_reason` is `page_limit`). Default: 500. Examples: `100`, `1000`, `5000`. |
+| `max_depth` | `number` | No | Maximum path depth of a crawled URL: `/a` is 0, `/a/b` is 1, `/a/b/c` is 2. It counts the segments of the URL path, not the links followed from the starting URL. `0` sets no limit. Examples: `2`, `5`, `0`. |
+| `exclude_paths` | `string[]` | No | Exclude URLs matching these path patterns. Supports wildcards (`*`). Max 100 paths. Examples: `["/admin/*"]`, `["*/login"]`. |
+| `include_only_paths` | `string[]` | No | Only crawl URLs matching these patterns. Supports wildcards (`*`). Max 100 paths. Mutually exclusive with `exclude_paths`. Examples: `["/blog/*"]`, `["/products/*"]`. |
+| `ignore_base_path_restriction` | `boolean` | No | By default, crawler stays within the starting URL's base path. Enable to crawl any path on the same domain. Default: false. Examples: `true`, `false`. |
+| `follow_external_links` | `boolean` | No | Allow crawler to follow links to external domains. External pages are scraped but their links are not followed. Default: false. Examples: `true`, `false`. |
+| `allowed_external_domains` | `string[]` | No | Whitelist of external domains when `follow_external_links=true`. Max 250 domains. Supports wildcards (`*`). Examples: `["*.web-scraping.dev"]`, `["cdn.site.com"]`. |
+| `follow_internal_subdomains` | `boolean` | No | Allow crawler to follow links to subdomains of the starting domain. `true` (default): all subdomains are followed. Use `allowed_internal_subdomains` to restrict to specific ones. `false`: only the seed URL's exact hostname is crawled, no subdomains at all. Default: true. Examples: `true`, `false`. |
+| `allowed_internal_subdomains` | `string[]` | No | Restrict crawling to specific subdomains when `follow_internal_subdomains=true`. **If empty (default): all subdomains are allowed.** If set: only the seed hostname and the listed subdomains are crawled. Each pattern must be a subdomain of the seed URL's domain. Supports wildcard patterns (`*`). Maximum 250 entries. Ignored when `follow_internal_subdomains=false`. Examples: `["blog.web-scraping.dev"]`, `["*.cdn.web-scraping.dev"]`. |
+| `rendering_delay` | `number` | No | Wait time in ms after page load before extraction. Set `0` to disable browser rendering. Range: 0-25000ms. Examples: `0`, `2000`, `5000`. |
+| `max_concurrency` | `number` | No | Maximum number of pages the crawl runs at once, subject to project and account limits. Omit it or send `0` for the default. Site crawls use the project limit when set, otherwise the account limit. URL list crawls default to 30% of the account limit, rounded down, with a minimum of one worker. If the URL list default exceeds your project's limit, set a lower value explicitly. Default: depends on URL source. Examples: `5`, `10`, `0`. |
+| `headers` | `Record<string, string>` | No | Custom HTTP headers as JSON object, each value a plain string. Examples: `{"Authorization": "Bearer token"}`. |
+| `delay` | `number` | No | Pause in milliseconds after each page for each worker. Workers can still send requests in parallel. Use 1–15000 ms for a custom pause, or omit the parameter or send `0` to use 100 ms. When the crawler respects `robots.txt`, a `Crawl-delay` directive for the seed URL takes precedence over this pause. Default: 100. Examples: `"1000"`, `"5000"`. |
+| `user_agent` | `string` | No | Custom User-Agent string. With `unblocker=true`, a desktop Chrome based User-Agent is replaced by the Unblocker's, the User-Agent of a mobile or tablet browser makes it scrape as that device and brand, and none is refused; a website that can only be scraped as a desktop browser through the Unblocker is scraped as one. Examples: `MyBot/1.0 (+https://example.com/bot)`. |
+| `use_sitemaps` | `boolean` | No | Use sitemap.xml for URL discovery if available. Default: false. Examples: `true`, `false`. |
+| `respect_robots_txt` | `boolean` | No | Respect robots.txt rules and `Disallow` directives. Default: true. Examples: `true`, `false`. |
+| `cache` | `boolean` | No | Enable cache layer for crawled pages. Cached versions are used instead of re-crawling. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Range: 0-604800 (max 7 days). Only applies when `cache=true`. Default: 86400. Examples: `3600`, `86400`, `604800`. |
+| `cache_clear` | `boolean` | No | Force refresh of cached pages. All pages will be re-crawled even if valid cache exists. Default: false. Examples: `true`, `false`. |
+| `ignore_no_follow` | `boolean` | No | Ignore `rel="nofollow"` attributes on links. Crawl all links regardless of nofollow. Default: false. Examples: `true`, `false`. |
+| `content_formats` | `(html \| clean_html \| markdown \| axtree \| text \| json \| extracted_data \| page_metadata)[]` | No | Content formats to extract: `html`, `clean_html`, `markdown`, `axtree`, `text`, `json`, `extracted_data`, `page_metadata`. Default: ["html"]. Examples: `["markdown"]`, `["axtree"]`, `["html", "text"]`. |
+| `search` | `boolean` | No | Build a search index over the crawled pages while the crawl runs, so the finished crawl can be queried with `/crawl/search`, `/crawl/prompt` and `/crawl/extract`. Read once at crawl creation, it cannot be enabled afterwards. Default: false. Examples: `true`, `false`. |
+| `refresh` | `boolean` | No | Keep this crawl fresh: re-scrape its own URLs in place on a period, under the same `crawler_uuid` and the same artifacts. Only pages whose content changed are re-indexed and pages that disappeared are dropped. Default: false. Examples: `true`, `false`. |
+| `refresh_interval` | `number` | No | Seconds between refresh runs. Range: 3600-7776000 (1 hour to 90 days). Requires `refresh: true`. Default: 86400. Examples: `3600`, `86400`, `604800`. |
+| `max_duration` | `number` | No | Maximum crawl duration in seconds. Range: 15-10800 (15s to 3 hours). Crawler stops when reached, successfully with the pages it visited (`state.stop_reason` is `max_duration_reached`). Default: 900. Examples: `900`, `3600`, `10800`. |
+| `max_api_credit` | `number` | No | API credit threshold for stopping the crawl. Set `0` to disable it. The request that crosses it and requests already in progress can take the final cost higher. Reaching it ends the crawl successfully with the pages it visited (`state.stop_reason` is `max_api_credit`). Examples: `1000`, `5000`, `0`. |
+| `extraction_rules` | `object` | No | Extraction rules for structured data. Types: `prompt`, `model`, `template`. Max 100 rules. |
+| `webhook_name` | `string` | No | Name of webhook configured in dashboard. Not a URL - references webhook by name. Examples: `my-crawler-webhook`. |
+| `webhook_events` | `string[]` | No | Events to subscribe: `crawler_started`, `crawler_finished`, `crawler_url_visited`, `crawler_url_failed`, etc. Default: basic events. Examples: `["crawler_finished"]`, `["crawler_url_visited"]`. |
+| `proxy_pool` | `public_datacenter_pool \| public_residential_pool` | No | Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`. |
+| `country` | `string` | No | Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `unblocker` | `boolean` | No | Unblocker (formerly ASP) - Enable advanced anti-bot bypass with browser rendering and fingerprinting. See `user_agent` for what it does with a custom one. Default: false. Examples: `true`, `false`. |
+| `asp` | `boolean` | No | Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`. |
+| `url_list` | `string[]` | No | Crawl exactly these URLs instead of discovering links from a seed URL (up to 100,000 URLs and 3 MB). Discovery is forced off in this mode. |
+| `remote_url_list` | `string` | No | An HTTPS URL of a text file with one URL per line to crawl instead of a seed URL. Discovery is forced off in this mode. |
+
+<AccordionGroup>
+<Accordion title="extraction_rules full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `env` | `any \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `project` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```ts
+{
+  status?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### extract
+
+`crawls.extract`
+
+Extract structured data matching a JSON Schema from the pages of one or more crawls.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.extract({
+	prompt: 'Extract the products with their prices.',
+	crawl_ids: ['550e8400-e29b-41d4-a716-446655440000'],
+	search: { limit: 5 },
+	schema: {
+		type: 'object',
+		properties: {
+			products: {
+				type: 'array',
+				items: {
+					type: 'object',
+					properties: {
+						name: { type: 'string' },
+						price: { type: 'number' },
+					},
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | What to extract. It also drives retrieval. |
+| `schema` | `object` | Yes | The JSON Schema the result must match. Keep it tight: types, enums and required are what the answer is validated against. |
+| `crawl_ids` | `string[]` | Yes | The crawls to search (crawler_uuid values), up to 256, no duplicates. |
+| `search` | `object` | No | The retrieval request: `limit` (default 30, at most 50), `mode` and `filters`, as in crawls.search. |
+| `generation` | `object` | No | Generation settings. The plugin always asks for the non-streaming answer (`stream: false`). |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```ts
+{
+  limit?: number,
+  mode?: hybrid | vector | fts,
+  filters?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="generation full type">
+
+```ts
+{
+  model?: gemini-2.5-flash-lite | gemini-3.5-flash-lite | gemini-2.5-flash | gemini-2.0-flash | gemini-2.0-flash-lite | gemini-1.5-pro-002
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `sources_used` | `any \| null` | No | — |
+| `sources_dropped` | `any \| null` | No | — |
+| `truncated` | `any \| null` | No | — |
+| `search` | `object \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  products?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```ts
+{
+  id?: any | null,
+  crawler_uuid?: any | null,
+  url?: any | null,
+  title?: any | null,
+  score?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```ts
+{
+  completeness?: any | null,
+  crawls_requested?: any | null,
+  crawls_searched?: any | null,
+  crawls_pruned_exact?: any | null,
+  skipped?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getArtifact
+
+`crawls.getArtifact`
+
+Download a finished crawl as a WARC or HAR archive file.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.getArtifact({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000', type: 'warc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `type` | `warc \| har` | No | Archive format: `warc` (Web ARChive, gzip) or `har` (HTTP Archive). Default: warc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### getContents
+
+`crawls.getContents`
+
+Get the extracted content of a crawl's pages, one page by URL or every page in pages of up to 50.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.getContents({
+	crawler_uuid: '550e8400-e29b-41d4-a716-446655440000',
+	formats: ['markdown'],
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `formats` | `(html \| clean_html \| markdown \| axtree \| text \| json \| extracted_data \| page_metadata)[]` | No | Formats to return, among those the crawl extracted (content_formats). Default: html. |
+| `url` | `string` | No | One crawled URL to return. |
+| `limit` | `number` | No | Pages per call, 50 at most. Default: 10. |
+| `offset` | `number` | No | Pages to skip. Default: 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contents` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `markdown` | `any \| null` | No | — |
+| `text` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```ts
+Record<string, {
+  markdown?: any | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  crawled_urls?: any | null,
+  next?: any | null,
+  prev?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStatus
+
+`crawls.getStatus`
+
+Get the status, counters, stop reason, search index and refresh state of a crawl.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.getStatus({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `is_finished` | `any \| null` | No | — |
+| `is_success` | `any \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `env` | `any \| null` | No | — |
+| `links` | `any \| null` | No | — |
+| `project` | `any \| null` | No | — |
+| `refresh` | `object \| null` | No | — |
+| `search` | `object \| null` | No | — |
+| `urls` | `Record<string, any> \| null` | No | — |
+| `user_uuid` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```ts
+{
+  urls_visited?: any | null,
+  urls_extracted?: any | null,
+  urls_failed?: any | null,
+  urls_skipped?: any | null,
+  urls_to_crawl?: any | null,
+  api_credit_used?: any | null,
+  duration?: any | null,
+  start_time?: any | null,
+  stop_time?: any | null,
+  stop_reason?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refresh full type">
+
+```ts
+{
+  consecutive_failures?: any | null,
+  enabled?: any | null,
+  error?: any | null,
+  generation?: any | null,
+  history?: any | null,
+  interval_seconds?: any | null,
+  last_run_at?: any | null,
+  next_run_at?: any | null,
+  started_at?: any | null,
+  status?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```ts
+{
+  built_at?: any | null,
+  documents?: any | null,
+  dropped?: any | null,
+  error?: any | null,
+  fragments?: any | null,
+  generation?: any | null,
+  index?: any | null,
+  manifest?: any | null,
+  queue_depth?: any | null,
+  status?: any | null,
+  vectors?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRefreshHistory
+
+`crawls.listRefreshHistory`
+
+List a crawl's refresh runs, oldest first, with URLs added, updated, removed and failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.listRefreshHistory({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `any \| null` | No | — |
+| `generation` | `any \| null` | No | — |
+| `history` | `any \| null` | No | — |
+
+
+
+---
+
+### listUrls
+
+`crawls.listUrls`
+
+List the URLs of a crawl, one per line, filtered by status (first 50).
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.listUrls({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `status` | `visited \| failed \| skipped` | No | Which URLs to list. Default: visited. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Scrapfly answered with. |
+
+
+
+---
+
+### prompt
+
+`crawls.prompt`
+
+Ask a question answered from the pages of one or more crawls, with citations.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.prompt({
+	prompt: 'Name two products and their prices.',
+	crawl_ids: ['550e8400-e29b-41d4-a716-446655440000'],
+	search: { limit: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | Your question or instruction. It also drives retrieval. |
+| `crawl_ids` | `string[]` | Yes | The crawls to search (crawler_uuid values), up to 256, no duplicates. |
+| `search` | `object` | No | The retrieval request: `limit` (default 30, at most 50), `mode` and `filters`, as in crawls.search. |
+| `generation` | `object` | No | Generation settings. The plugin always asks for the non-streaming answer (`stream: false`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```ts
+{
+  limit?: number,
+  mode?: hybrid | vector | fts,
+  filters?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="generation full type">
+
+```ts
+{
+  model?: gemini-2.5-flash-lite | gemini-3.5-flash-lite | gemini-2.5-flash | gemini-2.0-flash | gemini-2.0-flash-lite | gemini-1.5-pro-002
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `any \| null` | No | — |
+| `answer` | `any \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `sources_used` | `any[] \| null` | No | — |
+| `sources_dropped` | `any \| null` | No | — |
+| `truncated` | `any \| null` | No | — |
+| `search` | `object \| null` | No | — |
+| `api_credit` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```ts
+{
+  id?: any | null,
+  crawler_uuid?: any | null,
+  url?: any | null,
+  title?: any | null,
+  score?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```ts
+{
+  completeness?: any | null,
+  crawls_requested?: any | null,
+  crawls_searched?: any | null,
+  crawls_pruned_exact?: any | null,
+  skipped?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### promptOne
+
+`crawls.promptOne`
+
+Ask a question answered from the pages of one crawl, with citations.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.promptOne({
+	crawler_uuid: '550e8400-e29b-41d4-a716-446655440000',
+	prompt: 'Name two products and their prices.',
+	search: { limit: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `prompt` | `string` | Yes | Your question or instruction. It also drives retrieval. |
+| `search` | `object` | No | The retrieval request: `limit` (default 30, at most 50), `mode` and `filters`, as in crawls.search. |
+| `generation` | `object` | No | Generation settings. The plugin always asks for the non-streaming answer (`stream: false`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```ts
+{
+  limit?: number,
+  mode?: hybrid | vector | fts,
+  filters?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="generation full type">
+
+```ts
+{
+  model?: gemini-2.5-flash-lite | gemini-3.5-flash-lite | gemini-2.5-flash | gemini-2.0-flash | gemini-2.0-flash-lite | gemini-1.5-pro-002
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `any \| null` | No | — |
+| `answer` | `any \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `sources_used` | `any[] \| null` | No | — |
+| `sources_dropped` | `any \| null` | No | — |
+| `truncated` | `any \| null` | No | — |
+| `search` | `object \| null` | No | — |
+| `api_credit` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```ts
+{
+  id?: any | null,
+  crawler_uuid?: any | null,
+  url?: any | null,
+  title?: any | null,
+  score?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```ts
+{
+  completeness?: any | null,
+  crawls_requested?: any | null,
+  crawls_searched?: any | null,
+  crawls_pruned_exact?: any | null,
+  skipped?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### refresh
+
+`crawls.refresh`
+
+Re-crawl a crawl's URLs now (needs refresh enabled), spending credits like the first run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawls.refresh({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### search
+
+`crawls.search`
+
+Search the pages of one or more crawls created with search enabled (semantic and full-text).
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.search({
+	query: 'product price',
+	crawl_ids: ['550e8400-e29b-41d4-a716-446655440000'],
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | The search text. |
+| `crawl_ids` | `string[]` | No | The crawls to search (crawler_uuid values), up to 256, no duplicates. |
+| `limit` | `number` | No | Results per page, 50 at most. Default: 10. |
+| `mode` | `hybrid \| vector \| fts` | No | `hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers). |
+| `filters` | `object` | No | Narrow the corpus before ranking: `url_prefix`, `host`, `source_format`, `content_type`, `http_status` (a number or [min, max]), `crawler_uuid`. |
+| `cursor` | `string` | No | The `cursor` of the previous answer; sent alone it returns the next page. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `any \| null` | No | — |
+| `mode` | `any \| null` | No | — |
+| `limit` | `any \| null` | No | — |
+| `completeness` | `any \| null` | No | — |
+| `crawls` | `object[] \| null` | No | — |
+| `skipped` | `any \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `crawls_requested` | `any \| null` | No | — |
+| `crawls_searched` | `any \| null` | No | — |
+| `crawls_pruned_exact` | `any \| null` | No | — |
+| `crawls_skipped_deadline` | `any \| null` | No | — |
+| `crawls_failed` | `any \| null` | No | — |
+| `theta` | `any \| null` | No | — |
+| `max_ub_unsearched` | `any \| null` | No | — |
+| `cursor` | `any \| null` | No | — |
+| `api_credit` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="crawls full type">
+
+```ts
+{
+  crawler_uuid?: any | null,
+  documents?: any | null,
+  vectors?: any | null,
+  index?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```ts
+{
+  rank?: any | null,
+  score?: any | null,
+  scores?: any | null,
+  crawler_uuid?: any | null,
+  url?: any | null,
+  title?: any | null,
+  source_format?: any | null,
+  content_type?: any | null,
+  chunk_id?: any | null,
+  text?: any | null,
+  warc_offset?: any | null,
+  warc_end?: any | null,
+  contents_url?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```ts
+{
+  duration_ms?: any | null,
+  crawls_searched?: any | null,
+  candidates?: any | null,
+  gcs_gets?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchOne
+
+`crawls.searchOne`
+
+Search the pages of one crawl that was created with search enabled (semantic and full-text).
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.searchOne({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000', q: 'product price', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `q` | `string` | Yes | The search text. |
+| `limit` | `number` | No | Results per page, 50 at most. Default: 10. |
+| `mode` | `hybrid \| vector \| fts` | No | `hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers). |
+| `cursor` | `string` | No | The `cursor` of the previous page; sent alone it returns the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `any \| null` | No | — |
+| `mode` | `any \| null` | No | — |
+| `limit` | `any \| null` | No | — |
+| `completeness` | `any \| null` | No | — |
+| `crawls` | `object[] \| null` | No | — |
+| `skipped` | `any \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `crawls_requested` | `any \| null` | No | — |
+| `crawls_searched` | `any \| null` | No | — |
+| `crawls_pruned_exact` | `any \| null` | No | — |
+| `crawls_skipped_deadline` | `any \| null` | No | — |
+| `crawls_failed` | `any \| null` | No | — |
+| `theta` | `any \| null` | No | — |
+| `max_ub_unsearched` | `any \| null` | No | — |
+| `cursor` | `any \| null` | No | — |
+| `api_credit` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="crawls full type">
+
+```ts
+{
+  crawler_uuid?: any | null,
+  documents?: any | null,
+  vectors?: any | null,
+  index?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```ts
+{
+  rank?: any | null,
+  score?: any | null,
+  scores?: any | null,
+  crawler_uuid?: any | null,
+  url?: any | null,
+  title?: any | null,
+  source_format?: any | null,
+  content_type?: any | null,
+  chunk_id?: any | null,
+  text?: any | null,
+  warc_offset?: any | null,
+  warc_end?: any | null,
+  contents_url?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```ts
+{
+  duration_ms?: any | null,
+  crawls_searched?: any | null,
+  candidates?: any | null,
+  gcs_gets?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateRefresh
+
+`crawls.updateRefresh`
+
+Turn a crawl's automatic refresh on or off, or change its interval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawls.updateRefresh({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000', refresh: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `refresh` | `boolean` | No | Turn automatic refresh on or off. |
+| `refresh_interval` | `number` | No | Seconds between runs (1 hour to 90 days); not with refresh: false. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Crawl Schedules
+
+### cancel
+
+`crawlSchedules.cancel`
+
+Cancel a crawl schedule for good (it cannot be resumed).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.cancel({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Scrapfly accepted the call; it answered with no body. |
+
+
+
+---
+
+### create
+
+`crawlSchedules.create`
+
+Create a recurring crawl schedule that posts each result to a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.create({
+	crawler_config: { url: 'https://web-scraping.dev/products' },
+	webhook_name: 'my-webhook',
+	recurrence: { cron: '0 */6 * * *' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_config` | `object` | Yes | The crawl configuration each fire replays: the same parameters crawl calls take (snake_case, as the API names them). |
+| `webhook_name` | `string` | Yes | The webhook (created in the Scrapfly dashboard) that receives each fire's result. Required: schedules run in the background. |
+| `recurrence` | `object` | No | When the schedule fires, in UTC: `{"cron": "0 */6 * * *"}` (5-field cron, wins when set) or `{"interval": 6, "unit": "hour"}`. Either can end with `ends`: `{"type": "date", "date": "2027-01-01T00:00:00Z"}` or `{"type": "count", "count": 10}`. |
+| `scheduled_date` | `string` | No | First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence. |
+| `allow_concurrency` | `boolean` | No | Fire even when the previous fire is still running. Default: false. |
+| `retry_on_failure` | `boolean` | No | Retry a fire whose run could not be started. |
+| `max_retries` | `number` | No | Retries of a fire that could not start. |
+| `notes` | `string` | No | A note shown with the schedule. |
+
+<AccordionGroup>
+<Accordion title="crawler_config full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: string,
+  interval?: number,
+  unit?: minute | hour | day | week | month,
+  ends?: {
+    type?: date | count,
+    date?: string,
+    count?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### execute
+
+`crawlSchedules.execute`
+
+Fire a crawl schedule now, outside its recurrence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.execute({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`crawlSchedules.get`
+
+Get one crawl schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.get({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`crawlSchedules.list`
+
+List the crawl schedules of the key's project and environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ACTIVE \| PAUSED \| CANCELLED` | No | Only schedules with this status. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: any | null,
+  kind?: any | null,
+  status?: any | null,
+  next_scheduled_date?: any | null,
+  scheduled_date?: any | null,
+  recurrence?: {
+    cron?: any | null
+  } | null,
+  metadata?: {
+    scrape_config?: {
+      url?: any | null,
+      render_js?: any | null,
+      country?: any | null,
+      asp?: any | null
+    } | null,
+    webhook_name?: any | null,
+    user_uuid?: any | null,
+    project_uuid?: any | null,
+    env?: any | null
+  } | null,
+  notes?: any | null,
+  created_by?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null,
+  cancelled_at?: any | null,
+  allow_concurrency?: any | null,
+  retry_on_failure?: any | null,
+  max_retries?: any | null,
+  consecutive_failures?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### pause
+
+`crawlSchedules.pause`
+
+Pause a crawl schedule; missed fires are not replayed.
+
+**Risk:** `write`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.pause({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resume
+
+`crawlSchedules.resume`
+
+Resume a paused crawl schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.resume({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`crawlSchedules.update`
+
+Change an active crawl schedule's recurrence, configuration, retries or notes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.update({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224', max_retries: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+| `crawler_config` | `object` | No | The crawl configuration each fire replays: the same parameters crawl calls take (snake_case, as the API names them). |
+| `recurrence` | `object` | No | When the schedule fires, in UTC: `{"cron": "0 */6 * * *"}` (5-field cron, wins when set) or `{"interval": 6, "unit": "hour"}`. Either can end with `ends`: `{"type": "date", "date": "2027-01-01T00:00:00Z"}` or `{"type": "count", "count": 10}`. |
+| `scheduled_date` | `string` | No | First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence. |
+| `allow_concurrency` | `boolean` | No | Fire even when the previous fire is still running. Default: false. |
+| `retry_on_failure` | `boolean` | No | Retry a fire whose run could not be started. |
+| `max_retries` | `number` | No | Retries of a fire that could not start. |
+| `notes` | `string` | No | A note shown with the schedule. |
+
+<AccordionGroup>
+<Accordion title="crawler_config full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: string,
+  interval?: number,
+  unit?: minute | hour | day | week | month,
+  ends?: {
+    type?: date | count,
+    date?: string,
+    count?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Extraction
+
+### extract
+
+`extraction.extract`
+
+Extract structured data from a document you send, with a template, an LLM prompt or an AI model.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.extraction.extract({
+	content_type: 'text/html',
+	extraction_model: 'product',
+	url: 'https://web-scraping.dev/product/1',
+	body: '<html><body><h1>Box of Chocolate Candy</h1><span class="price">$9.99</span></body></html>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `string` | Yes | Content type of document in body. Use this parameter or `content-type` header. Parameter takes priority over header. Examples: `text/html`, `text/markdown`, `text/plain`. |
+| `extraction_template` | `string` | No | Define an extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`. |
+| `extraction_prompt` | `string` | No | LLM instruction to extract data or ask questions. Examples: `Summarize this document`. |
+| `extraction_model` | `string` | No | AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`. |
+| `url` | `string` | No | Base URL to transform relative URLs to absolute. Examples: `https://example.com/page`. |
+| `charset` | `string` | No | Document charset. Use `auto` for detection. Bad charset causes display issues (accents, special chars). Default: auto. Examples: `utf-8`, `ascii`, `auto`. |
+| `timeout` | `number` | No | Maximum time in seconds for extraction processing. Useful for complex extractions on large documents. Default: 60. Examples: `60`, `120`, `155`. |
+| `webhook_name` | `string` | No | Queue request and send response to webhook endpoint. Create webhooks in your dashboard. Examples: `my-webhook-name`. |
+| `body` | `string` | Yes | The document to extract from (HTML, Markdown, text, JSON, ...), in the content_type you give. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `data_quality` | `object \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  currency?: any | null,
+  price?: any | null,
+  aggregate_rating?: any | null,
+  bidding?: any | null,
+  brand?: any | null,
+  breadcrumbs?: any | null,
+  canonical_url?: any | null,
+  color?: any | null,
+  delivery?: any | null,
+  description?: any | null,
+  description_markdown?: any | null,
+  identifiers?: any | null,
+  images?: any | null,
+  main_category?: any | null,
+  main_image?: any | null,
+  name?: any | null,
+  offers?: any[] | null,
+  related_products?: any | null,
+  reviews?: any | null,
+  secondary_category?: any | null,
+  size?: any | null,
+  sizes?: any | null,
+  specifications?: any | null,
+  style?: any | null,
+  url?: any | null,
+  variants?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_quality full type">
+
+```ts
+{
+  errors?: any | null,
+  fulfilled?: any | null,
+  fulfillment_percent?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Schedules
+
+### list
+
+`schedules.list`
+
+List every schedule (scrape, screenshot and crawl) of the key's project and environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.schedules.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: any | null,
+  kind?: any | null,
+  status?: any | null,
+  next_scheduled_date?: any | null,
+  scheduled_date?: any | null,
+  recurrence?: {
+    cron?: any | null
+  } | null,
+  metadata?: {
+    scrape_config?: {
+      url?: any | null,
+      render_js?: any | null,
+      country?: any | null,
+      asp?: any | null
+    } | null,
+    webhook_name?: any | null,
+    user_uuid?: any | null,
+    project_uuid?: any | null,
+    env?: any | null
+  } | null,
+  notes?: any | null,
+  created_by?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null,
+  cancelled_at?: any | null,
+  allow_concurrency?: any | null,
+  retry_on_failure?: any | null,
+  max_retries?: any | null,
+  consecutive_failures?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Scrape
+
+### classify
+
+`scrape.classify`
+
+Check whether an HTTP response you already have is a block page, and which anti-bot sent it.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.scrape.classify({
+	url: 'https://web-scraping.dev/classify-test/blocked',
+	status_code: 403,
+	headers: { server: 'cloudflare', 'cf-mitigated': 'challenge' },
+	body: '<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The final URL the response came from. |
+| `status_code` | `number` | Yes | The HTTP status of the response. |
+| `headers` | `Record<string, string>` | No | The response headers (server, cf-ray, x-datadome, ...). |
+| `body` | `string` | No | The whole response body as text; send all of it, never a part. |
+| `method` | `string` | No | The HTTP method the caller used. Default: GET. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocked` | `any \| null` | No | — |
+| `antibot` | `any \| null` | No | — |
+| `cost` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+
+
+---
+
+### get
+
+`scrape.get`
+
+Scrape a web page with optional JavaScript rendering, proxies, the Unblocker, screenshots and data extraction.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.scrape.get({ url: 'https://web-scraping.dev/product/1', format: 'markdown' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`. |
+| `proxy_pool` | `public_datacenter_pool \| public_residential_pool` | No | Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`. |
+| `country` | `string` | No | Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `lang` | `string` | No | Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`. |
+| `os` | `win11 \| mac \| linux \| android \| ios \| chromeos` | No | Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`. |
+| `browser_brand` | `chrome \| edge \| brave \| opera` | No | Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`. |
+| `headers` | `Record<string, string>` | No | Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers. |
+| `timeout` | `number` | No | Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`. |
+| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`. |
+| `format` | `string` | No | Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`. |
+| `debug` | `boolean` | No | Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`. |
+| `correlation_id` | `string` | No | Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`. |
+| `tags` | `string[]` | No | Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first. |
+| `dns` | `boolean` | No | Query and retrieve target DNS information. Default: false. Examples: `true`, `false`. |
+| `ssl` | `boolean` | No | Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`. |
+| `webhook_name` | `string` | No | Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`. |
+| `extraction_template` | `string` | No | Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`. |
+| `extraction_prompt` | `string` | No | LLM instruction to extract data or ask questions. Examples: `Summarize this document`. |
+| `extraction_model` | `string` | No | AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`. |
+| `unblocker` | `boolean` | No | Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`. |
+| `asp` | `boolean` | No | Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`. |
+| `cost_budget` | `number` | No | Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`. |
+| `render_js` | `boolean` | No | Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`. |
+| `rendering_wait` | `number` | No | Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`. |
+| `wait_for_selector` | `string` | No | Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`. |
+| `js` | `string` | No | JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`. |
+| `screenshots` | `Record<string, string>` | No | Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{"page": "fullpage", "price": "#price"}`. |
+| `screenshot_flags` | `(load_images \| dark_mode \| block_banners \| high_quality \| print_media_format)[]` | No | Screenshot options, sent comma-separated. |
+| `js_scenario` | `object[]` | No | Browser actions to run in order (needs render_js), as the documented list of steps such as `[{"click": {"selector": "#submit"}}, {"wait": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires. |
+| `geolocation` | `string` | No | Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`. |
+| `auto_scroll` | `boolean` | No | Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`. |
+| `rendering_stage` | `complete \| domcontentloaded` | No | Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`. |
+| `cache` | `boolean` | No | Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`. |
+| `cache_clear` | `boolean` | No | Force cache refresh on this request. Default: false. Examples: `true`, `false`. |
+| `session` | `string` | No | Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`. |
+| `session_sticky_proxy` | `boolean` | No | Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`. |
+
+<AccordionGroup>
+<Accordion title="js_scenario full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `insights` | `any \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `uuid` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+  asp?: any | null,
+  auto_scroll?: any | null,
+  body?: any | null,
+  browser_brand?: any | null,
+  cache?: any | null,
+  cache_clear?: any | null,
+  cache_ttl?: any | null,
+  correlation_id?: any | null,
+  cost_budget?: any | null,
+  country?: any | null,
+  debug?: any | null,
+  debug_proxy_rules?: any | null,
+  dns?: any | null,
+  effective_origin?: any | null,
+  env?: any | null,
+  extract?: any | null,
+  extraction_model?: any | null,
+  extraction_model_custom_schema?: any | null,
+  extraction_prompt?: any | null,
+  extraction_template?: any | null,
+  fingerprint_uuid?: any | null,
+  format?: any | null,
+  geolocation?: any | null,
+  headers?: any | null,
+  js?: any | null,
+  js_scenario?: any | null,
+  lang?: any | null,
+  log_eviction_date?: any | null,
+  method?: any | null,
+  origin?: any | null,
+  os?: any | null,
+  prod_mode?: any | null,
+  project?: any | null,
+  project_uuid?: any | null,
+  proxy_pool?: any | null,
+  render_js?: any | null,
+  rendering_stage?: any | null,
+  rendering_wait?: any | null,
+  request_id?: any | null,
+  retry?: any | null,
+  screenshot_flags?: any | null,
+  screenshot_resolution?: any | null,
+  screenshots?: any | null,
+  session?: any | null,
+  session_sticky_proxy?: any | null,
+  ssl?: any | null,
+  tags?: any | null,
+  timeout?: any | null,
+  trace_enabled?: any | null,
+  unblocker?: any | null,
+  url?: any | null,
+  user_uuid?: any | null,
+  uuid?: any | null,
+  vision_deficiency?: any | null,
+  wait_for_selector?: any | null,
+  webhook_name?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```ts
+{
+  asp?: any | null,
+  cache?: {
+    entry?: any | null,
+    state?: any | null
+  } | null,
+  cookies?: any | null,
+  cost?: {
+    details?: any | null,
+    total?: any | null
+  } | null,
+  created_at?: any | null,
+  debug?: any | null,
+  env?: any | null,
+  headers?: any | null,
+  is_xml_http_request?: any | null,
+  job?: any | null,
+  lang?: any | null,
+  optimizations?: any | null,
+  os?: {
+    name?: any | null,
+    version?: any | null
+  } | null,
+  project?: any | null,
+  proxy?: {
+    country?: any | null,
+    identity?: any | null,
+    network?: any | null,
+    pool?: any | null
+  } | null,
+  redirects?: any | null,
+  retry?: any | null,
+  schedule?: any | null,
+  session?: any | null,
+  spider?: any | null,
+  throttler?: any | null,
+  uri?: {
+    base_url?: any | null,
+    fragment?: any | null,
+    host?: any | null,
+    params?: any | null,
+    port?: any | null,
+    query?: any | null,
+    root_domain?: any | null,
+    scheme?: any | null
+  } | null,
+  url?: any | null,
+  webhook?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```ts
+{
+  browser_data?: {
+    attachments?: any | null,
+    javascript_evaluation_result?: any | null,
+    js_scenario?: any | null,
+    local_storage_data?: any | null,
+    local_storage_deletions?: any | null,
+    private_token_data?: any | null,
+    session_storage_data?: any | null,
+    session_storage_deletions?: any | null,
+    websockets?: any | null,
+    xhr_call?: any | null
+  } | null,
+  captcha?: any | null,
+  content?: any | null,
+  content_encoding?: any | null,
+  content_format?: any | null,
+  content_type?: any | null,
+  cookies?: any | null,
+  data?: any | null,
+  dns?: {
+    resolved?: any | null
+  } | null,
+  duration?: any | null,
+  error?: any | null,
+  extracted_data?: any | null,
+  format?: any | null,
+  iframes?: any | null,
+  log_url?: any | null,
+  reason?: any | null,
+  request_headers?: {
+    accept?: any | null,
+    accept-encoding?: any | null,
+    accept-language?: any | null,
+    priority?: any | null,
+    sec-ch-ua?: any | null,
+    sec-ch-ua-mobile?: any | null,
+    sec-ch-ua-platform?: any | null,
+    sec-fetch-dest?: any | null,
+    sec-fetch-mode?: any | null,
+    sec-fetch-site?: any | null,
+    sec-fetch-user?: any | null,
+    upgrade-insecure-requests?: any | null,
+    user-agent?: any | null
+  } | null,
+  response_headers?: {
+    alt-svc?: any | null,
+    content-length?: any | null,
+    content-type?: any | null,
+    date?: any | null,
+    permissions-policy?: any | null,
+    referrer-policy?: any | null,
+    server?: any | null,
+    strict-transport-security?: any | null,
+    x-content-type-options?: any | null,
+    x-xss-protection?: any | null
+  } | null,
+  screenshots?: any | null,
+  size?: any | null,
+  ssl?: any | null,
+  status?: any | null,
+  status_code?: any | null,
+  success?: any | null,
+  url?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### patch
+
+`scrape.patch`
+
+Send a PATCH request to a web page through Scrapfly, forwarding a body to the target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.scrape.patch({ url: 'https://httpbin.dev/anything', body: 'foo=bar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`. |
+| `proxy_pool` | `public_datacenter_pool \| public_residential_pool` | No | Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`. |
+| `country` | `string` | No | Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `lang` | `string` | No | Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`. |
+| `os` | `win11 \| mac \| linux \| android \| ios \| chromeos` | No | Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`. |
+| `browser_brand` | `chrome \| edge \| brave \| opera` | No | Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`. |
+| `headers` | `Record<string, string>` | No | Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers. |
+| `timeout` | `number` | No | Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`. |
+| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`. |
+| `format` | `string` | No | Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`. |
+| `debug` | `boolean` | No | Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`. |
+| `correlation_id` | `string` | No | Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`. |
+| `tags` | `string[]` | No | Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first. |
+| `dns` | `boolean` | No | Query and retrieve target DNS information. Default: false. Examples: `true`, `false`. |
+| `ssl` | `boolean` | No | Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`. |
+| `webhook_name` | `string` | No | Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`. |
+| `extraction_template` | `string` | No | Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`. |
+| `extraction_prompt` | `string` | No | LLM instruction to extract data or ask questions. Examples: `Summarize this document`. |
+| `extraction_model` | `string` | No | AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`. |
+| `unblocker` | `boolean` | No | Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`. |
+| `asp` | `boolean` | No | Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`. |
+| `cost_budget` | `number` | No | Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`. |
+| `render_js` | `boolean` | No | Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`. |
+| `rendering_wait` | `number` | No | Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`. |
+| `wait_for_selector` | `string` | No | Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`. |
+| `js` | `string` | No | JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`. |
+| `screenshots` | `Record<string, string>` | No | Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{"page": "fullpage", "price": "#price"}`. |
+| `screenshot_flags` | `(load_images \| dark_mode \| block_banners \| high_quality \| print_media_format)[]` | No | Screenshot options, sent comma-separated. |
+| `js_scenario` | `object[]` | No | Browser actions to run in order (needs render_js), as the documented list of steps such as `[{"click": {"selector": "#submit"}}, {"wait": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires. |
+| `geolocation` | `string` | No | Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`. |
+| `auto_scroll` | `boolean` | No | Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`. |
+| `rendering_stage` | `complete \| domcontentloaded` | No | Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`. |
+| `cache` | `boolean` | No | Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`. |
+| `cache_clear` | `boolean` | No | Force cache refresh on this request. Default: false. Examples: `true`, `false`. |
+| `session` | `string` | No | Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`. |
+| `session_sticky_proxy` | `boolean` | No | Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`. |
+| `body` | `string` | No | The request body to forward to the target page. |
+| `content_type` | `string` | No | Content type of the forwarded body. Defaults to application/x-www-form-urlencoded. |
+
+<AccordionGroup>
+<Accordion title="js_scenario full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `insights` | `any \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `uuid` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+  asp?: any | null,
+  auto_scroll?: any | null,
+  body?: any | null,
+  browser_brand?: any | null,
+  cache?: any | null,
+  cache_clear?: any | null,
+  cache_ttl?: any | null,
+  correlation_id?: any | null,
+  cost_budget?: any | null,
+  country?: any | null,
+  debug?: any | null,
+  debug_proxy_rules?: any | null,
+  dns?: any | null,
+  effective_origin?: any | null,
+  env?: any | null,
+  extract?: any | null,
+  extraction_model?: any | null,
+  extraction_model_custom_schema?: any | null,
+  extraction_prompt?: any | null,
+  extraction_template?: any | null,
+  fingerprint_uuid?: any | null,
+  format?: any | null,
+  geolocation?: any | null,
+  headers?: any | null,
+  js?: any | null,
+  js_scenario?: any | null,
+  lang?: any | null,
+  log_eviction_date?: any | null,
+  method?: any | null,
+  origin?: any | null,
+  os?: any | null,
+  prod_mode?: any | null,
+  project?: any | null,
+  project_uuid?: any | null,
+  proxy_pool?: any | null,
+  render_js?: any | null,
+  rendering_stage?: any | null,
+  rendering_wait?: any | null,
+  request_id?: any | null,
+  retry?: any | null,
+  screenshot_flags?: any | null,
+  screenshot_resolution?: any | null,
+  screenshots?: any | null,
+  session?: any | null,
+  session_sticky_proxy?: any | null,
+  ssl?: any | null,
+  tags?: any | null,
+  timeout?: any | null,
+  trace_enabled?: any | null,
+  unblocker?: any | null,
+  url?: any | null,
+  user_uuid?: any | null,
+  uuid?: any | null,
+  vision_deficiency?: any | null,
+  wait_for_selector?: any | null,
+  webhook_name?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```ts
+{
+  asp?: any | null,
+  cache?: {
+    entry?: any | null,
+    state?: any | null
+  } | null,
+  cookies?: any | null,
+  cost?: {
+    details?: any | null,
+    total?: any | null
+  } | null,
+  created_at?: any | null,
+  debug?: any | null,
+  env?: any | null,
+  headers?: any | null,
+  is_xml_http_request?: any | null,
+  job?: any | null,
+  lang?: any | null,
+  optimizations?: any | null,
+  os?: {
+    name?: any | null,
+    version?: any | null
+  } | null,
+  project?: any | null,
+  proxy?: {
+    country?: any | null,
+    identity?: any | null,
+    network?: any | null,
+    pool?: any | null
+  } | null,
+  redirects?: any | null,
+  retry?: any | null,
+  schedule?: any | null,
+  session?: any | null,
+  spider?: any | null,
+  throttler?: any | null,
+  uri?: {
+    base_url?: any | null,
+    fragment?: any | null,
+    host?: any | null,
+    params?: any | null,
+    port?: any | null,
+    query?: any | null,
+    root_domain?: any | null,
+    scheme?: any | null
+  } | null,
+  url?: any | null,
+  webhook?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```ts
+{
+  browser_data?: {
+    attachments?: any | null,
+    javascript_evaluation_result?: any | null,
+    js_scenario?: any | null,
+    local_storage_data?: any | null,
+    local_storage_deletions?: any | null,
+    private_token_data?: any | null,
+    session_storage_data?: any | null,
+    session_storage_deletions?: any | null,
+    websockets?: any | null,
+    xhr_call?: any | null
+  } | null,
+  captcha?: any | null,
+  content?: any | null,
+  content_encoding?: any | null,
+  content_format?: any | null,
+  content_type?: any | null,
+  cookies?: any | null,
+  data?: any | null,
+  dns?: {
+    resolved?: any | null
+  } | null,
+  duration?: any | null,
+  error?: any | null,
+  extracted_data?: any | null,
+  format?: any | null,
+  iframes?: any | null,
+  log_url?: any | null,
+  reason?: any | null,
+  request_headers?: {
+    accept?: any | null,
+    accept-encoding?: any | null,
+    accept-language?: any | null,
+    priority?: any | null,
+    sec-ch-ua?: any | null,
+    sec-ch-ua-mobile?: any | null,
+    sec-ch-ua-platform?: any | null,
+    sec-fetch-dest?: any | null,
+    sec-fetch-mode?: any | null,
+    sec-fetch-site?: any | null,
+    sec-fetch-user?: any | null,
+    upgrade-insecure-requests?: any | null,
+    user-agent?: any | null
+  } | null,
+  response_headers?: {
+    alt-svc?: any | null,
+    content-length?: any | null,
+    content-type?: any | null,
+    date?: any | null,
+    permissions-policy?: any | null,
+    referrer-policy?: any | null,
+    server?: any | null,
+    strict-transport-security?: any | null,
+    x-content-type-options?: any | null,
+    x-xss-protection?: any | null
+  } | null,
+  screenshots?: any | null,
+  size?: any | null,
+  ssl?: any | null,
+  status?: any | null,
+  status_code?: any | null,
+  success?: any | null,
+  url?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### post
+
+`scrape.post`
+
+Send a POST request to a web page through Scrapfly, forwarding a body to the target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.scrape.post({ url: 'https://httpbin.dev/anything', body: 'foo=bar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`. |
+| `proxy_pool` | `public_datacenter_pool \| public_residential_pool` | No | Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`. |
+| `country` | `string` | No | Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `lang` | `string` | No | Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`. |
+| `os` | `win11 \| mac \| linux \| android \| ios \| chromeos` | No | Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`. |
+| `browser_brand` | `chrome \| edge \| brave \| opera` | No | Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`. |
+| `headers` | `Record<string, string>` | No | Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers. |
+| `timeout` | `number` | No | Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`. |
+| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`. |
+| `format` | `string` | No | Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`. |
+| `debug` | `boolean` | No | Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`. |
+| `correlation_id` | `string` | No | Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`. |
+| `tags` | `string[]` | No | Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first. |
+| `dns` | `boolean` | No | Query and retrieve target DNS information. Default: false. Examples: `true`, `false`. |
+| `ssl` | `boolean` | No | Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`. |
+| `webhook_name` | `string` | No | Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`. |
+| `extraction_template` | `string` | No | Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`. |
+| `extraction_prompt` | `string` | No | LLM instruction to extract data or ask questions. Examples: `Summarize this document`. |
+| `extraction_model` | `string` | No | AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`. |
+| `unblocker` | `boolean` | No | Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`. |
+| `asp` | `boolean` | No | Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`. |
+| `cost_budget` | `number` | No | Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`. |
+| `render_js` | `boolean` | No | Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`. |
+| `rendering_wait` | `number` | No | Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`. |
+| `wait_for_selector` | `string` | No | Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`. |
+| `js` | `string` | No | JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`. |
+| `screenshots` | `Record<string, string>` | No | Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{"page": "fullpage", "price": "#price"}`. |
+| `screenshot_flags` | `(load_images \| dark_mode \| block_banners \| high_quality \| print_media_format)[]` | No | Screenshot options, sent comma-separated. |
+| `js_scenario` | `object[]` | No | Browser actions to run in order (needs render_js), as the documented list of steps such as `[{"click": {"selector": "#submit"}}, {"wait": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires. |
+| `geolocation` | `string` | No | Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`. |
+| `auto_scroll` | `boolean` | No | Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`. |
+| `rendering_stage` | `complete \| domcontentloaded` | No | Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`. |
+| `cache` | `boolean` | No | Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`. |
+| `cache_clear` | `boolean` | No | Force cache refresh on this request. Default: false. Examples: `true`, `false`. |
+| `session` | `string` | No | Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`. |
+| `session_sticky_proxy` | `boolean` | No | Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`. |
+| `body` | `string` | No | The request body to forward to the target page. |
+| `content_type` | `string` | No | Content type of the forwarded body. Defaults to application/x-www-form-urlencoded. |
+
+<AccordionGroup>
+<Accordion title="js_scenario full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `insights` | `any \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `uuid` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+  asp?: any | null,
+  auto_scroll?: any | null,
+  body?: any | null,
+  browser_brand?: any | null,
+  cache?: any | null,
+  cache_clear?: any | null,
+  cache_ttl?: any | null,
+  correlation_id?: any | null,
+  cost_budget?: any | null,
+  country?: any | null,
+  debug?: any | null,
+  debug_proxy_rules?: any | null,
+  dns?: any | null,
+  effective_origin?: any | null,
+  env?: any | null,
+  extract?: any | null,
+  extraction_model?: any | null,
+  extraction_model_custom_schema?: any | null,
+  extraction_prompt?: any | null,
+  extraction_template?: any | null,
+  fingerprint_uuid?: any | null,
+  format?: any | null,
+  geolocation?: any | null,
+  headers?: any | null,
+  js?: any | null,
+  js_scenario?: any | null,
+  lang?: any | null,
+  log_eviction_date?: any | null,
+  method?: any | null,
+  origin?: any | null,
+  os?: any | null,
+  prod_mode?: any | null,
+  project?: any | null,
+  project_uuid?: any | null,
+  proxy_pool?: any | null,
+  render_js?: any | null,
+  rendering_stage?: any | null,
+  rendering_wait?: any | null,
+  request_id?: any | null,
+  retry?: any | null,
+  screenshot_flags?: any | null,
+  screenshot_resolution?: any | null,
+  screenshots?: any | null,
+  session?: any | null,
+  session_sticky_proxy?: any | null,
+  ssl?: any | null,
+  tags?: any | null,
+  timeout?: any | null,
+  trace_enabled?: any | null,
+  unblocker?: any | null,
+  url?: any | null,
+  user_uuid?: any | null,
+  uuid?: any | null,
+  vision_deficiency?: any | null,
+  wait_for_selector?: any | null,
+  webhook_name?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```ts
+{
+  asp?: any | null,
+  cache?: {
+    entry?: any | null,
+    state?: any | null
+  } | null,
+  cookies?: any | null,
+  cost?: {
+    details?: any | null,
+    total?: any | null
+  } | null,
+  created_at?: any | null,
+  debug?: any | null,
+  env?: any | null,
+  headers?: any | null,
+  is_xml_http_request?: any | null,
+  job?: any | null,
+  lang?: any | null,
+  optimizations?: any | null,
+  os?: {
+    name?: any | null,
+    version?: any | null
+  } | null,
+  project?: any | null,
+  proxy?: {
+    country?: any | null,
+    identity?: any | null,
+    network?: any | null,
+    pool?: any | null
+  } | null,
+  redirects?: any | null,
+  retry?: any | null,
+  schedule?: any | null,
+  session?: any | null,
+  spider?: any | null,
+  throttler?: any | null,
+  uri?: {
+    base_url?: any | null,
+    fragment?: any | null,
+    host?: any | null,
+    params?: any | null,
+    port?: any | null,
+    query?: any | null,
+    root_domain?: any | null,
+    scheme?: any | null
+  } | null,
+  url?: any | null,
+  webhook?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```ts
+{
+  browser_data?: {
+    attachments?: any | null,
+    javascript_evaluation_result?: any | null,
+    js_scenario?: any | null,
+    local_storage_data?: any | null,
+    local_storage_deletions?: any | null,
+    private_token_data?: any | null,
+    session_storage_data?: any | null,
+    session_storage_deletions?: any | null,
+    websockets?: any | null,
+    xhr_call?: any | null
+  } | null,
+  captcha?: any | null,
+  content?: any | null,
+  content_encoding?: any | null,
+  content_format?: any | null,
+  content_type?: any | null,
+  cookies?: any | null,
+  data?: any | null,
+  dns?: {
+    resolved?: any | null
+  } | null,
+  duration?: any | null,
+  error?: any | null,
+  extracted_data?: any | null,
+  format?: any | null,
+  iframes?: any | null,
+  log_url?: any | null,
+  reason?: any | null,
+  request_headers?: {
+    accept?: any | null,
+    accept-encoding?: any | null,
+    accept-language?: any | null,
+    priority?: any | null,
+    sec-ch-ua?: any | null,
+    sec-ch-ua-mobile?: any | null,
+    sec-ch-ua-platform?: any | null,
+    sec-fetch-dest?: any | null,
+    sec-fetch-mode?: any | null,
+    sec-fetch-site?: any | null,
+    sec-fetch-user?: any | null,
+    upgrade-insecure-requests?: any | null,
+    user-agent?: any | null
+  } | null,
+  response_headers?: {
+    alt-svc?: any | null,
+    content-length?: any | null,
+    content-type?: any | null,
+    date?: any | null,
+    permissions-policy?: any | null,
+    referrer-policy?: any | null,
+    server?: any | null,
+    strict-transport-security?: any | null,
+    x-content-type-options?: any | null,
+    x-xss-protection?: any | null
+  } | null,
+  screenshots?: any | null,
+  size?: any | null,
+  ssl?: any | null,
+  status?: any | null,
+  status_code?: any | null,
+  success?: any | null,
+  url?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### put
+
+`scrape.put`
+
+Send a PUT request to a web page through Scrapfly, forwarding a body to the target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.scrape.put({ url: 'https://httpbin.dev/anything', body: 'foo=bar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`. |
+| `proxy_pool` | `public_datacenter_pool \| public_residential_pool` | No | Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`. |
+| `country` | `string` | No | Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `lang` | `string` | No | Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`. |
+| `os` | `win11 \| mac \| linux \| android \| ios \| chromeos` | No | Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`. |
+| `browser_brand` | `chrome \| edge \| brave \| opera` | No | Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`. |
+| `headers` | `Record<string, string>` | No | Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers. |
+| `timeout` | `number` | No | Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`. |
+| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`. |
+| `format` | `string` | No | Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`. |
+| `debug` | `boolean` | No | Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`. |
+| `correlation_id` | `string` | No | Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`. |
+| `tags` | `string[]` | No | Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first. |
+| `dns` | `boolean` | No | Query and retrieve target DNS information. Default: false. Examples: `true`, `false`. |
+| `ssl` | `boolean` | No | Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`. |
+| `webhook_name` | `string` | No | Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`. |
+| `extraction_template` | `string` | No | Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`. |
+| `extraction_prompt` | `string` | No | LLM instruction to extract data or ask questions. Examples: `Summarize this document`. |
+| `extraction_model` | `string` | No | AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`. |
+| `unblocker` | `boolean` | No | Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`. |
+| `asp` | `boolean` | No | Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`. |
+| `cost_budget` | `number` | No | Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`. |
+| `render_js` | `boolean` | No | Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`. |
+| `rendering_wait` | `number` | No | Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`. |
+| `wait_for_selector` | `string` | No | Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`. |
+| `js` | `string` | No | JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`. |
+| `screenshots` | `Record<string, string>` | No | Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{"page": "fullpage", "price": "#price"}`. |
+| `screenshot_flags` | `(load_images \| dark_mode \| block_banners \| high_quality \| print_media_format)[]` | No | Screenshot options, sent comma-separated. |
+| `js_scenario` | `object[]` | No | Browser actions to run in order (needs render_js), as the documented list of steps such as `[{"click": {"selector": "#submit"}}, {"wait": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires. |
+| `geolocation` | `string` | No | Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`. |
+| `auto_scroll` | `boolean` | No | Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`. |
+| `rendering_stage` | `complete \| domcontentloaded` | No | Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`. |
+| `cache` | `boolean` | No | Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`. |
+| `cache_clear` | `boolean` | No | Force cache refresh on this request. Default: false. Examples: `true`, `false`. |
+| `session` | `string` | No | Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`. |
+| `session_sticky_proxy` | `boolean` | No | Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`. |
+| `body` | `string` | No | The request body to forward to the target page. |
+| `content_type` | `string` | No | Content type of the forwarded body. Defaults to application/x-www-form-urlencoded. |
+
+<AccordionGroup>
+<Accordion title="js_scenario full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `insights` | `any \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `uuid` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+  asp?: any | null,
+  auto_scroll?: any | null,
+  body?: any | null,
+  browser_brand?: any | null,
+  cache?: any | null,
+  cache_clear?: any | null,
+  cache_ttl?: any | null,
+  correlation_id?: any | null,
+  cost_budget?: any | null,
+  country?: any | null,
+  debug?: any | null,
+  debug_proxy_rules?: any | null,
+  dns?: any | null,
+  effective_origin?: any | null,
+  env?: any | null,
+  extract?: any | null,
+  extraction_model?: any | null,
+  extraction_model_custom_schema?: any | null,
+  extraction_prompt?: any | null,
+  extraction_template?: any | null,
+  fingerprint_uuid?: any | null,
+  format?: any | null,
+  geolocation?: any | null,
+  headers?: any | null,
+  js?: any | null,
+  js_scenario?: any | null,
+  lang?: any | null,
+  log_eviction_date?: any | null,
+  method?: any | null,
+  origin?: any | null,
+  os?: any | null,
+  prod_mode?: any | null,
+  project?: any | null,
+  project_uuid?: any | null,
+  proxy_pool?: any | null,
+  render_js?: any | null,
+  rendering_stage?: any | null,
+  rendering_wait?: any | null,
+  request_id?: any | null,
+  retry?: any | null,
+  screenshot_flags?: any | null,
+  screenshot_resolution?: any | null,
+  screenshots?: any | null,
+  session?: any | null,
+  session_sticky_proxy?: any | null,
+  ssl?: any | null,
+  tags?: any | null,
+  timeout?: any | null,
+  trace_enabled?: any | null,
+  unblocker?: any | null,
+  url?: any | null,
+  user_uuid?: any | null,
+  uuid?: any | null,
+  vision_deficiency?: any | null,
+  wait_for_selector?: any | null,
+  webhook_name?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```ts
+{
+  asp?: any | null,
+  cache?: {
+    entry?: any | null,
+    state?: any | null
+  } | null,
+  cookies?: any | null,
+  cost?: {
+    details?: any | null,
+    total?: any | null
+  } | null,
+  created_at?: any | null,
+  debug?: any | null,
+  env?: any | null,
+  headers?: any | null,
+  is_xml_http_request?: any | null,
+  job?: any | null,
+  lang?: any | null,
+  optimizations?: any | null,
+  os?: {
+    name?: any | null,
+    version?: any | null
+  } | null,
+  project?: any | null,
+  proxy?: {
+    country?: any | null,
+    identity?: any | null,
+    network?: any | null,
+    pool?: any | null
+  } | null,
+  redirects?: any | null,
+  retry?: any | null,
+  schedule?: any | null,
+  session?: any | null,
+  spider?: any | null,
+  throttler?: any | null,
+  uri?: {
+    base_url?: any | null,
+    fragment?: any | null,
+    host?: any | null,
+    params?: any | null,
+    port?: any | null,
+    query?: any | null,
+    root_domain?: any | null,
+    scheme?: any | null
+  } | null,
+  url?: any | null,
+  webhook?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```ts
+{
+  browser_data?: {
+    attachments?: any | null,
+    javascript_evaluation_result?: any | null,
+    js_scenario?: any | null,
+    local_storage_data?: any | null,
+    local_storage_deletions?: any | null,
+    private_token_data?: any | null,
+    session_storage_data?: any | null,
+    session_storage_deletions?: any | null,
+    websockets?: any | null,
+    xhr_call?: any | null
+  } | null,
+  captcha?: any | null,
+  content?: any | null,
+  content_encoding?: any | null,
+  content_format?: any | null,
+  content_type?: any | null,
+  cookies?: any | null,
+  data?: any | null,
+  dns?: {
+    resolved?: any | null
+  } | null,
+  duration?: any | null,
+  error?: any | null,
+  extracted_data?: any | null,
+  format?: any | null,
+  iframes?: any | null,
+  log_url?: any | null,
+  reason?: any | null,
+  request_headers?: {
+    accept?: any | null,
+    accept-encoding?: any | null,
+    accept-language?: any | null,
+    priority?: any | null,
+    sec-ch-ua?: any | null,
+    sec-ch-ua-mobile?: any | null,
+    sec-ch-ua-platform?: any | null,
+    sec-fetch-dest?: any | null,
+    sec-fetch-mode?: any | null,
+    sec-fetch-site?: any | null,
+    sec-fetch-user?: any | null,
+    upgrade-insecure-requests?: any | null,
+    user-agent?: any | null
+  } | null,
+  response_headers?: {
+    alt-svc?: any | null,
+    content-length?: any | null,
+    content-type?: any | null,
+    date?: any | null,
+    permissions-policy?: any | null,
+    referrer-policy?: any | null,
+    server?: any | null,
+    strict-transport-security?: any | null,
+    x-content-type-options?: any | null,
+    x-xss-protection?: any | null
+  } | null,
+  screenshots?: any | null,
+  size?: any | null,
+  ssl?: any | null,
+  status?: any | null,
+  status_code?: any | null,
+  success?: any | null,
+  url?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Scrape Schedules
+
+### cancel
+
+`scrapeSchedules.cancel`
+
+Cancel a scrape schedule for good (it cannot be resumed).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.scrapeSchedules.cancel({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Scrapfly accepted the call; it answered with no body. |
+
+
+
+---
+
+### create
+
+`scrapeSchedules.create`
+
+Create a recurring scrape schedule that posts each result to a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.scrapeSchedules.create({
+	scrape_config: { url: 'https://web-scraping.dev/products' },
+	webhook_name: 'my-webhook',
+	recurrence: { cron: '0 */6 * * *' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scrape_config` | `object` | Yes | The scrape configuration each fire replays: the same parameters scrape calls take (snake_case, as the API names them). |
+| `webhook_name` | `string` | Yes | The webhook (created in the Scrapfly dashboard) that receives each fire's result. Required: schedules run in the background. |
+| `recurrence` | `object` | No | When the schedule fires, in UTC: `{"cron": "0 */6 * * *"}` (5-field cron, wins when set) or `{"interval": 6, "unit": "hour"}`. Either can end with `ends`: `{"type": "date", "date": "2027-01-01T00:00:00Z"}` or `{"type": "count", "count": 10}`. |
+| `scheduled_date` | `string` | No | First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence. |
+| `allow_concurrency` | `boolean` | No | Fire even when the previous fire is still running. Default: false. |
+| `retry_on_failure` | `boolean` | No | Retry a fire whose run could not be started. |
+| `max_retries` | `number` | No | Retries of a fire that could not start. |
+| `notes` | `string` | No | A note shown with the schedule. |
+
+<AccordionGroup>
+<Accordion title="scrape_config full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: string,
+  interval?: number,
+  unit?: minute | hour | day | week | month,
+  ends?: {
+    type?: date | count,
+    date?: string,
+    count?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### execute
+
+`scrapeSchedules.execute`
+
+Fire a scrape schedule now, outside its recurrence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.scrapeSchedules.execute({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`scrapeSchedules.get`
+
+Get one scrape schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.scrapeSchedules.get({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`scrapeSchedules.list`
+
+List the scrape schedules of the key's project and environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.scrapeSchedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ACTIVE \| PAUSED \| CANCELLED` | No | Only schedules with this status. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: any | null,
+  kind?: any | null,
+  status?: any | null,
+  next_scheduled_date?: any | null,
+  scheduled_date?: any | null,
+  recurrence?: {
+    cron?: any | null
+  } | null,
+  metadata?: {
+    scrape_config?: {
+      url?: any | null,
+      render_js?: any | null,
+      country?: any | null,
+      asp?: any | null
+    } | null,
+    webhook_name?: any | null,
+    user_uuid?: any | null,
+    project_uuid?: any | null,
+    env?: any | null
+  } | null,
+  notes?: any | null,
+  created_by?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null,
+  cancelled_at?: any | null,
+  allow_concurrency?: any | null,
+  retry_on_failure?: any | null,
+  max_retries?: any | null,
+  consecutive_failures?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### pause
+
+`scrapeSchedules.pause`
+
+Pause a scrape schedule; missed fires are not replayed.
+
+**Risk:** `write`
+
+```ts
+await corsair.scrapfly.api.scrapeSchedules.pause({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resume
+
+`scrapeSchedules.resume`
+
+Resume a paused scrape schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.scrapeSchedules.resume({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`scrapeSchedules.update`
+
+Change an active scrape schedule's recurrence, configuration, retries or notes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.scrapeSchedules.update({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224', max_retries: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+| `scrape_config` | `object` | No | The scrape configuration each fire replays: the same parameters scrape calls take (snake_case, as the API names them). |
+| `recurrence` | `object` | No | When the schedule fires, in UTC: `{"cron": "0 */6 * * *"}` (5-field cron, wins when set) or `{"interval": 6, "unit": "hour"}`. Either can end with `ends`: `{"type": "date", "date": "2027-01-01T00:00:00Z"}` or `{"type": "count", "count": 10}`. |
+| `scheduled_date` | `string` | No | First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence. |
+| `allow_concurrency` | `boolean` | No | Fire even when the previous fire is still running. Default: false. |
+| `retry_on_failure` | `boolean` | No | Retry a fire whose run could not be started. |
+| `max_retries` | `number` | No | Retries of a fire that could not start. |
+| `notes` | `string` | No | A note shown with the schedule. |
+
+<AccordionGroup>
+<Accordion title="scrape_config full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: string,
+  interval?: number,
+  unit?: minute | hour | day | week | month,
+  ends?: {
+    type?: date | count,
+    date?: string,
+    count?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Screenshots
+
+### capture
+
+`screenshots.capture`
+
+Take a screenshot of a web page (viewport, full page or one element) and return the image.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.screenshots.capture({ url: 'https://web-scraping.dev/product/1', format: 'png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target url to scrape. Examples: `https://example.com/page`. |
+| `format` | `jpg \| png \| webp \| gif` | No | Format of the screenshot image. Default: jpg. Examples: `jpg`, `png`, `webp`, `gif`. |
+| `capture` | `string` | No | Area to capture: viewport, full page, or CSS selector/XPath for specific element. Default: viewport. Examples: `viewport`, `fullpage`, `#header`, `//div/img`. |
+| `resolution` | `string` | No | Screen resolution (width x height). Default: 1920x1080. Examples: `1920x1080`, `375x812`. |
+| `country` | `string` | No | Proxy country location (ISO 3166 alpha-2). Supports multiple or exclusions. Default: auto. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `timeout` | `number` | No | Maximum time allowed in milliseconds (min: 60000, max: 120000). Default: 60000. Examples: `60000`, `120000`. |
+| `rendering_wait` | `number` | No | Delay in milliseconds to wait after page load. Default: 1000. Examples: `2000`, `5000`. |
+| `wait_for_selector` | `string` | No | Wait until CSS selector or XPath is visible before capturing. Examples: `body`, `#content`, `//button`. |
+| `options` | `(dark_mode \| block_banners \| print_media_format \| load_images)[]` | No | Screenshot flags, sent comma-separated: `dark_mode`, `block_banners`, `print_media_format`, `load_images`. |
+| `auto_scroll` | `boolean` | No | Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`. |
+| `js` | `string` | No | JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`. |
+| `cache` | `boolean` | No | Enable caching for repeated screenshots of same URL. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Default: 86400. Examples: `60`, `3600`, `86400`. |
+| `cache_clear` | `boolean` | No | Force cache refresh on this request. Default: false. Examples: `true`, `false`. |
+| `vision_deficiency` | `none \| deuteranopia \| protanopia \| tritanopia \| achromatopsia \| blurred_vision \| reduced_contrast` | No | Simulate vision deficiency for accessibility testing (WCAG compliance). Default: none. Examples: `deuteranopia`, `protanopia`, `tritanopia`. |
+| `webhook_name` | `string` | No | Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | Yes | The content type Scrapfly answered with. |
+| `file` | `object` | No | The screenshot image. |
+| `json` | `any` | No | The JSON answer when the screenshot was queued with webhook_name. |
+| `apiCost` | `number \| null` | Yes | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null` | Yes | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Screenshot Schedules
+
+### cancel
+
+`screenshotSchedules.cancel`
+
+Cancel a screenshot schedule for good (it cannot be resumed).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.screenshotSchedules.cancel({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Scrapfly accepted the call; it answered with no body. |
+
+
+
+---
+
+### create
+
+`screenshotSchedules.create`
+
+Create a recurring screenshot schedule that posts each result to a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.screenshotSchedules.create({
+	screenshot_config: { url: 'https://web-scraping.dev/products' },
+	webhook_name: 'my-webhook',
+	recurrence: { cron: '0 */6 * * *' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenshot_config` | `object` | Yes | The screenshot configuration each fire replays: the same parameters screenshot calls take (snake_case, as the API names them). |
+| `webhook_name` | `string` | Yes | The webhook (created in the Scrapfly dashboard) that receives each fire's result. Required: schedules run in the background. |
+| `recurrence` | `object` | No | When the schedule fires, in UTC: `{"cron": "0 */6 * * *"}` (5-field cron, wins when set) or `{"interval": 6, "unit": "hour"}`. Either can end with `ends`: `{"type": "date", "date": "2027-01-01T00:00:00Z"}` or `{"type": "count", "count": 10}`. |
+| `scheduled_date` | `string` | No | First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence. |
+| `allow_concurrency` | `boolean` | No | Fire even when the previous fire is still running. Default: false. |
+| `retry_on_failure` | `boolean` | No | Retry a fire whose run could not be started. |
+| `max_retries` | `number` | No | Retries of a fire that could not start. |
+| `notes` | `string` | No | A note shown with the schedule. |
+
+<AccordionGroup>
+<Accordion title="screenshot_config full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: string,
+  interval?: number,
+  unit?: minute | hour | day | week | month,
+  ends?: {
+    type?: date | count,
+    date?: string,
+    count?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### execute
+
+`screenshotSchedules.execute`
+
+Fire a screenshot schedule now, outside its recurrence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.screenshotSchedules.execute({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`screenshotSchedules.get`
+
+Get one screenshot schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.screenshotSchedules.get({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`screenshotSchedules.list`
+
+List the screenshot schedules of the key's project and environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.screenshotSchedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ACTIVE \| PAUSED \| CANCELLED` | No | Only schedules with this status. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: any | null,
+  kind?: any | null,
+  status?: any | null,
+  next_scheduled_date?: any | null,
+  scheduled_date?: any | null,
+  recurrence?: {
+    cron?: any | null
+  } | null,
+  metadata?: {
+    scrape_config?: {
+      url?: any | null,
+      render_js?: any | null,
+      country?: any | null,
+      asp?: any | null
+    } | null,
+    webhook_name?: any | null,
+    user_uuid?: any | null,
+    project_uuid?: any | null,
+    env?: any | null
+  } | null,
+  notes?: any | null,
+  created_by?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null,
+  cancelled_at?: any | null,
+  allow_concurrency?: any | null,
+  retry_on_failure?: any | null,
+  max_retries?: any | null,
+  consecutive_failures?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### pause
+
+`screenshotSchedules.pause`
+
+Pause a screenshot schedule; missed fires are not replayed.
+
+**Risk:** `write`
+
+```ts
+await corsair.scrapfly.api.screenshotSchedules.pause({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resume
+
+`screenshotSchedules.resume`
+
+Resume a paused screenshot schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.screenshotSchedules.resume({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`screenshotSchedules.update`
+
+Change an active screenshot schedule's recurrence, configuration, retries or notes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.screenshotSchedules.update({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224', max_retries: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+| `screenshot_config` | `object` | No | The screenshot configuration each fire replays: the same parameters screenshot calls take (snake_case, as the API names them). |
+| `recurrence` | `object` | No | When the schedule fires, in UTC: `{"cron": "0 */6 * * *"}` (5-field cron, wins when set) or `{"interval": 6, "unit": "hour"}`. Either can end with `ends`: `{"type": "date", "date": "2027-01-01T00:00:00Z"}` or `{"type": "count", "count": 10}`. |
+| `scheduled_date` | `string` | No | First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence. |
+| `allow_concurrency` | `boolean` | No | Fire even when the previous fire is still running. Default: false. |
+| `retry_on_failure` | `boolean` | No | Retry a fire whose run could not be started. |
+| `max_retries` | `number` | No | Retries of a fire that could not start. |
+| `notes` | `string` | No | A note shown with the schedule. |
+
+<AccordionGroup>
+<Accordion title="screenshot_config full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: string,
+  interval?: number,
+  unit?: minute | hour | day | week | month,
+  ends?: {
+    type?: date | count,
+    date?: string,
+    count?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```ts
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```ts
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
