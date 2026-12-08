@@ -429,17 +429,6 @@ function schemaFromOpenApi(
 	return withDescription(nullable ? schema.nullable() : schema, value);
 }
 
-/** What a route that answers with text (Markdown, plain text) returns. */
-export const ScrapingbeeTextResponseSchema = z
-	.object({
-		text: z.string().describe('The response body as text.'),
-		contentType: z
-			.string()
-			.nullable()
-			.describe('The content type ScrapingBee answered with.'),
-	})
-	.strict();
-
 /**
  * What a page fetch (web.scrape, web.post, web.put) returns: the body as
  * parsed JSON (json_response, extract_rules, a JSON page), as text (HTML,
@@ -465,15 +454,34 @@ export const ScrapingbeePageResponseSchema = z
 		file: FileOutputSchema.optional().describe(
 			'A binary body (a screenshot or a downloaded file).',
 		),
-	})
-	.strict();
-
-/** What a call that answers 2xx with no body returns. */
-export const ScrapingbeeEmptyResponseSchema = z
-	.object({
-		success: z
-			.literal(true)
-			.describe('ScrapingBee accepted the call; it answered with no body.'),
+		cost: z
+			.number()
+			.nullable()
+			.describe('API credits the call spent (the Spb-cost header).'),
+		initialStatusCode: z
+			.number()
+			.nullable()
+			.describe(
+				"The target page's own HTTP status (the Spb-initial-status-code header).",
+			),
+		resolvedUrl: z
+			.string()
+			.nullable()
+			.describe(
+				'The URL the target ended on after redirects (the Spb-resolved-url header).',
+			),
+		autoCost: z
+			.number()
+			.nullable()
+			.describe(
+				'Credits Auto-Mode charged (the Spb-auto-cost header); null unless mode=auto.',
+			),
+		requestId: z
+			.string()
+			.nullable()
+			.describe(
+				"ScrapingBee's id for this request (the Spb-request-id header); quote it to support.",
+			),
 	})
 	.strict();
 
@@ -524,11 +532,6 @@ export function getScrapingbeeInputSchema(
 function buildOutputSchema(
 	operation: ScrapingbeeOperationDefinition,
 ): z.ZodType {
-	if (operation.response === 'empty') return ScrapingbeeEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	if (operation.response === 'text') return ScrapingbeeTextResponseSchema;
 	if (operation.response === 'page') return ScrapingbeePageResponseSchema;
 	const schema = schemaFromOpenApi(
 		operation.output,
@@ -547,9 +550,7 @@ function buildOutputSchema(
 				),
 		});
 	}
-	return operation.emptyOk
-		? z.union([schema, ScrapingbeeEmptyResponseSchema])
-		: schema;
+	return schema;
 }
 
 export function getScrapingbeeOutputSchema(id: string): z.ZodType {

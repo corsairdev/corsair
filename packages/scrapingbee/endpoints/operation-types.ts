@@ -335,10 +335,6 @@ export type ScrapingbeeOperationInputs = {
 		js_scenario?: Record<string, ScrapingbeeJsonValue>;
 		/** Wrap response in JSON */
 		json_response?: boolean;
-		/** Cap the credit cost Auto-Mode is allowed to reach. Requires mode=auto */
-		max_cost?: number;
-		/** Let ScrapingBee pick the cheapest configuration that succeeds. Only value is auto */
-		mode?: 'auto';
 		/** Allows you to use ScrapingBee with your own proxy provider */
 		own_proxy?: string;
 		/** Use premium proxies to bypass difficult to scrape websites */
@@ -367,8 +363,6 @@ export type ScrapingbeeOperationInputs = {
 		tag?: string;
 		/** Timeout for your requests */
 		timeout?: number;
-		/** Transparently return the same HTTP code of the page requested */
-		transparent_status_code?: boolean;
 		/** Additional time in ms for JavaScript to render */
 		wait?: number;
 		/** Wait until certain browser conditions are met before returning the response */
@@ -421,10 +415,6 @@ export type ScrapingbeeOperationInputs = {
 		js_scenario?: Record<string, ScrapingbeeJsonValue>;
 		/** Wrap response in JSON */
 		json_response?: boolean;
-		/** Cap the credit cost Auto-Mode is allowed to reach. Requires mode=auto */
-		max_cost?: number;
-		/** Let ScrapingBee pick the cheapest configuration that succeeds. Only value is auto */
-		mode?: 'auto';
 		/** Allows you to use ScrapingBee with your own proxy provider */
 		own_proxy?: string;
 		/** Use premium proxies to bypass difficult to scrape websites */
@@ -453,8 +443,6 @@ export type ScrapingbeeOperationInputs = {
 		tag?: string;
 		/** Timeout for your requests */
 		timeout?: number;
-		/** Transparently return the same HTTP code of the page requested */
-		transparent_status_code?: boolean;
 		/** Additional time in ms for JavaScript to render */
 		wait?: number;
 		/** Wait until certain browser conditions are met before returning the response */
@@ -539,8 +527,6 @@ export type ScrapingbeeOperationInputs = {
 		tag?: string;
 		/** Timeout for your requests */
 		timeout?: number;
-		/** Transparently return the same HTTP code of the page requested */
-		transparent_status_code?: boolean;
 		/** Additional time in ms for JavaScript to render */
 		wait?: number;
 		/** Wait until certain browser conditions are met before returning the response */
@@ -619,354 +605,324 @@ export type ScrapingbeeOperationInputs = {
 
 export type ScrapingbeeOperationOutputs = {
 	'amazon.getPricing': {
-		asin?: string | null;
-		asin_in_url?: string | null;
+		asin?: ScrapingbeeJsonValue | null;
+		asin_in_url?: ScrapingbeeJsonValue | null;
 		html?: ScrapingbeeJsonValue | null;
-		page?: number | null;
-		review_count?: number | null;
-		title?: string | null;
-		url?: string | null;
+		page?: ScrapingbeeJsonValue | null;
+		review_count?: ScrapingbeeJsonValue | null;
+		title?: ScrapingbeeJsonValue | null;
+		url?: ScrapingbeeJsonValue | null;
 		pricing?: Array<{
-			condition?: string | null;
-			currency?: string | null;
-			delivery?: string | null;
-			delivery_options?: Array<{
-				date?: Record<string, ScrapingbeeJsonValue> | null;
-				type?: string | null;
-			}> | null;
-			price?: number | null;
-			price_shipping?: number | null;
-			rating_count?: number | null;
-			seller?: string | null;
-			seller_id?: string | null;
-			seller_link?: string | null;
+			condition?: ScrapingbeeJsonValue | null;
+			currency?: ScrapingbeeJsonValue | null;
+			delivery?: ScrapingbeeJsonValue | null;
+			delivery_options?: ScrapingbeeJsonValue | null;
+			price?: ScrapingbeeJsonValue | null;
+			price_shipping?: ScrapingbeeJsonValue | null;
+			rating_count?: ScrapingbeeJsonValue | null;
+			seller?: ScrapingbeeJsonValue | null;
+			seller_id?: ScrapingbeeJsonValue | null;
+			seller_link?: ScrapingbeeJsonValue | null;
 		}> | null;
 	};
 	'amazon.getProduct': {
 		ads?: ScrapingbeeJsonValue | null;
-		answered_questions_count?: number | null;
-		asin?: string | null;
-		asin_in_url?: string | null;
-		brand?: string | null;
-		bullet_points?: string | null;
+		answered_questions_count?: ScrapingbeeJsonValue | null;
+		asin?: ScrapingbeeJsonValue | null;
+		asin_in_url?: ScrapingbeeJsonValue | null;
+		brand?: ScrapingbeeJsonValue | null;
+		bullet_points?: ScrapingbeeJsonValue | null;
 		buybox?: ScrapingbeeJsonValue | null;
 		category?: Array<{
-			ladder?: Array<{
-				name?: string | null;
-				url?: string | null;
-			}> | null;
+			ladder?: ScrapingbeeJsonValue | null;
 		}> | null;
-		coupon?: string | null;
+		coupon?: ScrapingbeeJsonValue | null;
 		coupon_discount_percentage?: ScrapingbeeJsonValue | null;
-		currency?: string | null;
+		currency?: ScrapingbeeJsonValue | null;
 		deal_type?: ScrapingbeeJsonValue | null;
 		delivery?: Array<{
-			date?: Record<string, string> | null;
-			type?: string | null;
+			date?: ScrapingbeeJsonValue | null;
+			type?: ScrapingbeeJsonValue | null;
 		}> | null;
-		description?: string | null;
+		description?: ScrapingbeeJsonValue | null;
 		developer_info?: ScrapingbeeJsonValue | null;
 		discount_end?: ScrapingbeeJsonValue | null;
-		discount_percentage?: number | null;
+		discount_percentage?: ScrapingbeeJsonValue | null;
 		featured_merchant?: {
-			is_amazon_fulfilled?: boolean | null;
-			link?: string | null;
-			name?: string | null;
-			seller_id?: string | null;
-			shipped_from?: string | null;
+			is_amazon_fulfilled?: ScrapingbeeJsonValue | null;
+			link?: ScrapingbeeJsonValue | null;
+			name?: ScrapingbeeJsonValue | null;
+			seller_id?: ScrapingbeeJsonValue | null;
+			shipped_from?: ScrapingbeeJsonValue | null;
 		} | null;
-		has_videos?: boolean | null;
-		highest_price?: number | null;
+		has_videos?: ScrapingbeeJsonValue | null;
+		highest_price?: ScrapingbeeJsonValue | null;
 		html?: ScrapingbeeJsonValue | null;
-		images?: Array<string> | null;
+		images?: Array<ScrapingbeeJsonValue> | null;
 		important_information?: ScrapingbeeJsonValue | null;
 		is_addon_item?: ScrapingbeeJsonValue | null;
-		is_prime?: boolean | null;
+		is_prime?: ScrapingbeeJsonValue | null;
 		item_form?: ScrapingbeeJsonValue | null;
 		lightning_deal?: ScrapingbeeJsonValue | null;
-		manufacturer?: string | null;
-		max_quantity?: number | null;
+		manufacturer?: ScrapingbeeJsonValue | null;
+		max_quantity?: ScrapingbeeJsonValue | null;
 		other_sellers?: ScrapingbeeJsonValue | null;
-		page?: number | null;
-		page_type?: string | null;
-		parent_asin?: string | null;
-		price?: number | null;
-		price_buybox?: number | null;
-		price_shipping?: number | null;
-		price_sns?: number | null;
-		price_strikethrough?: number | null;
-		pricing_count?: number | null;
-		pricing_str?: string | null;
-		pricing_url?: string | null;
+		page?: ScrapingbeeJsonValue | null;
+		page_type?: ScrapingbeeJsonValue | null;
+		parent_asin?: ScrapingbeeJsonValue | null;
+		price?: ScrapingbeeJsonValue | null;
+		price_buybox?: ScrapingbeeJsonValue | null;
+		price_shipping?: ScrapingbeeJsonValue | null;
+		price_sns?: ScrapingbeeJsonValue | null;
+		price_strikethrough?: ScrapingbeeJsonValue | null;
+		pricing_count?: ScrapingbeeJsonValue | null;
+		pricing_str?: ScrapingbeeJsonValue | null;
+		pricing_url?: ScrapingbeeJsonValue | null;
 		product_details?: {
-			asin?: string | null;
-			batteries?: string | null;
-			battery_capacity?: string | null;
-			battery_power_rating?: string | null;
-			best_sellers_rank?: string | null;
-			color?: string | null;
-			connectivity_technologies?: string | null;
-			customer_reviews?: string | null;
-			date_first_available?: string | null;
-			form_factor?: string | null;
-			human_interface_input?: string | null;
-			item_model_number?: string | null;
-			item_weight?: string | null;
-			manufacturer?: string | null;
-			memory_storage_capacity?: string | null;
-			os?: string | null;
-			other_display_features?: string | null;
-			product_dimensions?: string | null;
-			ram_memory_installed_size?: string | null;
-			scanner_resolution?: string | null;
-			standing_screen_display_size?: string | null;
-			weight?: string | null;
-			whats_in_the_box?: string | null;
+			asin?: ScrapingbeeJsonValue | null;
+			batteries?: ScrapingbeeJsonValue | null;
+			battery_capacity?: ScrapingbeeJsonValue | null;
+			battery_power_rating?: ScrapingbeeJsonValue | null;
+			best_sellers_rank?: ScrapingbeeJsonValue | null;
+			color?: ScrapingbeeJsonValue | null;
+			connectivity_technologies?: ScrapingbeeJsonValue | null;
+			customer_reviews?: ScrapingbeeJsonValue | null;
+			date_first_available?: ScrapingbeeJsonValue | null;
+			form_factor?: ScrapingbeeJsonValue | null;
+			human_interface_input?: ScrapingbeeJsonValue | null;
+			item_model_number?: ScrapingbeeJsonValue | null;
+			item_weight?: ScrapingbeeJsonValue | null;
+			manufacturer?: ScrapingbeeJsonValue | null;
+			memory_storage_capacity?: ScrapingbeeJsonValue | null;
+			os?: ScrapingbeeJsonValue | null;
+			other_display_features?: ScrapingbeeJsonValue | null;
+			product_dimensions?: ScrapingbeeJsonValue | null;
+			ram_memory_installed_size?: ScrapingbeeJsonValue | null;
+			scanner_resolution?: ScrapingbeeJsonValue | null;
+			standing_screen_display_size?: ScrapingbeeJsonValue | null;
+			weight?: ScrapingbeeJsonValue | null;
+			whats_in_the_box?: ScrapingbeeJsonValue | null;
 		} | null;
-		product_dimensions?: string | null;
-		product_name?: string | null;
+		product_dimensions?: ScrapingbeeJsonValue | null;
+		product_name?: ScrapingbeeJsonValue | null;
 		product_overview?: Array<{
-			description?: string | null;
-			title?: string | null;
+			description?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
 		}> | null;
-		rating?: number | null;
+		rating?: ScrapingbeeJsonValue | null;
 		rating_stars_distribution?: ScrapingbeeJsonValue | null;
 		reviews?: ScrapingbeeJsonValue | null;
-		reviews_count?: number | null;
+		reviews_count?: ScrapingbeeJsonValue | null;
 		sales_rank?: Array<{
-			ladder?: Array<{
-				name?: string | null;
-				url?: string | null;
-			}> | null;
-			rank?: number | null;
+			ladder?: ScrapingbeeJsonValue | null;
+			rank?: ScrapingbeeJsonValue | null;
 		}> | null;
 		sns_discounts?: ScrapingbeeJsonValue | null;
-		stock?: string | null;
-		store_url?: string | null;
+		stock?: ScrapingbeeJsonValue | null;
+		store_url?: ScrapingbeeJsonValue | null;
 		technical_details?: ScrapingbeeJsonValue | null;
-		title?: string | null;
-		url?: string | null;
+		title?: ScrapingbeeJsonValue | null;
+		url?: ScrapingbeeJsonValue | null;
 		variations?: Array<{
-			asin?: string | null;
-			dimensions?: {
-				Color?: string | null;
-				Size?: string | null;
-				'Wireless Provider'?: string | null;
-			} | null;
-			selected?: boolean | null;
+			asin?: ScrapingbeeJsonValue | null;
+			dimensions?: ScrapingbeeJsonValue | null;
+			selected?: ScrapingbeeJsonValue | null;
 		}> | null;
 		warranty_and_support?: ScrapingbeeJsonValue | null;
 	};
 	'amazon.search': {
-		html?: string | null;
-		url?: string | null;
-		page?: number | null;
+		html?: ScrapingbeeJsonValue | null;
+		url?: ScrapingbeeJsonValue | null;
+		page?: ScrapingbeeJsonValue | null;
 		products?: Array<{
-			asin?: string | null;
-			best_seller?: boolean | null;
-			currency?: string | null;
-			highest_price?: number | null;
-			is_amazons_choice?: boolean | null;
-			is_prime?: boolean | null;
-			is_sponsored?: boolean | null;
+			asin?: ScrapingbeeJsonValue | null;
+			best_seller?: ScrapingbeeJsonValue | null;
+			currency?: ScrapingbeeJsonValue | null;
+			highest_price?: ScrapingbeeJsonValue | null;
+			is_amazons_choice?: ScrapingbeeJsonValue | null;
+			is_prime?: ScrapingbeeJsonValue | null;
+			is_sponsored?: ScrapingbeeJsonValue | null;
 			is_video?: ScrapingbeeJsonValue | null;
-			manufacturer?: string | null;
-			organic_position?: number | null;
-			price?: number | null;
-			price_strikethrough?: number | null;
-			pricing_count?: number | null;
-			rating?: number | null;
-			reviews_count?: number | null;
-			sales_volume?: string | null;
-			shipping_information?: string | null;
+			manufacturer?: ScrapingbeeJsonValue | null;
+			organic_position?: ScrapingbeeJsonValue | null;
+			price?: ScrapingbeeJsonValue | null;
+			price_strikethrough?: ScrapingbeeJsonValue | null;
+			pricing_count?: ScrapingbeeJsonValue | null;
+			rating?: ScrapingbeeJsonValue | null;
+			reviews_count?: ScrapingbeeJsonValue | null;
+			sales_volume?: ScrapingbeeJsonValue | null;
+			shipping_information?: ScrapingbeeJsonValue | null;
 			sponsored_position?: ScrapingbeeJsonValue | null;
-			title?: string | null;
-			url?: string | null;
-			url_image?: string | null;
+			title?: ScrapingbeeJsonValue | null;
+			url?: ScrapingbeeJsonValue | null;
+			url_image?: ScrapingbeeJsonValue | null;
 			variations?: ScrapingbeeJsonValue | null;
 		}> | null;
-		products_count?: number | null;
+		products_count?: ScrapingbeeJsonValue | null;
 		refinements?: {
-			battery_capacity?: Array<{
-				link?: string | null;
-				name?: string | null;
-				refinement_display_name?: string | null;
-				value?: string | null;
-			}> | null;
+			battery_capacity?: Array<ScrapingbeeJsonValue> | null;
 		} | null;
 	};
 	'chatgpt.ask': {
-		full_html?: string | null;
-		llm_model?: string | null;
-		prompt?: string | null;
-		results_markdown?: string | null;
-		results_text?: string | null;
+		full_html?: ScrapingbeeJsonValue | null;
+		llm_model?: ScrapingbeeJsonValue | null;
+		prompt?: ScrapingbeeJsonValue | null;
+		results_markdown?: ScrapingbeeJsonValue | null;
+		results_text?: ScrapingbeeJsonValue | null;
 		results_json?: Array<{
-			type?: string | null;
-			children?: Array<{
-				raw?: string | null;
-				type?: string | null;
-			}> | null;
+			type?: ScrapingbeeJsonValue | null;
+			children?: ScrapingbeeJsonValue | null;
 		}> | null;
 		citations?: Array<{
-			title?: string | null;
-			url?: string | null;
-			text?: string | null;
-			description?: string | null;
+			title?: ScrapingbeeJsonValue | null;
+			url?: ScrapingbeeJsonValue | null;
+			text?: ScrapingbeeJsonValue | null;
+			description?: ScrapingbeeJsonValue | null;
 		}> | null;
 		ads?: Array<{
-			url?: string | null;
-			title?: string | null;
-			image_url?: string | null;
-			description?: string | null;
-			advertiser_info?: {
-				url?: string | null;
-				name?: string | null;
-				image_url?: string | null;
-			} | null;
+			url?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
+			image_url?: ScrapingbeeJsonValue | null;
+			description?: ScrapingbeeJsonValue | null;
+			advertiser_info?: ScrapingbeeJsonValue | null;
 		}> | null;
-		search_queries?: Array<string> | null;
+		search_queries?: Array<ScrapingbeeJsonValue> | null;
 	};
 	'gemini.ask': {
-		full_html?: string | null;
-		prompt?: string | null;
-		results_markdown?: string | null;
-		results_text?: string | null;
+		full_html?: ScrapingbeeJsonValue | null;
+		prompt?: ScrapingbeeJsonValue | null;
+		results_markdown?: ScrapingbeeJsonValue | null;
+		results_text?: ScrapingbeeJsonValue | null;
 		citations?: Array<{
-			description?: string | null;
-			text?: string | null;
-			title?: string | null;
-			url?: string | null;
+			description?: ScrapingbeeJsonValue | null;
+			text?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
+			url?: ScrapingbeeJsonValue | null;
 		}> | null;
 	};
 	'google.fastSearch': {
 		organic?: Array<{
-			description?: string | null;
+			description?: ScrapingbeeJsonValue | null;
 			extensions?: ScrapingbeeJsonValue | null;
-			link?: string | null;
-			rank?: number | null;
-			title?: string | null;
+			link?: ScrapingbeeJsonValue | null;
+			rank?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
 		}> | null;
-		status?: string | null;
+		status?: ScrapingbeeJsonValue | null;
 		top_stories?: ScrapingbeeJsonValue | null;
-		url?: string | null;
+		url?: ScrapingbeeJsonValue | null;
 	};
 	'google.search': {
 		ai_overviews?: Array<{
-			answer_text?: Array<{
-				pos?: number | null;
-				fragments?: Array<Record<string, ScrapingbeeJsonValue>> | null;
-			}> | null;
+			answer_text?: ScrapingbeeJsonValue | null;
 			bullet_list?: ScrapingbeeJsonValue | null;
-			pos_overall?: number | null;
-			source_panel?: {
-				items?: ScrapingbeeJsonValue | null;
-			} | null;
+			pos_overall?: ScrapingbeeJsonValue | null;
+			source_panel?: ScrapingbeeJsonValue | null;
 		}> | null;
 		bottom_ads?: Array<{
-			description?: string | null;
-			domain?: string | null;
-			position?: number | null;
+			description?: ScrapingbeeJsonValue | null;
+			domain?: ScrapingbeeJsonValue | null;
+			position?: ScrapingbeeJsonValue | null;
 			sitelinks?: ScrapingbeeJsonValue | null;
 			snippet?: ScrapingbeeJsonValue | null;
-			title?: string | null;
-			tracking_url?: string | null;
-			url?: string | null;
-			visual_url?: string | null;
+			title?: ScrapingbeeJsonValue | null;
+			tracking_url?: ScrapingbeeJsonValue | null;
+			url?: ScrapingbeeJsonValue | null;
+			visual_url?: ScrapingbeeJsonValue | null;
 		}> | null;
 		knowledge_graph?: ScrapingbeeJsonValue | null;
 		local_results?: Array<{
-			position?: number | null;
-			review?: number | null;
-			review_count?: number | null;
-			title?: string | null;
+			position?: ScrapingbeeJsonValue | null;
+			review?: ScrapingbeeJsonValue | null;
+			review_count?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
 		}> | null;
 		meta_data?: {
 			location?: ScrapingbeeJsonValue | null;
-			zero_results_for_original_query?: boolean | null;
-			number_of_ads?: number | null;
-			number_of_organic_results?: number | null;
-			number_of_page?: number | null;
-			number_of_results?: number | null;
-			url?: string | null;
+			zero_results_for_original_query?: ScrapingbeeJsonValue | null;
+			number_of_ads?: ScrapingbeeJsonValue | null;
+			number_of_organic_results?: ScrapingbeeJsonValue | null;
+			number_of_page?: ScrapingbeeJsonValue | null;
+			number_of_results?: ScrapingbeeJsonValue | null;
+			url?: ScrapingbeeJsonValue | null;
 		} | null;
 		organic_results?: Array<{
 			date?: ScrapingbeeJsonValue | null;
 			date_utc?: ScrapingbeeJsonValue | null;
 			description?: ScrapingbeeJsonValue | null;
-			displayed_url?: string | null;
-			domain?: string | null;
-			position?: number | null;
+			displayed_url?: ScrapingbeeJsonValue | null;
+			domain?: ScrapingbeeJsonValue | null;
+			position?: ScrapingbeeJsonValue | null;
 			rich_snippet?: ScrapingbeeJsonValue | null;
 			sitelinks?: ScrapingbeeJsonValue | null;
-			title?: string | null;
-			url?: string | null;
+			title?: ScrapingbeeJsonValue | null;
+			url?: ScrapingbeeJsonValue | null;
 		}> | null;
 		questions?: Array<{
-			answer?: string | null;
+			answer?: ScrapingbeeJsonValue | null;
 			position?: ScrapingbeeJsonValue | null;
-			text?: string | null;
+			text?: ScrapingbeeJsonValue | null;
 		}> | null;
 		images?: Array<{
-			url?: string | null;
-			image?: string | null;
-			title?: string | null;
-			domain?: string | null;
-			position?: number | null;
+			url?: ScrapingbeeJsonValue | null;
+			image?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
+			domain?: ScrapingbeeJsonValue | null;
+			position?: ScrapingbeeJsonValue | null;
 		}> | null;
 		related_queries?: Array<{
-			position?: number | null;
-			title?: string | null;
-			url?: string | null;
+			position?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
+			url?: ScrapingbeeJsonValue | null;
 		}> | null;
 		related_searches?: Array<{
-			link?: string | null;
-			position?: number | null;
-			query?: string | null;
-			type?: string | null;
+			link?: ScrapingbeeJsonValue | null;
+			position?: ScrapingbeeJsonValue | null;
+			query?: ScrapingbeeJsonValue | null;
+			type?: ScrapingbeeJsonValue | null;
 		}> | null;
 		top_ads?: Array<{
-			description?: string | null;
-			domain?: string | null;
-			position?: number | null;
+			description?: ScrapingbeeJsonValue | null;
+			domain?: ScrapingbeeJsonValue | null;
+			position?: ScrapingbeeJsonValue | null;
 			sitelinks?: ScrapingbeeJsonValue | null;
 			snippet?: ScrapingbeeJsonValue | null;
-			title?: string | null;
-			tracking_url?: string | null;
-			url?: string | null;
-			visual_url?: string | null;
+			title?: ScrapingbeeJsonValue | null;
+			tracking_url?: ScrapingbeeJsonValue | null;
+			url?: ScrapingbeeJsonValue | null;
+			visual_url?: ScrapingbeeJsonValue | null;
 		}> | null;
 		top_stories?: Array<{
-			date?: string | null;
-			link?: string | null;
-			position?: number | null;
-			source?: string | null;
-			title?: string | null;
+			date?: ScrapingbeeJsonValue | null;
+			link?: ScrapingbeeJsonValue | null;
+			position?: ScrapingbeeJsonValue | null;
+			source?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
 		}> | null;
 		news_results?: Array<{
-			date?: string | null;
-			domain?: string | null;
-			link?: string | null;
-			position?: number | null;
-			snippet?: string | null;
-			source?: string | null;
-			title?: string | null;
+			date?: ScrapingbeeJsonValue | null;
+			domain?: ScrapingbeeJsonValue | null;
+			link?: ScrapingbeeJsonValue | null;
+			position?: ScrapingbeeJsonValue | null;
+			snippet?: ScrapingbeeJsonValue | null;
+			source?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
 		}> | null;
 		map_results?: Array<{
-			address?: string | null;
-			category?: string | null;
-			link?: string | null;
-			phone?: string | null;
-			position?: number | null;
-			price?: string | null;
-			rating?: string | null;
-			reviews?: number | null;
-			title?: string | null;
+			address?: ScrapingbeeJsonValue | null;
+			category?: ScrapingbeeJsonValue | null;
+			link?: ScrapingbeeJsonValue | null;
+			phone?: ScrapingbeeJsonValue | null;
+			position?: ScrapingbeeJsonValue | null;
+			price?: ScrapingbeeJsonValue | null;
+			rating?: ScrapingbeeJsonValue | null;
+			reviews?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
 		}> | null;
 		hotel_results?: Array<{
-			name?: string | null;
-			review?: number | null;
-			position?: number | null;
+			name?: ScrapingbeeJsonValue | null;
+			review?: ScrapingbeeJsonValue | null;
+			position?: ScrapingbeeJsonValue | null;
 		}> | null;
 	};
 	'usage.get': {
@@ -977,80 +933,88 @@ export type ScrapingbeeOperationOutputs = {
 		renewal_subscription_date?: string | null;
 	};
 	'walmart.getProduct': {
-		currency?: string | null;
-		fulfillment?: {
-			delivery?: boolean | null;
-			delivery_information?: string | null;
-			free_shipping?: boolean | null;
-			fulfilled_by?: string | null;
-			out_of_stock?: boolean | null;
-			pickup?: boolean | null;
-			pickup_information?: string | null;
-			shipping?: boolean | null;
-			shipping_information?: string | null;
+		product_id?: ScrapingbeeJsonValue | null;
+		title?: ScrapingbeeJsonValue | null;
+		description?: ScrapingbeeJsonValue | null;
+		price?: ScrapingbeeJsonValue | null;
+		availability?: {
+			in_stock?: ScrapingbeeJsonValue | null;
+			quantity?: ScrapingbeeJsonValue | null;
+			delivery_options?: {
+				standard?: ScrapingbeeJsonValue | null;
+				express?: ScrapingbeeJsonValue | null;
+				pickup?: ScrapingbeeJsonValue | null;
+			} | null;
 		} | null;
-		gtin?: string | null;
-		html?: string | null;
-		id?: string | null;
-		image?: string | null;
-		images?: Array<string> | null;
-		out_of_stock?: boolean | null;
-		price?: number | null;
+		images?: Array<ScrapingbeeJsonValue> | null;
+		specifications?: ScrapingbeeJsonValue | null;
+		rating?: ScrapingbeeJsonValue | null;
+		seller?: {
+			name?: ScrapingbeeJsonValue | null;
+			id?: ScrapingbeeJsonValue | null;
+			rating?: ScrapingbeeJsonValue | null;
+		} | null;
+		shipping?: {
+			free?: ScrapingbeeJsonValue | null;
+			price?: ScrapingbeeJsonValue | null;
+			two_day?: ScrapingbeeJsonValue | null;
+		} | null;
+		currency?: ScrapingbeeJsonValue | null;
+		fulfillment?: {
+			delivery?: ScrapingbeeJsonValue | null;
+			delivery_information?: ScrapingbeeJsonValue | null;
+			free_shipping?: ScrapingbeeJsonValue | null;
+			fulfilled_by?: ScrapingbeeJsonValue | null;
+			out_of_stock?: ScrapingbeeJsonValue | null;
+			pickup?: ScrapingbeeJsonValue | null;
+			pickup_information?: ScrapingbeeJsonValue | null;
+			shipping?: ScrapingbeeJsonValue | null;
+			shipping_information?: ScrapingbeeJsonValue | null;
+		} | null;
+		gtin?: ScrapingbeeJsonValue | null;
+		html?: ScrapingbeeJsonValue | null;
+		id?: ScrapingbeeJsonValue | null;
+		image?: ScrapingbeeJsonValue | null;
+		out_of_stock?: ScrapingbeeJsonValue | null;
 		price_strikethrough?: ScrapingbeeJsonValue | null;
-		rating?: number | null;
-		rating_count?: number | null;
-		screenshot?: string | null;
-		seller_id?: string | null;
-		seller_name?: string | null;
+		rating_count?: ScrapingbeeJsonValue | null;
+		screenshot?: ScrapingbeeJsonValue | null;
+		seller_id?: ScrapingbeeJsonValue | null;
+		seller_name?: ScrapingbeeJsonValue | null;
 		seller_url?: ScrapingbeeJsonValue | null;
-		sku?: string | null;
-		specifications?: Array<{
-			key?: string | null;
-			value?: string | null;
-		}> | null;
-		title?: string | null;
-		url?: string | null;
+		sku?: ScrapingbeeJsonValue | null;
+		url?: ScrapingbeeJsonValue | null;
 		variants?: ScrapingbeeJsonValue | null;
 	};
 	'walmart.search': {
 		meta_data?: {
-			url?: string | null;
-			number_of_results?: number | null;
-			number_of_products?: number | null;
-			page?: number | null;
-			total_pages?: number | null;
+			url?: ScrapingbeeJsonValue | null;
+			number_of_results?: ScrapingbeeJsonValue | null;
+			number_of_products?: ScrapingbeeJsonValue | null;
+			page?: ScrapingbeeJsonValue | null;
+			total_pages?: ScrapingbeeJsonValue | null;
 		} | null;
 		products?: Array<{
-			position?: number | null;
-			product_id?: string | null;
-			title?: string | null;
-			price?: number | null;
-			currency?: string | null;
-			rating?: number | null;
-			review_count?: number | null;
-			availability?: string | null;
-			image?: string | null;
-			url?: string | null;
-			brand?: string | null;
-			seller?: string | null;
-			prime?: boolean | null;
-			free_shipping?: boolean | null;
-			two_day_shipping?: boolean | null;
+			position?: ScrapingbeeJsonValue | null;
+			product_id?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
+			price?: ScrapingbeeJsonValue | null;
+			currency?: ScrapingbeeJsonValue | null;
+			rating?: ScrapingbeeJsonValue | null;
+			review_count?: ScrapingbeeJsonValue | null;
+			availability?: ScrapingbeeJsonValue | null;
+			image?: ScrapingbeeJsonValue | null;
+			url?: ScrapingbeeJsonValue | null;
+			brand?: ScrapingbeeJsonValue | null;
+			seller?: ScrapingbeeJsonValue | null;
+			prime?: ScrapingbeeJsonValue | null;
+			free_shipping?: ScrapingbeeJsonValue | null;
+			two_day_shipping?: ScrapingbeeJsonValue | null;
 		}> | null;
 		facets?: {
-			brands?: Array<{
-				name?: string | null;
-				count?: number | null;
-			}> | null;
-			price_ranges?: Array<{
-				min?: number | null;
-				max?: number | null;
-				count?: number | null;
-			}> | null;
-			ratings?: Array<{
-				stars?: number | null;
-				count?: number | null;
-			}> | null;
+			brands?: Array<ScrapingbeeJsonValue> | null;
+			price_ranges?: Array<ScrapingbeeJsonValue> | null;
+			ratings?: Array<ScrapingbeeJsonValue> | null;
 		} | null;
 		location?: {
 			zip_code?: ScrapingbeeJsonValue | null;
@@ -1065,6 +1029,16 @@ export type ScrapingbeeOperationOutputs = {
 		text?: string | null;
 		/** A binary body (screenshot or download) as a file. */
 		file?: Record<string, ScrapingbeeJsonValue> | null;
+		/** API credits the call spent (Spb-cost header). */
+		cost?: number | null;
+		/** The target page's own HTTP status (Spb-initial-status-code header). */
+		initialStatusCode?: number | null;
+		/** The URL the target ended on after redirects (Spb-resolved-url header). */
+		resolvedUrl?: string | null;
+		/** Credits Auto-Mode charged (Spb-auto-cost header); null unless mode=auto. */
+		autoCost?: number | null;
+		/** ScrapingBee's id for this request (Spb-request-id header); quote it to support. */
+		requestId?: string | null;
 	};
 	'web.put': {
 		contentType?: string | null;
@@ -1074,6 +1048,16 @@ export type ScrapingbeeOperationOutputs = {
 		text?: string | null;
 		/** A binary body (screenshot or download) as a file. */
 		file?: Record<string, ScrapingbeeJsonValue> | null;
+		/** API credits the call spent (Spb-cost header). */
+		cost?: number | null;
+		/** The target page's own HTTP status (Spb-initial-status-code header). */
+		initialStatusCode?: number | null;
+		/** The URL the target ended on after redirects (Spb-resolved-url header). */
+		resolvedUrl?: string | null;
+		/** Credits Auto-Mode charged (Spb-auto-cost header); null unless mode=auto. */
+		autoCost?: number | null;
+		/** ScrapingBee's id for this request (Spb-request-id header); quote it to support. */
+		requestId?: string | null;
 	};
 	'web.scrape': {
 		contentType?: string | null;
@@ -1083,309 +1067,83 @@ export type ScrapingbeeOperationOutputs = {
 		text?: string | null;
 		/** A binary body (screenshot or download) as a file. */
 		file?: Record<string, ScrapingbeeJsonValue> | null;
+		/** API credits the call spent (Spb-cost header). */
+		cost?: number | null;
+		/** The target page's own HTTP status (Spb-initial-status-code header). */
+		initialStatusCode?: number | null;
+		/** The URL the target ended on after redirects (Spb-resolved-url header). */
+		resolvedUrl?: string | null;
+		/** Credits Auto-Mode charged (Spb-auto-cost header); null unless mode=auto. */
+		autoCost?: number | null;
+		/** ScrapingBee's id for this request (Spb-request-id header); quote it to support. */
+		requestId?: string | null;
 	};
 	'youtube.getMetadata': {
-		age_limit?: number | null;
-		categories?: Array<string> | null;
-		channel_id?: string | null;
-		channel_url?: string | null;
-		comment_count?: number | null;
-		description?: string | null;
-		duration?: number | null;
+		age_limit?: ScrapingbeeJsonValue | null;
+		categories?: Array<ScrapingbeeJsonValue> | null;
+		channel_id?: ScrapingbeeJsonValue | null;
+		channel_url?: ScrapingbeeJsonValue | null;
+		comment_count?: ScrapingbeeJsonValue | null;
+		description?: ScrapingbeeJsonValue | null;
+		duration?: ScrapingbeeJsonValue | null;
 		formats?: Array<{
 			acodec?: ScrapingbeeJsonValue | null;
-			ext?: string | null;
-			format_id?: string | null;
-			format_note?: string | null;
-			fps?: number | null;
-			resolution?: string | null;
+			ext?: ScrapingbeeJsonValue | null;
+			format_id?: ScrapingbeeJsonValue | null;
+			format_note?: ScrapingbeeJsonValue | null;
+			fps?: ScrapingbeeJsonValue | null;
+			resolution?: ScrapingbeeJsonValue | null;
 			url?: ScrapingbeeJsonValue | null;
-			vcodec?: string | null;
+			vcodec?: ScrapingbeeJsonValue | null;
 		}> | null;
-		is_live?: boolean | null;
-		like_count?: number | null;
-		tags?: Array<string> | null;
+		is_live?: ScrapingbeeJsonValue | null;
+		like_count?: ScrapingbeeJsonValue | null;
+		tags?: Array<ScrapingbeeJsonValue> | null;
 		thumbnails?: Array<{
-			height?: number | null;
-			url?: string | null;
-			width?: number | null;
+			height?: ScrapingbeeJsonValue | null;
+			url?: ScrapingbeeJsonValue | null;
+			width?: ScrapingbeeJsonValue | null;
 		}> | null;
-		title?: string | null;
-		upload_date?: string | null;
-		uploader?: string | null;
-		uploader_id?: string | null;
-		uploader_url?: string | null;
-		video_id?: string | null;
-		view_count?: number | null;
+		title?: ScrapingbeeJsonValue | null;
+		upload_date?: ScrapingbeeJsonValue | null;
+		uploader?: ScrapingbeeJsonValue | null;
+		uploader_id?: ScrapingbeeJsonValue | null;
+		uploader_url?: ScrapingbeeJsonValue | null;
+		video_id?: ScrapingbeeJsonValue | null;
+		view_count?: ScrapingbeeJsonValue | null;
 	};
 	'youtube.getSubtitles': {
 		subtitles?: {
-			auto_generated?: Record<
-				string,
-				Array<{
-					start_ms?: string | null;
-					d_duration_ms?: string | null;
-					snippet?: {
-						runs?: Array<ScrapingbeeJsonValue> | null;
-					} | null;
-				}>
-			> | null;
-			uploader_provided?: Record<
-				string,
-				Array<{
-					start_ms?: string | null;
-					d_duration_ms?: string | null;
-					snippet?: {
-						runs?: Array<ScrapingbeeJsonValue> | null;
-					} | null;
-				}>
-			> | null;
+			auto_generated?: Record<string, ScrapingbeeJsonValue> | null;
+			uploader_provided?: Record<string, ScrapingbeeJsonValue> | null;
 		} | null;
 	};
 	'youtube.search': {
 		results?: Array<{
-			avatar?: {
-				decoratedAvatarViewModel?: {
-					a11yLabel?: string | null;
-					avatar?: {
-						avatarViewModel?: Record<string, ScrapingbeeJsonValue> | null;
-					} | null;
-					rendererContext?: {
-						commandContext?: Record<string, ScrapingbeeJsonValue> | null;
-					} | null;
-				} | null;
-			} | null;
-			channelThumbnailSupportedRenderers?: {
-				channelThumbnailWithLinkRenderer?: {
-					accessibility?: {
-						accessibilityData?: Record<string, ScrapingbeeJsonValue> | null;
-					} | null;
-					navigationEndpoint?: {
-						browseEndpoint?: Record<string, ScrapingbeeJsonValue> | null;
-						clickTrackingParams?: string | null;
-						commandMetadata?: Record<string, ScrapingbeeJsonValue> | null;
-					} | null;
-					thumbnail?: {
-						thumbnails?: Array<ScrapingbeeJsonValue> | null;
-					} | null;
-				} | null;
-			} | null;
-			detailedMetadataSnippets?: Array<{
-				maxOneLine?: boolean | null;
-				snippetHoverText?: {
-					runs?: Array<ScrapingbeeJsonValue> | null;
-				} | null;
-				snippetText?: {
-					runs?: Array<ScrapingbeeJsonValue> | null;
-				} | null;
-			}> | null;
-			expandableMetadata?: {
-				expandableMetadataRenderer?: {
-					collapseButton?: {
-						buttonRenderer?: Record<string, ScrapingbeeJsonValue> | null;
-					} | null;
-					colorData?: {
-						darkColorPalette?: Record<string, ScrapingbeeJsonValue> | null;
-						lightColorPalette?: Record<string, ScrapingbeeJsonValue> | null;
-						saturatedColorPalettes?: Record<
-							string,
-							ScrapingbeeJsonValue
-						> | null;
-						vibrantColorPalette?: Record<string, ScrapingbeeJsonValue> | null;
-					} | null;
-					expandButton?: {
-						buttonRenderer?: Record<string, ScrapingbeeJsonValue> | null;
-					} | null;
-					expandedContent?: {
-						horizontalCardListRenderer?: Record<
-							string,
-							ScrapingbeeJsonValue
-						> | null;
-					} | null;
-					header?: {
-						collapsedLabel?: Record<string, ScrapingbeeJsonValue> | null;
-						collapsedThumbnail?: Record<string, ScrapingbeeJsonValue> | null;
-						collapsedTitle?: Record<string, ScrapingbeeJsonValue> | null;
-						expandedTitle?: Record<string, ScrapingbeeJsonValue> | null;
-						showLeadingCollapsedLabel?: boolean | null;
-					} | null;
-					loggingDirectives?: {
-						trackingParams?: string | null;
-						visibility?: Record<string, ScrapingbeeJsonValue> | null;
-					} | null;
-					trackingParams?: string | null;
-					useCustomColors?: boolean | null;
-				} | null;
-			} | null;
-			inlinePlaybackEndpoint?: {
-				clickTrackingParams?: string | null;
-				commandMetadata?: {
-					webCommandMetadata?: {
-						rootVe?: number | null;
-						url?: string | null;
-						webPageType?: string | null;
-					} | null;
-				} | null;
-				watchEndpoint?: {
-					params?: string | null;
-					playerExtraUrlParams?: Array<
-						Record<string, ScrapingbeeJsonValue>
-					> | null;
-					playerParams?: string | null;
-					startTimeSeconds?: number | null;
-					videoId?: string | null;
-					watchEndpointSupportedOnesieConfig?: {
-						html5PlaybackOnesieConfig?: Record<
-							string,
-							ScrapingbeeJsonValue
-						> | null;
-					} | null;
-				} | null;
-			} | null;
-			lengthText?: {
-				accessibility?: {
-					accessibilityData?: {
-						label?: string | null;
-					} | null;
-				} | null;
-				simpleText?: string | null;
-			} | null;
-			longBylineText?: {
-				runs?: Array<{
-					navigationEndpoint?: Record<string, ScrapingbeeJsonValue> | null;
-					text?: string | null;
-				}> | null;
-			} | null;
-			menu?: {
-				menuRenderer?: {
-					accessibility?: {
-						accessibilityData?: Record<string, ScrapingbeeJsonValue> | null;
-					} | null;
-					items?: Array<Record<string, ScrapingbeeJsonValue>> | null;
-					trackingParams?: string | null;
-				} | null;
-			} | null;
-			navigationEndpoint?: {
-				clickTrackingParams?: string | null;
-				commandMetadata?: {
-					webCommandMetadata?: {
-						rootVe?: number | null;
-						url?: string | null;
-						webPageType?: string | null;
-					} | null;
-				} | null;
-				watchEndpoint?: {
-					params?: string | null;
-					playerParams?: string | null;
-					startTimeSeconds?: number | null;
-					videoId?: string | null;
-					watchEndpointSupportedOnesieConfig?: {
-						html5PlaybackOnesieConfig?: Record<
-							string,
-							ScrapingbeeJsonValue
-						> | null;
-					} | null;
-				} | null;
-			} | null;
-			ownerBadges?: Array<{
-				metadataBadgeRenderer?: {
-					accessibilityData?: Record<string, ScrapingbeeJsonValue> | null;
-					icon?: Record<string, ScrapingbeeJsonValue> | null;
-					style?: string | null;
-					tooltip?: string | null;
-					trackingParams?: string | null;
-				} | null;
-			}> | null;
-			ownerText?: {
-				runs?: Array<{
-					navigationEndpoint?: Record<string, ScrapingbeeJsonValue> | null;
-					text?: string | null;
-				}> | null;
-			} | null;
-			publishedTimeText?: {
-				simpleText?: string | null;
-			} | null;
-			richThumbnail?: {
-				movingThumbnailRenderer?: {
-					enableHoveredLogging?: boolean | null;
-					enableOverlay?: boolean | null;
-					movingThumbnailDetails?: {
-						logAsMovingThumbnail?: boolean | null;
-						thumbnails?: Array<ScrapingbeeJsonValue> | null;
-					} | null;
-				} | null;
-			} | null;
-			searchVideoResultEntityKey?: string | null;
-			shortBylineText?: {
-				runs?: Array<{
-					navigationEndpoint?: Record<string, ScrapingbeeJsonValue> | null;
-					text?: string | null;
-				}> | null;
-			} | null;
-			shortViewCountText?: {
-				accessibility?: {
-					accessibilityData?: {
-						label?: string | null;
-					} | null;
-				} | null;
-				simpleText?: string | null;
-			} | null;
-			showActionMenu?: boolean | null;
-			thumbnail?: {
-				thumbnails?: Array<{
-					height?: number | null;
-					url?: string | null;
-					width?: number | null;
-				}> | null;
-			} | null;
-			thumbnailOverlays?: Array<{
-				thumbnailOverlayTimeStatusRenderer?: {
-					style?: string | null;
-					text?: Record<string, ScrapingbeeJsonValue> | null;
-				} | null;
-				thumbnailOverlayToggleButtonRenderer?: {
-					isToggled?: boolean | null;
-					toggledAccessibility?: Record<string, ScrapingbeeJsonValue> | null;
-					toggledIcon?: Record<string, ScrapingbeeJsonValue> | null;
-					toggledServiceEndpoint?: Record<string, ScrapingbeeJsonValue> | null;
-					toggledTooltip?: string | null;
-					trackingParams?: string | null;
-					untoggledAccessibility?: Record<string, ScrapingbeeJsonValue> | null;
-					untoggledIcon?: Record<string, ScrapingbeeJsonValue> | null;
-					untoggledServiceEndpoint?: Record<
-						string,
-						ScrapingbeeJsonValue
-					> | null;
-					untoggledTooltip?: string | null;
-				} | null;
-				thumbnailOverlayNowPlayingRenderer?: {
-					text?: Record<string, ScrapingbeeJsonValue> | null;
-				} | null;
-				thumbnailOverlayLoadingPreviewRenderer?: {
-					text?: Record<string, ScrapingbeeJsonValue> | null;
-				} | null;
-				thumbnailBottomOverlayViewModel?: {
-					badge?: Record<string, ScrapingbeeJsonValue> | null;
-					enableGradientBackground?: boolean | null;
-					progressBar?: Record<string, ScrapingbeeJsonValue> | null;
-				} | null;
-			}> | null;
-			title?: {
-				accessibility?: {
-					accessibilityData?: {
-						label?: string | null;
-					} | null;
-				} | null;
-				runs?: Array<{
-					text?: string | null;
-				}> | null;
-			} | null;
-			trackingParams?: string | null;
-			videoId?: string | null;
-			viewCountText?: {
-				simpleText?: string | null;
-			} | null;
+			avatar?: ScrapingbeeJsonValue | null;
+			channelThumbnailSupportedRenderers?: ScrapingbeeJsonValue | null;
+			detailedMetadataSnippets?: ScrapingbeeJsonValue | null;
+			expandableMetadata?: ScrapingbeeJsonValue | null;
+			inlinePlaybackEndpoint?: ScrapingbeeJsonValue | null;
+			lengthText?: ScrapingbeeJsonValue | null;
+			longBylineText?: ScrapingbeeJsonValue | null;
+			menu?: ScrapingbeeJsonValue | null;
+			navigationEndpoint?: ScrapingbeeJsonValue | null;
+			ownerBadges?: ScrapingbeeJsonValue | null;
+			ownerText?: ScrapingbeeJsonValue | null;
+			publishedTimeText?: ScrapingbeeJsonValue | null;
+			richThumbnail?: ScrapingbeeJsonValue | null;
+			searchVideoResultEntityKey?: ScrapingbeeJsonValue | null;
+			shortBylineText?: ScrapingbeeJsonValue | null;
+			shortViewCountText?: ScrapingbeeJsonValue | null;
+			showActionMenu?: ScrapingbeeJsonValue | null;
+			thumbnail?: ScrapingbeeJsonValue | null;
+			thumbnailOverlays?: ScrapingbeeJsonValue | null;
+			title?: ScrapingbeeJsonValue | null;
+			trackingParams?: ScrapingbeeJsonValue | null;
+			videoId?: ScrapingbeeJsonValue | null;
+			viewCountText?: ScrapingbeeJsonValue | null;
 		}> | null;
-		search?: string | null;
+		search?: ScrapingbeeJsonValue | null;
 	};
 };

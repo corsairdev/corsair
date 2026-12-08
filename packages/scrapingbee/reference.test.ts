@@ -52,6 +52,15 @@ function query(seen: Seen[]) {
 	return Object.fromEntries(only(seen).url.searchParams.entries());
 }
 
+/** The cost/status headers ScrapingBee documents for page responses (https://www.scrapingbee.com/llms/html-api.txt). */
+function spb(cost: number, initialStatus: number, resolvedUrl: string) {
+	return {
+		'Spb-cost': String(cost),
+		'Spb-initial-status-code': String(initialStatus),
+		'Spb-resolved-url': resolvedUrl,
+	};
+}
+
 /** The error a call rejected with. */
 async function rejection(promise: Promise<unknown>): Promise<ApiError> {
 	try {
@@ -80,6 +89,7 @@ it('reads usage with the API key as a Bearer token, never in the query', async (
 });
 
 // https://www.scrapingbee.com/documentation/#status-code : 401 = invalid key or no credits.
+// Live 2026-12-08: a made-up key got exactly this body back (with that key in the message).
 it('maps an invalid key to an auth error without echoing the key', async () => {
 	respond(
 		Response.json({ message: `Invalid api key: ${KEY}` }, { status: 401 }),
@@ -192,14 +202,26 @@ it('sends extract_rules as a JSON string and returns the extracted JSON', async 
 		title: 'Tired of getting blocked while scraping the web?',
 		link: '/#pricing',
 	};
-	const seen = respond(Response.json(extracted));
+	const seen = respond(
+		Response.json(extracted, {
+			headers: spb(1, 200, 'https://www.scrapingbee.com/'),
+		}),
+	);
 	await expect(
 		api.web.scrape({
 			url: 'https://www.scrapingbee.com/',
 			render_js: false,
 			extract_rules: rules,
 		}),
-	).resolves.toEqual({ contentType: 'application/json', json: extracted });
+	).resolves.toEqual({
+		contentType: 'application/json',
+		json: extracted,
+		cost: 1,
+		initialStatusCode: 200,
+		resolvedUrl: 'https://www.scrapingbee.com/',
+		autoCost: null,
+		requestId: null,
+	});
 	expect(query(seen)).toEqual({
 		url: 'https://www.scrapingbee.com/',
 		render_js: 'false',
@@ -207,19 +229,57 @@ it('sends extract_rules as a JSON string and returns the extracted JSON', async 
 	});
 });
 
-it('returns an HTML page as text', async () => {
+// https://www.scrapingbee.com/llms/html-api.txt : Spb-initial-status-code and
+// Spb-resolved-url describe a redirect the target made.
+it('returns an HTML page as text with the redirect it followed', async () => {
 	const html =
 		'<html><head><title>ScrapingBee</title></head><body><h1>Hello</h1></body></html>';
 	respond(
 		new Response(html, {
-			headers: { 'Content-Type': 'text/html; charset=utf-8' },
+			headers: {
+				'Content-Type': 'text/html; charset=utf-8',
+				...spb(1, 301, 'https://www.scrapingbee.com/'),
+			},
 		}),
 	);
 	await expect(
-		api.web.scrape({ url: 'https://www.scrapingbee.com/', render_js: false }),
+		api.web.scrape({ url: 'http://scrapingbee.com', render_js: false }),
 	).resolves.toEqual({
 		contentType: 'text/html; charset=utf-8',
 		text: html,
+		cost: 1,
+		initialStatusCode: 301,
+		resolvedUrl: 'https://www.scrapingbee.com/',
+		autoCost: null,
+		requestId: null,
+	});
+});
+
+// https://www.scrapingbee.com/llms/html-api.txt : Spb-auto-cost is returned
+// only with mode=auto; Spb-request-id on every response.
+it('reports what Auto-Mode charged and the request id', async () => {
+	const seen = respond(
+		new Response('<html><body>ok</body></html>', {
+			headers: {
+				'Content-Type': 'text/html',
+				...spb(5, 200, 'https://www.scrapingbee.com/'),
+				'Spb-auto-cost': '5',
+				'Spb-request-id': 'req_01JF8M3Q2W',
+			},
+		}),
+	);
+	const result = await api.web.scrape({
+		url: 'https://www.scrapingbee.com/',
+		mode: 'auto',
+	});
+	expect(result).toMatchObject({
+		cost: 5,
+		autoCost: 5,
+		requestId: 'req_01JF8M3Q2W',
+	});
+	expect(query(seen)).toEqual({
+		url: 'https://www.scrapingbee.com/',
+		mode: 'auto',
 	});
 });
 
@@ -229,7 +289,12 @@ it('returns a screenshot as a file', async () => {
 		0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0,
 	]);
 	const seen = respond(
-		new Response(png, { headers: { 'Content-Type': 'image/png' } }),
+		new Response(png, {
+			headers: {
+				'Content-Type': 'image/png',
+				...spb(5, 200, 'https://www.scrapingbee.com/'),
+			},
+		}),
 	);
 	const result = await api.web.scrape({
 		url: 'https://www.scrapingbee.com/',
@@ -241,6 +306,7 @@ it('returns a screenshot as a file', async () => {
 		byteLength: 12,
 		filename: 'scrapingbee-web-scrape.png',
 	});
+	expect(result.cost).toBe(5);
 	expect(query(seen)).toEqual({
 		url: 'https://www.scrapingbee.com/',
 		screenshot: 'true',
@@ -252,7 +318,7 @@ it('forwards a POST body and Spb- prefixed headers to the target page', async ()
 	const seen = respond(
 		Response.json(
 			{ form: { KEY_1: 'VALUE_1' } },
-			{ headers: { 'Content-Type': 'application/json' } },
+			{ headers: spb(1, 200, 'https://httpbin.org/anything') },
 		),
 	);
 	await expect(
@@ -265,6 +331,11 @@ it('forwards a POST body and Spb- prefixed headers to the target page', async ()
 	).resolves.toEqual({
 		contentType: 'application/json',
 		json: { form: { KEY_1: 'VALUE_1' } },
+		cost: 1,
+		initialStatusCode: 200,
+		resolvedUrl: 'https://httpbin.org/anything',
+		autoCost: null,
+		requestId: null,
 	});
 	const call = only(seen);
 	expect(call.method).toBe('POST');
@@ -280,8 +351,69 @@ it('forwards a POST body and Spb- prefixed headers to the target page', async ()
 	expect(await new Response(call.body).text()).toBe('KEY_1=VALUE_1');
 });
 
+// https://www.scrapingbee.com/documentation/#post-put : PUT forwards the body the same way.
+it('forwards a PUT body with the content type it names', async () => {
+	const seen = respond(
+		Response.json(
+			{ json: { KEY_1: 'VALUE_1' }, method: 'PUT' },
+			{ headers: spb(1, 200, 'https://httpbin.org/anything') },
+		),
+	);
+	const result = await api.web.put({
+		url: 'https://httpbin.org/anything',
+		render_js: false,
+		data: '{"KEY_1":"VALUE_1"}',
+		content_type: 'application/json',
+	});
+	expect(result.json).toEqual({ json: { KEY_1: 'VALUE_1' }, method: 'PUT' });
+	const call = only(seen);
+	expect(call.method).toBe('PUT');
+	expect(query(seen)).toEqual({
+		url: 'https://httpbin.org/anything',
+		render_js: 'false',
+	});
+	expect(call.headers.get('content-type')).toBe('application/json');
+	expect(call.headers.get('authorization')).toBe(`Bearer ${KEY}`);
+	expect(await new Response(call.body).text()).toBe('{"KEY_1":"VALUE_1"}');
+});
+
+// https://www.scrapingbee.com/llms/html-api.txt : "`500` | No | Miscellaneous error; retry".
+// Reads are retried by core; a forwarded POST could repeat a side effect on the target, so it is sent once.
+it('sends a forwarded POST once when ScrapingBee answers 500', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () => new Response('Internal Server Error', { status: 500 }),
+		);
+	const error = await rejection(
+		api.web.post({
+			url: 'https://httpbin.org/anything',
+			data: 'KEY_1=VALUE_1',
+		}),
+	);
+	expect(error.status).toBe(500);
+	expect(fetchSpy).toHaveBeenCalledTimes(1);
+	await expect(errorHandlers.SERVER_ERROR.handler(error)).resolves.toEqual({
+		maxRetries: 0,
+	});
+});
+
+// "`mode=auto` | GET-only" (https://www.scrapingbee.com/llms/html-api.txt), so POST and PUT don't take it.
+it('refuses mode and max_cost on a forwarded POST', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
+	await expect(
+		// @ts-expect-error: `mode` is not a web.post input.
+		api.web.post({ url: 'https://httpbin.org/anything', mode: 'auto' }),
+	).rejects.toThrow('Invalid input for scrapingbee web.post');
+	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
 it('rejects an unknown input field before any request', async () => {
-	const fetchSpy = jest.spyOn(globalThis, 'fetch');
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
 	await expect(
 		// @ts-expect-error: `query` is not a web.scrape input.
 		api.web.scrape({ url: 'https://www.scrapingbee.com/', query: 'x' }),
@@ -372,4 +504,51 @@ it('parses the live Walmart product shape', async () => {
 	expect(only(seen).url.href).toBe(
 		'https://app.scrapingbee.com/api/v1/walmart/product?product_id=14822456361',
 	);
+});
+
+// https://www.scrapingbee.com/documentation/walmart/ : the documented example (nested price,
+// specifications as an object) must still parse next to the live shape above.
+it('parses the documented Walmart product example', async () => {
+	const body = {
+		product_id: '5491199371',
+		title:
+			'Apple iPhone 15 Pro Max, 256GB, Natural Titanium - Unlocked (Renewed Premium)',
+		description: 'The iPhone 15 Pro Max features a titanium design...',
+		price: {
+			current: 1099.99,
+			original: 1299.99,
+			currency: 'USD',
+			discount_percentage: 15.4,
+		},
+		availability: {
+			in_stock: true,
+			quantity: null,
+			delivery_options: {
+				standard: '3-5 business days',
+				express: '1-2 business days',
+				pickup: 'Available today',
+			},
+		},
+		images: [
+			'https://i5.walmartimages.com/seo/image1.jpg',
+			'https://i5.walmartimages.com/seo/image2.jpg',
+		],
+		specifications: {
+			brand: 'Apple',
+			model: 'iPhone 15 Pro Max',
+			storage: '256GB',
+			color: 'Natural Titanium',
+		},
+		rating: {
+			average: 4.7,
+			count: 892,
+			distribution: { '5': 645, '4': 180, '3': 45, '2': 15, '1': 7 },
+		},
+		seller: { name: 'Walmart', id: 'walmart', rating: null },
+		shipping: { free: true, price: 0, two_day: true },
+	};
+	respond(Response.json(body));
+	await expect(
+		api.walmart.getProduct({ product_id: '5491199371' }),
+	).resolves.toEqual(body);
 });

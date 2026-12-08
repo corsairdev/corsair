@@ -14,9 +14,6 @@ export const SCRAPINGBEE_API_BASE = 'https://app.scrapingbee.com/api/v1';
 
 export const SCRAPINGBEE_DEFAULT_TIMEOUT_MS = 60_000;
 
-/** Largest file the upload routes send. */
-export const SCRAPINGBEE_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
-
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
 /**
@@ -82,11 +79,6 @@ export type ScrapingbeeRequest = {
 	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
-	 * One attempt only, even on a 429: a route whose 429 means a daily quota
-	 * is spent (R8), where waiting out Retry-After would hold the call for hours.
-	 */
-	singleAttempt?: boolean;
-	/**
 	 * Caller strings that aren't values the transport can see: map keys
 	 * (metadata keys) and file names. Scrubbed from error bodies like the
 	 * values sent.
@@ -94,7 +86,7 @@ export type ScrapingbeeRequest = {
 	sensitive?: string[];
 };
 
-/** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else ScrapingBee's own. */
+/** The API base: the plugin's `baseUrl` option (a proxy), else ScrapingBee's own. */
 export function baseUrlOf(ctx: ScrapingbeeCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return SCRAPINGBEE_API_BASE;
@@ -193,9 +185,7 @@ export async function makeScrapingbeeRequest(
 	};
 	try {
 		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...SCRAPINGBEE_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: SCRAPINGBEE_RATE_LIMIT_CONFIG,
+			rateLimitConfig: SCRAPINGBEE_RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
@@ -338,7 +328,7 @@ type SentString = { text: string; wholeWord: boolean };
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a memory, a name), so length doesn't exempt
+ * Any of them can be user data (a name, an address), so length doesn't exempt
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
@@ -439,7 +429,7 @@ function redactedValues(
 
 /**
  * The route the call took, without the caller's values:
- * `<base>/things/abc?limit=5` → `<base>/things/{id}?[REDACTED]`.
+ * `<base>/amazon/pricing?asin=…` → `<base>/amazon/pricing?[REDACTED]`.
  */
 export function routeUrl(
 	url: string,
@@ -452,7 +442,7 @@ export function routeUrl(
 	return `${base}${route}${url.includes('?') ? `?${REDACTED}` : ''}`;
 }
 
-/** `https://…/things?query=…` → `https://…/things?[REDACTED]`. */
+/** `https://…/amazon/pricing?asin=…` → `https://…/amazon/pricing?[REDACTED]`. */
 export function withoutQuery(url: string): string {
 	const mark = url.indexOf('?');
 	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
@@ -477,14 +467,6 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 	}
 	return result;
 }
-
-/** A page from a route that sends its next-page token in a response header. */
-export type ScrapingbeeHeaderPage = {
-	// `unknown` because the page body is validated by the operation's output schema.
-	body: unknown;
-	/** The header's value as sent, or null when the response had none. */
-	header: string | null;
-};
 
 /** The longest backoff when a 429 has no Retry-After, as in core. */
 const MAX_RETRY_DELAY_MS = 60_000;
@@ -533,24 +515,29 @@ function retryAfterMs(value: string | null): number | undefined {
 	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
 }
 
+/** A scraped page as ScrapingBee returned it: the body bytes and the response headers. */
+export type ScrapingbeePage = {
+	bytes: Uint8Array;
+	contentType: string | null;
+	headers: Headers;
+};
+
 /**
- * A GET whose next-page token comes back in a response header (the
- * `headerCursor` routes, such as a `Next-Cursor` header). Core's `request()` returns the body or
- * one header, never both, so this sends the call with `fetch` and keeps the
- * header. Everything else matches `makeScrapingbeeRequest`: the same URL, API key
- * header and timeout, a 429 retried three times (Retry-After in seconds, else
- * 1, 2 and 4 s), and failures raised as the same scrubbed `ApiError`.
+ * Sends an HTML API call (web.scrape, web.post, web.put) with `fetch`. Core's
+ * `request()` returns a binary body without its headers, and ScrapingBee
+ * reports the credits spent (`Spb-cost`, `Spb-auto-cost`), the target's own
+ * status (`Spb-initial-status-code`), the final URL (`Spb-resolved-url`) and
+ * its request id (`Spb-request-id`) only in headers. Everything else matches `makeScrapingbeeRequest`: the same URL,
+ * Bearer key and timeout, a 429 (too many concurrent requests, nothing ran)
+ * retried three times (Retry-After in seconds, else 1, 2 and 4 s), and
+ * failures raised as the same scrubbed `ApiError`.
  */
-export async function makeScrapingbeeHeaderPagedRequest(
+export async function makeScrapingbeePageRequest(
 	ctx: ScrapingbeeCallContext,
 	options: ScrapingbeeRequest,
-	header: string,
-): Promise<ScrapingbeeHeaderPage> {
+): Promise<ScrapingbeePage> {
 	if (!ctx.key) {
 		throw new AuthMissingError('scrapingbee', 'api_key');
-	}
-	if (options.method !== 'GET' || options.body !== undefined) {
-		throw new Error('ScrapingBee header paging is for GET routes only');
 	}
 	const base = baseUrlOf(ctx);
 	const config = configFor(
@@ -561,23 +548,35 @@ export async function makeScrapingbeeHeaderPagedRequest(
 	);
 	const url = scrapingbeeRequestUrl(base, options);
 	const requestOptions: ApiRequestOptions = {
-		method: 'GET',
+		method: options.method,
 		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
 		headers: options.headers,
+		body: options.body,
 	};
-	const maxRetries = options.singleAttempt
-		? 0
-		: SCRAPINGBEE_RATE_LIMIT_CONFIG.maxRetries;
+	// The forwarded body is a Blob typed with the caller's content type (form-encoded by default).
+	const mediaType =
+		options.body instanceof Blob
+			? options.body.type || undefined
+			: mediaTypeFor(options);
 	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(url, {
-			method: 'GET',
-			headers: { ...config.HEADERS, ...options.headers },
+			method: options.method,
+			// fetch sends the Blob's type only when no header names one, so name it here.
+			headers: {
+				...config.HEADERS,
+				...(mediaType ? { 'Content-Type': mediaType } : {}),
+				...options.headers,
+			},
+			body: options.body as RequestInit['body'],
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
 		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
-		if (response.status === 429 && attempt <= maxRetries) {
+		if (
+			response.status === 429 &&
+			attempt <= SCRAPINGBEE_RATE_LIMIT_CONFIG.maxRetries
+		) {
 			await response.body?.cancel().catch(() => undefined);
 			await new Promise((done) =>
 				setTimeout(
@@ -593,8 +592,8 @@ export async function makeScrapingbeeHeaderPagedRequest(
 			);
 			continue;
 		}
-		const text = await response.text();
 		if (!response.ok) {
+			const text = await response.text();
 			// `unknown` because an error body is untrusted provider JSON or text.
 			let errorBody: unknown = text.length === 0 ? undefined : text;
 			try {
@@ -620,16 +619,10 @@ export async function makeScrapingbeeHeaderPagedRequest(
 				options.sensitive,
 			);
 		}
-		// `unknown` because the page body is validated by the operation's output schema.
-		let body: unknown;
-		if (text.trim().length > 0) {
-			try {
-				body = JSON.parse(text);
-			} catch {
-				// The body itself stays out of the message: it can hold page content.
-				throw new Error('ScrapingBee answered with a body that is not JSON');
-			}
-		}
-		return { body, header: response.headers.get(header) };
+		return {
+			bytes: new Uint8Array(await response.arrayBuffer()),
+			contentType: response.headers.get('content-type'),
+			headers: response.headers,
+		};
 	}
 }

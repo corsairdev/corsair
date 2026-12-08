@@ -52,35 +52,6 @@ describe('scrapingbee-manifest.json', () => {
 		visit(scrapingbeeManifest);
 		expect([...missing]).toEqual([]);
 	});
-
-	it('marks every path parameter required', () => {
-		const loose: string[] = [];
-		for (const operation of scrapingbeeOperations) {
-			const properties = (operation.input.properties ?? {}) as Record<
-				string,
-				// `unknown` because property schemas are raw JSON Schema documents.
-				Record<string, unknown>
-			>;
-			const required = new Set(
-				(operation.input.required as string[] | undefined) ?? [],
-			);
-			for (const [name, schema] of Object.entries(properties)) {
-				if (schema['x-corsair-in'] === 'path' && !required.has(name)) {
-					loose.push(`${operation.id}.${name}`);
-				}
-			}
-			for (const match of operation.path.matchAll(/\{(\w+)\}/g)) {
-				const wire = match[1];
-				const declared = Object.entries(properties).some(
-					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
-				);
-				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
-			}
-		}
-		expect(loose).toEqual([]);
-	});
 });
 
 describe('schemas', () => {
@@ -97,17 +68,17 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	it('requires path parameters and refuses unknown keys on body-less routes', () => {
+	it('refuses unknown keys on every route', () => {
 		for (const operation of scrapingbeeOperations) {
-			if (operation.request !== 'none') continue;
-			const schema = getScrapingbeeInputSchema(operation.id);
-			if (/\{[\w.-]+\}/.test(operation.path)) {
-				expect(schema.safeParse({}).success).toBe(false);
-			}
-			const result = schema.safeParse({ __not_a_field__: 1 });
-			expect(result.error?.issues.map((issue) => issue.code)).toContain(
-				'unrecognized_keys',
-			);
+			const result = getScrapingbeeInputSchema(operation.id).safeParse({
+				__not_a_field__: 1,
+			});
+			expect([
+				operation.id,
+				result.error?.issues.some(
+					(issue) => issue.code === 'unrecognized_keys',
+				),
+			]).toEqual([operation.id, true]);
 		}
 	});
 
@@ -135,21 +106,6 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every DELETE destructive', () => {
-		const wrong = scrapingbeeOperations
-			.filter((o) => o.method === 'DELETE')
-			.filter(
-				(o) =>
-					String(
-						scrapingbeeEndpointMeta[
-							o.id as keyof typeof scrapingbeeEndpointMeta
-						].riskLevel,
-					) !== 'destructive',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
 	it('marks every GET read', () => {
 		const wrong = scrapingbeeOperations
 			.filter((o) => o.method === 'GET')
@@ -163,6 +119,28 @@ describe('risk levels (R8)', () => {
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
+	});
+
+	it('marks every non-GET operation write or destructive, except the listed reads', () => {
+		// Reads sent as POST (they spend credit and change nothing), named so a new one is a decision.
+		const postReads = new Set<string>([]);
+		const wrong = scrapingbeeOperations
+			.filter((o) => o.method !== 'GET' && !postReads.has(o.id))
+			.filter(
+				(o) =>
+					String(
+						scrapingbeeEndpointMeta[
+							o.id as keyof typeof scrapingbeeEndpointMeta
+						].riskLevel,
+					) === 'read',
+			)
+			.map((o) => o.id);
+		expect(wrong).toEqual([]);
+		for (const id of postReads) {
+			expect(
+				scrapingbeeOperations.some((o) => o.id === id && o.method !== 'GET'),
+			).toBe(true);
+		}
 	});
 
 	it('gives every operation a description', () => {

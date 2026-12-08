@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
 import {
 	baseUrlOf,
-	makeScrapingbeeRequest,
 	SCRAPINGBEE_API_BASE,
 	scrapingbeeErrorMessage,
 	withoutRequestData,
@@ -118,32 +117,21 @@ describe('every operation', () => {
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
-			if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
-			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
-			} else if (operation.response === 'empty') {
-				reply(204, undefined);
-			} else {
-				reply(
-					200,
-					output.type === 'array'
-						? []
-						: output.type === 'string'
-							? 'ok'
-							: output.type === 'integer' || output.type === 'number'
-								? 1
-								: output.type === 'boolean'
-									? true
-									: {},
-				);
-			}
+			reply(
+				200,
+				output.type === 'array'
+					? []
+					: output.type === 'string'
+						? 'ok'
+						: output.type === 'integer' || output.type === 'number'
+							? 1
+							: output.type === 'boolean'
+								? true
+								: {},
+			);
 			const args = docs.apiExamples[id]?.args ?? {};
 			const result = await endpointFor(id)(ctx(), args);
 			expect(calls).toHaveLength(1);
-			if (operation.response === 'empty') {
-				expect(result).toEqual({ success: true });
-			}
 			const url = new URL(String(calls[0]?.url));
 			const base = new URL(SCRAPINGBEE_API_BASE);
 			const properties = (operation.input.properties ?? {}) as Record<
@@ -166,28 +154,6 @@ describe('every operation', () => {
 			);
 			expect(calls[0]?.method).toBe(operation.method);
 			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
-			if (operation.request === 'json' && !operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
-				for (const [name, value] of Object.entries(args)) {
-					const where = properties[name]?.['x-corsair-in'] ?? 'body';
-					const wire =
-						(properties[name]?.['x-corsair-name'] as string | undefined) ??
-						name;
-					if (where === 'body') {
-						// Every body field of the example goes out as sent.
-						expect([wire, body[wire]]).toEqual([wire, value]);
-					} else {
-						expect(body).not.toHaveProperty(name);
-					}
-				}
-			}
-			if (operation.request === 'json' && operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
-				expect(body).toEqual(args[operation.bodyField]);
-			}
-			if (operation.request === 'multipart') {
-				expect(calls[0]?.body).toBeInstanceOf(FormData);
-			}
 			// Every query field of the example reaches the URL.
 			for (const [name, value] of Object.entries(args)) {
 				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
@@ -212,20 +178,23 @@ describe('every operation', () => {
 });
 
 describe('requests', () => {
-	it('uses the baseUrl option for a self-hosted server or proxy', async () => {
+	it('uses the baseUrl option for a proxy', async () => {
 		expect(baseUrlOf({ key: KEY, options: {} })).toBe(SCRAPINGBEE_API_BASE);
 		expect(
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'https://proxy.example.com/' },
+				options: { baseUrl: 'https://proxy.corp.internal/' },
 			}),
-		).toBe('https://proxy.example.com');
+		).toBe('https://proxy.corp.internal');
 		expect(() =>
 			baseUrlOf({ key: KEY, options: { baseUrl: 'file:///etc/passwd' } }),
 		).toThrow('https URL');
 		// The key goes in a header: never over plain http to another host.
 		expect(() =>
-			baseUrlOf({ key: KEY, options: { baseUrl: 'http://proxy.example.com' } }),
+			baseUrlOf({
+				key: KEY,
+				options: { baseUrl: 'http://proxy.corp.internal' },
+			}),
 		).toThrow('https URL');
 		expect(
 			baseUrlOf({ key: KEY, options: { baseUrl: 'http://localhost:8283/' } }),
@@ -269,27 +238,27 @@ describe('errors', () => {
 		const error = new ApiError(
 			{
 				method: 'POST',
-				url: '/things/{id}',
-				path: { id: 'thing-42' },
-				body: { content: 'my private memory about Ada' },
+				url: '/records/{id}',
+				path: { id: 'rec-42' },
+				body: { content: 'the private page text' },
 			},
 			{
-				url: `${SCRAPINGBEE_API_BASE}/things/thing-42`,
+				url: `${SCRAPINGBEE_API_BASE}/records/rec-42`,
 				ok: false,
 				status: 422,
 				statusText: 'Unprocessable',
 				body: {
-					detail: `bad content my private memory about Ada for thing-42 with ${KEY}`,
+					detail: `bad content the private page text for rec-42 with ${KEY}`,
 				},
 			},
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY);
 		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('my private memory');
-		expect(text).not.toContain('thing-42');
+		expect(text).not.toContain('the private page text');
+		expect(text).not.toContain('rec-42');
 		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${SCRAPINGBEE_API_BASE}/things/{id}`);
+		expect(clean.url).toBe(`${SCRAPINGBEE_API_BASE}/records/{id}`);
 		expect(clean.status).toBe(422);
 	});
 
@@ -336,17 +305,6 @@ describe('errors', () => {
 				metadata: { 'carol@example.test': 'y' },
 			}),
 		).toEqual(['carol@example.test']);
-	});
-
-	it('sends a single-attempt request once, even on a 429', async () => {
-		reply(429, { message: 'daily limit reached' });
-		const error = await makeScrapingbeeRequest(
-			{ key: 'k', options: {} },
-			{ method: 'GET', path: '/single-attempt', singleAttempt: true },
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
 	});
 
 	it('reads the common error body shapes', () => {

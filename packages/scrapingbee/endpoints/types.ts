@@ -9,7 +9,7 @@ import type {
 } from './operation-types';
 
 // Inputs and outputs of every operation, keyed by its Corsair name
-// (`projects.tasks.create`, `invoices.list`).
+// (`amazon.getPricing`, `youtube.search`).
 
 export type ScrapingbeeEndpointInputs = ScrapingbeeOperationInputs;
 export type ScrapingbeeEndpointOutputs = ScrapingbeeOperationOutputs;
