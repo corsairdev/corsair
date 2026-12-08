@@ -148,6 +148,7 @@ export function constantcontact<const T extends ConstantContactPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: ConstantContactKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source !== 'endpoint') return '';
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
@@ -156,7 +157,7 @@ export function constantcontact<const T extends ConstantContactPluginOptions>(
 					tokenAuthMethod: 'basic',
 				});
 			}
-			if (options.key) return options.key;
+			if (isDefaultTenant && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
