@@ -1099,7 +1099,7 @@ export const egnyteEndpointMeta = {
 		description: 'Unregister a webhook.',
 	},
 	'webhooks.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get webhook details.',
 	},
 	'webhooks.getStatus': {

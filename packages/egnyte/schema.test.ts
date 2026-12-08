@@ -120,7 +120,8 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Missing bodyless string-path route');
 		const schema = getEgnyteInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
@@ -178,13 +179,13 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('requires approval to read webhook authorization', () => {
 		const wrong = egnyteOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
 					egnyteEndpointMeta[o.id as keyof typeof egnyteEndpointMeta]
-						.riskLevel !== 'read',
+						.riskLevel !== (o.id === 'webhooks.get' ? 'destructive' : 'read'),
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
