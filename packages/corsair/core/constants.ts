@@ -496,6 +496,7 @@ export const BaseProviders = [
 	'krakenio',
 	'kroger',
 	'labs64netlicensing',
+	'langfuse',
 	'laposta',
 	'launchdarkly',
 	'leadmagic',
@@ -1459,6 +1460,7 @@ export const ProviderDisplayNames = {
 	krakenio: 'Kraken.io',
 	kroger: 'Kroger',
 	labs64netlicensing: 'Labs64 NetLicensing',
+	langfuse: 'Langfuse',
 	laposta: 'Laposta',
 	launchdarkly: 'LaunchDarkly',
 	leadmagic: 'LeadMagic',
@@ -2429,6 +2431,7 @@ export type AllProviders =
 	| 'krakenio'
 	| 'kroger'
 	| 'labs64netlicensing'
+	| 'langfuse'
 	| 'laposta'
 	| 'launchdarkly'
 	| 'leadmagic'
