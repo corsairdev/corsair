@@ -327,7 +327,13 @@ export function crispErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `Crisp ${status}: ${reason || statusText || 'request failed'}`;
+	const code = fields.code ?? fields.error_code ?? fields.errorCode;
+	const providerCode = typeof code === 'number' ? String(code) : textOf(code);
+	const message = reason ?? (statusText || undefined);
+	const diagnostic = [providerCode, message]
+		.filter((value, index, all) => value && all.indexOf(value) === index)
+		.join(': ');
+	const text = `Crisp ${status}${diagnostic ? `: ${diagnostic}` : ''}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 

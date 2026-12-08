@@ -183,3 +183,25 @@ it('requires destructive-operation approval to roll the verification key', () =>
 		'destructive',
 	);
 });
+
+it('uses the named tenant tier when the default tier is different', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json({
+			error: false,
+			reason: 'resolved',
+			data: { website_id: website },
+		}),
+	);
+	await createCrispOperation('website.get')(
+		{
+			...ctx,
+			tenantId: 'support',
+			options: { tier: 'website' },
+			keys: { get_tier: async () => 'plugin' },
+		} as unknown as CrispContext,
+		{ website_id: website },
+	);
+	expect(
+		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('x-crisp-tier'),
+	).toBe('plugin');
+});

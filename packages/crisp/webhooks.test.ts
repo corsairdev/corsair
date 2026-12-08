@@ -85,3 +85,18 @@ it.each(['messageReceived', 'messageSend', 'messageUpdated'] as const)(
 		).resolves.toEqual({ success: true, data: payload });
 	},
 );
+
+it('accepts a Hub-verified message without a local signing secret', async () => {
+	const payload = {
+		website_id: website,
+		event: 'message:send',
+		data: { content: 'Planning notes' },
+	};
+	await expect(
+		crispWebhooks.messageSend.handler({} as CrispContext, {
+			headers: {},
+			payload,
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({ success: true, data: payload });
+});

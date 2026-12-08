@@ -20,6 +20,7 @@ export async function resolveCrispTarget(
 		key: string;
 		options: CrispAuthOptions;
 		keys?: CrispStoredKeys;
+		tenantId?: string;
 	},
 	_host?: string,
 ) {
@@ -28,7 +29,9 @@ export async function resolveCrispTarget(
 		throw new AuthMissingError('crisp', 'api_key');
 	}
 	const encoded = Buffer.from(ctx.key).toString('base64');
-	const tier = ctx.options.tier ?? (await storedTier(ctx.keys)) ?? 'website';
+	const configuredTier =
+		ctx.tenantId && ctx.tenantId !== 'default' ? undefined : ctx.options.tier;
+	const tier = configuredTier ?? (await storedTier(ctx.keys)) ?? 'website';
 	if (tier !== 'website' && tier !== 'plugin') {
 		throw new Error('Crisp tier must be website or plugin');
 	}

@@ -135,12 +135,12 @@ export function crisp<const T extends CrispPluginOptions>(
 		keyBuilder: async (ctx: CrispKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				return (
-					options.webhookSecret ??
+					(ctx.tenantId === 'default' ? options.webhookSecret : undefined) ??
 					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ??
 					''
 				);
 			}
-			if (options.key) {
+			if (ctx.tenantId === 'default' && options.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveCrispTarget({ key: options.key, options, keys: ctx.keys });
 				return options.key;
