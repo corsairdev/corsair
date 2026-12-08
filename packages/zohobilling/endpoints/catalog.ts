@@ -1508,7 +1508,7 @@ export const zohobillingEndpointMeta = {
 		description: 'Add Comments in Zoho Billing.',
 	},
 	'quotes.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a Quote in Zoho Billing.',
 	},
 	'quotes.delete': {
@@ -1825,7 +1825,7 @@ export const zohobillingEndpointMeta = {
 		description: 'View Scheduled Changes.',
 	},
 	'tasks.add': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add a task in Zoho Billing.',
 	},
 	'tasks.addAttachmentTo': {
@@ -1885,7 +1885,7 @@ export const zohobillingEndpointMeta = {
 		description: 'Mark task as open in Zoho Billing.',
 	},
 	'tasks.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a tasks in Zoho Billing.',
 	},
 	'tasks.updateCompletionPercentage': {
@@ -1893,7 +1893,7 @@ export const zohobillingEndpointMeta = {
 		description: 'Update completed percentage.',
 	},
 	'tasks.updateMultiple': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update tasks in Zoho Billing.',
 	},
 	'timeEntries.delete': {
