@@ -1,0 +1,5083 @@
+---
+title: "Squarespace API reference"
+sidebarTitle: "API"
+description: "API reference for the Squarespace plugin in Corsair: every `squarespace.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Addresses
+
+### create
+
+`addresses.create`
+
+Create address book entry. Squarespace POST /v1/contacts/&#123;contactId&#125;/address-book.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.addresses.create({
+	contactId: '2351c816-057c-5e62-9bce-ae3698548021',
+	address: { countryCode: 'AF' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact's ID. |
+| `address` | `object` | Yes | Address properties for a contact. |
+| `defaultShipping` | `boolean` | No | Whether this entry should be the default shipping address. If this is the only address book entry for the contact after creation, it becomes the default even when set to false. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```ts
+{
+  city?: string,
+  countryCode: AF | AX | AL | DZ | AS | AD | AO | AI | AQ | AG | AR | AM | AW | AU | AT | AZ | BS | BH | BD | BB | BY | BE | BZ | BJ | BM | BT | BO | BA | BW | BV | BR | IO | BN | BG | BF | BI | BQ | KH | CM | CA | CV | KY | CF | TD | CL | CN | CX | CC | CO | KM | CG | CD | CK | CR | CI | CW | HR | CU | CY | CZ | DK | DJ | DM | DO | EC | EG | SV | GQ | ER | EE | ET | FK | FO | FJ | FI | FR | GF | PF | TF | GA | GM | GE | DE | GH | GI | GR | GL | GD | GP | GU | GT | GG | GN | GW | GY | HT | HM | VA | HN | HK | HU | IS | IN | ID | IR | IQ | IE | IM | IL | IT | JM | JP | JE | JO | KZ | KE | KI | XK | KP | KR | KW | KG | LA | LV | LB | LS | LR | LY | LI | LT | LU | MO | MF | MK | MG | MW | MY | MV | ML | MT | MH | MQ | MR | MU | YT | MX | FM | MD | MC | MN | ME | MS | MA | MZ | MM | NA | NR | NP | NL | AN | NC | NZ | NI | NE | NG | NU | NF | MP | NO | OM | PK | PW | PS | PA | PG | PY | PE | PH | PN | PL | PT | PR | QA | RE | RO | RU | RW | BL | SH | KN | LC | PM | VC | WS | SM | ST | SA | SN | RS | SC | SL | SG | SK | SI | SB | SO | SX | ZA | GS | ES | LK | SD | SR | SJ | SS | SZ | SY | SE | CH | TW | TJ | TZ | TH | TL | TG | TK | TO | TT | TN | TR | TM | TC | TV | UG | UA | AE | GB | US | UM | UY | UZ | VU | VE | VN | VG | VI | WF | EH | YE | ZM | ZW,
+  firstName?: string,
+  lastName?: string,
+  line1?: string,
+  line2?: string,
+  phoneNumber?: string,
+  postalCode?: string,
+  region?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressBookEntry` | `object \| null` | No | An address book entry for a contact. |
+
+<AccordionGroup>
+<Accordion title="addressBookEntry full type">
+
+```ts
+{
+  address?: {
+    city?: string | null,
+    countryCode?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    phoneNumber?: string | null,
+    postalCode?: string | null,
+    region?: string | null
+  } | null,
+  defaultShipping?: boolean | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`addresses.delete`
+
+Delete address book entry. Squarespace DELETE /v1/contacts/&#123;contactId&#125;/address-book/&#123;addressBookEntryId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.addresses.delete({ contactId: '2351c816-057c-5e62-9bce-ae3698548021', addressBookEntryId: 'b102e5c8-e0a4-56a8-b27a-b36acf0ed13e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact's ID. |
+| `addressBookEntryId` | `string` | Yes | The address book entry's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`addresses.get`
+
+Get address book entry. Squarespace GET /v1/contacts/&#123;contactId&#125;/address-book/&#123;addressBookEntryId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.addresses.get({ contactId: '2351c816-057c-5e62-9bce-ae3698548021', addressBookEntryId: 'b102e5c8-e0a4-56a8-b27a-b36acf0ed13e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact's ID. |
+| `addressBookEntryId` | `string` | Yes | The address book entry's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressBookEntry` | `object \| null` | No | An address book entry for a contact. |
+
+<AccordionGroup>
+<Accordion title="addressBookEntry full type">
+
+```ts
+{
+  address?: {
+    city?: string | null,
+    countryCode?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    phoneNumber?: string | null,
+    postalCode?: string | null,
+    region?: string | null
+  } | null,
+  defaultShipping?: boolean | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`addresses.list`
+
+Get address book. Squarespace GET /v1/contacts/&#123;contactId&#125;/address-book.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.addresses.list({ contactId: '2351c816-057c-5e62-9bce-ae3698548021' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact's ID. |
+| `pageSize` | `number` | No | number of contacts to retrieve per request |
+| `cursor` | `string` | No | where next page of results begins. should be &#123;pagination.nextPageCursor&#125; from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressBook` | `object \| null` | No | Address settings for a contact. When there is at least one address book entry, exactly one is the default shipping address; default shipping address is always returned on the first page of paginated results). |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addressBook full type">
+
+```ts
+{
+  addressBookEntries?: {
+    address?: {
+      city?: string | null,
+      countryCode?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      phoneNumber?: string | null,
+      postalCode?: string | null,
+      region?: string | null
+    } | null,
+    defaultShipping?: boolean | null,
+    id?: string | null
+  }[] | null,
+  defaultShippingAddressId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`addresses.update`
+
+Replace address book entry. Squarespace PUT /v1/contacts/&#123;contactId&#125;/address-book/&#123;addressBookEntryId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.addresses.update({
+	contactId: '2351c816-057c-5e62-9bce-ae3698548021',
+	addressBookEntryId: 'b102e5c8-e0a4-56a8-b27a-b36acf0ed13e',
+	address: { countryCode: 'AF' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact's ID. |
+| `addressBookEntryId` | `string` | Yes | The address book entry's ID. |
+| `address` | `object` | Yes | Address properties for a contact. |
+| `defaultShipping` | `boolean` | No | Whether this entry should be the default shipping address. When updating the entry that is currently the default, changing this value from true to false has no effect. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```ts
+{
+  city?: string,
+  countryCode: AF | AX | AL | DZ | AS | AD | AO | AI | AQ | AG | AR | AM | AW | AU | AT | AZ | BS | BH | BD | BB | BY | BE | BZ | BJ | BM | BT | BO | BA | BW | BV | BR | IO | BN | BG | BF | BI | BQ | KH | CM | CA | CV | KY | CF | TD | CL | CN | CX | CC | CO | KM | CG | CD | CK | CR | CI | CW | HR | CU | CY | CZ | DK | DJ | DM | DO | EC | EG | SV | GQ | ER | EE | ET | FK | FO | FJ | FI | FR | GF | PF | TF | GA | GM | GE | DE | GH | GI | GR | GL | GD | GP | GU | GT | GG | GN | GW | GY | HT | HM | VA | HN | HK | HU | IS | IN | ID | IR | IQ | IE | IM | IL | IT | JM | JP | JE | JO | KZ | KE | KI | XK | KP | KR | KW | KG | LA | LV | LB | LS | LR | LY | LI | LT | LU | MO | MF | MK | MG | MW | MY | MV | ML | MT | MH | MQ | MR | MU | YT | MX | FM | MD | MC | MN | ME | MS | MA | MZ | MM | NA | NR | NP | NL | AN | NC | NZ | NI | NE | NG | NU | NF | MP | NO | OM | PK | PW | PS | PA | PG | PY | PE | PH | PN | PL | PT | PR | QA | RE | RO | RU | RW | BL | SH | KN | LC | PM | VC | WS | SM | ST | SA | SN | RS | SC | SL | SG | SK | SI | SB | SO | SX | ZA | GS | ES | LK | SD | SR | SJ | SS | SZ | SY | SE | CH | TW | TJ | TZ | TH | TL | TG | TK | TO | TT | TN | TR | TM | TC | TV | UG | UA | AE | GB | US | UM | UY | UZ | VU | VE | VN | VG | VI | WF | EH | YE | ZM | ZW,
+  firstName?: string,
+  lastName?: string,
+  line1?: string,
+  line2?: string,
+  phoneNumber?: string,
+  postalCode?: string,
+  region?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressBookEntry` | `object \| null` | No | An address book entry for a contact. |
+
+<AccordionGroup>
+<Accordion title="addressBookEntry full type">
+
+```ts
+{
+  address?: {
+    city?: string | null,
+    countryCode?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    phoneNumber?: string | null,
+    postalCode?: string | null,
+    region?: string | null
+  } | null,
+  defaultShipping?: boolean | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Analytics
+
+### listTransactionSummaries
+
+`analytics.listTransactionSummaries`
+
+Retrieve transaction summaries grouped by contact. Squarespace POST /v1/analytics/transaction-summaries.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.analytics.listTransactionSummaries({
+	contactIds: ['northwind-contactids'],
+	groupBy: 'contactId',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactIds` | `string[]` | Yes | — |
+| `groupBy` | `contactId` | Yes | Field to group results by, should be a contactId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionsSummaryWrappers` | `object[] \| null` | No | List of transaction summary wrappers |
+
+<AccordionGroup>
+<Accordion title="transactionsSummaryWrappers full type">
+
+```ts
+{
+  contactId?: string | null,
+  transactionsSummary?: {
+    donationCount?: number | null,
+    firstDonationSubmittedOn?: string | null,
+    firstOrderSubmittedOn?: string | null,
+    lastDonationSubmittedOn?: string | null,
+    lastOrderSubmittedOn?: string | null,
+    orderCount?: number | null,
+    totalDonationAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalOrderAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalRefundAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Contacts
+
+### create
+
+`contacts.create`
+
+Create contact. Squarespace POST /v1/contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.contacts.create({
+	firstName: 'northwind-firstname',
+	lastName: 'northwind-lastname',
+	locale: 'northwind-locale',
+	primaryEmail: { email: 'ada@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | Contact's first name |
+| `lastName` | `string` | Yes | Contact's last name |
+| `locale` | `string` | Yes | Contact's locale |
+| `primaryEmail` | `object` | Yes | Primary email supplied when creating a contact. |
+
+<AccordionGroup>
+<Accordion title="primaryEmail full type">
+
+```ts
+{
+  acceptsMarketing?: boolean,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | A contact. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```ts
+{
+  createdOn?: string | null,
+  defaultShippingAddress?: {
+    address?: {
+      city?: string | null,
+      countryCode?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      phoneNumber?: string | null,
+      postalCode?: string | null,
+      region?: string | null
+    } | null,
+    defaultShipping?: boolean | null,
+    id?: string | null
+  } | null,
+  firstName?: string | null,
+  id?: string | null,
+  lastName?: string | null,
+  locale?: string | null,
+  primaryEmail?: {
+    acceptsMarketing?: {
+      acceptsMarketing?: boolean | null,
+      joinedOn?: string | null,
+      leftOn?: string | null
+    } | null,
+    createdOn?: string | null,
+    email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`contacts.delete`
+
+Delete contact. Squarespace DELETE /v1/contacts/&#123;contactId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.contacts.delete({ contactId: '2351c816-057c-5e62-9bce-ae3698548021' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`contacts.get`
+
+Get contact. Squarespace GET /v1/contacts/&#123;contactId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.contacts.get({ contactId: '2351c816-057c-5e62-9bce-ae3698548021' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | A contact. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```ts
+{
+  createdOn?: string | null,
+  defaultShippingAddress?: {
+    address?: {
+      city?: string | null,
+      countryCode?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      phoneNumber?: string | null,
+      postalCode?: string | null,
+      region?: string | null
+    } | null,
+    defaultShipping?: boolean | null,
+    id?: string | null
+  } | null,
+  firstName?: string | null,
+  id?: string | null,
+  lastName?: string | null,
+  locale?: string | null,
+  primaryEmail?: {
+    acceptsMarketing?: {
+      acceptsMarketing?: boolean | null,
+      joinedOn?: string | null,
+      leftOn?: string | null
+    } | null,
+    createdOn?: string | null,
+    email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`contacts.list`
+
+List contacts. Squarespace GET /v1/contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | number of contacts to retrieve per request |
+| `cursor` | `string` | No | where next page of results begins. should be &#123;pagination.nextPageCursor&#125; from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | paginated list of contacts retrieved |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```ts
+{
+  createdOn?: string | null,
+  defaultShippingAddress?: {
+    address?: {
+      city?: string | null,
+      countryCode?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      phoneNumber?: string | null,
+      postalCode?: string | null,
+      region?: string | null
+    } | null,
+    defaultShipping?: boolean | null,
+    id?: string | null
+  } | null,
+  firstName?: string | null,
+  id?: string | null,
+  lastName?: string | null,
+  locale?: string | null,
+  primaryEmail?: {
+    acceptsMarketing?: {
+      acceptsMarketing?: boolean | null,
+      joinedOn?: string | null,
+      leftOn?: string | null
+    } | null,
+    createdOn?: string | null,
+    email?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`contacts.query`
+
+Query contacts. Squarespace POST /v1/contacts/query.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.contacts.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptsMarketingWithDate` | `object` | No | Contact's marketing settings with joined on date |
+| `cursor` | `string` | No | The cursor for the next page of results. Use the value of `pagination.nextPageCursor` from the previous response. |
+| `donationAmount` | `object` | No | Object for filtering by a min and max integer |
+| `donationCount` | `object` | No | Object for filtering by a min and max integer |
+| `firstDonationOn` | `object` | No | Object for filtering by before and after dates |
+| `firstOrderOn` | `object` | No | Object for filtering by before and after dates |
+| `lastDonationOn` | `object` | No | Object for filtering by before and after dates |
+| `lastOrderOn` | `object` | No | Object for filtering by before and after dates |
+| `orderAmount` | `object` | No | Object for filtering by a min and max integer |
+| `orderCount` | `object` | No | Object for filtering by a min and max integer |
+| `pageSize` | `number` | No | The number of contacts to return per request. |
+| `searchString` | `string` | No | Search string for Name and Email address |
+| `sortDirection` | `ASCENDING \| DESCENDING` | No | Direction to sort results, ASCENDING or DESCENDING |
+| `sortField` | `ID \| CREATED_ON \| EMAIL \| ACCEPTS_MARKETING_JOINED_ON \| FIRST_NAME \| LAST_NAME \| ORDER_COUNT \| LAST_ORDER_ON \| ORDER_AMOUNT \| DONATION_COUNT \| LAST_DONATION_ON \| DONATION_AMOUNT` | No | Field to sort results by |
+
+<AccordionGroup>
+<Accordion title="acceptsMarketingWithDate full type">
+
+```ts
+{
+  acceptsMarketing?: boolean,
+  joinedOn?: {
+    after?: string,
+    before?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="donationAmount full type">
+
+```ts
+{
+  max?: number,
+  min?: number
+}
+```
+</Accordion>
+
+<Accordion title="donationCount full type">
+
+```ts
+{
+  max?: number,
+  min?: number
+}
+```
+</Accordion>
+
+<Accordion title="firstDonationOn full type">
+
+```ts
+{
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+
+<Accordion title="firstOrderOn full type">
+
+```ts
+{
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+
+<Accordion title="lastDonationOn full type">
+
+```ts
+{
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+
+<Accordion title="lastOrderOn full type">
+
+```ts
+{
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+
+<Accordion title="orderAmount full type">
+
+```ts
+{
+  max?: number,
+  min?: number
+}
+```
+</Accordion>
+
+<Accordion title="orderCount full type">
+
+```ts
+{
+  max?: number,
+  min?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | paginated list of contacts retrieved |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```ts
+{
+  createdOn?: string | null,
+  defaultShippingAddress?: {
+    address?: {
+      city?: string | null,
+      countryCode?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      phoneNumber?: string | null,
+      postalCode?: string | null,
+      region?: string | null
+    } | null,
+    defaultShipping?: boolean | null,
+    id?: string | null
+  } | null,
+  firstName?: string | null,
+  id?: string | null,
+  lastName?: string | null,
+  locale?: string | null,
+  primaryEmail?: {
+    acceptsMarketing?: {
+      acceptsMarketing?: boolean | null,
+      joinedOn?: string | null,
+      leftOn?: string | null
+    } | null,
+    createdOn?: string | null,
+    email?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`contacts.update`
+
+Update contact. Squarespace PATCH /v1/contacts/&#123;contactId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.contacts.update({ contactId: '2351c816-057c-5e62-9bce-ae3698548021' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact's ID. |
+| `firstName` | `string` | No | The contact's first name. |
+| `lastName` | `string` | No | The contact's last name. |
+| `locale` | `string` | No | The contact's locale. |
+| `primaryEmail` | `object` | No | Primary email fields for an update request. |
+
+<AccordionGroup>
+<Accordion title="primaryEmail full type">
+
+```ts
+{
+  acceptsMarketing?: boolean,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | A contact. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```ts
+{
+  createdOn?: string | null,
+  defaultShippingAddress?: {
+    address?: {
+      city?: string | null,
+      countryCode?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      phoneNumber?: string | null,
+      postalCode?: string | null,
+      region?: string | null
+    } | null,
+    defaultShipping?: boolean | null,
+    id?: string | null
+  } | null,
+  firstName?: string | null,
+  id?: string | null,
+  lastName?: string | null,
+  locale?: string | null,
+  primaryEmail?: {
+    acceptsMarketing?: {
+      acceptsMarketing?: boolean | null,
+      joinedOn?: string | null,
+      leftOn?: string | null
+    } | null,
+    createdOn?: string | null,
+    email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Discounts
+
+### create
+
+`discounts.create`
+
+Create discount. Squarespace POST /v1/commerce/discounts.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.discounts.create({
+	criteria: { type: 'northwind-type' },
+	name: 'Spring collection',
+	template: {
+		discountAmount: {},
+		type: 'northwind-type',
+	},
+	trigger: { type: 'northwind-type' },
+	validFrom: 'northwind-validfrom',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `criteria` | `object` | Yes | — |
+| `isLimitedUses` | `boolean` | No | If true, the discount can only be used `maxUsesAllowed` times site-wide. |
+| `isOncePerCustomer` | `boolean` | No | If true, a given customer can only use this discount once. |
+| `maxUsesAllowed` | `number` | No | Maximum site-wide redemptions. Required when isLimitedUses=true; null otherwise. |
+| `name` | `string` | Yes | Display name for the discount. |
+| `paymentPlanOptions` | `object` | No | Payment-plan applicability settings for this discount. When omitted from a create or update request, defaults to NONE. |
+| `subscriptionOptions` | `object` | No | Subscription applicability settings for this discount. When omitted from a create or update request, defaults to EXCLUDED. |
+| `template` | `object` | Yes | — |
+| `trigger` | `object` | Yes | — |
+| `validFrom` | `string` | Yes | When the discount becomes active. |
+| `validTo` | `string` | No | When the discount expires. Null = no expiry. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```ts
+{
+  type: string
+} | {
+  type: string,
+  criteriaAppliesTo?: PRODUCT,
+  criteriaProductIds?: string[],
+  eligibleForDiscountQuantity: number,
+  requiredFullPriceQuantity: number,
+  rewardAppliesTo?: PRODUCT,
+  rewardProductIds?: string[]
+} | {
+  type: string,
+  minimumCartTotal: {
+    currency?: string,
+    value?: number
+  }
+} | {
+  type: string,
+  productId?: string,
+  productName?: string
+}
+```
+</Accordion>
+
+<Accordion title="paymentPlanOptions full type">
+
+```ts
+{
+  type: NONE | ALL_PAYMENTS
+}
+```
+</Accordion>
+
+<Accordion title="subscriptionOptions full type">
+
+```ts
+{
+  type: EXCLUDED | ALL_PAYMENTS | LIMITED_PAYMENTS
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```ts
+{
+  type: string,
+  discountAmount: {
+    currency?: string,
+    value?: number
+  },
+  maxApplicationsPerCart?: number
+} | {
+  type: string,
+  discountPercentage: number,
+  maxApplicationsPerCart?: number
+} | {
+  type: string,
+  discountAmount: {
+    currency?: string,
+    value?: number
+  }
+} | {
+  type: string,
+  appliesToFulfillmentOptionType?: SHIPPING | PICKUP | LOCAL_DELIVERY,
+  selectedShippingOption?: {
+    isAllServicesSelected?: boolean,
+    selectedService?: FEDEX_GROUND | FEDEX_GROUND_HOME_DELIVERY | FEDEX_PRIORITY_OVERNIGHT | FEDEX_STANDARD_OVERNIGHT | FEDEX_2_DAY | FEDEX_2_DAY_AM | FEDEX_EXPRESS_SAVER | FEDEX_FIRST_OVERNIGHT | FEDEX_SAME_DAY | FEDEX_SAME_DAY_CITY | UPS_GROUND | UPS_NEXT_DAY_AIR | UPS_NEXT_DAY_AIR_SAVER | UPS_NEXT_DAY_AIR_EARLY_AM | UPS_TWO_DAY_AIR | UPS_TWO_DAY_AIR_AM | UPS_THREE_DAY_SELECT | USPS_PRIORITY | USPS_EXPRESS | USPS_STANDARD,
+    shippingOptionId: string,
+    shippingOptionName: string
+  }
+} | {
+  type: string,
+  percentage: number
+}
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```ts
+{
+  type: string
+} | {
+  type: string,
+  promoCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount` | `object \| null` | No | Discount configured for a Commerce store. |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```ts
+{
+  criteria?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    criteriaAppliesTo?: string | null,
+    criteriaProductIds?: string[] | null,
+    eligibleForDiscountQuantity?: number | null,
+    requiredFullPriceQuantity?: number | null,
+    rewardAppliesTo?: string | null,
+    rewardProductIds?: string[] | null
+  } | {
+    type?: string | null,
+    minimumCartTotal?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    productId?: string | null,
+    productName?: string | null
+  } | null,
+  id?: string | null,
+  isLimitedUses?: boolean | null,
+  isOncePerCustomer?: boolean | null,
+  lastRedeemedAt?: string | null,
+  maxUsesAllowed?: number | null,
+  name?: string | null,
+  numberOfUses?: number | null,
+  paymentPlanOptions?: {
+    type?: string | null
+  } | null,
+  status?: string | null,
+  subscriptionOptions?: {
+    type?: string | null
+  } | null,
+  template?: {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountPercentage?: number | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    appliesToFulfillmentOptionType?: string | null,
+    selectedShippingOption?: {
+      isAllServicesSelected?: boolean | null,
+      selectedService?: string | null,
+      shippingOptionId?: string | null,
+      shippingOptionName?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    percentage?: number | null
+  } | null,
+  trigger?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    promoCode?: string | null
+  } | null,
+  validFrom?: string | null,
+  validTo?: string | null,
+  websiteId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`discounts.delete`
+
+Delete discount. Squarespace DELETE /v1/commerce/discounts/&#123;discountId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.discounts.delete({ discountId: 'a7049d48-1f5b-5cbb-933c-331d5ca36ca4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string` | Yes | The discount's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`discounts.get`
+
+Get discount. Squarespace GET /v1/commerce/discounts/&#123;discountId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.discounts.get({ discountId: 'a7049d48-1f5b-5cbb-933c-331d5ca36ca4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string` | Yes | The discount's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount` | `object \| null` | No | Discount configured for a Commerce store. |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```ts
+{
+  criteria?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    criteriaAppliesTo?: string | null,
+    criteriaProductIds?: string[] | null,
+    eligibleForDiscountQuantity?: number | null,
+    requiredFullPriceQuantity?: number | null,
+    rewardAppliesTo?: string | null,
+    rewardProductIds?: string[] | null
+  } | {
+    type?: string | null,
+    minimumCartTotal?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    productId?: string | null,
+    productName?: string | null
+  } | null,
+  id?: string | null,
+  isLimitedUses?: boolean | null,
+  isOncePerCustomer?: boolean | null,
+  lastRedeemedAt?: string | null,
+  maxUsesAllowed?: number | null,
+  name?: string | null,
+  numberOfUses?: number | null,
+  paymentPlanOptions?: {
+    type?: string | null
+  } | null,
+  status?: string | null,
+  subscriptionOptions?: {
+    type?: string | null
+  } | null,
+  template?: {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountPercentage?: number | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    appliesToFulfillmentOptionType?: string | null,
+    selectedShippingOption?: {
+      isAllServicesSelected?: boolean | null,
+      selectedService?: string | null,
+      shippingOptionId?: string | null,
+      shippingOptionName?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    percentage?: number | null
+  } | null,
+  trigger?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    promoCode?: string | null
+  } | null,
+  validFrom?: string | null,
+  validTo?: string | null,
+  websiteId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`discounts.list`
+
+List discounts. Squarespace GET /v1/commerce/discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.discounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortBy` | `CREATED_ON \| PROMO_CODE \| USES_COUNT` | No | Sort field for the result set. |
+| `sortDirection` | `ASCENDING \| DESCENDING` | No | Sort direction. |
+| `search` | `string` | No | Free-text search across a discount's name and promo code. |
+| `status` | `ALL \| ACTIVE \| EXPIRED \| SCHEDULED` | No | Filter by discount lifecycle status. |
+| `criteria` | `(ANY_ORDER \| CART_TOTAL \| PRODUCT \| BUY_X_GET_Y)[]` | No | Filter by one or more criteria types (comma-separated). When omitted, defaults to all allowable values. |
+| `template` | `(FIXED_AMOUNT \| PERCENTAGE \| BUY_X_GET_Y_FIXED_AMOUNT \| BUY_X_GET_Y_PERCENTAGE \| FREE_SHIPPING)[]` | No | Filter by one or more template types (comma-separated). When omitted, defaults to all allowable values. |
+| `trigger` | `AUTO \| CODE` | No | Filter by one or more trigger types (comma-separated): AUTO (auto-applied) or CODE (promo code). When omitted, or when all allowable values are supplied, defaults to all allowable values. |
+| `limitedUseOnly` | `boolean` | No | When true, only discounts with limited-use semantics (per product rules) are returned. |
+| `offset` | `number` | No | Zero-based offset into the result set. Must be non-negative. Default 0. |
+| `limit` | `number` | No | Page size (1–1000; default 50). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discounts` | `object[] \| null` | No | Discounts for this page. |
+| `hasNextPage` | `boolean \| null` | No | True when more results exist after the current window. |
+| `hasPreviousPage` | `boolean \| null` | No | True when a page of results exists before the current window. |
+
+<AccordionGroup>
+<Accordion title="discounts full type">
+
+```ts
+{
+  criteria?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    criteriaAppliesTo?: string | null,
+    criteriaProductIds?: string[] | null,
+    eligibleForDiscountQuantity?: number | null,
+    requiredFullPriceQuantity?: number | null,
+    rewardAppliesTo?: string | null,
+    rewardProductIds?: string[] | null
+  } | {
+    type?: string | null,
+    minimumCartTotal?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    productId?: string | null,
+    productName?: string | null
+  } | null,
+  id?: string | null,
+  isLimitedUses?: boolean | null,
+  isOncePerCustomer?: boolean | null,
+  lastRedeemedAt?: string | null,
+  maxUsesAllowed?: number | null,
+  name?: string | null,
+  numberOfUses?: number | null,
+  paymentPlanOptions?: {
+    type?: string | null
+  } | null,
+  status?: string | null,
+  subscriptionOptions?: {
+    type?: string | null
+  } | null,
+  template?: {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountPercentage?: number | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    appliesToFulfillmentOptionType?: string | null,
+    selectedShippingOption?: {
+      isAllServicesSelected?: boolean | null,
+      selectedService?: string | null,
+      shippingOptionId?: string | null,
+      shippingOptionName?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    percentage?: number | null
+  } | null,
+  trigger?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    promoCode?: string | null
+  } | null,
+  validFrom?: string | null,
+  validTo?: string | null,
+  websiteId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`discounts.update`
+
+Update discount. Squarespace PUT /v1/commerce/discounts/&#123;discountId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.discounts.update({
+	discountId: 'a7049d48-1f5b-5cbb-933c-331d5ca36ca4',
+	criteria: { type: 'northwind-type' },
+	name: 'Spring collection',
+	template: {
+		discountAmount: {},
+		type: 'northwind-type',
+	},
+	trigger: { type: 'northwind-type' },
+	validFrom: 'northwind-validfrom',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string` | Yes | The discount's unique identifier. |
+| `criteria` | `object` | Yes | — |
+| `isLimitedUses` | `boolean` | No | If true, the discount can only be used `maxUsesAllowed` times site-wide. |
+| `isOncePerCustomer` | `boolean` | No | If true, a given customer can only use this discount once. |
+| `maxUsesAllowed` | `number` | No | Maximum site-wide redemptions. Required when isLimitedUses=true; null otherwise. |
+| `name` | `string` | Yes | Display name for the discount. |
+| `paymentPlanOptions` | `object` | No | Payment-plan applicability settings for this discount. When omitted from a create or update request, defaults to NONE. |
+| `subscriptionOptions` | `object` | No | Subscription applicability settings for this discount. When omitted from a create or update request, defaults to EXCLUDED. |
+| `template` | `object` | Yes | — |
+| `trigger` | `object` | Yes | — |
+| `validFrom` | `string` | Yes | When the discount becomes active. |
+| `validTo` | `string` | No | When the discount expires. Null = no expiry. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```ts
+{
+  type: string
+} | {
+  type: string,
+  criteriaAppliesTo?: PRODUCT,
+  criteriaProductIds?: string[],
+  eligibleForDiscountQuantity: number,
+  requiredFullPriceQuantity: number,
+  rewardAppliesTo?: PRODUCT,
+  rewardProductIds?: string[]
+} | {
+  type: string,
+  minimumCartTotal: {
+    currency?: string,
+    value?: number
+  }
+} | {
+  type: string,
+  productId?: string,
+  productName?: string
+}
+```
+</Accordion>
+
+<Accordion title="paymentPlanOptions full type">
+
+```ts
+{
+  type: NONE | ALL_PAYMENTS
+}
+```
+</Accordion>
+
+<Accordion title="subscriptionOptions full type">
+
+```ts
+{
+  type: EXCLUDED | ALL_PAYMENTS | LIMITED_PAYMENTS
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```ts
+{
+  type: string,
+  discountAmount: {
+    currency?: string,
+    value?: number
+  },
+  maxApplicationsPerCart?: number
+} | {
+  type: string,
+  discountPercentage: number,
+  maxApplicationsPerCart?: number
+} | {
+  type: string,
+  discountAmount: {
+    currency?: string,
+    value?: number
+  }
+} | {
+  type: string,
+  appliesToFulfillmentOptionType?: SHIPPING | PICKUP | LOCAL_DELIVERY,
+  selectedShippingOption?: {
+    isAllServicesSelected?: boolean,
+    selectedService?: FEDEX_GROUND | FEDEX_GROUND_HOME_DELIVERY | FEDEX_PRIORITY_OVERNIGHT | FEDEX_STANDARD_OVERNIGHT | FEDEX_2_DAY | FEDEX_2_DAY_AM | FEDEX_EXPRESS_SAVER | FEDEX_FIRST_OVERNIGHT | FEDEX_SAME_DAY | FEDEX_SAME_DAY_CITY | UPS_GROUND | UPS_NEXT_DAY_AIR | UPS_NEXT_DAY_AIR_SAVER | UPS_NEXT_DAY_AIR_EARLY_AM | UPS_TWO_DAY_AIR | UPS_TWO_DAY_AIR_AM | UPS_THREE_DAY_SELECT | USPS_PRIORITY | USPS_EXPRESS | USPS_STANDARD,
+    shippingOptionId: string,
+    shippingOptionName: string
+  }
+} | {
+  type: string,
+  percentage: number
+}
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```ts
+{
+  type: string
+} | {
+  type: string,
+  promoCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount` | `object \| null` | No | Discount configured for a Commerce store. |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```ts
+{
+  criteria?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    criteriaAppliesTo?: string | null,
+    criteriaProductIds?: string[] | null,
+    eligibleForDiscountQuantity?: number | null,
+    requiredFullPriceQuantity?: number | null,
+    rewardAppliesTo?: string | null,
+    rewardProductIds?: string[] | null
+  } | {
+    type?: string | null,
+    minimumCartTotal?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    productId?: string | null,
+    productName?: string | null
+  } | null,
+  id?: string | null,
+  isLimitedUses?: boolean | null,
+  isOncePerCustomer?: boolean | null,
+  lastRedeemedAt?: string | null,
+  maxUsesAllowed?: number | null,
+  name?: string | null,
+  numberOfUses?: number | null,
+  paymentPlanOptions?: {
+    type?: string | null
+  } | null,
+  status?: string | null,
+  subscriptionOptions?: {
+    type?: string | null
+  } | null,
+  template?: {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountPercentage?: number | null,
+    maxApplicationsPerCart?: number | null
+  } | {
+    type?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | {
+    type?: string | null,
+    appliesToFulfillmentOptionType?: string | null,
+    selectedShippingOption?: {
+      isAllServicesSelected?: boolean | null,
+      selectedService?: string | null,
+      shippingOptionId?: string | null,
+      shippingOptionName?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    percentage?: number | null
+  } | null,
+  trigger?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    promoCode?: string | null
+  } | null,
+  validFrom?: string | null,
+  validTo?: string | null,
+  websiteId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Fulfillment Options
+
+### list
+
+`fulfillmentOptions.list`
+
+Get fulfillment options. Squarespace GET /v1/fulfillments/fulfillment-options.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.fulfillmentOptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentOptions` | `object[] \| null` | No | Fulfillment option IDs and carrier services for this website. |
+
+<AccordionGroup>
+<Accordion title="fulfillmentOptions full type">
+
+```ts
+{
+  availableServices?: {
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Inventory
+
+### adjust
+
+`inventory.adjust`
+
+Adjust stock quantities. Squarespace POST /1.0/commerce/inventory/adjustments.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.inventory.adjust({ idempotencyKey: 'northwind-idempotencykey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | Required for idempotent requests. Refer to the idempotency key guide for requirements. |
+| `decrementOperations` | `object[]` | No | Optional; array of objects. Subtracts stock quantity for InventoryItems. |
+| `incrementOperations` | `object[]` | No | Optional; array of objects. Increments stock quantity for InventoryItems. |
+| `setFiniteOperations` | `object[]` | No | Optional; array of objects. Sets the exact stock quantity for InventoryItems. |
+| `setUnlimitedOperations` | `string[]` | No | Optional; array of InventoryItem ids. Marks stock quantity as "unlimited" for the given InventoryItems. |
+
+<AccordionGroup>
+<Accordion title="decrementOperations full type">
+
+```ts
+{
+  quantity?: number,
+  variantId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="incrementOperations full type">
+
+```ts
+{
+  quantity?: number,
+  variantId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="setFiniteOperations full type">
+
+```ts
+{
+  quantity?: number,
+  variantId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`inventory.get`
+
+Get inventory. Squarespace GET /1.0/commerce/inventory/&#123;variantIdCsvs&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.inventory.get({ variantIdCsvs: 'northwind-variantidcsvs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variantIdCsvs` | `string` | Yes | Specifies the InventoryItems to retrieve. Multiple InventoryItems can be retrieved by providing a comma-separated list: &#123;id1&#125;,&#123;id2&#125;..., though the same sequence is not guaranteed in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory` | `object[] \| null` | No | Array of InventoryItem resources. If the merchant site doesn't have any physical or service products, this array is empty. |
+
+<AccordionGroup>
+<Accordion title="inventory full type">
+
+```ts
+{
+  descriptor?: string | null,
+  isUnlimited?: boolean | null,
+  quantity?: number | null,
+  sku?: string | null,
+  variantId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`inventory.list`
+
+List inventory. Squarespace GET /1.0/commerce/inventory.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.inventory.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Identifies where the next page of results should begin. Should be the value of pagination.nextPageCursor from a previous response. If not present or empty, the endpoint returns up to 50 InventoryItems. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory` | `object[] \| null` | No | Array of InventoryItem resources. If the merchant site doesn't have any physical or service product variants, this array is empty. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inventory full type">
+
+```ts
+{
+  descriptor?: string | null,
+  isUnlimited?: boolean | null,
+  quantity?: number | null,
+  sku?: string | null,
+  variantId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Orders
+
+### create
+
+`orders.create`
+
+Create order. Squarespace POST /1.0/commerce/orders.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.orders.create({
+	idempotencyKey: 'northwind-idempotencykey',
+	channelName: 'northwind-channelname',
+	createdOn: 'northwind-createdon',
+	externalOrderReference: 'northwind-externalorderreference',
+	fulfillments: [{
+		carrierName: 'northwind-carriername',
+		service: 'northwind-service',
+		shipDate: '2026-04-10',
+		trackingNumber: 'northwind-trackingnumber',
+	}],
+	grandTotal: {},
+	lineItems: [{
+		lineItemType: 'PHYSICAL_PRODUCT',
+		quantity: 1,
+		unitPricePaid: {},
+	}],
+	priceTaxInterpretation: 'INCLUSIVE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | Idempotency key to prevent duplicate order creation. |
+| `billingAddress` | `object` | No | Customer's shipping address. |
+| `channelName` | `string` | Yes | Name of third-party sales channel. |
+| `createdOn` | `string` | Yes | ISO 8601 UTC date and time string. Represents the date and time when the order was placed through the third-party sales channel. |
+| `customerEmail` | `string` | No | Email address provided at checkout on the third-party sales channel. |
+| `discountLines` | `object[]` | No | Array of discount line items. Describes the promotions redeemed during checkout. |
+| `discountTotal` | `object` | No | A monetary amount with currency code and decimal value. |
+| `externalOrderReference` | `string` | Yes | Order reference identifier used by the third-party sales channel. |
+| `fulfilledOn` | `string` | No | ISO 8601 UTC date and time string. Represents the moment the order was fulfilled. Required if fulfillmentStatus is FULFILLED. |
+| `fulfillmentStatus` | `PENDING \| FULFILLED` | No | Current fulfillment status of the order. Value may be PENDING or FULFILLED. |
+| `fulfillments` | `object[]` | Yes | Array of shipping fulfillments; up to 100 entries. Describes shipment information for the order. |
+| `grandTotal` | `object` | Yes | A monetary amount with currency code and decimal value. |
+| `inventoryBehavior` | `DEDUCT \| SKIP` | No | Indicates whether to deduct stock quantity for the product variant upon Order creation. Values may be DEDUCT or SKIP. Defaults to SKIP. |
+| `lineItems` | `object[]` | Yes | Array of purchased line items; cannot be empty. |
+| `priceTaxInterpretation` | `INCLUSIVE \| EXCLUSIVE` | Yes | Indicates that lineItems.unitPricePaid includes tax. Values may be EXCLUSIVE or INCLUSIVE. |
+| `shippingAddress` | `object` | No | Customer's shipping address. |
+| `shippingLines` | `object[]` | No | Array of shipping line items. Describes the shipping options chosen at checkout. Currently accepts only one shipping entry. |
+| `shippingTotal` | `object` | No | A monetary amount with currency code and decimal value. |
+| `shopperFulfillmentNotificationBehavior` | `SEND \| SKIP` | No | Indicates whether to send a fulfillment notification email to the customer. Value may be SEND or SKIP. |
+| `subtotal` | `object` | No | A monetary amount with currency code and decimal value. |
+| `taxTotal` | `object` | No | A monetary amount with currency code and decimal value. |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```ts
+{
+  address1?: string,
+  address2?: string,
+  city?: string,
+  countryCode?: string,
+  firstName?: string,
+  lastName?: string,
+  phone?: string,
+  postalCode?: string,
+  state?: string
+}
+```
+</Accordion>
+
+<Accordion title="discountLines full type">
+
+```ts
+{
+  amount?: {
+    currency?: string,
+    value?: number
+  },
+  name?: string,
+  promoCode?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="discountTotal full type">
+
+```ts
+{
+  currency?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="fulfillments full type">
+
+```ts
+{
+  carrierName: string,
+  service: string,
+  shipDate: string,
+  trackingNumber: string,
+  trackingUrl?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="grandTotal full type">
+
+```ts
+{
+  currency?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```ts
+{
+  lineItemType: PHYSICAL_PRODUCT | CUSTOM,
+  nonSaleUnitPrice?: {
+    currency?: string,
+    value?: number
+  },
+  quantity: number,
+  title?: string,
+  unitPricePaid: {
+    currency?: string,
+    value?: number
+  },
+  variantId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```ts
+{
+  address1?: string,
+  address2?: string,
+  city?: string,
+  countryCode?: string,
+  firstName?: string,
+  lastName?: string,
+  phone?: string,
+  postalCode?: string,
+  state?: string
+}
+```
+</Accordion>
+
+<Accordion title="shippingLines full type">
+
+```ts
+{
+  amount: {
+    currency?: string,
+    value?: number
+  },
+  method: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shippingTotal full type">
+
+```ts
+{
+  currency?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```ts
+{
+  currency?: string,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="taxTotal full type">
+
+```ts
+{
+  currency?: string,
+  value?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billingAddress` | `object \| null` | No | Customer's shipping address provided at checkout or, for recurring subscription orders, the customer's current mailing address. |
+| `channel` | `string \| null` | No | Where the order originated; possible values are: web and pos. |
+| `channelName` | `string \| null` | No | Name of the third-party sales channel. |
+| `createdOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents the moment when the order was placed. |
+| `customerEmail` | `string \| null` | No | Email address entered at checkout or, for recurring subscription orders, the customer's current email address. |
+| `customerId` | `string \| null` | No | Unique customer id. |
+| `discountLines` | `object[] \| null` | No | Array of discount line items; describes the promotions redeemed during checkout. |
+| `discountTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `externalOrderReference` | `string \| null` | No | Order reference identifier used by the third-party sales channel. |
+| `formSubmission` | `object[] \| null` | No | Array of form data submitted via the checkout page. |
+| `fulfilledOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents the moment the order was fulfilled. |
+| `fulfillmentStatus` | `string \| null` | No | Current fulfillment status of the order. Value may be: PENDING, FULFILLED, or CANCELED. |
+| `fulfillments` | `object[] \| null` | No | Array of shipping fulfillments; describes shipment information for the order. |
+| `grandTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `id` | `string \| null` | No | Unique Order id. |
+| `internalNotes` | `object[] \| null` | No | Array of internal notes added to the order by the merchant. |
+| `lineItems` | `object[] \| null` | No | Array of purchased line items; line items describe what product or product variant was purchased, how many of that item were purchased, and additional details. |
+| `modifiedOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents when the order was last modified. |
+| `orderNumber` | `string \| null` | No | Unique, sequential number for the Order. |
+| `paymentState` | `string \| null` | No | Current state of payment for the order. |
+| `priceTaxInterpretation` | `string \| null` | No | Indicates whether lineItems.unitPricePaid includes tax. Values may be EXCLUSIVE or INCLUSIVE. |
+| `refundedTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `shippingAddress` | `object \| null` | No | Customer's shipping address provided at checkout or, for recurring subscription orders, the customer's current mailing address. |
+| `shippingLines` | `object[] \| null` | No | Array of shipping line items; describes the shipping options chosen at checkout. |
+| `shippingOptionName` | `string \| null` | No | the specific shipping service name selected at checkout (e.g. "USPS Ground Advantage", "Royal Mail Tracked 48"). |
+| `shippingOptionServiceType` | `string \| null` | No | The carrier service type identifier. |
+| `shippingTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `subtotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `taxTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `testmode` | `boolean \| null` | No | If true, the order is a test order created using a payment method in test mode. |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```ts
+{
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  postalCode?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discountLines full type">
+
+```ts
+{
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  description?: string | null,
+  name?: string | null,
+  promoCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discountTotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="formSubmission full type">
+
+```ts
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fulfillments full type">
+
+```ts
+{
+  carrierName?: string | null,
+  service?: string | null,
+  shipDate?: string | null,
+  trackingNumber?: string | null,
+  trackingUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="grandTotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="internalNotes full type">
+
+```ts
+{
+  content?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```ts
+{
+  customizations?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  height?: number | null,
+  id?: string | null,
+  imageUrl?: string | null,
+  length?: number | null,
+  lineItemType?: string | null,
+  productId?: string | null,
+  productName?: string | null,
+  quantity?: number | null,
+  sku?: string | null,
+  unitPricePaid?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  variantId?: string | null,
+  variantOptions?: {
+    optionName?: string | null,
+    value?: string | null
+  }[] | null,
+  weight?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refundedTotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```ts
+{
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  postalCode?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingLines full type">
+
+```ts
+{
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingTotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxTotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### fulfill
+
+`orders.fulfill`
+
+Fulfill order. Squarespace POST /1.0/commerce/orders/&#123;id&#125;/fulfillments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.orders.fulfill({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specifies the Order to update. |
+| `shipments` | `object[]` | No | Array of shipment data. |
+| `shouldSendNotification` | `boolean` | No | Indicates whether the customer should receive an email notification about the added shipments. |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```ts
+{
+  carrierName: string,
+  service: string,
+  shipDate: string,
+  trackingNumber: string,
+  trackingUrl?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`orders.get`
+
+Get order. Squarespace GET /1.0/commerce/orders/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.orders.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specifies the Order to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billingAddress` | `object \| null` | No | Customer's shipping address provided at checkout or, for recurring subscription orders, the customer's current mailing address. |
+| `channel` | `string \| null` | No | Where the order originated; possible values are: web and pos. |
+| `channelName` | `string \| null` | No | Name of the third-party sales channel. |
+| `createdOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents the moment when the order was placed. |
+| `customerEmail` | `string \| null` | No | Email address entered at checkout or, for recurring subscription orders, the customer's current email address. |
+| `customerId` | `string \| null` | No | Unique customer id. |
+| `discountLines` | `object[] \| null` | No | Array of discount line items; describes the promotions redeemed during checkout. |
+| `discountTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `externalOrderReference` | `string \| null` | No | Order reference identifier used by the third-party sales channel. |
+| `formSubmission` | `object[] \| null` | No | Array of form data submitted via the checkout page. |
+| `fulfilledOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents the moment the order was fulfilled. |
+| `fulfillmentStatus` | `string \| null` | No | Current fulfillment status of the order. Value may be: PENDING, FULFILLED, or CANCELED. |
+| `fulfillments` | `object[] \| null` | No | Array of shipping fulfillments; describes shipment information for the order. |
+| `grandTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `id` | `string \| null` | No | Unique Order id. |
+| `internalNotes` | `object[] \| null` | No | Array of internal notes added to the order by the merchant. |
+| `lineItems` | `object[] \| null` | No | Array of purchased line items; line items describe what product or product variant was purchased, how many of that item were purchased, and additional details. |
+| `modifiedOn` | `string \| null` | No | ISO 8601 UTC date and time string; represents when the order was last modified. |
+| `orderNumber` | `string \| null` | No | Unique, sequential number for the Order. |
+| `paymentState` | `string \| null` | No | Current state of payment for the order. |
+| `priceTaxInterpretation` | `string \| null` | No | Indicates whether lineItems.unitPricePaid includes tax. Values may be EXCLUSIVE or INCLUSIVE. |
+| `refundedTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `shippingAddress` | `object \| null` | No | Customer's shipping address provided at checkout or, for recurring subscription orders, the customer's current mailing address. |
+| `shippingLines` | `object[] \| null` | No | Array of shipping line items; describes the shipping options chosen at checkout. |
+| `shippingOptionName` | `string \| null` | No | the specific shipping service name selected at checkout (e.g. "USPS Ground Advantage", "Royal Mail Tracked 48"). |
+| `shippingOptionServiceType` | `string \| null` | No | The carrier service type identifier. |
+| `shippingTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `subtotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `taxTotal` | `object \| null` | No | A monetary amount with currency code and decimal value. |
+| `testmode` | `boolean \| null` | No | If true, the order is a test order created using a payment method in test mode. |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```ts
+{
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  postalCode?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discountLines full type">
+
+```ts
+{
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  description?: string | null,
+  name?: string | null,
+  promoCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discountTotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="formSubmission full type">
+
+```ts
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fulfillments full type">
+
+```ts
+{
+  carrierName?: string | null,
+  service?: string | null,
+  shipDate?: string | null,
+  trackingNumber?: string | null,
+  trackingUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="grandTotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="internalNotes full type">
+
+```ts
+{
+  content?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```ts
+{
+  customizations?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  height?: number | null,
+  id?: string | null,
+  imageUrl?: string | null,
+  length?: number | null,
+  lineItemType?: string | null,
+  productId?: string | null,
+  productName?: string | null,
+  quantity?: number | null,
+  sku?: string | null,
+  unitPricePaid?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  variantId?: string | null,
+  variantOptions?: {
+    optionName?: string | null,
+    value?: string | null
+  }[] | null,
+  weight?: number | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refundedTotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```ts
+{
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phone?: string | null,
+  postalCode?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingLines full type">
+
+```ts
+{
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingTotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxTotal full type">
+
+```ts
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`orders.list`
+
+List orders. Squarespace GET /1.0/commerce/orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | No | Used to filter Orders by Customer ID. |
+| `modifiedAfter` | `string` | No | Time-boxes the request to Orders that were modified after a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ). Required when modifiedBefore is passed; cannot be used with cursor. |
+| `modifiedBefore` | `string` | No | Time-boxes the request to Orders that were modified before a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ). Required when modifiedAfter is passed; cannot be used with cursor. |
+| `cursor` | `string` | No | Identifies where the next page of results should begin. Should be the value of pagination.nextPageCursor from a previous response. Cannot be used with other parameters. |
+| `fulfillmentStatus` | `string` | No | Used to filter Orders by fulfillment status. Values may be PENDING, FULFILLED, or CANCELED. |
+| `paymentStates` | `string` | No | Used to filter Orders by payment state. Accepts a comma-separated list of values. Possible values are: NOT_CHARGED, AUTHORIZED, PAID, REFUNDED, PENDING, FAILED, REFUND_PENDING, REFUND_FAILED, PARTIALLY_PAID. If not specified, defaults to NOT_CHARGED, AUTHORIZED, PAID, and REFUNDED. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```ts
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```ts
+{
+  billingAddress?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    postalCode?: string | null,
+    state?: string | null
+  } | null,
+  channel?: string | null,
+  channelName?: string | null,
+  createdOn?: string | null,
+  customerEmail?: string | null,
+  customerId?: string | null,
+  discountLines?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    description?: string | null,
+    name?: string | null,
+    promoCode?: string | null
+  }[] | null,
+  discountTotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  externalOrderReference?: string | null,
+  formSubmission?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  fulfilledOn?: string | null,
+  fulfillmentStatus?: string | null,
+  fulfillments?: {
+    carrierName?: string | null,
+    service?: string | null,
+    shipDate?: string | null,
+    trackingNumber?: string | null,
+    trackingUrl?: string | null
+  }[] | null,
+  grandTotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  id?: string | null,
+  internalNotes?: {
+    content?: string | null
+  }[] | null,
+  lineItems?: {
+    customizations?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    height?: number | null,
+    id?: string | null,
+    imageUrl?: string | null,
+    length?: number | null,
+    lineItemType?: string | null,
+    productId?: string | null,
+    productName?: string | null,
+    quantity?: number | null,
+    sku?: string | null,
+    unitPricePaid?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    variantId?: string | null,
+    variantOptions?: {
+      optionName?: string | null,
+      value?: string | null
+    }[] | null,
+    weight?: number | null,
+    width?: number | null
+  }[] | null,
+  modifiedOn?: string | null,
+  orderNumber?: string | null,
+  paymentState?: string | null,
+  priceTaxInterpretation?: string | null,
+  refundedTotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  shippingAddress?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    postalCode?: string | null,
+    state?: string | null
+  } | null,
+  shippingLines?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    method?: string | null
+  }[] | null,
+  shippingOptionName?: string | null,
+  shippingOptionServiceType?: string | null,
+  shippingTotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  subtotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  taxTotal?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  testmode?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Product Images
+
+### delete
+
+`productImages.delete`
+
+Delete one product image. Squarespace DELETE /v2/commerce/products/&#123;productId&#125;/images/&#123;imageId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.productImages.delete({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', imageId: '077e539f-56e4-5d25-b795-3271cf4134b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `imageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+### getStatus
+
+`productImages.getStatus`
+
+Get image processing status. Squarespace GET /v2/commerce/products/&#123;productId&#125;/images/&#123;imageId&#125;/status.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.productImages.getStatus({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', imageId: '077e539f-56e4-5d25-b795-3271cf4134b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `imageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### reorder
+
+`productImages.reorder`
+
+Update product image order. Squarespace POST /v2/commerce/products/&#123;productId&#125;/images/&#123;imageId&#125;/order.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.productImages.reorder({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', imageId: '077e539f-56e4-5d25-b795-3271cf4134b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `imageId` | `string` | Yes | — |
+| `afterImageId` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+
+<AccordionGroup>
+<Accordion title="afterImageId full type">
+
+```ts
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+### update
+
+`productImages.update`
+
+Update product image. Squarespace POST /v2/commerce/products/&#123;productId&#125;/images/&#123;imageId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.productImages.update({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', imageId: '077e539f-56e4-5d25-b795-3271cf4134b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `imageId` | `string` | Yes | — |
+| `altText` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+
+<AccordionGroup>
+<Accordion title="altText full type">
+
+```ts
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altText` | `string \| null` | No | Alt text for the image; impacts SEO and appears in search results. |
+| `availableFormats` | `string[] \| null` | No | Available image sizes. Use with `images.url` and a `format` query parameter to retrieve the image at a particular width. |
+| `id` | `string \| null` | No | Unique ProductImage id. |
+| `orderIndex` | `number \| null` | No | Position of the image in the product's image list. |
+| `originalSize` | `object \| null` | No | Image size when first uploaded. |
+| `url` | `string \| null` | No | Absolute URL of the image hosted on Squarespace. |
+
+<AccordionGroup>
+<Accordion title="originalSize full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`productImages.upload`
+
+Upload product image. Squarespace POST /v2/commerce/products/&#123;productId&#125;/images.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.productImages.upload({
+	productId: 'example-product',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/nVQAAAAASUVORK5CYII=', filename: 'pixel.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | JPEG, PNG or GIF image up to 20 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string \| null` | No | Unique ProductImage id. |
+
+
+
+---
+
+## Products
+
+### create
+
+`products.create`
+
+Create product. Squarespace POST /v2/commerce/products.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.products.create({
+	storePageId: 'example-store-page',
+	type: 'PHYSICAL',
+	name: 'Canvas Tote',
+	variants: [{
+		sku: 'TOTE-001',
+		pricing: {
+			basePrice: { currency: 'USD', value: 18 },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `isVisible` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `storePageId` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `type` | `string` | No | — |
+| `urlSlug` | `string` | No | — |
+| `variants` | `object[]` | No | — |
+| `variantAttributes` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```ts
+{
+  pricing?: {
+    basePrice?: {
+      currency?: string,
+      value?: number
+    }
+  },
+  sku?: string
+}[] | {
+  attributes?: Record<string, string>,
+  gtin?: string,
+  mpn?: string,
+  pricing?: {
+    basePrice?: {
+      currency?: string,
+      value?: number
+    },
+    onSale?: boolean,
+    salePrice?: {
+      currency?: string,
+      value?: number
+    }
+  },
+  shippingMeasurements?: {
+    dimensions?: {
+      height?: number,
+      length?: number,
+      unit?: CENTIMETER | INCH,
+      width?: number
+    },
+    weight?: {
+      unit?: KILOGRAM | POUND,
+      value?: number
+    }
+  },
+  sku?: string,
+  stock?: {
+    quantity?: number,
+    unlimited?: boolean
+  }
+}[] | {
+  attributes?: Record<string, string>,
+  pricing?: {
+    basePrice?: {
+      currency?: string,
+      value?: number
+    },
+    onSale?: boolean,
+    salePrice?: {
+      currency?: string,
+      value?: number
+    }
+  },
+  sku?: string,
+  stock?: {
+    quantity?: number,
+    unlimited?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdOn` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `isVisible` | `boolean \| null` | No | — |
+| `modifiedOn` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `seoOptions` | `object \| null` | No | Options for search engine optimization. |
+| `storePageId` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `urlSlug` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```ts
+{
+  altText?: string | null,
+  availableFormats?: string[] | null,
+  id?: string | null,
+  orderIndex?: number | null,
+  originalSize?: {
+  } | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="seoOptions full type">
+
+```ts
+{
+  description?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`products.delete`
+
+Delete specified product. Squarespace DELETE /v2/commerce/products/&#123;productId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.products.delete({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`products.get`
+
+Get products. Squarespace GET /v2/commerce/products/&#123;productIdCsvs&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.products.get({ productIdCsvs: 'northwind-productidcsvs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productIdCsvs` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```ts
+(
+  {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    digitalGood?: {
+      filename?: string | null,
+      id?: string | null
+    } | null,
+    pricing?: {
+      basePrice?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      onSale?: boolean | null,
+      salePrice?: {
+        currency?: string | null,
+        value?: number | null
+      } | null
+    } | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variants?: {
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null
+    }[] | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variantAttributes?: string[] | null,
+    variants?: {
+      attributes?: Record<string, string> | null,
+      gtin?: string | null,
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      mpn?: string | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        onSale?: boolean | null,
+        salePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      shippingMeasurements?: {
+        dimensions?: {
+          height?: number | null,
+          length?: number | null,
+          unit?: string | null,
+          width?: number | null
+        } | null,
+        weight?: {
+          unit?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null,
+      stock?: {
+        quantity?: number | null,
+        unlimited?: boolean | null
+      } | null
+    }[] | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variantAttributes?: string[] | null,
+    variants?: {
+      attributes?: Record<string, string> | null,
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        onSale?: boolean | null,
+        salePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null,
+      stock?: {
+        quantity?: number | null,
+        unlimited?: boolean | null
+      } | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`products.list`
+
+List products. Squarespace GET /v2/commerce/products.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.products.list({ cursor: 'example-cursor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modifiedAfter` | `string` | No | — |
+| `modifiedBefore` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `query` | `string` | No | — |
+| `type` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```ts
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```ts
+(
+  {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    digitalGood?: {
+      filename?: string | null,
+      id?: string | null
+    } | null,
+    pricing?: {
+      basePrice?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      onSale?: boolean | null,
+      salePrice?: {
+        currency?: string | null,
+        value?: number | null
+      } | null
+    } | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variants?: {
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null
+    }[] | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variantAttributes?: string[] | null,
+    variants?: {
+      attributes?: Record<string, string> | null,
+      gtin?: string | null,
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      mpn?: string | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        onSale?: boolean | null,
+        salePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      shippingMeasurements?: {
+        dimensions?: {
+          height?: number | null,
+          length?: number | null,
+          unit?: string | null,
+          width?: number | null
+        } | null,
+        weight?: {
+          unit?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null,
+      stock?: {
+        quantity?: number | null,
+        unlimited?: boolean | null
+      } | null
+    }[] | null
+  } | {
+    createdOn?: string | null,
+    description?: string | null,
+    id?: string | null,
+    images?: {
+      altText?: string | null,
+      availableFormats?: string[] | null,
+      id?: string | null,
+      orderIndex?: number | null,
+      originalSize?: {
+      } | null,
+      url?: string | null
+    }[] | null,
+    isVisible?: boolean | null,
+    modifiedOn?: string | null,
+    name?: string | null,
+    seoOptions?: {
+      description?: string | null,
+      title?: string | null
+    } | null,
+    storePageId?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    url?: string | null,
+    urlSlug?: string | null,
+    variantAttributes?: string[] | null,
+    variants?: {
+      attributes?: Record<string, string> | null,
+      id?: string | null,
+      image?: {
+        altText?: string | null,
+        availableFormats?: string[] | null,
+        id?: string | null,
+        orderIndex?: number | null,
+        originalSize?: {
+        } | null,
+        url?: string | null
+      } | null,
+      pricing?: {
+        basePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        onSale?: boolean | null,
+        salePrice?: {
+          currency?: string | null,
+          value?: number | null
+        } | null
+      } | null,
+      sku?: string | null,
+      stock?: {
+        quantity?: number | null,
+        unlimited?: boolean | null
+      } | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`products.update`
+
+Update product. Squarespace POST /v2/commerce/products/&#123;productId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.products.update({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `description` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+| `isVisible` | `object` | No | — |
+| `name` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+| `pricing` | `object` | No | Pricing data for the product. |
+| `productAttributeNames` | `object` | No | Optional; list of event topics that trigger a webhook notification. Possible values include: extension.uninstall, order.create, order.update. |
+| `seoData` | `object` | No | Options for search engine optimization. |
+| `tags` | `object` | No | Optional; list of event topics that trigger a webhook notification. Possible values include: extension.uninstall, order.create, order.update. |
+| `urlSlug` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+
+<AccordionGroup>
+<Accordion title="description full type">
+
+```ts
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="isVisible full type">
+
+```ts
+{
+  present?: boolean,
+  value?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```ts
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```ts
+{
+  present?: boolean,
+  value?: {
+    basePrice?: {
+      present?: boolean,
+      value?: {
+        currency?: string,
+        value?: number
+      }
+    },
+    onSale?: {
+      present?: boolean,
+      value?: boolean
+    },
+    salePrice?: {
+      present?: boolean,
+      value?: {
+        currency?: string,
+        value?: number
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="productAttributeNames full type">
+
+```ts
+{
+  present?: boolean,
+  value?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="seoData full type">
+
+```ts
+{
+  present?: boolean,
+  value?: {
+    description?: string,
+    title?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```ts
+{
+  present?: boolean,
+  value?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="urlSlug full type">
+
+```ts
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdOn` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `isVisible` | `boolean \| null` | No | — |
+| `modifiedOn` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `seoOptions` | `object \| null` | No | Options for search engine optimization. |
+| `storePageId` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `urlSlug` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```ts
+{
+  altText?: string | null,
+  availableFormats?: string[] | null,
+  id?: string | null,
+  orderIndex?: number | null,
+  originalSize?: {
+  } | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="seoOptions full type">
+
+```ts
+{
+  description?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Profiles
+
+### get
+
+`profiles.get`
+
+Get profiles. Squarespace GET /1.0/profiles/&#123;profileIdCsvs&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.profiles.get({ profileIdCsvs: 'northwind-profileidcsvs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileIdCsvs` | `string` | Yes | Specifies the profiles to retrieve. Multiple Profiles can be retrieved by providing a comma-separated list of profile ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```ts
+{
+  acceptsMarketing?: boolean | null,
+  address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    postalCode?: string | null,
+    state?: string | null
+  } | null,
+  createdOn?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  hasAccount?: boolean | null,
+  id?: string | null,
+  isCustomer?: boolean | null,
+  lastName?: string | null,
+  transactionsSummary?: {
+    donationCount?: number | null,
+    firstDonationSubmittedOn?: string | null,
+    firstOrderSubmittedOn?: string | null,
+    lastDonationSubmittedOn?: string | null,
+    lastOrderSubmittedOn?: string | null,
+    orderCount?: number | null,
+    totalDonationAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalOrderAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalRefundAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`profiles.list`
+
+List profiles. Squarespace GET /1.0/profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.profiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortDirection` | `string` | No | Identifies the sort direction of the result list; asc for ascending or dsc for descending. If not specified, the returned list is in descending order. |
+| `sortField` | `string` | No | Identifies the sort field of the result list. Values include: createdOn, id, email, or lastName. If not specified, the returned list is sorted by id. |
+| `filter` | `string` | No | Semicolon separated list used to filter profile results. Values include: isCustomer and/or hasAccount, or email. The email filter cannot be used with isCustomer or hasAccount. |
+| `email` | `string` | No | Email address filter (URL-encoded, case insensitive). |
+| `cursor` | `string` | No | Identifies where the next page of results should begin. Should be the value of pagination.nextPageCursor from a previous response. Cannot be used with other parameters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `profiles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```ts
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profiles full type">
+
+```ts
+{
+  acceptsMarketing?: boolean | null,
+  address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    phone?: string | null,
+    postalCode?: string | null,
+    state?: string | null
+  } | null,
+  createdOn?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  hasAccount?: boolean | null,
+  id?: string | null,
+  isCustomer?: boolean | null,
+  lastName?: string | null,
+  transactionsSummary?: {
+    donationCount?: number | null,
+    firstDonationSubmittedOn?: string | null,
+    firstOrderSubmittedOn?: string | null,
+    lastDonationSubmittedOn?: string | null,
+    lastOrderSubmittedOn?: string | null,
+    orderCount?: number | null,
+    totalDonationAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalOrderAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalRefundAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Store Pages
+
+### list
+
+`storePages.list`
+
+List store pages. Squarespace GET /1.0/commerce/store_pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.storePages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `storePages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```ts
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="storePages full type">
+
+```ts
+{
+  id?: string | null,
+  isEnabled?: boolean | null,
+  title?: string | null,
+  urlSlug?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Transactions
+
+### get
+
+`transactions.get`
+
+Get transactions. Squarespace GET /1.0/commerce/transactions/&#123;documentIds&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.transactions.get({ documentIds: 'northwind-documentids' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentIds` | `string` | Yes | Specifies the Documents to retrieve. Multiple Documents can be retrieved by providing a comma-separated list of Document ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | Array of Document resources. |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```ts
+{
+  createdOn?: string | null,
+  customerEmail?: string | null,
+  discounts?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  id?: string | null,
+  modifiedOn?: string | null,
+  paymentGatewayError?: string | null,
+  payments?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    creditCardType?: string | null,
+    externalCustomerId?: string | null,
+    externalTransactionId?: string | null,
+    externalTransactionProperties?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    giftCardId?: string | null,
+    id?: string | null,
+    netAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    paidOn?: string | null,
+    processingFees?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      amountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      exchangeRate?: number | null,
+      feeRefunds?: {
+        amount?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        amountGatewayCurrency?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        exchangeRate?: number | null,
+        externalTransactionId?: string | null,
+        id?: string | null,
+        refundedOn?: string | null
+      }[] | null,
+      id?: string | null,
+      netAmount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      netAmountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      refundedAmount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      refundedAmountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null
+    }[] | null,
+    provider?: string | null,
+    refundedAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    refunds?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      externalTransactionId?: string | null,
+      id?: string | null,
+      refundedOn?: string | null
+    }[] | null
+  }[] | null,
+  salesLineItems?: {
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    id?: string | null,
+    taxes?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      jurisdiction?: string | null,
+      name?: string | null,
+      rate?: string | null
+    }[] | null,
+    total?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalNetSales?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalSales?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  }[] | null,
+  salesOrderId?: string | null,
+  shippingLineItems?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    description?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    id?: string | null,
+    netAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    taxes?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      jurisdiction?: string | null,
+      name?: string | null,
+      rate?: string | null
+    }[] | null
+  }[] | null,
+  total?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetPayment?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetSales?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetShipping?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalSales?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalTaxes?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  voided?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`transactions.list`
+
+List transactions. Squarespace GET /1.0/commerce/transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Identifies where the next page of results should begin. Should be the value of pagination.nextPageCursor from a previous response. |
+| `modifiedAfter` | `string` | No | Time-boxes the request to Documents that were modified after a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ). |
+| `modifiedBefore` | `string` | No | Time-boxes the request to Documents that were modified before a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ). |
+| `orderId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | Array of Document resources. If the merchant site doesn't have any payment transactions for orders or donations, this array is empty. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```ts
+{
+  createdOn?: string | null,
+  customerEmail?: string | null,
+  discounts?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  id?: string | null,
+  modifiedOn?: string | null,
+  paymentGatewayError?: string | null,
+  payments?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    creditCardType?: string | null,
+    externalCustomerId?: string | null,
+    externalTransactionId?: string | null,
+    externalTransactionProperties?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    giftCardId?: string | null,
+    id?: string | null,
+    netAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    paidOn?: string | null,
+    processingFees?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      amountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      exchangeRate?: number | null,
+      feeRefunds?: {
+        amount?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        amountGatewayCurrency?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        exchangeRate?: number | null,
+        externalTransactionId?: string | null,
+        id?: string | null,
+        refundedOn?: string | null
+      }[] | null,
+      id?: string | null,
+      netAmount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      netAmountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      refundedAmount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      refundedAmountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null
+    }[] | null,
+    provider?: string | null,
+    refundedAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    refunds?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      externalTransactionId?: string | null,
+      id?: string | null,
+      refundedOn?: string | null
+    }[] | null
+  }[] | null,
+  salesLineItems?: {
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    id?: string | null,
+    taxes?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      jurisdiction?: string | null,
+      name?: string | null,
+      rate?: string | null
+    }[] | null,
+    total?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalNetSales?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalSales?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  }[] | null,
+  salesOrderId?: string | null,
+  shippingLineItems?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    description?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    id?: string | null,
+    netAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    taxes?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      jurisdiction?: string | null,
+      name?: string | null,
+      rate?: string | null
+    }[] | null
+  }[] | null,
+  total?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetPayment?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetSales?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetShipping?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalSales?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalTaxes?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  voided?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Variants
+
+### associateImage
+
+`variants.associateImage`
+
+Associate variant image. Squarespace POST /v2/commerce/products/&#123;productId&#125;/variants/&#123;variantId&#125;/image.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.variants.associateImage({
+	productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d',
+	variantId: '61b3fd97-d478-5efc-bb2c-25401ce3d58f',
+	imageId: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `variantId` | `string` | Yes | — |
+| `imageId` | `object` | Yes | Optional; HTTPS URL to receive webhook notifications. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```ts
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+### create
+
+`variants.create`
+
+Create product variant. Squarespace POST /v2/commerce/products/&#123;productId&#125;/variants.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.variants.create({
+	productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d',
+	pricing: {},
+	sku: 'TOTE-1042',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `attributes` | `Record<string, string>` | No | Specifies attribute-value pairs for the variant. 100 char limit per key and per value with no more than six key-value pairs. Supported for PHYSICAL products only. |
+| `gtin` | `string` | No | Global Trade Item Number (GTIN). Optional. Must be 8, 12, 13, or 14 numeric digits. Whitespace, hyphens, and underscores are stripped before validation. Supported for PHYSICAL products only. |
+| `mpn` | `string` | No | Manufacturer Part Number (MPN). Optional. Must be alphanumeric and 70 characters or fewer. Whitespace, hyphens, and underscores are stripped before validation. Supported for PHYSICAL products only. |
+| `pricing` | `object` | Yes | Present for DIGITAL products only. Digital products don't have variants, so pricing is at the product level. |
+| `shippingMeasurements` | `object` | No | Measurements of the variant when it's shipped. Present for PHYSICAL products only. |
+| `sku` | `string` | Yes | Merchant-defined code that identifies the product variant. Value must be unique among variants. Leading and trailing whitespace is removed. |
+| `stock` | `object` | No | Available stock for the variant. Present for PHYSICAL products only. |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```ts
+{
+  basePrice?: {
+    currency?: string,
+    value?: number
+  },
+  onSale?: boolean,
+  salePrice?: {
+    currency?: string,
+    value?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shippingMeasurements full type">
+
+```ts
+{
+  dimensions?: {
+    height?: number,
+    length?: number,
+    unit?: CENTIMETER | INCH,
+    width?: number
+  },
+  weight?: {
+    unit?: KILOGRAM | POUND,
+    value?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="stock full type">
+
+```ts
+{
+  quantity?: number,
+  unlimited?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  attributes?: Record<string, string> | null,
+  gtin?: string | null,
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  mpn?: string | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    onSale?: boolean | null,
+    salePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  shippingMeasurements?: {
+    dimensions?: {
+      height?: number | null,
+      length?: number | null,
+      unit?: string | null,
+      width?: number | null
+    } | null,
+    weight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null,
+  stock?: {
+    quantity?: number | null,
+    unlimited?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null
+} | {
+  attributes?: Record<string, string> | null,
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    onSale?: boolean | null,
+    salePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null,
+  stock?: {
+    quantity?: number | null,
+    unlimited?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`variants.delete`
+
+Delete one product variant. Squarespace DELETE /v2/commerce/products/&#123;productId&#125;/variants/&#123;variantId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.variants.delete({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', variantId: '61b3fd97-d478-5efc-bb2c-25401ce3d58f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `variantId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+### update
+
+`variants.update`
+
+Update product variant. Squarespace POST /v2/commerce/products/&#123;productId&#125;/variants/&#123;variantId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.variants.update({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', variantId: '61b3fd97-d478-5efc-bb2c-25401ce3d58f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `variantId` | `string` | Yes | — |
+| `attributes` | `object` | No | Specifies attribute-value pairs for the variant. Supported for PHYSICAL products only. |
+| `gtin` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+| `mpn` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+| `pricing` | `object` | No | Pricing data for the product. |
+| `shippingMeasurements` | `object` | No | Measurements of the variant when it's shipped. Supported for PHYSICAL products only. |
+| `sku` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```ts
+{
+  present?: boolean,
+  value?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="gtin full type">
+
+```ts
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="mpn full type">
+
+```ts
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```ts
+{
+  present?: boolean,
+  value?: {
+    basePrice?: {
+      present?: boolean,
+      value?: {
+        currency?: string,
+        value?: number
+      }
+    },
+    onSale?: {
+      present?: boolean,
+      value?: boolean
+    },
+    salePrice?: {
+      present?: boolean,
+      value?: {
+        currency?: string,
+        value?: number
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shippingMeasurements full type">
+
+```ts
+{
+  present?: boolean,
+  value?: {
+    dimensions?: {
+      present?: boolean,
+      value?: {
+        height?: number,
+        length?: number,
+        unit?: CENTIMETER | INCH,
+        width?: number
+      }
+    },
+    weight?: {
+      present?: boolean,
+      value?: {
+        unit?: KILOGRAM | POUND,
+        value?: number
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sku full type">
+
+```ts
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  attributes?: Record<string, string> | null,
+  gtin?: string | null,
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  mpn?: string | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    onSale?: boolean | null,
+    salePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  shippingMeasurements?: {
+    dimensions?: {
+      height?: number | null,
+      length?: number | null,
+      unit?: string | null,
+      width?: number | null
+    } | null,
+    weight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null,
+  stock?: {
+    quantity?: number | null,
+    unlimited?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null
+} | {
+  attributes?: Record<string, string> | null,
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    onSale?: boolean | null,
+    salePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null,
+  stock?: {
+    quantity?: number | null,
+    unlimited?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Websites
+
+### get
+
+`websites.get`
+
+Retrieves basic details about the website that owns the provided API key or OAuth token. Squarespace GET /1.0/authorization/website.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.websites.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `measurementStandard` | `string \| null` | No | — |
+| `siteId` | `string \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```ts
+{
+  country?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
