@@ -797,7 +797,7 @@
       "description": "Creates `CheckoutSettings` for the given merchant.",
       "scopes": ["https://www.googleapis.com/auth/content"]
     },
-    "checkoutSettings.deleteCheckoutSettings": {
+    "checkoutSettings.delete": {
       "specId": "merchantapi.accounts.programs.checkoutSettings.deleteCheckoutSettings",
       "method": "DELETE",
       "base": "https://merchantapi.googleapis.com/",
@@ -1400,7 +1400,7 @@
       "output": {
         "ref": "datasources_v1.DataSource"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Updates the existing data source configuration. The fields that are set in the update mask but not provided in the resource will be deleted.",
       "scopes": ["https://www.googleapis.com/auth/content"]
     },
@@ -1629,7 +1629,7 @@
       "description": "Gets the latest data source file upload. Only the `latest` alias is accepted for a file upload.",
       "scopes": ["https://www.googleapis.com/auth/content"]
     },
-    "gbpAccounts.linkGbpAccount": {
+    "gbpAccounts.link": {
       "specId": "merchantapi.accounts.gbpAccounts.linkGbpAccount",
       "method": "POST",
       "base": "https://merchantapi.googleapis.com/",
@@ -2099,7 +2099,7 @@
       "description": "Find the LFP provider candidates in a given country.",
       "scopes": ["https://www.googleapis.com/auth/content"]
     },
-    "lfpProviders.linkLfpProvider": {
+    "lfpProviders.link": {
       "specId": "merchantapi.accounts.omnichannelSettings.lfpProviders.linkLfpProvider",
       "method": "POST",
       "base": "https://merchantapi.googleapis.com/",
@@ -3759,88 +3759,6 @@
       "description": "Lists the `RegionalInventory` resources for the given product in your merchant account. The response might contain fewer items than specified by `pageSize`. If `pageToken` was returned in previous request, it can be used to obtain additional results. `RegionalInventory` resources are listed per product for a given account.",
       "scopes": ["https://www.googleapis.com/auth/content"]
     },
-    "regions.batchCreate": {
-      "specId": "merchantapi.accounts.regions.batchCreate",
-      "method": "POST",
-      "base": "https://merchantapi.googleapis.com/",
-      "path": "accounts/v1/{+parent}/regions:batchCreate",
-      "params": {
-        "parent": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "parent": {
-            "type": "string",
-            "pattern": "^accounts/[^/]+$",
-            "description": "Required. The account to create one or more regions for. Format: `accounts/{account}`",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for the `BatchCreateRegions` method.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. The region(s) to create. The maximum number of regions that can be created in a batch is 100.",
-                "items": {
-                  "ref": "accounts_v1.CreateRegionRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["parent", "body"]
-      },
-      "output": {
-        "ref": "accounts_v1.BatchCreateRegionsResponse"
-      },
-      "risk": "write",
-      "description": "Creates one or more regions in your Merchant Center account. Executing this method requires admin access. For more information, see [Manage region batching](https://developers.google.com/merchant/api/guides/accounts/manage-region-batching).",
-      "scopes": ["https://www.googleapis.com/auth/content"]
-    },
-    "regions.batchUpdate": {
-      "specId": "merchantapi.accounts.regions.batchUpdate",
-      "method": "POST",
-      "base": "https://merchantapi.googleapis.com/",
-      "path": "accounts/v1/{+parent}/regions:batchUpdate",
-      "params": {
-        "parent": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "parent": {
-            "type": "string",
-            "pattern": "^accounts/[^/]+$",
-            "description": "Required. The account to update one or more regions for. Format: `accounts/{account}`",
-            "minLength": 1
-          },
-          "body": {
-            "type": "object",
-            "description": "Request message for the `BatchUpdateRegions` method.",
-            "properties": {
-              "requests": {
-                "type": "array",
-                "description": "Required. The region(s) to update. The maximum number of regions that can be updated in a batch is 100.",
-                "items": {
-                  "ref": "accounts_v1.UpdateRegionRequest"
-                }
-              }
-            },
-            "required": ["requests"]
-          }
-        },
-        "required": ["parent", "body"]
-      },
-      "output": {
-        "ref": "accounts_v1.BatchUpdateRegionsResponse"
-      },
-      "risk": "write",
-      "description": "Updates one or more regions in your Merchant Center account. Executing this method requires admin access. For more information, see [Manage region batching](https://developers.google.com/merchant/api/guides/accounts/manage-region-batching).",
-      "scopes": ["https://www.googleapis.com/auth/content"]
-    },
     "regions.create": {
       "specId": "merchantapi.accounts.regions.create",
       "method": "POST",
@@ -3896,6 +3814,47 @@
       },
       "risk": "write",
       "description": "Creates a region definition in your Merchant Center account. Executing this method requires admin access.",
+      "scopes": ["https://www.googleapis.com/auth/content"]
+    },
+    "regions.createMany": {
+      "specId": "merchantapi.accounts.regions.batchCreate",
+      "method": "POST",
+      "base": "https://merchantapi.googleapis.com/",
+      "path": "accounts/v1/{+parent}/regions:batchCreate",
+      "params": {
+        "parent": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "parent": {
+            "type": "string",
+            "pattern": "^accounts/[^/]+$",
+            "description": "Required. The account to create one or more regions for. Format: `accounts/{account}`",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for the `BatchCreateRegions` method.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. The region(s) to create. The maximum number of regions that can be created in a batch is 100.",
+                "items": {
+                  "ref": "accounts_v1.CreateRegionRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["parent", "body"]
+      },
+      "output": {
+        "ref": "accounts_v1.BatchCreateRegionsResponse"
+      },
+      "risk": "write",
+      "description": "Creates one or more regions in your Merchant Center account. Executing this method requires admin access. For more information, see [Manage region batching](https://developers.google.com/merchant/api/guides/accounts/manage-region-batching).",
       "scopes": ["https://www.googleapis.com/auth/content"]
     },
     "regions.delete": {
@@ -4088,6 +4047,47 @@
       },
       "risk": "write",
       "description": "Updates a region definition in your Merchant Center account. Executing this method requires admin access.",
+      "scopes": ["https://www.googleapis.com/auth/content"]
+    },
+    "regions.updateMany": {
+      "specId": "merchantapi.accounts.regions.batchUpdate",
+      "method": "POST",
+      "base": "https://merchantapi.googleapis.com/",
+      "path": "accounts/v1/{+parent}/regions:batchUpdate",
+      "params": {
+        "parent": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "parent": {
+            "type": "string",
+            "pattern": "^accounts/[^/]+$",
+            "description": "Required. The account to update one or more regions for. Format: `accounts/{account}`",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Request message for the `BatchUpdateRegions` method.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. The region(s) to update. The maximum number of regions that can be updated in a batch is 100.",
+                "items": {
+                  "ref": "accounts_v1.UpdateRegionRequest"
+                }
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["parent", "body"]
+      },
+      "output": {
+        "ref": "accounts_v1.BatchUpdateRegionsResponse"
+      },
+      "risk": "write",
+      "description": "Updates one or more regions in your Merchant Center account. Executing this method requires admin access. For more information, see [Manage region batching](https://developers.google.com/merchant/api/guides/accounts/manage-region-batching).",
       "scopes": ["https://www.googleapis.com/auth/content"]
     },
     "relationships.get": {
@@ -4574,7 +4574,7 @@
       "description": "Retrieves the `TermsOfService` associated with the provided version.",
       "scopes": ["https://www.googleapis.com/auth/content"]
     },
-    "termsOfService.retrieveLatest": {
+    "termsOfService.getLatest": {
       "specId": "merchantapi.termsOfService.retrieveLatest",
       "method": "GET",
       "base": "https://merchantapi.googleapis.com/",
@@ -4632,7 +4632,7 @@
       "description": "Returns the state of a terms of service agreement.",
       "scopes": ["https://www.googleapis.com/auth/content"]
     },
-    "termsOfServiceAgreementStates.retrieveForApplication": {
+    "termsOfServiceAgreementStates.getForApplication": {
       "specId": "merchantapi.accounts.termsOfServiceAgreementStates.retrieveForApplication",
       "method": "GET",
       "base": "https://merchantapi.googleapis.com/",

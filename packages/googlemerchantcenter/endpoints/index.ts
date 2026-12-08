@@ -34,9 +34,7 @@ export const endpoints = {
 	},
 	checkoutSettings: {
 		create: createEndpoint('checkoutSettings.create'),
-		deleteCheckoutSettings: createEndpoint(
-			'checkoutSettings.deleteCheckoutSettings',
-		),
+		delete: createEndpoint('checkoutSettings.delete'),
 		get: createEndpoint('checkoutSettings.get'),
 		update: createEndpoint('checkoutSettings.update'),
 	},
@@ -72,7 +70,7 @@ export const endpoints = {
 		get: createEndpoint('fileUploads.get'),
 	},
 	gbpAccounts: {
-		linkGbpAccount: createEndpoint('gbpAccounts.linkGbpAccount'),
+		link: createEndpoint('gbpAccounts.link'),
 		list: createEndpoint('gbpAccounts.list'),
 	},
 	homepage: {
@@ -91,7 +89,7 @@ export const endpoints = {
 	},
 	lfpProviders: {
 		find: createEndpoint('lfpProviders.find'),
-		linkLfpProvider: createEndpoint('lfpProviders.linkLfpProvider'),
+		link: createEndpoint('lfpProviders.link'),
 	},
 	limits: {
 		get: createEndpoint('limits.get'),
@@ -162,14 +160,14 @@ export const endpoints = {
 		list: createEndpoint('regionalInventories.list'),
 	},
 	regions: {
-		batchCreate: createEndpoint('regions.batchCreate'),
-		batchUpdate: createEndpoint('regions.batchUpdate'),
 		create: createEndpoint('regions.create'),
+		createMany: createEndpoint('regions.createMany'),
 		delete: createEndpoint('regions.delete'),
 		deleteMany: createEndpoint('regions.deleteMany'),
 		get: createEndpoint('regions.get'),
 		list: createEndpoint('regions.list'),
 		patch: createEndpoint('regions.patch'),
+		updateMany: createEndpoint('regions.updateMany'),
 	},
 	relationships: {
 		get: createEndpoint('relationships.get'),
@@ -193,12 +191,12 @@ export const endpoints = {
 	termsOfService: {
 		accept: createEndpoint('termsOfService.accept'),
 		get: createEndpoint('termsOfService.get'),
-		retrieveLatest: createEndpoint('termsOfService.retrieveLatest'),
+		getLatest: createEndpoint('termsOfService.getLatest'),
 	},
 	termsOfServiceAgreementStates: {
 		get: createEndpoint('termsOfServiceAgreementStates.get'),
-		retrieveForApplication: createEndpoint(
-			'termsOfServiceAgreementStates.retrieveForApplication',
+		getForApplication: createEndpoint(
+			'termsOfServiceAgreementStates.getForApplication',
 		),
 	},
 	users: {
@@ -228,9 +226,7 @@ export const endpointMeta = {
 	'businessInfo.get': metaFor('businessInfo.get'),
 	'businessInfo.update': metaFor('businessInfo.update'),
 	'checkoutSettings.create': metaFor('checkoutSettings.create'),
-	'checkoutSettings.deleteCheckoutSettings': metaFor(
-		'checkoutSettings.deleteCheckoutSettings',
-	),
+	'checkoutSettings.delete': metaFor('checkoutSettings.delete'),
 	'checkoutSettings.get': metaFor('checkoutSettings.get'),
 	'checkoutSettings.update': metaFor('checkoutSettings.update'),
 	'conversionSources.create': metaFor('conversionSources.create'),
@@ -258,7 +254,7 @@ export const endpointMeta = {
 	'emailPreferences.get': metaFor('emailPreferences.get'),
 	'emailPreferences.update': metaFor('emailPreferences.update'),
 	'fileUploads.get': metaFor('fileUploads.get'),
-	'gbpAccounts.linkGbpAccount': metaFor('gbpAccounts.linkGbpAccount'),
+	'gbpAccounts.link': metaFor('gbpAccounts.link'),
 	'gbpAccounts.list': metaFor('gbpAccounts.list'),
 	'homepage.claim': metaFor('homepage.claim'),
 	'homepage.get': metaFor('homepage.get'),
@@ -273,7 +269,7 @@ export const endpointMeta = {
 	'issueResolution.triggerAction': metaFor('issueResolution.triggerAction'),
 	'issues.list': metaFor('issues.list'),
 	'lfpProviders.find': metaFor('lfpProviders.find'),
-	'lfpProviders.linkLfpProvider': metaFor('lfpProviders.linkLfpProvider'),
+	'lfpProviders.link': metaFor('lfpProviders.link'),
 	'limits.get': metaFor('limits.get'),
 	'limits.list': metaFor('limits.list'),
 	'localInventories.delete': metaFor('localInventories.delete'),
@@ -318,14 +314,14 @@ export const endpointMeta = {
 	'regionalInventories.delete': metaFor('regionalInventories.delete'),
 	'regionalInventories.insert': metaFor('regionalInventories.insert'),
 	'regionalInventories.list': metaFor('regionalInventories.list'),
-	'regions.batchCreate': metaFor('regions.batchCreate'),
-	'regions.batchUpdate': metaFor('regions.batchUpdate'),
 	'regions.create': metaFor('regions.create'),
+	'regions.createMany': metaFor('regions.createMany'),
 	'regions.delete': metaFor('regions.delete'),
 	'regions.deleteMany': metaFor('regions.deleteMany'),
 	'regions.get': metaFor('regions.get'),
 	'regions.list': metaFor('regions.list'),
 	'regions.patch': metaFor('regions.patch'),
+	'regions.updateMany': metaFor('regions.updateMany'),
 	'relationships.get': metaFor('relationships.get'),
 	'relationships.list': metaFor('relationships.list'),
 	'relationships.patch': metaFor('relationships.patch'),
@@ -339,12 +335,12 @@ export const endpointMeta = {
 	'shippingSettings.insert': metaFor('shippingSettings.insert'),
 	'termsOfService.accept': metaFor('termsOfService.accept'),
 	'termsOfService.get': metaFor('termsOfService.get'),
-	'termsOfService.retrieveLatest': metaFor('termsOfService.retrieveLatest'),
+	'termsOfService.getLatest': metaFor('termsOfService.getLatest'),
 	'termsOfServiceAgreementStates.get': metaFor(
 		'termsOfServiceAgreementStates.get',
 	),
-	'termsOfServiceAgreementStates.retrieveForApplication': metaFor(
-		'termsOfServiceAgreementStates.retrieveForApplication',
+	'termsOfServiceAgreementStates.getForApplication': metaFor(
+		'termsOfServiceAgreementStates.getForApplication',
 	),
 	'users.create': metaFor('users.create'),
 	'users.delete': metaFor('users.delete'),

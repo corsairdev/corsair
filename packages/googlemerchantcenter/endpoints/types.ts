@@ -1563,7 +1563,7 @@ export type GoogleMerchantCenterEndpointInputs = {
 			>;
 		};
 	};
-	'checkoutSettings.deleteCheckoutSettings': { name: string };
+	'checkoutSettings.delete': { name: string };
 	'checkoutSettings.get': { name: string };
 	'checkoutSettings.update': {
 		updateMask: string;
@@ -1672,7 +1672,7 @@ export type GoogleMerchantCenterEndpointInputs = {
 		};
 	};
 	'fileUploads.get': { name: string };
-	'gbpAccounts.linkGbpAccount': { parent: string; body: { gbpEmail: string } };
+	'gbpAccounts.link': { parent: string; body: { gbpEmail: string } };
 	'gbpAccounts.list': { parent: string; pageSize?: number; pageToken?: string };
 	'homepage.claim': { name: string; body: { overwrite?: boolean } };
 	'homepage.get': { name: string };
@@ -1726,10 +1726,7 @@ export type GoogleMerchantCenterEndpointInputs = {
 		pageToken?: string;
 		pageSize?: number;
 	};
-	'lfpProviders.linkLfpProvider': {
-		name: string;
-		body: { externalAccountId: string };
-	};
+	'lfpProviders.link': { name: string; body: { externalAccountId: string } };
 	'limits.get': { name: string };
 	'limits.list': {
 		pageToken?: string;
@@ -1927,14 +1924,6 @@ export type GoogleMerchantCenterEndpointInputs = {
 		pageSize?: number;
 		pageToken?: string;
 	};
-	'regions.batchCreate': {
-		parent: string;
-		body: { requests: Array<In_accounts_v1_CreateRegionRequest> };
-	};
-	'regions.batchUpdate': {
-		parent: string;
-		body: { requests: Array<In_accounts_v1_UpdateRegionRequest> };
-	};
 	'regions.create': {
 		regionId: string;
 		parent: string;
@@ -1945,6 +1934,10 @@ export type GoogleMerchantCenterEndpointInputs = {
 			name?: string;
 			geotargetArea?: In_accounts_v1_GeoTargetArea;
 		};
+	};
+	'regions.createMany': {
+		parent: string;
+		body: { requests: Array<In_accounts_v1_CreateRegionRequest> };
 	};
 	'regions.delete': { name: string };
 	'regions.deleteMany': {
@@ -1963,6 +1956,10 @@ export type GoogleMerchantCenterEndpointInputs = {
 			name?: string;
 			geotargetArea?: In_accounts_v1_GeoTargetArea;
 		};
+	};
+	'regions.updateMany': {
+		parent: string;
+		body: { requests: Array<In_accounts_v1_UpdateRegionRequest> };
 	};
 	'relationships.get': { name: string };
 	'relationships.list': {
@@ -2003,12 +2000,12 @@ export type GoogleMerchantCenterEndpointInputs = {
 		name: string;
 	};
 	'termsOfService.get': { name: string };
-	'termsOfService.retrieveLatest': {
+	'termsOfService.getLatest': {
 		regionCode: string;
 		kind: 'TERMS_OF_SERVICE_KIND_UNSPECIFIED' | 'MERCHANT_CENTER';
 	};
 	'termsOfServiceAgreementStates.get': { name: string };
-	'termsOfServiceAgreementStates.retrieveForApplication': { parent: string };
+	'termsOfServiceAgreementStates.getForApplication': { parent: string };
 	'users.create': {
 		userId: string;
 		parent: string;
@@ -4225,7 +4222,7 @@ export type GoogleMerchantCenterEndpointOutputs = {
 	'businessInfo.get': Out_accounts_v1_BusinessInfo | null;
 	'businessInfo.update': Out_accounts_v1_BusinessInfo | null;
 	'checkoutSettings.create': Out_accounts_v1_CheckoutSettings | null;
-	'checkoutSettings.deleteCheckoutSettings': Out_accounts_v1_Empty;
+	'checkoutSettings.delete': Out_accounts_v1_Empty;
 	'checkoutSettings.get': Out_accounts_v1_CheckoutSettings | null;
 	'checkoutSettings.update': Out_accounts_v1_CheckoutSettings | null;
 	'conversionSources.create': Out_conversions_v1_ConversionSource | null;
@@ -4247,7 +4244,7 @@ export type GoogleMerchantCenterEndpointOutputs = {
 	'emailPreferences.get': Out_accounts_v1_EmailPreferences | null;
 	'emailPreferences.update': Out_accounts_v1_EmailPreferences | null;
 	'fileUploads.get': Out_datasources_v1_FileUpload | null;
-	'gbpAccounts.linkGbpAccount': Out_accounts_v1_LinkGbpAccountResponse | null;
+	'gbpAccounts.link': Out_accounts_v1_LinkGbpAccountResponse | null;
 	'gbpAccounts.list': Out_accounts_v1_ListGbpAccountsResponse | null;
 	'homepage.claim': Out_accounts_v1_Homepage | null;
 	'homepage.get': Out_accounts_v1_Homepage | null;
@@ -4258,7 +4255,7 @@ export type GoogleMerchantCenterEndpointOutputs = {
 	'issueResolution.triggerAction': Out_issueresolution_v1_TriggerActionResponse | null;
 	'issues.list': Out_accounts_v1_ListAccountIssuesResponse | null;
 	'lfpProviders.find': Out_accounts_v1_FindLfpProvidersResponse | null;
-	'lfpProviders.linkLfpProvider': Out_accounts_v1_LinkLfpProviderResponse | null;
+	'lfpProviders.link': Out_accounts_v1_LinkLfpProviderResponse | null;
 	'limits.get': Out_quota_v1_AccountLimit | null;
 	'limits.list': Out_quota_v1_ListAccountLimitsResponse | null;
 	'localInventories.delete': Out_inventories_v1_Empty;
@@ -4297,14 +4294,14 @@ export type GoogleMerchantCenterEndpointOutputs = {
 	'regionalInventories.delete': Out_inventories_v1_Empty;
 	'regionalInventories.insert': Out_inventories_v1_RegionalInventory | null;
 	'regionalInventories.list': Out_inventories_v1_ListRegionalInventoriesResponse | null;
-	'regions.batchCreate': Out_accounts_v1_BatchCreateRegionsResponse | null;
-	'regions.batchUpdate': Out_accounts_v1_BatchUpdateRegionsResponse | null;
 	'regions.create': Out_accounts_v1_Region | null;
+	'regions.createMany': Out_accounts_v1_BatchCreateRegionsResponse | null;
 	'regions.delete': Out_accounts_v1_Empty;
 	'regions.deleteMany': Out_accounts_v1_Empty;
 	'regions.get': Out_accounts_v1_Region | null;
 	'regions.list': Out_accounts_v1_ListRegionsResponse | null;
 	'regions.patch': Out_accounts_v1_Region | null;
+	'regions.updateMany': Out_accounts_v1_BatchUpdateRegionsResponse | null;
 	'relationships.get': Out_accounts_v1_AccountRelationship | null;
 	'relationships.list': Out_accounts_v1_ListAccountRelationshipsResponse | null;
 	'relationships.patch': Out_accounts_v1_AccountRelationship | null;
@@ -4318,9 +4315,9 @@ export type GoogleMerchantCenterEndpointOutputs = {
 	'shippingSettings.insert': Out_accounts_v1_ShippingSettings | null;
 	'termsOfService.accept': Out_accounts_v1_AcceptTermsOfServiceResponse | null;
 	'termsOfService.get': Out_accounts_v1_TermsOfService | null;
-	'termsOfService.retrieveLatest': Out_accounts_v1_TermsOfService | null;
+	'termsOfService.getLatest': Out_accounts_v1_TermsOfService | null;
 	'termsOfServiceAgreementStates.get': Out_accounts_v1_TermsOfServiceAgreementState | null;
-	'termsOfServiceAgreementStates.retrieveForApplication': Out_accounts_v1_TermsOfServiceAgreementState | null;
+	'termsOfServiceAgreementStates.getForApplication': Out_accounts_v1_TermsOfServiceAgreementState | null;
 	'users.create': Out_accounts_v1_User | null;
 	'users.delete': Out_accounts_v1_Empty;
 	'users.get': Out_accounts_v1_User | null;
