@@ -318,6 +318,29 @@ describe('errors', () => {
 		expect(clean.status).toBe(422);
 	});
 
+	it('redacts an email that holds a sent value, and scans long text quickly', () => {
+		const error = new ApiError(
+			{ method: 'POST', url: '/v1/records', body: { company: 'Northwind' } },
+			{
+				url: `${DEPUTY_API_BASE}/v1/records`,
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: {
+					detail: 'jane.doe@Northwind.example is already a member',
+					trace: 'a'.repeat(40_000),
+				},
+			},
+			'x',
+		);
+		const started = Date.now();
+		const clean = withoutRequestData(error, KEY, DEPUTY_API_BASE);
+		expect(Date.now() - started).toBeLessThan(500);
+		const text = JSON.stringify(clean.body);
+		expect(text).not.toContain('jane.doe');
+		expect(text).toContain('[email] is already a member');
+	});
+
 	it('scrubs map keys the caller chose', () => {
 		const error = new ApiError(
 			{
@@ -337,9 +360,7 @@ describe('errors', () => {
 		const clean = withoutRequestData(error, KEY, DEPUTY_API_BASE, [
 			'bob@northwindlabs.co',
 		]);
-		expect(clean.message).toBe(
-			'Deputy 400: key [REDACTED] unknown; [REDACTED]',
-		);
+		expect(clean.message).toBe('Deputy 400: key [email] unknown; [REDACTED]');
 	});
 
 	it('finds the keys a caller chose inside map fields', () => {

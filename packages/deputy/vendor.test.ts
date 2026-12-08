@@ -3,7 +3,9 @@
 // differently (12-08 trial account), the real response trimmed to the fields the test reads.
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import { createDeputyOperation } from './endpoints';
+import { getDeputyInputSchema } from './endpoints/openapi-schema';
 import type { DeputyContext } from './index';
 import { deputy } from './index';
 
@@ -309,6 +311,28 @@ describe('Deputy API, literal docs examples', () => {
 		expect(JSON.parse(String(sent[0]?.body))).toEqual([
 			{ Id: 3, Street1: '200 Park Ave' },
 		]);
+	});
+
+	it('lists the server-set fields as optional inputs', () => {
+		const schema = getDeputyInputSchema('resource.address.bulkUpsert');
+		const json = z.toJSONSchema(schema, {
+			io: 'input',
+			unrepresentable: 'any',
+		}) as unknown as {
+			properties: {
+				records: { items: { required?: string[]; properties: object } };
+			};
+		};
+		const record = json.properties.records.items;
+		expect(Object.keys(record.properties)).toEqual(
+			expect.arrayContaining(['Creator', 'Created', 'Modified']),
+		);
+		expect(record.required ?? []).not.toEqual(
+			expect.arrayContaining(['Creator']),
+		);
+		expect(
+			schema.safeParse({ records: [{ Street1: '200 Park Ave' }] }).success,
+		).toBe(true);
 	});
 
 	it('needs approval for pay, publishing and the sibling routes that act like them', () => {

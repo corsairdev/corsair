@@ -443,8 +443,9 @@ function schemaFromOpenApi(
 				if (strict && isRecord(property) && property.readOnly === true) {
 					shape[name] = z
 						.unknown()
-						.optional()
-						.transform(() => undefined);
+						.transform(() => undefined)
+						// Optional outside the pipe, so the inspector reports the field as optional.
+						.optional();
 					continue;
 				}
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
