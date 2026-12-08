@@ -26,12 +26,15 @@ async function storedRegion(keys?: HoneycombStoredKeys) {
 export async function resolveHoneycombTarget(
 	ctx: {
 		key: string;
+		tenantId?: string;
 		options: HoneycombAuthOptions;
 		keys?: HoneycombStoredKeys;
 	},
 	path?: string,
 ) {
-	const region = ctx.options.region ?? (await storedRegion(ctx.keys)) ?? 'us';
+	const options: typeof ctx.options =
+		ctx.tenantId === undefined || ctx.tenantId === 'default' ? ctx.options : {};
+	const region = options.region ?? (await storedRegion(ctx.keys)) ?? 'us';
 	if (region !== 'us' && region !== 'eu')
 		throw new AuthMissingError(
 			'honeycomb',

@@ -144,8 +144,10 @@ export function honeycomb<const T extends HoneycombPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: HoneycombKeyBuilderContext, source) => {
+			const tenantOptions: HoneycombPluginOptions =
+				ctx.tenantId === undefined || ctx.tenantId === 'default' ? options : {};
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (tenantOptions.webhookSecret) return tenantOptions.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -159,10 +161,11 @@ export function honeycomb<const T extends HoneycombPluginOptions>(
 			);
 			const management = operation?.path.startsWith('/2/') ?? false;
 			const provided =
-				(management ? options.managementKey : options.configurationKey) ??
-				options.key;
+				(management
+					? tenantOptions.managementKey
+					: tenantOptions.configurationKey) ?? tenantOptions.key;
 			if (provided) return provided;
-			await checkHoneycombStoredPairing(options, ctx.keys);
+			await checkHoneycombStoredPairing(tenantOptions, ctx.keys);
 			const specific = await tryGetStoredKey(() =>
 				management
 					? ctx.keys?.get_management_key?.()

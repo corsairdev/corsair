@@ -154,7 +154,7 @@ it('sends the management key to the account region using the v2 bearer header', 
 	const keyBuilder = honeycomb<HoneycombPluginOptions>(options).keyBuilder!;
 	const key = await keyBuilder(
 		{
-			tenantId: 'test',
+			tenantId: 'default',
 			meteredOperationId: 'environments.list',
 		} as HoneycombKeyBuilderContext,
 		'endpoint',

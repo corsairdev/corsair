@@ -22,4 +22,14 @@ it('checks the documented token header and returns the complete alert JSON', asy
 			{ payload, headers },
 		),
 	).resolves.toMatchObject({ statusCode: 401 });
+	const verified = await honeycombWebhooks.alerts.received.handler(
+		{} as HoneycombContext,
+		{
+			headers: {},
+			payload: payload,
+			hubVerified: true,
+		},
+	);
+	expect(verified).toMatchObject({ success: true, data: payload });
+	expect(verified.statusCode ?? 200).toBe(200);
 });
