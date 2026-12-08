@@ -40,11 +40,26 @@ describe('iplocate plugin', () => {
 		expect(plugin.authConfig).toEqual({ api_key: {} });
 	});
 
-	it('prefers the key from options', async () => {
+	it('uses the key from options for a standalone default tenant', async () => {
 		const plugin = iplocate({ key: 'from-options' });
 		await expect(
-			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+			keyBuilderOf(plugin)({ tenantId: 'default' }, 'endpoint'),
 		).resolves.toBe('from-options');
+	});
+
+	it('uses the selected account key for a database-backed default tenant', async () => {
+		const plugin = iplocate({ key: 'from-options' });
+		const keys = {
+			get_api_key: jest.fn().mockResolvedValue('selected-account'),
+		};
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'default', keys }, 'endpoint'),
+		).resolves.toBe('selected-account');
+		expect(keys.get_api_key).toHaveBeenCalledTimes(1);
+		keys.get_api_key.mockResolvedValue(null);
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'default', keys }, 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 
 	it('reads the stored key', async () => {

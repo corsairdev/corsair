@@ -496,13 +496,18 @@ export function getIPLocateInputSchema(
 	return schema;
 }
 
-function batchOutputSchema(): z.ZodType {
+function batchEntrySchemas() {
 	const lookup = schemaFromOpenApi(
 		{ $ref: 'LookupResponse' },
 		'response',
 		definitionCache,
 	);
 	const inlineError = z.object({ error: z.string() }).passthrough();
+	return { lookup, inlineError };
+}
+
+function batchOutputSchema(): z.ZodType {
+	const { lookup, inlineError } = batchEntrySchemas();
 	return z.unknown().transform((value, context) => {
 		if (!isRecord(value)) {
 			context.addIssue({
@@ -565,6 +570,22 @@ export function getIPLocateOutputSchema(id: string): z.ZodType {
 	return schema;
 }
 
+let batchInspectionSchema: z.ZodType | undefined;
+
+function inspectableBatchSchema(): z.ZodType {
+	if (!batchInspectionSchema) {
+		const { lookup, inlineError } = batchEntrySchemas();
+		const address = lookup.refine(
+			(value) => !isRecord(value) || !Object.hasOwn(value, 'error'),
+		);
+		batchInspectionSchema = z.record(
+			z.string(),
+			z.union([inlineError, address]),
+		);
+	}
+	return batchInspectionSchema;
+}
+
 /** `input` and `output` are getters, so a schema is built only when something reads it. */
 export function iplocateSchemaEntry(id: string): {
 	readonly input: z.ZodType;
@@ -575,7 +596,9 @@ export function iplocateSchemaEntry(id: string): {
 			return getIPLocateInputSchema(id);
 		},
 		get output() {
-			return getIPLocateOutputSchema(id);
+			return id === 'ip.lookupBatch'
+				? inspectableBatchSchema()
+				: getIPLocateOutputSchema(id);
 		},
 	};
 }

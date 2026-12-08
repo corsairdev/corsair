@@ -272,20 +272,13 @@ export function withoutRequestData(
 	const fields = errorFields(error.body);
 	const detail = errorFields(fields.error);
 	const providerStatus = errorFields(fields.status);
+	// IPLocate documents an error message, without a structured provider code.
 	const rawCode =
-		detail.code ??
-		detail.error_code ??
-		fields.code ??
-		fields.Code ??
-		fields.error_code ??
-		providerStatus.code ??
-		(typeof fields.error === 'string' &&
-		Object.hasOwn(documentedReasons, fields.error)
-			? fields.error
-			: undefined);
+		detail.code ?? detail.error_code ?? fields.code ?? fields.error_code;
 	const code =
-		typeof rawCode === 'number' ||
-		(typeof rawCode === 'string' && /^[A-Za-z0-9_-]+$/.test(rawCode))
+		typeof rawCode === 'string' &&
+		/^[A-Za-z0-9_-]+$/.test(rawCode) &&
+		Object.hasOwn(documentedReasons, rawCode)
 			? rawCode
 			: undefined;
 	const status = error.status;

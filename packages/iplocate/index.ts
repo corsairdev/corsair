@@ -26,10 +26,10 @@ import { IPLocateSchema } from './schema';
 
 export type IPLocatePluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** Create an API key at https://iplocate.io/signup and copy it from your account. */
+	/** API key for a standalone default tenant. Database-backed accounts use their stored key. */
 	key?: string;
 	/**
-	 * Override the IPLocate API base URL, for example to use a proxy.
+	 * Override the IPLocate API base URL for the default tenant, for example to use a proxy.
 	 */
 	baseUrl?: string;
 	hooks?: InternalIPLocatePlugin['hooks'];
@@ -129,7 +129,8 @@ export function iplocate<const T extends IPLocatePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: IPLocateKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (ctx.tenantId === 'default' && options.key) return options.key;
+			if (!ctx.keys && ctx.tenantId === 'default' && options.key)
+				return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

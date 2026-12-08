@@ -1,5 +1,8 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+import { baseUrlOf, IPLOCATE_API_BASE } from './client';
+import { iplocateSchemaEntry } from './endpoints/openapi-schema';
 import { errorHandlers } from './error-handlers';
 import { iplocate } from './index';
 
@@ -144,5 +147,41 @@ it('keeps the vendor explanation when a batch requires a paid plan or credits', 
 	await expect(api.ip.lookupBatch({ ips })).rejects.toMatchObject({
 		status: 400,
 		message: `IPLocate HTTP 400: ${error}`,
+	});
+});
+
+it('uses the default proxy only for the default tenant', () => {
+	const options = { baseUrl: 'https://proxy.iplocate.io' };
+	expect(baseUrlOf({ key: 'fixture-key', tenantId: 'default', options })).toBe(
+		options.baseUrl,
+	);
+	expect(
+		baseUrlOf({ key: 'fixture-key', tenantId: 'named-tenant', options }),
+	).toBe(IPLOCATE_API_BASE);
+});
+
+it('keeps the batch record visible to consumers inspecting the registered schema', () => {
+	const schema = iplocateSchemaEntry('ip.lookupBatch').output;
+	expect(z.toJSONSchema(schema)).toMatchObject({
+		type: 'object',
+		additionalProperties: expect.any(Object),
+	});
+	expect(schema.safeParse({ 'not-an-ip': { error: 42 } }).success).toBe(false);
+});
+
+it('does not expose an account identifier in an undocumented error code', async () => {
+	expectRequest(
+		'GET',
+		'https://iplocate.io/api/lookup/8.8.8.8?apikey=fixture-key',
+		Response.json(
+			{ code: 'customer_123456', message: 'Access denied' },
+			{ status: 403 },
+		),
+	);
+	const result = api.ip.lookup({ ip: '8.8.8.8' });
+	await expect(result).rejects.toMatchObject({
+		status: 403,
+		message: 'IPLocate HTTP 403: Access denied',
+		body: undefined,
 	});
 });
