@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import type { RequestContext } from '../client';
-import { googleErrorReason, sendRequest } from '../client';
+import { googleErrorDescription, sendRequest } from '../client';
 import { validateRequest } from './contract';
 import { discovery } from './discovery';
 import { schemasFor } from './schemas';
@@ -133,6 +133,7 @@ export async function execute<Id extends OperationId>(
 			responseType: op.download || acceptsEmpty ? 'binary' : undefined,
 		},
 		op.timeout ?? (op.upload ? 120_000 : undefined),
+		args,
 	);
 	const payload = op.download
 		? (() => {
@@ -148,7 +149,7 @@ export async function execute<Id extends OperationId>(
 	if (op.errorField && typeof payload === 'object' && payload !== null) {
 		const failure = (payload as Record<string, unknown>)[op.errorField];
 		if (failure != null) {
-			const reason = googleErrorReason(failure);
+			const reason = googleErrorDescription(failure, [ctx.key, args]);
 			throw new Error(
 				`Google operation ${id} reported a failure${reason ? `: ${reason}` : ''}`,
 			);

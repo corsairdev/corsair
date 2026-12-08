@@ -46,7 +46,7 @@ it('keeps the Play API permission denial reason', async () => {
 			{
 				error: {
 					code: 403,
-					message: 'private customer value',
+					message: 'Permission to view reviews is required.',
 					errors: [{ domain: 'androidpublisher', reason: 'permissionDenied' }],
 				},
 			},
@@ -60,7 +60,8 @@ it('keeps the Play API permission denial reason', async () => {
 		status: 403,
 		body: undefined,
 		request: { method: 'GET', url: '/' },
-		message: 'Google API request failed with HTTP 403: permissionDenied',
+		message:
+			'Google API request failed with HTTP 403: permissionDenied: Permission to view reviews is required.',
 	});
 	expectRequest(
 		http,
@@ -74,7 +75,7 @@ it('creates an app edit with an empty AppEdit request', async () => {
 	const edit = { id: 'edit-1', expiryTimeSeconds: '1122334455' };
 	const http = mockHttp().mockResolvedValueOnce(Response.json(edit));
 	expect(
-		await execute('edits.insert', ctx, { packageName: 'com.demo.app' }),
+		await execute('edits.create', ctx, { packageName: 'com.demo.app' }),
 	).toEqual(edit);
 	expectRequest(
 		http,

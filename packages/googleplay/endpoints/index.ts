@@ -16,12 +16,12 @@ export const endpoints = {
 		rotateKey: createEndpoint('appSigning.rotateKey'),
 	},
 	applications: {
-		dataSafety: createEndpoint('applications.dataSafety'),
 		deviceTierConfigs: {
 			create: createEndpoint('applications.deviceTierConfigs.create'),
 			get: createEndpoint('applications.deviceTierConfigs.get'),
 			list: createEndpoint('applications.deviceTierConfigs.list'),
 		},
+		updateDataSafety: createEndpoint('applications.updateDataSafety'),
 	},
 	basePlans: {
 		offers: {
@@ -50,6 +50,7 @@ export const endpoints = {
 		countryAvailability: {
 			get: createEndpoint('edits.countryAvailability.get'),
 		},
+		create: createEndpoint('edits.create'),
 		delete: createEndpoint('edits.delete'),
 		deobfuscationFiles: {
 			upload: createEndpoint('edits.deobfuscationFiles.upload'),
@@ -72,7 +73,6 @@ export const endpoints = {
 			list: createEndpoint('edits.images.list'),
 			upload: createEndpoint('edits.images.upload'),
 		},
-		insert: createEndpoint('edits.insert'),
 		listings: {
 			delete: createEndpoint('edits.listings.delete'),
 			deleteAll: createEndpoint('edits.listings.deleteAll'),
@@ -112,10 +112,10 @@ export const endpoints = {
 	inAppProducts: {
 		batchGet: createEndpoint('inAppProducts.batchGet'),
 		batchUpdate: createEndpoint('inAppProducts.batchUpdate'),
+		create: createEndpoint('inAppProducts.create'),
 		delete: createEndpoint('inAppProducts.delete'),
 		deleteMany: createEndpoint('inAppProducts.deleteMany'),
 		get: createEndpoint('inAppProducts.get'),
-		insert: createEndpoint('inAppProducts.insert'),
 		list: createEndpoint('inAppProducts.list'),
 		patch: createEndpoint('inAppProducts.patch'),
 		update: createEndpoint('inAppProducts.update'),
@@ -255,7 +255,6 @@ export const endpointMeta = {
 	'appRecovery.list': metaFor('appRecovery.list'),
 	'appSigning.enroll': metaFor('appSigning.enroll'),
 	'appSigning.rotateKey': metaFor('appSigning.rotateKey'),
-	'applications.dataSafety': metaFor('applications.dataSafety'),
 	'applications.deviceTierConfigs.create': metaFor(
 		'applications.deviceTierConfigs.create',
 	),
@@ -265,6 +264,7 @@ export const endpointMeta = {
 	'applications.deviceTierConfigs.list': metaFor(
 		'applications.deviceTierConfigs.list',
 	),
+	'applications.updateDataSafety': metaFor('applications.updateDataSafety'),
 	'basePlans.offers.activate': metaFor('basePlans.offers.activate'),
 	'basePlans.offers.batchGet': metaFor('basePlans.offers.batchGet'),
 	'basePlans.offers.batchUpdate': metaFor('basePlans.offers.batchUpdate'),
@@ -283,6 +283,7 @@ export const endpointMeta = {
 	'edits.bundles.upload': metaFor('edits.bundles.upload'),
 	'edits.commit': metaFor('edits.commit'),
 	'edits.countryAvailability.get': metaFor('edits.countryAvailability.get'),
+	'edits.create': metaFor('edits.create'),
 	'edits.delete': metaFor('edits.delete'),
 	'edits.deobfuscationFiles.upload': metaFor('edits.deobfuscationFiles.upload'),
 	'edits.details.get': metaFor('edits.details.get'),
@@ -297,7 +298,6 @@ export const endpointMeta = {
 	'edits.images.deleteAll': metaFor('edits.images.deleteAll'),
 	'edits.images.list': metaFor('edits.images.list'),
 	'edits.images.upload': metaFor('edits.images.upload'),
-	'edits.insert': metaFor('edits.insert'),
 	'edits.listings.delete': metaFor('edits.listings.delete'),
 	'edits.listings.deleteAll': metaFor('edits.listings.deleteAll'),
 	'edits.listings.get': metaFor('edits.listings.get'),
@@ -323,10 +323,10 @@ export const endpointMeta = {
 	'grants.patch': metaFor('grants.patch'),
 	'inAppProducts.batchGet': metaFor('inAppProducts.batchGet'),
 	'inAppProducts.batchUpdate': metaFor('inAppProducts.batchUpdate'),
+	'inAppProducts.create': metaFor('inAppProducts.create'),
 	'inAppProducts.delete': metaFor('inAppProducts.delete'),
 	'inAppProducts.deleteMany': metaFor('inAppProducts.deleteMany'),
 	'inAppProducts.get': metaFor('inAppProducts.get'),
-	'inAppProducts.insert': metaFor('inAppProducts.insert'),
 	'inAppProducts.list': metaFor('inAppProducts.list'),
 	'inAppProducts.patch': metaFor('inAppProducts.patch'),
 	'inAppProducts.update': metaFor('inAppProducts.update'),

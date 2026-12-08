@@ -10,43 +10,6 @@ description: "API reference for the Google Play plugin in Corsair: every `google
 
 ## Applications
 
-### dataSafety
-
-`applications.dataSafety`
-
-Writes the Safety Labels declaration of an app.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.googleplay.api.applications.dataSafety({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `packageName` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```ts
-{
-  safetyLabels: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** _empty object_
-
-
----
-
 ### deviceTierConfigs.create
 
 `applications.deviceTierConfigs.create`
@@ -410,6 +373,43 @@ await corsair.googleplay.api.applications.deviceTierConfigs.list({});
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+### updateDataSafety
+
+`applications.updateDataSafety`
+
+Writes the Safety Labels declaration of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.applications.updateDataSafety({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  safetyLabels: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
 
 
 ---
@@ -3006,8 +3006,8 @@ Uploads a new Android App Bundle to this edit. If you are using the Google API c
 
 ```ts
 await corsair.googleplay.api.edits.bundles.upload({
-	packageName: 'com.example.app',
-	editId: 'sample-edit',
+	packageName: 'com.android.vending',
+	editId: '01234567890123456789',
 	file: { base64: 'dGVzdA==', contentType: 'application/octet-stream' },
 });
 ```
@@ -3124,6 +3124,48 @@ await corsair.googleplay.api.edits.countryAvailability.get({});
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### create
+
+`edits.create`
+
+Creates a new edit for an app.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleplay.api.edits.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expiryTimeSeconds` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
 
 
 
@@ -3748,48 +3790,6 @@ await corsair.googleplay.api.edits.images.upload({});
 ```
 </Accordion>
 </AccordionGroup>
-
-
-
----
-
-### insert
-
-`edits.insert`
-
-Creates a new edit for an app.
-
-**Risk:** `write`
-
-```ts
-await corsair.googleplay.api.edits.insert({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `packageName` | `string` | Yes | — |
-| `body` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `expiryTimeSeconds` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
 
 
 
@@ -5883,49 +5883,23 @@ await corsair.googleplay.api.inAppProducts.batchUpdate({});
 
 ---
 
-### delete
+### create
 
-`inAppProducts.delete`
+`inAppProducts.create`
 
-Deletes an in-app product (a managed product or a subscription). This method should no longer be used to delete subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.
+Creates an in-app product (a managed product or a subscription). This method should no longer be used to create subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.googleplay.api.inAppProducts.delete({});
+await corsair.googleplay.api.inAppProducts.create({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `packageName` | `string` | Yes | — |
-| `sku` | `string` | Yes | — |
-| `latencyTolerance` | `PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED \| PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE \| PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT` | No | — |
-
-
-
-**Output:** _empty object_
-
-
----
-
-### deleteMany
-
-`inAppProducts.deleteMany`
-
-Deletes in-app products (managed products or subscriptions). Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput. This method should not be used to delete subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.googleplay.api.inAppProducts.deleteMany({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
+| `autoConvertMissingPrices` | `boolean` | No | — |
 | `packageName` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -5934,41 +5908,48 @@ await corsair.googleplay.api.inAppProducts.deleteMany({});
 
 ```ts
 {
-  requests: {
-    packageName?: string,
-    latencyTolerance?: PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT,
-    sku?: string
-  }[]
+  gracePeriod?: string,
+  defaultLanguage?: string,
+  prices?: {
+  },
+  packageName?: string,
+  managedProductTaxesAndComplianceSettings?: {
+    isTokenizedDigitalAsset?: boolean,
+    taxRateInfoByRegionCode?: {
+    },
+    regionalProductAgeRatingInfos?: {
+      regionCode?: string,
+      productAgeRatingTier?: PRODUCT_AGE_RATING_TIER_UNKNOWN | PRODUCT_AGE_RATING_TIER_EVERYONE | PRODUCT_AGE_RATING_TIER_THIRTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_SIXTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_EIGHTEEN_AND_ABOVE
+    }[],
+    eeaWithdrawalRightType?: WITHDRAWAL_RIGHT_TYPE_UNSPECIFIED | WITHDRAWAL_RIGHT_DIGITAL_CONTENT | WITHDRAWAL_RIGHT_SERVICE,
+    productTaxCategoryCode?: string
+  },
+  trialPeriod?: string,
+  subscriptionTaxesAndComplianceSettings?: {
+    eeaWithdrawalRightType?: WITHDRAWAL_RIGHT_TYPE_UNSPECIFIED | WITHDRAWAL_RIGHT_DIGITAL_CONTENT | WITHDRAWAL_RIGHT_SERVICE,
+    productTaxCategoryCode?: string,
+    regionalProductAgeRatingInfos?: {
+      regionCode?: string,
+      productAgeRatingTier?: PRODUCT_AGE_RATING_TIER_UNKNOWN | PRODUCT_AGE_RATING_TIER_EVERYONE | PRODUCT_AGE_RATING_TIER_THIRTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_SIXTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_EIGHTEEN_AND_ABOVE
+    }[],
+    taxRateInfoByRegionCode?: {
+    },
+    isTokenizedDigitalAsset?: boolean
+  },
+  subscriptionPeriod?: string,
+  sku?: string,
+  defaultPrice?: {
+    currency?: string,
+    priceMicros?: string
+  },
+  status?: statusUnspecified | active | inactive,
+  listings?: {
+  },
+  purchaseType?: purchaseTypeUnspecified | managedUser | subscription
 }
 ```
 </Accordion>
 </AccordionGroup>
-
-
-
-**Output:** _empty object_
-
-
----
-
-### get
-
-`inAppProducts.get`
-
-Gets an in-app product, which can be a managed product or a subscription. This method should no longer be used to retrieve subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.
-
-**Risk:** `read`
-
-```ts
-await corsair.googleplay.api.inAppProducts.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sku` | `string` | Yes | — |
-| `packageName` | `string` | Yes | — |
 
 
 
@@ -6060,23 +6041,49 @@ await corsair.googleplay.api.inAppProducts.get({});
 
 ---
 
-### insert
+### delete
 
-`inAppProducts.insert`
+`inAppProducts.delete`
 
-Creates an in-app product (a managed product or a subscription). This method should no longer be used to create subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.
+Deletes an in-app product (a managed product or a subscription). This method should no longer be used to delete subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.googleplay.api.inAppProducts.insert({});
+await corsair.googleplay.api.inAppProducts.delete({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `autoConvertMissingPrices` | `boolean` | No | — |
+| `packageName` | `string` | Yes | — |
+| `sku` | `string` | Yes | — |
+| `latencyTolerance` | `PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED \| PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE \| PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### deleteMany
+
+`inAppProducts.deleteMany`
+
+Deletes in-app products (managed products or subscriptions). Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput. This method should not be used to delete subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.inAppProducts.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
 | `packageName` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -6085,48 +6092,41 @@ await corsair.googleplay.api.inAppProducts.insert({});
 
 ```ts
 {
-  gracePeriod?: string,
-  defaultLanguage?: string,
-  prices?: {
-  },
-  packageName?: string,
-  managedProductTaxesAndComplianceSettings?: {
-    isTokenizedDigitalAsset?: boolean,
-    taxRateInfoByRegionCode?: {
-    },
-    regionalProductAgeRatingInfos?: {
-      regionCode?: string,
-      productAgeRatingTier?: PRODUCT_AGE_RATING_TIER_UNKNOWN | PRODUCT_AGE_RATING_TIER_EVERYONE | PRODUCT_AGE_RATING_TIER_THIRTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_SIXTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_EIGHTEEN_AND_ABOVE
-    }[],
-    eeaWithdrawalRightType?: WITHDRAWAL_RIGHT_TYPE_UNSPECIFIED | WITHDRAWAL_RIGHT_DIGITAL_CONTENT | WITHDRAWAL_RIGHT_SERVICE,
-    productTaxCategoryCode?: string
-  },
-  trialPeriod?: string,
-  subscriptionTaxesAndComplianceSettings?: {
-    eeaWithdrawalRightType?: WITHDRAWAL_RIGHT_TYPE_UNSPECIFIED | WITHDRAWAL_RIGHT_DIGITAL_CONTENT | WITHDRAWAL_RIGHT_SERVICE,
-    productTaxCategoryCode?: string,
-    regionalProductAgeRatingInfos?: {
-      regionCode?: string,
-      productAgeRatingTier?: PRODUCT_AGE_RATING_TIER_UNKNOWN | PRODUCT_AGE_RATING_TIER_EVERYONE | PRODUCT_AGE_RATING_TIER_THIRTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_SIXTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_EIGHTEEN_AND_ABOVE
-    }[],
-    taxRateInfoByRegionCode?: {
-    },
-    isTokenizedDigitalAsset?: boolean
-  },
-  subscriptionPeriod?: string,
-  sku?: string,
-  defaultPrice?: {
-    currency?: string,
-    priceMicros?: string
-  },
-  status?: statusUnspecified | active | inactive,
-  listings?: {
-  },
-  purchaseType?: purchaseTypeUnspecified | managedUser | subscription
+  requests: {
+    packageName?: string,
+    latencyTolerance?: PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT,
+    sku?: string
+  }[]
 }
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`inAppProducts.get`
+
+Gets an in-app product, which can be a managed product or a subscription. This method should no longer be used to retrieve subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleplay.api.inAppProducts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
 
 
 
@@ -11475,7 +11475,7 @@ Lists all reviews.
 **Risk:** `read`
 
 ```ts
-await corsair.googleplay.api.reviews.list({ packageName: 'com.example.app', token: 'next-page' });
+await corsair.googleplay.api.reviews.list({ packageName: 'com.android.vending', token: 'next-page' });
 ```
 
 **Input**
@@ -12760,4 +12760,3 @@ await corsair.googleplay.api.users.patch({});
 
 
 ---
-

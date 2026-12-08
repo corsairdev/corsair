@@ -843,10 +843,6 @@ export type GooglePlayEndpointInputs = {
 				| 'OTHER';
 		};
 	};
-	'applications.dataSafety': {
-		packageName: string;
-		body: { safetyLabels: string };
-	};
 	'applications.deviceTierConfigs.create': {
 		allowUnknownDevices?: boolean;
 		packageName: string;
@@ -864,6 +860,10 @@ export type GooglePlayEndpointInputs = {
 		pageSize?: number;
 		packageName: string;
 		pageToken?: string;
+	};
+	'applications.updateDataSafety': {
+		packageName: string;
+		body: { safetyLabels: string };
 	};
 	'basePlans.offers.activate': {
 		basePlanId: string;
@@ -1012,6 +1012,7 @@ export type GooglePlayEndpointInputs = {
 		packageName: string;
 		editId: string;
 	};
+	'edits.create': { packageName: string; body?: Record<string, never> };
 	'edits.delete': { packageName: string; editId: string };
 	'edits.deobfuscationFiles.upload': {
 		packageName: string;
@@ -1138,7 +1139,6 @@ export type GooglePlayEndpointInputs = {
 		language: string;
 		file: { base64: string; contentType?: string };
 	};
-	'edits.insert': { packageName: string; body?: Record<string, never> };
 	'edits.listings.delete': {
 		editId: string;
 		packageName: string;
@@ -1303,20 +1303,7 @@ export type GooglePlayEndpointInputs = {
 		packageName: string;
 		body: { requests: Array<In_androidpublisher_InappproductsUpdateRequest> };
 	};
-	'inAppProducts.delete': {
-		packageName: string;
-		sku: string;
-		latencyTolerance?:
-			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
-			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
-			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
-	};
-	'inAppProducts.deleteMany': {
-		packageName: string;
-		body: { requests: Array<In_androidpublisher_InappproductsDeleteRequest> };
-	};
-	'inAppProducts.get': { sku: string; packageName: string };
-	'inAppProducts.insert': {
+	'inAppProducts.create': {
 		autoConvertMissingPrices?: boolean;
 		packageName: string;
 		body: {
@@ -1335,6 +1322,19 @@ export type GooglePlayEndpointInputs = {
 			purchaseType?: 'purchaseTypeUnspecified' | 'managedUser' | 'subscription';
 		};
 	};
+	'inAppProducts.delete': {
+		packageName: string;
+		sku: string;
+		latencyTolerance?:
+			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED'
+			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE'
+			| 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT';
+	};
+	'inAppProducts.deleteMany': {
+		packageName: string;
+		body: { requests: Array<In_androidpublisher_InappproductsDeleteRequest> };
+	};
+	'inAppProducts.get': { sku: string; packageName: string };
 	'inAppProducts.list': {
 		maxResults?: number;
 		packageName: string;
@@ -3420,10 +3420,10 @@ export type GooglePlayEndpointOutputs = {
 	'appRecovery.list': Out_androidpublisher_ListAppRecoveriesResponse | null;
 	'appSigning.enroll': Out_androidpublisher_EnrollAppResponse | null;
 	'appSigning.rotateKey': Out_androidpublisher_RotateAppSigningKeyResponse | null;
-	'applications.dataSafety': Out_androidpublisher_SafetyLabelsUpdateResponse;
 	'applications.deviceTierConfigs.create': Out_androidpublisher_DeviceTierConfig | null;
 	'applications.deviceTierConfigs.get': Out_androidpublisher_DeviceTierConfig | null;
 	'applications.deviceTierConfigs.list': Out_androidpublisher_ListDeviceTierConfigsResponse | null;
+	'applications.updateDataSafety': Out_androidpublisher_SafetyLabelsUpdateResponse;
 	'basePlans.offers.activate': Out_androidpublisher_SubscriptionOffer | null;
 	'basePlans.offers.batchGet': Out_androidpublisher_BatchGetSubscriptionOffersResponse | null;
 	'basePlans.offers.batchUpdate': Out_androidpublisher_BatchUpdateSubscriptionOffersResponse | null;
@@ -3440,6 +3440,7 @@ export type GooglePlayEndpointOutputs = {
 	'edits.bundles.upload': Out_androidpublisher_Bundle | null;
 	'edits.commit': Out_androidpublisher_AppEdit | null;
 	'edits.countryAvailability.get': Out_androidpublisher_TrackCountryAvailability | null;
+	'edits.create': Out_androidpublisher_AppEdit | null;
 	'edits.delete': { [key: string]: unknown };
 	'edits.deobfuscationFiles.upload': Out_androidpublisher_DeobfuscationFilesUploadResponse | null;
 	'edits.details.get': Out_androidpublisher_AppDetails | null;
@@ -3454,7 +3455,6 @@ export type GooglePlayEndpointOutputs = {
 	'edits.images.deleteAll': Out_androidpublisher_ImagesDeleteAllResponse | null;
 	'edits.images.list': Out_androidpublisher_ImagesListResponse | null;
 	'edits.images.upload': Out_androidpublisher_ImagesUploadResponse | null;
-	'edits.insert': Out_androidpublisher_AppEdit | null;
 	'edits.listings.delete': { [key: string]: unknown };
 	'edits.listings.deleteAll': { [key: string]: unknown };
 	'edits.listings.get': Out_androidpublisher_Listing | null;
@@ -3480,10 +3480,10 @@ export type GooglePlayEndpointOutputs = {
 	'grants.patch': Out_androidpublisher_Grant | null;
 	'inAppProducts.batchGet': Out_androidpublisher_InappproductsBatchGetResponse | null;
 	'inAppProducts.batchUpdate': Out_androidpublisher_InappproductsBatchUpdateResponse | null;
+	'inAppProducts.create': Out_androidpublisher_InAppProduct | null;
 	'inAppProducts.delete': { [key: string]: unknown };
 	'inAppProducts.deleteMany': { [key: string]: unknown };
 	'inAppProducts.get': Out_androidpublisher_InAppProduct | null;
-	'inAppProducts.insert': Out_androidpublisher_InAppProduct | null;
 	'inAppProducts.list': Out_androidpublisher_InappproductsListResponse | null;
 	'inAppProducts.patch': Out_androidpublisher_InAppProduct | null;
 	'inAppProducts.update': Out_androidpublisher_InAppProduct | null;

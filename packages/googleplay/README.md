@@ -12,10 +12,10 @@ pnpm add @corsair-dev/googleplay
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `applications.dataSafety` | `googleplay.api.applications.dataSafety` | `destructive` | Writes the Safety Labels declaration of an app. |
 | `applications.deviceTierConfigs.create` | `googleplay.api.applications.deviceTierConfigs.create` | `write` | Creates a new device tier config for an app. |
 | `applications.deviceTierConfigs.get` | `googleplay.api.applications.deviceTierConfigs.get` | `read` | Returns a particular device tier config. |
 | `applications.deviceTierConfigs.list` | `googleplay.api.applications.deviceTierConfigs.list` | `read` | Returns created device tier configs, ordered by descending creation time. |
+| `applications.updateDataSafety` | `googleplay.api.applications.updateDataSafety` | `destructive` | Writes the Safety Labels declaration of an app. |
 | `appRecovery.addTargeting` | `googleplay.api.appRecovery.addTargeting` | `write` | Incrementally update targeting for a recovery action. Note that only the criteria selected during the creation of recovery action can be expanded. |
 | `appRecovery.cancel` | `googleplay.api.appRecovery.cancel` | `destructive` | Cancel an already executing app recovery action. Note that this action changes status of the recovery action to CANCELED. |
 | `appRecovery.create` | `googleplay.api.appRecovery.create` | `write` | Create an app recovery action with recovery status as DRAFT. Note that this action does not execute the recovery action. |
@@ -39,6 +39,7 @@ pnpm add @corsair-dev/googleplay
 | `edits.bundles.upload` | `googleplay.api.edits.bundles.upload` | `write` | Uploads a new Android App Bundle to this edit. If you are using the Google API client libraries, please increase the timeout of the http request before calling this endpoint (a timeout of 2 minutes is recommended). See [Timeouts and Errors](https://developers.google.com/api-client-library/java/google-api-java-client/errors) for an example in java. |
 | `edits.commit` | `googleplay.api.edits.commit` | `destructive` | Commits an app edit. |
 | `edits.countryAvailability.get` | `googleplay.api.edits.countryAvailability.get` | `read` | Gets country availability. |
+| `edits.create` | `googleplay.api.edits.create` | `write` | Creates a new edit for an app. |
 | `edits.delete` | `googleplay.api.edits.delete` | `destructive` | Deletes an app edit. |
 | `edits.deobfuscationFiles.upload` | `googleplay.api.edits.deobfuscationFiles.upload` | `write` | Uploads a new deobfuscation file and attaches to the specified APK. |
 | `edits.details.get` | `googleplay.api.edits.details.get` | `read` | Gets details of an app. |
@@ -53,7 +54,6 @@ pnpm add @corsair-dev/googleplay
 | `edits.images.deleteAll` | `googleplay.api.edits.images.deleteAll` | `destructive` | Deletes all images for the specified language and image type. Returns an empty response if no images are found. |
 | `edits.images.list` | `googleplay.api.edits.images.list` | `read` | Lists all images. The response may be empty. |
 | `edits.images.upload` | `googleplay.api.edits.images.upload` | `write` | Uploads an image of the specified language and image type, and adds to the edit. |
-| `edits.insert` | `googleplay.api.edits.insert` | `write` | Creates a new edit for an app. |
 | `edits.listings.delete` | `googleplay.api.edits.listings.delete` | `destructive` | Deletes a localized store listing. |
 | `edits.listings.deleteAll` | `googleplay.api.edits.listings.deleteAll` | `destructive` | Deletes all store listings. |
 | `edits.listings.get` | `googleplay.api.edits.listings.get` | `read` | Gets a localized store listing. |
@@ -79,10 +79,10 @@ pnpm add @corsair-dev/googleplay
 | `grants.patch` | `googleplay.api.grants.patch` | `write` | Updates access for the user to the given package. |
 | `inAppProducts.batchGet` | `googleplay.api.inAppProducts.batchGet` | `read` | Reads multiple in-app products, which can be managed products or subscriptions. This method should not be used to retrieve subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information. |
 | `inAppProducts.batchUpdate` | `googleplay.api.inAppProducts.batchUpdate` | `destructive` | Updates or inserts one or more in-app products (managed products or subscriptions). Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput. This method should no longer be used to update subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information. |
+| `inAppProducts.create` | `googleplay.api.inAppProducts.create` | `destructive` | Creates an in-app product (a managed product or a subscription). This method should no longer be used to create subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information. |
 | `inAppProducts.delete` | `googleplay.api.inAppProducts.delete` | `destructive` | Deletes an in-app product (a managed product or a subscription). This method should no longer be used to delete subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information. |
 | `inAppProducts.deleteMany` | `googleplay.api.inAppProducts.deleteMany` | `destructive` | Deletes in-app products (managed products or subscriptions). Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput. This method should not be used to delete subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information. |
 | `inAppProducts.get` | `googleplay.api.inAppProducts.get` | `read` | Gets an in-app product, which can be a managed product or a subscription. This method should no longer be used to retrieve subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information. |
-| `inAppProducts.insert` | `googleplay.api.inAppProducts.insert` | `destructive` | Creates an in-app product (a managed product or a subscription). This method should no longer be used to create subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information. |
 | `inAppProducts.list` | `googleplay.api.inAppProducts.list` | `read` | Lists all in-app products - both managed products and subscriptions. If an app has a large number of in-app products, the response may be paginated. In this case the response field `tokenPagination.nextPageToken` will be set and the caller should provide its value as a `token` request parameter to retrieve the next page. This method should no longer be used to retrieve subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information. |
 | `inAppProducts.patch` | `googleplay.api.inAppProducts.patch` | `destructive` | Patches an in-app product (a managed product or a subscription). This method should no longer be used to update subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information. |
 | `inAppProducts.update` | `googleplay.api.inAppProducts.update` | `destructive` | Updates an in-app product (a managed product or a subscription). This method should no longer be used to update subscriptions. See [this article](https://android-developers.googleblog.com/2023/06/changes-to-google-play-developer-api-june-2023.html) for more information. |

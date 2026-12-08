@@ -123,35 +123,41 @@ function webhook<const Kind extends EventKey>(kind: Kind) {
 		match: (request) => readDelivery(request.body)?.kind === kind,
 		handler: async (ctx, request) => {
 			const delivery = readDelivery(request.payload);
-			const expected =
-				delivery &&
-				(await ctx.options.pubsub?.(
-					ctx.tenantId,
-					delivery.delivery.subscription,
-				));
-			if (
-				!delivery ||
-				delivery.kind !== kind ||
-				!expected ||
-				delivery.delivery.subscription !== expected.subscription
-			) {
+			if (!(delivery && delivery.kind === kind)) {
 				return {
 					success: false,
 					statusCode: 400,
 					error: 'Invalid Google Play notification',
 				};
 			}
-			if (!(await verifyPubSub(request.headers, expected))) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid Pub/Sub identity',
-				};
+			if (!request.hubVerified) {
+				const expected = await ctx.options.pubsub?.(
+					ctx.tenantId,
+					delivery.delivery.subscription,
+				);
+				if (
+					!expected ||
+					delivery.delivery.subscription !== expected.subscription
+				) {
+					return {
+						success: false,
+						statusCode: 400,
+						error: 'Invalid Google Play notification',
+					};
+				}
+				if (!(await verifyPubSub(request.headers, expected))) {
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'Invalid Pub/Sub identity',
+					};
+				}
 			}
 			const { event, delivery: wrapped } = delivery;
 			const { data: _encoded, ...message } = wrapped.message;
 			return {
 				success: true,
+				statusCode: 200,
 				data: outputSchema(kind).parse({
 					...wrapped,
 					message,

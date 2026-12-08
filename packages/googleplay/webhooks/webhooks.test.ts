@@ -105,6 +105,14 @@ describe('Google Play real-time developer notifications', () => {
 				message: { messageId, data },
 				subscription: pubsub.subscription,
 			};
+			const hubContext = { ...ctx, options: {} };
+			await expect(
+				handler.handler(hubContext, {
+					payload,
+					headers: {},
+					hubVerified: true,
+				}),
+			).resolves.toMatchObject({ success: true, statusCode: 200 });
 			const valid = signed();
 			const authorization = { Authorization: `Bearer ${valid}` };
 			expect(
@@ -114,6 +122,7 @@ describe('Google Play real-time developer notifications', () => {
 				await handler.handler(ctx, { payload, headers: authorization }),
 			).toEqual({
 				success: true,
+				statusCode: 200,
 				data: {
 					event: kind,
 					notification: {
