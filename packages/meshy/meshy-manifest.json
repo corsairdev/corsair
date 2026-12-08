@@ -1,0 +1,3661 @@
+{
+  "source": "https://docs.meshy.ai/api/v2/openapi.yaml",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "animations.create",
+      "method": "POST",
+      "path": "/v2/animations",
+      "tag": "Animation",
+      "summary": "Create an Animation task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "rig_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` Rigging task of yours. An unknown rig returns 404 (code `input_task_not_found`); a rig that hasn't succeeded returns 400 (code `input_task_not_ready`), and another task type returns 400 (code `input_task_unsupported`)."
+          },
+          "action_id": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "maximum": 32767,
+            "description": "One animation from the library, by its `action_id` (see animations.listLibrary). An ID that isn't in the library returns 400. The animation's `rig_type` must match the rig; another returns 400. A few library animations can't be applied to some `biped` rigs; those return 400 `This animation is no longer available`."
+          },
+          "action_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32767
+            },
+            "description": "Two to ten library animations, by `action_id`, with no repeats. They're joined into one file, in the order you send them, and each clip in it is named by the animation's `key`, such as `Big_Wave_Hello`. One ID works like `action_id`. Each animation's `rig_type` must match the rig; another returns 400."
+          },
+          "motion_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` Text to Motion or Video to Motion task of yours, to play its clip on the character. The rig must be a `biped`. Use it within 3 days of the motion task finishing: after that its clip is deleted, like other task files, and this returns 404. Enterprise accounts keep their files."
+          },
+          "post_process": {
+            "type": ["object", "null"],
+            "description": "One extra file to make from the animation's FBX, returned in the matching `output` field. With `motion_task_id`, the clip may come back as GLB only; then a `post_process` operation fails the task, and its credits are refunded.",
+            "properties": {
+              "operation_type": {
+                "type": "string",
+                "enum": ["change_fps", "fbx2usdz", "extract_armature"],
+                "description": "`change_fps` makes an FBX at another frame rate (`output.processed_animation_fps_fbx_url`), `fbx2usdz` a USDZ file (`output.processed_usdz_url`), and `extract_armature` an FBX with the skeleton only (`output.processed_armature_fbx_url`). Without it, no extra file is made."
+              },
+              "fps": {
+                "type": "integer",
+                "enum": [24, 25, 30, 60],
+                "default": 30,
+                "description": "The frame rate for `change_fps`."
+              }
+            }
+          }
+        },
+        "required": ["rig_task_id"]
+      },
+      "output": {
+        "$ref": "AnimateTask"
+      }
+    },
+    {
+      "id": "animations.listLibrary",
+      "method": "GET",
+      "path": "/v2/animations/library",
+      "tag": "Animation",
+      "summary": "List library animations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "Animations whose `name` or `key` contains this text, ignoring case.",
+            "x-corsair-in": "query"
+          },
+          "category": {
+            "type": "string",
+            "description": "Animations in this category, an exact match, such as `DailyActions`, `WalkAndRun`, `Fighting`, `BodyMovements` or `Dancing`. An unknown category returns an empty list.",
+            "x-corsair-in": "query"
+          },
+          "sub_category": {
+            "type": "string",
+            "description": "Animations in this subcategory, an exact match, such as `Walking` or `Interacting`. Works without `category`.",
+            "x-corsair-in": "query"
+          },
+          "action_ids": {
+            "type": "string",
+            "description": "Only these animations: up to 200 comma-separated integer IDs, such as `28,92`. Unknown IDs are left out of the response. More than 200 items, or an item that isn't an integer, returns `400`.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "AnimationLibraryEntry"
+        }
+      }
+    },
+    {
+      "id": "balance.get",
+      "method": "GET",
+      "path": "/v2/balance",
+      "tag": "Account",
+      "summary": "Get your credit balance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "Balance"
+      }
+    },
+    {
+      "id": "convert.create",
+      "method": "POST",
+      "path": "/v2/convert",
+      "tag": "Convert",
+      "summary": "Create a Convert task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` task of yours, created with the API, that produced a 3D model, such as Text to 3D, Image to 3D, Remesh, Resize or Retexture. A task with quad topology (such as a `quad` remesh) keeps its quads in OBJ, FBX and Blend; other formats are triangles. Required unless `model_url` is sent. You can also send the `id` of a low-poly model, from `output.low_poly` on an Image to 3D, Multi-Image to 3D, or Text to 3D task. FBX, USDZ, and Blend files keep its normal map."
+          },
+          "model_url": {
+            "type": "string",
+            "description": "The model to convert, as a public http(s) URL or a data URI. Supported formats: `.glb`, `.gltf`, `.obj`, `.fbx` and `.stl`, up to 400 MB from a URL or 100 MB as a `data:` URI. A data URI must hold a GLB or glTF file (`data:model/gltf-binary;base64,...`). A GLB, glTF, FBX, or OBJ file over 100 MB can have at most 10,000,000 faces. Faces are counted as triangles (a quad counts as 2), and a mesh drawn more than once counts once per copy. An FBX file must be binary FBX 7.1 or newer at any size. An ASCII FBX file over 100 MB returns `400`, and a smaller one makes the task fail with `invalid_input`. Over 100 MB, a GLB or glTF file must not use Draco compression. The result keeps the file's size, but not its position: it comes back as one centered mesh, without rigs or animations. To keep a model's exact position, convert a Meshy task with `input_task_id`. Required unless `input_task_id` is sent."
+          },
+          "target_formats": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": ["glb", "obj", "fbx", "stl", "usdz", "blend", "3mf"]
+            },
+            "description": "The formats to produce, at least one. Every format keeps the size of the model it's converted from, except that STL and 3MF files of a model Meshy generated are scaled down to at most 150 mm on the longest side. Uploaded models, and models you resized with `resize_height` or `resize_longest_side`, keep their own size. A scaled-down STL file, and every 3MF file, has its origin at the bottom."
+          }
+        },
+        "required": ["target_formats"]
+      },
+      "output": {
+        "$ref": "ConvertTask"
+      }
+    },
+    {
+      "id": "imageTo3d.create",
+      "method": "POST",
+      "path": "/v2/image-to-3d",
+      "tag": "Image to 3D",
+      "summary": "Create an Image to 3D task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "image_url": {
+            "type": "string",
+            "description": "The image to turn into a model, as a public http(s) URL or a data URI (`data:image/png;base64,...`). JPEG, PNG, or WebP, up to 20 MB and at least 32 pixels on each side and at most 178,956,970 pixels (width x height). Required unless you send `input_task_id`."
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` Text to Image or Image to Image task of yours, created with the API, that produced exactly one image. Its image is used as the input. Multi-view image tasks return `400` here; use them with Multi-Image to 3D. An ID that doesn't match a task of yours returns `404`. Required unless you send `image_url`."
+          },
+          "ai_model": {
+            "type": ["string", "null"],
+            "enum": [
+              "latest",
+              "meshy-standard-latest",
+              "meshy-7.5",
+              "meshy-7.1",
+              "meshy-6",
+              "meshy-6-lite",
+              "meshy-t2.5",
+              "meshy-t2",
+              "meshy-t3-preview",
+              "meshy-smart-topology-latest",
+              null
+            ],
+            "default": "latest",
+            "description": "Pick the model from what the user is making. See the \"Choose by project\" table at https://docs.meshy.ai/api/v2/models.md. For a game asset, a character to rig, or a face-count budget, send `meshy-t2.5` (or `meshy-t2`) with `target_polycount`. The model to use. It's the only model setting on v2. - `latest` (Meshy 7.5), `meshy-7.5`, `meshy-7.1`, `meshy-6`, `meshy-6-lite`. - `meshy-standard-latest`: works like `latest`. - `meshy-t2.5` and `meshy-t2`: Smart Topology, a clean triangle mesh at the face count you set with `target_polycount`. `meshy-t2.5` has sharper detail for game assets. - `meshy-t3-preview`: Meshy T3 Preview, a Smart Topology model that makes a quad mesh by default, or triangles with `topology: triangle`. Not on Multi-Image to 3D. - `meshy-smart-topology-latest`: Meshy T2.5. Its results can change when a new model takes its place; send `meshy-t2.5` for results that don't."
+          },
+          "geometry_resolution": {
+            "type": ["string", "null"],
+            "enum": ["standard", "2k", "4k", null],
+            "default": "standard",
+            "description": "Geometry detail. `2k` adds the Ultra pass, and `4k` adds a super-resolution pass after it. Both need `meshy-7.5`, `meshy-7.1` or `latest`; with another model they return `400`."
+          },
+          "should_texture": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether to generate textures. `false` returns an untextured mesh, and `texture_model` and the other texture fields are ignored."
+          },
+          "texture_model": {
+            "type": "string",
+            "enum": ["meshy-7", "meshy-n1", "meshy-6-lite"],
+            "description": "The model that textures the 3D model, in the same task. Required unless `should_texture` is `false`: a textured request without it returns `400` (`parameter_missing`). Every `ai_model` takes each value, except `meshy-n1` on a `meshy-t3-preview` quad mesh. `meshy-7` makes PBR maps and textures up to 8K. `meshy-n1` makes a 2K base color texture from reference images only: `texture_prompt`, `enable_pbr: true`, `4k` or `8k`, and a `quad` remesh or `meshy-t3-preview` quad mesh return `400` with it, and a generated model over 7,999,999 triangles fails the task. `meshy-6-lite` makes a 2K texture: `4k` and `8k` return `400` with it."
+          },
+          "enable_pbr": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also generate metallic, roughness, and normal maps. `true` with `texture_model: meshy-n1` returns `400`."
+          },
+          "texture_resolution": {
+            "type": ["string", "null"],
+            "enum": ["2k", "4k", "8k", null],
+            "default": "2k",
+            "description": "Base color texture size. `4k` and `8k` need `texture_model: meshy-7`, and return `400` with `meshy-n1` or `meshy-6-lite`. `8k` with `topology: quad` needs `should_remesh: true` or `meshy-t3-preview`, or it returns `400`."
+          },
+          "texture_prompt": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Text that guides the texture, up to 800 characters. Send either `texture_prompt` or `texture_image_url`, not both: sending both returns `400`. Returns `400` with `texture_model: meshy-n1`."
+          },
+          "texture_image_url": {
+            "type": "string",
+            "description": "An image that guides the texture, as a public http(s) URL or a data URI, in the same formats and sizes as `image_url`. Used only when `should_texture` is true. With `texture_model` `meshy-n1`, it's the front view to texture from (the input image when you leave it out)."
+          },
+          "target_formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["glb", "obj", "fbx", "stl", "usdz", "3mf"]
+            },
+            "description": "The files to produce. Only these formats are generated. Leaving it out, or sending `null` or an empty list, gives `[\"glb\"]`. STL and 3MF files are scaled down to at most 150 mm on the longest side; a smaller model keeps its size. A quad mesh keeps its quads in OBJ and FBX; GLB, STL, USDZ and 3MF hold triangles."
+          },
+          "should_remesh": {
+            "type": ["boolean", "null"],
+            "description": "Whether to remesh the model after generation. The default is `true` with `meshy-6-lite` and `false` with every other model. Ignored with Smart Topology models."
+          },
+          "topology": {
+            "type": "string",
+            "enum": ["triangle", "quad"],
+            "description": "Mesh topology of the remeshed model, or of the `meshy-t3-preview` mesh. Defaults to `quad` with `meshy-t3-preview` and `triangle` with every other model. `meshy-t2.5`, `meshy-t2` and `meshy-smart-topology-latest` make triangles only, so `quad` with them returns `400`. A quad mesh with `texture_model` `meshy-n1` also returns `400`."
+          },
+          "decimation_mode": {
+            "type": "integer",
+            "enum": [1, 2, 3, 4],
+            "description": "Adaptive face count, from `1` (ultra) to `4` (low). Replaces `target_polycount` when set. Ignored with Smart Topology models."
+          },
+          "save_pre_remeshed_model": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also keep the GLB from before the remesh, as `output.model_urls.pre_remeshed_glb`. Needs `should_remesh: true`. Ignored with Smart Topology models."
+          },
+          "target_polycount": {
+            "type": ["integer", "null"],
+            "minimum": 100,
+            "maximum": 300000,
+            "description": "For a game asset at a set face count, use a Smart Topology model (`meshy-t2.5` or `meshy-t2`) instead of a remesh of a standard model. Target face count. With a remesh: 100 to 300,000, default 30,000. With `meshy-t2.5` or `meshy-smart-topology-latest`: 100 to 30,000, default 15,000. With `meshy-t2`: 100 to 15,000, default 4,000. With `meshy-t3-preview`: 100 to 15,000 quads, default 7,500, with `topology: quad`; 100 to 30,000, default 15,000, with `topology: triangle`. A value out of the model's range returns `400`."
+          },
+          "auto_polycount": {
+            "type": ["boolean", "null"],
+            "default": false,
+            "description": "Let Meshy choose the face count from the input image, within the model's range. Only with `meshy-t2.5`, `meshy-smart-topology-latest` or `meshy-t3-preview` (a count of quads with `topology: quad`); any other `ai_model`, or `target_polycount` as well, returns `400` (`parameters_conflict`). Without a recommendation the task uses the model's default face count. `output.target_polycount` shows the face count the task used."
+          },
+          "pose_mode": {
+            "type": "string",
+            "enum": ["a-pose", "t-pose"],
+            "description": "Generate a character in a pose. Leave it out for no pose."
+          },
+          "image_enhancement": {
+            "type": ["boolean", "null"],
+            "default": true,
+            "description": "Clean up the input image first. Set it to `false` to keep the image exactly as it is. Ignored with `meshy-6-lite` and Smart Topology models."
+          },
+          "remove_lighting": {
+            "type": ["boolean", "null"],
+            "default": true,
+            "description": "Remove highlights and shadows from the base color texture. Ignored, because the texture models that `texture_model` takes don't use it."
+          },
+          "moderation": {
+            "type": "boolean",
+            "default": false,
+            "description": "Screen the input image, `texture_image_url`, and `texture_prompt` for harmful content before generating. Flagged content returns `400`."
+          },
+          "auto_size": {
+            "type": "boolean",
+            "default": false,
+            "description": "Estimate the object's real-world height and scale the model to it."
+          },
+          "origin_at": {
+            "type": "string",
+            "enum": ["bottom", "center"],
+            "default": "bottom",
+            "description": "Where the origin goes when `auto_size` is true."
+          },
+          "multi_view_thumbnails": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also render front, right, back, and left previews, as `output.thumbnail_urls`. Adds about 5 seconds."
+          },
+          "thumbnail_resolution": {
+            "type": "integer",
+            "enum": [512, 1024],
+            "default": 512,
+            "description": "The width and height, in pixels, of the task's preview images: `512` or `1024`. It applies to `output.thumbnail_url` and to any optional preview you request. Any other value returns `400`."
+          },
+          "add_low_poly": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also make a low-poly model of the result, returned in `output.low_poly`, for 10 more credits, which Meshy refunds if it can't make the low-poly model. Needs Meshy 7.5 (`meshy-7.5`, `latest` or `meshy-standard-latest`, or `ai_model` left out); another model returns 400 (`parameter_invalid_value`, `add_low_poly requires ai_model \"meshy-7.5\"`). On a textured request, `texture_model` `meshy-n1` or `meshy-6-lite` returns 400 (`parameters_conflict`). The low-poly model has UVs and a normal map but no color textures. To color it, send `output.low_poly.id` as `input_task_id` to Retexture. `should_texture`, `should_remesh`, `target_polycount`, `topology`, `target_formats`, `auto_size` and `origin_at` apply only to the main model."
+          },
+          "low_poly_detail": {
+            "type": "string",
+            "enum": ["high", "low"],
+            "default": "low",
+            "description": "How many faces the low-poly model keeps: `high` more, `low` fewer. Defaults to `low`. Neither sets an exact face count. Sending it without `add_low_poly: true` returns 400 (`parameters_conflict`)."
+          },
+          "low_poly_target_formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["glb", "fbx", "usdz"]
+            },
+            "description": "File formats of the low-poly model. `glb` is always included, and repeated values count once. The task succeeds only after every low-poly file is ready, so `fbx` and `usdz` can make it finish later, sometimes by a minute or more. Sending a non-empty list without `add_low_poly: true` returns 400 (`parameters_conflict`)."
+          }
+        }
+      },
+      "output": {
+        "$ref": "ImageTo3DTask"
+      }
+    },
+    {
+      "id": "imageToImage.create",
+      "method": "POST",
+      "path": "/v2/image-to-image",
+      "tag": "Image to Image",
+      "summary": "Create an Image to Image task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "reference_image_urls": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "description": "A public http(s) URL or a base64 data URI (`data:image/png;base64,...`)."
+            },
+            "description": "One to five images to work from, used in order. Each must be a JPEG, PNG or WebP file (read from the content, not the extension) of up to 20 MB (20,000,000 bytes), at least 32 pixels on each side. An image that can't be downloaded or isn't supported returns `400` (code `input_download_failed` or `input_file_invalid`; the message names the image and why). An empty array also returns `400`."
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A SUCCEEDED Text to Image or Image to Image task of yours, created with the API, whose images become the references. Every image it produced is used: one, or up to three for a multi-view task. A task that isn't yours or was deleted returns `404` (code `input_task_not_found`), and one past its retention period returns `404` (code `input_task_expired`); another task type, or a task that hasn't succeeded, returns `400`."
+          },
+          "ai_model": {
+            "type": "string",
+            "enum": [
+              "nano-banana",
+              "nano-banana-2",
+              "nano-banana-2-lite",
+              "nano-banana-2-1",
+              "nano-banana-pro",
+              "gpt-image-2",
+              "gpt-image-2-5-flare",
+              "gpt-image-2-5-sunburst",
+              "gpt-image-2-6-flare",
+              "gpt-image-2-6-sunburst"
+            ],
+            "description": "The image model. `nano-banana-2-1` costs 4 credits per request. `nano-banana-pro` needs a Pro plan or higher (`402` otherwise). `gpt-image-2` is OpenAI GPT Image 2; `gpt-image-2-5-flare` and `gpt-image-2-5-sunburst` are OpenAI GPT Image 2.5; `gpt-image-2-6-flare` and `gpt-image-2-6-sunburst` are OpenAI GPT Image 2.6. Names are case-sensitive; any other value returns `400`."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What to make from the reference images, such as `turn it into a clay figurine`. A prompt of only whitespace returns `400`."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+            "default": "1:1",
+            "description": "The image's shape. The `nano-banana` models take `1:1`, `16:9`, `9:16`, `4:3` and `3:4`; `3:2` and `2:3` return `400` for them. The GPT Image models take all seven. Can't be sent with `generate_multi_view: true` (`400`). The result doesn't follow the shape of the reference images, so set this to match them if you need to."
+          },
+          "background": {
+            "type": "string",
+            "enum": ["transparent", "opaque"],
+            "default": "transparent",
+            "description": "`transparent` removes the background and returns a transparent PNG; `opaque` returns the image with the background it was generated with. Multi-view images always have a transparent background: `opaque` with `generate_multi_view: true` returns `400` (`background cannot be opaque when generate_multi_view is true`)."
+          },
+          "generate_multi_view": {
+            "type": ["boolean", "null"],
+            "default": false,
+            "description": "Generate the subject from the front, the side and the back, returned as separate images with a transparent background in `output.image_urls`: usually three, fewer if the views can't all be separated (the task still succeeds). Leave `aspect_ratio` out when this is `true`, and don't send `background: opaque` with it."
+          }
+        },
+        "required": ["ai_model", "prompt"]
+      },
+      "output": {
+        "$ref": "ImageToImageTask"
+      }
+    },
+    {
+      "id": "modelEdit.create",
+      "method": "POST",
+      "path": "/v2/model-edit",
+      "tag": "Model Edit",
+      "summary": "Create a Model Edit task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` task of yours, created with the API, whose GLB to edit: a Text to 3D preview task (`mode: preview`), an Image to 3D or Multi-Image to 3D task made with `should_texture: false` (`meshy-6` or a Meshy 7 model such as `meshy-7.1` or `latest`), a Remesh task made with `input_task_id` from one of those, if it has no texture, a Repair Printability task, or an earlier Model Edit task. Meshy 6 Lite, Smart Topology (`meshy-t2`, `meshy-t2.5`, `meshy-t3-preview`) and `geometry_resolution: 4k` models, a Text to 3D task made in one call, and tasks of other types return `400` (`input_task_unsupported`); a Relief task returns `403`. Input task files deleted after `expires_at` return `input_task_expired`. Required unless `model_url` is sent."
+          },
+          "model_url": {
+            "type": "string",
+            "description": "The model to edit, as a public http(s) URL whose path ends in `.glb`, or a data URI (`data:model/gltf-binary;base64,...`), up to 400 MB from a URL or 100 MB as a `data:` URI. It must be untextured, watertight, at most 4,000,000 faces and not Draco-compressed; otherwise `400` (`input_file_invalid`). A file over 4,000,000 vertices or 128 MiB of geometry (12 bytes per vertex plus 24 per face) fails the task instead, and the credits are refunded. Required unless `input_task_id` is sent."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600,
+            "description": "The change to make, in one sentence, describing a change of shape such as adding, removing, enlarging or reshaping a part. Over 600 characters returns `400` (`request_invalid`). To change color or material, use Retexture."
+          },
+          "selection_face_indices": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500000,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "The faces to edit, as indices of the GLB's triangles, numbered in this order: the default scene's nodes depth first (a node's own mesh before its children), each `TRIANGLES` primitive in order, its triangles as its index buffer stores them (without an index buffer, every three vertices in order). For a single-mesh model, as Meshy outputs are, face `i` is indices `3i` to `3i + 2` of the index buffer. Order and repeats don't matter. Leave it out to let any part of the model change. More than 500,000 indices, or a negative one, returns `400` (`request_invalid`). An empty array, an index that isn't a face of the model, or a selection that covers no part of the model Meshy can change returns `400` (`parameter_out_of_range`). The task's `input` echoes the array as sent."
+          },
+          "reference_image_urls": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string"
+            },
+            "description": "Up to 5 images of what the change should look like, each a public http(s) URL or a data URI (`data:image/png;base64,...`) of a PNG, JPEG or WebP image of at most 20 MB. More than 5 returns `400` (`request_invalid`)."
+          }
+        },
+        "required": ["prompt"]
+      },
+      "output": {
+        "$ref": "ModelEditTask"
+      }
+    },
+    {
+      "id": "multiImageTo3d.create",
+      "method": "POST",
+      "path": "/v2/multi-image-to-3d",
+      "tag": "Multi-Image to 3D",
+      "summary": "Create a Multi-Image to 3D task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "image_urls": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "description": "A public http(s) URL or a data URI."
+            },
+            "description": "One to four images of the same object, each a public http(s) URL or a data URI (`data:image/png;base64,...`). JPEG, PNG, or WebP, each up to 20 MB and at least 32 pixels on each side and at most 178,956,970 pixels (width x height). Required unless you send `input_task_id`."
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` Text to Image or Image to Image task of yours, created with the API, including multi-view ones. Its images, one to four, are used as the input. An ID that doesn't match a task of yours returns `404`. Required unless you send `image_urls`."
+          },
+          "ai_model": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "meshy-standard-latest",
+              "meshy-7.5",
+              "meshy-7.1",
+              "meshy-6",
+              "meshy-6-lite"
+            ],
+            "default": "latest",
+            "description": "Pick the model from what the user is making. See the \"Choose by project\" table at https://docs.meshy.ai/api/v2/models.md. The model to use: `latest` (Meshy 7.5), `meshy-7.5`, `meshy-7.1`, `meshy-6`, `meshy-6-lite`, or `meshy-standard-latest`, which works like `latest`. Smart Topology models aren't available for Multi-Image to 3D: `meshy-smart-topology-latest` returns `400`."
+          },
+          "geometry_resolution": {
+            "type": ["string", "null"],
+            "enum": ["standard", "2k", "4k", null],
+            "default": "standard",
+            "description": "Geometry detail. `2k` adds the Ultra pass, and `4k` adds a super-resolution pass after it. `2k` needs `meshy-7.5`, `meshy-7.1` or `latest`. `4k` needs `meshy-7.5` or `latest`. With another model they return `400`."
+          },
+          "should_texture": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether to generate textures. `false` returns an untextured mesh, and `texture_model` and the other texture fields are ignored."
+          },
+          "texture_model": {
+            "type": "string",
+            "enum": ["meshy-7", "meshy-n1"],
+            "description": "The model that textures the 3D model, in the same task. Required unless `should_texture` is `false`: a textured request without it returns `400` (`parameter_missing`). Every `ai_model` takes both values, and any other value returns `400`. `meshy-7` makes PBR maps and textures up to 8K. `meshy-n1` makes a 2K base color texture from reference images only: `texture_prompt`, `enable_pbr: true`, `4k` or `8k`, and a `quad` remesh return `400` with it."
+          },
+          "enable_pbr": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also generate metallic, roughness, and normal maps. `true` with `texture_model: meshy-n1` returns `400`."
+          },
+          "texture_resolution": {
+            "type": ["string", "null"],
+            "enum": ["2k", "4k", "8k", null],
+            "default": "2k",
+            "description": "Base color texture size. `4k` and `8k` need `texture_model: meshy-7`, and return `400` with `meshy-n1`. `8k` with `topology: quad` needs `should_remesh: true`, or it returns `400`."
+          },
+          "texture_prompt": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Text that guides the texture, up to 800 characters. Sending it with `texture_image_url` or `texture_image_urls`, or with `texture_model` `meshy-n1`, returns `400`."
+          },
+          "texture_image_url": {
+            "type": "string",
+            "description": "One image that guides the texture, as a public http(s) URL or a data URI, in the same formats and sizes as `image_urls`. Used only when `should_texture` is true. Sending it with `texture_prompt` or `texture_image_urls` returns `400`."
+          },
+          "texture_image_urls": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "description": "A public http(s) URL or a data URI."
+            },
+            "description": "One to four images of the object that guide the texture, in the same formats and sizes as `image_urls`. They can differ from `image_urls`. The first image is the main reference. An empty list, or sending it with `texture_prompt` or `texture_image_url`, returns `400`."
+          },
+          "target_formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["glb", "obj", "fbx", "stl", "usdz", "3mf"]
+            },
+            "description": "The files to produce. Only these formats are generated. Leaving it out, or sending `null` or an empty list, gives `[\"glb\"]`. STL and 3MF files are scaled down to at most 150 mm on the longest side; a smaller model keeps its size."
+          },
+          "should_remesh": {
+            "type": ["boolean", "null"],
+            "description": "Whether to remesh the model after generation. The default is `true` with `meshy-6-lite` and `false` with every other model."
+          },
+          "topology": {
+            "type": "string",
+            "enum": ["triangle", "quad"],
+            "default": "triangle",
+            "description": "Mesh topology of the remeshed model."
+          },
+          "target_polycount": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 300000,
+            "default": 30000,
+            "description": "The face count to aim for when remeshing, from 100 to 300,000."
+          },
+          "decimation_mode": {
+            "type": "integer",
+            "enum": [1, 2, 3, 4],
+            "description": "Adaptive face count, from `1` (ultra) to `4` (low). Replaces `target_polycount` when set."
+          },
+          "save_pre_remeshed_model": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also keep the GLB from before the remesh, as `output.model_urls.pre_remeshed_glb`. Needs `should_remesh: true`."
+          },
+          "pose_mode": {
+            "type": "string",
+            "enum": ["a-pose", "t-pose"],
+            "description": "Generate a character in a pose. Leave it out for no pose."
+          },
+          "image_enhancement": {
+            "type": ["boolean", "null"],
+            "default": true,
+            "description": "Clean up the input images first. Set it to `false` to keep the images exactly as they are. Ignored with `meshy-6-lite`."
+          },
+          "remove_lighting": {
+            "type": ["boolean", "null"],
+            "default": true,
+            "description": "Remove highlights and shadows from the base color texture. Ignored, because the texture models that `texture_model` takes don't use it."
+          },
+          "moderation": {
+            "type": "boolean",
+            "default": false,
+            "description": "Screen the input images, the texture images, and `texture_prompt` for harmful content before generating. Flagged content returns `400`."
+          },
+          "auto_size": {
+            "type": "boolean",
+            "default": false,
+            "description": "Estimate the object's real-world height and scale the model to it."
+          },
+          "origin_at": {
+            "type": "string",
+            "enum": ["bottom", "center"],
+            "default": "bottom",
+            "description": "Where the origin goes when `auto_size` is true."
+          },
+          "multi_view_thumbnails": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also render front, right, back, and left previews, as `output.thumbnail_urls`. Adds about 5 seconds."
+          },
+          "thumbnail_resolution": {
+            "type": "integer",
+            "enum": [512, 1024],
+            "default": 512,
+            "description": "The width and height, in pixels, of the task's preview images: `512` or `1024`. It applies to `output.thumbnail_url` and to any optional preview you request. Any other value returns `400`."
+          },
+          "add_low_poly": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also make a low-poly model of the result, returned in `output.low_poly`, for 10 more credits, which Meshy refunds if it can't make the low-poly model. Needs Meshy 7.5 (`meshy-7.5`, `latest` or `meshy-standard-latest`, or `ai_model` left out); another model returns 400 (`parameter_invalid_value`, `add_low_poly requires ai_model \"meshy-7.5\"`). On a textured request, `texture_model: meshy-n1` returns 400 (`parameters_conflict`). The low-poly model has UVs and a normal map but no color textures. To color it, send `output.low_poly.id` as `input_task_id` to Retexture. `should_texture`, `should_remesh`, `target_polycount`, `topology`, `target_formats`, `auto_size` and `origin_at` apply only to the main model."
+          },
+          "low_poly_detail": {
+            "type": "string",
+            "enum": ["high", "low"],
+            "default": "low",
+            "description": "How many faces the low-poly model keeps: `high` more, `low` fewer. Defaults to `low`. Neither sets an exact face count. Sending it without `add_low_poly: true` returns 400 (`parameters_conflict`)."
+          },
+          "low_poly_target_formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["glb", "fbx", "usdz"]
+            },
+            "description": "File formats of the low-poly model. `glb` is always included, and repeated values count once. The task succeeds only after every low-poly file is ready, so `fbx` and `usdz` can make it finish later, sometimes by a minute or more. Sending a non-empty list without `add_low_poly: true` returns 400 (`parameters_conflict`)."
+          }
+        }
+      },
+      "output": {
+        "$ref": "MultiImageTo3DTask"
+      }
+    },
+    {
+      "id": "print.analyze",
+      "method": "POST",
+      "path": "/v2/print/analyze",
+      "tag": "3D Print",
+      "summary": "Create an Analyze Printability task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A SUCCEEDED task of yours, or a task in a workspace you belong to, made with Meshy 5.3 or a newer Meshy model, including Smart Topology. That covers Text to 3D, Image to 3D, Multi-Image to 3D and Retexture tasks, and Remesh tasks of those. A Repair Printability task works too. A task with no Meshy model behind it, such as Convert, Resize, Multi-Color Print, or a Remesh of an uploaded file, returns `404` (`Printability not available for this model`). An unknown task and someone else's task outside your workspaces both return `404` (code `input_task_not_found`), a bas-relief task returns `403`, and a task that hasn't succeeded returns `400` (code `input_task_not_ready`)."
+          },
+          "model_url": {
+            "type": "string",
+            "description": "The model to analyze, as a public URL whose path ends in `.glb`, `.stl`, `.obj`, `.fbx` or `.gltf`, or a base64 data URI of a GLB or glTF file (`data:model/gltf-binary;base64,...` or `data:model/gltf+json;base64,...`; any other data URI returns `400`), up to 400 MB from a URL, downloaded within 120 seconds, or 100 MB as a `data:` URI. A GLB, glTF, FBX, or OBJ file over 100 MB can have at most 10,000,000 faces. Faces are counted as triangles (a quad counts as 2), and a mesh drawn more than once counts once per copy. Over 100 MB, an FBX file must be binary FBX 7.1 or newer, and a GLB or glTF file must not use Draco compression. A Meshy download URL is signed and stops working at its task's `expires_at`; reading the task again doesn't renew it, so send that task as `input_task_id` or send your own copy."
+          },
+          "printer_type": {
+            "type": "string",
+            "enum": ["fdm", "sla", "full_color"],
+            "default": "fdm",
+            "description": "The printer, which sets the thinnest wall that prints: `fdm` (1.0 mm), `sla` (0.8 mm) or `full_color` (2.0 mm). Any other value returns `400` (`unknown printer type \"<value>\"`)."
+          },
+          "intended_print_height_mm": {
+            "type": ["number", "null"],
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "The print's height in millimeters, rounded to a whole millimeter. Only GLB input has a known up direction (any `input_task_id`, or a `.glb` `model_url`); a height for another `model_url` format returns `400`, so use `intended_print_longest_side_mm` there. A height that puts the model's longest side outside 1 to 1000 mm returns `400`. For a model wider or deeper than it is tall, a height near 1000 mm can fail even though it is within range; to make the longest side close to 1000 mm, use `intended_print_longest_side_mm`. Send this or `intended_print_longest_side_mm`, not both (`400`)."
+          },
+          "intended_print_longest_side_mm": {
+            "type": ["number", "null"],
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "The print's longest side in millimeters, rounded to a whole millimeter, for any input format. Send this or `intended_print_height_mm`, not both (`400`)."
+          }
+        }
+      },
+      "output": {
+        "$ref": "PrintAnalyzeTask"
+      }
+    },
+    {
+      "id": "print.createMultiColor",
+      "method": "POST",
+      "path": "/v2/print/multi-color",
+      "tag": "3D Print",
+      "summary": "Create a Multi-Color Print task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A SUCCEEDED task of yours, created with the API, that produced a 3D model, such as Text to 3D, Image to 3D, Retexture or Remesh. Multi-Color Print reads the task's GLB, which can have at most 8,000,000 faces. A task that isn't yours or doesn't exist returns `404` (code `input_task_not_found`); a bas-relief task returns `403`; a task not created with the API, not succeeded, without a GLB, or whose GLB was deleted returns `400`."
+          },
+          "model_url": {
+            "type": "string",
+            "description": "The model to print, as a public URL of a `.glb` or `.fbx` file, or a base64 data URI of a GLB file (`data:model/gltf-binary;base64,...`), up to 400 MB from a URL or 100 MB as a `data:` URI. An FBX file must be binary FBX 7.1 or newer at any size. An ASCII FBX file over 100 MB returns `400`, and a smaller one makes the task fail with `invalid_input`. A file over 100 MB can have at most 8,000,000 faces, counted as triangles (a quad counts as 2, and a mesh drawn more than once counts once per copy); over 100 MB, a GLB file must not use Draco compression. Any other extension, a file that can't be downloaded, or one that's too large, has too many faces, or has a header that can't be read or is too complex to check returns `400`. The 3MF file keeps the upload's size."
+          },
+          "max_colors": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "default": 4,
+            "description": "The most colors in the printed model."
+          },
+          "style": {
+            "type": "string",
+            "enum": ["realistic", "cartoon"],
+            "default": "realistic",
+            "description": "How colors are placed on the model. `realistic` samples the texture for fine detail and makes a larger file; it needs one base color texture, with UVs, on every part of the model. `cartoon` makes flat, uniform color regions and a smaller file, and also works with vertex colors."
+          },
+          "max_depth": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 6,
+            "default": 4,
+            "description": "How finely the texture is sampled onto the mesh. Higher values keep finer color detail and make a larger file. Only used with `realistic`."
+          },
+          "printer_brand": {
+            "type": "string",
+            "enum": [
+              "bambu",
+              "anycubic",
+              "creality",
+              "flashforge",
+              "snapmaker",
+              "elegoo",
+              "prusa",
+              "qidi",
+              "ankermake"
+            ],
+            "default": "bambu",
+            "description": "The printer brand whose slicer preset is saved in the 3MF, so the file opens with a matching printer, filament and process profile. Each brand uses its default printer with a 0.4 mm nozzle. Left out, the 3MF carries the Bambu Lab preset."
+          }
+        }
+      },
+      "output": {
+        "$ref": "PrintMultiColorTask"
+      }
+    },
+    {
+      "id": "print.repair",
+      "method": "POST",
+      "path": "/v2/print/repair",
+      "tag": "3D Print",
+      "summary": "Create a Repair Printability task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A SUCCEEDED task of yours, created with the API, that has a GLB model, such as Text to 3D, Image to 3D, Remesh or Retexture. An Analyze Printability task works too, if it analyzed a task or a `.glb` or `.obj` file; the repair uses that analysis's printer type and print size unless you send your own, and the defaults if the analysis checked no print size. A task that isn't yours or doesn't exist returns `404` (code `input_task_not_found`); a bas-relief task returns `403`; a task not created with the API, not succeeded, without a GLB, or whose GLB was deleted (code `input_task_expired`) returns `400`."
+          },
+          "model_url": {
+            "type": "string",
+            "description": "The model to repair, as a public URL of a `.glb`, `.stl`, `.obj`, `.fbx` or `.gltf` file, or a base64 data URI of a GLB or glTF file (`data:model/gltf-binary;base64,...`), up to 400 MB from a URL or 100 MB as a `data:` URI. A GLB, glTF, FBX, or OBJ file over 100 MB can have at most 10,000,000 faces. Faces are counted as triangles (a quad counts as 2), and a mesh drawn more than once counts once per copy. Over 100 MB, an FBX file must be binary FBX 7.1 or newer, and a GLB or glTF file must not use Draco compression. An `.fbx` data URI returns `400`: send an `.fbx` as a URL. A Meshy download URL is signed and stops working at its task's `expires_at`; reading the task again doesn't renew it, so send that task as `input_task_id` or send your own copy."
+          },
+          "thumbnail_resolution": {
+            "type": "integer",
+            "enum": [512, 1024],
+            "default": 512,
+            "description": "The width and height, in pixels, of the task's preview images: `512` or `1024`. It applies to `output.thumbnail_url` and to any optional preview you request. Any other value returns `400`."
+          },
+          "printer_type": {
+            "type": "string",
+            "enum": ["fdm", "sla", "full_color"],
+            "default": "fdm",
+            "description": "The printer, which sets the thinnest wall that prints: `fdm` (1.0 mm), `sla` (0.8 mm) or `full_color` (2.0 mm). Any other value returns `400` (`unknown printer type \"<value>\"`)."
+          },
+          "intended_print_height_mm": {
+            "type": ["number", "null"],
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "The print's height in millimeters, rounded to a whole millimeter. Only GLB input has a known up direction (any `input_task_id`, or a `.glb` `model_url`); a height for another `model_url` format returns `400`, so use `intended_print_longest_side_mm` there. A height that puts the input task's longest side outside 1 to 1000 mm returns `400`. For a model wider or deeper than it is tall, a height near 1000 mm can fail even though it is within range; to make the longest side close to 1000 mm, use `intended_print_longest_side_mm`. Send this or `intended_print_longest_side_mm`, not both (`400`)."
+          },
+          "intended_print_longest_side_mm": {
+            "type": ["number", "null"],
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "The print's longest side in millimeters, rounded to a whole millimeter, for any input format. Send this or `intended_print_height_mm`, not both (`400`)."
+          }
+        }
+      },
+      "output": {
+        "$ref": "PrintRepairTask"
+      }
+    },
+    {
+      "id": "print.split",
+      "method": "POST",
+      "path": "/v2/print/split",
+      "tag": "3D Print",
+      "summary": "Create an Auto Split task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A SUCCEEDED task of yours whose model to split: Image to 3D, Multi-Image to 3D, Text to 3D (a preview, refine, or one-call task), or a Retexture, Remesh, Convert or Resize of one of those. The model must be generated with Meshy 6 or Meshy 7, including `meshy-6-lite`. Smart Topology models return `400`, and so does a Retexture, Remesh, Convert or Resize of an uploaded model: pass the generation task instead. A low-poly model from `add_low_poly`, or a task made from one, returns `400` too. It can have at most 8,000,000 faces. A textured model is accepted; its texture stays on the parts only with `keep_texture: true`. A task that isn't yours or doesn't exist returns `404` (code `input_task_not_found`); a bas-relief task returns `403`."
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["auto", "by_parts", "by_color"],
+            "default": "auto",
+            "description": "How to divide the model. `auto`: Meshy chooses the cuts. `by_parts`: cut into the parts you name in `prompt`, such as head, torso and legs. `by_color`: cut along the color regions you name in `prompt`; the regions come from the image the model was generated from, so the input must come from Image to 3D or Multi-Image to 3D (the first image is used), else `400`."
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 600,
+            "description": "The parts to split into, in any language, such as `head, torso, left arm, right arm, legs`. Required when `mode` is `by_parts` or `by_color` (`400` if missing or blank); not used with `auto`, though the 600-character limit still applies. Name 1 to 10 parts. If the parts you name don't cover the whole model, the rest becomes one more part, which counts toward the 10. A prompt that asks for no split or names more than 10 parts returns `400`. If Meshy can't find any part in the prompt, it splits the model into the parts it identifies in the model's reference image instead, in the same mode, still charges the task, and sets `prompt_ignored: true`; with no reference image, or fewer than 2 parts found in it, the request returns `400` (`Could not understand the split description`). Nothing is charged for a `400`. A prompt blocked by content moderation returns `403`. Prompts are limited to 12 per minute per user, shared with splits made in the Meshy web app (`429`)."
+          },
+          "target_formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["glb", "obj", "fbx", "stl", "usdz", "blend", "3mf"]
+            },
+            "description": "The formats to export, in addition to `glb`, which always comes back. Duplicates are dropped. In `3mf`, each part is its own object, ready for a slicer. `stl` can't hold separate objects, so it fuses the parts into one solid. An STL or 3MF file longer than 150 mm on its longest side is scaled down to 150 mm; a smaller model keeps its size."
+          },
+          "layout": {
+            "type": "string",
+            "enum": ["assembled", "on_plate"],
+            "default": "assembled",
+            "description": "How the parts are arranged in every file and in the preview. `assembled`: the parts stay where they were in the model. `on_plate`: the parts are laid flat and spread out on a build plate, ready to slice; an `obj` file in this layout is Z-up, in millimeters, and also scaled to at most 150 mm on its longest side."
+          },
+          "keep_texture": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether to keep the input model's texture on the parts. `true` gives every part the input's texture and lists the maps in `output.texture_urls`; `glb`, `fbx`, `usdz` and `blend` hold it, an `obj` comes with an `mtl`, and `stl` and `3mf` hold geometry only. It takes about twice as long, and the credit cost doesn't change. An untextured input splits as with `false`. If Meshy can't keep the texture, the task fails with `task_error.code` `textured_split_refused`. `false` gives each part a flat color."
+          },
+          "connectors": {
+            "type": "boolean",
+            "default": false,
+            "description": "Add mortise-and-tenon connectors at each cut so the printed parts fit together. If Meshy can't place them, the split still succeeds without them, and the response doesn't say so."
+          },
+          "connector_type": {
+            "type": "string",
+            "enum": ["cube", "cylinder"],
+            "default": "cube",
+            "description": "The connector's shape. Only used when `connectors` is `true`."
+          },
+          "connector_size": {
+            "type": ["number", "null"],
+            "minimum": 0.1,
+            "maximum": 0.8,
+            "default": 0.5,
+            "description": "The connector's size, as a fraction of the widest circle that fits in the cut face. Only used when `connectors` is `true`, but checked even when it is `false`."
+          },
+          "connector_height": {
+            "type": ["number", "null"],
+            "minimum": 0.1,
+            "maximum": 0.8,
+            "default": 0.1,
+            "description": "How far the connector sticks out of the cut, in the model's own units (those of the `glb`). Only used when `connectors` is `true`, but checked even when it is `false`."
+          }
+        },
+        "required": ["input_task_id"]
+      },
+      "output": {
+        "$ref": "PrintSplitTask"
+      }
+    },
+    {
+      "id": "relief.create",
+      "method": "POST",
+      "path": "/v2/relief",
+      "tag": "3D Print",
+      "summary": "Create a Relief task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "image_url": {
+            "type": "string",
+            "description": "The photo to turn into a relief, as a public http(s) URL or a data URI (`data:image/png;base64,...`). JPG, JPEG, PNG, or WebP, up to 20 MB and at least 32 x 32 pixels, with the longer side at most about 16 times the shorter side; any other image returns `400`. Transparent areas are filled with black."
+          },
+          "variant": {
+            "type": "string",
+            "enum": ["high", "low"],
+            "default": "low",
+            "description": "The relief style; it shapes the depth map and sets the default `carving_depth_mm`. `high`: deeper carving, for 3D-printed pieces. `low`: shallow carving, for laser engraving, CNC carving and thin plaques. Any other non-empty value returns `400`."
+          },
+          "should_generate_model": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether to build the relief model. `false` makes the depth map only, with `model_urls` `{}` and `thumbnail_url` `null`. The geometry parameters are still checked, but unused. It doesn't change the credit cost."
+          },
+          "size_mm": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 250,
+            "default": 60,
+            "description": "The length of the photo's longer side on the model, measured flat before any bend, in millimeters. With `remove_base`, the model can be smaller."
+          },
+          "carving_mode": {
+            "type": "string",
+            "enum": ["emboss", "engrave"],
+            "default": "emboss",
+            "description": "`emboss`: the nearer parts of the photo stand out. `engrave`: the depth is inverted, so the nearer parts are cut in. The depth map is the same in both modes."
+          },
+          "carving_depth_mm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "How deep the relief is carved, in millimeters. Defaults to `6` for `high` and `3` for `low`. With `remove_base` `true`, `0` leaves an empty model; the task still succeeds and is charged."
+          },
+          "remove_base": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether to cut away the background below `removal_threshold` and build no base plate."
+          },
+          "removal_threshold": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1,
+            "default": 0.01,
+            "description": "The depth below which `remove_base` cuts the background away, where the depth map runs from `0` to `1`. Only used when `remove_base` is `true`, but checked even when it is `false`. A high value can cut away the whole relief and leave an empty model; the task still succeeds and is charged."
+          },
+          "base_thickness_mm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "The thickness of the base plate, from `0.1` to `10` millimeters. Defaults to `1`, or `0` with `remove_base` `true`. With `remove_base` `true`, leave it out or send `0`; any other value returns `400`."
+          },
+          "bend_mode": {
+            "type": "string",
+            "enum": ["off", "convex", "concave"],
+            "default": "off",
+            "description": "Whether to bend the relief. `off`: flat. `convex`: the front bulges outward. `concave`: the front curves inward."
+          },
+          "bend_axis": {
+            "type": "string",
+            "enum": ["xz", "yz"],
+            "default": "xz",
+            "description": "Which edges the bend curls. `xz`: the left and right edges. `yz`: the top and bottom edges. Only used when `bend_mode` isn't `off`, but checked even when it is `off`."
+          },
+          "bend_angle": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360,
+            "default": 60,
+            "description": "The arc the bend spans, in degrees. Below `1`, the relief stays flat. Only used when `bend_mode` isn't `off`, but checked even when it is `off`."
+          },
+          "mesh_resolution": {
+            "type": "integer",
+            "minimum": 512,
+            "maximum": 2048,
+            "default": 1024,
+            "description": "The number of mesh points along the photo's longer side. A higher value keeps finer detail and makes larger files. At the default `1024`, the GLB file is about 40 to 50 MB and the STL file about 80 to 105 MB, and a square photo gives the larger sizes; at `2048`, about 150 MB and 300 MB. A bend makes them larger, and the STL file can reach about 800 MB at `2048`."
+          },
+          "target_formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["glb", "obj", "fbx", "stl", "usdz", "3mf"]
+            },
+            "description": "The file formats to generate and return in `model_urls`; listing fewer can shorten the task. An `obj` comes with an `mtl`. STL and 3MF files keep the relief's real size."
+          },
+          "color_mapping": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether to color the model with the photo. The GLB, OBJ, FBX, and USDZ files carry color. STL and 3MF files stay white. The texture is returned in `output.texture_urls`."
+          }
+        },
+        "required": ["image_url"]
+      },
+      "output": {
+        "$ref": "ReliefTask"
+      }
+    },
+    {
+      "id": "remesh.create",
+      "method": "POST",
+      "path": "/v2/remesh",
+      "tag": "Remesh",
+      "summary": "Create a Remesh task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` task of yours, created with the API, that produced a 3D model, such as Text to 3D, Image to 3D, Retexture or another Remesh. Remesh reads the task's GLB. Required unless `model_url` is sent. You can also send the `id` of a low-poly model, from `output.low_poly` on an Image to 3D, Multi-Image to 3D, or Text to 3D task. A task made with Meshy T3 Preview (Image to 3D, or a Text to 3D preview, refine or one-call task), or a Retexture task that kept its quads, returns `400` (`input_task_unsupported`)."
+          },
+          "model_url": {
+            "type": "string",
+            "description": "The model to remesh, as a public http(s) URL or a data URI. Supported formats: `.glb`, `.gltf`, `.obj`, `.fbx` and `.stl`, up to 400 MB from a URL or 100 MB as a `data:` URI. A data URI must hold a GLB or glTF file (`data:model/gltf-binary;base64,...`). A GLB, glTF, FBX, or OBJ file over 100 MB can have at most 10,000,000 faces. Faces are counted as triangles (a quad counts as 2), and a mesh drawn more than once counts once per copy. An FBX file must be binary FBX 7.1 or newer at any size. An ASCII FBX file over 100 MB returns `400`, and a smaller one makes the task fail with `invalid_input`. Over 100 MB, a GLB or glTF file must not use Draco compression. The result keeps the file's size, but not its position: it comes back as one centered mesh, without rigs, animations, or morph targets. Required unless `input_task_id` is sent."
+          },
+          "topology": {
+            "type": "string",
+            "enum": ["triangle", "quad"],
+            "default": "triangle",
+            "description": "The face type of the new mesh. GLB files store triangles only, so a `quad` mesh is saved in a GLB with each quad split into two triangles. To keep the quads, add `obj` or `fbx` to `target_formats`."
+          },
+          "target_polycount": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 300000,
+            "default": 30000,
+            "description": "The face count to aim for."
+          },
+          "decimation_mode": {
+            "type": "integer",
+            "enum": [1, 2, 3, 4],
+            "description": "Adaptive face count, from `1` (ultra) to `4` (low): the face count follows the model's surface area. Replaces `target_polycount` when set."
+          },
+          "target_formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["glb", "obj", "fbx", "stl", "usdz", "blend", "3mf"]
+            },
+            "description": "The files to produce. Only these formats are generated. Leaving it out, or sending `null` or an empty list, gives `[\"glb\"]`. A `quad` mesh keeps its quads in OBJ and FBX files. STL and 3MF files of a model Meshy generated are scaled down to at most 150 mm on the longest side; uploaded and resized models keep their own size."
+          },
+          "thumbnail_resolution": {
+            "type": "integer",
+            "enum": [512, 1024],
+            "default": 512,
+            "description": "The width and height, in pixels, of the task's preview images: `512` or `1024`. It applies to `output.thumbnail_url` and to any optional preview you request. Any other value returns `400`."
+          }
+        }
+      },
+      "output": {
+        "$ref": "RemeshTask"
+      }
+    },
+    {
+      "id": "resize.create",
+      "method": "POST",
+      "path": "/v2/resize",
+      "tag": "Resize",
+      "summary": "Create a Resize task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` task of yours, created with the API, that produced a 3D model, such as Text to 3D, Image to 3D, Remesh or Retexture. Resize returns a GLB. A quad model (such as a `quad` remesh) is resized with it, so a Convert of the Resize task keeps the quads. Required unless `model_url` is sent."
+          },
+          "model_url": {
+            "type": "string",
+            "description": "The model to resize, as a public http(s) URL or a data URI. Supported formats: `.glb`, `.gltf`, `.obj`, `.fbx` and `.stl`, up to 400 MB from a URL or 100 MB as a `data:` URI. A data URI must hold a GLB or glTF file (`data:model/gltf-binary;base64,...`). A GLB, glTF, FBX, or OBJ file over 100 MB can have at most 10,000,000 faces. Faces are counted as triangles (a quad counts as 2), and a mesh drawn more than once counts once per copy. An FBX file must be binary FBX 7.1 or newer at any size. An ASCII FBX file over 100 MB returns `400`, and a smaller one makes the task fail with `invalid_input`. Over 100 MB, a GLB or glTF file must not use Draco compression. The result has the same format as the file, except that `.gltf` files and data URIs come back as GLB. Tasks that take the Resize task as `input_task_id` use the resized model. Required unless `input_task_id` is sent."
+          },
+          "resize_height": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "The model's new height in meters."
+          },
+          "resize_longest_side": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "The new length of the model's longest side in meters: the largest of its bounding-box width, height and depth, such as the arm span of a character in a T-pose."
+          },
+          "auto_size": {
+            "type": "boolean",
+            "default": false,
+            "description": "Estimate the object's real-world height and scale the model to it. If no estimate can be made, the task still succeeds without resizing."
+          },
+          "origin_at": {
+            "type": "string",
+            "enum": ["bottom", "center"],
+            "default": "bottom",
+            "description": "Where the origin goes. Sent without a size, it moves only the origin and the model keeps its size (a `model_url` file its own size). The default applies only with a size."
+          }
+        }
+      },
+      "output": {
+        "$ref": "ResizeTask"
+      }
+    },
+    {
+      "id": "retexture.create",
+      "method": "POST",
+      "path": "/v2/retexture",
+      "tag": "Retexture",
+      "summary": "Create a Retexture task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` task you created with the API that produced a 3D model, such as Text to 3D, Image to 3D, Remesh, or another Retexture. Its GLB is the model to texture. An ID that doesn't match a task of yours returns `404`. Required unless you send `model_url`. For a Meshy T3 Preview quad mesh, `meshy-n1` returns `400` (`input_task_unsupported`), and the other texture models keep the quads in OBJ and FBX files. You can also send the `id` of a low-poly model, from `output.low_poly` on an Image to 3D, Multi-Image to 3D, or Text to 3D task. Meshy keeps its UV layout and normal map, whatever `uv_mode` says. It generates PBR maps whatever `enable_pbr` says, except with `meshy-n1`, which makes a base color texture only."
+          },
+          "model_url": {
+            "type": "string",
+            "description": "The model to texture, as a public http(s) URL or a data URI. Supported formats: `.glb`, `.gltf`, `.obj`, `.fbx`, and `.stl`, up to 400 MB from a URL or 100 MB as a `data:` URI. A data URI must hold a GLB or glTF file (`data:model/gltf-binary;base64,...`). A GLB, glTF, FBX, or OBJ file over 100 MB can have at most 10,000,000 faces. Faces are counted as triangles (a quad counts as 2), and a mesh drawn more than once counts once per copy. An FBX file must be binary FBX 7.1 or newer at any size. An ASCII FBX file over 100 MB returns `400`, and a smaller one makes the task fail with `invalid_input`. Over 100 MB, a GLB or glTF file must not use Draco compression. The result keeps the file's size, but not its position: it comes back as one centered mesh, without rigs or animations. Required unless you send `input_task_id`."
+          },
+          "texture_prompt": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Text that describes the new texture, up to 800 characters. A prompt of only spaces counts as not sent."
+          },
+          "texture_image_url": {
+            "type": "string",
+            "description": "An image whose style the texture follows, as a public http(s) URL or a data URI (`data:image/png;base64,...`). JPEG, PNG, or WebP, up to 20 MB and at least 32 pixels on each side."
+          },
+          "multiview_image_urls": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "description": "A public http(s) URL or a data URI."
+            },
+            "description": "One to four reference images of the same object, in the same formats and sizes as `texture_image_url`. The first image is the main reference. Needs `texture_model` `meshy-7` or `meshy-n1`: `meshy-6-lite` returns `400`. An empty list returns `400`."
+          },
+          "texture_model": {
+            "type": "string",
+            "enum": ["meshy-7", "meshy-n1", "meshy-6-lite"],
+            "description": "The model that generates the texture. A request without it, or with any other value, returns `400`. `meshy-7` makes PBR maps and textures up to 8K. `meshy-n1` makes a 2K base color texture from images only, for 3D models of up to 7,999,999 faces (counted as triangles, so a quad counts as 2). With `meshy-n1`, sending `texture_prompt`, `enable_pbr: true`, or a `texture_resolution` of `4k` or `8k` returns `400`. `meshy-6-lite` makes a 2K texture."
+          },
+          "uv_mode": {
+            "type": "string",
+            "enum": ["auto", "preserve", "regenerate"],
+            "default": "auto",
+            "description": "How to handle the model's UV layout. `auto` keeps the model's UVs when they're usable and generates new ones otherwise. `preserve` keeps the model's UVs; if they all fit in a box smaller than 5% of the UV square, the task fails with `model_insufficient_uv`. `regenerate` always generates new UVs. A model with no UVs gets new ones in every mode. With `input_task_id` and kept UVs, the mesh keeps its size and position; otherwise it keeps its size but is re-centered."
+          },
+          "enable_pbr": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also generate metallic, roughness, and normal maps. `true` with `meshy-n1` returns `400`."
+          },
+          "texture_resolution": {
+            "type": ["string", "null"],
+            "enum": ["2k", "4k", "8k", null],
+            "default": "2k",
+            "description": "Base color texture size. `4k` and `8k` aren't available with `meshy-6-lite` or `meshy-n1` and return `400`."
+          },
+          "remove_lighting": {
+            "type": ["boolean", "null"],
+            "default": true,
+            "description": "Remove highlights and shadows from the base color texture. Ignored, because the texture models that `texture_model` takes don't use it."
+          },
+          "target_formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["glb", "obj", "fbx", "stl", "usdz", "3mf"]
+            },
+            "description": "The files to produce. Only these formats are generated. Leaving it out, or sending `null` or an empty list, gives `[\"glb\"]`. STL and 3MF files of a model Meshy generated are scaled down to at most 150 mm on the longest side; uploaded and resized models keep their own size."
+          },
+          "thumbnail_resolution": {
+            "type": "integer",
+            "enum": [512, 1024],
+            "default": 512,
+            "description": "The width and height, in pixels, of the task's preview images: `512` or `1024`. It applies to `output.thumbnail_url` and to any optional preview you request. Any other value returns `400`."
+          }
+        },
+        "required": ["texture_model"]
+      },
+      "output": {
+        "$ref": "RetextureTask"
+      }
+    },
+    {
+      "id": "rigging.check",
+      "method": "POST",
+      "path": "/v2/rigging/check",
+      "tag": "Rigging Check",
+      "summary": "Create a Rigging Check task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` task of yours, created with the API, that produced a 3D model with a preview image, such as Text to 3D, Image to 3D, Remesh or Retexture. A task that isn't yours or doesn't exist returns 400 (code `input_task_not_found`). A task that hasn't succeeded returns 400 (code `input_task_not_ready`). One with no preview image, such as Convert, returns 404 (code `input_task_unsupported`), as does one whose files were deleted (code `input_task_expired`)."
+          }
+        },
+        "required": ["input_task_id"]
+      },
+      "output": {
+        "$ref": "RiggingCheckTask"
+      }
+    },
+    {
+      "id": "rigging.create",
+      "method": "POST",
+      "path": "/v2/rigging",
+      "tag": "Rigging",
+      "summary": "Create a Rigging task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` task of yours, created with the API, that produced a 3D model with a preview image, such as Text to 3D, Image to 3D, Remesh or Retexture. A task that isn't yours or doesn't exist returns 400 (code `input_task_not_found`). A task that hasn't succeeded returns 400 (code `input_task_not_ready`). One with no preview image, such as Convert, or Resize without `auto_size`, returns 404 (code `input_task_unsupported`), as does one whose files were deleted (code `input_task_expired`). The model can have at most 380,000 triangles (a quad counts as 2); if it has more, run Remesh with a `target_polycount` of 300,000 or less (150,000 or less with quad `topology`) first. A Meshy T3 Preview quad mesh keeps its quads in the rigged FBX file. Required unless `model_url` is sent. You can also send the `id` of a low-poly model, from `output.low_poly` on an Image to 3D, Multi-Image to 3D, or Text to 3D task."
+          },
+          "model_url": {
+            "type": "string",
+            "description": "The character to rig, as a public URL whose path ends in `.glb`, or a data URI of a GLB file, up to 400 MB from a URL or 100 MB as a `data:` URI. The model can have at most 380,000 triangles (a quad counts as 2), and a model with more returns `400`; run Remesh with a `target_polycount` of 300,000 or less (150,000 or less with quad `topology`) first. A file over 100 MB with more than 10,000,000 faces also returns `400`. Faces are counted as triangles, and a mesh drawn more than once counts once per copy. A GLB over 100 MB must not use Draco compression. The character must face +Z, the glTF forward direction; one that faces another axis can get a wrong skeleton even when the task succeeds, or its task can fail. Required unless `input_task_id` is sent."
+          },
+          "animation_type": {
+            "type": "string",
+            "enum": ["biped", "quadruped"],
+            "default": "biped",
+            "description": "The kind of character to rig, `biped` (a humanoid) or `quadruped` (a four-legged animal). A quadruped rig takes no `skeleton_template` or `include_fingers` set to `true` (each returns 400 `parameters_conflict`)."
+          },
+          "height_meters": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The model's height in meters. Meshy scales the rigged model to this height. Without it, or with 0, the model keeps its own size. A negative value returns 400."
+          },
+          "skeleton_template": {
+            "type": "string",
+            "enum": [
+              "meshyrig",
+              "mixamo",
+              "ue5_mannequin",
+              "max_biped",
+              "unity_humanoid",
+              "maya_human_ik",
+              "blender_rigify_basic_human",
+              "cc5_hd_neutral_base",
+              "daz_genesis9"
+            ],
+            "default": "mixamo",
+            "description": "The skeleton for the rigged character. If the model can't be rigged on it, the task fails. Animation tasks follow the rig's skeleton. Biped rigs only; a quadruped rig with it returns 400."
+          },
+          "include_fingers": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether to add finger bones to the character's hands. A quadruped rig or a quad-topology input task returns 400."
+          }
+        }
+      },
+      "output": {
+        "$ref": "RigTask"
+      }
+    },
+    {
+      "id": "tasks.delete",
+      "method": "DELETE",
+      "path": "/v2/tasks/{id}",
+      "tag": "Tasks",
+      "summary": "Delete a task",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The task ID from the create response.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "tasks.get",
+      "method": "GET",
+      "path": "/v2/tasks/{id}",
+      "tag": "Tasks",
+      "summary": "Get a task",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The task ID from the create response.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Task"
+      }
+    },
+    {
+      "id": "tasks.list",
+      "method": "GET",
+      "path": "/v2/tasks",
+      "tag": "Tasks",
+      "summary": "List tasks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "TaskType",
+            "description": "Only tasks of this type. `text-to-3d` matches all three Text to 3D types (`text-to-3d`, `text-to-3d-preview` and `text-to-3d-refine`). Leave it out to include every type. An unknown value returns `400` with the list of valid values.",
+            "x-corsair-in": "query"
+          },
+          "page_num": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "default": 1,
+            "description": "The page to return, from 1 to 255. `0` means the first page.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "default": 10,
+            "description": "Items per page, up to 100. A larger value, up to 255, returns 100 items, and `0` means the default.",
+            "x-corsair-in": "query"
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": ["-created_at", "+created_at"],
+            "default": "-created_at",
+            "description": "`-created_at` (newest first) or `+created_at` (oldest first). In a URL, encode `+` as `%2B`; otherwise it is read as a space and returns `400`.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "TaskList"
+      }
+    },
+    {
+      "id": "textTo3d.create",
+      "method": "POST",
+      "path": "/v2/text-to-3d",
+      "tag": "Text to 3D",
+      "summary": "Create a Text to 3D task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "should_texture": {
+            "type": ["boolean", "null"],
+            "default": true,
+            "description": "One-call tasks: `true` for a textured model, `false` for the mesh only. With `false`, `texture_model` and the other texture fields are ignored. Ignored with `mode`."
+          },
+          "texture_model": {
+            "type": "string",
+            "enum": ["meshy-7", "meshy-n1", "meshy-6-lite"],
+            "description": "The texture model of a one-call task. Required unless `should_texture` is `false`, and ignored with `mode` (a refine picks its texture model with `ai_model`). Every `ai_model` takes each value, except `meshy-n1` on a `meshy-t3-preview` quad mesh. `meshy-7` makes PBR maps and textures up to 8K. `meshy-n1` makes a 2K base color texture from reference images only: `texture_prompt`, `enable_pbr: true`, `4k` or `8k`, and a quad mesh (a `quad` remesh or a `meshy-t3-preview` quad mesh) return `400` with it, and with `meshy-6` or `meshy-6-lite` it needs `texture_image_url`. `meshy-6-lite` makes a 2K texture: `4k` and `8k` return `400` with it."
+          },
+          "mode": {
+            "type": "string",
+            "deprecated": true,
+            "enum": ["preview", "refine"],
+            "description": "Deprecated: stops working on March 15, 2027. Leave it out to make the model in one call. Send it without `should_texture` for a two-step task: `preview` makes an untextured mesh, and `refine` textures a preview's mesh."
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "What to make, up to 800 characters. Required for one-call and preview tasks. A refine ignores it and uses its preview's prompt."
+          },
+          "preview_task_id": {
+            "type": "string",
+            "description": "Required for a refine: the `id` of a `SUCCEEDED` preview task of yours. Any other ID, such as a one-call task, a teammate's preview or a deleted preview, returns `400`."
+          },
+          "ai_model": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "meshy-7.5",
+              "meshy-7.1",
+              "meshy-6",
+              "meshy-6-lite",
+              "meshy-t2.5",
+              "meshy-t2",
+              "meshy-t3-preview",
+              "meshy-standard-latest",
+              "meshy-smart-topology-latest"
+            ],
+            "default": "latest",
+            "description": "Pick the model from what the user is making. See the \"Choose by project\" table at https://docs.meshy.ai/api/v2/models.md. For a game asset, a character to rig, or a face-count budget, send `meshy-t2.5` (or `meshy-t2`) with `target_polycount`. The model to use: - `latest` (Meshy 7.5), `meshy-7.5`, `meshy-7.1`, `meshy-6`, `meshy-6-lite`. - `meshy-standard-latest`: works like `latest`. - `meshy-t2.5` and `meshy-t2`: Smart Topology, a clean triangle mesh at the face count you set with `target_polycount`. `meshy-t2.5` has sharper detail for game assets. - `meshy-t3-preview`: Meshy T3 Preview, a Smart Topology model that makes a quad mesh by default, or triangles with `topology: triangle`. - `meshy-smart-topology-latest`: Meshy T2.5. Its results can change when a new model takes its place; send `meshy-t2.5` for results that don't. The `latest` default applies to one-call and preview tasks. On a refine, leave it out to texture with the model that matches the preview; a Smart Topology preview is then textured with Meshy 7. On a refine, `ai_model` picks the texture model only, because the mesh comes from the preview. It takes `meshy-7`, `latest` (the newest texture model, now Meshy 7), `meshy-6`, `meshy-6-lite` and `meshy-n1`. `meshy-7.5` and `meshy-7.1` are also accepted, and texture with Meshy 7. Meshy ignores `texture_model` on a refine. A `meshy-t2`, `meshy-t2.5` or triangle `meshy-t3-preview` preview has no Meshy 6 Lite texturing: a refine of one with `meshy-6-lite` textures with Meshy 6, so with `enable_pbr: true` it also returns an emission map. A `meshy-6-lite` refine of a Meshy 6, Meshy 6 Lite or Meshy 7 preview returns none, and neither does a refine of a Smart Topology preview that doesn't set `ai_model`. A refine of a `meshy-t3-preview` quad preview keeps its quads in OBJ and FBX. Leave `ai_model` out or send `meshy-7`. `meshy-6`, `meshy-6-lite` and `meshy-n1` would drop the quads, so they return `400` (`input_task_unsupported`). A refine also takes `meshy-n1`, which this list leaves out because a one-call or preview task with it returns `400`. It makes a 2K base color texture from `texture_image_url`, or from the reference image a `meshy-7.5`, `meshy-7.1` or `latest` preview stores. Any other preview returns `400` unless you send `texture_image_url`. With `meshy-n1`, `texture_prompt`, `enable_pbr: true`, `remove_lighting: true`, `texture_resolution` `4k` or `8k`, a quad preview (a `meshy-t3-preview` quad mesh, or one remeshed to quads), and a preview of more than 7,999,999 triangles return `400`. A one-call task with `meshy-7` returns `400`: send `meshy-7.1`."
+          },
+          "model_type": {
+            "type": "string",
+            "deprecated": true,
+            "enum": ["standard", "smart-topology"],
+            "description": "Leave it out: `ai_model` picks the model. Still accepted for backward compatibility: `standard`, or `smart-topology` with a Smart Topology `ai_model`. With `smart-topology` and no `ai_model`, the model `meshy-smart-topology-latest` points to (Meshy T2.5) is used. `standard` with a Smart Topology `ai_model`, or `smart-topology` with any other `ai_model`, returns `400`. One-call and preview tasks only."
+          },
+          "geometry_resolution": {
+            "type": ["string", "null"],
+            "enum": ["standard", "2k", "4k", null],
+            "default": "standard",
+            "description": "Geometry detail. `2k` adds the Ultra pass, and `4k` adds a super-resolution pass after it. Both need `meshy-7.5`, `meshy-7.1` or `latest`; another model returns `400`. One-call and preview tasks only: a refine returns `400` for any value, `standard` included."
+          },
+          "should_remesh": {
+            "type": ["boolean", "null"],
+            "description": "Whether to remesh the mesh after generation. Defaults to `true` for `meshy-6-lite` and `false` for every other model. `decimation_mode` applies only when the remesh runs, and `topology` when the remesh runs or with `meshy-t3-preview`. One-call and preview tasks only. Ignored with Smart Topology."
+          },
+          "topology": {
+            "type": "string",
+            "enum": ["triangle", "quad"],
+            "description": "The faces of the remeshed model, or of the `meshy-t3-preview` mesh: `triangle` or `quad`. Defaults to `quad` with `meshy-t3-preview` and `triangle` with every other model. A standard model ignores it without a remesh. `meshy-t2.5`, `meshy-t2` and `meshy-smart-topology-latest` make triangles only, so `quad` with them returns `400`. A quad mesh with `texture_model` `meshy-n1` also returns `400`. One-call and preview tasks only."
+          },
+          "decimation_mode": {
+            "type": "integer",
+            "enum": [1, 2, 3, 4],
+            "description": "Adaptive face count for the remesh, from `1` (ultra) to `4` (low). Replaces `target_polycount` when set. One-call and preview tasks only. Ignored with Smart Topology."
+          },
+          "target_polycount": {
+            "type": ["integer", "null"],
+            "minimum": 100,
+            "maximum": 300000,
+            "description": "For a game asset at a set face count, use a Smart Topology model (`meshy-t2.5` or `meshy-t2`) instead of a remesh of a standard model. Target face count. With a remesh: 100 to 300,000, default 30,000. With `meshy-t2.5` or `meshy-smart-topology-latest`: 100 to 30,000, default 15,000. With `meshy-t2`: 100 to 15,000, default 4,000. With `meshy-t3-preview`: 100 to 15,000 quads, default 7,500, with `topology: quad`; 100 to 30,000, default 15,000, with `topology: triangle`. A value out of the model's range returns `400`. One-call and preview tasks only."
+          },
+          "pose_mode": {
+            "type": "string",
+            "enum": ["a-pose", "t-pose"],
+            "description": "Generate a character in a pose. Leave it out for no pose. One-call and preview tasks only."
+          },
+          "texture_prompt": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Text that guides the texture, up to 800 characters. Refine and textured one-call tasks. Send it or `texture_image_url`, not both: both returns `400`."
+          },
+          "texture_image_url": {
+            "type": "string",
+            "description": "An image that guides the texture, as a public URL or a data URI (`data:image/png;base64,...`). JPEG, PNG or WebP, up to 20 MB and at least 32 pixels on each side and at most 178,956,970 pixels (width x height). Refine and textured one-call tasks. Send it or `texture_prompt`, not both: both returns `400`."
+          },
+          "enable_pbr": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also generate metallic, roughness, and normal maps. Refine and textured one-call tasks."
+          },
+          "texture_resolution": {
+            "type": ["string", "null"],
+            "enum": ["2k", "4k", "8k", null],
+            "default": "2k",
+            "description": "Base color texture size. `4k` and `8k` aren't available with `meshy-6-lite` (`400`). `8k` on a `quad` mesh that wasn't remeshed returns `400`, except on a `meshy-t3-preview` quad mesh. Refine and textured one-call tasks; a preview returns `400` for any value."
+          },
+          "remove_lighting": {
+            "type": ["boolean", "null"],
+            "default": true,
+            "description": "Remove highlights and shadows from the base color texture. Applies to `meshy-6`, is ignored with Meshy 7 (`latest`, `meshy-7.5`, `meshy-7.1`) and Smart Topology models, and returns `400` with `meshy-6-lite` for any value. Refine and textured one-call tasks."
+          },
+          "target_formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["glb", "obj", "fbx", "stl", "usdz", "3mf"]
+            },
+            "description": "The files to produce. Unlike other v2 endpoints, Text to 3D produces every format but `3mf` by default, and doesn't apply the 150 mm print cap: STL files keep the model's size, and a `3mf` file is scaled to 75 mm tall. A quad mesh keeps its quads in OBJ and FBX; GLB, STL, USDZ and 3MF hold triangles."
+          },
+          "alpha_thumbnail": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also render a preview with a transparent background, as `output.alpha_thumbnail_url`."
+          },
+          "thumbnail_resolution": {
+            "type": "integer",
+            "enum": [512, 1024],
+            "default": 512,
+            "description": "The width and height, in pixels, of the task's preview images: `512` or `1024`. It applies to `output.thumbnail_url` and to any optional preview you request. Any other value returns `400`."
+          },
+          "moderation": {
+            "type": "boolean",
+            "default": false,
+            "description": "Screen `prompt`, `texture_prompt`, and `texture_image_url` for harmful content before generating. Flagged input returns `400`."
+          },
+          "auto_size": {
+            "type": "boolean",
+            "default": false,
+            "description": "Estimate the object's real-world height and scale the model to it."
+          },
+          "origin_at": {
+            "type": "string",
+            "enum": ["bottom", "center"],
+            "default": "bottom",
+            "description": "Where the origin goes when `auto_size` is `true`."
+          },
+          "add_low_poly": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also make a low-poly model of the result, returned in `output.low_poly`, for 10 more credits, which Meshy refunds if it can't make the low-poly model. One-call and preview tasks only: a refine with it returns 400 (`parameter_invalid_value`, `add_low_poly is not supported for mode=refine`). Needs Meshy 7.5 (`meshy-7.5`, `latest` or `meshy-standard-latest`, or `ai_model` left out); another model returns 400 (`parameter_invalid_value`, `add_low_poly requires ai_model \"meshy-7.5\"`). On a textured one-call task, `texture_model` `meshy-n1` or `meshy-6-lite` returns 400 (`parameters_conflict`). The low-poly model has UVs and a normal map but no color textures. To color it, send `output.low_poly.id` as `input_task_id` to Retexture. `should_texture`, `should_remesh`, `target_polycount`, `topology`, `target_formats`, `auto_size` and `origin_at` apply only to the main model."
+          },
+          "low_poly_detail": {
+            "type": "string",
+            "enum": ["high", "low"],
+            "default": "low",
+            "description": "How many faces the low-poly model keeps: `high` more, `low` fewer. Defaults to `low`. Neither sets an exact face count. Sending it without `add_low_poly: true` returns 400 (`parameters_conflict`)."
+          },
+          "low_poly_target_formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["glb", "fbx", "usdz"]
+            },
+            "description": "File formats of the low-poly model. `glb` is always included, and repeated values count once. The task succeeds only after every low-poly file is ready, so `fbx` and `usdz` can make it finish later, sometimes by a minute or more. Sending a non-empty list without `add_low_poly: true` returns 400 (`parameters_conflict`)."
+          }
+        }
+      },
+      "output": {
+        "$ref": "TextTo3DCreated"
+      }
+    },
+    {
+      "id": "textToImage.create",
+      "method": "POST",
+      "path": "/v2/text-to-image",
+      "tag": "Text to Image",
+      "summary": "Create a Text to Image task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "ai_model": {
+            "type": "string",
+            "enum": [
+              "nano-banana",
+              "nano-banana-2",
+              "nano-banana-2-lite",
+              "nano-banana-2-1",
+              "nano-banana-pro",
+              "gpt-image-2",
+              "gpt-image-2-5-flare",
+              "gpt-image-2-5-sunburst",
+              "gpt-image-2-6-flare",
+              "gpt-image-2-6-sunburst"
+            ],
+            "description": "The image model. `nano-banana-2-1` costs 4 credits per request. `nano-banana-pro` needs a Pro plan or higher (`402` otherwise). `gpt-image-2` is OpenAI GPT Image 2; `gpt-image-2-5-flare` and `gpt-image-2-5-sunburst` are OpenAI GPT Image 2.5; `gpt-image-2-6-flare` and `gpt-image-2-6-sunburst` are OpenAI GPT Image 2.6. Names are case-sensitive; any other value returns `400`."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A description of the image to generate. A prompt of only whitespace returns `400`."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+            "default": "1:1",
+            "description": "The image's shape. The `nano-banana` models take `1:1`, `16:9`, `9:16`, `4:3` and `3:4`; `3:2` and `2:3` return `400` for them. The GPT Image models take all seven. Can't be sent with `generate_multi_view: true` (`400`). With `pose_mode`, a `nano-banana` model always makes a `3:4` image, whatever this says."
+          },
+          "background": {
+            "type": "string",
+            "enum": ["transparent", "opaque"],
+            "default": "transparent",
+            "description": "`transparent` removes the background and returns a transparent PNG; `opaque` returns the image with the background it was generated with. Multi-view images always have a transparent background: `opaque` with `generate_multi_view: true` returns `400` (`background cannot be opaque when generate_multi_view is true`)."
+          },
+          "generate_multi_view": {
+            "type": ["boolean", "null"],
+            "default": false,
+            "description": "Generate the subject from the front, the side and the back, returned as separate images with a transparent background in `output.image_urls`: usually three, fewer if the views can't all be separated (the task still succeeds). Leave `aspect_ratio` out when this is `true`, and don't send `background: opaque` with it."
+          },
+          "pose_mode": {
+            "type": "string",
+            "enum": ["a-pose", "t-pose"],
+            "description": "Generate a character standing in an A pose or a T pose. Leave it out for no pose. With any `nano-banana` model the image is always `3:4`, whatever `aspect_ratio` says; the GPT Image models keep your `aspect_ratio`. `nano-banana` then runs on `nano-banana-pro`, so a pose with `nano-banana` or `nano-banana-pro` needs a Pro plan or higher (`402` otherwise)."
+          }
+        },
+        "required": ["ai_model", "prompt"]
+      },
+      "output": {
+        "$ref": "TextToImageTask"
+      }
+    },
+    {
+      "id": "textToMotion.create",
+      "method": "POST",
+      "path": "/v2/text-to-motion",
+      "tag": "Text to Motion",
+      "summary": "Create a Text to Motion task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "The motion to generate, up to 400 characters, such as `A person waves with the right hand, then takes a bow`. A prompt of only spaces returns 400 `prompt must not be empty`. Prompts in other languages are translated to English."
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 10,
+            "description": "The clip length in seconds, from 2 to 10 in steps of 0.5, such as `3` or `4.5`. Other values return 400 `duration must be between 2 and 10 seconds in 0.5 second steps`."
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["prime", "swift"],
+            "default": "prime",
+            "description": "The motion model: `prime` returns an FBX clip, and `swift` returns a BVH clip. The two modes cost different amounts."
+          }
+        },
+        "required": ["prompt", "duration"]
+      },
+      "output": {
+        "$ref": "TextToMotionTask"
+      }
+    },
+    {
+      "id": "usage.listTasks",
+      "method": "GET",
+      "path": "/v2/usage/tasks",
+      "tag": "Account",
+      "summary": "List usage records",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_time": {
+            "type": "string",
+            "description": "The start of the window, as an RFC 3339 timestamp such as `2026-09-01T00:00:00Z`. Tasks created at or after this time are included. Defaults to 30 days before `end_time`. The window can span at most 366 days. In a URL, encode the `+` of an offset such as `+08:00` as `%2B`, or use `Z`.",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "The end of the window, as an RFC 3339 timestamp. Tasks created before this time are included. Defaults to now. Must be after `start_time`.",
+            "x-corsair-in": "query"
+          },
+          "endpoints": {
+            "type": "string",
+            "description": "A comma-separated list of the endpoints to include, by the same names as the `type` values (see `TaskType`), for example `text-to-3d,image-to-3d`. `text-to-3d` covers preview, refine and one-call Text to 3D tasks. Leave it out to include every endpoint. An unknown name returns `400`.",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["SUCCEEDED", "FAILED"],
+            "description": "Only tasks that finished with this status. Leave it out to include both.",
+            "x-corsair-in": "query"
+          },
+          "page_num": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "default": 1,
+            "description": "The page to return, from 1 to 255. `0` means the first page.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "default": 10,
+            "description": "Items per page, up to 100. A larger value, up to 255, returns 100 items, and `0` means the default.",
+            "x-corsair-in": "query"
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": ["-created_at", "+created_at"],
+            "default": "-created_at",
+            "description": "`-created_at` (newest first) or `+created_at` (oldest first). In a URL, encode `+` as `%2B`; otherwise it is read as a space and returns `400`.",
+            "x-corsair-in": "query"
+          },
+          "sources": {
+            "type": "string",
+            "default": "api",
+            "description": "A comma-separated list of where the tasks came from: `api` (tasks created through the API, with an API key, from Meshy CLI or MCP, or from another app signed in with a Meshy account), `web` (Meshy's own apps, such as the web app, the mobile apps and the browser extension) and `agent` (Meshy's AI agent, on the web or in the desktop app). Each task belongs to one source. With `web` or `agent`, `endpoints` returns `400`. Desktop Agent LLM and search charges aren't included. An unknown or empty value returns `400`.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "UsageList"
+      }
+    },
+    {
+      "id": "uvUnwrap.create",
+      "method": "POST",
+      "path": "/v2/uv-unwrap",
+      "tag": "UV Unwrap",
+      "summary": "Create a UV Unwrap task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "input_task_id": {
+            "type": "string",
+            "description": "A `SUCCEEDED` task of yours, created with the API, that produced a 3D model, such as Text to 3D, Image to 3D or Remesh. UV Unwrap reads the task's GLB. Required unless `model_url` is sent. A Meshy T3 Preview quad mesh returns `400` (`input_task_unsupported`), because UV Unwrap would triangulate its quads."
+          },
+          "model_url": {
+            "type": "string",
+            "description": "The model to unwrap, as a public http(s) URL whose path ends in `.glb`, or a data URI (`data:model/gltf-binary;base64,...`), up to 400 MB from a URL or 100 MB as a `data:` URI. A GLB over 100 MB must not use Draco compression. Only GLB files are supported; to unwrap another format, run Convert to GLB first and pass that task's `id` as `input_task_id`. Required unless `input_task_id` is sent."
+          }
+        }
+      },
+      "output": {
+        "$ref": "UVUnwrapTask"
+      }
+    },
+    {
+      "id": "videoToMotion.create",
+      "method": "POST",
+      "path": "/v2/video-to-motion",
+      "tag": "Video to Motion",
+      "summary": "Create a Video to Motion task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Meshy-Metadata",
+            "x-corsair-name": "X-Meshy-Metadata"
+          },
+          "video_url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The video, as a public http(s) URL or a base64 data URI such as `data:video/mp4;base64,...` (media type `video/*` or `application/octet-stream`), of at most 200 MB (200,000,000 bytes) either way. It must be an MP4, MOV or AVI file with H.264, HEVC, MPEG-4 or Motion JPEG video, 2 to 60 seconds long, at 24 to 120 frames per second, with each side 300 to 4096 pixels, showing a person moving (best: one person starting from standing, with their whole body in the frame, fitted clothing in distinct colors, and a plain, evenly lit background). A video that can't be downloaded returns 400 (code `input_download_failed`); one outside these limits returns 400 (code `input_file_invalid`). The task's `input.video_url` echoes the URL, or a data URI's header as `data:video/mp4;base64,[omitted]`."
+          }
+        },
+        "required": ["video_url"]
+      },
+      "output": {
+        "$ref": "VideoToMotionTask"
+      }
+    }
+  ],
+  "definitions": {
+    "AnimateOutput": {
+      "type": "object",
+      "description": "The `output` of an Animation task. A file that wasn't produced is `null`.",
+      "properties": {
+        "animation_glb_url": {
+          "type": ["string", "null"],
+          "description": "The animated character as a GLB file."
+        },
+        "animation_fbx_url": {
+          "type": ["string", "null"],
+          "description": "The animated character as an FBX file."
+        },
+        "processed_usdz_url": {
+          "type": ["string", "null"],
+          "description": "The animation as a USDZ file, after the `fbx2usdz` operation. `null` otherwise."
+        },
+        "processed_armature_fbx_url": {
+          "type": ["string", "null"],
+          "description": "The skeleton and its animation without the mesh, after the `extract_armature` operation. `null` otherwise."
+        },
+        "processed_animation_fps_fbx_url": {
+          "type": ["string", "null"],
+          "description": "The FBX at the requested frame rate, after the `change_fps` operation. `null` otherwise."
+        }
+      },
+      "required": [
+        "animation_glb_url",
+        "animation_fbx_url",
+        "processed_usdz_url",
+        "processed_armature_fbx_url",
+        "processed_animation_fps_fbx_url"
+      ]
+    },
+    "AnimateTask": {
+      "description": "An Animation task (`type` is `animate`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["animate"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "AnimateOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "AnimationLibraryEntry": {
+      "type": "object",
+      "description": "One animation in the library.",
+      "properties": {
+        "action_id": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The ID to send as `action_id` or in `action_ids` when you create an Animation task. Stable and unique, but not contiguous."
+        },
+        "name": {
+          "type": "string",
+          "description": "The animation's display name. Not unique; use `action_id` or `key` as the identity."
+        },
+        "key": {
+          "type": "string",
+          "description": "The animation's unique key, such as `Big_Wave_Hello`."
+        },
+        "category": {
+          "type": "string",
+          "description": "The animation's category, such as `DailyActions`. For a `quadruped` animation, an animal, such as `dog`."
+        },
+        "sub_category": {
+          "type": "string",
+          "description": "The animation's subcategory, such as `Interacting`."
+        },
+        "preview_url": {
+          "type": "string",
+          "description": "An animated GIF preview."
+        },
+        "rig_type": {
+          "type": "string",
+          "enum": ["biped", "quadruped"],
+          "description": "The kind of rig the animation plays on. A rig takes only animations of its own type."
+        }
+      },
+      "required": [
+        "action_id",
+        "name",
+        "key",
+        "category",
+        "sub_category",
+        "preview_url",
+        "rig_type"
+      ]
+    },
+    "Balance": {
+      "type": "object",
+      "description": "A credit balance.",
+      "properties": {
+        "balance": {
+          "type": "integer",
+          "description": "The credits you can spend right now. Usually `monthly_credits` plus `permanent_credits`; lower when a member credit limit or an Enterprise workspace credit limit applies to you. An API key credit limit isn't counted here."
+        },
+        "monthly_credits": {
+          "type": "integer",
+          "description": "Credits from your plan's monthly allowance. Unused ones are cleared at the next monthly refresh, at `monthly_resets_at`."
+        },
+        "permanent_credits": {
+          "type": "integer",
+          "description": "Credits that don't expire, such as purchased credit packs and rewards."
+        },
+        "monthly_resets_at": {
+          "type": ["integer", "null"],
+          "description": "The next monthly refresh, in Unix milliseconds. `null` when the account has no refresh date. On an account that doesn't refresh monthly, it can be a time in the past."
+        }
+      },
+      "required": [
+        "balance",
+        "monthly_credits",
+        "permanent_credits",
+        "monthly_resets_at"
+      ]
+    },
+    "ConvertTask": {
+      "description": "A Convert task (`type` is `convert`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["convert"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "MeshOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ImageGenOutput": {
+      "type": "object",
+      "description": "The `output` of a Text to Image or Image to Image task.",
+      "properties": {
+        "image_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Links to the generated images. Never `null`."
+        }
+      },
+      "required": ["image_urls"]
+    },
+    "ImageTo3DOutput": {
+      "type": "object",
+      "description": "The `output` of an Image to 3D or Multi-Image to 3D task.",
+      "properties": {
+        "model_urls": {
+          "$ref": "ModelURLs"
+        },
+        "thumbnail_url": {
+          "type": ["string", "null"],
+          "description": "A PNG preview of the model with a transparent background, or `null` if none was rendered."
+        },
+        "thumbnail_urls": {
+          "description": "Previews from four sides, or `null` unless the request set `multi_view_thumbnails`.",
+          "oneOf": [
+            {
+              "$ref": "ThumbnailURLs"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "texture_urls": {
+          "$ref": "TextureURLs"
+        },
+        "target_polycount": {
+          "type": "integer",
+          "description": "The face count a Smart Topology task (`meshy-t2`, `meshy-t2.5` or `meshy-t3-preview`) generated at - the one sent, the one `auto_polycount` picked, or the model default. A `meshy-t3-preview` quad task counts quads. Omitted for other tasks."
+        },
+        "low_poly": {
+          "description": "The low-poly model. Present only when the request sent `add_low_poly: true` and the task is `SUCCEEDED`, and then always an object; read its `status`. Absent after the low-poly model is deleted on its own.",
+          "allOf": [
+            {
+              "$ref": "LowPoly"
+            }
+          ]
+        }
+      },
+      "required": [
+        "model_urls",
+        "thumbnail_url",
+        "thumbnail_urls",
+        "texture_urls"
+      ]
+    },
+    "ImageTo3DTask": {
+      "description": "An Image to 3D task (`type` is `image-to-3d`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["image-to-3d"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "ImageTo3DOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ImageToImageTask": {
+      "description": "An Image to Image task (`type` is `image-to-image`), single image or multi-view.",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["image-to-image"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "ImageGenOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "LowPoly": {
+      "type": "object",
+      "description": "The low-poly model of a task created with `add_low_poly: true`. When Meshy can't make it, the task still succeeds, `status` is `FAILED`, `id`, `model_urls` and `thumbnail_url` are `null`, and Meshy refunds its 10 credits, so the task's `consumed_credits` leaves them out. Send `id` as `input_task_id` to other endpoints, such as Retexture, rather than the file URLs. tasks.get with it returns a task with `consumed_credits` 0 and no `output.low_poly`. It isn't listed by tasks.list, has no webhook of its own, and is deleted with its task. Deleting it on its own makes `id` return 404 and removes `output.low_poly` from the task, which stays `SUCCEEDED`; the low-poly credits aren't refunded.",
+      "properties": {
+        "id": {
+          "type": ["string", "null"],
+          "description": "The low-poly model's task ID, or `null` when `status` is `FAILED`."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SUCCEEDED", "FAILED"]
+        },
+        "model_urls": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Download URLs keyed by format, `glb` plus each format in `low_poly_target_formats`, or `null` when `status` is `FAILED`."
+        },
+        "thumbnail_url": {
+          "type": ["string", "null"],
+          "description": "An untextured preview image of the detailed model's shape, or `null` when `status` is `FAILED` or Meshy has no preview image for it."
+        },
+        "task_error": {
+          "description": "Why Meshy couldn't make the low-poly model, or `null` unless `status` is `FAILED`.",
+          "oneOf": [
+            {
+              "$ref": "TaskError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["id", "status", "model_urls", "thumbnail_url", "task_error"]
+    },
+    "MeshOutput": {
+      "type": "object",
+      "description": "The `output` of a Convert or Resize task. These tasks have no preview image. `texture_urls` lists the input task's texture maps (empty for `model_url`), and a textured `obj` comes with an `mtl`.",
+      "properties": {
+        "model_urls": {
+          "$ref": "ModelURLs"
+        },
+        "texture_urls": {
+          "$ref": "TextureURLs"
+        }
+      },
+      "required": ["model_urls", "texture_urls"]
+    },
+    "Model3DOutput": {
+      "type": "object",
+      "description": "The `output` of a Retexture or Remesh task.",
+      "properties": {
+        "model_urls": {
+          "$ref": "ModelURLs"
+        },
+        "thumbnail_url": {
+          "type": ["string", "null"],
+          "description": "A PNG preview of the model with a transparent background, or `null` if none was rendered."
+        },
+        "texture_urls": {
+          "$ref": "TextureURLs"
+        }
+      },
+      "required": ["model_urls", "thumbnail_url", "texture_urls"]
+    },
+    "ModelEditTask": {
+      "description": "A Model Edit task (`type` is `model-edit`). Its `output.model_urls` has one untextured `glb`, whose faces are numbered anew.",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["model-edit"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "ModelWithThumbnailOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ModelOnlyOutput": {
+      "type": "object",
+      "description": "The `output` of a Multi-Color Print task. It has no preview image.",
+      "properties": {
+        "model_urls": {
+          "$ref": "ModelURLs"
+        }
+      },
+      "required": ["model_urls"]
+    },
+    "ModelURLs": {
+      "type": "object",
+      "description": "Signed links to the model files, keyed by format. Only formats the task produced are keys; a format it didn't produce is absent, never `null`. Links stop working at the task's `expires_at`.",
+      "properties": {
+        "glb": {
+          "type": "string"
+        },
+        "fbx": {
+          "type": "string"
+        },
+        "gltf": {
+          "type": "string"
+        },
+        "usdz": {
+          "type": "string"
+        },
+        "obj": {
+          "type": "string"
+        },
+        "mtl": {
+          "type": "string",
+          "description": "The material file of a textured `obj`."
+        },
+        "vox": {
+          "type": "string"
+        },
+        "blend": {
+          "type": "string"
+        },
+        "stl": {
+          "type": "string"
+        },
+        "3mf": {
+          "type": "string"
+        },
+        "pre_remeshed_glb": {
+          "type": "string",
+          "description": "The model before remeshing, when the request asked to keep it."
+        }
+      }
+    },
+    "ModelWithThumbnailOutput": {
+      "type": "object",
+      "description": "The `output` of a UV Unwrap or Model Edit task.",
+      "properties": {
+        "model_urls": {
+          "$ref": "ModelURLs"
+        },
+        "thumbnail_url": {
+          "type": ["string", "null"],
+          "description": "A preview image of the model, or `null` if none was rendered."
+        }
+      },
+      "required": ["model_urls", "thumbnail_url"]
+    },
+    "MultiImageTo3DTask": {
+      "description": "A Multi-Image to 3D task (`type` is `multi-image-to-3d`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["multi-image-to-3d"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "ImageTo3DOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "PrintAnalyzeOutput": {
+      "type": "object",
+      "description": "The `output` of an Analyze Printability task. It has no file links.",
+      "properties": {
+        "printability": {
+          "description": "The verdict, or `null` if there is none.",
+          "oneOf": [
+            {
+              "$ref": "PrintAnalyzeOutputPrintability"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["printability"]
+    },
+    "PrintAnalyzeOutputMetrics": {
+      "type": "object",
+      "description": "The mesh measurements behind a printability verdict.",
+      "properties": {
+        "is_watertight": {
+          "type": "boolean",
+          "description": "Whether the model is a closed surface."
+        },
+        "volume": {
+          "type": "number",
+          "description": "The model's volume, in its own units cubed."
+        },
+        "non_manifold_edges": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The number of non-manifold edges."
+        },
+        "degenerate_faces": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The number of degenerate faces."
+        },
+        "holes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The number of holes."
+        }
+      },
+      "required": [
+        "is_watertight",
+        "volume",
+        "non_manifold_edges",
+        "degenerate_faces",
+        "holes"
+      ]
+    },
+    "PrintAnalyzeOutputPrintability": {
+      "type": "object",
+      "description": "A printability verdict. Every key is always present, except that a task created on v1 without a printer type or print size has no `intended_print` or `thin_walls`.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["healthy", "warning", "error", "unknown"],
+          "description": "The verdict, or `unknown` when the model couldn't be evaluated. It's the worse of the mesh checks and `thin_walls.status`."
+        },
+        "issue_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "`error_count` plus `warning_count`."
+        },
+        "error_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many checks failed."
+        },
+        "warning_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many checks warned."
+        },
+        "metrics": {
+          "description": "The measurements, or `null` if they couldn't be computed.",
+          "oneOf": [
+            {
+              "$ref": "PrintAnalyzeOutputMetrics"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intended_print": {
+          "$ref": "PrintIntendedPrint"
+        },
+        "thin_walls": {
+          "$ref": "PrintAnalyzeOutputThinWalls"
+        },
+        "evaluated_at": {
+          "type": ["integer", "null"],
+          "description": "When the model was evaluated, in Unix milliseconds, or `null` if unknown. For a result Meshy already had, the time of that earlier evaluation."
+        }
+      },
+      "required": [
+        "status",
+        "issue_count",
+        "error_count",
+        "warning_count",
+        "metrics",
+        "evaluated_at"
+      ]
+    },
+    "PrintAnalyzeOutputThinWalls": {
+      "type": "object",
+      "description": "The wall-thickness reading at the requested print size.",
+      "properties": {
+        "thin_area_ratio": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The share of the surface thinner than `wall_thickness_mm`, from 0 to 1, or `null` if it couldn't be measured."
+        },
+        "has_thin_walls": {
+          "type": ["boolean", "null"],
+          "description": "`true` if any spot is thinner, even a sharp corner on a model that prints fine, so go by `status`. `null` if it couldn't be measured."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["healthy", "error", "unknown"],
+          "description": "`healthy` up to a ratio of 0.05, `error` above it, `unknown` if it couldn't be measured."
+        }
+      },
+      "required": ["thin_area_ratio", "has_thin_walls", "status"]
+    },
+    "PrintAnalyzeTask": {
+      "description": "An Analyze Printability task (`type` is `print-analyze`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["print-analyze"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "PrintAnalyzeOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "PrintIntendedPrint": {
+      "type": "object",
+      "description": "The print Meshy checked, in millimeters: the one the request described, or the default. Every key is always present, `null` where the value isn't known yet. It describes a measurement, not a change: the model keeps its size.",
+      "properties": {
+        "printer_type": {
+          "type": "string",
+          "enum": ["fdm", "sla", "full_color"],
+          "description": "The printer type the request named or implied."
+        },
+        "height_mm": {
+          "type": ["number", "null"],
+          "description": "The print height you asked for, or `null` when you sized it by its longest side."
+        },
+        "longest_side_mm": {
+          "type": ["number", "null"],
+          "description": "The print's longest side. When you sized it by height, `null` until the model has been measured."
+        },
+        "wall_thickness_mm": {
+          "type": "number",
+          "description": "The thinnest wall that prints on `printer_type`. Set by Meshy, never by the request."
+        },
+        "dimensions_mm": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "The print's `[width, depth, height]` in millimeters, or `null` until the model has been measured and for inputs other than GLB."
+        }
+      },
+      "required": [
+        "printer_type",
+        "height_mm",
+        "longest_side_mm",
+        "wall_thickness_mm",
+        "dimensions_mm"
+      ]
+    },
+    "PrintMultiColorTask": {
+      "description": "A Multi-Color Print task (`type` is `print-multi-color`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["print-multi-color"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "ModelOnlyOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "PrintRepairOutput": {
+      "type": "object",
+      "description": "The `output` of a Repair Printability task.",
+      "properties": {
+        "model_urls": {
+          "$ref": "ModelURLs"
+        },
+        "thumbnail_url": {
+          "type": ["string", "null"],
+          "description": "A PNG preview of the repaired model with a transparent background, or `null` if none was rendered."
+        },
+        "print_repair_report": {
+          "description": "What the thin-wall check found and did, or `null` for a task created on v1 without a printer type or print size.",
+          "oneOf": [
+            {
+              "$ref": "PrintRepairOutputReport"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["model_urls", "thumbnail_url", "print_repair_report"]
+    },
+    "PrintRepairOutputReport": {
+      "type": "object",
+      "description": "The before and after record of a size-aware print repair.",
+      "properties": {
+        "route": {
+          "type": "string",
+          "enum": ["thin_wall", "topology", "topology_unmeasured"],
+          "description": "Which repair ran: `thin_wall` when the input measured thin enough to rebuild its walls, `topology` when only the geometry was repaired, or `topology_unmeasured` when the thin walls couldn't be measured."
+        },
+        "applied": {
+          "type": "boolean",
+          "description": "Only on the `thin_wall` route. `false` when thickening changed nothing."
+        },
+        "faces_before": {
+          "type": "integer",
+          "description": "Only on the `thin_wall` route. The face count before the repair."
+        },
+        "faces_after": {
+          "type": "integer",
+          "description": "Only on the `thin_wall` route. The face count after the repair."
+        },
+        "thin_area_ratio_before": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The share of the input's surface thinner than the wall limit. Absent when it couldn't be measured."
+        },
+        "thin_area_ratio_after": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The same share on the repaired model. Absent when it couldn't be measured."
+        }
+      },
+      "required": ["route"]
+    },
+    "PrintRepairTask": {
+      "description": "A Repair Printability task (`type` is `print-repair`). It has one more top-level field, `intended_print`.",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["print-repair"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "PrintRepairOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "intended_print": {
+              "allOf": [
+                {
+                  "$ref": "PrintIntendedPrint"
+                }
+              ],
+              "description": "The print Meshy checks, present from the create response on and in every status. Absent only on a task created on v1 without a printer type or print size."
+            }
+          }
+        }
+      ]
+    },
+    "PrintSplitOutput": {
+      "type": "object",
+      "description": "The `output` of an Auto Split task.",
+      "properties": {
+        "model_urls": {
+          "$ref": "ModelURLs"
+        },
+        "thumbnail_url": {
+          "type": ["string", "null"],
+          "description": "A preview in the requested `layout`, showing the texture when the parts kept it and each part in its own color otherwise, or `null` if none was rendered."
+        },
+        "texture_urls": {
+          "allOf": [
+            {
+              "$ref": "TextureURLs"
+            }
+          ],
+          "description": "The texture maps all the parts share, as one item. Present only when `keep_texture` was `true` and the input model is textured; absent otherwise. A textured `obj` also gets an `mtl` key in `model_urls`."
+        },
+        "part_count": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "How many printable parts the model was split into, or `null` if unknown."
+        }
+      },
+      "required": ["model_urls", "thumbnail_url", "part_count"]
+    },
+    "PrintSplitTask": {
+      "description": "An Auto Split task (`type` is `print-split`). It can carry one more top-level field, `prompt_ignored`.",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["print-split"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "PrintSplitOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "prompt_ignored": {
+              "type": "boolean",
+              "const": true,
+              "description": "Present, and `true`, when the prompt named no parts and Meshy split the model into the parts it identified instead. Known at create time, so it is reported from the create response on and in every status. Absent otherwise."
+            }
+          }
+        }
+      ]
+    },
+    "ReliefOutput": {
+      "type": "object",
+      "description": "The `output` of a Relief task.",
+      "properties": {
+        "model_urls": {
+          "$ref": "ModelURLs",
+          "description": "The relief model, one key per format in `target_formats`; an `obj` comes with an `mtl`. The GLB is in meters and the STL binary in millimeters, Z up. The files can be large; `mesh_resolution` lists typical sizes. `{}` for a task created with `should_generate_model` `false`."
+        },
+        "depth_map_url": {
+          "type": ["string", "null"],
+          "description": "The depth map the relief is built from, as a 16-bit grayscale PNG, or `null` if there is none. Brighter is higher; the values are relative heights for this image, not millimeters. The file is about 1 to 2 MB."
+        },
+        "thumbnail_url": {
+          "type": ["string", "null"],
+          "description": "A preview image of the relief model, or `null` if none was rendered, as for a task created with `should_generate_model` `false`."
+        },
+        "texture_urls": {
+          "$ref": "TextureURLs",
+          "description": "The texture of a colored model, one item with its `base_color` map. Present only with `color_mapping` `true`."
+        }
+      },
+      "required": ["model_urls", "depth_map_url", "thumbnail_url"]
+    },
+    "ReliefTask": {
+      "description": "A Relief task (`type` is `relief`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["relief"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "ReliefOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "RemeshTask": {
+      "description": "A Remesh task (`type` is `remesh`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["remesh"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "Model3DOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ResizeTask": {
+      "description": "A Resize task (`type` is `resize`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["resize"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "MeshOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "RetextureTask": {
+      "description": "A Retexture task (`type` is `retexture`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["retexture"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "Model3DOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "RigOutput": {
+      "type": "object",
+      "description": "The `output` of a Rigging task. It has no preview image or texture links.",
+      "properties": {
+        "rigged_character_glb_url": {
+          "type": ["string", "null"],
+          "description": "The rigged character as a GLB file."
+        },
+        "rigged_character_fbx_url": {
+          "type": ["string", "null"],
+          "description": "The rigged character as an FBX file."
+        },
+        "basic_animations": {
+          "description": "Walking and running clips of the rigged character, or `null` if none were made.",
+          "oneOf": [
+            {
+              "$ref": "RigOutputBasicAnimations"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "rigged_character_glb_url",
+        "rigged_character_fbx_url",
+        "basic_animations"
+      ]
+    },
+    "RigOutputBasicAnimations": {
+      "type": "object",
+      "description": "Walking and running clips made by rigging. Each link is `null` if that file wasn't produced.",
+      "properties": {
+        "walking_glb_url": {
+          "type": ["string", "null"],
+          "description": "The walking animation with the character's mesh, as GLB."
+        },
+        "walking_fbx_url": {
+          "type": ["string", "null"],
+          "description": "The walking animation with the character's mesh, as FBX."
+        },
+        "walking_armature_glb_url": {
+          "type": ["string", "null"],
+          "description": "The walking animation, skeleton only, as GLB."
+        },
+        "running_glb_url": {
+          "type": ["string", "null"],
+          "description": "The running animation with the character's mesh, as GLB."
+        },
+        "running_fbx_url": {
+          "type": ["string", "null"],
+          "description": "The running animation with the character's mesh, as FBX."
+        },
+        "running_armature_glb_url": {
+          "type": ["string", "null"],
+          "description": "The running animation, skeleton only, as GLB."
+        }
+      },
+      "required": [
+        "walking_glb_url",
+        "walking_fbx_url",
+        "walking_armature_glb_url",
+        "running_glb_url",
+        "running_fbx_url",
+        "running_armature_glb_url"
+      ]
+    },
+    "RigTask": {
+      "description": "A Rigging task (`type` is `rig`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["rig"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "RigOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "RiggingCheckOutput": {
+      "type": "object",
+      "description": "The output of a succeeded Rigging Check task: whether Meshy can rig and animate the model, and why not.",
+      "properties": {
+        "riggable": {
+          "type": "boolean",
+          "description": "`true` when the model has one character, a humanoid or a four-legged animal, standing (a four-legged animal on all four legs), with its limbs clear of the body, on no base, facing the front, with at most 380,000 triangles (a quad counts as 2)."
+        },
+        "animation_type": {
+          "type": "string",
+          "enum": ["biped", "quadruped", "other"],
+          "description": "The kind of character the model is, even when `riggable` is false. `biped` and `quadruped` are the values rigging.create takes as `animation_type`; Rigging doesn't support `other`."
+        },
+        "animatable": {
+          "type": "boolean",
+          "description": "Whether animations.create can animate the model after you rig it. Never true when `riggable` is false."
+        },
+        "reasons": {
+          "type": "array",
+          "description": "Why `riggable` or `animatable` is false, in a fixed order. Empty when both are true.",
+          "items": {
+            "$ref": "RiggingCheckReason"
+          }
+        }
+      },
+      "required": ["riggable", "animation_type", "animatable", "reasons"]
+    },
+    "RiggingCheckReason": {
+      "type": "object",
+      "description": "One reason the model doesn't fit.",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "What's wrong, for code to act on: `not_a_character`, `unsupported_body_type`, `multiple_subjects`, `has_base`, `not_standing`, `limbs_not_separated`, `facing_away`, or `too_many_faces`. Meshy may add codes, so treat an unknown code as a reason the model doesn't fit."
+        },
+        "message": {
+          "type": "string",
+          "description": "The same reason as a sentence for a person, with how to fix the model. For `too_many_faces` it gives the triangle count and the Remesh settings to use. The wording can change."
+        }
+      },
+      "required": ["code", "message"]
+    },
+    "RiggingCheckTask": {
+      "description": "A Rigging Check task (`type` is `rig-check`). It fails with `task_error.code` `moderation_blocked` when content moderation blocks the model's preview image, and with `task_error.type` `service_unavailable` when Meshy couldn't check the model. Meshy refunds the credit of a failed task.",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["rig-check"]
+            },
+            "output": {
+              "description": "The answer, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "RiggingCheckOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Task": {
+      "description": "A task object of any type. `type` selects the shape of `output`.",
+      "oneOf": [
+        {
+          "$ref": "TextTo3DTask"
+        },
+        {
+          "$ref": "ImageTo3DTask"
+        },
+        {
+          "$ref": "MultiImageTo3DTask"
+        },
+        {
+          "$ref": "RetextureTask"
+        },
+        {
+          "$ref": "RemeshTask"
+        },
+        {
+          "$ref": "ConvertTask"
+        },
+        {
+          "$ref": "ResizeTask"
+        },
+        {
+          "$ref": "UVUnwrapTask"
+        },
+        {
+          "$ref": "ModelEditTask"
+        },
+        {
+          "$ref": "RigTask"
+        },
+        {
+          "$ref": "AnimateTask"
+        },
+        {
+          "$ref": "TextToMotionTask"
+        },
+        {
+          "$ref": "VideoToMotionTask"
+        },
+        {
+          "$ref": "TextToImageTask"
+        },
+        {
+          "$ref": "ImageToImageTask"
+        },
+        {
+          "$ref": "PrintMultiColorTask"
+        },
+        {
+          "$ref": "PrintRepairTask"
+        },
+        {
+          "$ref": "PrintAnalyzeTask"
+        },
+        {
+          "$ref": "PrintSplitTask"
+        },
+        {
+          "$ref": "RiggingCheckTask"
+        },
+        {
+          "$ref": "ReliefTask"
+        }
+      ]
+    },
+    "TaskBase": {
+      "type": "object",
+      "description": "The fields every task object has, whatever its type. Every key is always present: a value that doesn't exist yet is `null`, never `0` or `\"\"`, and arrays are never `null`. Only `input` and `output` depend on `type`. New fields can appear at any time, so ignore fields you don't use.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The task ID."
+        },
+        "type": {
+          "$ref": "TaskType"
+        },
+        "status": {
+          "$ref": "TaskStatus"
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "How much of the work is done, from 0 to 100. `100` once the task succeeds."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "When the task was created, in Unix milliseconds."
+        },
+        "started_at": {
+          "type": ["integer", "null"],
+          "description": "When a worker started the task, in Unix milliseconds. `null` until then."
+        },
+        "finished_at": {
+          "type": ["integer", "null"],
+          "description": "When the task reached a final status, in Unix milliseconds. `null` until then."
+        },
+        "expires_at": {
+          "type": ["integer", "null"],
+          "description": "When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely."
+        },
+        "preceding_tasks": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results."
+        },
+        "consumed_credits": {
+          "type": ["integer", "null"],
+          "description": "Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again."
+        },
+        "task_error": {
+          "description": "Why the task failed. `null` unless `status` is `FAILED`.",
+          "oneOf": [
+            {
+              "$ref": "TaskError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input": {
+          "type": ["object", "null"],
+          "description": "The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks."
+        },
+        "output": {
+          "type": ["object", "null"],
+          "description": "The results, shaped by `type`. `null` until the task succeeds."
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "status",
+        "progress",
+        "created_at",
+        "started_at",
+        "finished_at",
+        "expires_at",
+        "preceding_tasks",
+        "consumed_credits",
+        "task_error",
+        "input",
+        "output"
+      ]
+    },
+    "TaskError": {
+      "type": "object",
+      "description": "Why a task failed. A failed task always has all four keys; for every other status the task's `task_error` is `null`.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "invalid_input",
+            "timeout",
+            "service_unavailable",
+            "server_error"
+          ],
+          "description": "The error category, never `null`. Branch on it to decide whether to retry: fix the input for `invalid_input`, create the task again for the others."
+        },
+        "code": {
+          "type": ["string", "null"],
+          "description": "A specific, documented problem you can act on, or `null` for errors with no public code (every `service_unavailable` error, most `server_error` errors, and some `invalid_input` errors). Documented codes: `image_too_complex`, `model_missing_uv`, `model_insufficient_uv`, `model_missing_texture`, `textured_split_refused`, `model_edit_no_shape_edit`, `model_edit_selection_failed`, `invalid_input`, `provider_content_refused`, `model_not_riggable`, `moderation_blocked` and the more specific `moderation_blocked_nsfw`, `moderation_blocked_ip` and `moderation_blocked_public_figure`, `moderation_unavailable`, `timeout`, `queue_timeout`, `format_conversion_failed`, `recovery_expired`. New codes can appear."
+        },
+        "message": {
+          "type": "string",
+          "description": "A description you can show to people. Don't branch on it; the wording can change."
+        },
+        "doc_url": {
+          "type": ["string", "null"],
+          "description": "A link to the code's entry in the error reference, for example `https://docs.meshy.ai/en/api/v2/errors#timeout`. `null` when `code` is `null`."
+        }
+      },
+      "required": ["type", "code", "message", "doc_url"]
+    },
+    "TaskList": {
+      "type": "object",
+      "description": "One page of tasks.",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "Task"
+          },
+          "description": "The tasks on this page. Empty, never `null`, when there are none."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "`true` if there's another page. Request it with `page_num` plus one."
+        }
+      },
+      "required": ["data", "has_more"]
+    },
+    "TaskStatus": {
+      "type": "string",
+      "description": "Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final.",
+      "enum": ["PENDING", "IN_PROGRESS", "SUCCEEDED", "FAILED", "CANCELED"]
+    },
+    "TaskType": {
+      "type": "string",
+      "description": "The kind of task, set by the endpoint that created it. Text to 3D has three: `text-to-3d-preview`, `text-to-3d-refine`, and `text-to-3d` for a one-call task. The `type` filter of tasks.list and the `endpoints` filter of usage.listTasks take the same values.",
+      "enum": [
+        "text-to-3d-preview",
+        "text-to-3d-refine",
+        "text-to-3d",
+        "image-to-3d",
+        "multi-image-to-3d",
+        "remesh",
+        "convert",
+        "resize",
+        "uv-unwrap",
+        "model-edit",
+        "rig",
+        "rig-check",
+        "animate",
+        "text-to-motion",
+        "video-to-motion",
+        "retexture",
+        "text-to-image",
+        "image-to-image",
+        "print-multi-color",
+        "print-analyze",
+        "print-repair",
+        "print-split",
+        "relief"
+      ]
+    },
+    "TextTo3DCreated": {
+      "description": "The `202` body of textTo3d.create: the Text to 3D task object plus `result`.",
+      "allOf": [
+        {
+          "$ref": "TextTo3DTask"
+        },
+        {
+          "type": "object",
+          "required": ["result"],
+          "properties": {
+            "result": {
+              "type": "string",
+              "description": "The task ID, the same as `id`. Kept for clients written before v2."
+            }
+          }
+        }
+      ]
+    },
+    "TextTo3DOutput": {
+      "type": "object",
+      "description": "The `output` of a Text to 3D task (`text-to-3d-preview`, `text-to-3d-refine` or `text-to-3d`).",
+      "properties": {
+        "model_urls": {
+          "$ref": "ModelURLs"
+        },
+        "thumbnail_url": {
+          "type": ["string", "null"],
+          "description": "A preview image of the model, or `null` if none was rendered."
+        },
+        "alpha_thumbnail_url": {
+          "type": ["string", "null"],
+          "description": "The preview with a transparent background, or `null` unless the request asked for it."
+        },
+        "texture_urls": {
+          "$ref": "TextureURLs"
+        },
+        "low_poly": {
+          "description": "The low-poly model. Present only when the request sent `add_low_poly: true` on a one-call or preview task and the task is `SUCCEEDED`, and then always an object; read its `status`. Absent after the low-poly model is deleted on its own.",
+          "allOf": [
+            {
+              "$ref": "LowPoly"
+            }
+          ]
+        }
+      },
+      "required": [
+        "model_urls",
+        "thumbnail_url",
+        "alpha_thumbnail_url",
+        "texture_urls"
+      ]
+    },
+    "TextTo3DTask": {
+      "description": "A Text to 3D task. `type` is `text-to-3d-preview` or `text-to-3d-refine` for the two-step flow, or `text-to-3d` for a one-call task.",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["text-to-3d", "text-to-3d-preview", "text-to-3d-refine"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "TextTo3DOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "TextToImageTask": {
+      "description": "A Text to Image task (`type` is `text-to-image`), single image or multi-view.",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["text-to-image"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "ImageGenOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "TextToMotionOutput": {
+      "type": "object",
+      "description": "The `output` of a Text to Motion task.",
+      "properties": {
+        "motion_url": {
+          "type": ["string", "null"],
+          "description": "The motion clip, as an FBX file for `prime` or a BVH file for `swift`."
+        },
+        "motion_format": {
+          "type": "string",
+          "enum": ["fbx", "bvh"],
+          "description": "The clip's file format."
+        },
+        "duration_ms": {
+          "type": "integer",
+          "description": "The clip length, in milliseconds."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["prime", "swift"],
+          "description": "The mode the clip was made with."
+        }
+      },
+      "required": ["motion_url", "motion_format", "duration_ms", "mode"]
+    },
+    "TextToMotionTask": {
+      "description": "A Text to Motion task (`type` is `text-to-motion`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["text-to-motion"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "TextToMotionOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "TextureURLs": {
+      "type": "array",
+      "description": "One item per texture set. Never `null` once the task has succeeded; empty for an untextured result. Each item has all six maps, and a map the task didn't produce is `null`.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "base_color": {
+            "type": ["string", "null"]
+          },
+          "metallic": {
+            "type": ["string", "null"]
+          },
+          "roughness": {
+            "type": ["string", "null"]
+          },
+          "normal": {
+            "type": ["string", "null"]
+          },
+          "metallic_roughness": {
+            "type": ["string", "null"]
+          },
+          "emission": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "base_color",
+          "metallic",
+          "roughness",
+          "normal",
+          "metallic_roughness",
+          "emission"
+        ]
+      }
+    },
+    "ThumbnailURLs": {
+      "type": "object",
+      "description": "Previews of the model from four sides. A view that failed to render is left out.",
+      "properties": {
+        "front": {
+          "type": "string"
+        },
+        "right": {
+          "type": "string"
+        },
+        "back": {
+          "type": "string"
+        },
+        "left": {
+          "type": "string"
+        }
+      }
+    },
+    "UVUnwrapTask": {
+      "description": "A UV Unwrap task (`type` is `uv-unwrap`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["uv-unwrap"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "ModelWithThumbnailOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "UsageList": {
+      "type": "object",
+      "description": "One page of usage records.",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "UsageRecord"
+          },
+          "description": "The usage records on this page. Empty, never `null`, when there are none."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "`true` when there's another page. There's no total count."
+        }
+      },
+      "required": ["data", "has_more"]
+    },
+    "UsageRecord": {
+      "type": "object",
+      "description": "One finished API task and the credits it used. Metadata only, with no file links.",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "description": "The task's ID. A task you created can be read with tasks.get until it's deleted or expires; a teammate's task returns `404` there."
+        },
+        "endpoint": {
+          "type": ["string", "null"],
+          "description": "The task's type, such as `image-to-3d`, `rig` or `print-repair` (see `TaskType`). Text to 3D tasks show `text-to-3d-preview`, `text-to-3d-refine` or `text-to-3d`. Older records can carry names of retired endpoints, which the `endpoints` filter doesn't accept. `null` for a `web` or `agent` record."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SUCCEEDED", "FAILED"],
+          "description": "How the task finished."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "When the task was created, in Unix milliseconds."
+        },
+        "finished_at": {
+          "type": ["integer", "null"],
+          "description": "When the task finished, in Unix milliseconds. `null` if the task has no finish time."
+        },
+        "consumed_credits": {
+          "type": "integer",
+          "description": "Credits the task used, after refunds. `0` for a failed task and for free tasks such as Analyze Printability."
+        },
+        "api_key_name": {
+          "type": ["string", "null"],
+          "description": "The name of the API key that ran the task, or `Meshy CLI` for a task run with a Meshy CLI login. `null` when the task was never charged, when the key has been deleted, when the task ran through another app's login, or when the record's `source` is `web` or `agent`."
+        },
+        "api_key_suffix": {
+          "type": ["string", "null"],
+          "maxLength": 4,
+          "description": "The last four characters of that API key, to tell keys with the same name apart. `null` whenever `api_key_name` is `null`, and for Meshy CLI logins."
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The tags sent in the `X-Meshy-Metadata` header when the task was created. `{}` if none."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["api", "web", "agent"],
+          "description": "Where the task came from."
+        },
+        "user": {
+          "type": "object",
+          "description": "The member who ran the task. For an API task, the API key's owner; a team API key counts as the team owner's.",
+          "properties": {
+            "email": {
+              "type": ["string", "null"],
+              "description": "The member's email."
+            }
+          },
+          "required": ["email"]
+        },
+        "task_type": {
+          "type": "string",
+          "description": "The kind of task, named as on the web app's usage page, such as `Image to 3D`."
+        }
+      },
+      "required": [
+        "task_id",
+        "endpoint",
+        "status",
+        "created_at",
+        "finished_at",
+        "consumed_credits",
+        "api_key_name",
+        "api_key_suffix",
+        "metadata",
+        "source",
+        "user",
+        "task_type"
+      ]
+    },
+    "VideoToMotionOutput": {
+      "type": "object",
+      "description": "The `output` of a Video to Motion task.",
+      "properties": {
+        "motion_url": {
+          "type": ["string", "null"],
+          "description": "The motion clip, as a GLB file at 30 frames per second."
+        },
+        "motion_format": {
+          "type": "string",
+          "enum": ["glb"],
+          "description": "The clip's file format."
+        },
+        "duration_ms": {
+          "type": "integer",
+          "description": "The clip length, in milliseconds. It's the length of the video, as measured when the task was created."
+        }
+      },
+      "required": ["motion_url", "motion_format", "duration_ms"]
+    },
+    "VideoToMotionTask": {
+      "description": "A Video to Motion task (`type` is `video-to-motion`).",
+      "allOf": [
+        {
+          "$ref": "TaskBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["video-to-motion"]
+            },
+            "output": {
+              "description": "The results, or `null` until the task succeeds.",
+              "oneOf": [
+                {
+                  "$ref": "VideoToMotionOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
