@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { IDEALPOSTCODES_API_BASE, withoutRequestData } from './client';
 import {
 	getIdealPostcodesInputSchema,
 	getIdealPostcodesOutputSchema,
@@ -254,5 +255,42 @@ it('keeps an unfamiliar provider explanation while removing an echoed query', as
 		body: { code: 40011 },
 		message:
 			'Ideal Postcodes HTTP 400: Search backend rejected [REDACTED] for [REDACTED]',
+	});
+});
+
+it('redacts numeric coordinates echoed in a provider error', async () => {
+	expectCall(
+		'GET',
+		'https://api.ideal-postcodes.co.uk/v1/addresses?lat=51.5034&lon=-0.1276&api_key=fixture-api',
+		{ code: 40011, message: 'Search failed near 51.5034,-0.1276' },
+		{ status: 400 },
+	);
+	await expect(
+		api.addresses.search({ lat: 51.5034, lon: -0.1276 }),
+	).rejects.toMatchObject({
+		status: 400,
+		message:
+			'Ideal Postcodes HTTP 400: Search failed near [REDACTED],[REDACTED]',
+	});
+});
+
+it('keeps the HTTP status when the provider code disagrees', () => {
+	const original = new ApiError(
+		{ method: 'GET', url: '/addresses' },
+		{
+			url: IDEALPOSTCODES_API_BASE + '/addresses',
+			ok: false,
+			status: 503,
+			statusText: '',
+			body: { code: 4010 },
+		},
+		'Proxy unavailable',
+		{ retryAfter: 1000 },
+	);
+	expect(withoutRequestData(original, IDEALPOSTCODES_API_BASE)).toMatchObject({
+		status: 503,
+		retryAfter: 1000,
+		body: { code: 4010 },
+		message: 'Ideal Postcodes HTTP 503: Invalid Key',
 	});
 });

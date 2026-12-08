@@ -31,7 +31,7 @@ export type IdealPostcodesPluginOptions = {
 	/** Management key for key details, usage, logs, and configuration writes. */
 	managementKey?: string;
 	/**
-	 * Override the Ideal Postcodes API base URL, for example to use a proxy.
+	 * Override the Ideal Postcodes API base URL for the default tenant, for example to use a proxy.
 	 */
 	baseUrl?: string;
 	hooks?: InternalIdealPostcodesPlugin['hooks'];
@@ -135,15 +135,9 @@ export function idealpostcodes<const T extends IdealPostcodesPluginOptions>(
 				(ctx.tenantId === 'default' ? options.key : undefined) ??
 				(await tryGetStoredKey(() => ctx.keys?.get_api_key()));
 			if (!apiKey) throw new AuthMissingError('idealpostcodes', 'api_key');
-			if (
-				ctx.tenantId === 'default' &&
-				(options.key || options.managementKey)
-			) {
-				return JSON.stringify({ apiKey, managementKey: options.managementKey });
-			}
-			const managementKey = await tryGetStoredKey(() =>
-				ctx.keys?.get_management_key?.(),
-			);
+			const managementKey =
+				(ctx.tenantId === 'default' ? options.managementKey : undefined) ??
+				(await tryGetStoredKey(() => ctx.keys?.get_management_key?.()));
 			return JSON.stringify({ apiKey, managementKey });
 		},
 	} satisfies InternalIdealPostcodesPlugin;

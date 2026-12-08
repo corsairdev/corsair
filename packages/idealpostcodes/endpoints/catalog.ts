@@ -171,7 +171,7 @@ export const idealpostcodesEndpointMeta = {
 	'postcodes.lookup': {
 		riskLevel: 'read',
 		description:
-			'Returns one page of addresses in a postcode. Set page and limit to read subsequent results.',
+			'Returns addresses in a postcode. Increment the zero-based page number to read subsequent results.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof idealpostcodesEndpointsNested

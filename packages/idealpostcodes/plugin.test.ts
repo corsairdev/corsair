@@ -49,6 +49,26 @@ describe('idealpostcodes plugin', () => {
 		).resolves.toBe(JSON.stringify({ apiKey: 'from-options' }));
 	});
 
+	it('uses a stored management key when the default API key comes from options', async () => {
+		const plugin = idealpostcodes({ key: 'from-options' });
+		await expect(
+			keyBuilderOf(plugin)(
+				{
+					tenantId: 'default',
+					keys: {
+						get_management_key: () => Promise.resolve('stored-management'),
+					},
+				},
+				'endpoint',
+			),
+		).resolves.toBe(
+			JSON.stringify({
+				apiKey: 'from-options',
+				managementKey: 'stored-management',
+			}),
+		);
+	});
+
 	it('reads the stored key', async () => {
 		const plugin = idealpostcodes();
 		await expect(

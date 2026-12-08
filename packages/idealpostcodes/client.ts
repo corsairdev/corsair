@@ -318,19 +318,7 @@ export function withoutRequestData(
 		(typeof rawCode === 'string' && /^[A-Za-z0-9_-]+$/.test(rawCode))
 			? rawCode
 			: undefined;
-	const statusByCode: Readonly<Record<string, number>> = {
-		'4010': 401,
-		'4011': 401,
-		'4015': 401,
-		'4020': 402,
-		'4021': 402,
-		'4026': 402,
-		'4042': 404,
-	};
-	const status =
-		code === undefined
-			? error.status
-			: (statusByCode[String(code)] ?? error.status);
+	const status = error.status;
 	const candidate = errorText(
 		fields.message,
 		fields.Message,
@@ -383,7 +371,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|^(lat|lon|latitude|longitude)$|to$|from$/i;
 
 type SentString = { text: string; wholeWord: boolean };
 
