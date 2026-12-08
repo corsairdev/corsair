@@ -21,7 +21,8 @@ export function validateRequest(
 			month === undefined &&
 			day === undefined &&
 			args.dateRange !== undefined &&
-			args.dateRange !== 'CUSTOM'
+			args.dateRange !== 'CUSTOM' &&
+			args.dateRange !== 'REPORTING_DATE_RANGE_UNSPECIFIED'
 		)
 			continue;
 		if (

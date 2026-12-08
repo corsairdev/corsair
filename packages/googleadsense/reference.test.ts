@@ -137,6 +137,13 @@ it('validates metrics, custom dates, and separate JSON and CSV limits', async ()
 			dateRange: 'CUSTOM',
 		}),
 	).rejects.toThrow('startDate');
+	await expect(
+		execute('reports.generate', ctx, {
+			account,
+			dateRange: 'REPORTING_DATE_RANGE_UNSPECIFIED',
+			metrics: [...metrics],
+		}),
+	).rejects.toThrow('startDate');
 	const dates = {
 		'startDate.month': 2,
 		'startDate.day': 29,
