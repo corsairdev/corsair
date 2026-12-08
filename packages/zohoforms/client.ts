@@ -99,17 +99,22 @@ export type ZohoFormsApiDomainKeys = {
 
 /**
  * The data center for a call: the one named by the `api_domain` stored with
- * the account (the token's own data center), else the `region` option, else
+ * the account (the token's own data center), else the default tenant's `region` option, else
  * US. A stored value that is blank or not a Zoho API host is ignored; a read
  * that fails throws.
  */
 export async function resolveZohoFormsRegion(ctx: {
+	tenantId?: string;
 	options: { region?: ZohoFormsRegion; key?: string };
 	keys?: ZohoFormsApiDomainKeys;
 }): Promise<ZohoFormsRegion | undefined> {
 	// A read that fails throws: falling back would send this call to another
 	// data center than a read that worked elsewhere in the same operation.
-	if (ctx.options.key) return ctx.options.region;
+	if (
+		(ctx.tenantId === undefined || ctx.tenantId === 'default') &&
+		ctx.options.key
+	)
+		return ctx.options.region;
 	const readDomain = ctx.keys?.get_api_domain;
 	const stored = readDomain
 		? await tryGetStoredKey(() => readDomain.call(ctx.keys))
@@ -118,7 +123,12 @@ export async function resolveZohoFormsRegion(ctx: {
 		typeof stored === 'string'
 			? zohoformsRegionFromApiDomain(stored)
 			: undefined;
-	return fromStored ?? ctx.options.region;
+	return (
+		fromStored ??
+		(ctx.tenantId === undefined || ctx.tenantId === 'default'
+			? ctx.options.region
+			: undefined)
+	);
 }
 
 export function zohoformsApiBase(region: ZohoFormsRegion = 'us'): string {
@@ -173,6 +183,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type ZohoFormsCallContext = {
+	tenantId?: string;
 	key: string;
 	options: { baseUrl?: string; region?: ZohoFormsRegion; key?: string };
 	keys?: ZohoFormsApiDomainKeys;
@@ -245,7 +256,10 @@ export function baseUrlOf(
 			? 'https://download.zohocloud.ca'
 			: `https://download.zoho.${REGION_DOMAIN[region]}`;
 	}
-	const configured = ctx.options.baseUrl?.trim();
+	const configured =
+		ctx.tenantId === undefined || ctx.tenantId === 'default'
+			? ctx.options.baseUrl?.trim()
+			: undefined;
 	if (!configured) return zohoformsApiBase(ctx.options.region);
 	const url = new URL(configured);
 	if (url.search || url.hash || url.username || url.password) {
