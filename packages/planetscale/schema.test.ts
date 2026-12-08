@@ -180,13 +180,13 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read or destructive', () => {
+	it('marks every GET read', () => {
 		const wrong = planetscaleOperations
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
 					planetscaleEndpointMeta[o.id as keyof typeof planetscaleEndpointMeta]
-						.riskLevel === 'write',
+						.riskLevel !== 'read',
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);

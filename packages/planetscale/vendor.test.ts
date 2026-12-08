@@ -223,6 +223,7 @@ it('returns the JSON from the documented Postgres versions redirect', async () =
 			major_version: '16',
 			minor_version: '9',
 			default: true,
+			preview: false,
 		},
 	];
 	fetchMock.mockResolvedValueOnce(json(versions));
