@@ -392,6 +392,7 @@ export const BaseProviders = [
 	'heygen',
 	'heyy',
 	'higgsfield',
+	'hive',
 	'honeybadger',
 	'honeyhive',
 	'hookdeck',
@@ -1272,6 +1273,7 @@ export const ProviderDisplayNames = {
 	heygen: 'HeyGen',
 	heyy: 'Heyy',
 	higgsfield: 'Higgsfield',
+	hive: 'Hive',
 	honeybadger: 'Honeybadger',
 	honeyhive: 'HoneyHive',
 	hookdeck: 'Hookdeck',
@@ -2159,6 +2161,7 @@ export type AllProviders =
 	| 'heypocket'
 	| 'heyy'
 	| 'higgsfield'
+	| 'hive'
 	| 'honeybadger'
 	| 'honeyhive'
 	| 'hookdeck'
