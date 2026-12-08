@@ -1,6 +1,10 @@
 import { ApiError } from 'corsair/http';
 import { createOdooOperation } from './endpoints';
-import type { OdooOperationId } from './endpoints/operation-types';
+import { customerMapKeys, odooOperationFor } from './endpoints/openapi-schema';
+import type {
+	OdooDomainInput,
+	OdooOperationId,
+} from './endpoints/operation-types';
 import type { OdooContext } from './index';
 
 // Hand-written contract tests: literal methods, URLs, headers, bodies and
@@ -282,4 +286,104 @@ it('still searches a name that is only secret on other models, and any field thr
 		'https://mycompany.example.com/json/2/product.template/search_count',
 		'https://mycompany.example.com/json/2/hr.employee/search_count',
 	]);
+});
+
+it('keeps the user and record names of an AccessError out of the error', async () => {
+	// The record rule message of Odoo 19 (odoo/addons/base/models/ir_rule.py).
+	answer({
+		status: 403,
+		body: {
+			name: 'odoo.exceptions.AccessError',
+			message:
+				"Uh-oh! Looks like you have stumbled upon some top-secret records.\n\nSorry, Mitchell Admin (id=2) doesn't have 'read' access to:\n- Contact, Azure Interior (res.partner: 14)",
+			arguments: [],
+			context: {},
+			debug: 'Traceback (most recent call last): ...',
+		},
+	});
+	const error = (await createOdooOperation('contacts.getMany')(ctx(), {
+		ids: [14],
+		fields: ['name'],
+	}).catch((e: unknown) => e)) as ApiError;
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error.status).toBe(403);
+	expect(error.message).toBe(
+		'Odoo 403 AccessError: An access right or record rule refused this for the API user (the user and record names Odoo sends are left out)',
+	);
+	const text = JSON.stringify(error);
+	expect(text).not.toContain('Mitchell Admin');
+	expect(text).not.toContain('Azure Interior');
+});
+
+it('refuses values JSON cannot carry and incomplete domains before sending', async () => {
+	answer({ status: 200, body: 0 });
+	const update = createOdooOperation('records.updateMany');
+	for (const price of [Number.NaN, Number.POSITIVE_INFINITY]) {
+		await expect(
+			update(ctx(), {
+				model: 'sale.order.line',
+				ids: [7],
+				vals: { price_unit: price },
+			}),
+		).rejects.toThrow('Invalid input for odoo records.updateMany');
+	}
+	const count = createOdooOperation('activities.count');
+	const incomplete: OdooDomainInput[] = [
+		['&'],
+		['|', ['res_model', '=', 'crm.lead']],
+		['!'],
+		[['user_id', 'any', ['&', ['active', '=', true]]]],
+	];
+	for (const domain of incomplete) {
+		await expect(count(ctx(), { domain })).rejects.toThrow(
+			'is missing an operand',
+		);
+	}
+	expect(sent).toHaveLength(0);
+	// Complete domains still go out: empty, implicit "and", prefix operators.
+	const complete: OdooDomainInput[] = [
+		[],
+		[
+			['res_model', '=', 'crm.lead'],
+			['date_deadline', '<', '2026-12-31'],
+		],
+		[
+			'|',
+			'!',
+			['res_model', '=', 'crm.lead'],
+			['user_id', 'any', [['active', '=', true]]],
+			['summary', 'ilike', 'call'],
+		],
+	];
+	for (const domain of complete) {
+		await count(ctx(), { domain });
+	}
+	expect(sent).toHaveLength(3);
+});
+
+it('reads purchaseOrders.cancelMany as JSON null and refuses a text answer', async () => {
+	answer({ status: 200, body: null });
+	await expect(
+		createOdooOperation('purchaseOrders.cancelMany')(ctx(), { ids: [10] }),
+	).resolves.toBeNull();
+	jest.restoreAllMocks();
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response('Cancelled', {
+			status: 200,
+			headers: { 'content-type': 'text/plain' },
+		}),
+	);
+	await expect(
+		createOdooOperation('purchaseOrders.cancelMany')(ctx(), { ids: [10] }),
+	).rejects.toThrow('did not match its documented schema');
+});
+
+it('collects the keys of a very wide context without overflowing the stack', () => {
+	const context: Record<string, string> = {};
+	for (let i = 0; i < 150_000; i++) context[`x_key_${i}`] = 'v';
+	const keys = customerMapKeys(odooOperationFor('contacts.list').input, {
+		fields: ['name'],
+		context,
+	});
+	expect(keys).toHaveLength(150_000);
 });

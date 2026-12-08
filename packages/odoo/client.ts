@@ -162,6 +162,30 @@ export async function makeOdooRequest(
 
 const REDACTED = '[REDACTED]';
 
+/**
+ * What an AccessError says instead of Odoo's text. Odoo's record rule message
+ * names the API user and the records refused (`ir_rule.py`), which the call
+ * never sent, so scrubbing can't remove them.
+ */
+export const ODOO_ACCESS_DENIED =
+	'An access right or record rule refused this for the API user (the user and record names Odoo sends are left out)';
+
+// `unknown` because an error body is untrusted provider JSON, narrowed below.
+function withoutAccessDetails(body: unknown): unknown {
+	if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+		return body;
+	}
+	// `unknown` because the body's fields are narrowed one by one.
+	const fields = body as Record<string, unknown>;
+	if (
+		typeof fields.name !== 'string' ||
+		!/(^|\.)AccessError$/.test(fields.name.trim())
+	) {
+		return body;
+	}
+	return { ...fields, message: ODOO_ACCESS_DENIED };
+}
+
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
@@ -189,7 +213,9 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = withoutAccessDetails(
+		scrubSent(withoutEchoedValues(error.body), sent),
+	);
 	const message = odooErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
 		{

@@ -4,6 +4,7 @@ import type { OdooRequest } from '../client';
 import { makeOdooRequest } from '../client';
 import type { OdooContext } from '../index';
 import { deniedFieldIn } from './denied-fields';
+import { isCompleteDomain } from './domain';
 import {
 	customerMapKeys,
 	getOdooInputSchema,
@@ -92,6 +93,11 @@ export function createOdooOperation<Id extends OdooOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (!isCompleteDomain(valid.domain)) {
+			throw new Error(
+				`Invalid input for odoo ${id}: domain: an operator (\`&\`, \`|\` or \`!\`) is missing an operand`,
+			);
+		}
 		// The typed operations (fixed model) never search or sort on a credential,
 		// government-id or share-link field; `records.*` can, with approval.
 		if (!operation.path.includes('{model}')) {

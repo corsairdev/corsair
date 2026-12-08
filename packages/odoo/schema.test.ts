@@ -130,6 +130,21 @@ describe('schemas', () => {
 		}
 		expect(failed).toEqual([]);
 	});
+
+	it('keeps the fields a caller asked for inside record arrays', () => {
+		// A contacts.list answer as Odoo's search_read sends it.
+		const rows = [
+			{
+				id: 14,
+				name: 'Azure Interior',
+				email: false,
+				country_id: [233, 'United States'],
+				category_id: [5, 9],
+			},
+		];
+		expect(getOdooOutputSchema('contacts.list').parse(rows)).toEqual(rows);
+		expect(getOdooOutputSchema('records.getMany').parse(rows)).toEqual(rows);
+	});
 });
 
 describe('risk levels (R8)', () => {

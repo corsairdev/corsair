@@ -107,6 +107,8 @@ export type OdooValuesInput = Record<string, OdooJsonValue>;
 /** One record: its `id` and the fields read. Empty values come back as `false`; a many2one as `[id, "display name"]`. */
 export type OdooRecord = {
 	id?: number | null;
+	/** Any other field the call returned. */
+	[field: string]: OdooJsonValue | undefined;
 };
 
 export type OdooOperationInputs = {
@@ -742,7 +744,7 @@ export type OdooOperationOutputs = {
 	'projects.getMany': Array<OdooRecord>;
 	'projects.list': Array<OdooRecord>;
 	'projects.updateMany': boolean;
-	'purchaseOrders.cancelMany': OdooJsonValue;
+	'purchaseOrders.cancelMany': null;
 	'purchaseOrders.count': number;
 	'purchaseOrders.createMany': Array<number>;
 	'purchaseOrders.deleteMany': boolean;

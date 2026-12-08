@@ -178,6 +178,24 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
+/**
+ * A JSON value where a request leaves the shape open (a record's `vals`, a
+ * `context`, a domain value): strings, finite numbers, booleans, null, and
+ * lists and objects of them. An object key set to `undefined` is left out of
+ * the JSON, so it is allowed.
+ */
+// `unknown` is necessary because a JSON value can take any of these shapes.
+const REQUEST_JSON: z.ZodType<unknown> = z.lazy(() =>
+	z.union([
+		z.string(),
+		z.number(),
+		z.boolean(),
+		z.null(),
+		z.array(REQUEST_JSON),
+		z.record(z.string(), REQUEST_JSON.optional()),
+	]),
+);
+
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.
 function schemaFromOpenApi(
 	value: unknown,
@@ -186,8 +204,9 @@ function schemaFromOpenApi(
 ): z.ZodType {
 	const strict = mode === 'request';
 	if (!isRecord(value) || Object.keys(value).length === 0) {
-		// `unknown` is necessary because the spec leaves this JSON value untyped.
-		return z.unknown();
+		// A request value is sent as JSON, so it must be JSON (no NaN, no Date).
+		// `unknown` is necessary because the spec leaves a response value untyped.
+		return strict ? REQUEST_JSON : z.unknown();
 	}
 
 	const reference = value.$ref;
@@ -388,10 +407,14 @@ function schemaFromOpenApi(
 			}
 			// Unknown keys are kept (see SchemaMode), except in a request object the
 			// spec closes with `additionalProperties: false`.
+			// In a request, the other keys' values must be JSON: core's
+			// JSON.stringify would send NaN as null and drop a function.
 			let objectSchema =
 				strict && value.additionalProperties === false
 					? z.object(shape).strict()
-					: z.object(shape).passthrough();
+					: strict
+						? z.object(shape).catchall(REQUEST_JSON)
+						: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
@@ -623,27 +646,30 @@ export function customerMapKeys(
 	schema: unknown,
 	value: unknown,
 	depth = 0,
+	// One list for the whole walk: spreading a wide map's keys into push()
+	// would pass them as call arguments and can overflow the stack.
+	keys: string[] = [],
 ): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
+	if (depth > 10 || value === null || typeof value !== 'object') return keys;
 	const options = alternatives(schema);
 	if (Array.isArray(value)) {
 		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
+		for (const item of value) customerMapKeys(items, item, depth + 1, keys);
+		return keys;
 	}
-	const keys: string[] = [];
 	for (const [key, inner] of Object.entries(value)) {
 		const declared = options.find(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+			customerMapKeys(declared.properties[key], inner, depth + 1, keys);
 			continue;
 		}
 		keys.push(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		customerMapKeys(map, inner, depth + 1, keys);
 	}
 	return keys;
 }
