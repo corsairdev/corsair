@@ -35,7 +35,7 @@ export type FinancialDatasetsPluginOptions = {
 	/** API key from the Financial Datasets dashboard. */
 	key?: string;
 	/**
-	 * Override the Financial Datasets API base URL, for example to use a proxy.
+	 * Override the Financial Datasets API base URL for the default tenant, for example to use a proxy.
 	 */
 	baseUrl?: string;
 	/**
