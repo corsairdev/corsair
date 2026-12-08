@@ -14,6 +14,7 @@ import {
 	customerMapKeys,
 	getSmartRecruitersInputSchema,
 	getSmartRecruitersOutputSchema,
+	getSmartRecruitersResponseBodySchema,
 	MASKED_KEY,
 	maskedIssuePath,
 	smartrecruitersInputFields,
@@ -403,6 +404,8 @@ export function createSmartRecruitersOperation<
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		// A body came back on a route that may answer without one.
+		let bodyOnly = false;
 		if (operation.response === 'file') {
 			request.responseType = 'binary';
 			const binary = await makeSmartRecruitersRequest(ctx, request);
@@ -454,12 +457,17 @@ export function createSmartRecruitersOperation<
 					`SmartRecruiters ${id} answered without a valid JSON body`,
 				);
 			}
+			bodyOnly = operation.emptyOk === true && result !== EMPTY;
 			response = result === EMPTY ? { success: true } : result;
 		}
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getSmartRecruitersOutputSchema(id).safeParse(response);
+		const parsedOutput = (
+			bodyOnly
+				? getSmartRecruitersResponseBodySchema(id)
+				: getSmartRecruitersOutputSchema(id)
+		).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(
 				`SmartRecruiters ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

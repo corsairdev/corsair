@@ -344,7 +344,8 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		if (typeof value === 'number' && secret) {
+		// Five digits or more (a phone number, an account id) is customer data under any key.
+		if (typeof value === 'number' && (secret || Math.abs(value) >= 10_000)) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;

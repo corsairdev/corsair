@@ -330,6 +330,58 @@ describe('SmartRecruiters API, literal docs examples', () => {
 		expect(JSON.stringify((error as ApiError).request)).not.toContain(KEY);
 	});
 
+	it('drops a number of five digits or more the call sent when an error echoes it, whatever its field name', async () => {
+		respond([
+			400,
+			{
+				errors: [
+					{ code: 'INVALID', message: 'Compensation min 85000 is above max' },
+				],
+			},
+		]);
+		const error = await createSmartRecruitersOperation('jobs.create')(
+			context(),
+			{
+				title: 'Senior Backend Engineer',
+				function: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
+				industry: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
+				experienceLevel: { id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' },
+				location: { city: 'New York', countryCode: 'us' },
+				compensation: { min: 85000, max: 80000, currency: 'USD' },
+			},
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toContain(
+			'Compensation min [REDACTED] is above max',
+		);
+		expect((error as ApiError).message).not.toContain('85000');
+	});
+
+	it('answers { success: true } only for a body-less 204; a body comes back as sent', async () => {
+		const template = {
+			id: 'f2b7c1d4-3e5a-4b6c-9d8e-7f6a5b4c3d2e',
+			name: 'Default interview plan',
+		};
+		respond([200, template]);
+		await expect(
+			createSmartRecruitersOperation('jobInterviewTemplates.getForApplication')(
+				context(),
+				{
+					applicationId: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90',
+				},
+			),
+		).resolves.toEqual(template);
+		respond([204, undefined]);
+		await expect(
+			createSmartRecruitersOperation('jobInterviewTemplates.getForApplication')(
+				context(),
+				{
+					applicationId: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90',
+				},
+			),
+		).resolves.toEqual({ success: true });
+	});
+
 	it('keeps the 401 message SmartRecruiters sends for a bad key (seen live, 2026-12-08)', async () => {
 		respond([401, { message: 'Invalid or expired token' }]);
 		await expect(

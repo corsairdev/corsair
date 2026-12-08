@@ -487,6 +487,7 @@ export function getSmartRecruitersInputSchema(
 
 function buildOutputSchema(
 	operation: SmartRecruitersOperationDefinition,
+	bodyOnly = false,
 ): z.ZodType {
 	if (operation.response === 'empty') return SmartRecruitersEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
@@ -509,7 +510,7 @@ function buildOutputSchema(
 				),
 		});
 	}
-	return operation.emptyOk
+	return operation.emptyOk && !bodyOnly
 		? z.union([schema, SmartRecruitersEmptyResponseSchema])
 		: schema;
 }
@@ -519,6 +520,22 @@ export function getSmartRecruitersOutputSchema(id: string): z.ZodType {
 	if (!schema) {
 		schema = buildOutputSchema(smartrecruitersOperationFor(id));
 		outputSchemaCache.set(id, schema);
+	}
+	return schema;
+}
+
+const bodySchemaCache = new Map<string, z.ZodType>();
+
+/**
+ * The documented body alone. A route that may answer with no body still has
+ * to match it when a body comes back: `{ success: true }` stands only for an
+ * empty answer, never for a body that happens to look like it.
+ */
+export function getSmartRecruitersResponseBodySchema(id: string): z.ZodType {
+	let schema = bodySchemaCache.get(id);
+	if (!schema) {
+		schema = buildOutputSchema(smartrecruitersOperationFor(id), true);
+		bodySchemaCache.set(id, schema);
 	}
 	return schema;
 }
@@ -646,14 +663,20 @@ export function customerMapKeys(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+			for (const found of customerMapKeys(
+				declared.properties[key],
+				inner,
+				depth + 1,
+			))
+				keys.push(found);
 			continue;
 		}
 		keys.push(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		for (const found of customerMapKeys(map, inner, depth + 1))
+			keys.push(found);
 	}
 	return keys;
 }
