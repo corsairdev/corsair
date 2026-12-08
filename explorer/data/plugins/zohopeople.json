@@ -1,0 +1,2373 @@
+{
+  "id": "zohopeople",
+  "displayName": "Zoho People",
+  "description": "Manage leave, holidays, attendance, shift mappings, and time-tracker records in Zoho People.",
+  "npmPackageName": "@corsair-dev/zohopeople",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 39,
+    "webhooks": 1,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "api_domain",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "zohopeople.api.attendance.createMany",
+      "shortPath": "attendance.createMany",
+      "description": "Add Entries in Zoho People.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "punch_details",
+            "optional": false,
+            "type": "{ employee_id?: string, employee_mail_id?: string, employee_biometric_mapper_id?: string, employee_zoho_id?: string, punch_in?: string, punch_out?: string }[]",
+            "description": "[Mandatory value] [{\"employee_id\":\"HRM3\",\"punch_in\":\"2025-09-22 10:00:00\",\"punch_out\":\"2025-09-22 18:00:00\"},{\"employee_mail_id\":\"HRM2\",\"punch_in\":\"2025-09-22 10:00:00\"},{\"employee_biometric_mapper_id\":\"HRM2\",\"punch_in\":\"2025-09-22 10:00:00\"}]"
+          },
+          {
+            "key": "datetime_format",
+            "optional": false,
+            "type": "string",
+            "description": "[Mandatory value] yyyy-MM-dd HH:mm:ss"
+          },
+          {
+            "key": "entries_timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Timezone of entries stored/noted in biometric etc. Punch at 10:00 in Asia/Karachi is stored as 11:00 in Asia/Dhaka"
+          },
+          {
+            "key": "storage_timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Timezone of entries to be stored. Punch stored as 11:00 in Asia/Dhaka when pushed to people should be stored in Asia/Karachi."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ maximum_entry_date?: string | null, total_count?: number | null, success_count?: number | null, minimmun_entry_date?: string | null, skipped_empolyee_info?: any[] | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.attendance.delete",
+      "shortPath": "attendance.delete",
+      "description": "Delete Specific Entry in Zoho People.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entry_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Only when origin day doesn't fall within current year"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.attendance.deleteMany",
+      "shortPath": "attendance.deleteMany",
+      "description": "Delete Entries in Zoho People.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "employee_zoho_id",
+            "optional": true,
+            "type": "string",
+            "description": "-"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "-"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.attendance.get",
+      "shortPath": "attendance.get",
+      "description": "Get Specific Entry in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entry_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Only when origin day doesn't fall within current year"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ punch_out?: { source?: string | null, punch?: string | null } | null, punch_in?: { source?: string | null, punch?: string | null } | null, is_break?: boolean | null, is_hourly_permission?: boolean | null, on_duty?: { record_id?: string | null } | null, origin_day?: string | null, employee?: { zoho_id?: string | null, mail_id?: string | null, last_name?: string | null, id?: string | null, first_name?: string | null } | null, entry_id?: string | null, is_on_duty?: boolean | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.attendance.list",
+      "shortPath": "attendance.list",
+      "description": "Get Entries in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "employee_email_id",
+            "optional": true,
+            "type": "string",
+            "description": "Specify the employee email id for whom attendance entries needs to be fetched. Any one of the mentioned id is enough."
+          },
+          {
+            "key": "employee_biometric_mapper_id",
+            "optional": true,
+            "type": "string",
+            "description": "Specify the employee biometric id for whom attendance entries needs to be fetched. Any one of the mentioned id is enough."
+          },
+          {
+            "key": "employee_id",
+            "optional": true,
+            "type": "string",
+            "description": "Specify the employee id for whom attendance entries needs to be fetched. Any one of the mentioned id is enough."
+          },
+          {
+            "key": "employee_zoho_id",
+            "optional": true,
+            "type": "string",
+            "description": "Specify the employee zoho id for whom attendance entries needs to be fetched. Any one of the mentioned id is enough."
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "Either date or last_modified_within is enough."
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "Either date or last_modified_within is enough."
+          },
+          {
+            "key": "last_modified_within",
+            "optional": true,
+            "type": "number",
+            "description": "Fetch data added/modified within the mentioned minutes. Either date or last_modified_within is enough."
+          },
+          {
+            "key": "group_entries_by_date",
+            "optional": true,
+            "type": "boolean",
+            "description": "Groups entries based on dates."
+          },
+          {
+            "key": "group_entries_by_employee",
+            "optional": true,
+            "type": "boolean",
+            "description": "Groups entries based on employee. When both group_entries_by_employee and group_entries_by_date is passed date grouping is done inside employee grouping"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Specify from which employee record the response should be fetched"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { punch_out?: { source?: string | null, punch?: string | null } | null, created_time?: string | null, modified_time?: string | null, punch_in?: { source?: string | null, punch?: string | null } | null, hourly_permission?: { rule_id?: string | null, record_id?: string | null, minutes?: number | null } | null, is_break?: boolean | null, is_hourly_permission?: boolean | null, origin_day?: string | null, employee?: { zoho_id?: string | null, mail_id?: string | null, last_name?: string | null, id?: string | null, first_name?: string | null } | null, entry_id?: string | null, created_by?: string | null, is_on_duty?: boolean | null }[] | null, message?: string | null, status?: string | null } | { data?: Record<string, Record<string, { punch_out?: { source?: string | null, punch?: string | null } | null, punch_in?: { source?: string | null, punch?: string | null } | null, is_break?: boolean | null, is_hourly_permission?: boolean | null, on_duty?: { record_id?: string | null } | null, origin_day?: string | null, employee?: { zoho_id?: string | null, mail_id?: string | null, last_name?: string | null, id?: string | null, first_name?: string | null } | null, entry_id?: string | null, is_on_duty?: boolean | null }[]>> | null, message?: string | null, status?: string | null } | { data?: Record<string, { punch_out?: { source?: string | null, punch?: string | null } | null, punch_in?: { source?: string | null, punch?: string | null } | null, is_break?: boolean | null, is_hourly_permission?: boolean | null, on_duty?: { record_id?: string | null } | null, origin_day?: string | null, employee?: { zoho_id?: string | null, mail_id?: string | null, last_name?: string | null, id?: string | null, first_name?: string | null } | null, entry_id?: string | null, is_on_duty?: boolean | null }[]> | null, message?: string | null, status?: string | null } | { data?: { punch_out?: { source?: string | null, punch?: string | null } | null, created_time?: string | null, modified_time?: string | null, punch_in?: { source?: string | null, punch?: string | null } | null, origin_day?: string | null, modified_by?: string | null, employee?: { zoho_id?: string | null, mail_id?: string | null, last_name?: string | null, id?: string | null, first_name?: string | null } | null, created_by?: string | null }[] | null, message?: string | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "zohopeople.api.attendance.update",
+      "shortPath": "attendance.update",
+      "description": "Edit Entry in Zoho People.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entry_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "only when origin day doesn't fall within current year"
+          },
+          {
+            "key": "punch_in",
+            "optional": true,
+            "type": "string",
+            "description": "\"2025-09-22 10:00:00\" in organization date and time format"
+          },
+          {
+            "key": "punch_out",
+            "optional": true,
+            "type": "string",
+            "description": "\"2025-09-22 10:00:00\" in organization date and time format"
+          },
+          {
+            "key": "punch_in_note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "punch_out_note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.clients.deleteMany",
+      "shortPath": "clients.deleteMany",
+      "description": "Delete Clients in Zoho People.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "[Mandatory] Specify the client Ids to be deleted Note: The maximum number of Ids allowed is 200."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.clients.get",
+      "shortPath": "clients.get",
+      "description": "Get Client Details in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include_record_permissions",
+            "optional": true,
+            "type": "boolean",
+            "description": "This key fetches whether there is delete permission for the individual record."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ email_id?: string | null, owner?: { employee_zoho_id?: string | null } | null, country?: string | null, street_address?: string | null, billing_method?: string | null, city?: string | null, last_name?: string | null, description?: string | null, industry_type?: string | null, fax_number?: string | null, is_delete_allowed?: boolean | null, currency_code?: string | null, name?: string | null, phone_number?: string | null, id?: string | null, state?: string | null, postal_code?: string | null, mobile_number?: string | null, first_name?: string | null, company_size?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.clients.list",
+      "shortPath": "clients.list",
+      "description": "Get Clients in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Specify from which record the response should be fetched"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Specify the number of records to be fetched. Maximum value is 200"
+          },
+          {
+            "key": "search_match_type",
+            "optional": true,
+            "type": "EQUAL | NOT_EQUAL | STARTS_WITH | ENDS_WITH | CONTAINS | NOT_CONTAINS",
+            "description": "Specify the condition to get the clients whose names match the value given in 'search_match_type'"
+          },
+          {
+            "key": "search_text",
+            "optional": true,
+            "type": "string",
+            "description": "Only the clients whose names match this value based on the condition given in 'search_match_type' will be listed ('search_match_type' must always accompany 'search_text' parameter)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ email_id?: string | null, owner?: { employee_zoho_id?: string | null } | null, country?: string | null, street_address?: string | null, billing_method?: string | null, city?: string | null, last_name?: string | null, description?: string | null, industry_type?: string | null, fax_number?: string | null, currency_code?: string | null, name?: string | null, phone_number?: string | null, id?: string | null, state?: string | null, postal_code?: string | null, mobile_number?: string | null, first_name?: string | null, company_size?: string | null }[] | null"
+          },
+          {
+            "key": "is_next_available",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.holidays.create",
+      "shortPath": "holidays.create",
+      "description": "Add Holiday in Zoho People.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "holiday_name",
+            "optional": false,
+            "type": "string",
+            "description": "name of the holiday"
+          },
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "from date to be specified"
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "to date to be specified"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Json object with date and session details. format: {<date>:{\"holiday_count\":<1|0.5>, \"session\":<0|1|2>}}"
+          },
+          {
+            "key": "employee_location_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of location ids"
+          },
+          {
+            "key": "employee_shift_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of shift ids"
+          },
+          {
+            "key": "apply_location_holidays_to_shift_employees",
+            "optional": true,
+            "type": "boolean",
+            "description": "Boolean for opting location enforce option"
+          },
+          {
+            "key": "holiday_classification_id",
+            "optional": true,
+            "type": "string",
+            "description": "holiday classification id"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "holiday description"
+          },
+          {
+            "key": "email_reminder",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Json Object for email reminder format.: {\"template\": <string>, \"lead_days\":<1-30>}"
+          },
+          {
+            "key": "notify_via_feeds",
+            "optional": true,
+            "type": "boolean",
+            "description": "set true or false to notify via feeds"
+          },
+          {
+            "key": "recalculate_impacted_leaves",
+            "optional": true,
+            "type": "boolean",
+            "description": "set true or false to reprocess already applied leaves for the day"
+          },
+          {
+            "key": "is_restricted_holiday",
+            "optional": true,
+            "type": "boolean",
+            "description": "set true or false if it is a restricted holiday"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.holidays.delete",
+      "shortPath": "holidays.delete",
+      "description": "Delete Holiday in Zoho People.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "holiday_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.holidays.get",
+      "shortPath": "holidays.get",
+      "description": "Get Specific Holiday in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "holiday_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ holiday_id?: string | null, apply_location_holidays_to_shift_employees?: boolean | null, from_date?: string | null, to_date?: string | null, notify_via_feeds?: boolean | null, days?: Record<string, { session?: number | null, holiday_count?: number | null }> | null, description?: string | null, applicability?: { shifts?: any[] | null, locations?: any[] | null } | null, email_reminder?: { is_enabled?: boolean | null, template?: string | null, lead_days?: number | null } | null, holiday_classification?: { classification_name?: string | null, id?: string | null } | null, is_restricted_holiday?: number | null, holiday_name?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.holidays.list",
+      "shortPath": "holidays.list",
+      "description": "Get Holidays List in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "from date to be specified"
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "to date to be specified"
+          },
+          {
+            "key": "employee_location_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of location ids"
+          },
+          {
+            "key": "employee_shift_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of shift ids"
+          },
+          {
+            "key": "holiday_classification_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of Holiday classification ids"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Start index of the record fetch"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "-"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ holiday_id?: string | null, apply_location_holidays_to_shift_employees?: boolean | null, from_date?: string | null, to_date?: string | null, days?: Record<string, { session?: number | null, holiday_count?: number | null }> | null, description?: string | null, applicability?: { shifts?: any[] | null, locations?: { name?: string | null, id?: string | null }[] | null } | null, email_reminder?: { is_enabled?: boolean | null } | null, holiday_classification?: { classification_name?: string | null, id?: string | null } | null, is_restricted_holiday?: number | null, holiday_name?: string | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.holidays.update",
+      "shortPath": "holidays.update",
+      "description": "Edit Holiday in Zoho People.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "holiday_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "holiday_name",
+            "optional": true,
+            "type": "string",
+            "description": "name of the holiday"
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "from date to be specified"
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "to date to be specified"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Json object with date and session details. format: {<date>:{\"holiday_count\":<1|0.5>, \"session\":<0|1|2>}}"
+          },
+          {
+            "key": "employee_location_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of location ids"
+          },
+          {
+            "key": "employee_shift_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of shift ids"
+          },
+          {
+            "key": "apply_location_holidays_to_shift_employees",
+            "optional": true,
+            "type": "boolean",
+            "description": "Boolean for opting location enforce option"
+          },
+          {
+            "key": "holiday_classification_id",
+            "optional": true,
+            "type": "string",
+            "description": "holiday classification id"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "holiday description"
+          },
+          {
+            "key": "email_reminder",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Json Object for email reminder format.: {\"template\": <string>, \"leave_days\":<1-30>}"
+          },
+          {
+            "key": "notify_via_feeds",
+            "optional": true,
+            "type": "boolean",
+            "description": "set true or false to notify via feeds"
+          },
+          {
+            "key": "recalculate_impacted_leaves",
+            "optional": true,
+            "type": "boolean",
+            "description": "set true or false to reprocess already applied leaves for the day"
+          },
+          {
+            "key": "is_restricted_holiday",
+            "optional": true,
+            "type": "boolean",
+            "description": "set true or false if it is a restricted holiday"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.jobs.deleteMany",
+      "shortPath": "jobs.deleteMany",
+      "description": "Delete Jobs in Zoho People.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "[Mandatory] Specify the job Ids to be deleted Note: The maximum number of Ids allowed is 200."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Get Jobs Details in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date_format",
+            "optional": true,
+            "type": "string",
+            "description": "Specify the format in which the dates should be provided"
+          },
+          {
+            "key": "include_departments",
+            "optional": true,
+            "type": "boolean",
+            "description": "To get the departments that are assigned to the job"
+          },
+          {
+            "key": "include_logged_hours",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetches the total hours logged for the jobs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ end_date?: string | null, owner?: { employee_zoho_id?: string | null, name?: string | null } | null, is_active?: boolean | null, total_logged_hours?: string | null, color?: number | null, description?: string | null, assignees?: { rate_per_hour?: number | null, employee_zoho_id?: string | null, total_logged_hours?: string | null, estimated_hours?: string | null, name?: string | null, id?: string | null }[] | null, project?: { project_managers?: { employee_zoho_id?: string | null }[] | null, name?: string | null, id?: string | null, project_head?: string | null } | null, job_departments?: { name?: string | null, id?: string | null }[] | null, is_delete_allowed?: boolean | null, rate_per_hour?: number | null, billable_status?: string | null, name?: string | null, estimated_hours?: string | null, client?: { name?: string | null, id?: string | null } | null, id?: string | null, status?: string | null, start_date?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "Get Jobs List in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assigned_users",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specify the users whose projects should be listed. The maximum number of Ids allowed is 10."
+          },
+          {
+            "key": "owners",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specify the users by whom the jobs are assigned. The maximum number of Ids allowed is 10."
+          },
+          {
+            "key": "client_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specify the client Ids. Maximum allowed is 1."
+          },
+          {
+            "key": "project_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specify the project Ids which the jobs are associated with. Maximum allowed is 1."
+          },
+          {
+            "key": "job_status",
+            "optional": true,
+            "type": "IN_PROGRESS | COMPLETED",
+            "description": "Specify the job status"
+          },
+          {
+            "key": "date_format",
+            "optional": true,
+            "type": "string",
+            "description": "Specify the format in which the dates should be provided"
+          },
+          {
+            "key": "include_user_count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetches the number of users mapped to the jobs"
+          },
+          {
+            "key": "include_logged_hours",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetches the total hours logged for the jobs"
+          },
+          {
+            "key": "include_client_details",
+            "optional": true,
+            "type": "boolean",
+            "description": "Specify whether to include client details of jobs or not"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Specify from which record the response should be fetched"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Specify the number of records to be fetched. The maximum value is 200"
+          },
+          {
+            "key": "search_text",
+            "optional": true,
+            "type": "string",
+            "description": "Only the jobs whose names match this value based on the condition given in 'search_match_type' will be listed ('search_match_type' must always accompany 'search_text' parameter)"
+          },
+          {
+            "key": "search_match_type",
+            "optional": true,
+            "type": "EQUAL | NOT_EQUAL | STARTS_WITH | ENDS_WITH | CONTAINS | NOT_CONTAINS",
+            "description": "Specify the condition to get the jobs whose names match the value given in 'search_match_type'"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ end_date?: string | null, owner?: { employee_zoho_id?: string | null, name?: string | null } | null, users_count?: number | null, is_active?: boolean | null, total_logged_hours?: string | null, color?: number | null, description?: string | null, project?: { project_managers?: { employee_zoho_id?: string | null }[] | null, name?: string | null, id?: string | null, project_head?: string | null } | null, is_delete_allowed?: boolean | null, rate_per_hour?: number | null, billable_status?: string | null, name?: string | null, estimated_hours?: string | null, client?: { name?: string | null, id?: string | null } | null, id?: string | null, status?: string | null, start_date?: string | null }[] | null"
+          },
+          {
+            "key": "is_next_available",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.jobs.updateStatus",
+      "shortPath": "jobs.updateStatus",
+      "description": "Change Job Status in Zoho People.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "job_status",
+            "optional": true,
+            "type": "IN_PROGRESS | COMPLETED",
+            "description": "Specify the job status"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaveGrants.cancel",
+      "shortPath": "leaveGrants.cancel",
+      "description": "Cancel Leave Grant Request in Zoho People.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaveGrants.create",
+      "shortPath": "leaveGrants.create",
+      "description": "Add Leave Grant Requests in Zoho People.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "employee_zoho_id",
+            "optional": true,
+            "type": "string",
+            "description": "erecno of employee"
+          },
+          {
+            "key": "leave_type_id",
+            "optional": true,
+            "type": "string",
+            "description": "id of grant leave type"
+          },
+          {
+            "key": "grant_count",
+            "optional": true,
+            "type": "number",
+            "description": "no. of days/ hours"
+          },
+          {
+            "key": "effective_from_date",
+            "optional": true,
+            "type": "string",
+            "description": "Effective from date for grant request"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "grant request reason"
+          },
+          {
+            "key": "supporting_document",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "{\"file_id\": <file id>, \"source\": <file source>, \"file_name\": <file name>}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaveGrants.delete",
+      "shortPath": "leaveGrants.delete",
+      "description": "Delete Leave Grant Requests in Zoho People.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaveGrants.get",
+      "shortPath": "leaveGrants.get",
+      "description": "Get Specific Leave Grant Requests in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ created_time?: string | null, grant_count?: number | null, modified_time?: string | null, leave_type?: { name?: string | null, id?: string | null, day?: boolean | null } | null, approval_status?: string | null, grant_id?: string | null, modified_by?: { record_id?: number | null, name?: string | null, photo?: string | null } | null, effective_from_date?: string | null, employee?: { record_id?: string | null, name?: string | null, id?: string | null } | null, created_by?: { record_id?: number | null, name?: string | null, photo?: string | null } | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaveGrants.list",
+      "shortPath": "leaveGrants.list",
+      "description": "Get Leave Grant Request in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "From date to be specified"
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "To date to be specified"
+          },
+          {
+            "key": "leave_type_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of leave type ids"
+          },
+          {
+            "key": "employee_zoho_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of employee erecnos"
+          },
+          {
+            "key": "employee_department_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of department ids"
+          },
+          {
+            "key": "employee_location_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of location ids"
+          },
+          {
+            "key": "approval_status",
+            "optional": true,
+            "type": "APPROVED | PENDING | REJECTED | CANCELLED | CANCEL_PENDING | ALL",
+            "description": "Approval status of records"
+          },
+          {
+            "key": "data_select",
+            "optional": true,
+            "type": "MINE | SUBORDINATES | DIRECT_SUBORDINATES | MINE,SUBORDINATES | ALL",
+            "description": "MINE - Fetches only my data SUBORDINATES - Fetches all reportees under the employee DIRECT_SUBORDINATES - Fetches only direct reportees under the employee MINE,SUBORDINATES - Fetches both mydata and all the reportees data ALL - Fetches all applicable data"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Sort based on effective date/ leave type/ employee - should be appended in front for descending order"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Start index of the record fetch"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit of leave grant requests to be fetched"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ grant_count?: number | null, leave_type?: { name?: string | null, id?: string | null, day?: boolean | null } | null, approval_status?: string | null, grant_id?: string | null, effective_from_date?: string | null, employee?: { zoho_id?: string | null, name?: string | null, id?: string | null, avatar?: string | null } | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaveGrants.update",
+      "shortPath": "leaveGrants.update",
+      "description": "Edit Leave Grant Requests in Zoho People.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "employee_zoho_id",
+            "optional": true,
+            "type": "string",
+            "description": "erecno of employee"
+          },
+          {
+            "key": "leave_type_id",
+            "optional": true,
+            "type": "string",
+            "description": "id of grant leave type"
+          },
+          {
+            "key": "grant_count",
+            "optional": true,
+            "type": "number",
+            "description": "no. of days/ hours"
+          },
+          {
+            "key": "effective_from_date",
+            "optional": true,
+            "type": "string",
+            "description": "Effective from date for grant request"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "grant request reason"
+          },
+          {
+            "key": "supporting_document",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "{\"file_id\": <file id>, \"source\": <file source>, \"file_name\": <file name>}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaves.cancel",
+      "shortPath": "leaves.cancel",
+      "description": "Cancel Leave Request in Zoho People.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "leave cancel reason"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaves.create",
+      "shortPath": "leaves.create",
+      "description": "Add Leave Request in Zoho People.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "employee_zoho_id",
+            "optional": true,
+            "type": "string",
+            "description": "The 'erecno' field value which represents the employee's unique record identifier"
+          },
+          {
+            "key": "employee_email_id",
+            "optional": true,
+            "type": "string",
+            "description": "Mail ID of the employee"
+          },
+          {
+            "key": "employee_id",
+            "optional": true,
+            "type": "string",
+            "description": "Employee id of the employee"
+          },
+          {
+            "key": "leave_type_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the leave type"
+          },
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "From date"
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "To date"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "Leave request reason"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "Days | Hours",
+            "description": "Leave applied in days or hours"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "{<date>: {\"leave_count\":<count>, \"session\":<session>, \"start_time\":<start time>, \"end_time\":<end time>}}"
+          },
+          {
+            "key": "approver_id",
+            "optional": true,
+            "type": "string",
+            "description": "erecno of the approver (in case where employees have to choose the approver)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaves.delete",
+      "shortPath": "leaves.delete",
+      "description": "Delete Leave Requests in Zoho People.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaves.get",
+      "shortPath": "leaves.get",
+      "description": "Get Specific Leave Request in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ created_time?: string | null, modified_time?: string | null, from_date?: string | null, to_date?: string | null, date_of_request?: string | null, leave_type?: { unit?: string | null, name?: string | null, id?: number | null, type?: string | null } | null, approval_status?: string | null, days?: Record<string, { leave_count?: string | null, start_time?: string | null, end_time?: string | null }> | null, leave_id?: string | null, employee?: { zoho_id?: number | null, name?: string | null, avatar?: string | null, id?: string | null } | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaves.list",
+      "shortPath": "leaves.list",
+      "description": "Get Leave Requests in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "From date to be specified"
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "To date to be specified"
+          },
+          {
+            "key": "employee_zoho_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of employee erecnos"
+          },
+          {
+            "key": "employee_department_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of department ids"
+          },
+          {
+            "key": "employee_location_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of location ids"
+          },
+          {
+            "key": "employee_status",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array with values ACTIVE_USERS|ACTIVE_EMPLOYEE_PROFILES|EX_EMPLOYEES|LOGIN_DISABLED"
+          },
+          {
+            "key": "leave_type_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of leave type ids"
+          },
+          {
+            "key": "type_of_leave",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array with values PAID|UNPAID|ON_DUTY|RESTRICTED_HOLIDAY|COMPENSATORY_OFF"
+          },
+          {
+            "key": "approval_status",
+            "optional": true,
+            "type": "APPROVED | PENDING | REJECTED | CANCELLED | CANCEL_PENDING | ALL",
+            "description": "Approval status of records"
+          },
+          {
+            "key": "data_select",
+            "optional": true,
+            "type": "MINE | SUBORDINATES | DIRECT_SUBORDINATES | MINE,SUBORDINATES | ALL",
+            "description": "MINE - Fetches only my data SUBORDINATES - Fetches all reportees under the employee DIRECT_SUBORDINATES - Fetches only direct reportees under the employee MINE,SUBORDINATES - Fetches both my data and all the reportees data ALL - Fetches all applicable data"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Start index of the record fetch"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Sort based on leave type/ employee/ from date/ to date - should be appended in front for descending order"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ from_date?: string | null, to_date?: string | null, date_of_request?: string | null, leave_type?: { unit?: string | null, name?: string | null, id?: number | null, type?: string | null } | null, approval_status?: string | null, days?: Record<string, { leave_count?: string | null, start_time?: string | null, end_time?: string | null }> | null, leave_id?: string | null, employee?: { zoho_id?: number | null, name?: string | null, avatar?: string | null, id?: string | null } | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.leaves.update",
+      "shortPath": "leaves.update",
+      "description": "Edit Leave Request in Zoho People.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "employee_zoho_id",
+            "optional": false,
+            "type": "string",
+            "description": "erecno of the employee"
+          },
+          {
+            "key": "leave_type_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the leave type"
+          },
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "from date"
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "to date"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "leave request reason"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "Days | Hours",
+            "description": "leave applied in days or hours"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "{<date>: {\"leave_count\":<count>, \"session\":<session>, \"start_time\":<start time>, \"end_time\":<end time>}}"
+          },
+          {
+            "key": "approver_id",
+            "optional": true,
+            "type": "string",
+            "description": "erecno of the approver (in case where employees have to choose the approver)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.projects.deleteMany",
+      "shortPath": "projects.deleteMany",
+      "description": "Delete Projects in Zoho People.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_Ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Specify the project Ids to be deleted Note: The maximum number of Ids allowed is 200."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get Project Details in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include_departments",
+            "optional": true,
+            "type": "boolean",
+            "description": "To get the departments that are assigned to the project"
+          },
+          {
+            "key": "include_job_count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetches the number of jobs mapped to the project"
+          },
+          {
+            "key": "include_user_count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetches the number of users assigned to the project"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ owner?: { employee_zoho_id?: string | null, name?: string | null } | null, users_count?: number | null, cost?: number | null, project_users?: { rate_per_hour?: number | null, employee_zoho_id?: string | null, name?: string | null, id?: string | null }[] | null, is_delete_allowed?: boolean | null, project_managers?: { rate_per_hour?: number | null, employee_zoho_id?: string | null, name?: string | null, id?: string | null }[] | null, project_departments?: { name?: string | null, id?: string | null }[] | null, name?: string | null, client?: { name?: string | null, id?: string | null } | null, id?: string | null, project_head?: { rate_per_hour?: number | null, employee_zoho_id?: string | null, name?: string | null, id?: string | null } | null, jobs_count?: number | null, status?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Get Projects List in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assigned_users",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specify the users whose projects should be listed. The maximum number of Ids allowed is 10."
+          },
+          {
+            "key": "client_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specify the client Ids to get the projects associated with it. The maximum number of Ids allowed is 10."
+          },
+          {
+            "key": "project_status",
+            "optional": true,
+            "type": "IN_PROGRESS | COMPLETED",
+            "description": "Specify the project status"
+          },
+          {
+            "key": "project_heads",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specify the project heads. The maximum number of Ids allowed is 10."
+          },
+          {
+            "key": "project_managers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specify the project managers. The maximum number of Ids allowed is 10."
+          },
+          {
+            "key": "search_text",
+            "optional": true,
+            "type": "string",
+            "description": "Only the projects whose names match this value based on the condition given in 'search_match_type' will be listed ('search_match_type' must always accompany 'search_text' parameter)"
+          },
+          {
+            "key": "search_match_type",
+            "optional": true,
+            "type": "EQUAL | NOT_EQUAL | STARTS_WITH | ENDS_WITH | CONTAINS | NOT_CONTAINS",
+            "description": "Specify the condition to get the projects whose names match the value given in 'search_match_type'"
+          },
+          {
+            "key": "include_job_count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetches the number of jobs mapped to the project"
+          },
+          {
+            "key": "include_user_count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetches the number of users assigned to the project"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Specify from which record the response should be fetched"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Specify the number of records to be fetched. The maximum value is 200"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ owner?: { employee_zoho_id?: string | null, name?: string | null } | null, users_count?: number | null, project_managers?: { rate_per_hour?: number | null, employee_zoho_id?: string | null, name?: string | null, id?: string | null }[] | null, cost?: number | null, name?: string | null, client?: { name?: string | null, id?: string | null } | null, id?: string | null, is_delete_allowed?: boolean | null, project_head?: { rate_per_hour?: number | null, employee_zoho_id?: string | null, name?: string | null, id?: string | null } | null, jobs_count?: number | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "is_next_available",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.projects.updateStatus",
+      "shortPath": "projects.updateStatus",
+      "description": "Change Project Status in Zoho People.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_status",
+            "optional": false,
+            "type": "IN_PROGRESS | COMPLETED",
+            "description": "Specify the status to be marked"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.shiftMappings.create",
+      "shortPath": "shiftMappings.create",
+      "description": "Map Shift in Zoho People.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "employee_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "update_from_date",
+            "optional": false,
+            "type": "string",
+            "description": "Mandatory"
+          },
+          {
+            "key": "update_to_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shift_name",
+            "optional": true,
+            "type": "string",
+            "description": "Updates shift without considering conflicts with existing shift mapping"
+          },
+          {
+            "key": "shift_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ignore_conflict",
+            "optional": true,
+            "type": "string",
+            "description": "Map's shift ignoring conflicts with existing shift mapping"
+          },
+          {
+            "key": "update_attendance",
+            "optional": true,
+            "type": "string",
+            "description": "Updates attendance data based on new shift"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "approver",
+            "optional": true,
+            "type": "string",
+            "description": "employee_zoho_id of the approver. Applicable only \"Allow employees to choose the approver\" is enabled in approval configuration"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { employee_zoho_id?: number | null, conflict_list?: { from_date?: string | null, to_date?: string | null, shift_id?: string | null, is_modified?: boolean | null }[] | null, new_list?: { is_added?: boolean | null, is_input_interval?: boolean | null, from_date?: string | null, to_date?: string | null, shift_id?: string | null }[] | null, employee?: { mail_id?: string | null, name?: string | null, photo?: string | null, id?: string | null, zuid?: number | null } | null } | null, message?: string | null, status?: string | null } | { data?: { msg?: string | null } | null, message?: string | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "zohopeople.api.shiftMappings.delete",
+      "shortPath": "shiftMappings.delete",
+      "description": "Delete Shift Mapping in Zoho People.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "map_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "employee_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "update_from_date",
+            "optional": true,
+            "type": "string",
+            "description": "Mandatory"
+          },
+          {
+            "key": "update_to_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shift_name",
+            "optional": true,
+            "type": "string",
+            "description": "Updates shift without considering conflicts with existing shift mapping"
+          },
+          {
+            "key": "shift_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ignore_conflict",
+            "optional": true,
+            "type": "string",
+            "description": "Map's shift ignoring conflicts with existing shift mapping"
+          },
+          {
+            "key": "update_attendance",
+            "optional": true,
+            "type": "string",
+            "description": "Updates attendance data based on new shift"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "approver",
+            "optional": true,
+            "type": "string",
+            "description": "employee_zoho_id of the approver. Applicable only \"Allow employees to choose the approver\" is enabled in approval configuration"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ msg?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.shiftMappings.get",
+      "shortPath": "shiftMappings.get",
+      "description": "Get Specific Mapping in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "map_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ mapping?: { from_date?: string | null, to_date?: string | null, map_id?: string | null, shift?: { start_time?: string | null, color?: string | null, name?: string | null, end_time?: string | null, id?: string | null } | null, mapped_time?: string | null, mapped_by?: string | null }[] | null, employee?: { zoho_id?: string | null, mail_id?: string | null, last_name?: string | null, id?: string | null, first_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.shiftMappings.list",
+      "shortPath": "shiftMappings.list",
+      "description": "Get Mapping in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "employee_zoho_id",
+            "optional": true,
+            "type": "string",
+            "description": "-"
+          },
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "Mandatory"
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "Mandatory"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offset for number of employee reocrds"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ mapping?: { from_date?: string | null, to_date?: string | null, map_id?: string | null, shift?: { start_time?: string | null, color?: string | null, name?: string | null, end_time?: string | null, id?: string | null } | null, mapped_time?: string | null, mapped_by?: string | null }[] | null, employee?: { zoho_id?: string | null, mail_id?: string | null, last_name?: string | null, id?: string | null, first_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohopeople.api.shifts.listSchedules",
+      "shortPath": "shifts.listSchedules",
+      "description": "Get Schedule in Zoho People.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "employee_email_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "employee_biometric_mapper_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "employee_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "Mandatory"
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "Mandatory"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, { start_time?: string | null, color?: string | null, name?: string | null, end_time?: string | null, id?: string | null }> | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "zohopeople.webhooks.forms.changed",
+      "shortPath": "forms.changed",
+      "payload": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      },
+      "responseType": "Record<string, any>",
+      "usageExample": "zohopeople({\n    webhookHooks: {\n        forms: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

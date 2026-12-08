@@ -1,0 +1,1379 @@
+{
+  "id": "kick",
+  "displayName": "Kick",
+  "description": "Manage Kick channels, rewards, chat, livestreams, and event subscriptions with 26 operations.",
+  "npmPackageName": "@corsair-dev/kick",
+  "authTypes": ["oauth_2", "api_key"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 26,
+    "webhooks": 10,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "kick_broadcaster_id"
+      ]
+    },
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "kick_client_id",
+        "kick_broadcaster_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "kick.api.ads.enroll",
+      "shortPath": "ads.enroll",
+      "description": "Enroll the broadcaster in Kick ads.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.ads.getBreakStatus",
+      "shortPath": "ads.getBreakStatus",
+      "description": "Get Ad Break Status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { ad_breaks?: { ad_break_id?: string | null, break_duration_seconds?: number | null, created_at?: string | null, id?: string | null, source?: string | null, status?: string | null }[] | null, ads_blocked?: boolean | null, auto_ads_active?: boolean | null, limits?: { max?: number | null, period_seconds?: number | null } | null, opted_in?: boolean | null, remaining_ad_breaks?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.ads.startBreak",
+      "shortPath": "ads.startBreak",
+      "description": "Start an ad break on the signed-in channel.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "break_duration_seconds",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { ad_break_id?: string | null, id?: string | null, remaining_ad_breaks?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.bans.create",
+      "shortPath": "bans.create",
+      "description": "Post Moderation Bans.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster_user_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "To ban a user, don't include this field. To put a user in a timeout, include the timeout period in minutes."
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & {} | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.bans.delete",
+      "shortPath": "bans.delete",
+      "description": "Delete Moderation Bans.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster_user_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & {} | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.categories.list",
+      "shortPath": "categories.list",
+      "description": "Find Kick categories by name, tags or IDs, and follow the returned cursor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string[]",
+            "description": "Category names"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string[]",
+            "description": "Category tags"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number[]",
+            "description": "Category IDs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, tags?: string[] | null, thumbnail?: string | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "Find Kick channels by slug or broadcaster ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster_user_id",
+            "optional": true,
+            "type": "number[]",
+            "description": "Broadcaster User IDs (cannot be used with slug)"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string[]",
+            "description": "Channel slugs (cannot be used with broadcaster_user_id)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { active_gifted_subscribers_count?: number | null, active_subscribers_count?: number | null, banner_picture?: string | null, broadcaster_user_id?: number | null, canceled_subscribers_count?: number | null, category?: { id?: number | null, name?: string | null, thumbnail?: string | null } | null, channel_description?: string | null, slug?: string | null, stream?: { custom_tags?: string[] | null, is_live?: boolean | null, is_mature?: boolean | null, key?: string | null, language?: string | null, start_time?: string | null, thumbnail?: string | null, url?: string | null, viewer_count?: number | null } | null, stream_title?: string | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.channels.update",
+      "shortPath": "channels.update",
+      "description": "Update the signed-in channel metadata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "custom_tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "stream_title",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Kick accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.chat.delete",
+      "shortPath": "chat.delete",
+      "description": "Delete Chat Message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "string",
+            "description": "Message ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Kick accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.chat.send",
+      "shortPath": "chat.send",
+      "description": "Send a message to a Kick channel chat.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster_user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reply_to_message_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "user | bot"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { is_sent?: boolean | null, message_id?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.kicks.listLeaderboard",
+      "shortPath": "kicks.listLeaderboard",
+      "description": "Get KICKs Leaderboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "The number of entries from the top of the leaderboard to return. For example, 10 will fetch the top 10 entries."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { lifetime?: { gifted_amount?: number | null, rank?: number | null, user_id?: number | null, username?: string | null }[] | null, month?: { gifted_amount?: number | null, rank?: number | null, user_id?: number | null, username?: string | null }[] | null, week?: { gifted_amount?: number | null, rank?: number | null, user_id?: number | null, username?: string | null }[] | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.livestreams.getStats",
+      "shortPath": "livestreams.getStats",
+      "description": "Get Livestreams Stats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { total_count?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.livestreams.list",
+      "shortPath": "livestreams.list",
+      "description": "List Kick livestreams by category or language, with cursor pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category_id",
+            "optional": true,
+            "type": "number[]",
+            "description": "Filter for livestreams in a specific category. A maximum of 25 category IDs can be provided."
+          },
+          {
+            "key": "language_code",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter for livestreams in a specific language. Language code must be a valid BCP 47 language tag. A maximum of 25 languages can be provided."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of results per page"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ broadcaster_user?: { id?: number | null, profile_picture?: string | null, username?: string | null } | null, category?: { id?: number | null, name?: string | null, thumbnail?: string | null } | null, channel?: { slug?: string | null } | null, has_mature_content?: boolean | null, id?: string | null, language_code?: string | null, started_at?: string | null, tags?: string[] | null, thumbnail?: string | null, title?: string | null, viewer_count?: number | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.rewards.create",
+      "shortPath": "rewards.create",
+      "description": "Create Channel Reward.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "background_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cost",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_user_input_required",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "should_redemptions_skip_request_queue",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { background_color?: string | null, cost?: number | null, description?: string | null, id?: string | null, is_enabled?: boolean | null, is_paused?: boolean | null, is_user_input_required?: boolean | null, should_redemptions_skip_request_queue?: boolean | null, title?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.rewards.delete",
+      "shortPath": "rewards.delete",
+      "description": "Delete Channel Reward.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Reward ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Kick accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.rewards.list",
+      "shortPath": "rewards.list",
+      "description": "Get Channel Rewards.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { background_color?: string | null, cost?: number | null, description?: string | null, id?: string | null, is_enabled?: boolean | null, is_paused?: boolean | null, is_user_input_required?: boolean | null, should_redemptions_skip_request_queue?: boolean | null, title?: string | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.rewards.redemptions.acceptMany",
+      "shortPath": "rewards.redemptions.acceptMany",
+      "description": "Accept Channel Reward Redemptions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of redemption IDs to accept. A maximum of 25 redemptions can be accepted per request. IDs must be unique."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { id?: string | null, reason?: string | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.rewards.redemptions.list",
+      "shortPath": "rewards.redemptions.list",
+      "description": "Get Channel Reward Redemptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reward_id",
+            "optional": true,
+            "type": "string",
+            "description": "Optionally provide a reward ID to list redemptions for that specific reward."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | accepted | rejected",
+            "description": "Optionally provide a specific status to filter by. Defaults to pending."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string[]",
+            "description": "Optionally provide a list of redemption IDs to filter by. You cannot provide any other filters if you filter by redemption IDs."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Optionally provide a cursor to paginate through the results."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ redemptions?: { id?: string | null, redeemed_at?: string | null, redeemer?: { user_id?: number | null } | null, status?: string | null, user_input?: string | null }[] | null, reward?: { can_manage?: boolean | null, cost?: number | null, description?: string | null, id?: string | null, is_deleted?: boolean | null, title?: string | null } | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.rewards.redemptions.rejectMany",
+      "shortPath": "rewards.redemptions.rejectMany",
+      "description": "Reject Channel Reward Redemptions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of redemption IDs to reject. A maximum of 25 redemptions can be rejected per request. IDs must be unique."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { id?: string | null, reason?: string | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.rewards.update",
+      "shortPath": "rewards.update",
+      "description": "Update Channel Reward.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Reward ID"
+          },
+          {
+            "key": "background_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_paused",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_user_input_required",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "should_redemptions_skip_request_queue",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { background_color?: string | null, cost?: number | null, description?: string | null, id?: string | null, is_enabled?: boolean | null, is_paused?: boolean | null, is_user_input_required?: boolean | null, should_redemptions_skip_request_queue?: boolean | null, title?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.subscriptions.createMany",
+      "shortPath": "subscriptions.createMany",
+      "description": "Post Events Subscriptions.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster_user_id",
+            "optional": true,
+            "type": "number",
+            "description": "When using a user access token, this field will be ignored and the broadcaster user ID will be inferred from the user access token. When using an app access token, this field is required."
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ name: string, version: number }[]"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "webhook"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { error?: string | null, name?: string | null, subscription_id?: string | null, version?: number | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.subscriptions.deleteMany",
+      "shortPath": "subscriptions.deleteMany",
+      "description": "Delete the specified event subscriptions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string[]",
+            "description": "Event subscription IDs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Kick accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "Get Events Subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster_user_id",
+            "optional": true,
+            "type": "number",
+            "description": "Broadcaster User ID to filter by"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { app_id?: string | null, broadcaster_user_id?: number | null, created_at?: string | null, event?: string | null, id?: string | null, method?: string | null, updated_at?: string | null, version?: number | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.users.list",
+      "shortPath": "users.list",
+      "description": "Get Kick users by ID, or the signed-in user when no ID is supplied.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number[]",
+            "description": "User IDs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { email?: string | null, name?: string | null, profile_picture?: string | null, user_id?: number | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.users.livestreams.list",
+      "shortPath": "users.livestreams.list",
+      "description": "Get Livestreams for Users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number[]",
+            "description": "Broadcaster User IDs. A maximum of 100 user IDs can be provided."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "any & { broadcaster_user?: { id?: number | null, profile_picture?: string | null, username?: string | null } | null, category?: { id?: number | null, name?: string | null, thumbnail?: string | null } | null, channel?: { slug?: string | null } | null, has_mature_content?: boolean | null, id?: string | null, language_code?: string | null, started_at?: string | null, tags?: string[] | null, thumbnail?: string | null, title?: string | null, viewer_count?: number | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kick.api.webhookKeys.get",
+      "shortPath": "webhookKeys.get",
+      "description": "Read the current Kick webhook signature public key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ public_key?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "kick.webhooks.events.channelFollowed",
+      "shortPath": "events.channelFollowed",
+      "description": "Receives the Kick channel.followed event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster",
+            "optional": false,
+            "type": "{ user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "follower",
+            "optional": false,
+            "type": "{ user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ broadcaster: { user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, follower: { user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null } }",
+      "usageExample": "kick({\n    webhookHooks: {\n        events: {\n            channelFollowed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kick.webhooks.events.chatMessage",
+      "shortPath": "events.chatMessage",
+      "description": "Receives the Kick chat.message.sent event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster",
+            "optional": false,
+            "type": "{ user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sender",
+            "optional": false,
+            "type": "{ user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emotes",
+            "optional": true,
+            "type": "{ emote_id?: string | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "replies_to",
+            "optional": true,
+            "type": "{ message_id?: string | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ broadcaster: { user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, message_id: string, sender: { user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, content: string, emotes?: { emote_id?: string | null }[] | null, created_at?: string | null, replies_to?: { message_id?: string | null } | null }",
+      "usageExample": "kick({\n    webhookHooks: {\n        events: {\n            chatMessage: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kick.webhooks.events.kicksGifted",
+      "shortPath": "events.kicksGifted",
+      "description": "Receives the Kick kicks.gifted event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster",
+            "optional": false,
+            "type": "{ user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "sender",
+            "optional": false,
+            "type": "{ user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "gift",
+            "optional": false,
+            "type": "{ amount?: number | null }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ broadcaster: { user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, sender: { user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, gift: { amount?: number | null }, created_at?: string | null }",
+      "usageExample": "kick({\n    webhookHooks: {\n        events: {\n            kicksGifted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kick.webhooks.events.livestreamMetadataUpdated",
+      "shortPath": "events.livestreamMetadataUpdated",
+      "description": "Receives the Kick livestream.metadata.updated event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster",
+            "optional": false,
+            "type": "{ user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ title?: string | null, language?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ broadcaster: { user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, metadata: { title?: string | null, language?: string | null } }",
+      "usageExample": "kick({\n    webhookHooks: {\n        events: {\n            livestreamMetadataUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kick.webhooks.events.livestreamStatusUpdated",
+      "shortPath": "events.livestreamStatusUpdated",
+      "description": "Receives the Kick livestream.status.updated event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster",
+            "optional": false,
+            "type": "{ user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "is_live",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ended_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ broadcaster: { user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, is_live: boolean, title?: string | null, started_at?: string | null, ended_at?: string | null }",
+      "usageExample": "kick({\n    webhookHooks: {\n        events: {\n            livestreamStatusUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kick.webhooks.events.moderationBanned",
+      "shortPath": "events.moderationBanned",
+      "description": "Receives the Kick moderation.banned event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster",
+            "optional": false,
+            "type": "{ user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "moderator",
+            "optional": false,
+            "type": "{ user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "banned_user",
+            "optional": false,
+            "type": "{ user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ reason?: string | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ broadcaster: { user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, moderator: { user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, banned_user: { user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, metadata?: { reason?: string | null } | null }",
+      "usageExample": "kick({\n    webhookHooks: {\n        events: {\n            moderationBanned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kick.webhooks.events.rewardRedeemed",
+      "shortPath": "events.rewardRedeemed",
+      "description": "Receives the Kick channel.reward.redemption.updated event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster",
+            "optional": false,
+            "type": "{ user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reward",
+            "optional": false,
+            "type": "{ id: string, title?: string | null }"
+          },
+          {
+            "key": "redeemer",
+            "optional": false,
+            "type": "{ user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "user_input",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "redeemed_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ broadcaster: { user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, id: string, reward: { id: string, title?: string | null }, redeemer: { user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, user_input?: string | null, status?: string | null, redeemed_at?: string | null }",
+      "usageExample": "kick({\n    webhookHooks: {\n        events: {\n            rewardRedeemed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kick.webhooks.events.subscriptionCreated",
+      "shortPath": "events.subscriptionCreated",
+      "description": "Receives the Kick channel.subscription.new event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster",
+            "optional": false,
+            "type": "{ user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "subscriber",
+            "optional": false,
+            "type": "{ user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ broadcaster: { user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, subscriber: { user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, duration?: number | null, created_at?: string | null, expires_at?: string | null }",
+      "usageExample": "kick({\n    webhookHooks: {\n        events: {\n            subscriptionCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kick.webhooks.events.subscriptionGifted",
+      "shortPath": "events.subscriptionGifted",
+      "description": "Receives the Kick channel.subscription.gifts event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster",
+            "optional": false,
+            "type": "{ user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "gifter",
+            "optional": false,
+            "type": "{ user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "giftees",
+            "optional": false,
+            "type": "{ user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }[]"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ broadcaster: { user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, gifter: { user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, giftees: { user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }[], created_at?: string | null, expires_at?: string | null }",
+      "usageExample": "kick({\n    webhookHooks: {\n        events: {\n            subscriptionGifted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kick.webhooks.events.subscriptionRenewed",
+      "shortPath": "events.subscriptionRenewed",
+      "description": "Receives the Kick channel.subscription.renewal event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcaster",
+            "optional": false,
+            "type": "{ user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "subscriber",
+            "optional": false,
+            "type": "{ user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ broadcaster: { user_id: number, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, subscriber: { user_id?: number | null, username?: string | null, channel_slug?: string | null, is_anonymous?: boolean | null, profile_picture?: string | null }, duration?: number | null, created_at?: string | null, expires_at?: string | null }",
+      "usageExample": "kick({\n    webhookHooks: {\n        events: {\n            subscriptionRenewed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,2309 @@
+{
+  "id": "pinata",
+  "displayName": "Pinata",
+  "description": "Manage public and private IPFS files, groups, pins, gateways, and API keys.",
+  "npmPackageName": "@corsair-dev/pinata",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 52,
+    "webhooks": 11,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "workspace_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "pinata.api.files.createDownloadUrl",
+      "shortPath": "files.createDownloadUrl",
+      "description": "Create Download Link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The full URL of your file in the format of `https://{yourgatewaydomain}.mypinata.cloud/files/{cid}`"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "number",
+            "description": "The unix timestamp that the URL is signed, ie time of request"
+          },
+          {
+            "key": "expires",
+            "optional": false,
+            "type": "number",
+            "description": "How long the URL is valid for in sconds after signing based on the date parameter"
+          },
+          {
+            "key": "method",
+            "optional": false,
+            "type": "string",
+            "description": "The URL method, ie `GET`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null",
+            "description": "The signed URL"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.files.createUploadUrl",
+      "shortPath": "files.createUploadUrl",
+      "description": "Create Signed Upload URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "number",
+            "description": "The unix timestamp that the URL is signed, ie time of request"
+          },
+          {
+            "key": "expires",
+            "optional": false,
+            "type": "number",
+            "description": "How long the URL is valid for in sconds after signing based on the date parameter"
+          },
+          {
+            "key": "max_file_size",
+            "optional": true,
+            "type": "number",
+            "description": "Restrict the max size of a file upload in `bytes`"
+          },
+          {
+            "key": "allow_mime_types",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of allowed mime types for a file upload, includes wildcards `\"image/*\"`"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the group that the file will be uploaded to"
+          },
+          {
+            "key": "keyvalues",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Add additional key value metadata to files upon upload"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the file that will be uploaded"
+          },
+          {
+            "key": "cid_version",
+            "optional": true,
+            "type": "v0 | v1 | unixfs-v1-2025",
+            "description": "UnixFS import profile used to hash the upload made with this URL. See the `cid_version` option on `POST /files`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete File by ID from Pinata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target a file on either the public or private IPFS network"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Pinata accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.files.get",
+      "shortPath": "files.get",
+      "description": "Get File by ID from Pinata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, cid?: string | null, size?: number | null, number_of_files?: number | null, mime_type?: string | null, group_id?: string | null, keyvalues?: {} | null, created_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.files.getUploadLimits",
+      "shortPath": "files.getUploadLimits",
+      "description": "Get file upload limits for the connected workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ folder_max_files?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.files.list",
+      "shortPath": "files.list",
+      "description": "List Files from Pinata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter files by name"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string",
+            "description": "Filter files by group ID, or pass the string \"null\" to list ungrouped files."
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "string",
+            "description": "Filter files by mime_type"
+          },
+          {
+            "key": "cid",
+            "optional": true,
+            "type": "string",
+            "description": "Filter files by CID"
+          },
+          {
+            "key": "cidPending",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return only files that are still waiting for a CID"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Filter by key values in file metadata"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of results"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "Sort results by creation date with with ASC or DESC"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "Paginate using the nextPageToken"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ files?: { id?: string | null, name?: string | null, cid?: string | null, size?: number | null, number_of_files?: number | null, mime_type?: string | null, group_id?: string | null, keyvalues?: {} | null, created_at?: string | null }[] | null, next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.files.update",
+      "shortPath": "files.update",
+      "description": "Update File from Pinata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target a file on either the public or private IPFS network"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The updated name for a file"
+          },
+          {
+            "key": "keyvalues",
+            "optional": true,
+            "type": "{}",
+            "description": "Stringified key/values metadata"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, cid?: string | null, size?: number | null, number_of_files?: number | null, mime_type?: string | null, group_id?: string | null, keyvalues?: {} | null, created_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a File from Pinata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": true,
+            "type": "public | private",
+            "description": "Determine if the file should be uploaded to either the public or private IPFS network. If not designated it will default to private."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "File to upload, up to 50 MiB through Corsair. For larger files, create a signed upload URL with files.createUploadUrl and upload directly to Pinata."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Add a custom name for the file"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the group you would like to upload"
+          },
+          {
+            "key": "keyvalues",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Add additional key value metadata to files upon upload"
+          },
+          {
+            "key": "car",
+            "optional": true,
+            "type": "boolean",
+            "description": "Upload a file as a raw CAR file (only supported for public network)"
+          },
+          {
+            "key": "cid_version",
+            "optional": true,
+            "type": "v0 | v1 | unixfs-v1-2025",
+            "description": "UnixFS import profile used to hash the upload. `v1` (default) produces a CIDv1 (`bafy…`) with raw leaves, 256 KiB chunks and up to 174 links per node, matching `ipfs add --cid-version=1`. `v0` produces a legacy CIDv0 (`Qm…`) with dag-pb leaves, matching `ipfs add --cid-version=0`. `unixfs-v1-2025` produces a CIDv1 using the [IPIP-499](https://github.com/ipfs/specs/pull/499) profile — 1 MiB chunks and up to 1024 links per node — matching kubo's `test-cid-v1-wide` config profile. The profile is fixed when the upload is created and cannot be changed while resuming it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, cid?: string | null, created_at?: string | null, size?: number | null, number_of_files?: number | null, mime_type?: string | null, user_id?: string | null, group_id?: string | null, is_duplicate?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.gatewayAnalytics.getTimeSeries",
+      "shortPath": "gatewayAnalytics.getTimeSeries",
+      "description": "Time Interval Gateway Analytics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gateway_domain",
+            "optional": false,
+            "type": "string",
+            "description": "Gateway domain to filter by"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "Start date of aggregation in the format `YYYY-MM-DD`"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string",
+            "description": "End date of aggregation in the format `YYYY-MM-DD`"
+          },
+          {
+            "key": "date_interval",
+            "optional": false,
+            "type": "day | week",
+            "description": "Date interval to view gateway usage by. Must be either `day` or `week.`"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "requests | bandwidth",
+            "description": "Sort data by either `requests` or `bandwidth`"
+          },
+          {
+            "key": "cid",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by CID"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by file name"
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by user agent"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by country"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by region"
+          },
+          {
+            "key": "referer",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by referer"
+          },
+          {
+            "key": "http_status_code",
+            "optional": true,
+            "type": "200 | 206 | 301 | 302 | 304 | 307 | 308 | 404 | 499",
+            "description": "Filter results by HTTP status code"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of results returned, default is 100"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "string",
+            "description": "Sort results by either `asc` or `desc`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayAnalytics.listTop",
+      "shortPath": "gatewayAnalytics.listTop",
+      "description": "Top Gateway Analytics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gateway_domain",
+            "optional": false,
+            "type": "string",
+            "description": "Gateway domain to filter by"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "Start date of aggregation in the format `YYYY-MM-DD`"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string",
+            "description": "End date of aggregation in the format `YYYY-MM-DD`"
+          },
+          {
+            "key": "by",
+            "optional": false,
+            "type": "cid | country | region | user_agent | referer | file_name",
+            "description": "Attribute to aggregate by: cid, country, region, user_agent, referer, or file_name."
+          },
+          {
+            "key": "sort_by",
+            "optional": false,
+            "type": "requests | bandwidth",
+            "description": "Sort data by either `requests` or `bandwidth`"
+          },
+          {
+            "key": "cid",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by CID"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by file name"
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by user agent"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by country"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by region"
+          },
+          {
+            "key": "referer",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by referer"
+          },
+          {
+            "key": "http_status_code",
+            "optional": true,
+            "type": "200 | 206 | 301 | 302 | 304 | 307 | 308 | 404 | 499",
+            "description": "Filter results by HTTP status code"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of results returned, default is 100"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort results by either `asc` or `desc`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayDomains.checkAvailability",
+      "shortPath": "gatewayDomains.checkAvailability",
+      "description": "Gateway Domain Available.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayDomains.create",
+      "shortPath": "gatewayDomains.create",
+      "description": "Create Custom Domain for Gateway.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Custom domain for the target Gateway"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayDomains.delete",
+      "shortPath": "gatewayDomains.delete",
+      "description": "Delete Gateway Custom Domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway"
+          },
+          {
+            "key": "custom_domain_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Custom Domain"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayDomains.get",
+      "shortPath": "gatewayDomains.get",
+      "description": "Gateway Custom Domain Details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway"
+          },
+          {
+            "key": "custom_domain_id",
+            "optional": false,
+            "type": "string",
+            "description": "Custom domain ID of the target Gateway"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayKeys.create",
+      "shortPath": "gatewayKeys.create",
+      "description": "Create Gateway Key Restriction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayKeys.revoke",
+      "shortPath": "gatewayKeys.revoke",
+      "description": "`org:gateways:write`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway"
+          },
+          {
+            "key": "access_token_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway Key"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayPlugins.getMarketplace",
+      "shortPath": "gatewayPlugins.getMarketplace",
+      "description": "Get Marketplace Plugin Details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, description?: string | null, image?: string | null, tags?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.gatewayPlugins.install",
+      "shortPath": "gatewayPlugins.install",
+      "description": "Install Gateway Plugin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gateway_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "plugin_id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the plugin to install to target gateway"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ gateway_id?: string | null, plugin_id?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.gatewayPlugins.list",
+      "shortPath": "gatewayPlugins.list",
+      "description": "List Gateway Plugins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ gateway_id?: string | null, plugin_id?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.gatewayPlugins.listInstalled",
+      "shortPath": "gatewayPlugins.listInstalled",
+      "description": "List Installed Plugins for Gateway.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gateway_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ gateway_id?: string | null, plugin_id?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.gatewayPlugins.listMarketplace",
+      "shortPath": "gatewayPlugins.listMarketplace",
+      "description": "List Marketplace Plugins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, description?: string | null, image?: string | null, tags?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.gatewayPlugins.uninstall",
+      "shortPath": "gatewayPlugins.uninstall",
+      "description": "Uninstall Gateway Plugin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gateway_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "plugin_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayRestrictions.addHost",
+      "shortPath": "gatewayRestrictions.addHost",
+      "description": "Create Gateway Host Origin Restriction.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway"
+          },
+          {
+            "key": "host",
+            "optional": false,
+            "type": "string",
+            "description": "Host for target Gateway"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayRestrictions.addIp",
+      "shortPath": "gatewayRestrictions.addIp",
+      "description": "Create Gateway IP Address Restriction.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway"
+          },
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string",
+            "description": "IP for the target Gateway"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayRestrictions.removeHost",
+      "shortPath": "gatewayRestrictions.removeHost",
+      "description": "Revoke Host Origin Restriction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway"
+          },
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target host restriction"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gatewayRestrictions.removeIp",
+      "shortPath": "gatewayRestrictions.removeIp",
+      "description": "Revoke IP Address Restricton.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway"
+          },
+          {
+            "key": "ip_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the IP address entry"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gateways.create",
+      "shortPath": "gateways.create",
+      "description": "`org:gateways:write`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Desired name for Gateway subdomain"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gateways.delete",
+      "shortPath": "gateways.delete",
+      "description": "`org:gateways:write`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gateways.get",
+      "shortPath": "gateways.get",
+      "description": "Gateway Details from Pinata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target Gateway"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.gateways.list",
+      "shortPath": "gateways.list",
+      "description": "List Gateways from Pinata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Limits the number of results"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Paginates through results by offsetting the results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.groups.addFile",
+      "shortPath": "groups.addFile",
+      "description": "Add File To Group from Pinata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the target group"
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the tart file to add to the group"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create Group from Pinata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the group you want to create"
+          },
+          {
+            "key": "is_public",
+            "optional": true,
+            "type": "boolean",
+            "description": "Flag if group is public or not"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, is_public?: boolean | null, created_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Delete Group from Pinata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get Group from Pinata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, is_public?: boolean | null, created_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List Groups from Pinata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter groups by name"
+          },
+          {
+            "key": "isPublic",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filters groups by is_public set to true or false"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of results"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "Paginate using the nextPageToken"
+          },
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ groups?: { id?: string | null, name?: string | null, is_public?: boolean | null, created_at?: string | null }[] | null, next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.groups.removeFile",
+      "shortPath": "groups.removeFile",
+      "description": "Remove File From Group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the target group"
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the tart file to remove from the group"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Update Group from Pinata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the target group"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Updated name for target group"
+          },
+          {
+            "key": "is_public",
+            "optional": true,
+            "type": "boolean",
+            "description": "Toggle if group is public or not"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, is_public?: boolean | null, created_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.keys.create",
+      "shortPath": "keys.create",
+      "description": "Create API Key from Pinata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyName",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the API key"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "{ admin?: boolean, resources?: string[], endpoints?: { data?: { pinList?: boolean, userPinnedDataTotal?: boolean }, pinning?: { hashMetadata?: boolean, hashPinPolicy?: boolean, pinByHash?: boolean, pinFileToIPFS?: boolean, pinJSONToIPFS?: boolean, pinJobs?: boolean, unpin?: boolean, userPinPolicy?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "JWT",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pinata_api_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pinata_api_secret",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.keys.list",
+      "shortPath": "keys.list",
+      "description": "List API Keys from Pinata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "revoked",
+            "optional": true,
+            "type": "boolean",
+            "description": "Returns only API keys that have been revoked"
+          },
+          {
+            "key": "limitedUse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Returns only API keys with a max_uses value set"
+          },
+          {
+            "key": "exhausted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Can only be used in conjunction with limitedUse query set to true. Returns only API keys with max_uses that have hit their use limit."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Returns API keys that match ilike on the API keys name column"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Paginate through list of keys by offsetting number of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.keys.revoke",
+      "shortPath": "keys.revoke",
+      "description": "Revoke API Key from Pinata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.pins.cancel",
+      "shortPath": "pins.cancel",
+      "description": "Cancel Request from Pinata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the pin_by_cid request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.pins.create",
+      "shortPath": "pins.create",
+      "description": "Pin by CID from Pinata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cid",
+            "optional": false,
+            "type": "string",
+            "description": "CID of the file you want to pin"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Add a custom name for the file"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the group you would like to upload"
+          },
+          {
+            "key": "keyvalues",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Add additional key value metadata to files upon upload"
+          },
+          {
+            "key": "host_nodes",
+            "optional": true,
+            "type": "string[]",
+            "description": "An optional array of host node IDs, use `ipfs id` in Kubo to get these"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, cid?: string | null, keyvalues?: {} | null, group_id?: string | null, status?: string | null, date_queued?: string | null, hose_nodes?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.pins.list",
+      "shortPath": "pins.list",
+      "description": "Query Pin Requests from Pinata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "Change the order of the results by date_queued"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "prechecking | backfilled | retreiving | expired | searching | over_free_limit | over_max_size | invalid_object | bad_host_node",
+            "description": "Filter pin by CID status"
+          },
+          {
+            "key": "cid",
+            "optional": true,
+            "type": "string",
+            "description": "Filter queue by CID"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string",
+            "description": "Limit the number of results returned when querying the queue"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "Paginate through pin by cid request results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ jobs?: { id?: string | null, cid?: string | null, name?: string | null, status?: string | null, keyvalues?: {} | null, host_nodes?: string[] | null, group_id?: string | null, date_queued?: string | null }[] | null, next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.signatures.create",
+      "shortPath": "signatures.create",
+      "description": "Add Signature to CId.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cid",
+            "optional": false,
+            "type": "string",
+            "description": "Target CID to add a signature to"
+          },
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "signature",
+            "optional": false,
+            "type": "string",
+            "description": "Signature for the target CID"
+          },
+          {
+            "key": "address",
+            "optional": false,
+            "type": "string",
+            "description": "Wallet address that made the signature"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ cid?: string | null, signature?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.signatures.delete",
+      "shortPath": "signatures.delete",
+      "description": "Remove Signature from CID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "cid",
+            "optional": false,
+            "type": "string",
+            "description": "Target CID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.signatures.get",
+      "shortPath": "signatures.get",
+      "description": "Get Signature for a CID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "cid",
+            "optional": false,
+            "type": "string",
+            "description": "Target CID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ cid?: string | null, signature?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.swaps.create",
+      "shortPath": "swaps.create",
+      "description": "Add Swap from Pinata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "cid",
+            "optional": false,
+            "type": "string",
+            "description": "The target original CID"
+          },
+          {
+            "key": "swapCid",
+            "optional": false,
+            "type": "string",
+            "description": "The CID you want to redirect to"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ mapped_cid?: string | null, created_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.swaps.delete",
+      "shortPath": "swaps.delete",
+      "description": "Remove Swap from Pinata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "cid",
+            "optional": false,
+            "type": "string",
+            "description": "Target CID to remove swap"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "pinata.api.swaps.listHistory",
+      "shortPath": "swaps.listHistory",
+      "description": "Get Swap History from Pinata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network",
+            "optional": false,
+            "type": "public | private",
+            "description": "Target either the public or private IPFS network"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The domain of the gateway that has the Hot Swaps plugin installed"
+          },
+          {
+            "key": "cid",
+            "optional": false,
+            "type": "string",
+            "description": "The original CID that is in the Gateway path"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ mapped_cid?: string | null, created_at?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.vectors.create",
+      "shortPath": "vectors.create",
+      "description": "Vectorize a File from Pinata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.vectors.delete",
+      "shortPath": "vectors.delete",
+      "description": "Delete File Vectors from Pinata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pinata.api.vectors.search",
+      "shortPath": "vectors.search",
+      "description": "Query File Vectors from Pinata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the target group"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "Query string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ count?: number | null, matches?: { file_id?: string | null, cid?: string | null, score?: number | null }[] | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "pinata.webhooks.carImports.failed",
+      "shortPath": "carImports.failed",
+      "description": "A CAR import failed",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ipfs.public.car_import_failed"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      },
+      "responseType": "{ event_type?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded, event: ipfs.public.car_import_failed, workspace_id: string, timestamp?: string | null, data?: {} | null }",
+      "usageExample": "pinata({\n    webhookHooks: {\n        carImports: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pinata.webhooks.carImports.succeeded",
+      "shortPath": "carImports.succeeded",
+      "description": "A CAR import succeeded",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ipfs.public.car_import_succeeded"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      },
+      "responseType": "{ event_type?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded, event: ipfs.public.car_import_succeeded, workspace_id: string, timestamp?: string | null, data?: {} | null }",
+      "usageExample": "pinata({\n    webhookHooks: {\n        carImports: {\n            succeeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pinata.webhooks.pins.added",
+      "shortPath": "pins.added",
+      "description": "A pin-by-CID job was queued",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "ipfs.public.pin_by_cid_added"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      },
+      "responseType": "{ event_type: ipfs.public.pin_by_cid_added, event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded, workspace_id: string, timestamp?: string | null, data?: {} | null }",
+      "usageExample": "pinata({\n    webhookHooks: {\n        pins: {\n            added: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pinata.webhooks.pins.failed",
+      "shortPath": "pins.failed",
+      "description": "A pin-by-CID job failed",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "ipfs.public.pin_by_cid_failed"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      },
+      "responseType": "{ event_type: ipfs.public.pin_by_cid_failed, event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded, workspace_id: string, timestamp?: string | null, data?: {} | null }",
+      "usageExample": "pinata({\n    webhookHooks: {\n        pins: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pinata.webhooks.pins.succeeded",
+      "shortPath": "pins.succeeded",
+      "description": "A pin-by-CID job succeeded",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      },
+      "responseType": "{ event_type: ipfs.public.pin_by_cid_succeeded, event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded, workspace_id: string, timestamp?: string | null, data?: {} | null }",
+      "usageExample": "pinata({\n    webhookHooks: {\n        pins: {\n            succeeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pinata.webhooks.privateFiles.added",
+      "shortPath": "privateFiles.added",
+      "description": "A private file was added",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "ipfs.private.file_added"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      },
+      "responseType": "{ event_type: ipfs.private.file_added, event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded, workspace_id: string, timestamp?: string | null, data?: {} | null }",
+      "usageExample": "pinata({\n    webhookHooks: {\n        privateFiles: {\n            added: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pinata.webhooks.privateFiles.deleted",
+      "shortPath": "privateFiles.deleted",
+      "description": "A private file was deleted",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "ipfs.private.file_deleted"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      },
+      "responseType": "{ event_type: ipfs.private.file_deleted, event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded, workspace_id: string, timestamp?: string | null, data?: {} | null }",
+      "usageExample": "pinata({\n    webhookHooks: {\n        privateFiles: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pinata.webhooks.privateFiles.updated",
+      "shortPath": "privateFiles.updated",
+      "description": "A private file was updated",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "ipfs.private.file_updated"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      },
+      "responseType": "{ event_type: ipfs.private.file_updated, event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded, workspace_id: string, timestamp?: string | null, data?: {} | null }",
+      "usageExample": "pinata({\n    webhookHooks: {\n        privateFiles: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pinata.webhooks.publicFiles.added",
+      "shortPath": "publicFiles.added",
+      "description": "A public file was added",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "ipfs.public.file_added"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      },
+      "responseType": "{ event_type: ipfs.public.file_added, event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded, workspace_id: string, timestamp?: string | null, data?: {} | null }",
+      "usageExample": "pinata({\n    webhookHooks: {\n        publicFiles: {\n            added: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pinata.webhooks.publicFiles.deleted",
+      "shortPath": "publicFiles.deleted",
+      "description": "A public file was deleted",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "ipfs.public.file_deleted"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      },
+      "responseType": "{ event_type: ipfs.public.file_deleted, event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded, workspace_id: string, timestamp?: string | null, data?: {} | null }",
+      "usageExample": "pinata({\n    webhookHooks: {\n        publicFiles: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pinata.webhooks.publicFiles.updated",
+      "shortPath": "publicFiles.updated",
+      "description": "A public file was updated",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "ipfs.public.file_updated"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      },
+      "responseType": "{ event_type: ipfs.public.file_updated, event?: ipfs.private.file_added | ipfs.private.file_deleted | ipfs.private.file_updated | ipfs.public.car_import_failed | ipfs.public.car_import_succeeded | ipfs.public.file_added | ipfs.public.file_deleted | ipfs.public.file_updated | ipfs.public.pin_by_cid_added | ipfs.public.pin_by_cid_failed | ipfs.public.pin_by_cid_succeeded, workspace_id: string, timestamp?: string | null, data?: {} | null }",
+      "usageExample": "pinata({\n    webhookHooks: {\n        publicFiles: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

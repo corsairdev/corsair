@@ -7,7 +7,7 @@
   "defaultAuthType": "api_key",
   "counts": {
     "api": 74,
-    "webhooks": 3,
+    "webhooks": 7,
     "db": 4
   },
   "docsUrl": "https://developers.notion.com",
@@ -5101,9 +5101,9 @@
   ],
   "webhooks": [
     {
-      "path": "notion.webhooks.databasePages.pageCreated",
-      "shortPath": "databasePages.pageCreated",
-      "description": "A page was created in a database",
+      "path": "notion.webhooks.databasePages.pageContentUpdated",
+      "shortPath": "databasePages.pageContentUpdated",
+      "description": "A page's content was edited (aggregated, up to a minute late)",
       "payload": {
         "kind": "object",
         "fields": [
@@ -5123,49 +5123,141 @@
             "type": "string"
           },
           {
+            "key": "workspace_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
             "key": "subscription_id",
-            "optional": false,
+            "optional": true,
             "type": "string"
           },
           {
             "key": "integration_id",
-            "optional": false,
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
             "type": "string"
           },
           {
             "key": "type",
             "optional": false,
-            "type": "page.created"
+            "type": "page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted"
           },
           {
             "key": "authors",
-            "optional": false,
-            "type": "{ id: string, object: string, type?: string, name?: string, avatar_url?: string }[]"
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
           },
           {
             "key": "accessible_by",
-            "optional": false,
-            "type": "{ id: string, object: string, type?: string, name?: string, avatar_url?: string }[]"
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
+          },
+          {
+            "key": "attempt_number",
+            "optional": true,
+            "type": "number"
           },
           {
             "key": "entity",
             "optional": false,
-            "type": "{ id: string, object: string }"
+            "type": "{ id: string, type: string }"
           },
           {
             "key": "data",
-            "optional": false,
-            "type": "{ page_id: string, database_id: string }"
+            "optional": true,
+            "type": "Record<string, any>"
           }
         ]
       },
-      "responseType": "{ id: string, timestamp: string, workspace_id: string, subscription_id: string, integration_id: string, type: page.created, authors: { id: string, object: string, type?: string, name?: string, avatar_url?: string }[], accessible_by: { id: string, object: string, type?: string, name?: string, avatar_url?: string }[], entity: { id: string, object: string }, data: { page_id: string, database_id: string } }",
+      "responseType": "{ id: string, timestamp: string, workspace_id: string, workspace_name?: string, subscription_id?: string, integration_id?: string, api_version?: string, type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted, authors?: { id: string, type?: string }[], accessible_by?: { id: string, type?: string }[], attempt_number?: number, entity: { id: string, type: string }, data?: Record<string, any> }",
+      "usageExample": "notion({\n    webhookHooks: {\n        databasePages: {\n            pageContentUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "notion.webhooks.databasePages.pageCreated",
+      "shortPath": "databasePages.pageCreated",
+      "description": "A page was created",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "integration_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted"
+          },
+          {
+            "key": "authors",
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
+          },
+          {
+            "key": "accessible_by",
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
+          },
+          {
+            "key": "attempt_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "{ id: string, type: string }"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp: string, workspace_id: string, workspace_name?: string, subscription_id?: string, integration_id?: string, api_version?: string, type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted, authors?: { id: string, type?: string }[], accessible_by?: { id: string, type?: string }[], attempt_number?: number, entity: { id: string, type: string }, data?: Record<string, any> }",
       "usageExample": "notion({\n    webhookHooks: {\n        databasePages: {\n            pageCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     },
     {
-      "path": "notion.webhooks.databasePages.pageUpdated",
-      "shortPath": "databasePages.pageUpdated",
-      "description": "A page was updated in a database",
+      "path": "notion.webhooks.databasePages.pageDeleted",
+      "shortPath": "databasePages.pageDeleted",
+      "description": "A page was moved to trash",
       "payload": {
         "kind": "object",
         "fields": [
@@ -5185,44 +5277,290 @@
             "type": "string"
           },
           {
+            "key": "workspace_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
             "key": "subscription_id",
-            "optional": false,
+            "optional": true,
             "type": "string"
           },
           {
             "key": "integration_id",
-            "optional": false,
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
             "type": "string"
           },
           {
             "key": "type",
             "optional": false,
-            "type": "page.updated"
+            "type": "page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted"
           },
           {
             "key": "authors",
-            "optional": false,
-            "type": "{ id: string, object: string, type?: string, name?: string, avatar_url?: string }[]"
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
           },
           {
             "key": "accessible_by",
-            "optional": false,
-            "type": "{ id: string, object: string, type?: string, name?: string, avatar_url?: string }[]"
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
+          },
+          {
+            "key": "attempt_number",
+            "optional": true,
+            "type": "number"
           },
           {
             "key": "entity",
             "optional": false,
-            "type": "{ id: string, object: string }"
+            "type": "{ id: string, type: string }"
           },
           {
             "key": "data",
-            "optional": false,
-            "type": "{ page_id: string, database_id: string }"
+            "optional": true,
+            "type": "Record<string, any>"
           }
         ]
       },
-      "responseType": "{ id: string, timestamp: string, workspace_id: string, subscription_id: string, integration_id: string, type: page.updated, authors: { id: string, object: string, type?: string, name?: string, avatar_url?: string }[], accessible_by: { id: string, object: string, type?: string, name?: string, avatar_url?: string }[], entity: { id: string, object: string }, data: { page_id: string, database_id: string } }",
-      "usageExample": "notion({\n    webhookHooks: {\n        databasePages: {\n            pageUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+      "responseType": "{ id: string, timestamp: string, workspace_id: string, workspace_name?: string, subscription_id?: string, integration_id?: string, api_version?: string, type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted, authors?: { id: string, type?: string }[], accessible_by?: { id: string, type?: string }[], attempt_number?: number, entity: { id: string, type: string }, data?: Record<string, any> }",
+      "usageExample": "notion({\n    webhookHooks: {\n        databasePages: {\n            pageDeleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "notion.webhooks.databasePages.pageMoved",
+      "shortPath": "databasePages.pageMoved",
+      "description": "A page was moved to another parent",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "integration_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted"
+          },
+          {
+            "key": "authors",
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
+          },
+          {
+            "key": "accessible_by",
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
+          },
+          {
+            "key": "attempt_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "{ id: string, type: string }"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp: string, workspace_id: string, workspace_name?: string, subscription_id?: string, integration_id?: string, api_version?: string, type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted, authors?: { id: string, type?: string }[], accessible_by?: { id: string, type?: string }[], attempt_number?: number, entity: { id: string, type: string }, data?: Record<string, any> }",
+      "usageExample": "notion({\n    webhookHooks: {\n        databasePages: {\n            pageMoved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "notion.webhooks.databasePages.pagePropertiesUpdated",
+      "shortPath": "databasePages.pagePropertiesUpdated",
+      "description": "A page's properties were edited",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "integration_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted"
+          },
+          {
+            "key": "authors",
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
+          },
+          {
+            "key": "accessible_by",
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
+          },
+          {
+            "key": "attempt_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "{ id: string, type: string }"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp: string, workspace_id: string, workspace_name?: string, subscription_id?: string, integration_id?: string, api_version?: string, type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted, authors?: { id: string, type?: string }[], accessible_by?: { id: string, type?: string }[], attempt_number?: number, entity: { id: string, type: string }, data?: Record<string, any> }",
+      "usageExample": "notion({\n    webhookHooks: {\n        databasePages: {\n            pagePropertiesUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "notion.webhooks.databasePages.pageUndeleted",
+      "shortPath": "databasePages.pageUndeleted",
+      "description": "A page was restored from trash",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "integration_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted"
+          },
+          {
+            "key": "authors",
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
+          },
+          {
+            "key": "accessible_by",
+            "optional": true,
+            "type": "{ id: string, type?: string }[]"
+          },
+          {
+            "key": "attempt_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "{ id: string, type: string }"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp: string, workspace_id: string, workspace_name?: string, subscription_id?: string, integration_id?: string, api_version?: string, type: page.created | page.content_updated | page.properties_updated | page.deleted | page.moved | page.undeleted, authors?: { id: string, type?: string }[], accessible_by?: { id: string, type?: string }[], attempt_number?: number, entity: { id: string, type: string }, data?: Record<string, any> }",
+      "usageExample": "notion({\n    webhookHooks: {\n        databasePages: {\n            pageUndeleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     },
     {
       "path": "notion.webhooks.verification",
