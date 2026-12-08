@@ -227,6 +227,25 @@ describe('every operation', () => {
 });
 
 describe('requests', () => {
+	it('requires a start timestamp for a usage billing report', async () => {
+		reply(400, {
+			message: 'start: 0, is before project creation: 1764547200000',
+			status: 400,
+			errors: [
+				{
+					errorMessage: 'start: 0, is before project creation: 1764547200000',
+					property: 'start',
+				},
+			],
+		});
+		await expect(
+			endpointFor('project.usageBillingReport.get')(ctx(), {
+				end: 1764633600000,
+			}),
+		).rejects.toThrow(/Invalid input.*start/);
+		expect(calls).toHaveLength(0);
+	});
+
 	{
 		// A GET whose path field takes free text (no pattern or format).
 		let found: [string, string] | undefined;

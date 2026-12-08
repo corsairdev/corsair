@@ -15506,8 +15506,8 @@ export type StatsigOperationInputs = {
 	};
 	'project.list': Record<string, never>;
 	'project.usageBillingReport.get': {
-		/** Unix timestamp in ms */
-		start?: number;
+		/** Start of the report in Unix milliseconds, at or after project creation. */
+		start: number;
 		/** Unix timestamp in ms */
 		end: number;
 	};
