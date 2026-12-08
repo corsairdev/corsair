@@ -731,6 +731,7 @@ export const BaseProviders = [
 	'radar',
 	'ragie',
 	'ragic',
+	'raindrop',
 	'raisely',
 	'railway',
 	'ramp',
@@ -1749,6 +1750,7 @@ export const ProviderDisplayNames = {
 	radar: 'Radar',
 	ragie: 'Ragie',
 	ragic: 'Ragic',
+	raindrop: 'Raindrop.io',
 	raisely: 'Raisely',
 	railway: 'Railway',
 	ramp: 'Ramp',
@@ -2774,6 +2776,7 @@ export type AllProviders =
 	| 'radar'
 	| 'ragie'
 	| 'ragic'
+	| 'raindrop'
 	| 'raisely'
 	| 'railway'
 	| 'ramp'

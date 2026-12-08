@@ -1,0 +1,2881 @@
+{
+  "source": "https://developer.raindrop.io",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "backups.create",
+      "method": "GET",
+      "path": "/backup",
+      "tag": "Backups",
+      "summary": "Create a backup",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "backups.download",
+      "method": "GET",
+      "path": "/backup/{id}.{format}",
+      "tag": "Backups",
+      "summary": "Download a backup",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["text/csv", "text/html"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "The backup id, from backups.list.",
+            "x-corsair-in": "path"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["html", "csv"],
+            "description": "`html` or `csv`.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "format"]
+      }
+    },
+    {
+      "id": "backups.list",
+      "method": "GET",
+      "path": "/backups",
+      "tag": "Backups",
+      "summary": "List backups",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "_id": {
+                  "type": "string"
+                },
+                "created": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.acceptInvitation",
+      "method": "POST",
+      "path": "/collection/{id}/join",
+      "tag": "Sharing",
+      "summary": "Accept an invitation",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The collection id.",
+            "x-corsair-in": "path"
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The secret token from the invitation email."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "token"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.create",
+      "method": "POST",
+      "path": "/collection",
+      "tag": "Collections",
+      "summary": "Create a collection",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Name of the collection."
+          },
+          "view": {
+            "type": "string",
+            "enum": ["list", "simple", "grid", "masonry"],
+            "description": "`list` (default), `simple`, `grid` or `masonry` (a Pinterest-like grid)."
+          },
+          "sort": {
+            "type": "integer",
+            "description": "Position among the collections with the same parent (descending)."
+          },
+          "parent": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "$id": {
+                "type": "integer",
+                "description": "The id of the parent collection."
+              }
+            },
+            "required": ["$id"],
+            "description": "The parent, as `{ \"$id\": collectionId }`; leave it out for a root collection."
+          },
+          "cover": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Cover URL, as a one-item list."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "item": {
+            "$ref": "Collection"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.delete",
+      "method": "DELETE",
+      "path": "/collection/{id}",
+      "tag": "Collections",
+      "summary": "Delete a collection",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The collection id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.deleteMany",
+      "method": "DELETE",
+      "path": "/collections",
+      "tag": "Collections",
+      "summary": "Delete collections",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer"
+            },
+            "description": "The collection ids."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["ids"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.emptyTrash",
+      "method": "DELETE",
+      "path": "/collection/-99",
+      "tag": "Collections",
+      "summary": "Empty Trash",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.get",
+      "method": "GET",
+      "path": "/collection/{id}",
+      "tag": "Collections",
+      "summary": "Get a collection",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The collection id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "item": {
+            "$ref": "Collection"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.getSystemCounts",
+      "method": "GET",
+      "path": "/user/stats",
+      "tag": "Collections",
+      "summary": "Count raindrops in system collections",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "_id": {
+                  "type": "integer"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.listChildren",
+      "method": "GET",
+      "path": "/collections/childrens",
+      "tag": "Collections",
+      "summary": "List child collections",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "Collection"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.listCollaborators",
+      "method": "GET",
+      "path": "/collection/{id}/sharing",
+      "tag": "Sharing",
+      "summary": "List collaborators",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The collection id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "Collaborator"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.listFeaturedCovers",
+      "method": "GET",
+      "path": "/collections/covers",
+      "tag": "Collections",
+      "summary": "List featured covers",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "CoverGroup"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.listRoot",
+      "method": "GET",
+      "path": "/collections",
+      "tag": "Collections",
+      "summary": "List root collections",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "Collection"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.merge",
+      "method": "PUT",
+      "path": "/collections/merge",
+      "tag": "Collections",
+      "summary": "Merge collections",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "integer",
+            "description": "The collection to merge into."
+          },
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer"
+            },
+            "description": "The collections to merge."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["to", "ids"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.removeCollaborator",
+      "method": "DELETE",
+      "path": "/collection/{id}/sharing/{userId}",
+      "tag": "Sharing",
+      "summary": "Remove a collaborator",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The collection id.",
+            "x-corsair-in": "path"
+          },
+          "userId": {
+            "type": "integer",
+            "description": "User id of the collaborator.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "userId"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.removeEmpty",
+      "method": "PUT",
+      "path": "/collections/clean",
+      "tag": "Collections",
+      "summary": "Remove empty collections",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.searchCovers",
+      "method": "GET",
+      "path": "/collections/covers/{text}",
+      "tag": "Collections",
+      "summary": "Search collection covers",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The word to search for.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["text"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "CoverGroup"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.share",
+      "method": "POST",
+      "path": "/collection/{id}/sharing",
+      "tag": "Sharing",
+      "summary": "Share a collection",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The collection id.",
+            "x-corsair-in": "path"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["member", "viewer"],
+            "description": "`member`: write access, can invite more people; `viewer`: read only."
+          },
+          "emails": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "type": "string"
+            },
+            "description": "The email addresses to invite, 10 at most."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "role", "emails"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.unshare",
+      "method": "DELETE",
+      "path": "/collection/{id}/sharing",
+      "tag": "Sharing",
+      "summary": "Unshare or leave a collection",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The collection id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.update",
+      "method": "PUT",
+      "path": "/collection/{id}",
+      "tag": "Collections",
+      "summary": "Update a collection",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The collection id.",
+            "x-corsair-in": "path"
+          },
+          "title": {
+            "type": "string",
+            "description": "Name of the collection."
+          },
+          "view": {
+            "type": "string",
+            "enum": ["list", "simple", "grid", "masonry"],
+            "description": "`list` (default), `simple`, `grid` or `masonry` (a Pinterest-like grid)."
+          },
+          "sort": {
+            "type": "integer",
+            "description": "Position among the collections with the same parent (descending)."
+          },
+          "parent": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "$id": {
+                "type": "integer",
+                "description": "The id of the parent collection."
+              }
+            },
+            "required": ["$id"],
+            "description": "The parent, as `{ \"$id\": collectionId }`; leave it out for a root collection."
+          },
+          "cover": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Cover URL, as a one-item list."
+          },
+          "expanded": {
+            "type": "boolean",
+            "description": "Whether its sub-collections are expanded."
+          },
+          "public": {
+            "type": "boolean",
+            "description": "Make the collection and its raindrops readable by anyone with the link."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "item": {
+            "$ref": "Collection"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.updateAll",
+      "method": "PUT",
+      "path": "/collections",
+      "tag": "Collections",
+      "summary": "Reorder, expand or collapse all collections",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sort": {
+            "type": "string",
+            "enum": ["title", "-title", "-count"],
+            "description": "New order of all collections."
+          },
+          "expanded": {
+            "type": "boolean",
+            "description": "`true` expands all, `false` collapses all."
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["sort"]
+          },
+          {
+            "required": ["expanded"]
+          }
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.updateCollaboratorRole",
+      "method": "PUT",
+      "path": "/collection/{id}/sharing/{userId}",
+      "tag": "Sharing",
+      "summary": "Change a collaborator's role",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The collection id.",
+            "x-corsair-in": "path"
+          },
+          "userId": {
+            "type": "integer",
+            "description": "User id of the collaborator.",
+            "x-corsair-in": "path"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["member", "viewer"],
+            "description": "`member`: write access, can invite more people; `viewer`: read only."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "userId", "role"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "collections.uploadCover",
+      "method": "PUT",
+      "path": "/collection/{id}/cover",
+      "tag": "Collections",
+      "summary": "Upload a collection cover",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The collection id.",
+            "x-corsair-in": "path"
+          },
+          "cover": {
+            "type": "string",
+            "format": "binary",
+            "description": "The image (PNG, GIF or JPEG)."
+          }
+        },
+        "required": ["id", "cover"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "item": {
+            "$ref": "Collection"
+          }
+        }
+      }
+    },
+    {
+      "id": "filters.get",
+      "method": "GET",
+      "path": "/filters/{collectionId}",
+      "tag": "Filters",
+      "summary": "Get filters",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "collectionId": {
+            "type": "integer",
+            "description": "The collection id, or `0` for all.",
+            "x-corsair-in": "path"
+          },
+          "tagsSort": {
+            "type": "string",
+            "enum": ["-count", "_id"],
+            "description": "Sort tags by count (`-count`, default) or by name (`_id`).",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["collectionId"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "broken": {
+            "$ref": "Count"
+          },
+          "duplicates": {
+            "$ref": "Count"
+          },
+          "important": {
+            "$ref": "Count"
+          },
+          "notag": {
+            "$ref": "Count"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "_id": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "_id": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "created": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "highlights.list",
+      "method": "GET",
+      "path": "/highlights",
+      "tag": "Highlights",
+      "summary": "List highlights",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Page number: 0, 1, 2, ...",
+            "x-corsair-in": "query"
+          },
+          "perpage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Items per page, 50 at most (25 by default).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "Highlight"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "highlights.listInCollection",
+      "method": "GET",
+      "path": "/highlights/{collectionId}",
+      "tag": "Highlights",
+      "summary": "List highlights in a collection",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "collectionId": {
+            "type": "integer",
+            "description": "The collection id.",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Page number: 0, 1, 2, ...",
+            "x-corsair-in": "query"
+          },
+          "perpage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Items per page, 50 at most (25 by default).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["collectionId"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "Highlight"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "import.checkUrls",
+      "method": "POST",
+      "path": "/import/url/exists",
+      "tag": "Import",
+      "summary": "Check whether URLs are saved",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "The URLs."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["urls"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "import.parseFile",
+      "method": "POST",
+      "path": "/import/file",
+      "tag": "Import",
+      "summary": "Parse a bookmarks file",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "import": {
+            "type": "string",
+            "format": "binary",
+            "description": "The HTML bookmarks file."
+          }
+        },
+        "required": ["import"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "ImportFolder"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "import.parseUrl",
+      "method": "GET",
+      "path": "/import/url/parse",
+      "tag": "Import",
+      "summary": "Parse a URL",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The URL.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorMessage": {
+            "type": "string"
+          },
+          "item": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.create",
+      "method": "POST",
+      "path": "/raindrop",
+      "tag": "Raindrops",
+      "summary": "Create a raindrop",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "string",
+            "description": "URL."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Title (at most 1,000 characters)."
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 10000,
+            "description": "Description (at most 10,000 characters)."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 10000,
+            "description": "Note (at most 10,000 characters)."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags."
+          },
+          "important": {
+            "type": "boolean",
+            "description": "Mark as favorite."
+          },
+          "collection": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "$id": {
+                "type": "integer",
+                "description": "The id of the collection."
+              }
+            },
+            "required": ["$id"],
+            "description": "The collection, as `{ \"$id\": collectionId }` (`-1` is Unsorted)."
+          },
+          "cover": {
+            "type": "string",
+            "description": "Cover URL."
+          },
+          "media": {
+            "type": "array",
+            "description": "Covers, as `[{ \"link\": \"url\" }]`.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "link": {
+                  "type": "string"
+                }
+              },
+              "required": ["link"]
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": ["link", "article", "image", "video", "document", "audio"]
+          },
+          "created": {
+            "type": "string",
+            "description": "Creation date (ISO 8601)."
+          },
+          "lastUpdate": {
+            "type": "string",
+            "description": "Update date (ISO 8601)."
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sort order (ascending): `0` moves the raindrop to the first place."
+          },
+          "pleaseParse": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false,
+            "description": "`{}` to parse the link's metadata (cover, description, html) in the background."
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "Text of the highlight."
+                },
+                "color": {
+                  "type": "string",
+                  "enum": [
+                    "blue",
+                    "brown",
+                    "cyan",
+                    "gray",
+                    "green",
+                    "indigo",
+                    "orange",
+                    "pink",
+                    "purple",
+                    "red",
+                    "teal",
+                    "yellow"
+                  ],
+                  "description": "Color (`yellow` by default)."
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Optional note."
+                }
+              },
+              "required": ["text"]
+            },
+            "description": "Highlights to add."
+          },
+          "reminder": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "A reminder for the raindrop.",
+            "properties": {
+              "data": {
+                "type": "string",
+                "description": "When, as `YYYY-MM-DDTHH:mm:ss.sssZ`."
+              }
+            },
+            "required": ["data"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["link"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "item": {
+            "$ref": "Raindrop"
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.createMany",
+      "method": "POST",
+      "path": "/raindrops",
+      "tag": "Raindrops",
+      "summary": "Create raindrops",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "link": {
+                  "type": "string",
+                  "description": "URL."
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "description": "Title (at most 1,000 characters)."
+                },
+                "excerpt": {
+                  "type": "string",
+                  "maxLength": 10000,
+                  "description": "Description (at most 10,000 characters)."
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 10000,
+                  "description": "Note (at most 10,000 characters)."
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Tags."
+                },
+                "important": {
+                  "type": "boolean",
+                  "description": "Mark as favorite."
+                },
+                "collection": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "$id": {
+                      "type": "integer",
+                      "description": "The id of the collection."
+                    }
+                  },
+                  "required": ["$id"],
+                  "description": "The collection, as `{ \"$id\": collectionId }` (`-1` is Unsorted)."
+                },
+                "cover": {
+                  "type": "string",
+                  "description": "Cover URL."
+                },
+                "media": {
+                  "type": "array",
+                  "description": "Covers, as `[{ \"link\": \"url\" }]`.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "link": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["link"]
+                  }
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "link",
+                    "article",
+                    "image",
+                    "video",
+                    "document",
+                    "audio"
+                  ]
+                },
+                "created": {
+                  "type": "string",
+                  "description": "Creation date (ISO 8601)."
+                },
+                "lastUpdate": {
+                  "type": "string",
+                  "description": "Update date (ISO 8601)."
+                },
+                "order": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Sort order (ascending): `0` moves the raindrop to the first place."
+                },
+                "pleaseParse": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false,
+                  "description": "`{}` to parse the link's metadata (cover, description, html) in the background."
+                },
+                "highlights": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "text": {
+                        "type": "string",
+                        "description": "Text of the highlight."
+                      },
+                      "color": {
+                        "type": "string",
+                        "enum": [
+                          "blue",
+                          "brown",
+                          "cyan",
+                          "gray",
+                          "green",
+                          "indigo",
+                          "orange",
+                          "pink",
+                          "purple",
+                          "red",
+                          "teal",
+                          "yellow"
+                        ],
+                        "description": "Color (`yellow` by default)."
+                      },
+                      "note": {
+                        "type": "string",
+                        "description": "Optional note."
+                      }
+                    },
+                    "required": ["text"]
+                  },
+                  "description": "Highlights to add."
+                },
+                "reminder": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "A reminder for the raindrop.",
+                  "properties": {
+                    "data": {
+                      "type": "string",
+                      "description": "When, as `YYYY-MM-DDTHH:mm:ss.sssZ`."
+                    }
+                  },
+                  "required": ["data"]
+                }
+              },
+              "required": ["link"]
+            },
+            "description": "The raindrops to create, 100 at most."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["items"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "Raindrop"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.delete",
+      "method": "DELETE",
+      "path": "/raindrop/{id}",
+      "tag": "Raindrops",
+      "summary": "Delete a raindrop",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The raindrop id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.deleteMany",
+      "method": "DELETE",
+      "path": "/raindrops/{collectionId}",
+      "tag": "Raindrops",
+      "summary": "Delete raindrops in bulk",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "collectionId": {
+            "type": "integer",
+            "description": "The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: \"update or remove methods not support `0` yet\".",
+            "x-corsair-in": "path"
+          },
+          "search": {
+            "type": "string",
+            "description": "A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search).",
+            "x-corsair-in": "query"
+          },
+          "nested": {
+            "type": "boolean",
+            "description": "Include the raindrops of nested collections.",
+            "x-corsair-in": "query"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Only these raindrops."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["collectionId"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "modified": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.export",
+      "method": "GET",
+      "path": "/raindrops/{collectionId}/export.{format}",
+      "tag": "Raindrops",
+      "summary": "Export raindrops",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/zip", "text/csv", "text/html"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "collectionId": {
+            "type": "integer",
+            "description": "The collection id, or a system collection: `0` all (except Trash), `-1` Unsorted, `-99` Trash.",
+            "x-corsair-in": "path"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["csv", "html", "zip"],
+            "description": "`csv`, `html` or `zip`.",
+            "x-corsair-in": "path"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "-created",
+              "created",
+              "score",
+              "-sort",
+              "title",
+              "-title",
+              "domain",
+              "-domain"
+            ],
+            "description": "`-created` newest first (default), `created`, `score` by relevance (with `search`), `-sort` by order, `title`, `-title`, `domain`, `-domain`.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["collectionId", "format"]
+      }
+    },
+    {
+      "id": "raindrops.get",
+      "method": "GET",
+      "path": "/raindrop/{id}",
+      "tag": "Raindrops",
+      "summary": "Get a raindrop",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The raindrop id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "item": {
+            "$ref": "Raindrop"
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.list",
+      "method": "GET",
+      "path": "/raindrops/{collectionId}",
+      "tag": "Raindrops",
+      "summary": "List raindrops",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "collectionId": {
+            "type": "integer",
+            "description": "The collection id, or a system collection: `0` all (except Trash), `-1` Unsorted, `-99` Trash.",
+            "x-corsair-in": "path"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "-created",
+              "created",
+              "score",
+              "-sort",
+              "title",
+              "-title",
+              "domain",
+              "-domain"
+            ],
+            "description": "`-created` newest first (default), `created`, `score` by relevance (with `search`), `-sort` by order, `title`, `-title`, `domain`, `-domain`.",
+            "x-corsair-in": "query"
+          },
+          "perpage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Items per page, 50 at most.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Page number: 0, 1, 2, ...",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search).",
+            "x-corsair-in": "query"
+          },
+          "nested": {
+            "type": "boolean",
+            "description": "Include the raindrops of nested collections.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["collectionId"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "Raindrop"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "collectionId": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.suggest",
+      "method": "GET",
+      "path": "/raindrop/{id}/suggest",
+      "tag": "Raindrops",
+      "summary": "Suggest a collection and tags for a raindrop",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The raindrop id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "item": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "collections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {
+                    "$id": {
+                      "type": "integer",
+                      "description": "The id of the collection."
+                    }
+                  }
+                }
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.suggestForLink",
+      "method": "POST",
+      "path": "/raindrop/suggest",
+      "tag": "Raindrops",
+      "summary": "Suggest a collection and tags for a link",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "string",
+            "description": "The URL."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["link"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "item": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "collections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {
+                    "$id": {
+                      "type": "integer",
+                      "description": "The id of the collection."
+                    }
+                  }
+                }
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.update",
+      "method": "PUT",
+      "path": "/raindrop/{id}",
+      "tag": "Raindrops",
+      "summary": "Update a raindrop",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The raindrop id.",
+            "x-corsair-in": "path"
+          },
+          "link": {
+            "type": "string",
+            "description": "URL."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Title (at most 1,000 characters)."
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 10000,
+            "description": "Description (at most 10,000 characters)."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 10000,
+            "description": "Note (at most 10,000 characters)."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags."
+          },
+          "important": {
+            "type": "boolean",
+            "description": "Mark as favorite."
+          },
+          "collection": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "$id": {
+                "type": "integer",
+                "description": "The id of the collection."
+              }
+            },
+            "required": ["$id"],
+            "description": "The collection, as `{ \"$id\": collectionId }` (`-1` is Unsorted)."
+          },
+          "cover": {
+            "type": "string",
+            "description": "Cover URL."
+          },
+          "media": {
+            "type": "array",
+            "description": "Covers, as `[{ \"link\": \"url\" }]`.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "link": {
+                  "type": "string"
+                }
+              },
+              "required": ["link"]
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": ["link", "article", "image", "video", "document", "audio"]
+          },
+          "created": {
+            "type": "string",
+            "description": "Creation date (ISO 8601)."
+          },
+          "lastUpdate": {
+            "type": "string",
+            "description": "Update date (ISO 8601)."
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sort order (ascending): `0` moves the raindrop to the first place."
+          },
+          "pleaseParse": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false,
+            "description": "`{}` to parse the link's metadata (cover, type, html) again in the background."
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "A new highlight (`text`, optional `color` and `note`); a change to one (its `_id` and the fields to change); or a removal (its `_id` and `text: \"\"`).",
+              "properties": {
+                "_id": {
+                  "type": "string",
+                  "description": "The highlight to change or remove; leave it out to add one."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Text of a new highlight, or `\"\"` to remove the highlight `_id`."
+                },
+                "color": {
+                  "type": "string",
+                  "enum": [
+                    "blue",
+                    "brown",
+                    "cyan",
+                    "gray",
+                    "green",
+                    "indigo",
+                    "orange",
+                    "pink",
+                    "purple",
+                    "red",
+                    "teal",
+                    "yellow"
+                  ],
+                  "description": "Color (`yellow` by default)."
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Note."
+                }
+              }
+            },
+            "description": "Highlights to add, change or remove; the ones left out stay as they are."
+          },
+          "reminder": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "A reminder for the raindrop.",
+            "properties": {
+              "data": {
+                "type": "string",
+                "description": "When, as `YYYY-MM-DDTHH:mm:ss.sssZ`."
+              }
+            },
+            "required": ["data"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "item": {
+            "$ref": "Raindrop"
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.updateMany",
+      "method": "PUT",
+      "path": "/raindrops/{collectionId}",
+      "tag": "Raindrops",
+      "summary": "Update raindrops in bulk",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "collectionId": {
+            "type": "integer",
+            "description": "The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: \"update or remove methods not support `0` yet\".",
+            "x-corsair-in": "path"
+          },
+          "search": {
+            "type": "string",
+            "description": "A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search).",
+            "x-corsair-in": "query"
+          },
+          "nested": {
+            "type": "boolean",
+            "description": "Include the raindrops of nested collections.",
+            "x-corsair-in": "query"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Only these raindrops."
+          },
+          "important": {
+            "type": "boolean",
+            "description": "`true` marks as favorite, `false` unmarks."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags to append; `[]` removes every tag from the raindrops."
+          },
+          "media": {
+            "type": "array",
+            "description": "Media items to append, as `[{ \"link\": \"url\" }]`; `[]` removes all media.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "link": {
+                  "type": "string"
+                }
+              },
+              "required": ["link"]
+            }
+          },
+          "cover": {
+            "type": "string",
+            "description": "Cover URL; `<screenshot>` sets screenshots."
+          },
+          "collection": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "$id": {
+                "type": "integer",
+                "description": "The id of the collection."
+              }
+            },
+            "required": ["$id"],
+            "description": "Move the raindrops to this collection."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["collectionId"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "modified": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.uploadCover",
+      "method": "PUT",
+      "path": "/raindrop/{id}/cover",
+      "tag": "Raindrops",
+      "summary": "Upload a raindrop cover",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The raindrop id.",
+            "x-corsair-in": "path"
+          },
+          "cover": {
+            "type": "string",
+            "format": "binary",
+            "description": "The image (PNG, GIF or JPEG)."
+          }
+        },
+        "required": ["id", "cover"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "item": {
+            "$ref": "Raindrop"
+          }
+        }
+      }
+    },
+    {
+      "id": "raindrops.uploadFile",
+      "method": "PUT",
+      "path": "/raindrop/file",
+      "tag": "Raindrops",
+      "summary": "Upload a file as a raindrop",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "The file."
+          },
+          "collectionId": {
+            "type": "string",
+            "pattern": "^-?\\d+$",
+            "description": "The collection to put it in."
+          }
+        },
+        "required": ["file"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "item": {
+            "$ref": "Raindrop"
+          }
+        }
+      }
+    },
+    {
+      "id": "tags.deleteMany",
+      "method": "DELETE",
+      "path": "/tags/{collectionId}",
+      "tag": "Tags",
+      "summary": "Delete tags",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "collectionId": {
+            "type": "integer",
+            "description": "A collection id, or `0` for every collection.",
+            "x-corsair-in": "path"
+          },
+          "tags": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "The tags to remove."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["collectionId", "tags"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "tags.list",
+      "method": "GET",
+      "path": "/tags/{collectionId}",
+      "tag": "Tags",
+      "summary": "List tags",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "collectionId": {
+            "type": "integer",
+            "description": "A collection id, or `0` for every collection.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["collectionId"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "_id": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tags.rename",
+      "method": "PUT",
+      "path": "/tags/{collectionId}",
+      "tag": "Tags",
+      "summary": "Rename or merge tags",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "collectionId": {
+            "type": "integer",
+            "description": "A collection id, or `0` for every collection.",
+            "x-corsair-in": "path"
+          },
+          "replace": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The new name."
+          },
+          "tags": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "The tag to rename, or the tags to merge."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["collectionId", "replace", "tags"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "user.get",
+      "method": "GET",
+      "path": "/user",
+      "tag": "User",
+      "summary": "Get the signed-in user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "user": {
+            "$ref": "User"
+          }
+        }
+      }
+    },
+    {
+      "id": "user.getById",
+      "method": "GET",
+      "path": "/user/{id}",
+      "tag": "User",
+      "summary": "Get a user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The user id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "user": {
+            "$ref": "User"
+          }
+        }
+      }
+    },
+    {
+      "id": "user.update",
+      "method": "PUT",
+      "path": "/user",
+      "tag": "User",
+      "summary": "Update the signed-in user",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Full name (1,000 characters at most)."
+          },
+          "config": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Settings to change.",
+            "properties": {
+              "broken_level": {
+                "type": "string",
+                "enum": ["basic", "default", "strict", "off"],
+                "description": "Broken links finder."
+              },
+              "font_color": {
+                "type": "string",
+                "enum": ["sunset", "night", ""],
+                "description": "Bookmark preview style."
+              },
+              "font_size": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9,
+                "description": "Bookmark preview font size."
+              },
+              "lang": {
+                "type": "string",
+                "description": "Interface language."
+              },
+              "last_collection": {
+                "type": "integer",
+                "description": "Last viewed collection id."
+              },
+              "raindrops_sort": {
+                "type": "string",
+                "enum": [
+                  "title",
+                  "-title",
+                  "-sort",
+                  "domain",
+                  "-domain",
+                  "+lastUpdate",
+                  "-lastUpdate"
+                ],
+                "description": "Default bookmark sort."
+              },
+              "raindrops_view": {
+                "type": "string",
+                "enum": ["grid", "list", "simple", "masonry"],
+                "description": "Default bookmark view."
+              }
+            }
+          },
+          "groups": {
+            "type": "array",
+            "description": "The sidebar groups, in full.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["title", "collections"],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "Name of the group."
+                },
+                "hidden": {
+                  "type": "boolean",
+                  "description": "Whether the group is collapsed."
+                },
+                "sort": {
+                  "type": "integer",
+                  "description": "Position (ascending)."
+                },
+                "collections": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Root collection ids, in order."
+                }
+              }
+            }
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["fullName"]
+          },
+          {
+            "required": ["config"]
+          },
+          {
+            "required": ["groups"]
+          }
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "user": {
+            "$ref": "User"
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "Collaborator": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "_id": {
+          "type": "integer",
+          "description": "User id of the collaborator."
+        },
+        "email": {
+          "type": "string",
+          "description": "Empty when the signed-in user has read-only access."
+        },
+        "email_MD5": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "registered": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "description": "`member` (write access, can invite) or `viewer` (read only)."
+        }
+      }
+    },
+    "Collection": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "_id": {
+          "type": "integer",
+          "description": "The id of the collection."
+        },
+        "access": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "`level`: 1 read only (public), 2 collaborator with read access, 3 collaborator with write access, 4 owner; `draggable`: whether its parent can change."
+        },
+        "collaborators": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Present when the collection is shared."
+        },
+        "color": {
+          "type": "string",
+          "description": "Primary color of the cover, as HEX."
+        },
+        "count": {
+          "type": "integer",
+          "description": "Number of raindrops in the collection."
+        },
+        "cover": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Cover URL (always one item)."
+        },
+        "created": {
+          "type": "string"
+        },
+        "expanded": {
+          "type": "boolean",
+          "description": "Whether its sub-collections are expanded."
+        },
+        "lastUpdate": {
+          "type": "string"
+        },
+        "parent": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "$id": {
+              "type": "integer",
+              "description": "The id of the parent collection (left out for root collections)."
+            }
+          }
+        },
+        "public": {
+          "type": "boolean",
+          "description": "Readable without signing in, by its public link."
+        },
+        "sort": {
+          "type": "integer",
+          "description": "Position among the collections with the same parent (descending)."
+        },
+        "title": {
+          "type": "string"
+        },
+        "user": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "$id": {
+              "type": "integer",
+              "description": "The id of the owner."
+            }
+          }
+        },
+        "view": {
+          "type": "string",
+          "description": "`list`, `simple`, `grid` or `masonry`."
+        }
+      }
+    },
+    "Count": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "count": {
+          "type": "integer"
+        }
+      }
+    },
+    "CoverGroup": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "icons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "png": {
+                "type": "string"
+              },
+              "svg": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Highlight": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "_id": {
+          "type": "string",
+          "description": "Unique id of the highlight."
+        },
+        "text": {
+          "type": "string",
+          "description": "Text of the highlight."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the bookmark (in highlights.list)."
+        },
+        "color": {
+          "type": "string",
+          "description": "Color of the highlight (`yellow` by default)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Note on the highlight."
+        },
+        "created": {
+          "type": "string",
+          "description": "Creation date."
+        },
+        "lastUpdate": {
+          "type": "string",
+          "description": "Update date."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "link": {
+          "type": "string",
+          "description": "Highlighted page URL (in highlights.list)."
+        },
+        "raindropRef": {
+          "type": "integer",
+          "description": "The raindrop the highlight belongs to (in highlights.list)."
+        }
+      }
+    },
+    "ImportFolder": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "folders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "bookmarks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "Raindrop": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "A bookmark (\"raindrop\").",
+      "properties": {
+        "_id": {
+          "type": "integer",
+          "description": "Unique identifier."
+        },
+        "collection": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "$id": {
+              "type": "integer",
+              "description": "The id of the collection the raindrop is in."
+            }
+          }
+        },
+        "collectionId": {
+          "type": "integer"
+        },
+        "cover": {
+          "type": "string",
+          "description": "Cover URL."
+        },
+        "created": {
+          "type": "string",
+          "description": "Creation date."
+        },
+        "domain": {
+          "type": "string",
+          "description": "Hostname of the link; files always have `raindrop.io`."
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "Description."
+        },
+        "note": {
+          "type": "string",
+          "description": "Note."
+        },
+        "lastUpdate": {
+          "type": "string",
+          "description": "Update date."
+        },
+        "link": {
+          "type": "string",
+          "description": "URL."
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "link": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "description": "`link`, `article`, `image`, `video`, `document` or `audio`."
+        },
+        "user": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "$id": {
+              "type": "integer",
+              "description": "The id of the owner."
+            }
+          }
+        },
+        "broken": {
+          "type": "boolean",
+          "description": "The link is no longer reachable."
+        },
+        "cache": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The permanent copy: `status` (`ready`, `retry`, `failed`, `invalid-origin`, `invalid-timeout` or `invalid-size`), `size`, `created`."
+        },
+        "creatorRef": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The original author (`_id`, `fullName`) when someone else created it in a shared collection."
+        },
+        "file": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "An uploaded file: `name`, `size`, `type`."
+        },
+        "important": {
+          "type": "boolean",
+          "description": "Marked as favorite."
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "$ref": "Highlight"
+          }
+        },
+        "reminder": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "_id": {
+          "type": "integer"
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "email": {
+          "type": "string",
+          "description": "Visible only to the user."
+        },
+        "email_MD5": {
+          "type": "string"
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "`used` and `size` (bytes) of this month's file uploads, `lastCheckPoint`."
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "password": {
+          "type": "boolean",
+          "description": "Whether the user has a password."
+        },
+        "pro": {
+          "type": "boolean"
+        },
+        "proExpire": {
+          "type": "string"
+        },
+        "registered": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
