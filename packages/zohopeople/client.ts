@@ -237,18 +237,24 @@ function decodeExactIds(result: unknown, enabled: boolean): unknown {
 		!(result.bytes instanceof Uint8Array)
 	)
 		return result;
-	return JSON.parse(
-		new TextDecoder().decode(result.bytes),
-		(key: string, value: unknown, context?: { source?: string }) => {
-			if (key !== 'leave_id' || typeof value !== 'number') return value;
-			if (context?.source !== undefined) return context.source;
-			if (!Number.isSafeInteger(value))
-				throw new Error(
-					'Zoho API returned an ID that requires exact JSON parsing',
-				);
-			return String(value);
-		},
-	);
+	try {
+		return JSON.parse(
+			new TextDecoder().decode(result.bytes),
+			(key: string, value: unknown, context?: { source?: string }) => {
+				if (key !== 'leave_id' || typeof value !== 'number') return value;
+				if (context?.source !== undefined) return context.source;
+				if (!Number.isSafeInteger(value))
+					throw new Error(
+						'Zoho API returned an ID that requires exact JSON parsing',
+					);
+				return String(value);
+			},
+		);
+	} catch (error) {
+		if (error instanceof SyntaxError)
+			throw new Error('Zoho People returned invalid JSON for a leave record');
+		throw error;
+	}
 }
 
 const REDACTED = '[REDACTED]';
