@@ -8,10 +8,17 @@ import { z } from 'zod';
 // field names, so the map is open. Ninox documents each cell as boolean, null,
 // number or string, never a nested object.
 
+// A Ninox key works in one workspace only, so the id is saved with the
+// connection and the input may leave it out. Opening a workspace in Ninox shows
+// go.ninox.com/<organization id>/<workspace id>/home: the first id is the
+// organization, and sending it answers 401 "Workspace orchestrator error".
 const WorkspaceIdSchema = z
 	.string()
 	.regex(/^[a-z0-9]{12}$/, 'Expected the 12-character workspace id')
-	.describe('The workspace id, twelve lowercase letters or digits.');
+	.optional()
+	.describe(
+		'The workspace id, twelve lowercase letters or digits. Leave it out to use the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/<organization id>/<workspace id>/home), not the first.',
+	);
 
 const ModuleNameSchema = z
 	.string()
