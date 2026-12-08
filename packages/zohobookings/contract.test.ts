@@ -1,7 +1,4 @@
-import {
-	zohobookingsEndpointsNested as api,
-	zohobookingsEndpointsNested as endpoints,
-} from './endpoints/catalog';
+import { zohobookingsEndpointsNested as api } from './endpoints/catalog';
 import {
 	getZohoBookingsInputSchema,
 	getZohoBookingsOutputSchema,
@@ -239,12 +236,7 @@ test('creates a service with Zoho’s multipart data object', async () => {
 	);
 	try {
 		const data = { name: 'Demo Training Session', workspace_id: '12345678' };
-		await endpoints.services.create(
-			{ key: 'mock-token', options: { region: 'sa' } } as Parameters<
-				typeof endpoints.services.create
-			>[0],
-			data,
-		);
+		await api.services.create({ ...ctx, options: { region: 'sa' } }, data);
 		expect(String(fetch.mock.calls[0]?.[0])).toBe(
 			'https://www.zohoapis.sa/bookings/v1/json/createservice',
 		);
