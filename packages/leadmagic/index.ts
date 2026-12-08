@@ -142,8 +142,10 @@ export function leadmagic<const T extends LeadmagicPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: LeadmagicKeyBuilderContext, source) => {
+			const local =
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (local?.webhookSecret) return local.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -152,7 +154,7 @@ export function leadmagic<const T extends LeadmagicPluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) return options.key;
+			if (local?.key) return local.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

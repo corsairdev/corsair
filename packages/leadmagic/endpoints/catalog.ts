@@ -412,7 +412,7 @@ export const leadmagicEndpointMeta = {
 		description: 'Get Campaign Metrics.',
 	},
 	'clientWebhooks.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a Batch Client Webhook.',
 	},
 	'clientWebhooks.delete': {
@@ -420,7 +420,7 @@ export const leadmagicEndpointMeta = {
 		description: 'Delete a client webhook.',
 	},
 	'clientWebhooks.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List Batch Client Webhooks.',
 	},
 	'clientWebhooks.sendTest': {

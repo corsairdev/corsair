@@ -53,9 +53,9 @@ pnpm add @corsair-dev/leadmagic
 | `clients.create` | `leadmagic.api.clients.create` | `write` | Create a Batch Client. |
 | `clients.getMetrics` | `leadmagic.api.clients.getMetrics` | `read` | Get Batch Client Metrics. |
 | `clients.list` | `leadmagic.api.clients.list` | `read` | List client records for the authenticated organization. |
-| `clientWebhooks.create` | `leadmagic.api.clientWebhooks.create` | `write` | Create a Batch Client Webhook. |
+| `clientWebhooks.create` | `leadmagic.api.clientWebhooks.create` | `destructive` | Create a Batch Client Webhook. |
 | `clientWebhooks.delete` | `leadmagic.api.clientWebhooks.delete` | `destructive` | Delete a client webhook. |
-| `clientWebhooks.list` | `leadmagic.api.clientWebhooks.list` | `read` | List Batch Client Webhooks. |
+| `clientWebhooks.list` | `leadmagic.api.clientWebhooks.list` | `destructive` | List Batch Client Webhooks. |
 | `clientWebhooks.sendTest` | `leadmagic.api.clientWebhooks.sendTest` | `destructive` | Send a client webhook test delivery. |
 | `companies.competitorsSearch` | `leadmagic.api.companies.competitorsSearch` | `read` | Find competitors of a company by analyzing market position and industry data. |
 | `companies.enrich` | `leadmagic.api.companies.enrich` | `read` | Search for companies and retrieve comprehensive company intelligence including funding, employees, industry, and more. |
