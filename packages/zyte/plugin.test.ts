@@ -1,6 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { zyteEndpointMeta } from './endpoints/catalog';
 import { zyteOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { zyte } from './index';
@@ -106,20 +105,19 @@ describe('error handlers', () => {
 		expect(errorHandlers.SERVER_ERROR.match(apiError(503))).toBe(true);
 	});
 
-	it('retries a 5xx only for reads', async () => {
+	it('retries a 5xx only for read operations, though they share POST /extract', async () => {
+		const context = (operation: string) => ({
+			pluginId: 'zyte',
+			operation,
+			input: {},
+			originalError: new Error('x'),
+		});
+		const error = apiError(500, 'POST', '/extract');
 		await expect(
-			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
+			errorHandlers.SERVER_ERROR.handler(error, context('pages.getMarkdown')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = zyteOperations.find(
-			(o) =>
-				zyteEndpointMeta[o.id as keyof typeof zyteEndpointMeta].riskLevel !==
-				'read',
-		);
-		if (!write) throw new Error('no write operation in the manifest');
 		await expect(
-			errorHandlers.SERVER_ERROR.handler(
-				apiError(503, write.method, write.path),
-			),
+			errorHandlers.SERVER_ERROR.handler(error, context('extract.run')),
 		).resolves.toEqual({ maxRetries: 0 });
 	});
 });

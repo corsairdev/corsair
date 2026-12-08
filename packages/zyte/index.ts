@@ -28,10 +28,6 @@ export type ZytePluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Copy the Zyte API key from the Zyte dashboard (app.zyte.com, Zyte API > API access). */
 	key?: string;
-	/**
-	 * Override the Zyte API base URL, for example to use a proxy.
-	 */
-	baseUrl?: string;
 	hooks?: InternalZytePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof zyteEndpointsNested>;

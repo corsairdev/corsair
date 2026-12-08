@@ -39,84 +39,31 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type ZyteCallContext = {
 	key: string;
-	options: { baseUrl?: string };
 };
-
-/**
- * Path values are ids and names. Core's default encodeURI keeps `/` and `..`,
- * so a value like `../keys` would reach a different route than the one whose
- * permission was checked.
- */
-export function encodeZytePathValue(value: string): string {
-	if (value === '' || value === '.' || value === '..') {
-		throw new Error('Invalid Zyte path value');
-	}
-	return encodeURIComponent(value);
-}
 
 export type ZyteHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type ZyteRequest = {
 	method: ZyteHttpMethod;
-	/** The route with `{name}` placeholders, filled from `pathParameters`. */
+	/** The route (no placeholders: every field goes in the body). */
 	path: string;
-	pathParameters?: Record<string, string>;
-	// `unknown` because query values are validated scalars or lists.
-	query?: Record<string, unknown>;
-	headers?: Record<string, string>;
-	/** A JSON value, a multipart or URL-encoded form, or raw bytes. */
+	/** A JSON value. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	/** The content type of a raw body. */
-	mediaType?: string;
-	/**
-	 * Path values the operation already encoded itself (a file path whose
-	 * slashes stay): sent as they are, while the route keeps its placeholder,
-	 * so error URLs never show them.
-	 */
-	rawPathValues?: Set<string>;
-	/** `binary`: the success comes back as `{ bytes, contentType }`. */
-	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
 	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys) and file names. Scrubbed from error bodies like the
-	 * values sent.
+	 * (metadata keys), scrubbed from error bodies like the values sent.
 	 */
 	sensitive?: string[];
 };
 
-/** The API base: the plugin's `baseUrl` option (a proxy), else Zyte's own. */
-export function baseUrlOf(ctx: ZyteCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
-	if (!configured) return ZYTE_API_BASE;
-	const url = new URL(configured);
-	if (url.href.includes('?') || url.href.includes('#')) {
-		throw new Error('Zyte baseUrl cannot include a query or fragment');
-	}
-	// The key travels in a header: plain http only to this machine (a local proxy).
-	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
-		throw new Error(
-			'Zyte baseUrl must be an https URL (plain http only for localhost)',
-		);
-	}
-	return configured.replace(/\/+$/, '');
-}
-
-function configFor(
-	base: string,
-	key: string,
-	timeoutMs?: number,
-	rawPathValues?: Set<string>,
-) {
+function configFor(base: string, key: string, timeoutMs?: number) {
 	return {
 		BASE: base,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		ENCODE_PATH: (value: string) =>
-			rawPathValues?.has(value) ? value : encodeZytePathValue(value),
 		TIMEOUT: Math.ceil(timeoutMs ?? ZYTE_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
@@ -127,8 +74,9 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429, and a 503 overload, three times, honouring
+ * `Retry-After` (seconds or an HTTP date), with a backoff of 1, 2 and 4
+ * seconds when the header is missing.
  */
 export const ZYTE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -136,27 +84,32 @@ export const ZYTE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: { retryAfter: 'Retry-After' },
+	isRateLimitError: isZyteOverload,
 };
 
+/**
+ * Zyte's 503 "over-global-limit" (Zyte API, or its automatic extraction,
+ * overloaded) is a rate limit: Zyte charges nothing for it and asks for a
+ * retry (https://docs.zyte.com/zyte-api/usage/errors.html).
+ */
+export function isZyteOverload(status: number, body: unknown): boolean {
+	if (status !== 503 || typeof body !== 'object' || body === null) {
+		return false;
+	}
+	const type = (body as { type?: unknown }).type;
+	return typeof type === 'string' && type.endsWith('/over-global-limit');
+}
+
 function mediaTypeFor(options: ZyteRequest): string | undefined {
-	if (options.mediaType) return options.mediaType;
 	const body = options.body;
 	if (body === undefined) return undefined;
-	if (typeof FormData !== 'undefined' && body instanceof FormData) {
-		return undefined;
-	}
-	if (
-		typeof URLSearchParams !== 'undefined' &&
-		body instanceof URLSearchParams
-	) {
-		return 'application/x-www-form-urlencoded';
-	}
 	return 'application/json';
 }
 
 /**
- * Sends one Zyte call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends one Zyte call through core's transport, which retries a 429 or a
+ * 503 overload three times (honouring Retry-After) and raises `ApiError`
+ * with the status.
  */
 export async function makeZyteRequest(
 	ctx: ZyteCallContext,
@@ -165,22 +118,13 @@ export async function makeZyteRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('zyte', 'api_key');
 	}
-	const base = baseUrlOf(ctx);
-	const config = configFor(
-		base,
-		ctx.key,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
+	const base = ZYTE_API_BASE;
+	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
-		path: options.pathParameters,
-		query: options.query,
-		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
 		return await request<unknown>(config, requestOptions, {
@@ -350,16 +294,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (Array.isArray(value)) {
 			for (const item of value) visit(item, depth + 1, secret);
-			return;
-		}
-		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string') visit(entry, depth + 1, secret);
-				else if (typeof File !== 'undefined' && entry instanceof File) {
-					visit(entry.name, depth + 1, secret);
-				}
-			});
 			return;
 		}
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;

@@ -68,6 +68,18 @@ async function rejection(promise: Promise<unknown>): Promise<ApiError> {
 	throw new Error('expected the call to fail');
 }
 
+/** Runs a call with fake timers, so retry waits (1, 2, 4 s) take no time. */
+async function settled<T>(promise: () => Promise<T>): Promise<T> {
+	jest.useFakeTimers();
+	try {
+		const pending = promise();
+		await jest.runAllTimersAsync();
+		return await pending;
+	} finally {
+		jest.useRealTimers();
+	}
+}
+
 function problem(
 	body: Record<string, unknown>,
 	headers?: Record<string, string>,
@@ -138,8 +150,8 @@ it('classifies the documented 429 as a rate limit', async () => {
 			{ 'Retry-After': '0' },
 		);
 	const seen = respond(limit(), limit(), limit(), limit());
-	const error = await rejection(
-		api.pages.getHttpResponse({ url: 'https://example.com' }),
+	const error = await settled(() =>
+		rejection(api.pages.getHttpResponse({ url: 'https://example.com' })),
 	);
 	expect(seen).toHaveLength(4);
 	expect(error.status).toBe(429);
@@ -210,23 +222,86 @@ it('does not retry a write after the documented 520 website ban', async () => {
 	expect(error.message).toContain('Zyte API could not get a ban-free response');
 });
 
-// 500 example "Internal error". The presets share POST /extract with
-// extract.run, so a 5xx is never retried there.
-it('sends a preset once on the documented 500 internal error', async () => {
-	const seen = respond(
+// 500 example "Internal error". A preset only reads, so it is retried twice
+// (1 s, then 2 s), though it shares POST /extract with extract.run.
+it('retries a read preset on the documented 500 internal error', async () => {
+	const internal = () =>
 		problem({
 			type: '/server/internal',
 			title: 'Internal Server Error',
 			status: 500,
 			detail:
 				'The server encountered an internal error. Please contact support or wait for us to resolve the issue.',
+		});
+	const seen = respond(internal(), internal(), internal());
+	const error = await settled(() =>
+		rejection(api.pages.getMarkdown({ url: 'https://example.com' })),
+	);
+	expect(seen).toHaveLength(3);
+	expect(error.status).toBe(500);
+});
+
+// 520 example "Website ban": Zyte asks for a retry and charges nothing for it.
+it('retries a read preset after the documented 520 website ban', async () => {
+	const seen = respond(
+		problem({
+			type: '/download/temporary-error',
+			title: 'Website Ban',
+			status: 520,
+			detail:
+				'Zyte API could not get a ban-free response in a reasonable time. See errors.html#ban-responses',
+		}),
+		Response.json({
+			url: 'https://example.com',
+			statusCode: 200,
+			browserHtml: '<html><body>Hello</body></html>',
 		}),
 	);
-	const error = await rejection(
-		api.pages.getMarkdown({ url: 'https://example.com' }),
+	await expect(
+		settled(() => api.pages.getBrowserHtml({ url: 'https://example.com' })),
+	).resolves.toMatchObject({ statusCode: 200 });
+	expect(seen).toHaveLength(2);
+});
+
+// 503 example "Global request limit" ("System overload"). Per
+// https://docs.zyte.com/zyte-api/usage/errors.html it is a rate limit and not
+// charged, so even extract.run (which can write) is sent again after
+// Retry-After: Zyte never reached the target site.
+it('retries extract.run after a 503 system overload, honouring Retry-After', async () => {
+	const seen = respond(
+		problem(
+			{
+				type: '/limits/over-global-limit',
+				title: 'Global Requests Limit Reached',
+				status: 503,
+				detail:
+					"Too many requests to the service. Retry in N seconds from 'Retry-After' header.",
+			},
+			{ 'Retry-After': '5' },
+		),
+		Response.json({ url: 'https://example.com', statusCode: 200 }),
 	);
-	expect(seen).toHaveLength(1);
-	expect(error.status).toBe(500);
+	await expect(
+		settled(() =>
+			api.extract.run({ url: 'https://example.com', httpResponseBody: true }),
+		),
+	).resolves.toMatchObject({ statusCode: 200 });
+	expect(seen).toHaveLength(2);
+});
+
+// The automatic-extraction overload, as errors.html shows it (no example body
+// in the OpenAPI document).
+it('classifies an extraction overload that outlasts the retries as a rate limit', async () => {
+	const overload = () =>
+		problem({ status: 503, type: '/extractor/over-global-limit' });
+	const seen = respond(overload(), overload(), overload(), overload());
+	const error = await settled(() =>
+		rejection(api.products.extract({ url: 'https://example.com/product/' })),
+	);
+	// Core's three retries, and none more from the error handler.
+	expect(seen).toHaveLength(4);
+	expect(error.status).toBe(503);
+	expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
 });
 
 // Request example "DownloadScreenshotFullPagePng".

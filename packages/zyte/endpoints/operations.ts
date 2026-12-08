@@ -70,13 +70,9 @@ export function describeIssues(
 		.join('; ');
 }
 
-/** Marks a 2xx that came back without a body. */
-const EMPTY = Symbol('empty');
-
 /**
- * One endpoint per manifest operation. The caller passes one flat object;
- * each named field goes to the path, query string or a header as the spec
- * says, and everything else is the request body.
+ * One endpoint per manifest operation. The caller passes one flat object,
+ * sent as the JSON request body.
  */
 export function createZyteOperation<Id extends ZyteOperationId>(
 	id: Id,
@@ -97,26 +93,9 @@ export function createZyteOperation<Id extends ZyteOperationId>(
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
 
-		const pathParameters: Record<string, string> = {};
-		// `unknown` because query values are validated scalars or lists.
-		const query: Record<string, unknown> = {};
-		const headers: Record<string, string> = {};
-		for (const field of fields) {
-			if (field.in === 'body') continue;
-			const value = valid[field.name];
-			delete valid[field.name];
-			if (value === undefined) continue;
-			if (value === null) continue;
-			switch (field.in) {
-			}
-		}
-
 		const request: ZyteRequest = {
 			method: operation.method,
 			path: operation.path,
-			pathParameters,
-			query,
-			headers,
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
@@ -130,8 +109,7 @@ export function createZyteOperation<Id extends ZyteOperationId>(
 		request.body = body;
 
 		// `unknown` because the response is untrusted until the output schema parses it.
-		let response: unknown;
-		let result = await makeZyteRequest(ctx, request);
+		const result: unknown = await makeZyteRequest(ctx, request);
 		// Core hands back a non-JSON body as a string; an HTML page there is a
 		// proxy or login page, never a Zyte answer.
 		if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
@@ -140,11 +118,10 @@ export function createZyteOperation<Id extends ZyteOperationId>(
 		if (result === undefined) {
 			throw new Error(`Zyte ${id} answered without a valid JSON body`);
 		}
-		response = result === EMPTY ? { success: true } : result;
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getZyteOutputSchema(id).safeParse(response);
+		const parsedOutput = getZyteOutputSchema(id).safeParse(result);
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Zyte ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

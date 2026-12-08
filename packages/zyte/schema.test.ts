@@ -155,6 +155,27 @@ describe('risk levels (R8)', () => {
 		}
 	});
 
+	it('pins the risk level of every operation that is not a read', () => {
+		const levels = Object.fromEntries(
+			zyteOperations
+				.filter(
+					(o) =>
+						String(
+							zyteEndpointMeta[o.id as keyof typeof zyteEndpointMeta].riskLevel,
+						) !== 'read',
+				)
+				.map((o) => [
+					o.id,
+					String(
+						zyteEndpointMeta[o.id as keyof typeof zyteEndpointMeta].riskLevel,
+					),
+				]),
+		);
+		expect(levels).toEqual({
+			'extract.run': 'destructive',
+		});
+	});
+
 	it('gives every operation a description', () => {
 		const missing = ids.filter(
 			(id) =>
