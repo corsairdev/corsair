@@ -1156,13 +1156,16 @@ export type CoinrankingOperationOutputs = {
 	};
 	'coins.getGainsAndLosses': {
 		status?: string | null;
-		data?: {
-			gainsAndLosses?: Array<{
-				timestamp?: number | null;
-				price?: string | null;
-				change?: string | null;
-			}> | null;
-		} | null;
+		/** One entry per interval, oldest first. The live API returns this list directly under data, with numeric values; the published reference shows a gainsAndLosses object with string values. */
+		data?: Array<{
+			timestamp?: number | null;
+			/** Percentage change over the interval. */
+			change?: number | null;
+			open?: number | null;
+			close?: number | null;
+			/** True for the current, unfinished interval. */
+			partial?: boolean | null;
+		}> | null;
 	};
 	'coins.get': {
 		status?: string | null;
@@ -1832,7 +1835,7 @@ export type CoinrankingOperationOutputs = {
 				'24hVolume'?: string | null;
 				minuteVolume?: string | null;
 				openInterest?: string | null;
-				fundingRate?: string | null;
+				fundingRate?: number | null;
 				fundingIntervalHours?: number | null;
 				recommended?: boolean | null;
 				filters?: Array<CoinrankingJsonValue> | null;
@@ -2029,7 +2032,7 @@ export type CoinrankingOperationOutputs = {
 				'24hVolume'?: string | null;
 				minuteVolume?: string | null;
 				openInterest?: string | null;
-				fundingRate?: string | null;
+				fundingRate?: number | null;
 				fundingIntervalHours?: number | null;
 				recommended?: boolean | null;
 				filters?: Array<CoinrankingJsonValue> | null;

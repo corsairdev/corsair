@@ -296,6 +296,64 @@ describe('responses', () => {
 	});
 });
 
+describe('live responses', () => {
+	// Trimmed bodies from the live API on 2026-12-08 (free plan). Coinranking's
+	// reference documents these fields differently from what the API returns.
+	it('reads gains and losses as a list of daily changes', async () => {
+		reply(200, {
+			status: 'success',
+			data: [
+				{
+					timestamp: 1796601600,
+					change: 1.77,
+					open: 42931.1221603124,
+					close: 43689.22632229361,
+				},
+				{
+					timestamp: 1796688000,
+					change: 0.62,
+					open: 43689.22632229361,
+					close: 43959.79200970193,
+					partial: true,
+				},
+			],
+		});
+		const result = (await endpointFor('coins.getGainsAndLosses')(
+			ctx(),
+			docs.apiExamples['coins.getGainsAndLosses']?.args ?? {},
+		)) as { data: Array<{ change: number; partial?: boolean }> };
+		expect(result.data[1]).toMatchObject({ change: 0.62, partial: true });
+	});
+
+	it.each(['futuresCoins.listMarkets', 'futuresMarkets.list'])(
+		'reads a numeric funding rate from %s',
+		async (id) => {
+			reply(200, {
+				status: 'success',
+				data: {
+					stats: { total: 1 },
+					markets: [
+						{
+							uuid: 'AFmfuKdbtjG3',
+							rank: 1,
+							btcPrice: '0.9986041264263146',
+							markPrice: '43913.73540000000540446342',
+							fundingRate: -0.000303,
+							fundingIntervalHours: 8,
+							price: '43907.92572900000540374842',
+						},
+					],
+				},
+			});
+			const result = (await endpointFor(id)(
+				ctx(),
+				docs.apiExamples[id]?.args ?? {},
+			)) as { data: { markets: Array<{ fundingRate: number }> } };
+			expect(result.data.markets[0]?.fundingRate).toBe(-0.000303);
+		},
+	);
+});
+
 describe('errors', () => {
 	it('omits provider data while preserving status and retry metadata', () => {
 		const error = new ApiError(
