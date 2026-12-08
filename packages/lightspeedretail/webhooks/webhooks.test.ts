@@ -8,6 +8,7 @@ import {
 const key = 'fixture-app-secret';
 const ctx = {
 	key,
+	tenantId: 'default',
 	options: { retailerId: '00000000-0001-0001-0001-000000000001' },
 } as LightspeedRetailContext;
 const { product, inventory, consignment, sale, customer, registerClosure } =

@@ -9,7 +9,10 @@ import type {
 	LightspeedRetailAuthOptions,
 	LightspeedRetailStoredKeys,
 } from './auth';
-import { resolveLightspeedRetailTarget } from './auth';
+import {
+	lightspeedRetailCallStore,
+	resolveLightspeedRetailTarget,
+} from './auth';
 
 /**
  * LightspeedRetail's HTTP API (https://x-series-api.lightspeedhq.com/v2026.10/reference/getretailer). Send a Retail X-Series personal token as a Bearer credential. The API base and the
@@ -48,6 +51,7 @@ export type LightspeedRetailCallContext = {
 	key: string;
 	options: LightspeedRetailAuthOptions;
 	keys?: LightspeedRetailStoredKeys;
+	[lightspeedRetailCallStore]?: string;
 };
 
 /**

@@ -405,7 +405,15 @@ export function createLightspeedRetailOperation<
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
-		for (const name of operation.serverSetFields ?? []) delete valid[name];
+		for (const name of operation.serverSetFields ?? []) {
+			delete valid[name];
+			if (id.startsWith('priceBooks.') && Array.isArray(valid.data)) {
+				valid.data = valid.data.map((product) => {
+					const { [name]: _, ...writable } = product as Record<string, unknown>;
+					return writable;
+				});
+			}
+		}
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
@@ -481,7 +489,10 @@ export function createLightspeedRetailOperation<
 				/<title[^>]*>\s*(?:sign in|log in|login|bad gateway|proxy error|service unavailable)\b/i.test(
 					text,
 				) || /<input[^>]+type=["']?password\b/i.test(text);
-			if (!textual || (packingSlip ? !html || proxyPage : html)) {
+			if (
+				!textual ||
+				(packingSlip ? !html || !text.trim() || proxyPage : html)
+			) {
 				throw new Error(
 					`Lightspeed Retail ${id} answered with ${type || 'no content type'}, not ${packingSlip ? 'the expected packing slip' : 'text'}`,
 				);

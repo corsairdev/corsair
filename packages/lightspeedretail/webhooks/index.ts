@@ -112,7 +112,10 @@ async function authenticate(
 	const retailer =
 		(await tryGetStoredKey(
 			() => ctx.keys?.get_retailer_id?.() ?? Promise.resolve(undefined),
-		)) ?? (ctx.tenantId ? undefined : ctx.options.retailerId);
+		)) ??
+		(!ctx.tenantId || ctx.tenantId === 'default'
+			? ctx.options.retailerId
+			: undefined);
 	if (!retailer || body.retailer_id !== retailer) {
 		return {
 			error: 'Lightspeed Retail notification belongs to another retailer',

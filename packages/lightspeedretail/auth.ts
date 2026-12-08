@@ -1,6 +1,8 @@
 import { AuthMissingError } from 'corsair/core';
 import { tryGetStoredKey } from './client';
 
+export const lightspeedRetailCallStore = Symbol('lightspeedRetailCallStore');
+
 export const lightspeedretailAccountFields = ['store', 'retailer_id'] as const;
 
 export type LightspeedRetailAuthOptions = {
@@ -20,20 +22,21 @@ function checkedStore(value: string | undefined): string {
 	return value;
 }
 
-async function storedStore(keys?: LightspeedRetailStoredKeys) {
+export async function storedStore(keys?: LightspeedRetailStoredKeys) {
 	return keys?.get_store
 		? tryGetStoredKey(() => keys.get_store?.() ?? Promise.resolve(undefined))
 		: undefined;
 }
 
-export async function checkLightspeedRetailStoredPairing(
+export function checkLightspeedRetailStoredPairing(
 	options: LightspeedRetailAuthOptions,
-	keys?: LightspeedRetailStoredKeys,
+	stored: string | undefined,
 ) {
-	const store = checkedStore(await storedStore(keys));
+	const store = checkedStore(stored);
 	if (options.store !== undefined && options.store !== store) {
 		throw new AuthMissingError('lightspeedretail', 'api_key');
 	}
+	return store;
 }
 
 export async function resolveLightspeedRetailTarget(
@@ -41,11 +44,14 @@ export async function resolveLightspeedRetailTarget(
 		key: string;
 		options: LightspeedRetailAuthOptions;
 		keys?: LightspeedRetailStoredKeys;
+		[lightspeedRetailCallStore]?: string;
 	},
 	_host?: string,
 ) {
 	const store = checkedStore(
-		ctx.options.store ?? (await storedStore(ctx.keys)),
+		ctx[lightspeedRetailCallStore] ??
+			ctx.options.store ??
+			(await storedStore(ctx.keys)),
 	);
 	return {
 		base: `https://${store}.retail.lightspeed.app`,

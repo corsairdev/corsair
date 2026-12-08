@@ -14,8 +14,10 @@ import { AuthMissingError } from 'corsair/core';
 import type { LightspeedRetailAuthOptions } from './auth';
 import {
 	checkLightspeedRetailStoredPairing,
+	lightspeedRetailCallStore,
 	lightspeedretailAccountFields,
 	resolveLightspeedRetailTarget,
+	storedStore,
 } from './auth';
 import { tryGetStoredKey } from './client';
 import {
@@ -146,7 +148,12 @@ export function lightspeedretail<const T extends LightspeedRetailPluginOptions>(
 				DEFAULT: callerDefault || builtInDefault,
 			};
 		})(),
-		keyBuilder: async (ctx: LightspeedRetailKeyBuilderContext, source) => {
+		keyBuilder: async (
+			ctx: LightspeedRetailKeyBuilderContext & {
+				[lightspeedRetailCallStore]?: string;
+			},
+			source,
+		) => {
 			if (source === 'webhook') {
 				const secret =
 					options.webhookSecret ??
@@ -166,16 +173,16 @@ export function lightspeedretail<const T extends LightspeedRetailPluginOptions>(
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			// Concurrent getters share one account-row read in core.
+			const [storedKey, store] = await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key()),
+				storedStore(ctx.keys),
+			]);
 			if (!storedKey) throw new AuthMissingError('lightspeedretail', 'api_key');
-			// A stored key belongs to the stored site: a site option pointing
-			// elsewhere would hand it to another host, so that needs its own key.
-			await checkLightspeedRetailStoredPairing(options, ctx.keys);
-			await resolveLightspeedRetailTarget({
-				key: storedKey,
+			ctx[lightspeedRetailCallStore] = checkLightspeedRetailStoredPairing(
 				options,
-				keys: ctx.keys,
-			});
+				store,
+			);
 			return storedKey;
 		},
 	} satisfies InternalLightspeedRetailPlugin;
