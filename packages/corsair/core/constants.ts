@@ -266,6 +266,7 @@ export const BaseProviders = [
 	'devinmcp',
 	'dialpad',
 	'diffbot',
+	'dify',
 	'digicert',
 	'digitalocean',
 	'discord',
@@ -1284,6 +1285,7 @@ export const ProviderDisplayNames = {
 	devinmcp: 'Devin MCP',
 	dialpad: 'Dialpad',
 	diffbot: 'Diffbot',
+	dify: 'Dify',
 	digicert: 'DigiCert',
 	digitalocean: 'DigitalOcean',
 	discord: 'Discord',
@@ -2309,6 +2311,7 @@ export type AllProviders =
 	| 'devinmcp'
 	| 'dialpad'
 	| 'diffbot'
+	| 'dify'
 	| 'digicert'
 	| 'digitalocean'
 	| 'discord'
