@@ -3,14 +3,11 @@ import type { z } from 'zod';
 import type { SmugMugRequestOptions } from '../client';
 import { makeSmugMugRequest, makeSmugMugUpload, oauthEncode } from '../client';
 import type { SmugMugContext } from '../index';
-import type {
-	SmugMugEndpointInputs,
-	SmugMugEndpointOutputSchemas,
-} from './types';
+import type { SmugMugEndpointInputs } from './types';
 import {
-	SmugMugApiResponseSchema,
 	SmugMugDeleteResponseSchema,
 	SmugMugEndpointInputSchemas,
+	SmugMugEndpointOutputSchemas,
 	SmugMugUploadResponseSchema,
 } from './types';
 
@@ -91,7 +88,7 @@ export const User = {
 				method: 'GET',
 				path: `/api/v2/user/${value.nickname}`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userGet,
 		);
 	},
 	rootNode: async (
@@ -106,7 +103,7 @@ export const User = {
 				method: 'GET',
 				path: `/api/v2/user/${value.nickname}!rootnode`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userRootNode,
 		);
 	},
 	albums: async (
@@ -122,7 +119,7 @@ export const User = {
 				path: `/api/v2/user/${value.nickname}!albums`,
 				query: pageQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userAlbums,
 		);
 	},
 	recentImages: async (
@@ -138,7 +135,7 @@ export const User = {
 				path: `/api/v2/user/${value.nickname}!recentimages`,
 				query: pageQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userRecentImages,
 		);
 	},
 	geoMedia: async (
@@ -162,7 +159,7 @@ export const User = {
 					...pageQuery(value),
 				},
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userGeoMedia,
 		);
 	},
 	popularMedia: async (
@@ -183,7 +180,7 @@ export const User = {
 					...pageQuery(value),
 				},
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userPopularMedia,
 		);
 	},
 	topKeywords: async (
@@ -204,7 +201,7 @@ export const User = {
 						: { NumKeywords: value.NumKeywords }),
 				},
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userTopKeywords,
 		);
 	},
 	features: async (
@@ -219,7 +216,7 @@ export const User = {
 				method: 'GET',
 				path: `/api/v2/user/${value.nickname}!features`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userFeatures,
 		);
 	},
 	siteSettings: async (
@@ -234,7 +231,7 @@ export const User = {
 				method: 'GET',
 				path: `/api/v2/user/${value.nickname}!sitesettings`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userSiteSettings,
 		);
 	},
 	urlPathLookup: async (
@@ -250,7 +247,7 @@ export const User = {
 				path: `/api/v2/user/${value.nickname}!urlpathlookup`,
 				query: { urlpath: value.urlpath },
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userUrlPathLookup,
 		);
 	},
 	bioImage: async (
@@ -262,7 +259,7 @@ export const User = {
 			ctx,
 			'smugmug.user.bioImage',
 			{ method: 'GET', path: `/api/v2/user/${value.nickname}!bioimage` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userBioImage,
 		);
 	},
 	coverImage: async (
@@ -274,7 +271,7 @@ export const User = {
 			ctx,
 			'smugmug.user.coverImage',
 			{ method: 'GET', path: `/api/v2/user/${value.nickname}!coverimage` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userCoverImage,
 		);
 	},
 	authUser: async (
@@ -286,7 +283,7 @@ export const User = {
 			ctx,
 			'smugmug.user.authUser',
 			{ method: 'GET', path: '/api/v2!authuser' },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userAuthUser,
 		);
 	},
 	siteUser: async (
@@ -298,7 +295,7 @@ export const User = {
 			ctx,
 			'smugmug.user.siteUser',
 			{ method: 'GET', path: '/api/v2!siteuser' },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.userSiteUser,
 		);
 	},
 };
@@ -317,7 +314,7 @@ export const Search = {
 				path: '/api/v2/album!search',
 				query: searchQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumSearch,
 		);
 	},
 	nodes: async (
@@ -333,7 +330,7 @@ export const Search = {
 				path: '/api/v2/node!search',
 				query: searchQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.nodeSearch,
 		);
 	},
 	images: async (
@@ -375,7 +372,7 @@ export const Search = {
 					...(value.Type === undefined ? {} : { Type: value.Type }),
 				},
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageSearch,
 		);
 	},
 };
@@ -394,7 +391,7 @@ export const Lookup = {
 				path: '/api/v2!nicknameurlpathlookup',
 				query: { nickname: value.nickname, urlpath: value.urlpath },
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.globalUrlPathLookup,
 		);
 	},
 	webUri: async (
@@ -410,7 +407,7 @@ export const Lookup = {
 				path: '/api/v2!weburilookup',
 				query: { WebUri: value.WebUri },
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.webUriLookup,
 		);
 	},
 };
@@ -425,7 +422,7 @@ export const Node = {
 				method: 'GET',
 				path: `/api/v2/node/${value.nodeId}`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.nodeGet,
 		);
 	},
 	children: async (
@@ -441,7 +438,7 @@ export const Node = {
 				path: `/api/v2/node/${value.nodeId}!children`,
 				query: pageQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.nodeChildren,
 		);
 	},
 	create: async (
@@ -458,7 +455,7 @@ export const Node = {
 				path: `/api/v2/node/${nodeId}!children`,
 				body,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.nodeCreate,
 		);
 	},
 	update: async (
@@ -475,7 +472,7 @@ export const Node = {
 				path: `/api/v2/node/${nodeId}`,
 				body,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.nodeUpdate,
 		);
 	},
 	delete: async (
@@ -502,7 +499,7 @@ export const Node = {
 			ctx,
 			'smugmug.node.parent',
 			{ method: 'GET', path: `/api/v2/node/${value.nodeId}!parent` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.nodeParent,
 		);
 	},
 	parents: async (
@@ -514,7 +511,7 @@ export const Node = {
 			ctx,
 			'smugmug.node.parents',
 			{ method: 'GET', path: `/api/v2/node/${value.nodeId}!parents` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.nodeParents,
 		);
 	},
 	cover: async (
@@ -526,7 +523,7 @@ export const Node = {
 			ctx,
 			'smugmug.node.cover',
 			{ method: 'GET', path: `/api/v2/node/${value.nodeId}!cover` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.nodeCover,
 		);
 	},
 	highlight: async (
@@ -538,7 +535,7 @@ export const Node = {
 			ctx,
 			'smugmug.node.highlight',
 			{ method: 'GET', path: `/api/v2/highlight/node/${value.nodeId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.nodeHighlight,
 		);
 	},
 	pricelist: async (
@@ -550,7 +547,7 @@ export const Node = {
 			ctx,
 			'smugmug.node.pricelist',
 			{ method: 'GET', path: `/api/v2/node/${value.nodeId}!pricelist` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.nodePricelist,
 		);
 	},
 };
@@ -568,7 +565,7 @@ export const Album = {
 				method: 'GET',
 				path: `/api/v2/album/${value.albumKey}`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumGet,
 		);
 	},
 	images: async (
@@ -584,7 +581,7 @@ export const Album = {
 				path: `/api/v2/album/${value.albumKey}!images`,
 				query: pageQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumImages,
 		);
 	},
 	geoMedia: async (
@@ -608,7 +605,7 @@ export const Album = {
 					...pageQuery(value),
 				},
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumGeoMedia,
 		);
 	},
 	popularMedia: async (
@@ -629,7 +626,7 @@ export const Album = {
 					...pageQuery(value),
 				},
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumPopularMedia,
 		);
 	},
 	highlightImage: async (
@@ -644,7 +641,7 @@ export const Album = {
 				method: 'GET',
 				path: `/api/v2/album/${value.albumKey}!highlightimage`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumHighlightImage,
 		);
 	},
 	shareUris: async (
@@ -659,7 +656,7 @@ export const Album = {
 				method: 'GET',
 				path: `/api/v2/album/${value.albumKey}!shareuris`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumShareUris,
 		);
 	},
 	update: async (
@@ -676,7 +673,7 @@ export const Album = {
 				path: `/api/v2/album/${albumKey}`,
 				body,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumUpdate,
 		);
 	},
 	delete: async (
@@ -707,7 +704,7 @@ export const Album = {
 				path: `/api/v2/album/${value.albumKey}!prices`,
 				query: value.Currency === undefined ? {} : { Currency: value.Currency },
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumPrices,
 		);
 	},
 	priceExclusions: async (
@@ -722,7 +719,7 @@ export const Album = {
 				method: 'GET',
 				path: `/api/v2/album/${value.albumKey}!pricelistexclusions`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumPriceExclusions,
 		);
 	},
 	downloads: async (
@@ -738,7 +735,7 @@ export const Album = {
 				path: `/api/v2/album/${value.albumKey}!download`,
 				query: pageQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumDownloads,
 		);
 	},
 	requestDownload: async (
@@ -755,7 +752,7 @@ export const Album = {
 				path: `/api/v2/album/${albumKey}!download`,
 				body,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumRequestDownload,
 		);
 	},
 	cancelDownloads: async (
@@ -788,7 +785,7 @@ export const Image = {
 				method: 'GET',
 				path: `/api/v2/image/${value.imageKey}`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageGet,
 		);
 	},
 	metadata: async (
@@ -803,7 +800,7 @@ export const Image = {
 				method: 'GET',
 				path: `/api/v2/image/${value.imageKey}!metadata`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageMetadata,
 		);
 	},
 	sizes: async (
@@ -818,7 +815,7 @@ export const Image = {
 				method: 'GET',
 				path: `/api/v2/image/${value.imageKey}!sizes`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageSizes,
 		);
 	},
 	sizeDetails: async (
@@ -833,7 +830,7 @@ export const Image = {
 				method: 'GET',
 				path: `/api/v2/image/${value.imageKey}!sizedetails`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageSizeDetails,
 		);
 	},
 	largest: async (
@@ -849,7 +846,7 @@ export const Image = {
 				path: `/api/v2/image/${value.imageKey}!largestimage`,
 				query: value.MaxSize === undefined ? {} : { MaxSize: value.MaxSize },
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageLargest,
 		);
 	},
 	pointOfInterest: async (
@@ -864,7 +861,7 @@ export const Image = {
 				method: 'GET',
 				path: `/api/v2/image/${value.imageKey}!pointofinterest`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imagePointOfInterest,
 		);
 	},
 	pointOfInterestCrops: async (
@@ -881,7 +878,7 @@ export const Image = {
 				path: `/api/v2/image/${value.imageKey}!poicrops`,
 				query: pageQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imagePointOfInterestCrops,
 		);
 	},
 	regions: async (
@@ -897,7 +894,7 @@ export const Image = {
 				path: `/api/v2/image/${value.imageKey}!regions`,
 				query: pageQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageRegions,
 		);
 	},
 	update: async (
@@ -914,7 +911,7 @@ export const Image = {
 				path: `/api/v2/image/${imageKey}`,
 				body,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageUpdate,
 		);
 	},
 	delete: async (
@@ -945,7 +942,7 @@ export const Image = {
 				path: `/api/v2/image/${value.imageKey}!prices`,
 				query: value.Currency === undefined ? {} : { Currency: value.Currency },
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imagePrices,
 		);
 	},
 	priceExclusions: async (
@@ -960,7 +957,7 @@ export const Image = {
 				method: 'GET',
 				path: `/api/v2/image/${value.imageKey}!pricelistexclusions`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imagePriceExclusions,
 		);
 	},
 	rotate: async (
@@ -972,7 +969,7 @@ export const Image = {
 			ctx,
 			'smugmug.image.rotate',
 			{ method: 'POST', path: '/api/v2/image!rotate', body },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageRotate,
 		);
 	},
 	crop: async (
@@ -984,7 +981,7 @@ export const Image = {
 			ctx,
 			'smugmug.image.crop',
 			{ method: 'POST', path: '/api/v2/image!crop', body },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageCrop,
 		);
 	},
 	color: async (
@@ -996,7 +993,7 @@ export const Image = {
 			ctx,
 			'smugmug.image.color',
 			{ method: 'POST', path: '/api/v2/image!color', body },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageColor,
 		);
 	},
 	watermark: async (
@@ -1008,7 +1005,7 @@ export const Image = {
 			ctx,
 			'smugmug.image.watermark',
 			{ method: 'POST', path: '/api/v2/image!watermark', body },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageWatermark,
 		);
 	},
 	removeWatermark: async (
@@ -1024,7 +1021,7 @@ export const Image = {
 				path: '/api/v2/image!watermark',
 				query: { WatermarkUris: value.WatermarkUris },
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageRemoveWatermark,
 		);
 	},
 	addKeywords: async (
@@ -1036,7 +1033,7 @@ export const Image = {
 			ctx,
 			'smugmug.image.addKeywords',
 			{ method: 'POST', path: '/api/v2/image!addkeywords', body },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageAddKeywords,
 		);
 	},
 	removeKeywords: async (
@@ -1048,7 +1045,7 @@ export const Image = {
 			ctx,
 			'smugmug.image.removeKeywords',
 			{ method: 'POST', path: '/api/v2/image!removekeywords', body },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.imageRemoveKeywords,
 		);
 	},
 	upload: async (
@@ -1076,7 +1073,7 @@ export const Profile = {
 				method: 'GET',
 				path: `/api/v2/user/${value.nickname}!profile`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.profileGet,
 		);
 	},
 	update: async (
@@ -1093,7 +1090,7 @@ export const Profile = {
 				path: `/api/v2/user/${nickname}!profile`,
 				body,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.profileUpdate,
 		);
 	},
 };
@@ -1108,7 +1105,7 @@ export const Folder = {
 			ctx,
 			'smugmug.folder.get',
 			{ method: 'GET', path: folderBase(value) },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderGet,
 		);
 	},
 	byId: async (
@@ -1120,7 +1117,7 @@ export const Folder = {
 			ctx,
 			'smugmug.folder.byId',
 			{ method: 'GET', path: `/api/v2/folder/id/${value.folderId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderById,
 		);
 	},
 	folders: async (
@@ -1136,7 +1133,7 @@ export const Folder = {
 				path: `${folderBase(value)}!folders`,
 				query: folderListQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderFolders,
 		);
 	},
 	albums: async (
@@ -1152,7 +1149,7 @@ export const Folder = {
 				path: `${folderBase(value)}!albums`,
 				query: folderListQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderAlbums,
 		);
 	},
 	pages: async (
@@ -1168,7 +1165,7 @@ export const Folder = {
 				path: `${folderBase(value)}!pages`,
 				query: folderListQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderPages,
 		);
 	},
 	list: async (
@@ -1184,7 +1181,7 @@ export const Folder = {
 				path: `${folderBase(value)}!folderlist`,
 				query: folderListQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderList,
 		);
 	},
 	albumList: async (
@@ -1200,7 +1197,7 @@ export const Folder = {
 				path: `${folderBase(value)}!albumlist`,
 				query: folderListQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderAlbumList,
 		);
 	},
 	search: async (
@@ -1225,7 +1222,7 @@ export const Folder = {
 					...pageQuery(value),
 				},
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderSearch,
 		);
 	},
 	parent: async (
@@ -1237,7 +1234,7 @@ export const Folder = {
 			ctx,
 			'smugmug.folder.parent',
 			{ method: 'GET', path: `${folderBase(value)}!parent` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderParent,
 		);
 	},
 	parents: async (
@@ -1252,7 +1249,7 @@ export const Folder = {
 				method: 'GET',
 				path: `${folderBase(value)}!parents`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderParents,
 		);
 	},
 	size: async (
@@ -1268,7 +1265,7 @@ export const Folder = {
 				path: `${folderBase(value)}!size`,
 				query: value.depth === undefined ? {} : { depth: value.depth },
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderSize,
 		);
 	},
 	highlight: async (
@@ -1280,7 +1277,7 @@ export const Folder = {
 			ctx,
 			'smugmug.folder.highlight',
 			{ method: 'GET', path: `${folderBase(value)}!highlightimage` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderHighlight,
 		);
 	},
 	create: async (
@@ -1301,7 +1298,7 @@ export const Folder = {
 				path: `${folderBase({ nickname: value.nickname, folderPath: value.folderPath })}!folders`,
 				body,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderCreate,
 		);
 	},
 	createAlbum: async (
@@ -1322,7 +1319,7 @@ export const Folder = {
 				path: `${folderBase(value)}!albums`,
 				body,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderCreateAlbum,
 		);
 	},
 	update: async (
@@ -1339,7 +1336,7 @@ export const Folder = {
 				path: folderBase({ nickname, folderPath }),
 				body,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.folderUpdate,
 		);
 	},
 	delete: async (
@@ -1372,7 +1369,7 @@ export const AlbumImage = {
 				method: 'GET',
 				path: `/api/v2/album/${value.albumKey}/image/${value.imageKey}`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumImageGet,
 		);
 	},
 	update: async (
@@ -1389,7 +1386,7 @@ export const AlbumImage = {
 				path: `/api/v2/album/${albumKey}/image/${imageKey}`,
 				body,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumImageUpdate,
 		);
 	},
 	delete: async (
@@ -1419,7 +1416,7 @@ export const AlbumImage = {
 				method: 'GET',
 				path: `/api/v2/album/${value.albumKey}/image/${value.imageKey}!metadata`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumImageMetadata,
 		);
 	},
 	shareUris: async (
@@ -1434,7 +1431,7 @@ export const AlbumImage = {
 				method: 'GET',
 				path: `/api/v2/album/${value.albumKey}/image/${value.imageKey}!shareuris`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumImageShareUris,
 		);
 	},
 	priceExclusions: async (
@@ -1450,7 +1447,7 @@ export const AlbumImage = {
 				method: 'GET',
 				path: `/api/v2/album/${value.albumKey}/image/${value.imageKey}!pricelistexclusions`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumImagePriceExclusions,
 		);
 	},
 	download: async (
@@ -1465,7 +1462,7 @@ export const AlbumImage = {
 				method: 'GET',
 				path: `/api/v2/album/${value.albumKey}/image/${value.imageKey}!download`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumImageDownload,
 		);
 	},
 };
@@ -1480,7 +1477,7 @@ export const Comment = {
 			ctx,
 			'smugmug.comment.get',
 			{ method: 'GET', path: `/api/v2/comment/${value.commentId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.commentGet,
 		);
 	},
 	delete: async (
@@ -1513,7 +1510,7 @@ export const Comment = {
 					...pageQuery(value),
 				},
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.commentLookupType,
 		);
 	},
 	list: async (
@@ -1529,7 +1526,7 @@ export const Comment = {
 				path: commentPath(value.parentType, value.parentId),
 				query: pageQuery(value),
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.commentList,
 		);
 	},
 	create: async (
@@ -1546,7 +1543,7 @@ export const Comment = {
 				path: commentPath(parentType, parentId),
 				body,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.commentCreate,
 		);
 	},
 };
@@ -1561,7 +1558,7 @@ export const Download = {
 			ctx,
 			'smugmug.download.get',
 			{ method: 'GET', path: `/api/v2/download/${value.downloadId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.downloadGet,
 		);
 	},
 };
@@ -1576,7 +1573,7 @@ export const CatalogSku = {
 			ctx,
 			'smugmug.catalogSku.get',
 			{ method: 'GET', path: `/api/v2/catalog/sku/${value.skuId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.catalogSkuGet,
 		);
 	},
 	price: async (
@@ -1602,7 +1599,7 @@ export const CatalogSku = {
 						: { PriceType: value.PriceType }),
 				},
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.catalogSkuPrice,
 		);
 	},
 };
@@ -1614,7 +1611,7 @@ export const Task = {
 			ctx,
 			'smugmug.task.get',
 			{ method: 'GET', path: `/api/v2/task/${value.taskId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.taskGet,
 		);
 	},
 };
@@ -1629,7 +1626,7 @@ export const Template = {
 			ctx,
 			'smugmug.template.get',
 			{ method: 'GET', path: `/api/v2/template/${value.templateId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.templateGet,
 		);
 	},
 	list: async (
@@ -1640,8 +1637,12 @@ export const Template = {
 		return request(
 			ctx,
 			'smugmug.template.list',
-			{ method: 'GET', path: '/api/v2/template!templates' },
-			SmugMugApiResponseSchema,
+			{
+				method: 'GET',
+				path: '/api/v2/template!templates',
+				query: pageQuery(value),
+			},
+			SmugMugEndpointOutputSchemas.templateList,
 		);
 	},
 };
@@ -1659,7 +1660,7 @@ export const AlbumTemplate = {
 				method: 'GET',
 				path: `/api/v2/albumtemplate/${value.albumTemplateId}`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.albumTemplateGet,
 		);
 	},
 };
@@ -1674,7 +1675,7 @@ export const Guide = {
 			ctx,
 			'smugmug.guide.get',
 			{ method: 'GET', path: `/api/v2/guide/${value.guideId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.guideGet,
 		);
 	},
 };
@@ -1689,7 +1690,7 @@ export const Watermark = {
 			ctx,
 			'smugmug.watermark.get',
 			{ method: 'GET', path: `/api/v2/watermark/${value.watermarkId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.watermarkGet,
 		);
 	},
 	create: async (
@@ -1701,7 +1702,7 @@ export const Watermark = {
 			ctx,
 			'smugmug.watermark.create',
 			{ method: 'POST', path: '/api/v2/watermark', body },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.watermarkCreate,
 		);
 	},
 };
@@ -1716,7 +1717,7 @@ export const Printmark = {
 			ctx,
 			'smugmug.printmark.get',
 			{ method: 'GET', path: `/api/v2/printmark/${value.printmarkId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.printmarkGet,
 		);
 	},
 	create: async (
@@ -1728,7 +1729,7 @@ export const Printmark = {
 			ctx,
 			'smugmug.printmark.create',
 			{ method: 'POST', path: '/api/v2/printmark', body },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.printmarkCreate,
 		);
 	},
 };
@@ -1743,7 +1744,7 @@ export const Status = {
 			ctx,
 			'smugmug.status.get',
 			{ method: 'GET', path: '/api/v2/status' },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.statusGet,
 		);
 	},
 	image: async (
@@ -1755,7 +1756,7 @@ export const Status = {
 			ctx,
 			'smugmug.status.image',
 			{ method: 'GET', path: '/api/v2/status/image' },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.statusImage,
 		);
 	},
 	colorTask: async (
@@ -1767,7 +1768,7 @@ export const Status = {
 			ctx,
 			'smugmug.status.colorTask',
 			{ method: 'GET', path: `/api/v2/status/image/color/${value.statusId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.statusColorTask,
 		);
 	},
 	cropTask: async (
@@ -1779,7 +1780,7 @@ export const Status = {
 			ctx,
 			'smugmug.status.cropTask',
 			{ method: 'GET', path: `/api/v2/status/image/crop/${value.statusId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.statusCropTask,
 		);
 	},
 	rotateTask: async (
@@ -1791,7 +1792,7 @@ export const Status = {
 			ctx,
 			'smugmug.status.rotateTask',
 			{ method: 'GET', path: `/api/v2/status/image/rotate/${value.statusId}` },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.statusRotateTask,
 		);
 	},
 	watermarkTask: async (
@@ -1806,7 +1807,7 @@ export const Status = {
 				method: 'GET',
 				path: `/api/v2/status/image/watermark/${value.statusId}`,
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.statusWatermarkTask,
 		);
 	},
 };
@@ -1818,19 +1819,19 @@ export const Cart = {
 			ctx,
 			'smugmug.cart.get',
 			{ method: 'GET', path: '/api/v2/cart' },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.cartGet,
 		);
 	},
 	items: async (
 		ctx: SmugMugContext,
 		input: SmugMugEndpointInputs['cartItems'],
 	) => {
-		SmugMugEndpointInputSchemas.cartItems.parse(input);
+		const value = SmugMugEndpointInputSchemas.cartItems.parse(input);
 		return request(
 			ctx,
 			'smugmug.cart.items',
-			{ method: 'GET', path: '/api/v2/cart!items' },
-			SmugMugApiResponseSchema,
+			{ method: 'GET', path: '/api/v2/cart!items', query: pageQuery(value) },
+			SmugMugEndpointOutputSchemas.cartItems,
 		);
 	},
 	coupons: async (
@@ -1846,7 +1847,7 @@ export const Cart = {
 				path: '/api/v2/cart!coupons',
 				query: value.Currency === undefined ? {} : { Currency: value.Currency },
 			},
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.cartCoupons,
 		);
 	},
 	users: async (
@@ -1858,7 +1859,7 @@ export const Cart = {
 			ctx,
 			'smugmug.cart.users',
 			{ method: 'GET', path: '/api/v2/cart!users' },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.cartUsers,
 		);
 	},
 	changeCurrency: async (
@@ -1870,7 +1871,7 @@ export const Cart = {
 			ctx,
 			'smugmug.cart.changeCurrency',
 			{ method: 'POST', path: '/api/v2/cart!changecurrency', body },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.cartChangeCurrency,
 		);
 	},
 	empty: async (
@@ -1882,7 +1883,7 @@ export const Cart = {
 			ctx,
 			'smugmug.cart.empty',
 			{ method: 'POST', path: '/api/v2/cart!empty' },
-			SmugMugApiResponseSchema,
+			SmugMugEndpointOutputSchemas.cartEmpty,
 		);
 	},
 };

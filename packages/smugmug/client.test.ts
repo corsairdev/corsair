@@ -1,4 +1,3 @@
-import { createHmac } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import {
 	createOAuthAuthorization,
@@ -19,6 +18,50 @@ const key = JSON.stringify(credentials);
 afterEach(() => jest.restoreAllMocks());
 
 describe('OAuth 1.0a request signing', () => {
+	it('signs URL parameters and supplies a fresh authorization for a rate-limit retry', async () => {
+		const base = 'https://api.smugmug.com/api/v2/user';
+		expect(
+			createOAuthAuthorization(
+				'GET',
+				base + '?tag=a&tag=b',
+				{},
+				credentials,
+				1000,
+				'fixed',
+			),
+		).toBe(
+			createOAuthAuthorization(
+				'GET',
+				base,
+				{ tag: ['a', 'b'] },
+				credentials,
+				1000,
+				'fixed',
+			),
+		);
+		const headers: string[] = [];
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (_resource, init) => {
+				headers.push(new Headers(init?.headers).get('authorization') ?? '');
+				return headers.length === 1
+					? new Response('{}', {
+							status: 429,
+							headers: {
+								'retry-after': '0',
+								'content-type': 'application/json',
+							},
+						})
+					: new Response('{}', {
+							headers: { 'content-type': 'application/json' },
+						});
+			});
+		await makeSmugMugRequest(key, { method: 'GET', path: '/api/v2/user' });
+		expect(headers).toHaveLength(2);
+		expect(headers[0]).toContain('oauth_nonce');
+		expect(headers[0]).not.toBe(headers[1]);
+	});
+
 	it('uses RFC 3986 encoding and HMAC-SHA1 with the access-token secret', () => {
 		expect(oauthEncode("!*'() ")).toBe('%21%2A%27%28%29%20');
 		const authorization = createOAuthAuthorization(
@@ -41,42 +84,7 @@ describe('OAuth 1.0a request signing', () => {
 					];
 				}),
 		);
-		const params = {
-			count: '10',
-			oauth_consumer_key: credentials.consumerKey,
-			oauth_nonce: 'fixed-nonce',
-			oauth_signature_method: 'HMAC-SHA1',
-			oauth_timestamp: '1700000000',
-			oauth_token: credentials.accessToken,
-			oauth_version: '1.0',
-		};
-		const normalized = Object.entries(params)
-			.map(([name, value]) => [oauthEncode(name), oauthEncode(value)] as const)
-			.sort(([keyA, valueA], [keyB, valueB]) =>
-				keyA === keyB
-					? valueA < valueB
-						? -1
-						: valueA > valueB
-							? 1
-							: 0
-					: keyA < keyB
-						? -1
-						: 1,
-			)
-			.map(([name, value]) => `${name}=${value}`)
-			.join('&');
-		const base = [
-			'GET',
-			oauthEncode('https://api.smugmug.com/api/v2/node/node-1'),
-			oauthEncode(normalized),
-		].join('&');
-		const expected = createHmac(
-			'sha1',
-			`${oauthEncode(credentials.consumerSecret)}&${oauthEncode(credentials.accessTokenSecret)}`,
-		)
-			.update(base)
-			.digest('base64');
-		expect(fields.oauth_signature).toBe(expected);
+		expect(fields.oauth_signature).toBe('lS0rp5r51VdAPA90BNCkLHGp8xc=');
 		expect(fields.oauth_signature_method).toBe('HMAC-SHA1');
 		expect(fields.oauth_token).toBe(credentials.accessToken);
 		expect(authorization).not.toContain(credentials.consumerSecret);
@@ -137,7 +145,7 @@ describe('OAuth 1.0a request signing', () => {
 				headers: { 'content-type': 'application/json' },
 			});
 		});
-		await makeSmugMugUpload(key, {
+		const result = await makeSmugMugUpload(key, {
 			fileBase64: 'aGVsbG8=',
 			contentType: 'image/jpeg',
 			fileName: 'photo.jpg',
@@ -150,6 +158,8 @@ describe('OAuth 1.0a request signing', () => {
 		expect(sentHeaders.get('content-md5')).toBe('XUFAKrxLKna5cZ2REBfFkg==');
 		expect(sentHeaders.get('authorization')).toContain('HMAC-SHA1');
 		expect(sentBody).toBeInstanceOf(Blob);
+		expect(await (sentBody as Blob).text()).toBe('hello');
+		expect(result).toEqual({ stat: 'ok' });
 	});
 
 	it('rejects missing and malformed OAuth 1.0a credentials without a request', async () => {
@@ -181,6 +191,8 @@ describe('OAuth 1.0a request signing', () => {
 		if (!(caught instanceof ApiError)) throw new Error('Expected ApiError');
 		expect(caught.message).toBe('SmugMug request failed with HTTP 400');
 		expect(caught.request.body).toBeUndefined();
+		expect(caught.request.url).toBe('/');
+		expect(caught.url).toBe('/');
 		expect(JSON.stringify(caught.body)).not.toContain('private caption');
 	});
 });

@@ -4,7 +4,11 @@ const id = z
 	.string()
 	.min(1)
 	.max(255)
-	.regex(/^[A-Za-z0-9._~-]+$/);
+	.regex(/^[A-Za-z0-9._~-]+$/)
+	.refine(
+		(value) => value !== '.' && value !== '..',
+		'Expected a resource identifier',
+	);
 const pagination = {
 	count: z.number().int().min(1).optional(),
 	start: z.number().int().min(1).optional(),
@@ -19,6 +23,8 @@ const pagination = {
 export const SmugMugApiResponseSchema = z
 	.object({
 		Response: z.record(z.string(), z.json()),
+		Options: z.record(z.string(), z.json()).optional(),
+		Request: z.record(z.string(), z.json()).optional(),
 		Code: z.number().int(),
 		Message: z.string(),
 	})
@@ -28,6 +34,23 @@ export const SmugMugDeleteResponseSchema = z.union([
 	SmugMugApiResponseSchema,
 	z.undefined(),
 ]);
+
+// SmugMug describes variable response resources with Locator and LocatorType.
+function resourceResponse(expected?: string, collection?: boolean) {
+	return SmugMugApiResponseSchema.refine(({ Response }) => {
+		const locator = expected ?? Response.Locator;
+		const many = collection ?? Response.LocatorType === 'Objects';
+		if (typeof locator !== 'string') return false;
+		return locator.split(',').some((name) => {
+			const resource = Response[name.trim()];
+			const isObject = (item: unknown) =>
+				typeof item === 'object' && item !== null && !Array.isArray(item);
+			return many
+				? Array.isArray(resource) && resource.every(isObject)
+				: isObject(resource);
+		});
+	}, 'Missing or invalid SmugMug response resource');
+}
 
 const UserGetInputSchema = z.object({ nickname: id }).strict();
 const UserRootNodeInputSchema = z.object({ nickname: id }).strict();
@@ -88,7 +111,8 @@ const NodeUpdateInputSchema = z
 	})
 	.strict()
 	.refine(
-		({ nodeId: _nodeId, ...body }) => Object.keys(body).length > 0,
+		({ nodeId: _nodeId, ...body }) =>
+			Object.values(body).some((value) => value !== undefined),
 		'At least one mutable field is required',
 	);
 const AlbumGetInputSchema = z.object({ albumKey: id }).strict();
@@ -118,7 +142,8 @@ const AlbumUpdateInputSchema = z
 	})
 	.strict()
 	.refine(
-		({ albumKey: _albumKey, ...body }) => Object.keys(body).length > 0,
+		({ albumKey: _albumKey, ...body }) =>
+			Object.values(body).some((value) => value !== undefined),
 		'At least one mutable field is required',
 	);
 const ImageGetInputSchema = z.object({ imageKey: id }).strict();
@@ -158,7 +183,8 @@ const ImageUpdateInputSchema = z
 	})
 	.strict()
 	.refine(
-		({ imageKey: _imageKey, ...body }) => Object.keys(body).length > 0,
+		({ imageKey: _imageKey, ...body }) =>
+			Object.values(body).some((value) => value !== undefined),
 		'At least one mutable field is required',
 	);
 const ProfileGetInputSchema = z.object({ nickname: id }).strict();
@@ -268,7 +294,7 @@ const FolderUpdateInputSchema = z
 	.strict()
 	.refine(
 		({ nickname: _nickname, folderPath: _folderPath, ...body }) =>
-			Object.keys(body).length > 0,
+			Object.values(body).some((value) => value !== undefined),
 		'At least one mutable field is required',
 	);
 const FolderDeleteInputSchema = z
@@ -294,7 +320,7 @@ const AlbumImageUpdateInputSchema = z
 	.strict()
 	.refine(
 		({ albumKey: _albumKey, imageKey: _imageKey, ...body }) =>
-			Object.keys(body).length > 0,
+			Object.values(body).some((value) => value !== undefined),
 		'At least one mutable field is required',
 	);
 
@@ -528,21 +554,27 @@ const GlobalUrlPathLookupInputSchema = z
 const WebUriLookupInputSchema = z
 	.object({ WebUri: z.string().min(1) })
 	.strict();
+// Fetch accepts byte strings in headers and rejects line breaks and NUL.
+const uploadHeader = z
+	.string()
+	.regex(/^[\t\x20-\x7e\x80-\xff]*$/, 'Unsupported character in upload header');
 const UploadInputSchema = z
 	.object({
 		fileBase64: z
 			.string()
 			.min(4)
 			.max(699_050_668)
-			.regex(
-				/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/,
+			.refine(
+				(value) =>
+					value.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(value),
+				'Invalid base64',
 			),
 		contentType: z.string().regex(/^(image|video)\/[A-Za-z0-9.+-]+$/),
-		fileName: z.string().min(1).max(255),
+		fileName: uploadHeader.min(1).max(255),
 		albumUri: z.string().regex(/^\/api\/v2\/album\/[A-Za-z0-9._~-]+$/),
-		title: z.string().optional(),
-		caption: z.string().optional(),
-		keywords: z.array(z.string()).optional(),
+		title: uploadHeader.optional(),
+		caption: uploadHeader.optional(),
+		keywords: z.array(uploadHeader).optional(),
 		hidden: z.boolean().optional(),
 	})
 	.strict();
@@ -660,7 +692,7 @@ export const SmugMugEndpointInputSchemas = {
 	catalogSkuPrice: CatalogSkuPriceInputSchema,
 	taskGet: TaskInputSchema,
 	templateGet: TemplateInputSchema,
-	templateList: EmptyInputSchema,
+	templateList: z.object(pagination).strict(),
 	albumTemplateGet: AlbumTemplateInputSchema,
 	guideGet: GuideInputSchema,
 	watermarkGet: WatermarkIdInputSchema,
@@ -674,7 +706,7 @@ export const SmugMugEndpointInputSchemas = {
 	statusRotateTask: ImageStatusInputSchema,
 	statusWatermarkTask: ImageStatusInputSchema,
 	cartGet: EmptyInputSchema,
-	cartItems: EmptyInputSchema,
+	cartItems: z.object(pagination).strict(),
 	cartCoupons: CartCouponsInputSchema,
 	cartUsers: EmptyInputSchema,
 	cartChangeCurrency: CartChangeCurrencyInputSchema,
@@ -682,76 +714,76 @@ export const SmugMugEndpointInputSchemas = {
 } as const;
 
 export const SmugMugEndpointOutputSchemas = {
-	userGet: SmugMugApiResponseSchema,
-	userRootNode: SmugMugApiResponseSchema,
-	userAlbums: SmugMugApiResponseSchema,
-	userRecentImages: SmugMugApiResponseSchema,
-	userGeoMedia: SmugMugApiResponseSchema,
-	userPopularMedia: SmugMugApiResponseSchema,
-	userTopKeywords: SmugMugApiResponseSchema,
-	userFeatures: SmugMugApiResponseSchema,
-	userSiteSettings: SmugMugApiResponseSchema,
-	userUrlPathLookup: SmugMugApiResponseSchema,
-	userBioImage: SmugMugApiResponseSchema,
-	userCoverImage: SmugMugApiResponseSchema,
-	userAuthUser: SmugMugApiResponseSchema,
-	userSiteUser: SmugMugApiResponseSchema,
-	globalUrlPathLookup: SmugMugApiResponseSchema,
-	webUriLookup: SmugMugApiResponseSchema,
-	albumSearch: SmugMugApiResponseSchema,
-	nodeSearch: SmugMugApiResponseSchema,
-	imageSearch: SmugMugApiResponseSchema,
-	nodeGet: SmugMugApiResponseSchema,
-	nodeChildren: SmugMugApiResponseSchema,
+	userGet: resourceResponse('User', false),
+	userRootNode: resourceResponse('Node', false),
+	userAlbums: resourceResponse('Album', true),
+	userRecentImages: resourceResponse('Image', true),
+	userGeoMedia: resourceResponse('Image', true),
+	userPopularMedia: resourceResponse('Image', true),
+	userTopKeywords: resourceResponse('UserTopKeywords', false),
+	userFeatures: resourceResponse(),
+	userSiteSettings: resourceResponse('SiteSettings', false),
+	userUrlPathLookup: resourceResponse(),
+	userBioImage: resourceResponse('BioImage', false),
+	userCoverImage: resourceResponse('CoverImage', false),
+	userAuthUser: resourceResponse('User', false),
+	userSiteUser: resourceResponse('User', false),
+	globalUrlPathLookup: resourceResponse(),
+	webUriLookup: resourceResponse(),
+	albumSearch: resourceResponse(),
+	nodeSearch: resourceResponse(),
+	imageSearch: resourceResponse(),
+	nodeGet: resourceResponse('Node', false),
+	nodeChildren: resourceResponse('Node', true),
 	nodeCreate: SmugMugApiResponseSchema,
 	nodeUpdate: SmugMugApiResponseSchema,
 	nodeDelete: SmugMugDeleteResponseSchema,
-	nodePricelist: SmugMugApiResponseSchema,
-	nodeParent: SmugMugApiResponseSchema,
-	nodeParents: SmugMugApiResponseSchema,
-	nodeCover: SmugMugApiResponseSchema,
-	nodeHighlight: SmugMugApiResponseSchema,
-	folderGet: SmugMugApiResponseSchema,
-	folderById: SmugMugApiResponseSchema,
-	folderFolders: SmugMugApiResponseSchema,
-	folderAlbums: SmugMugApiResponseSchema,
-	folderPages: SmugMugApiResponseSchema,
-	folderList: SmugMugApiResponseSchema,
-	folderAlbumList: SmugMugApiResponseSchema,
-	folderSearch: SmugMugApiResponseSchema,
-	folderParent: SmugMugApiResponseSchema,
-	folderParents: SmugMugApiResponseSchema,
-	folderSize: SmugMugApiResponseSchema,
-	folderHighlight: SmugMugApiResponseSchema,
+	nodePricelist: resourceResponse(),
+	nodeParent: resourceResponse(),
+	nodeParents: resourceResponse(),
+	nodeCover: resourceResponse(),
+	nodeHighlight: resourceResponse(),
+	folderGet: resourceResponse('Folder', false),
+	folderById: resourceResponse('Folder', false),
+	folderFolders: resourceResponse(),
+	folderAlbums: resourceResponse(),
+	folderPages: resourceResponse(),
+	folderList: resourceResponse(),
+	folderAlbumList: resourceResponse(),
+	folderSearch: resourceResponse(),
+	folderParent: resourceResponse(),
+	folderParents: resourceResponse(),
+	folderSize: resourceResponse(),
+	folderHighlight: resourceResponse(),
 	folderCreate: SmugMugApiResponseSchema,
 	folderCreateAlbum: SmugMugApiResponseSchema,
 	folderUpdate: SmugMugApiResponseSchema,
 	folderDelete: SmugMugDeleteResponseSchema,
-	albumGet: SmugMugApiResponseSchema,
-	albumImages: SmugMugApiResponseSchema,
-	albumGeoMedia: SmugMugApiResponseSchema,
-	albumPopularMedia: SmugMugApiResponseSchema,
-	albumHighlightImage: SmugMugApiResponseSchema,
-	albumShareUris: SmugMugApiResponseSchema,
+	albumGet: resourceResponse('Album', false),
+	albumImages: resourceResponse(),
+	albumGeoMedia: resourceResponse(),
+	albumPopularMedia: resourceResponse(),
+	albumHighlightImage: resourceResponse(),
+	albumShareUris: resourceResponse(),
 	albumUpdate: SmugMugApiResponseSchema,
 	albumDelete: SmugMugDeleteResponseSchema,
-	albumPrices: SmugMugApiResponseSchema,
-	albumPriceExclusions: SmugMugApiResponseSchema,
-	albumDownloads: SmugMugApiResponseSchema,
+	albumPrices: resourceResponse(),
+	albumPriceExclusions: resourceResponse(),
+	albumDownloads: resourceResponse(),
 	albumRequestDownload: SmugMugApiResponseSchema,
 	albumCancelDownloads: SmugMugDeleteResponseSchema,
-	imageGet: SmugMugApiResponseSchema,
-	imageMetadata: SmugMugApiResponseSchema,
-	imageSizes: SmugMugApiResponseSchema,
-	imageSizeDetails: SmugMugApiResponseSchema,
-	imageLargest: SmugMugApiResponseSchema,
-	imagePointOfInterest: SmugMugApiResponseSchema,
-	imagePointOfInterestCrops: SmugMugApiResponseSchema,
-	imageRegions: SmugMugApiResponseSchema,
+	imageGet: resourceResponse('Image', false),
+	imageMetadata: resourceResponse(),
+	imageSizes: resourceResponse(),
+	imageSizeDetails: resourceResponse(),
+	imageLargest: resourceResponse(),
+	imagePointOfInterest: resourceResponse(),
+	imagePointOfInterestCrops: resourceResponse(),
+	imageRegions: resourceResponse(),
 	imageUpdate: SmugMugApiResponseSchema,
 	imageDelete: SmugMugDeleteResponseSchema,
-	imagePrices: SmugMugApiResponseSchema,
-	imagePriceExclusions: SmugMugApiResponseSchema,
+	imagePrices: resourceResponse(),
+	imagePriceExclusions: resourceResponse(),
 	imageRotate: SmugMugApiResponseSchema,
 	imageCrop: SmugMugApiResponseSchema,
 	imageColor: SmugMugApiResponseSchema,
@@ -759,43 +791,43 @@ export const SmugMugEndpointOutputSchemas = {
 	imageRemoveWatermark: SmugMugApiResponseSchema,
 	imageAddKeywords: SmugMugApiResponseSchema,
 	imageRemoveKeywords: SmugMugApiResponseSchema,
-	profileGet: SmugMugApiResponseSchema,
+	profileGet: resourceResponse('UserProfile', false),
 	profileUpdate: SmugMugApiResponseSchema,
 	imageUpload: SmugMugUploadResponseSchema,
-	albumImageGet: SmugMugApiResponseSchema,
+	albumImageGet: resourceResponse('AlbumImage', false),
 	albumImageUpdate: SmugMugApiResponseSchema,
 	albumImageDelete: SmugMugDeleteResponseSchema,
-	albumImageMetadata: SmugMugApiResponseSchema,
-	albumImageShareUris: SmugMugApiResponseSchema,
-	albumImageDownload: SmugMugApiResponseSchema,
-	albumImagePriceExclusions: SmugMugApiResponseSchema,
-	commentGet: SmugMugApiResponseSchema,
+	albumImageMetadata: resourceResponse(),
+	albumImageShareUris: resourceResponse(),
+	albumImageDownload: resourceResponse(),
+	albumImagePriceExclusions: resourceResponse(),
+	commentGet: resourceResponse(),
 	commentDelete: SmugMugDeleteResponseSchema,
-	commentLookupType: SmugMugApiResponseSchema,
-	commentList: SmugMugApiResponseSchema,
+	commentLookupType: resourceResponse(),
+	commentList: resourceResponse(),
 	commentCreate: SmugMugApiResponseSchema,
-	downloadGet: SmugMugApiResponseSchema,
-	catalogSkuGet: SmugMugApiResponseSchema,
-	catalogSkuPrice: SmugMugApiResponseSchema,
-	taskGet: SmugMugApiResponseSchema,
-	templateGet: SmugMugApiResponseSchema,
-	templateList: SmugMugApiResponseSchema,
-	albumTemplateGet: SmugMugApiResponseSchema,
-	guideGet: SmugMugApiResponseSchema,
-	watermarkGet: SmugMugApiResponseSchema,
+	downloadGet: resourceResponse(),
+	catalogSkuGet: resourceResponse(),
+	catalogSkuPrice: resourceResponse(),
+	taskGet: resourceResponse(),
+	templateGet: resourceResponse(),
+	templateList: resourceResponse(),
+	albumTemplateGet: resourceResponse(),
+	guideGet: resourceResponse(),
+	watermarkGet: resourceResponse(),
 	watermarkCreate: SmugMugApiResponseSchema,
-	printmarkGet: SmugMugApiResponseSchema,
+	printmarkGet: resourceResponse(),
 	printmarkCreate: SmugMugApiResponseSchema,
-	statusGet: SmugMugApiResponseSchema,
-	statusImage: SmugMugApiResponseSchema,
-	statusColorTask: SmugMugApiResponseSchema,
-	statusCropTask: SmugMugApiResponseSchema,
-	statusRotateTask: SmugMugApiResponseSchema,
-	statusWatermarkTask: SmugMugApiResponseSchema,
-	cartGet: SmugMugApiResponseSchema,
-	cartItems: SmugMugApiResponseSchema,
-	cartCoupons: SmugMugApiResponseSchema,
-	cartUsers: SmugMugApiResponseSchema,
+	statusGet: resourceResponse(),
+	statusImage: resourceResponse(),
+	statusColorTask: resourceResponse(),
+	statusCropTask: resourceResponse(),
+	statusRotateTask: resourceResponse(),
+	statusWatermarkTask: resourceResponse(),
+	cartGet: resourceResponse(),
+	cartItems: resourceResponse(),
+	cartCoupons: resourceResponse(),
+	cartUsers: resourceResponse(),
 	cartChangeCurrency: SmugMugApiResponseSchema,
 	cartEmpty: SmugMugApiResponseSchema,
 } as const;

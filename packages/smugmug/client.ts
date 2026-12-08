@@ -64,7 +64,12 @@ export function createOAuthAuthorization(
 			? value.map((item) => [key, String(item)] as const)
 			: [[key, String(value)] as const],
 	);
-	const params = [...queryParams, ...Object.entries(oauth)]
+	const baseUrl = new URL(url);
+	const params = [
+		...baseUrl.searchParams,
+		...queryParams,
+		...Object.entries(oauth),
+	]
 		.map(
 			([key, value]) => [oauthEncode(key), oauthEncode(String(value))] as const,
 		)
@@ -81,7 +86,6 @@ export function createOAuthAuthorization(
 		)
 		.map(([key, value]) => `${key}=${value}`)
 		.join('&');
-	const baseUrl = new URL(url);
 	const normalizedUrl = `${baseUrl.protocol}//${baseUrl.host}${baseUrl.pathname}`;
 	const signatureBase = [
 		method,
@@ -110,14 +114,14 @@ export function parseSmugMugCredentials(value: string): SmugMugCredentials {
 	}
 }
 
-function safeError(error: ApiError, path: string): ApiError {
+function safeError(error: ApiError): ApiError {
 	return new ApiError(
-		{ method: error.request.method, url: path },
+		{ method: error.request.method, url: '/' },
 		{
-			url: `${SMUGMUG_API_BASE}${path}`,
+			url: '/',
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText: '',
 			body: { message: `SmugMug request failed with HTTP ${error.status}` },
 		},
 		`SmugMug request failed with HTTP ${error.status}`,
@@ -144,7 +148,7 @@ export async function makeSmugMugRequest(
 	const path = options.path;
 	const url = `${base}${path}`;
 	const query = options.query ?? {};
-	const headers = {
+	const headers = async () => ({
 		Accept: 'application/json',
 		Authorization: createOAuthAuthorization(
 			options.method,
@@ -153,7 +157,7 @@ export async function makeSmugMugRequest(
 			credentials,
 		),
 		...options.headers,
-	};
+	});
 	const config = {
 		BASE: base,
 		VERSION: 'v2',
@@ -166,6 +170,7 @@ export async function makeSmugMugRequest(
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: path,
+		...(options.method === 'DELETE' ? { requireJsonResponse: true } : {}),
 		query,
 		body: options.body,
 		mediaType: options.body
@@ -178,7 +183,7 @@ export async function makeSmugMugRequest(
 		return await request<unknown>(config, requestOptions);
 	} catch (error: unknown) {
 		// `unknown` because a thrown JavaScript value has no guaranteed shape.
-		if (error instanceof ApiError) throw safeError(error, path);
+		if (error instanceof ApiError) throw safeError(error);
 		throw error;
 	}
 }
@@ -216,7 +221,8 @@ export async function makeSmugMugUpload(
 		headers['X-Smug-Hidden'] = String(input.hidden);
 	const credentials = parseSmugMugCredentials(credentialValue);
 	const url = `${SMUGMUG_UPLOAD_BASE}/`;
-	const authorization = createOAuthAuthorization('POST', url, {}, credentials);
+	const authorization = () =>
+		createOAuthAuthorization('POST', url, {}, credentials);
 	try {
 		// `unknown` because the upload endpoint returns a separate documented JSON
 		// shape that the upload output schema validates in its endpoint handler.
@@ -227,7 +233,10 @@ export async function makeSmugMugUpload(
 				WITH_CREDENTIALS: false,
 				CREDENTIALS: 'omit',
 				TIMEOUT: 180_000,
-				HEADERS: { Accept: 'application/json', Authorization: authorization },
+				HEADERS: async () => ({
+					Accept: 'application/json',
+					Authorization: authorization(),
+				}),
 			},
 			{
 				method: 'POST',
@@ -239,7 +248,7 @@ export async function makeSmugMugUpload(
 		);
 	} catch (error: unknown) {
 		// `unknown` because a thrown JavaScript value has no guaranteed shape.
-		if (error instanceof ApiError) throw safeError(error, '/');
+		if (error instanceof ApiError) throw safeError(error);
 		throw error;
 	}
 }

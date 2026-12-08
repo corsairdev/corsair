@@ -64,13 +64,37 @@ const ctx: SmugMugContext = {
 	db: {},
 };
 const response = {
-	Response: { Uri: '/api/v2/test' },
+	Response: {
+		Locator: 'Resource',
+		LocatorType: 'Object',
+		Resource: {},
+		UserTopKeywords: {},
+		SiteSettings: {},
+		BioImage: {},
+		CoverImage: {},
+		User: {},
+		Node: {},
+		Album: {},
+		Image: {},
+		AlbumImage: {},
+		Folder: {},
+		UserProfile: {},
+		Uri: '/api/v2/test',
+	},
 	Code: 200,
 	Message: 'Ok',
 };
 
 beforeEach(() => {
-	mockedRequest.mockReset().mockResolvedValue(response);
+	mockedRequest.mockReset().mockImplementation(async (_key, options) => {
+		if (options.path.endsWith('!children'))
+			return { ...response, Response: { ...response.Response, Node: [] } };
+		if (options.path.endsWith('!albums'))
+			return { ...response, Response: { ...response.Response, Album: [] } };
+		if (/!(recentimages|popularmedia|geomedia)$/.test(options.path))
+			return { ...response, Response: { ...response.Response, Image: [] } };
+		return response;
+	});
 	mockedUpload.mockReset().mockResolvedValue({
 		stat: 'ok',
 		method: 'smugmug.images.upload',
@@ -357,7 +381,7 @@ describe('documented request routes', () => {
 		});
 		await Download.get(ctx, { downloadId: 'download-1' });
 		await Template.get(ctx, { templateId: '3' });
-		await Template.list(ctx, {});
+		await Template.list(ctx, { count: 3, start: 4 });
 		await AlbumTemplate.get(ctx, { albumTemplateId: 'template-1' });
 		await Guide.get(ctx, { guideId: 'guide-1' });
 		await Watermark.get(ctx, { watermarkId: 'watermark-1' });
@@ -379,7 +403,7 @@ describe('documented request routes', () => {
 		await Status.rotateTask(ctx, { statusId: 'task-1' });
 		await Status.watermarkTask(ctx, { statusId: 'task-1' });
 		await Cart.get(ctx, {});
-		await Cart.items(ctx, {});
+		await Cart.items(ctx, { count: 3, start: 4 });
 		await Cart.coupons(ctx, { Currency: 'USD' });
 		await Cart.users(ctx, {});
 		await Cart.changeCurrency(ctx, { Currency: 'US Dollar' });
@@ -574,7 +598,11 @@ describe('documented request routes', () => {
 			},
 			{ method: 'GET', path: '/api/v2/download/download-1' },
 			{ method: 'GET', path: '/api/v2/template/3' },
-			{ method: 'GET', path: '/api/v2/template!templates' },
+			{
+				method: 'GET',
+				path: '/api/v2/template!templates',
+				query: { count: 3, start: 4 },
+			},
 			{ method: 'GET', path: '/api/v2/albumtemplate/template-1' },
 			{ method: 'GET', path: '/api/v2/guide/guide-1' },
 			{ method: 'GET', path: '/api/v2/watermark/watermark-1' },
@@ -596,7 +624,11 @@ describe('documented request routes', () => {
 			{ method: 'GET', path: '/api/v2/status/image/rotate/task-1' },
 			{ method: 'GET', path: '/api/v2/status/image/watermark/task-1' },
 			{ method: 'GET', path: '/api/v2/cart' },
-			{ method: 'GET', path: '/api/v2/cart!items' },
+			{
+				method: 'GET',
+				path: '/api/v2/cart!items',
+				query: { count: 3, start: 4 },
+			},
 			{
 				method: 'GET',
 				path: '/api/v2/cart!coupons',
@@ -802,6 +834,8 @@ describe('documented request routes', () => {
 			endpointIds,
 		);
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(endpointIds);
+		expect(plugin.endpoints?.node.parent).toBe(Node.parent);
+		expect(plugin.endpoints?.node.parents).toBe(Node.parents);
 		expect(plugin.webhooks).toEqual({});
 	});
 });

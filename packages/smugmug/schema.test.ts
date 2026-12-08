@@ -38,6 +38,31 @@ const validInputs = {
 } as const;
 
 describe('SmugMug endpoint schemas', () => {
+	it('accepts large base64 uploads and rejects unsupported header characters and empty changes', () => {
+		const upload = validInputs.imageUpload;
+		expect(
+			SmugMugEndpointInputSchemas.imageUpload.safeParse({
+				...upload,
+				fileBase64: 'AQID'.repeat(2_100_000),
+			}).success,
+		).toBe(true);
+		expect(
+			SmugMugEndpointInputSchemas.imageUpload.safeParse({
+				...upload,
+				fileName: '東京.jpg',
+			}).success,
+		).toBe(false);
+		expect(
+			SmugMugEndpointInputSchemas.albumUpdate.safeParse({
+				albumKey: 'album',
+				Name: undefined,
+			}).success,
+		).toBe(false);
+		expect(
+			SmugMugEndpointInputSchemas.albumGet.safeParse({ albumKey: '..' })
+				.success,
+		).toBe(false);
+	});
 	it('accepts representative inputs and registers all 116 documented operations', () => {
 		expect(
 			SmugMugEndpointInputSchemas.userGet.parse(validInputs.userGet),
@@ -173,9 +198,17 @@ describe('SmugMug endpoint schemas', () => {
 		expect(() =>
 			SmugMugApiResponseSchema.parse({ ...payload, unexpected: true }),
 		).toThrow();
-		expect(SmugMugEndpointOutputSchemas.userGet.parse(payload)).toEqual(
-			payload,
-		);
+		expect(
+			SmugMugEndpointOutputSchemas.userGet.safeParse(payload).success,
+		).toBe(false);
+		expect(
+			SmugMugEndpointOutputSchemas.userGet.safeParse({
+				...payload,
+				Request: {},
+				Options: {},
+				Response: { User: { NickName: 'ada' } },
+			}).success,
+		).toBe(true);
 	});
 
 	it('normalizes the provider’s 204 delete response and validates upload output', () => {
