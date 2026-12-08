@@ -15,6 +15,7 @@ afterEach(() => jest.restoreAllMocks());
 
 const google = {
 	ip: '8.8.8.8',
+	network: '8.8.8.0/24',
 	country: 'United States',
 	country_code: 'US',
 	city: 'Mountain View',
@@ -85,9 +86,10 @@ it('accepts the plain text and partial JSON forms of filtered results', async ()
 
 // https://www.iplocate.io/docs/ip-intelligence-api/batch-lookup
 it('sends a raw JSON array and preserves per-address batch results', async () => {
-	const ips = ['invalid-ip', '8.8.8.8'];
+	const ips = ['invalid-ip', '__proto__', '8.8.8.8'];
 	const response = {
-		'invalid-ip': { error: 'Invalid IP address' },
+		'invalid-ip': { error: 'invalid ip' },
+		['__proto__']: { error: 'invalid ip' },
 		'8.8.8.8': google,
 	};
 	expectRequest(
@@ -114,4 +116,33 @@ it('classifies an invalid key using the documented body', async () => {
 	await expect(result.catch(errorHandlers.AUTH_ERROR.match)).resolves.toBe(
 		true,
 	);
+});
+
+it('requires a string in an inline error even when other entries are valid', async () => {
+	const ips = ['invalid-ip', '8.8.8.8'];
+	expectRequest(
+		'POST',
+		'https://iplocate.io/api/batch?apikey=fixture-key',
+		Response.json({ 'invalid-ip': { error: 42 }, '8.8.8.8': google }),
+		ips,
+	);
+	await expect(api.ip.lookupBatch({ ips })).rejects.toThrow(
+		/documented schema/,
+	);
+});
+
+it('keeps the vendor explanation when a batch requires a paid plan or credits', async () => {
+	const ips = ['8.8.8.8'];
+	const error =
+		'Batch lookup is not available for free plans without credits. Please purchase credits at https://iplocate.io/account/credits or sign up to a paid plan.';
+	expectRequest(
+		'POST',
+		'https://iplocate.io/api/batch?apikey=fixture-key',
+		Response.json({ error }, { status: 400 }),
+		ips,
+	);
+	await expect(api.ip.lookupBatch({ ips })).rejects.toMatchObject({
+		status: 400,
+		message: `IPLocate HTTP 400: ${error}`,
+	});
 });

@@ -16,7 +16,7 @@ pnpm add @corsair-dev/iplocate
 | `ip.filterSelf` | `iplocate.api.ip.filterSelf` | `read` | Returns filtered information about the current IP. |
 | `ip.lookup` | `iplocate.api.ip.lookup` | `read` | Returns information about the provided IP. |
 | `ip.lookupBatch` | `iplocate.api.ip.lookupBatch` | `read` | Performs bulk IP address lookups. |
-| `ip.lookupSelf` | `iplocate.api.ip.lookupSelf` | `read` | Returns IP inforomation about the current IP. |
+| `ip.lookupSelf` | `iplocate.api.ip.lookupSelf` | `read` | Returns IP information about the current IP. |
 
 ## Auth
 

@@ -129,7 +129,7 @@ export function iplocate<const T extends IPLocatePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: IPLocateKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (ctx.tenantId === 'default' && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

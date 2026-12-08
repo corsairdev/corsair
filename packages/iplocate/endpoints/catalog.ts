@@ -45,6 +45,6 @@ export const iplocateEndpointMeta = {
 	},
 	'ip.lookupSelf': {
 		riskLevel: 'read',
-		description: 'Returns IP inforomation about the current IP.',
+		description: 'Returns IP information about the current IP.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof iplocateEndpointsNested>;

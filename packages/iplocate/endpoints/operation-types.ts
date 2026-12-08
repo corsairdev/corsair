@@ -24,11 +24,12 @@ export type IPLocateOperationId = (typeof IPLOCATE_OPERATION_IDS)[number];
 
 export type IPLocateBatchLookupResponseError = {
 	/** Error message for invalid IP addresses */
-	error?: string | null;
+	error: string;
 };
 
 export type IPLocateLookupResponse = {
 	ip?: string | null;
+	network?: string | null;
 	country?: string | null;
 	country_code?: string | null;
 	is_eu?: boolean | null;

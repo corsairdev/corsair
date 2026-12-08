@@ -145,9 +145,8 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('marks every lookup read, including the batch POST', () => {
 		const wrong = iplocateOperations
-			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
 					String(

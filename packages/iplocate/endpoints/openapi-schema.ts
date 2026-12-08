@@ -496,7 +496,39 @@ export function getIPLocateInputSchema(
 	return schema;
 }
 
+function batchOutputSchema(): z.ZodType {
+	const lookup = schemaFromOpenApi(
+		{ $ref: 'LookupResponse' },
+		'response',
+		definitionCache,
+	);
+	const inlineError = z.object({ error: z.string() }).passthrough();
+	return z.unknown().transform((value, context) => {
+		if (!isRecord(value)) {
+			context.addIssue({
+				code: 'custom',
+				message: 'Expected a batch lookup object',
+			});
+			return z.NEVER;
+		}
+		const entries = Object.entries(value).map(([ip, result]) => {
+			const schema =
+				isRecord(result) && Object.hasOwn(result, 'error')
+					? inlineError
+					: lookup;
+			const parsed = schema.safeParse(result);
+			if (parsed.success) return [ip, parsed.data] as const;
+			for (const issue of parsed.error.issues) {
+				context.addIssue({ ...issue, path: [ip, ...issue.path] });
+			}
+			return [ip, z.NEVER] as const;
+		});
+		return Object.fromEntries(entries);
+	});
+}
+
 function buildOutputSchema(operation: IPLocateOperationDefinition): z.ZodType {
+	if (operation.id === 'ip.lookupBatch') return batchOutputSchema();
 	if (operation.response === 'empty') return IPLocateEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed,
