@@ -206,8 +206,8 @@ function responseUnion(members: unknown[], branches: z.ZodType[]): z.ZodType {
 				? field.enum
 				: undefined;
 		});
-		if (labels.length < 2 || labels.some((values) => !values?.length)) continue;
-		const known = new Set(labels.flat());
+		const known = new Set(labels.flatMap((values) => values ?? []));
+		if (known.size < 2) continue;
 		return unionOf(
 			branches.map((branch, index) =>
 				branch.refine(
