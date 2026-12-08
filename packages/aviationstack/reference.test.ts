@@ -96,7 +96,7 @@ it('looks up a future schedule using the camelCase airport parameter', async () 
 		response,
 	);
 	await expect(
-		api.schedules.future({
+		api.schedules.listFuture({
 			iataCode: 'BER',
 			type: 'departure',
 			date: '2026-12-15',
@@ -120,7 +120,7 @@ it('requests the departure board without a pagination parameter', async () => {
 		response,
 	);
 	await expect(
-		api.schedules.timetable({ iataCode: 'BER', type: 'departure' }),
+		api.schedules.listTimetable({ iataCode: 'BER', type: 'departure' }),
 	).resolves.toEqual(response);
 });
 

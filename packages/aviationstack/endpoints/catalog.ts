@@ -34,8 +34,8 @@ export const aviationstackEndpointsNested = {
 		list: op('routes.list'),
 	},
 	schedules: {
-		future: op('schedules.future'),
-		timetable: op('schedules.timetable'),
+		listFuture: op('schedules.listFuture'),
+		listTimetable: op('schedules.listTimetable'),
 	},
 	taxes: {
 		list: op('taxes.list'),
@@ -51,8 +51,10 @@ export const aviationstackEndpointSchemas = {
 	'countries.list': aviationstackSchemaEntry('countries.list'),
 	'flights.list': aviationstackSchemaEntry('flights.list'),
 	'routes.list': aviationstackSchemaEntry('routes.list'),
-	'schedules.future': aviationstackSchemaEntry('schedules.future'),
-	'schedules.timetable': aviationstackSchemaEntry('schedules.timetable'),
+	'schedules.listFuture': aviationstackSchemaEntry('schedules.listFuture'),
+	'schedules.listTimetable': aviationstackSchemaEntry(
+		'schedules.listTimetable',
+	),
 	'taxes.list': aviationstackSchemaEntry('taxes.list'),
 } satisfies RequiredPluginEndpointSchemas<typeof aviationstackEndpointsNested>;
 
@@ -89,11 +91,11 @@ export const aviationstackEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List airline routes and their airports.',
 	},
-	'schedules.future': {
+	'schedules.listFuture': {
 		riskLevel: 'read',
 		description: 'Get airport flight schedules for a future date.',
 	},
-	'schedules.timetable': {
+	'schedules.listTimetable': {
 		riskLevel: 'read',
 		description: 'Get current arrivals or departures for an airport.',
 	},

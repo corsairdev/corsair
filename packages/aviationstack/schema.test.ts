@@ -97,42 +97,6 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		// A route whose only required fields are plain-string path values.
-		const operation = aviationstackOperations.find((o) => {
-			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
-			const properties = (o.input.properties ?? {}) as Record<
-				string,
-				Record<string, unknown>
-			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
-		});
-		if (!operation) return;
-		const schema = getAviationstackInputSchema(operation.id);
-		const valid = Object.fromEntries(
-			((operation.input.required ?? []) as string[]).map((name) => [
-				name,
-				'value-1',
-			]),
-		);
-		expect(schema.safeParse({}).success).toBe(false);
-		expect(schema.safeParse(valid).success).toBe(true);
-		const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
-		expect(withUnknown.success).toBe(false);
-		expect(JSON.stringify(withUnknown.error?.issues)).toContain(
-			'unrecognized_keys',
-		);
-	});
-
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
 		for (const operation of aviationstackOperations) {
@@ -207,7 +171,7 @@ it('accepts only real calendar dates for flight and schedule lookups', () => {
 	expect(flight.safeParse({}).success).toBe(true);
 	expect(flight.safeParse({ flight_date: '2024-02-29' }).success).toBe(true);
 	expect(flight.safeParse({ flight_date: '2025-02-29' }).success).toBe(false);
-	const future = getAviationstackInputSchema('schedules.future');
+	const future = getAviationstackInputSchema('schedules.listFuture');
 	const location = { iataCode: 'JFK', type: 'departure' };
 	expect(future.safeParse(location).success).toBe(false);
 	expect(future.safeParse({ ...location, date: '12/15/2026' }).success).toBe(

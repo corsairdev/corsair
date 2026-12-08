@@ -21,8 +21,8 @@ export const AVIATIONSTACK_OPERATION_IDS = [
 	'countries.list',
 	'flights.list',
 	'routes.list',
-	'schedules.future',
-	'schedules.timetable',
+	'schedules.listFuture',
+	'schedules.listTimetable',
 	'taxes.list',
 ] as const;
 
@@ -194,13 +194,13 @@ export type AviationstackOperationInputs = {
 		airline_icao?: string;
 		flight_number?: string;
 	};
-	'schedules.future': {
+	'schedules.listFuture': {
 		iataCode: string;
 		type: 'departure' | 'arrival';
 		date: string;
 		airline_iata?: string;
 	};
-	'schedules.timetable': {
+	'schedules.listTimetable': {
 		iataCode: string;
 		type: 'departure' | 'arrival';
 		airline_iata?: string;
@@ -335,10 +335,10 @@ export type AviationstackOperationOutputs = {
 		}> | null;
 		pagination?: AviationstackPagination | null;
 	};
-	'schedules.future': {
+	'schedules.listFuture': {
 		data?: Array<AviationstackSchedule> | null;
 	};
-	'schedules.timetable': {
+	'schedules.listTimetable': {
 		data?: Array<AviationstackSchedule> | null;
 	};
 	'taxes.list': {

@@ -20,8 +20,8 @@ pnpm add @corsair-dev/aviationstack
 | `countries.list` | `aviationstack.api.countries.list` | `read` | Look up aviation countries in the aviation catalog. |
 | `flights.list` | `aviationstack.api.flights.list` | `read` | List real-time or historical flights. |
 | `routes.list` | `aviationstack.api.routes.list` | `read` | List airline routes and their airports. |
-| `schedules.future` | `aviationstack.api.schedules.future` | `read` | Get airport flight schedules for a future date. |
-| `schedules.timetable` | `aviationstack.api.schedules.timetable` | `read` | Get current arrivals or departures for an airport. |
+| `schedules.listFuture` | `aviationstack.api.schedules.listFuture` | `read` | Get airport flight schedules for a future date. |
+| `schedules.listTimetable` | `aviationstack.api.schedules.listTimetable` | `read` | Get current arrivals or departures for an airport. |
 | `taxes.list` | `aviationstack.api.taxes.list` | `read` | Look up aviation tax codes in the aviation catalog. |
 
 ## Auth
