@@ -251,6 +251,7 @@ export const BaseProviders = [
 	'dataforseo',
 	'datarobot',
 	'daytona',
+	'deepgram',
 	'deepl',
 	'deepline',
 	'deepseek',
@@ -327,6 +328,7 @@ export const BaseProviders = [
 	'fibery',
 	'fidel',
 	'figma',
+	'filescom',
 	'filevine',
 	'filloutforms',
 	'finage',
@@ -334,6 +336,7 @@ export const BaseProviders = [
 	'findymail',
 	'finerworks',
 	'finmei',
+	'finnhub',
 	'firebase',
 	'fireberry',
 	'firecrawl',
@@ -357,6 +360,7 @@ export const BaseProviders = [
 	'freshbooks',
 	'freshdesk',
 	'freshsales',
+	'freshservice',
 	'front',
 	'fundable',
 	'gagelist',
@@ -392,6 +396,7 @@ export const BaseProviders = [
 	'googleanalytics',
 	'googleappsscript',
 	'googlebigquery',
+	'googlebusinessprofile',
 	'googlecalendar',
 	'googlecloud',
 	'googledriveactivity',
@@ -404,6 +409,7 @@ export const BaseProviders = [
 	'googledrive',
 	'googlemaps',
 	'googlemeet',
+	'googleplay',
 	'googlesheets',
 	'googlesearchconsole',
 	'googleslides',
@@ -431,6 +437,7 @@ export const BaseProviders = [
 	'heypocket',
 	'hex',
 	'heygen',
+	'heyreach',
 	'heyy',
 	'higgsfield',
 	'highlevel',
@@ -532,6 +539,7 @@ export const BaseProviders = [
 	'magicpatterns',
 	'mailbluster',
 	'mailboxlayer',
+	'mailboxvalidator',
 	'mailcheck',
 	'mailchimp',
 	'mailcoach',
@@ -552,7 +560,9 @@ export const BaseProviders = [
 	'metabase',
 	'microsoftbookings',
 	'microsoftclarity',
+	'microsoftdefender',
 	'microsoftentraid',
+	'microsoftintune',
 	'microsoftplanner',
 	'microsofttodo',
 	'minerstat',
@@ -609,12 +619,14 @@ export const BaseProviders = [
 	'octen',
 	'okta',
 	'ollama',
+	'olostep',
 	'omnisend',
 	'onedesk',
 	'onedrive',
 	'onenote',
 	'onepassword',
 	'openai',
+	'opencage',
 	'opengraph',
 	'openrouter',
 	'opensea',
@@ -649,6 +661,7 @@ export const BaseProviders = [
 	'personio',
 	'phantombuster',
 	'piggy',
+	'pinata',
 	'pingdom',
 	'pinecone',
 	'pipedrive',
@@ -879,8 +892,10 @@ export const BaseProviders = [
 	'tokenmetrics',
 	'toneden',
 	'tpscheck',
+	'transloadit',
 	'trello',
 	'triggercmd',
+	'triggerdev',
 	'tripadvisor',
 	'trustpilot',
 	'truvera',
@@ -965,17 +980,21 @@ export const BaseProviders = [
 	'zernio',
 	'zohoanalytics',
 	'zohobigin',
+	'zohobilling',
 	'zohobookings',
 	'zohobooks',
+	'zohocampaigns',
 	'zohocliq',
 	'zohocreator',
 	'zohocrm',
 	'zohodesk',
 	'zohoexpense',
+	'zohoforms',
 	'zohoinventory',
 	'zohoinvoice',
 	'zohomail',
 	'zohopeople',
+	'zohosheet',
 	'zohosign',
 	'zohoworkdrive',
 	'zoom',
@@ -1221,6 +1240,7 @@ export const ProviderDisplayNames = {
 	dataforseo: 'DataForSEO',
 	datarobot: 'DataRobot',
 	daytona: 'Daytona',
+	deepgram: 'Deepgram',
 	deepl: 'DeepL',
 	deepline: 'Deepline',
 	deepseek: 'DeepSeek',
@@ -1297,6 +1317,7 @@ export const ProviderDisplayNames = {
 	fibery: 'Fibery',
 	fidel: 'Fidel',
 	figma: 'Figma',
+	filescom: 'Files.com',
 	filevine: 'Filevine',
 	filloutforms: 'FilloutForms',
 	finage: 'Finage',
@@ -1304,6 +1325,7 @@ export const ProviderDisplayNames = {
 	findymail: 'Findymail',
 	finerworks: 'FinerWorks',
 	finmei: 'Finmei',
+	finnhub: 'Finnhub',
 	firebase: 'Firebase',
 	fireberry: 'Fireberry',
 	firecrawl: 'Firecrawl',
@@ -1327,6 +1349,7 @@ export const ProviderDisplayNames = {
 	freshbooks: 'FreshBooks',
 	freshdesk: 'Freshdesk',
 	freshsales: 'Freshsales',
+	freshservice: 'Freshservice',
 	front: 'Front',
 	fundable: 'Fundable',
 	gagelist: 'Gagelist',
@@ -1362,6 +1385,7 @@ export const ProviderDisplayNames = {
 	googleanalytics: 'Google Analytics',
 	googleappsscript: 'Google Apps Script',
 	googlebigquery: 'Google BigQuery',
+	googlebusinessprofile: 'Google Business Profile',
 	googlecalendar: 'Google Calendar',
 	googlecloud: 'Google Cloud',
 	googledriveactivity: 'Google Drive Activity',
@@ -1374,6 +1398,7 @@ export const ProviderDisplayNames = {
 	googledrive: 'Google Drive',
 	googlemaps: 'Google Maps',
 	googlemeet: 'Google Meet',
+	googleplay: 'Google Play',
 	googlesheets: 'Google Sheets',
 	googlesearchconsole: 'Google Search Console',
 	googleslides: 'Google Slides',
@@ -1401,6 +1426,7 @@ export const ProviderDisplayNames = {
 	heypocket: 'Pocket',
 	hex: 'Hex',
 	heygen: 'HeyGen',
+	heyreach: 'HeyReach',
 	heyy: 'Heyy',
 	higgsfield: 'Higgsfield',
 	highlevel: 'HighLevel',
@@ -1502,6 +1528,7 @@ export const ProviderDisplayNames = {
 	lusha: 'Lusha',
 	mailbluster: 'MailBluster',
 	mailboxlayer: 'MailboxLayer',
+	mailboxvalidator: 'MailboxValidator',
 	mailcheck: 'Mailcheck',
 	mailchimp: 'Mailchimp',
 	mailcoach: 'Mailcoach',
@@ -1522,7 +1549,9 @@ export const ProviderDisplayNames = {
 	metabase: 'Metabase',
 	microsoftbookings: 'Microsoft Bookings',
 	microsoftclarity: 'Microsoft Clarity',
+	microsoftdefender: 'Microsoft Defender',
 	microsoftentraid: 'Microsoft Entra ID',
+	microsoftintune: 'Microsoft Intune',
 	microsoftplanner: 'Microsoft Planner',
 	microsofttodo: 'Microsoft To Do',
 	minerstat: 'Minerstat',
@@ -1579,12 +1608,14 @@ export const ProviderDisplayNames = {
 	octen: 'Octen',
 	okta: 'Okta',
 	ollama: 'Ollama',
+	olostep: 'Olostep',
 	omnisend: 'Omnisend',
 	onedesk: 'OneDesk',
 	onedrive: 'OneDrive',
 	onenote: 'OneNote',
 	onepassword: '1Password',
 	openai: 'OpenAI',
+	opencage: 'OpenCage',
 	opengraph: 'OpenGraph.io',
 	openrouter: 'OpenRouter',
 	opensea: 'OpenSea',
@@ -1619,6 +1650,7 @@ export const ProviderDisplayNames = {
 	personio: 'Personio',
 	phantombuster: 'PhantomBuster',
 	piggy: 'Piggy',
+	pinata: 'Pinata',
 	pingdom: 'Pingdom',
 	pinecone: 'Pinecone',
 	pipedrive: 'Pipedrive',
@@ -1849,8 +1881,10 @@ export const ProviderDisplayNames = {
 	tokenmetrics: 'Token Metrics',
 	toneden: 'ToneDen',
 	tpscheck: 'TPSCheck',
+	transloadit: 'Transloadit',
 	trello: 'Trello',
 	triggercmd: 'TRIGGERcmd',
+	triggerdev: 'Trigger.dev',
 	tripadvisor: 'Tripadvisor',
 	trustpilot: 'Trustpilot',
 	truvera: 'Truvera',
@@ -1935,17 +1969,21 @@ export const ProviderDisplayNames = {
 	zernio: 'Zernio',
 	zohoanalytics: 'Zoho Analytics',
 	zohobigin: 'Zoho Bigin',
+	zohobilling: 'Zoho Billing',
 	zohobookings: 'Zoho Bookings',
 	zohobooks: 'Zoho Books',
+	zohocampaigns: 'Zoho Campaigns',
 	zohocliq: 'Zoho Cliq',
 	zohocreator: 'Zoho Creator',
 	zohocrm: 'Zoho CRM',
 	zohodesk: 'Zoho Desk',
 	zohoexpense: 'Zoho Expense',
+	zohoforms: 'Zoho Forms',
 	zohoinventory: 'Zoho Inventory',
 	zohoinvoice: 'Zoho Invoice',
 	zohomail: 'Zoho Mail',
 	zohopeople: 'Zoho People',
+	zohosheet: 'Zoho Sheet',
 	zohosign: 'Zoho Sign',
 	zohoworkdrive: 'Zoho WorkDrive',
 	zoom: 'Zoom',
@@ -2198,6 +2236,7 @@ export type AllProviders =
 	| 'dataforseo'
 	| 'datarobot'
 	| 'daytona'
+	| 'deepgram'
 	| 'deepl'
 	| 'deepline'
 	| 'deepseek'
@@ -2274,6 +2313,7 @@ export type AllProviders =
 	| 'fibery'
 	| 'fidel'
 	| 'figma'
+	| 'filescom'
 	| 'filevine'
 	| 'filloutforms'
 	| 'finage'
@@ -2281,6 +2321,7 @@ export type AllProviders =
 	| 'findymail'
 	| 'finerworks'
 	| 'finmei'
+	| 'finnhub'
 	| 'firebase'
 	| 'fireberry'
 	| 'firecrawl'
@@ -2304,6 +2345,7 @@ export type AllProviders =
 	| 'freshbooks'
 	| 'freshdesk'
 	| 'freshsales'
+	| 'freshservice'
 	| 'front'
 	| 'fundable'
 	| 'gagelist'
@@ -2339,6 +2381,7 @@ export type AllProviders =
 	| 'googleanalytics'
 	| 'googleappsscript'
 	| 'googlebigquery'
+	| 'googlebusinessprofile'
 	| 'googlecalendar'
 	| 'googlecloud'
 	| 'googledriveactivity'
@@ -2351,6 +2394,7 @@ export type AllProviders =
 	| 'googledrive'
 	| 'googlemaps'
 	| 'googlemeet'
+	| 'googleplay'
 	| 'googlesheets'
 	| 'googlesearchconsole'
 	| 'googleslides'
@@ -2378,6 +2422,7 @@ export type AllProviders =
 	| 'hex'
 	| 'heygen'
 	| 'heypocket'
+	| 'heyreach'
 	| 'heyy'
 	| 'higgsfield'
 	| 'highlevel'
@@ -2479,6 +2524,7 @@ export type AllProviders =
 	| 'lusha'
 	| 'mailbluster'
 	| 'mailboxlayer'
+	| 'mailboxvalidator'
 	| 'mailcheck'
 	| 'mailchimp'
 	| 'mailcoach'
@@ -2499,7 +2545,9 @@ export type AllProviders =
 	| 'metabase'
 	| 'microsoftbookings'
 	| 'microsoftclarity'
+	| 'microsoftdefender'
 	| 'microsoftentraid'
+	| 'microsoftintune'
 	| 'microsoftplanner'
 	| 'microsofttodo'
 	| 'minerstat'
@@ -2556,12 +2604,14 @@ export type AllProviders =
 	| 'octen'
 	| 'okta'
 	| 'ollama'
+	| 'olostep'
 	| 'omnisend'
 	| 'onedesk'
 	| 'onedrive'
 	| 'onenote'
 	| 'onepassword'
 	| 'openai'
+	| 'opencage'
 	| 'opengraph'
 	| 'openrouter'
 	| 'opensea'
@@ -2596,6 +2646,7 @@ export type AllProviders =
 	| 'personio'
 	| 'phantombuster'
 	| 'piggy'
+	| 'pinata'
 	| 'pinecone'
 	| 'pingdom'
 	| 'pipedrive'
@@ -2826,8 +2877,10 @@ export type AllProviders =
 	| 'tokenmetrics'
 	| 'toneden'
 	| 'tpscheck'
+	| 'transloadit'
 	| 'trello'
 	| 'triggercmd'
+	| 'triggerdev'
 	| 'tripadvisor'
 	| 'trustpilot'
 	| 'truvera'
@@ -2912,17 +2965,21 @@ export type AllProviders =
 	| 'zernio'
 	| 'zohoanalytics'
 	| 'zohobigin'
+	| 'zohobilling'
 	| 'zohobookings'
 	| 'zohobooks'
+	| 'zohocampaigns'
 	| 'zohocliq'
 	| 'zohocreator'
 	| 'zohocrm'
 	| 'zohodesk'
 	| 'zohoexpense'
+	| 'zohoforms'
 	| 'zohoinventory'
 	| 'zohoinvoice'
 	| 'zohomail'
 	| 'zohopeople'
+	| 'zohosheet'
 	| 'zohosign'
 	| 'zohoworkdrive'
 	| 'zoom'
