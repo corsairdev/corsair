@@ -603,6 +603,34 @@ it('sends a forwarded body of 200,000 words', async () => {
 	expect(seen).toHaveLength(1);
 });
 
+// Checking a 200,000-word body's words against an error took seconds and
+// blocked the event loop (CodeRabbit #3177): past the budget the provider's
+// text is withheld, never shown unchecked.
+it('withholds the error text when a forwarded body is too large to check', async () => {
+	respond(
+		Response.json(
+			{ message: 'upstream refused w17 and w199999' },
+			{ status: 400 },
+		),
+	);
+	const data = Array.from({ length: 200_000 }, (_, i) => `w${i}`).join(' ');
+	const started = Date.now();
+	const error = await rejection(
+		api.web.post({
+			url: 'https://httpbin.org/anything',
+			render_js: false,
+			data,
+		}),
+	);
+	expect(Date.now() - started).toBeLessThan(5_000);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error.status).toBe(400);
+	expect(error.message).toBe(
+		'ScrapingBee 400: error details withheld (the request sent more values than an error is checked against)',
+	);
+	expect(JSON.stringify(error.body)).not.toContain('w17');
+});
+
 it('scrubs one forwarded field value quoted alone in an error', async () => {
 	respond(
 		Response.json(
