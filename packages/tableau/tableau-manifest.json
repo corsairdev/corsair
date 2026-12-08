@@ -151,17 +151,17 @@
             "description": "The LUID of the collection whose items are being listed.",
             "x-corsair-in": "path"
           },
-          "page number": {
+          "pageNumber": {
             "type": "integer",
             "description": "(Optional) The page number of returnable items to provide in response. The default value is 1.",
             "x-corsair-in": "query"
           },
-          "page size": {
+          "pageSize": {
             "type": "integer",
             "description": "(Optional) The number of items to return per response page. The default value is 100.",
             "x-corsair-in": "query"
           },
-          "sort order": {
+          "sort": {
             "type": "string",
             "description": "(Optional) The name of the field used to sort results. Valid options include: `position`; `createdTime`; `modifiedTime`; `ownerName`; `title`; `type`.<p>Sort direction can be `asc` or `desc`, default is `asc` if no direction is provided.</p><p>For more information, see [Filtering and Sorting](https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_filtering_and_sorting.htm).</p>",
             "x-corsair-in": "query"
@@ -248,17 +248,17 @@
             "description": "(Optional) The field(s) that will be used to filter results.<p>Valid options include: `ownerLuid`; `visibility`; `createdTime`; `updatedTime`; `luid`; `siteId`; `favorite`. </p><p>For more information, see [Filtering and Sorting](https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_filtering_and_sorting.htm).</p>",
             "x-corsair-in": "query"
           },
-          "page number": {
+          "pageNumber": {
             "type": "integer",
             "description": "(Optional) The page number of returnable items to provide in response. The default value is 1.",
             "x-corsair-in": "query"
           },
-          "page size": {
+          "pageSize": {
             "type": "integer",
             "description": "(Optional) The number of items to return per response page. The default value is 100.",
             "x-corsair-in": "query"
           },
-          "sort order": {
+          "sort": {
             "type": "string",
             "description": "(Optional) The name of the field used to sort results. Valid options include: `visibility`; `createdTime`; `updatedTime`; `ownerName`; `name`; `modifiedTime`.<p>Sort direction can be `asc` or `desc`, default is `asc` if no direction is provided.</p><p>For more information, see [Filtering and Sorting](https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_filtering_and_sorting.htm).</p>",
             "x-corsair-in": "query"
@@ -315,13 +315,6 @@
           },
           "order_by": {
             "type": "string",
-            "enum": [
-              "hitsTotal",
-              "hitsSmallSpanTotal",
-              "hitsMediumSpanTotal",
-              "hitsLargeSpanTotal",
-              "downstreamWorkbookCount"
-            ],
             "description": "<br />*(Optional)* The sorting method for items returned, based on the popularity of the item. You can sort based on: - `hitsTotal` - The number of times a content item has been viewed since it was created. - `hitsSmallSpanTotal` The number of times viewed in the last month. - `hitsMediumSpanTotal` The number of times viewed in the last three months. - `hitsLargeSpanTotal` The number of times viewed in the last twelve months. - `downstreamWorkbookCount` The number workbooks in a given project. This value is only returned when the request `filter` expression is `=type:eq:table` or `=type:eq:database`. Append `:asc` or `:desc` to determine sort direction. The default is `asc`. Your search expression can have more than one comma separated `order_by` element. If there is a tie between two items for the first `order_by` expression, then sort order between the two items will be determined by the second `order_by` expression. The following expression sorts items from the fewest views since creation and, in case of a tie, by the one that has the most recent views. `?order_by=hitsTotal:asc,hitsSmallSpanTotal:desc`",
             "x-corsair-in": "query"
           },
@@ -6209,12 +6202,23 @@
       "method": "GET",
       "path": "/api/-/pulse/subscriptions:batchGet",
       "tag": "Pulse Methods",
-      "summary": "Batch get Pulse subscriptions",
+      "summary": "Look up a list of Pulse subscriptions by LUID",
       "request": "none",
       "response": "json",
       "input": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "subscriptionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["subscriptionIds"]
       },
       "output": {
         "$ref": "tableau.pulse.subscriptionservice.v1.BatchGetSubscriptionsResponse"
@@ -7459,6 +7463,14 @@
           "maxAge": {
             "type": "integer",
             "x-corsair-in": "query"
+          },
+          "viewFilters": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "View field names and values to send as vf_ query parameters.",
+            "x-corsair-in": "query"
           }
         },
         "required": ["viewId"]
@@ -7487,6 +7499,14 @@
           },
           "resolution": {
             "type": "string",
+            "x-corsair-in": "query"
+          },
+          "viewFilters": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "View field names and values to send as vf_ query parameters.",
             "x-corsair-in": "query"
           }
         },
@@ -7520,6 +7540,14 @@
           },
           "orientation": {
             "type": "string",
+            "x-corsair-in": "query"
+          },
+          "viewFilters": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "View field names and values to send as vf_ query parameters.",
             "x-corsair-in": "query"
           }
         },
@@ -8259,6 +8287,14 @@
           },
           "maxAge": {
             "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "viewFilters": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "View field names and values to send as vf_ query parameters.",
             "x-corsair-in": "query"
           }
         },
@@ -14068,8 +14104,19 @@
           "type": "object",
           "description": "An array of the returned resources.",
           "additionalProperties": {
-            "type": "object",
-            "description": "An array of the details for the content type returned."
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": true
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            ]
           }
         },
         "uri": {
@@ -14111,6 +14158,42 @@
         "total": {
           "type": "integer",
           "description": "The total number of items returned. Maximum number of items returned is 10,000."
+        },
+        "hits": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "description": "Array of items, and their detailed attributes, returned by a search. Item attributes vary depending on the content type of the item. > Note: The schema shown here is a flexible abstract that can accommodate the attributes of every supported content type.",
+              "items": {
+                "$ref": "tableau.search.ContentResponse"
+              }
+            },
+            "limit": {
+              "type": "integer",
+              "description": "The number of items returned for each response page."
+            },
+            "next": {
+              "type": "string",
+              "description": "The URI of the user's current search."
+            },
+            "pageIndex": {
+              "type": "integer",
+              "description": "The number of the page in the list of response pages returned by the search."
+            },
+            "prev": {
+              "type": "string",
+              "description": "The URI of the user's last search."
+            },
+            "startIndex": {
+              "type": "integer",
+              "description": "The number of the first item on the response page in the total list of returned items."
+            },
+            "total": {
+              "type": "integer",
+              "description": "The total number of items returned. Maximum number of items returned is 10,000."
+            }
+          }
         }
       }
     },

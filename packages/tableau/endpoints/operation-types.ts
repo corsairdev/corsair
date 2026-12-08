@@ -3498,7 +3498,11 @@ export type TableauTableauPulseSubscriptionserviceV1UserPreferencesResponse = {
 
 export type TableauTableauSearchContentResponse = {
 	/** An array of the returned resources. */
-	content?: { [key: string]: Record<string, TableauJsonValue> } | null;
+	content?: {
+		[key: string]:
+			| Record<string, TableauJsonValue>
+			| Array<Record<string, TableauJsonValue>>;
+	} | null;
 	/** The internal Tableau address of the resource returned. */
 	uri?: string | null;
 };
@@ -3518,6 +3522,22 @@ export type TableauTableauSearchPageOfContentResponse = {
 	startIndex?: number | null;
 	/** The total number of items returned. Maximum number of items returned is 10,000. */
 	total?: number | null;
+	hits?: {
+		/** Array of items, and their detailed attributes, returned by a search. Item attributes vary depending on the content type of the item. > Note: The schema shown here is a flexible abstract that can accommodate the attributes of every supported content type. */
+		items?: Array<TableauTableauSearchContentResponse> | null;
+		/** The number of items returned for each response page. */
+		limit?: number | null;
+		/** The URI of the user's current search. */
+		next?: string | null;
+		/** The number of the page in the list of response pages returned by the search. */
+		pageIndex?: number | null;
+		/** The URI of the user's last search. */
+		prev?: string | null;
+		/** The number of the first item on the response page in the total list of returned items. */
+		startIndex?: number | null;
+		/** The total number of items returned. Maximum number of items returned is 10,000. */
+		total?: number | null;
+	} | null;
 };
 
 export type TableauTableauSearchSearchResultsRepresentationV2 = {
@@ -3598,11 +3618,11 @@ export type TableauOperationInputs = {
 		/** The LUID of the collection whose items are being listed. */
 		luid: string;
 		/** (Optional) The page number of returnable items to provide in response. The default value is 1. */
-		'page number'?: number;
+		pageNumber?: number;
 		/** (Optional) The number of items to return per response page. The default value is 100. */
-		'page size'?: number;
+		pageSize?: number;
 		/** (Optional) The name of the field used to sort results. Valid options include: `position`; `createdTime`; `modifiedTime`; `ownerName`; `title`; `type`.<p>Sort direction can be `asc` or `desc`, default is `asc` if no direction is provided.</p><p>For more information, see [Filtering and… */
-		'sort order'?: string;
+		sort?: string;
 	};
 	'collections.items.removeMany': {
 		/** The LUID of the collection that items are being removed from. */
@@ -3619,11 +3639,11 @@ export type TableauOperationInputs = {
 		/** (Optional) The field(s) that will be used to filter results.<p>Valid options include: `ownerLuid`; `visibility`; `createdTime`; `updatedTime`; `luid`; `siteId`; `favorite`. </p><p>For more information, see [Filtering and… */
 		filter?: string;
 		/** (Optional) The page number of returnable items to provide in response. The default value is 1. */
-		'page number'?: number;
+		pageNumber?: number;
 		/** (Optional) The number of items to return per response page. The default value is 100. */
-		'page size'?: number;
+		pageSize?: number;
 		/** (Optional) The name of the field used to sort results. Valid options include: `visibility`; `createdTime`; `updatedTime`; `ownerName`; `name`; `modifiedTime`.<p>Sort direction can be `asc` or `desc`, default is `asc` if no direction is provided.</p><p>For more information, see [Filtering and… */
-		'sort order'?: string;
+		sort?: string;
 	};
 	'collections.updateMany': {
 		items?: Array<TableauTableauCollectionsserviceBatchUpdateCollectionModelInput>;
@@ -3634,12 +3654,7 @@ export type TableauOperationInputs = {
 		/** *(Optional)* The number of items to return on each response page. The default is 10. */
 		limit?: number;
 		/** <br />*(Optional)* The sorting method for items returned, based on the popularity of the item. You can sort based on: - `hitsTotal` - The number of times a content item has been viewed since it was created. - `hitsSmallSpanTotal` The number of times viewed in the last month. -… */
-		order_by?:
-			| 'hitsTotal'
-			| 'hitsSmallSpanTotal'
-			| 'hitsMediumSpanTotal'
-			| 'hitsLargeSpanTotal'
-			| 'downstreamWorkbookCount';
+		order_by?: string;
 		/** *(Optional)* The number of the page in the list response pages to return. Maximum number of items returned is 2,000 */
 		page?: number;
 		/** *(Optional)* One or more terms the search uses as the basis for which items are relevant to return. The items may be of any supported content type. The relevance may be assessed based on any element of a given item. If no terms are supplied, then results will be based filtering and page size limits. */
@@ -4645,7 +4660,9 @@ export type TableauOperationInputs = {
 		/** _(Required)_ The LUID of the subscription being requested. */
 		id: string;
 	};
-	'pulse.subscriptions.getMany': Record<string, never>;
+	'pulse.subscriptions.getMany': {
+		subscriptionIds: Array<string>;
+	};
 	'pulse.subscriptions.list': {
 		/** The LUID of a metric whose subscriptions will be returned. */
 		metric_id?: string;
@@ -4784,17 +4801,23 @@ export type TableauOperationInputs = {
 	'views.downloadCsv': {
 		viewId: string;
 		maxAge?: number;
+		/** View field names and values to send as vf_ query parameters. */
+		viewFilters?: { [key: string]: string };
 	};
 	'views.downloadImage': {
 		viewId: string;
 		maxAge?: number;
 		resolution?: string;
+		/** View field names and values to send as vf_ query parameters. */
+		viewFilters?: { [key: string]: string };
 	};
 	'views.downloadPdf': {
 		viewId: string;
 		maxAge?: number;
 		type?: string;
 		orientation?: string;
+		/** View field names and values to send as vf_ query parameters. */
+		viewFilters?: { [key: string]: string };
 	};
 	'views.get': {
 		viewId: string;
@@ -4855,6 +4878,8 @@ export type TableauOperationInputs = {
 		type?: string;
 		orientation?: string;
 		maxAge?: number;
+		/** View field names and values to send as vf_ query parameters. */
+		viewFilters?: { [key: string]: string };
 	};
 	'workbooks.downloadPowerPoint': {
 		workbookId: string;

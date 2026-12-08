@@ -1,16 +1,22 @@
 import { AuthMissingError } from 'corsair/core';
+import type { CorsairDatabase } from 'corsair/db';
 import type {
 	ApiRequestOptions,
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import type {
 	TableauAuthOptions,
 	TableauConnection,
 	TableauStoredKeys,
 } from './auth';
-import { resolveTableauConnection, tableauSession } from './auth';
+import {
+	resolveTableauConnection,
+	tableauSession,
+	withTableauPat,
+} from './auth';
+import { tableauRequest } from './transport';
 
 /**
  * Tableau's HTTP API (https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref.htm). A personal access token is exchanged for a site-scoped session. The API base and the
@@ -48,6 +54,8 @@ export async function tryGetStoredKey(
 export type TableauCallContext = {
 	key: string;
 	options: TableauAuthOptions;
+	tenantId?: string;
+	database?: CorsairDatabase;
 	keys?: TableauStoredKeys;
 };
 
@@ -161,8 +169,18 @@ export async function makeTableauRequest(
 ): Promise<unknown> {
 	if (!ctx.key) throw new AuthMissingError('tableau', 'api_key');
 	const connection = await resolveTableauConnection(ctx);
-	const exchange = () => signIn(connection, ctx.key);
-	const session = await tableauSession(connection, ctx.key, exchange);
+	return withTableauPat(connection, ctx.key, ctx.database, () =>
+		sendOperation(ctx.key, connection, options),
+	);
+}
+
+async function sendOperation(
+	key: string,
+	connection: TableauConnection,
+	options: TableauRequest,
+) {
+	const exchange = () => signIn(connection, key);
+	const session = await tableauSession(connection, key, exchange);
 	const send = async (active: Awaited<typeof session>) => {
 		const config = configFor(
 			connection.base,
@@ -185,15 +203,15 @@ export async function makeTableauRequest(
 			responseType: options.responseType,
 		};
 		try {
-			const result = await request<unknown>(config, call, {
-				rateLimitConfig: options.singleAttempt
-					? { ...TABLEAU_RATE_LIMIT_CONFIG, maxRetries: 0 }
-					: TABLEAU_RATE_LIMIT_CONFIG,
-			});
+			const result = await tableauRequest(
+				config,
+				call,
+				options.singleAttempt ? 0 : TABLEAU_RATE_LIMIT_CONFIG.maxRetries,
+			);
 			return jsonBody(result);
 		} catch (error) {
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, ctx.key, connection.base, [
+				throw withoutRequestData(error, key, connection.base, [
 					active.token,
 					...(options.sensitive ?? []),
 				]);
@@ -212,7 +230,7 @@ export async function makeTableauRequest(
 			throw error;
 		const renewed = await tableauSession(
 			connection,
-			ctx.key,
+			key,
 			exchange,
 			session.token,
 		);

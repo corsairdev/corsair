@@ -293,8 +293,8 @@ function xmlAttribute(value: string | boolean): string {
 		.replaceAll('"', '&quot;');
 }
 
-function webhookXml(value: unknown): string {
-	const { destinationUrl, ...attributes } = webhookRequestSchema.parse(value);
+function webhookXml(value: z.infer<typeof webhookRequestSchema>): string {
+	const { destinationUrl, ...attributes } = value;
 	const values = Object.entries(attributes)
 		.map(([name, field]) => ` ${name}="${xmlAttribute(field)}"`)
 		.join('');
@@ -373,6 +373,20 @@ export function createTableauOperation<Id extends TableauOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (id === 'pulse.subscriptions.getMany') {
+			const ids = z.array(z.string()).parse(valid.subscriptionIds);
+			const subscriptions = [];
+			for (const subscriptionId of ids) {
+				const result = await createTableauOperation('pulse.subscriptions.get')(
+					ctx,
+					{ id: subscriptionId },
+				);
+				if (result.subscription) subscriptions.push(result.subscription);
+			}
+			return getTableauOutputSchema(id).parse({
+				subscriptions,
+			}) as TableauOperationOutputs[Id];
+		}
 		const fields = tableauInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -381,6 +395,12 @@ export function createTableauOperation<Id extends TableauOperationId>(
 		// `unknown` because query values are validated scalars or lists.
 		const query: Record<string, unknown> = {};
 		const headers: Record<string, string> = {};
+		if (id === 'content.search')
+			headers.Accept = 'application/vnd.tableau.search-results.v2+json';
+		if (id === 'pulse.subscriptions.get') {
+			headers.Accept =
+				'application/vnd.tableau.pulse.subscriptionservice.v1.GetSubscriptionResponse+json';
+		}
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;
 		for (const field of fields) {
@@ -401,7 +421,15 @@ export function createTableauOperation<Id extends TableauOperationId>(
 					headers[field.header ?? field.wire] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					if (field.name === 'viewFilters') {
+						for (const [name, filter] of Object.entries(
+							z.record(z.string().min(1), z.string()).parse(value),
+						)) {
+							query[`vf_${name}`] = filter;
+						}
+					} else {
+						query[field.wire] = queryValue(value, field.join);
+					}
 					break;
 			}
 		}
@@ -456,7 +484,12 @@ export function createTableauOperation<Id extends TableauOperationId>(
 			request.mediaType = upload.mediaType;
 			request.sensitive?.push(...upload.sensitive);
 		} else if (id === 'webhooks.create' || id === 'webhooks.update') {
-			request.body = webhookXml(body.webhook);
+			const webhook = webhookRequestSchema.parse(body.webhook);
+			for (const value of Object.values(webhook)) {
+				if (typeof value === 'string')
+					request.sensitive?.push(value, xmlAttribute(value));
+			}
+			request.body = webhookXml(webhook);
 			request.mediaType = 'application/xml';
 		} else if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;

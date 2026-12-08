@@ -636,7 +636,7 @@ export const tableauEndpointMeta = {
 		description: 'Lists items in a collection.',
 	},
 	'collections.items.removeMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Removes items from a collection.',
 	},
 	'collections.items.reorder': {
@@ -1255,7 +1255,7 @@ export const tableauEndpointMeta = {
 	'pulse.subscriptions.getMany': {
 		riskLevel: 'read',
 		description:
-			'Gets a batch of subscriptions, specified in a comma delimited list of subscriptions LUIDs.',
+			'Looks up each supplied subscription LUID through the documented single-subscription route.',
 	},
 	'pulse.subscriptions.list': {
 		riskLevel: 'read',

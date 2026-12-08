@@ -121,7 +121,8 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Missing operation for this test');
 		const schema = getTableauInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [

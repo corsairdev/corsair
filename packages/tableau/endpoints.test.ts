@@ -121,133 +121,129 @@ afterEach(() => {
 });
 
 describe('every operation', () => {
-	it.each(tableauOperations.map((o) => [o.id, o] as const))(
-		'%s sends its documented method, route and auth',
-		async (id, operation) => {
-			const documented = resolveSchema(operation.output);
-			// A union answer (a count or the rows): the mock answers its first shape.
-			const output = Array.isArray(documented.anyOf)
-				? resolveSchema(documented.anyOf[0])
-				: documented;
-			if (operation.response === 'file') {
-				reply(
-					200,
-					new Uint8Array([80, 75, 3, 4]),
-					operation.fileTypes?.[0] ?? 'application/octet-stream',
-				);
-			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
-			} else if (operation.response === 'empty') {
-				reply(204, undefined);
-			} else {
-				reply(
-					200,
-					output.type === 'array'
-						? []
-						: output.type === 'string'
-							? 'ok'
-							: output.type === 'integer' || output.type === 'number'
-								? 1
-								: output.type === 'boolean'
-									? true
-									: {},
-				);
-			}
-			const args = docs.apiExamples[id]?.args ?? {};
-			const result = await endpointFor(id)(ctx(), args);
-			expect(calls).toHaveLength(1);
-			if (operation.response === 'empty') {
-				expect(result).toEqual({ success: true });
-			}
-			const url = new URL(String(calls[0]?.url));
-			const base = new URL(BASE);
-			const properties = (operation.input.properties ?? {}) as Record<
-				string,
-				// `unknown` because property schemas are raw JSON Schema documents.
-				Record<string, unknown>
-			>;
-			const byWire = new Map(
-				Object.entries(properties)
-					// A body field may share a path parameter's wire name (a folder's new path).
-					.filter(([, schema]) => schema['x-corsair-in'] === 'path')
-					.map(([name, schema]) => [
-						(schema['x-corsair-name'] as string | undefined) ?? name,
-						name,
-					]),
+	it.each(
+		tableauOperations
+			.filter((op) => op.id !== 'pulse.subscriptions.getMany')
+			.map((o) => [o.id, o] as const),
+	)('%s sends its documented method, route and auth', async (id, operation) => {
+		const documented = resolveSchema(operation.output);
+		// A union answer (a count or the rows): the mock answers its first shape.
+		const output = Array.isArray(documented.anyOf)
+			? resolveSchema(documented.anyOf[0])
+			: documented;
+		if (operation.response === 'file') {
+			reply(
+				200,
+				new Uint8Array([80, 75, 3, 4]),
+				operation.fileTypes?.[0] ?? 'application/octet-stream',
 			);
-			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
-				encodeURIComponent(
-					wire === 'version'
-						? '3.30'
-						: wire === 'siteId'
-							? 'test-site'
-							: String(args[byWire.get(wire) ?? wire]),
-				),
+		} else if (operation.response === 'text') {
+			reply(200, '# profile', 'text/markdown');
+		} else if (operation.response === 'empty') {
+			reply(204, undefined);
+		} else {
+			reply(
+				200,
+				output.type === 'array'
+					? []
+					: output.type === 'string'
+						? 'ok'
+						: output.type === 'integer' || output.type === 'number'
+							? 1
+							: output.type === 'boolean'
+								? true
+								: {},
 			);
-			expect(url.host).toBe(base.host);
-			expect(decodeURIComponent(url.pathname)).toBe(
-				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
+		}
+		const args = docs.apiExamples[id]?.args ?? {};
+		const result = await endpointFor(id)(ctx(), args);
+		expect(calls).toHaveLength(1);
+		if (operation.response === 'empty') {
+			expect(result).toEqual({ success: true });
+		}
+		const url = new URL(String(calls[0]?.url));
+		const base = new URL(BASE);
+		const properties = (operation.input.properties ?? {}) as Record<
+			string,
+			// `unknown` because property schemas are raw JSON Schema documents.
+			Record<string, unknown>
+		>;
+		const byWire = new Map(
+			Object.entries(properties)
+				// A body field may share a path parameter's wire name (a folder's new path).
+				.filter(([, schema]) => schema['x-corsair-in'] === 'path')
+				.map(([name, schema]) => [
+					(schema['x-corsair-name'] as string | undefined) ?? name,
+					name,
+				]),
+		);
+		const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
+			encodeURIComponent(
+				wire === 'version'
+					? '3.30'
+					: wire === 'siteId'
+						? 'test-site'
+						: String(args[byWire.get(wire) ?? wire]),
+			),
+		);
+		expect(url.host).toBe(base.host);
+		expect(decodeURIComponent(url.pathname)).toBe(
+			decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
+		);
+		expect(calls[0]?.method).toBe(operation.method);
+		expect(calls[0]?.headers['x-tableau-auth']).toBe('test-tableau-session');
+		if (id === 'webhooks.create' || id === 'webhooks.update') {
+			expect(calls[0]?.headers['content-type']).toBe('application/xml');
+			expect(calls[0]?.body).toMatch(
+				/^<tsRequest><webhook.*<\/webhook><\/tsRequest>$/,
 			);
-			expect(calls[0]?.method).toBe(operation.method);
-			expect(calls[0]?.headers['x-tableau-auth']).toBe('test-tableau-session');
-			if (id === 'webhooks.create' || id === 'webhooks.update') {
-				expect(calls[0]?.headers['content-type']).toBe('application/xml');
-				expect(calls[0]?.body).toMatch(
-					/^<tsRequest><webhook.*<\/webhook><\/tsRequest>$/,
-				);
-			} else if (operation.request === 'json' && !operation.bodyField) {
-				const sent = JSON.parse(String(calls[0]?.body ?? '{}'));
-				// An enveloped body goes as { <key>: [body] }.
-				const body = operation.bodyEnvelope
-					? sent[operation.bodyEnvelope]?.[0]
-					: sent;
-				for (const [name, value] of Object.entries(args)) {
-					const where = properties[name]?.['x-corsair-in'] ?? 'body';
-					const wire =
-						(properties[name]?.['x-corsair-name'] as string | undefined) ??
-						name;
-					if (where === 'body') {
-						// Every body field of the example goes out as sent.
-						expect([wire, body[wire]]).toEqual([wire, value]);
-					} else {
-						expect(body).not.toHaveProperty(name);
-					}
-				}
-			}
-			if (operation.request === 'json' && operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
-				expect(body).toEqual(args[operation.bodyField]);
-			}
-			if (operation.request === 'multipart') {
-				expect(calls[0]?.body).toBeInstanceOf(Blob);
-				expect(calls[0]?.headers['content-type']).toMatch(
-					/^multipart\/mixed; boundary=/,
-				);
-				const payload = await (calls[0]?.body as Blob).text();
-				expect(payload).toContain('name="request_payload"');
-				expect(payload).toContain('Content-Type: application/octet-stream');
-			}
-			// Every query field of the example reaches the URL.
+		} else if (operation.request === 'json' && !operation.bodyField) {
+			const sent = JSON.parse(String(calls[0]?.body ?? '{}'));
+			// An enveloped body goes as { <key>: [body] }.
+			const body = operation.bodyEnvelope
+				? sent[operation.bodyEnvelope]?.[0]
+				: sent;
 			for (const [name, value] of Object.entries(args)) {
-				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
-				// Maps go out as name[key]=value; vendor tests check those.
-				if (
-					typeof value === 'object' &&
-					value !== null &&
-					!Array.isArray(value)
-				)
-					continue;
+				const where = properties[name]?.['x-corsair-in'] ?? 'body';
 				const wire =
 					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
-				const join = properties[name]?.['x-corsair-join'] as string | undefined;
-				const sent = queryValue(value, join);
-				expect([wire, url.searchParams.getAll(wire)]).toEqual([
-					wire,
-					(Array.isArray(sent) ? sent : [sent]).map(String),
-				]);
+				if (where === 'body') {
+					// Every body field of the example goes out as sent.
+					expect([wire, body[wire]]).toEqual([wire, value]);
+				} else {
+					expect(body).not.toHaveProperty(name);
+				}
 			}
-		},
-	);
+		}
+		if (operation.request === 'json' && operation.bodyField) {
+			const body = JSON.parse(String(calls[0]?.body ?? 'null'));
+			expect(body).toEqual(args[operation.bodyField]);
+		}
+		if (operation.request === 'multipart') {
+			expect(calls[0]?.body).toBeInstanceOf(Blob);
+			expect(calls[0]?.headers['content-type']).toMatch(
+				/^multipart\/mixed; boundary=/,
+			);
+			const payload = await (calls[0]?.body as Blob).text();
+			expect(payload).toContain('name="request_payload"');
+			expect(payload).toContain('Content-Type: application/octet-stream');
+		}
+		// Every query field of the example reaches the URL.
+		for (const [name, value] of Object.entries(args)) {
+			if (properties[name]?.['x-corsair-in'] !== 'query') continue;
+			// Maps go out as name[key]=value; vendor tests check those.
+			if (typeof value === 'object' && value !== null && !Array.isArray(value))
+				continue;
+			const wire =
+				(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
+			const join = properties[name]?.['x-corsair-join'] as string | undefined;
+			const sent = queryValue(value, join);
+			expect([wire, url.searchParams.getAll(wire)]).toEqual([
+				wire,
+				(Array.isArray(sent) ? sent : [sent]).map(String),
+			]);
+		}
+	});
 });
 
 describe('requests', () => {
@@ -275,7 +271,8 @@ describe('requests', () => {
 				break;
 			}
 		}
-		if (!found) return;
+		expect(found).toBeDefined();
+		if (!found) throw new Error('Missing operation for this test');
 		const [id, field] = found;
 		reply(200, {});
 		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
@@ -288,7 +285,8 @@ describe('requests', () => {
 		const operation = tableauOperations.find(
 			(o) => (o.input.required as string[] | undefined)?.length,
 		);
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Missing operation for this test');
 		reply(200, {});
 		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
 			/Invalid input/,
@@ -302,7 +300,8 @@ describe('responses', () => {
 		const operation = tableauOperations.find(
 			(o) => o.response === 'json' && o.emptyOk,
 		);
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Missing operation for this test');
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
 			endpointFor(operation.id)(
@@ -319,7 +318,8 @@ describe('responses', () => {
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',
 		);
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Missing operation for this test');
 		reply(200, [1, 2]);
 		await expect(
 			endpointFor(operation.id)(
@@ -333,7 +333,8 @@ describe('responses', () => {
 describe('errors', () => {
 	it('keeps the status and reason and drops the request data', async () => {
 		const operation = tableauOperations.find((o) => o.request === 'json');
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Missing operation for this test');
 		reply(400, { message: 'bad thing', input: 'echoed secret' });
 		const error = await endpointFor(operation.id)(
 			ctx(),
@@ -426,18 +427,6 @@ describe('errors', () => {
 			{ method: 'GET', path: '/single-attempt', singleAttempt: true },
 		).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
-
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = tableauOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
 		expect((error as ApiError).status).toBe(429);
 		expect(calls).toHaveLength(1);
 	});

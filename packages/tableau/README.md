@@ -18,7 +18,7 @@ pnpm add @corsair-dev/tableau
 | `collections.get` | `tableau.api.collections.get` | `read` | Gets the details of a collection. |
 | `collections.items.addMany` | `tableau.api.collections.items.addMany` | `write` | Adds items to a collection. |
 | `collections.items.list` | `tableau.api.collections.items.list` | `read` | Lists items in a collection. |
-| `collections.items.removeMany` | `tableau.api.collections.items.removeMany` | `write` | Removes items from a collection. |
+| `collections.items.removeMany` | `tableau.api.collections.items.removeMany` | `destructive` | Removes items from a collection. |
 | `collections.items.reorder` | `tableau.api.collections.items.reorder` | `write` | Reorders items in a collection. |
 | `collections.list` | `tableau.api.collections.list` | `read` | Lists collections on the signed-in Tableau site. |
 | `collections.updateMany` | `tableau.api.collections.updateMany` | `write` | Batch updates collections. |
@@ -159,7 +159,7 @@ pnpm add @corsair-dev/tableau
 | `pulse.subscriptions.createMany` | `tableau.api.pulse.subscriptions.createMany` | `destructive` | Creates multiple subscriptions to a metric for specified users and/or groups. |
 | `pulse.subscriptions.delete` | `tableau.api.pulse.subscriptions.delete` | `destructive` | Deletes a specified subscription to a metric. |
 | `pulse.subscriptions.get` | `tableau.api.pulse.subscriptions.get` | `read` | Gets a specified subscription to a metric. |
-| `pulse.subscriptions.getMany` | `tableau.api.pulse.subscriptions.getMany` | `read` | Gets a batch of subscriptions, specified in a comma delimited list of subscriptions LUIDs. |
+| `pulse.subscriptions.getMany` | `tableau.api.pulse.subscriptions.getMany` | `read` | Looks up each supplied subscription LUID through the documented single-subscription route. |
 | `pulse.subscriptions.list` | `tableau.api.pulse.subscriptions.list` | `read` | Lists the subscriptions to a specified metric and/or for a specified user. |
 | `schedules.delete` | `tableau.api.schedules.delete` | `destructive` | Delete a schedule from Tableau Server. |
 | `schedules.get` | `tableau.api.schedules.get` | `read` | Get a schedule on Tableau Server. |

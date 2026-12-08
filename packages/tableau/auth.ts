@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
+import type { CorsairDatabase } from 'corsair/db';
+import { sql } from 'corsair/db';
 import { z } from 'zod';
 import { tryGetStoredKey } from './client';
 
@@ -59,8 +61,10 @@ async function stored(keys: TableauStoredKeys | undefined, name: StoredField) {
 export async function resolveTableauConnection(ctx: {
 	options: TableauAuthOptions;
 	keys?: TableauStoredKeys;
+	tenantId?: string;
 }): Promise<TableauConnection> {
-	const { options, keys } = ctx;
+	const { keys } = ctx;
+	const options = tableauTenantOptions(ctx);
 	const instance = options.instanceUrl ?? (await stored(keys, 'instance_url'));
 	const tokenName = options.tokenName ?? (await stored(keys, 'token_name'));
 	const siteContentUrl =
@@ -107,6 +111,50 @@ export async function checkTableauStoredPairing(
 			'api_key',
 			'The stored Tableau token belongs to a different instance, token name, or site',
 		);
+	}
+}
+
+export function tableauTenantOptions(ctx: {
+	options: TableauAuthOptions;
+	tenantId?: string;
+}) {
+	return ctx.tenantId === undefined || ctx.tenantId === 'default'
+		? ctx.options
+		: {};
+}
+
+const operationsByPat = new Map<string, Promise<void>>();
+
+export async function withTableauPat<T>(
+	connection: TableauConnection,
+	key: string,
+	database: CorsairDatabase | undefined,
+	operation: () => Promise<T>,
+): Promise<T> {
+	const digest = createHash('sha256')
+		.update(JSON.stringify([connection.base, connection.tokenName, key]))
+		.digest();
+	const id = digest.toString('hex');
+	const previous = operationsByPat.get(id) ?? Promise.resolve();
+	const pending = previous.then(() => {
+		if (!database || database.isPg === false) return operation();
+		// A transaction lock covers signing in and sending, since a second worker's sign-in revokes our session.
+		return database.db.transaction().execute(async (trx) => {
+			await sql`select pg_advisory_xact_lock(${digest.readBigInt64BE().toString()}::bigint)`.execute(
+				trx,
+			);
+			return operation();
+		});
+	});
+	const settled = pending.then(
+		() => {},
+		() => {},
+	);
+	operationsByPat.set(id, settled);
+	try {
+		return await pending;
+	} finally {
+		if (operationsByPat.get(id) === settled) operationsByPat.delete(id);
 	}
 }
 

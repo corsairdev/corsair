@@ -16,6 +16,7 @@ import {
 	checkTableauStoredPairing,
 	resolveTableauConnection,
 	tableauAccountFields,
+	tableauTenantOptions,
 } from './auth';
 import { tryGetStoredKey } from './client';
 import {
@@ -131,7 +132,11 @@ export function tableau<const T extends TableauPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: TableauKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) {
+			const tenantOptions = tableauTenantOptions({
+				options,
+				tenantId: ctx.tenantId,
+			});
+			if (options.key && tenantOptions === options) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveTableauConnection({ options });
 				return options.key;
@@ -142,8 +147,11 @@ export function tableau<const T extends TableauPluginOptions>(
 			if (!storedKey) throw new AuthMissingError('tableau', 'api_key');
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
-			await checkTableauStoredPairing(options, ctx.keys);
-			await resolveTableauConnection({ options, keys: ctx.keys });
+			await checkTableauStoredPairing(tenantOptions, ctx.keys);
+			await resolveTableauConnection({
+				options: tenantOptions,
+				keys: ctx.keys,
+			});
 			return storedKey;
 		},
 	} satisfies InternalTableauPlugin;

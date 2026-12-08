@@ -215,3 +215,177 @@ it('renews an expired session once and sends the new token', async () => {
 		new Headers(fetchMock.mock.calls[3]?.[1]?.headers).get('X-Tableau-Auth'),
 	).toBe('renewed-session');
 });
+
+it('uses Tableau collections query names on both list routes', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(
+		Response.json({ pageNumber: 2, pageSize: 25, items: [] }),
+	);
+	fetchMock.mockResolvedValueOnce(
+		Response.json({ pageNumber: 2, pageSize: 25, items: [] }),
+	);
+	await api.collections.list({
+		pageNumber: 2,
+		pageSize: 25,
+		sort: 'name:desc',
+	});
+	await api.collections.items.list({
+		luid: projectId,
+		pageNumber: 2,
+		pageSize: 25,
+		sort: 'position:asc',
+	});
+	expect(fetchMock.mock.calls.slice(1).map(([url]) => url)).toEqual([
+		'https://tableau.example.test/api/-/collections?pageNumber=2&pageSize=25&sort=name%3Adesc',
+		'https://tableau.example.test/api/-/collections/1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e/items?pageNumber=2&pageSize=25&sort=position%3Aasc',
+	]);
+});
+
+it('preserves grouped content and pagination in Tableau search results', async () => {
+	const { api, fetchMock } = connect();
+	const item = {
+		content: { workbook: [{ name: 'Superstore' }] },
+		uri: '/workbooks/1',
+	};
+	const response = { hits: { items: [item], total: 1, pageIndex: 0 } };
+	fetchMock.mockResolvedValueOnce(Response.json(response));
+	await expect(
+		api.content.search({ terms: 'sales', order_by: 'hitsTotal:asc' }),
+	).resolves.toEqual(response);
+	expect(fetchMock.mock.calls[1]?.[0]).toBe(
+		'https://tableau.example.test/api/-/search?order_by=hitsTotal%3Aasc&terms=sales',
+	);
+});
+
+it('looks up both requested Pulse subscription LUIDs', async () => {
+	const { api, fetchMock } = connect();
+	const first = { id: projectId, metric_id: siteId };
+	const second = { id: siteId, metric_id: projectId };
+	fetchMock.mockResolvedValueOnce(Response.json({ subscription: first }));
+	fetchMock.mockResolvedValueOnce(Response.json({ subscription: second }));
+	await expect(
+		api.pulse.subscriptions.getMany({ subscriptionIds: [projectId, siteId] }),
+	).resolves.toEqual({
+		subscriptions: [first, second],
+	});
+	expect(fetchMock.mock.calls.slice(1).map(([url]) => url)).toEqual([
+		'https://tableau.example.test/api/-/pulse/subscriptions/1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e',
+		'https://tableau.example.test/api/-/pulse/subscriptions/9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d',
+	]);
+});
+
+it('uses vf_ query keys on a view CSV export', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(
+		new Response('Region,Sales\nWest,12\n', {
+			headers: { 'Content-Type': 'text/csv' },
+		}),
+	);
+	await api.views.downloadCsv({
+		viewId: projectId,
+		viewFilters: { Region: 'West' },
+	});
+	expect(fetchMock.mock.calls[1]?.[0]).toBe(
+		'https://tableau.example.test/api/3.30/sites/9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d/views/1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e/data?vf_Region=West',
+	);
+});
+
+it('never forwards a Tableau session header to another origin', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(
+		Response.redirect('https://another-tableau-host.test/projects', 307),
+	);
+	await expect(api.projects.list({})).rejects.toThrow(
+		/unsafe or repeated redirect/,
+	);
+	expect(fetchMock).toHaveBeenCalledTimes(2);
+	expect(fetchMock.mock.calls[1]?.[1]?.redirect).toBe('manual');
+});
+
+it('shares one sign-in across concurrent calls with the same PAT', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(Response.json({ projects: { project: [] } }));
+	fetchMock.mockResolvedValueOnce(Response.json({ projects: { project: [] } }));
+	await Promise.all([api.projects.list({}), api.projects.list({})]);
+	expect(
+		fetchMock.mock.calls.filter(([url]) =>
+			String(url).endsWith('/auth/signin'),
+		),
+	).toHaveLength(1);
+});
+
+it('follows a same-origin Tableau redirect with its session header', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(
+		Response.redirect('https://tableau.example.test/projects', 307),
+	);
+	fetchMock.mockResolvedValueOnce(Response.json({ projects: { project: [] } }));
+	await expect(api.projects.list({})).resolves.toEqual({
+		projects: { project: [] },
+	});
+	expect(fetchMock.mock.calls[2]?.[0]).toBe(
+		'https://tableau.example.test/projects',
+	);
+	expect(
+		new Headers(fetchMock.mock.calls[2]?.[1]?.headers).get('X-Tableau-Auth'),
+	).toBe(sessionToken);
+});
+
+it('redacts Tableau webhook destination echoes in both URL and XML form', async () => {
+	const { api, fetchMock } = connect();
+	const destinationUrl =
+		'https://my-server/notifications?region=west&token=warehouse-mock';
+	const escaped = destinationUrl.replace('&', '&amp;');
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					code: '400000',
+					summary: 'Destination rejected',
+					detail: `Could not use ${destinationUrl} or ${escaped}`,
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	const error = await api.webhooks
+		.create({
+			webhook: {
+				name: 'Workbook updates',
+				event: 'WorkbookCreated',
+				destinationUrl,
+			},
+		})
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 400,
+		message: 'Tableau 400 (400000): Destination rejected',
+	});
+	expect(JSON.stringify(error)).not.toContain('warehouse-mock');
+});
+
+it('keeps default-tenant Tableau connection settings out of a named tenant', async () => {
+	const { resolveTableauConnection } = await import('./auth');
+	await expect(
+		resolveTableauConnection({
+			tenantId: 'operations',
+			options: {
+				instanceUrl: 'https://10ax.online.tableau.com',
+				tokenName: 'Central',
+				siteContentUrl: 'Central',
+				apiVersion: '3.28',
+			},
+			keys: {
+				get_instance_url: async () => 'https://prod-ca-a.online.tableau.com',
+				get_token_name: async () => 'Operations',
+				get_site_content_url: async () => 'West',
+				get_api_version: async () => '3.29',
+			},
+		}),
+	).resolves.toEqual({
+		base: 'https://prod-ca-a.online.tableau.com',
+		tokenName: 'Operations',
+		siteContentUrl: 'West',
+		version: '3.29',
+	});
+});
