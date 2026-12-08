@@ -200,6 +200,7 @@ export const BaseProviders = [
 	'coingecko',
 	'coinmarketcal',
 	'coinmarketcap',
+	'coinranking',
 	'collegefootballdata',
 	'commcare',
 	'companieshouse',
@@ -1124,6 +1125,7 @@ export const ProviderDisplayNames = {
 	coingecko: 'CoinGecko',
 	coinmarketcal: 'Coinmarketcal',
 	coinmarketcap: 'CoinMarketCap',
+	coinranking: 'Coinranking',
 	collegefootballdata: 'College Football Data',
 	commcare: 'CommCare',
 	companieshouse: 'Companies House',
@@ -2055,6 +2057,7 @@ export type AllProviders =
 	| 'coingecko'
 	| 'coinmarketcal'
 	| 'coinmarketcap'
+	| 'coinranking'
 	| 'collegefootballdata'
 	| 'commcare'
 	| 'companieshouse'
