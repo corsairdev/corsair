@@ -87,17 +87,42 @@ const getQueryString = (params: Record<string, any>): string => {
 	return '';
 };
 
-const getUrl = (config: OpenAPIConfig, options: ApiRequestOptions): string => {
-	const encoder = config.ENCODE_PATH || encodeURI;
-
-	let path = options.url
-		.replace('{api-version}', config.VERSION)
-		.replace(/{(.*?)}/g, (substring: string, group: string) => {
-			if (options.path?.hasOwnProperty(group)) {
-				return encoder(String(options.path[group]));
+function expandPath(
+	template: string,
+	params: NonNullable<ApiRequestOptions['path']>,
+	encode: (part: string) => string,
+): string {
+	const parts: string[] = [];
+	let start = -1;
+	let from = 0;
+	for (let i = 0; i < template.length; i++) {
+		const char = template[i];
+		if (char === '{' && start < 0) start = i;
+		else if (char === '}' && start >= 0) {
+			const name = template.slice(start + 1, i);
+			if (Object.prototype.hasOwnProperty.call(params, name)) {
+				parts.push(template.slice(from, start), encode(String(params[name])));
+				from = i + 1;
 			}
-			return substring;
-		});
+			start = -1;
+		} else if (
+			char === '\n' ||
+			char === '\r' ||
+			char === '\u2028' ||
+			char === '\u2029'
+		) {
+			start = -1;
+		}
+	}
+	parts.push(template.slice(from));
+	return parts.join('');
+}
+
+const getUrl = (config: OpenAPIConfig, options: ApiRequestOptions): string => {
+	const template = options.url.replace('{api-version}', config.VERSION);
+	const path = options.path
+		? expandPath(template, options.path, config.ENCODE_PATH || encodeURI)
+		: template;
 
 	const baseUrl = config.BASE.endsWith('/')
 		? config.BASE.slice(0, -1)
@@ -283,6 +308,13 @@ const getResponseBody = async (
 		};
 	}
 	if (response.status !== 204) {
+		if (options?.requireJsonResponse && response.ok) {
+			try {
+				return await response.json();
+			} catch {
+				throw new Error('Expected a valid JSON response');
+			}
+		}
 		// A file is kept as bytes: reading it as text replaces every byte that
 		// is not valid UTF-8. An error is still parsed below for its message.
 		if (options?.responseType === 'binary' && response.ok) {
@@ -515,7 +547,9 @@ export const request = <T>(
 				catchErrorCodes(
 					options,
 					result,
-					undefined,
+					response.status >= 500
+						? extractRateLimitInfo(response, rateLimitConfig)
+						: undefined,
 					response.ok ? [] : credentialValues(headers, options, url),
 				);
 

@@ -59,3 +59,70 @@ describe('request with responseHeader', () => {
 		await expect(call).rejects.toMatchObject({ body, message });
 	});
 });
+
+it('expands repeated path parameters while preserving literal and unknown segments', async () => {
+	reply(200, {});
+	await request(
+		{ ...config, ENCODE_PATH: encodeURIComponent },
+		{
+			method: 'GET',
+			url: '/{api-version}/{id}/{id}/{unknown}/{unfinished',
+			path: { id: 'a/b' },
+		},
+	);
+	expect(jest.mocked(globalThis.fetch).mock.calls.at(-1)?.[0]).toBe(
+		'https://api.example.com/1/a%2Fb/a%2Fb/{unknown}/{unfinished',
+	);
+	jest.restoreAllMocks();
+});
+
+it('keeps Retry-After on a 503 without replaying the failed request', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response('{}', {
+				status: 503,
+				headers: { 'content-type': 'application/json', 'retry-after': '45' },
+			}),
+		);
+	try {
+		await expect(
+			request(config, { method: 'POST', url: '/example' }),
+		).rejects.toMatchObject({ status: 503, retryAfter: 45000 });
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	} finally {
+		jest.restoreAllMocks();
+	}
+});
+
+it('distinguishes a successful 204 deletion from an invalid JSON body', async () => {
+	const options = {
+		method: 'DELETE',
+		url: '/resource',
+		requireJsonResponse: true,
+	} as const;
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(
+			new Response('{', {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response('{"ok":true}', {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			}),
+		);
+	try {
+		await expect(request(config, options)).resolves.toBeUndefined();
+		await expect(request(config, options)).rejects.toThrow(
+			'Expected a valid JSON response',
+		);
+		await expect(request(config, options)).resolves.toEqual({ ok: true });
+	} finally {
+		jest.restoreAllMocks();
+	}
+});
