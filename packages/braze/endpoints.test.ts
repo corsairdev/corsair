@@ -450,3 +450,30 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('exposes the next catalog cursor from the Link header', async () => {
+	const list = brazeEndpointsNested.catalogItems.list;
+	const first = { items: [{ id: 'sku-1', title: 'Mug' }], message: 'success' };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(first, {
+				headers: {
+					Link: '<https://rest.iad-01.braze.com/catalogs/products/items?cursor=page%2B2>; rel="next"',
+				},
+			}),
+		)
+		.mockResolvedValueOnce(Response.json({ items: [], message: 'success' }));
+	const page = await list(ctx(), { catalog_name: 'products' });
+	expect(page).toEqual({ ...first, nextCursor: 'page+2' });
+	await expect(
+		list(ctx(), {
+			catalog_name: 'products',
+			cursor: page.nextCursor ?? undefined,
+		}),
+	).resolves.toMatchObject({ items: [], nextCursor: null });
+	expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
+		'https://rest.iad-01.braze.com/catalogs/products/items',
+		'https://rest.iad-01.braze.com/catalogs/products/items?cursor=page%2B2',
+	]);
+});

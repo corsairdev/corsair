@@ -293,6 +293,25 @@ export function nextCursorFrom(
 	return value;
 }
 
+function catalogNextCursor(link: string | null): string | null {
+	if (!link) return null;
+	const links = [...link.matchAll(/<([^>]+)>([^<]*)/g)];
+	const next = links.find((match) =>
+		/;\s*rel="?next"?(?:\s*[,;]|\s*$)/i.test(match[2] ?? ''),
+	);
+	const target =
+		next?.[1] ??
+		(links.length === 1 && !/;\s*rel=/i.test(links[0]?.[2] ?? '')
+			? links[0]?.[1]
+			: undefined);
+	if (!target) return null;
+	return (
+		URL.parse(target, 'https://rest.iad-01.braze.com')?.searchParams.get(
+			'cursor',
+		) ?? null
+	);
+}
+
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
@@ -439,6 +458,14 @@ export function createBrazeOperation<Id extends BrazeOperationId>(
 			// counting as a success.
 			decodeMaybeEmpty(id, await makeBrazeRequest(ctx, request));
 			response = { success: true };
+		} else if (id === 'catalogItems.list') {
+			const page = await makeBrazeHeaderPagedRequest(ctx, request, 'link');
+			response =
+				typeof page.body === 'object' &&
+				page.body !== null &&
+				!Array.isArray(page.body)
+					? { ...page.body, nextCursor: catalogNextCursor(page.header) }
+					: page.body;
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;
 			const page = await makeBrazeHeaderPagedRequest(

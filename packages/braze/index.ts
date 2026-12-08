@@ -11,7 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { tryGetStoredKey } from './client';
+import { brazeCallBaseUrl, tryGetStoredKey } from './client';
 import {
 	brazeEndpointSchemas,
 	brazeEndpointsNested,
@@ -50,7 +50,7 @@ export type BrazePluginOptions = {
 
 /** One API key per connected account, sent in the `Authorization` header. */
 export const brazeAuthConfig = {
-	api_key: { account: ['app_group_id'] },
+	api_key: { account: ['app_group_id', 'api_domain'] },
 } as const satisfies PluginAuthConfig;
 
 export type BrazeContext = CorsairPluginContext<
@@ -135,7 +135,10 @@ export function braze<const T extends BrazePluginOptions>(
 				DEFAULT: callerDefault || builtInDefault,
 			};
 		})(),
-		keyBuilder: async (ctx: BrazeKeyBuilderContext, source) => {
+		keyBuilder: async (
+			ctx: BrazeKeyBuilderContext & { [brazeCallBaseUrl]?: string },
+			source,
+		) => {
 			if (source === 'webhook') {
 				const secret =
 					ctx.tenantId === 'default' && options.webhookSecret
@@ -144,11 +147,15 @@ export function braze<const T extends BrazePluginOptions>(
 				if (!secret) throw new AuthMissingError('braze', 'webhook_signature');
 				return secret;
 			}
-			if (options.key) return options.key;
+			if (options.key && ctx.tenantId === 'default') return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			const [storedKey, apiDomain] = await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key()),
+				tryGetStoredKey(() => ctx.keys?.get_api_domain?.()),
+			]);
 			if (!storedKey) throw new AuthMissingError('braze', 'api_key');
+			ctx[brazeCallBaseUrl] = apiDomain?.trim() || undefined;
 			return storedKey;
 		},
 	} satisfies InternalBrazePlugin;

@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { baseUrlOf } from './client';
 import { brazeOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { braze } from './index';
@@ -38,15 +39,15 @@ describe('braze plugin', () => {
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({
-			api_key: { account: ['app_group_id'] },
+			api_key: { account: ['app_group_id', 'api_domain'] },
 		});
 	});
 
 	it('prefers the key from options', async () => {
 		const plugin = braze({ key: 'from-options' });
-		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
-			'from-options',
-		);
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+		).resolves.toBe('from-options');
 	});
 
 	it('reads the stored key', async () => {
@@ -57,6 +58,25 @@ describe('braze plugin', () => {
 				'endpoint',
 			),
 		).resolves.toBe('stored');
+	});
+
+	it('uses a non-default tenant credential with its stored instance', async () => {
+		const plugin = braze({
+			key: 'operator-fixture',
+			baseUrl: 'https://rest.iad-01.braze.com',
+		});
+		const tenant = {
+			tenantId: 'workspace-eu',
+			keys: {
+				get_api_key: async () => 'eu-fixture',
+				get_api_domain: async () => 'https://rest.fra-01.braze.eu',
+			},
+		};
+		const key = await keyBuilderOf(plugin)(tenant, 'endpoint');
+		expect(key).toBe('eu-fixture');
+		expect(baseUrlOf({ ...tenant, key, options: plugin.options ?? {} })).toBe(
+			'https://rest.fra-01.braze.eu',
+		);
 	});
 
 	it('asks for a connection when no key is stored', async () => {

@@ -1039,7 +1039,8 @@ export const brazeEndpointMeta = {
 		description: 'Export user profile by segment.',
 	},
 	'users.identify': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'## Case sensitivity The `alias_name` field is case-sensitive.',
 	},

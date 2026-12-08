@@ -509,6 +509,7 @@ export type BrazeBraze144UserAttributesInput = {
 	subscription_groups?: Array<BrazeBraze144SubscriptionGroupInput>;
 	facebook?: BrazeBraze144FacebookProfileInput;
 	twitter?: BrazeBraze144TwitterProfileInput;
+	[key: string]: BrazeJsonValue | undefined;
 };
 
 /** See [user attributes object]({{site.baseurl}}/api/objects_filters/user_attributes_object). */
@@ -518,6 +519,7 @@ export type BrazeBraze145TrackAttributesObjectInput = {
 	braze_id?: string;
 	email?: string;
 	phone?: string;
+	[key: string]: BrazeJsonValue | undefined;
 };
 
 /** See [events object]({{site.baseurl}}/api/objects_filters/event_object). */
@@ -531,6 +533,7 @@ export type BrazeBraze145TrackEventObjectInput = {
 	name: string;
 	time: string;
 	properties?: Record<string, BrazeJsonValue>;
+	[key: string]: BrazeJsonValue | undefined;
 };
 
 /** See [purchases object]({{site.baseurl}}/api/objects_filters/purchase_object). */
@@ -547,6 +550,7 @@ export type BrazeBraze145TrackPurchaseObjectInput = {
 	quantity?: number;
 	time: string;
 	properties?: Record<string, BrazeJsonValue>;
+	[key: string]: BrazeJsonValue | undefined;
 };
 
 export type BrazeBraze145UserAliasInput = {
@@ -560,6 +564,7 @@ export type BrazeBraze146TrackSyncObjectInput = {
 	braze_id?: string;
 	email?: string;
 	phone?: string;
+	[key: string]: BrazeJsonValue | undefined;
 };
 
 export type BrazeBraze146UserAliasInput = {
@@ -891,18 +896,21 @@ export type BrazeBraze46UserIdentifierInput =
 export type BrazeBraze4CatalogItemInput = {
 	/** The item ID. Item IDs must be of type string. Item IDs can't be more than 250 characters. Item IDs can only include letters, numbers, hyphens, and underscores. */
 	id: string;
+	[key: string]: BrazeJsonValue | undefined;
 };
 
 /** An item object. The item objects should contain all of the fields in the catalog. */
 export type BrazeBraze5CatalogItemInput = {
 	/** The item ID. Item IDs must be of type string. Item IDs can't be more than 250 characters. Item IDs can only include letters, numbers, hyphens, and underscores. */
 	id: string;
+	[key: string]: BrazeJsonValue | undefined;
 };
 
 /** An item object. Each object must have an ID. The item objects should contain fields that exist in the catalog. */
 export type BrazeBraze6CatalogItemInput = {
 	/** The item ID. Confirm that each item ID is a string. Character limit for each item ID is 250 characters. Supported characters for item ID names are letters, numbers, hyphens, and underscores. */
 	id: string;
+	[key: string]: BrazeJsonValue | undefined;
 };
 
 /** See [available messaging objects]({{site.baseurl}}/api/objects_filters/#messaging-objects). Include any of the following: - `apple_push` (optional, [apple push object]({{site.baseurl}}/api/objects_filters/messaging/apple_object/)) - `android_push` (optional, [android push… */
@@ -3770,6 +3778,8 @@ export type BrazeBraze9CatalogItemsDetailsBulkResponse = {
 	/** The catalog items on this page. Each call returns up to 50 items. */
 	items?: Array<BrazeBraze9CatalogItem> | null;
 	message?: string | null;
+	/** Pass this cursor to read the next page. Null on the last page. */
+	nextCursor?: string | null;
 };
 
 export type BrazeOperationInputs = {

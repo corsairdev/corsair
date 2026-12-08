@@ -40,7 +40,10 @@ export async function tryGetStoredKey(
 }
 
 /** What a call needs from the endpoint context. */
+export const brazeCallBaseUrl = Symbol('brazeCallBaseUrl');
+
 export type BrazeCallContext = {
+	[brazeCallBaseUrl]?: string;
 	key: string;
 	options: { baseUrl?: string };
 };
@@ -96,7 +99,7 @@ export type BrazeRequest = {
 
 /** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else Braze's own. */
 export function baseUrlOf(ctx: BrazeCallContext): string {
-	const configured = ctx.options.baseUrl?.trim();
+	const configured = ctx[brazeCallBaseUrl] ?? ctx.options.baseUrl?.trim();
 	if (!configured) return BRAZE_API_BASE;
 	const url = new URL(configured);
 	// The key travels in a header: plain http only to this machine (a local proxy).
