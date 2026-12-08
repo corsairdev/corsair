@@ -545,6 +545,7 @@ export const BaseProviders = [
 	'lob',
 	'logodev',
 	'lokalise',
+	'looker',
 	'lookerstudio',
 	'loomio',
 	'loops',
@@ -1557,6 +1558,7 @@ export const ProviderDisplayNames = {
 	lob: 'Lob',
 	logodev: 'Logo.dev',
 	lokalise: 'Lokalise',
+	looker: 'Looker',
 	lookerstudio: 'Looker Studio',
 	loomio: 'Loomio',
 	loops: 'Loops',
@@ -2576,6 +2578,7 @@ export type AllProviders =
 	| 'lob'
 	| 'logodev'
 	| 'lokalise'
+	| 'looker'
 	| 'lookerstudio'
 	| 'loomio'
 	| 'loops'
