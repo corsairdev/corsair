@@ -730,6 +730,7 @@ export const BaseProviders = [
 	'snowflake',
 	'sourcegraph',
 	'splitwise',
+	'splunk',
 	'spondyr',
 	'spoki',
 	'spotlightr',
@@ -1610,6 +1611,7 @@ export const ProviderDisplayNames = {
 	snowflake: 'Snowflake',
 	sourcegraph: 'Sourcegraph',
 	splitwise: 'Splitwise',
+	splunk: 'Splunk',
 	spondyr: 'Spondyr',
 	spoki: 'Spoki',
 	spotlightr: 'Spotlightr',
@@ -2497,6 +2499,7 @@ export type AllProviders =
 	| 'snowflake'
 	| 'sourcegraph'
 	| 'splitwise'
+	| 'splunk'
 	| 'spondyr'
 	| 'spoki'
 	| 'spotlightr'
