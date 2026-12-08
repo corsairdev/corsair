@@ -98,9 +98,6 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 	return `scrapingbee-${what}${extension ? `.${extension}` : ''}`;
 }
 
-/** Marks a 2xx that came back without a body. */
-const EMPTY = Symbol('empty');
-
 /**
  * Query values: lists repeat the key (or go out as one joined value where
  * the spec says `explode: false`), maps go out as `name[key]=value`.
@@ -137,6 +134,68 @@ function autoModeConflict(input: Record<string, unknown>): string | undefined {
 		}
 	}
 	return undefined;
+}
+
+/**
+ * True when a JSON query value holds NaN or Infinity, which JSON.stringify
+ * would send as null.
+ */
+// `unknown` because the value is a validated JSON map or list.
+function hasNonFiniteNumber(value: unknown, depth = 0): boolean {
+	if (typeof value === 'number') return !Number.isFinite(value);
+	// A cyclic value stops here; JSON.stringify then refuses it.
+	if (depth > 64 || typeof value !== 'object' || value === null) return false;
+	return Object.values(value).some((inner) =>
+		hasNonFiniteNumber(inner, depth + 1),
+	);
+}
+
+/**
+ * A forwarded body or header and each value inside it (form fields, JSON
+ * leaves, words), so an error that quotes one field back loses it too.
+ */
+function forwardedParts(text: string): string[] {
+	const parts = new Set<string>([text]);
+	for (const word of text.split(/\s+/)) parts.add(word);
+	try {
+		// `unknown` because the forwarded body is any JSON the caller wrote.
+		const visit = (value: unknown, depth: number): void => {
+			if (depth > 32) return;
+			if (typeof value === 'string' || typeof value === 'number') {
+				parts.add(String(value));
+			} else if (typeof value === 'object' && value !== null) {
+				for (const inner of Object.values(value)) visit(inner, depth + 1);
+			}
+		};
+		visit(JSON.parse(text), 0);
+	} catch {
+		for (const pair of text.split('&')) {
+			const raw = pair.slice(pair.indexOf('=') + 1);
+			parts.add(raw);
+			try {
+				parts.add(decodeURIComponent(raw.replace(/\+/g, ' ')));
+			} catch {
+				// Not percent-encoded: the raw value is already listed.
+			}
+		}
+	}
+	return [...parts].filter((part) => part.length >= 2);
+}
+
+/**
+ * Page text in the charset its Content-Type names (a windows-1252 page stays
+ * readable); UTF-8 when none is named or the label is unknown.
+ */
+function decodeText(bytes: Uint8Array, contentType: string | null | undefined) {
+	const label = /charset\s*=\s*"?([^";\s]+)/i.exec(contentType ?? '')?.[1];
+	if (label) {
+		try {
+			return new TextDecoder(label).decode(bytes);
+		} catch {
+			// An unknown label falls back to UTF-8.
+		}
+	}
+	return new TextDecoder().decode(bytes);
 }
 
 /** A numeric response header (`Spb-cost`), or null when it is missing or not a number. */
@@ -182,7 +241,8 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 		const headers: Record<string, string> = {};
 		let forwardedBody: string | undefined;
 		let forwardedType: string | undefined;
-		// Forwarded header values and body text, scrubbed from errors like the key.
+		// Forwarded header values and body text, and each value inside them,
+		// scrubbed from errors like the key.
 		const forwardedValues: string[] = [];
 		for (const field of fields) {
 			const value = valid[field.name];
@@ -195,6 +255,11 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 					break;
 				case 'jsonQuery':
 					// ScrapingBee takes JSON-valued parameters as stringified JSON.
+					if (hasNonFiniteNumber(value)) {
+						throw new Error(
+							`Invalid input for scrapingbee ${id}: ${field.name} holds NaN or Infinity, which JSON cannot carry`,
+						);
+					}
 					try {
 						query[field.wire] = JSON.stringify(value);
 					} catch {
@@ -209,12 +274,12 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 						value as Record<string, string>,
 					)) {
 						headers[`Spb-${name}`] = header;
-						forwardedValues.push(header);
+						forwardedValues.push(...forwardedParts(header));
 					}
 					break;
 				case 'bodyText':
 					forwardedBody = String(value);
-					forwardedValues.push(forwardedBody);
+					forwardedValues.push(...forwardedParts(forwardedBody));
 					break;
 				case 'bodyType':
 					forwardedType = String(value);
@@ -273,6 +338,13 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 				try {
 					body = { json: JSON.parse(text) };
 				} catch {
+					// json_response asks for ScrapingBee's own envelope: broken JSON there
+					// is an error, not a page.
+					if (String(query.json_response) === 'true') {
+						throw new Error(
+							`ScrapingBee ${id} sent a json_response answer that is not valid JSON`,
+						);
+					}
 					body = { text };
 				}
 			} else if (
@@ -281,7 +353,7 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 				type.endsWith('+xml') ||
 				type === 'application/javascript'
 			) {
-				body = { text: new TextDecoder().decode(page.bytes) };
+				body = { text: decodeText(page.bytes, contentType) };
 			} else {
 				body = {
 					file: toFileOutput(page.bytes, contentType, {
@@ -312,7 +384,7 @@ export function createScrapingbeeOperation<Id extends ScrapingbeeOperationId>(
 			if (result === undefined) {
 				throw new Error(`ScrapingBee ${id} answered without a valid JSON body`);
 			}
-			response = result === EMPTY ? { success: true } : result;
+			response = result;
 		}
 
 		// The output schema is built from the documented response; a body that

@@ -937,7 +937,18 @@ export type ScrapingbeeOperationOutputs = {
 		product_id?: ScrapingbeeJsonValue | null;
 		title?: ScrapingbeeJsonValue | null;
 		description?: ScrapingbeeJsonValue | null;
-		price?: ScrapingbeeJsonValue | null;
+		/** The price: a number (as live answers send it) or the documented object with current, original, currency and discount_percentage. */
+		price?:
+			| (
+					| number
+					| {
+							current?: number | null;
+							original?: number | null;
+							currency?: string | null;
+							discount_percentage?: number | null;
+					  }
+			  )
+			| null;
 		availability?: {
 			in_stock?: ScrapingbeeJsonValue | null;
 			quantity?: ScrapingbeeJsonValue | null;

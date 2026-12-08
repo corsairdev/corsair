@@ -544,6 +544,108 @@ it('refuses extract_rules that are not JSON before any request', async () => {
 	expect(fetchSpy).not.toHaveBeenCalled();
 });
 
+it('refuses JSON rules holding NaN or Infinity before any request', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
+	await expect(
+		api.web.scrape({
+			url: 'https://www.scrapingbee.com/',
+			ai_extract_rules: { price: { type: 'number', max: Infinity } },
+		}),
+	).rejects.toThrow(
+		'Invalid input for scrapingbee web.scrape: ai_extract_rules holds NaN or Infinity',
+	);
+	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+it('scrubs one forwarded field value quoted alone in an error', async () => {
+	respond(
+		Response.json(
+			{ message: 'Invalid PIN: 9931 for Taylor (token target-token-4821)' },
+			{ status: 400 },
+		),
+	);
+	const error = await rejection(
+		api.web.post({
+			url: 'https://httpbin.org/anything',
+			data: 'name=Taylor&pin=9931',
+			headers: { Authorization: 'Bearer target-token-4821' },
+		}),
+	);
+	const shown = `${error.message} ${JSON.stringify(error.body ?? null)}`;
+	expect(shown).toContain('Invalid PIN');
+	expect(shown).not.toContain('9931');
+	expect(shown).not.toContain('Taylor');
+	expect(shown).not.toContain('target-token-4821');
+});
+
+it('scrubs coordinates quoted back in an error, numbers included', async () => {
+	respond(
+		Response.json(
+			{
+				message: 'latitude 40.7128 is out of range',
+				detail: { latitude: 40.7128, longitude: -74.006 },
+			},
+			{ status: 400 },
+		),
+	);
+	const error = await rejection(
+		api.google.search({
+			search: 'pizza',
+			latitude: 40.7128,
+			longitude: -74.006,
+		}),
+	);
+	const shown = `${error.message} ${JSON.stringify(error.body ?? null)}`;
+	expect(shown).toContain('is out of range');
+	expect(shown).not.toContain('40.7128');
+	expect(shown).not.toContain('-74.006');
+});
+
+it('raises a json_response answer that is not valid JSON instead of returning text', async () => {
+	respond(
+		new Response('{"body": "<html><head>', {
+			headers: { 'Content-Type': 'application/json' },
+		}),
+	);
+	await expect(
+		api.web.scrape({
+			url: 'https://www.scrapingbee.com/',
+			json_response: true,
+		}),
+	).rejects.toThrow(
+		'ScrapingBee web.scrape sent a json_response answer that is not valid JSON',
+	);
+});
+
+// 0xE9 is "é" in windows-1252; decoding it as UTF-8 would give U+FFFD.
+it('decodes a page in the charset its Content-Type names', async () => {
+	respond(
+		new Response(new Uint8Array([0x63, 0x61, 0x66, 0xe9]), {
+			headers: {
+				'Content-Type': 'text/html; charset=windows-1252',
+				...spb(1, 200, 'https://www.scrapingbee.com/'),
+			},
+		}),
+	);
+	const page = await api.web.scrape({ url: 'https://www.scrapingbee.com/' });
+	expect(page).toMatchObject({ text: 'café' });
+});
+
+it('refuses an ASIN that is not 10 letters or digits before any request', async () => {
+	const fetchSpy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('no request expected'));
+	await expect(api.amazon.getProduct({ query: 'x' })).rejects.toThrow(
+		'Invalid input',
+	);
+	await expect(api.amazon.getPricing({ asin: 'B0DPDRNSX' })).rejects.toThrow(
+		'Invalid input',
+	);
+	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
 it('rejects an unknown input field before any request', async () => {
 	const fetchSpy = jest
 		.spyOn(globalThis, 'fetch')
@@ -685,4 +787,11 @@ it('parses the documented Walmart product example', async () => {
 	await expect(
 		api.walmart.getProduct({ product_id: '5491199371' }),
 	).resolves.toEqual(body);
+});
+
+it('refuses a Walmart price that is neither a number nor the price object', async () => {
+	respond(Response.json({ product_id: '14822456361', price: true }));
+	await expect(
+		api.walmart.getProduct({ product_id: '14822456361' }),
+	).rejects.toThrow('price');
 });

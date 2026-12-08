@@ -63,18 +63,13 @@ export type ScrapingbeeRequest = {
 	// `unknown` because query values are validated scalars or lists.
 	query?: Record<string, unknown>;
 	headers?: Record<string, string>;
-	/** A JSON value, a multipart or URL-encoded form, or raw bytes. */
+	/** A JSON value. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	/** The content type of a raw body. */
-	mediaType?: string;
-	/** `binary`: the success comes back as `{ bytes, contentType }`. */
-	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
 	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys). Scrubbed from error bodies like the
-	 * values sent.
+	 * (metadata keys), scrubbed from error bodies like the values sent.
 	 */
 	sensitive?: string[];
 };
@@ -107,7 +102,6 @@ export const SCRAPINGBEE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 };
 
 function mediaTypeFor(options: ScrapingbeeRequest): string | undefined {
-	if (options.mediaType) return options.mediaType;
 	const body = options.body;
 	if (body === undefined) return undefined;
 	// A Blob carries its own type; core sends it as is.
@@ -136,7 +130,6 @@ export async function makeScrapingbeeRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
 		return await request<unknown>(config, requestOptions, {
@@ -276,7 +269,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$|^lat$|^lng$|^lon$|latitude|longitude/i;
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -346,6 +339,11 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				: text.split(item.text).join(REDACTED);
 		}
 		return text;
+	}
+	// A number the call sent (a coordinate) quoted back as a JSON number.
+	if (typeof value === 'number') {
+		const text = String(value);
+		return sent.some((item) => item.text === text) ? REDACTED : value;
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
