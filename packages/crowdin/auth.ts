@@ -18,15 +18,18 @@ export async function storedOrganization(keys?: CrowdinStoredKeys) {
 export async function resolveCrowdinTarget(
 	ctx: {
 		key: string;
+		tenantId?: string;
 		options: CrowdinAuthOptions;
 		keys?: CrowdinStoredKeys;
 		[crowdinCallOrganization]?: string;
 	},
 	_host?: string,
 ) {
+	const options: typeof ctx.options =
+		ctx.tenantId === undefined || ctx.tenantId === 'default' ? ctx.options : {};
 	const organization =
 		ctx[crowdinCallOrganization] ??
-		ctx.options.organization ??
+		options.organization ??
 		(await storedOrganization(ctx.keys));
 	if (
 		organization &&

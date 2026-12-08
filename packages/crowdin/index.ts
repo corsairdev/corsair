@@ -149,8 +149,10 @@ export function crowdin<const T extends CrowdinPluginOptions>(
 			ctx: CrowdinKeyBuilderContext & { [crowdinCallOrganization]?: string },
 			source,
 		) => {
+			const tenantOptions: CrowdinPluginOptions =
+				ctx.tenantId === undefined || ctx.tenantId === 'default' ? options : {};
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (tenantOptions.webhookSecret) return tenantOptions.webhookSecret;
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
@@ -159,14 +161,14 @@ export function crowdin<const T extends CrowdinPluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) {
+			if (tenantOptions.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveCrowdinTarget({
-					key: options.key,
-					options,
+					key: tenantOptions.key,
+					options: tenantOptions,
 					keys: ctx.keys,
 				});
-				return options.key;
+				return tenantOptions.key;
 			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
@@ -177,7 +179,7 @@ export function crowdin<const T extends CrowdinPluginOptions>(
 			]);
 			if (!storedKey) throw new AuthMissingError('crowdin', 'api_key');
 			const organization = stored ?? '';
-			checkCrowdinStoredPairing(options, organization);
+			checkCrowdinStoredPairing(tenantOptions, organization);
 			await resolveCrowdinTarget({ key: storedKey, options: { organization } });
 			ctx[crowdinCallOrganization] = organization;
 			return storedKey;

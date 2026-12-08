@@ -72,10 +72,8 @@ export const crowdinEndpointsNested = {
 		},
 		creditsTransactionsExports: {
 			create: op('applications.creditsTransactionsExports.create'),
+			download: op('applications.creditsTransactionsExports.download'),
 			get: op('applications.creditsTransactionsExports.get'),
-		},
-		creditsTransactionsExportsDownload: {
-			get: op('applications.creditsTransactionsExportsDownload.get'),
 		},
 		creditsUsage: {
 			get: op('applications.creditsUsage.get'),
@@ -87,12 +85,10 @@ export const crowdinEndpointsNested = {
 		installations: {
 			create: op('applications.installations.create'),
 			delete: op('applications.installations.delete'),
+			download: op('applications.installations.download'),
 			get: op('applications.installations.get'),
 			list: op('applications.installations.list'),
 			update: op('applications.installations.update'),
-		},
-		installationsDownload: {
-			get: op('applications.installationsDownload.get'),
 		},
 		installationsUpdate: {
 			create: op('applications.installationsUpdate.create'),
@@ -147,10 +143,8 @@ export const crowdinEndpointsNested = {
 		delete: op('glossaries.delete'),
 		exports: {
 			create: op('glossaries.exports.create'),
+			download: op('glossaries.exports.download'),
 			get: op('glossaries.exports.get'),
-		},
-		exportsDownload: {
-			get: op('glossaries.exportsDownload.get'),
 		},
 		get: op('glossaries.get'),
 		imports: {
@@ -264,10 +258,8 @@ export const crowdinEndpointsNested = {
 		},
 		bundlesExports: {
 			create: op('projects.bundlesExports.create'),
+			download: op('projects.bundlesExports.download'),
 			get: op('projects.bundlesExports.get'),
-		},
-		bundlesExportsDownload: {
-			get: op('projects.bundlesExportsDownload.get'),
 		},
 		bundlesFiles: {
 			get: op('projects.bundlesFiles.get'),
@@ -341,22 +333,18 @@ export const crowdinEndpointsNested = {
 		files: {
 			create: op('projects.files.create'),
 			delete: op('projects.files.delete'),
+			download: op('projects.files.download'),
 			get: op('projects.files.get'),
 			list: op('projects.files.list'),
+			preview: op('projects.files.preview'),
 			replace: op('projects.files.replace'),
 			update: op('projects.files.update'),
-		},
-		filesDownload: {
-			get: op('projects.filesDownload.get'),
 		},
 		filesJobs: {
 			get: op('projects.filesJobs.get'),
 		},
 		filesLanguagesProgress: {
 			get: op('projects.filesLanguagesProgress.get'),
-		},
-		filesPreview: {
-			get: op('projects.filesPreview.get'),
 		},
 		filesReferences: {
 			create: op('projects.filesReferences.create'),
@@ -434,10 +422,8 @@ export const crowdinEndpointsNested = {
 		},
 		reports: {
 			create: op('projects.reports.create'),
+			download: op('projects.reports.download'),
 			get: op('projects.reports.get'),
-		},
-		reportsDownload: {
-			get: op('projects.reportsDownload.get'),
 		},
 		reportsSettingsTemplates: {
 			create: op('projects.reportsSettingsTemplates.create'),
@@ -539,14 +525,12 @@ export const crowdinEndpointsNested = {
 		translationsBuilds: {
 			create: op('projects.translationsBuilds.create'),
 			delete: op('projects.translationsBuilds.delete'),
+			download: op('projects.translationsBuilds.download'),
 			get: op('projects.translationsBuilds.get'),
 			list: op('projects.translationsBuilds.list'),
 		},
 		translationsBuildsDirectories: {
 			create: op('projects.translationsBuildsDirectories.create'),
-		},
-		translationsBuildsDownload: {
-			get: op('projects.translationsBuildsDownload.get'),
 		},
 		translationsBuildsFiles: {
 			create: op('projects.translationsBuildsFiles.create'),
@@ -627,10 +611,8 @@ export const crowdinEndpointsNested = {
 		delete: op('tms.delete'),
 		exports: {
 			create: op('tms.exports.create'),
+			download: op('tms.exports.download'),
 			get: op('tms.exports.get'),
-		},
-		exportsDownload: {
-			get: op('tms.exportsDownload.get'),
 		},
 		get: op('tms.get'),
 		imports: {
@@ -664,10 +646,8 @@ export const crowdinEndpointsNested = {
 		aiFileTranslations: {
 			create: op('users.aiFileTranslations.create'),
 			delete: op('users.aiFileTranslations.delete'),
+			download: op('users.aiFileTranslations.download'),
 			get: op('users.aiFileTranslations.get'),
-		},
-		aiFileTranslationsDownload: {
-			get: op('users.aiFileTranslationsDownload.get'),
 		},
 		aiFileTranslationsTranslations: {
 			get: op('users.aiFileTranslationsTranslations.get'),
@@ -685,17 +665,13 @@ export const crowdinEndpointsNested = {
 		aiPromptsCompletions: {
 			create: op('users.aiPromptsCompletions.create'),
 			delete: op('users.aiPromptsCompletions.delete'),
+			download: op('users.aiPromptsCompletions.download'),
 			get: op('users.aiPromptsCompletions.get'),
-		},
-		aiPromptsCompletionsDownload: {
-			get: op('users.aiPromptsCompletionsDownload.get'),
 		},
 		aiPromptsFineTuningDatasets: {
 			create: op('users.aiPromptsFineTuningDatasets.create'),
+			download: op('users.aiPromptsFineTuningDatasets.download'),
 			get: op('users.aiPromptsFineTuningDatasets.get'),
-		},
-		aiPromptsFineTuningDatasetsDownload: {
-			get: op('users.aiPromptsFineTuningDatasetsDownload.get'),
 		},
 		aiPromptsFineTuningJobs: {
 			create: op('users.aiPromptsFineTuningJobs.create'),
@@ -728,20 +704,16 @@ export const crowdinEndpointsNested = {
 		},
 		aiReports: {
 			create: op('users.aiReports.create'),
+			download: op('users.aiReports.download'),
 			get: op('users.aiReports.get'),
-		},
-		aiReportsDownload: {
-			get: op('users.aiReportsDownload.get'),
 		},
 		aiRequestLogs: {
 			list: op('users.aiRequestLogs.list'),
 		},
 		aiRequestLogsExports: {
 			create: op('users.aiRequestLogsExports.create'),
+			download: op('users.aiRequestLogsExports.download'),
 			get: op('users.aiRequestLogsExports.get'),
-		},
-		aiRequestLogsExportsDownload: {
-			get: op('users.aiRequestLogsExportsDownload.get'),
 		},
 		aiSettings: {
 			get: op('users.aiSettings.get'),
@@ -768,10 +740,8 @@ export const crowdinEndpointsNested = {
 		},
 		reportsArchivesExports: {
 			create: op('users.reportsArchivesExports.create'),
+			download: op('users.reportsArchivesExports.download'),
 			get: op('users.reportsArchivesExports.get'),
-		},
-		reportsArchivesExportsDownload: {
-			get: op('users.reportsArchivesExportsDownload.get'),
 		},
 		reportsSettingsTemplates: {
 			create: op('users.reportsSettingsTemplates.create'),
@@ -887,8 +857,8 @@ export const crowdinEndpointSchemas = {
 	'applications.creditsTransactionsExports.get': crowdinSchemaEntry(
 		'applications.creditsTransactionsExports.get',
 	),
-	'applications.creditsTransactionsExportsDownload.get': crowdinSchemaEntry(
-		'applications.creditsTransactionsExportsDownload.get',
+	'applications.creditsTransactionsExports.download': crowdinSchemaEntry(
+		'applications.creditsTransactionsExports.download',
 	),
 	'applications.creditsUsage.get': crowdinSchemaEntry(
 		'applications.creditsUsage.get',
@@ -914,8 +884,8 @@ export const crowdinEndpointSchemas = {
 	'applications.installations.update': crowdinSchemaEntry(
 		'applications.installations.update',
 	),
-	'applications.installationsDownload.get': crowdinSchemaEntry(
-		'applications.installationsDownload.get',
+	'applications.installations.download': crowdinSchemaEntry(
+		'applications.installations.download',
 	),
 	'applications.installationsUpdate.create': crowdinSchemaEntry(
 		'applications.installationsUpdate.create',
@@ -962,8 +932,8 @@ export const crowdinEndpointSchemas = {
 	'glossaries.delete': crowdinSchemaEntry('glossaries.delete'),
 	'glossaries.exports.create': crowdinSchemaEntry('glossaries.exports.create'),
 	'glossaries.exports.get': crowdinSchemaEntry('glossaries.exports.get'),
-	'glossaries.exportsDownload.get': crowdinSchemaEntry(
-		'glossaries.exportsDownload.get',
+	'glossaries.exports.download': crowdinSchemaEntry(
+		'glossaries.exports.download',
 	),
 	'glossaries.get': crowdinSchemaEntry('glossaries.get'),
 	'glossaries.imports.create': crowdinSchemaEntry('glossaries.imports.create'),
@@ -1069,8 +1039,8 @@ export const crowdinEndpointSchemas = {
 	'projects.bundlesExports.get': crowdinSchemaEntry(
 		'projects.bundlesExports.get',
 	),
-	'projects.bundlesExportsDownload.get': crowdinSchemaEntry(
-		'projects.bundlesExportsDownload.get',
+	'projects.bundlesExports.download': crowdinSchemaEntry(
+		'projects.bundlesExports.download',
 	),
 	'projects.bundlesFiles.get': crowdinSchemaEntry('projects.bundlesFiles.get'),
 	'projects.comments.create': crowdinSchemaEntry('projects.comments.create'),
@@ -1183,14 +1153,12 @@ export const crowdinEndpointSchemas = {
 	'projects.files.list': crowdinSchemaEntry('projects.files.list'),
 	'projects.files.replace': crowdinSchemaEntry('projects.files.replace'),
 	'projects.files.update': crowdinSchemaEntry('projects.files.update'),
-	'projects.filesDownload.get': crowdinSchemaEntry(
-		'projects.filesDownload.get',
-	),
+	'projects.files.download': crowdinSchemaEntry('projects.files.download'),
 	'projects.filesJobs.get': crowdinSchemaEntry('projects.filesJobs.get'),
 	'projects.filesLanguagesProgress.get': crowdinSchemaEntry(
 		'projects.filesLanguagesProgress.get',
 	),
-	'projects.filesPreview.get': crowdinSchemaEntry('projects.filesPreview.get'),
+	'projects.files.preview': crowdinSchemaEntry('projects.files.preview'),
 	'projects.filesReferences.create': crowdinSchemaEntry(
 		'projects.filesReferences.create',
 	),
@@ -1285,9 +1253,7 @@ export const crowdinEndpointSchemas = {
 	),
 	'projects.reports.create': crowdinSchemaEntry('projects.reports.create'),
 	'projects.reports.get': crowdinSchemaEntry('projects.reports.get'),
-	'projects.reportsDownload.get': crowdinSchemaEntry(
-		'projects.reportsDownload.get',
-	),
+	'projects.reports.download': crowdinSchemaEntry('projects.reports.download'),
 	'projects.reportsSettingsTemplates.create': crowdinSchemaEntry(
 		'projects.reportsSettingsTemplates.create',
 	),
@@ -1466,8 +1432,8 @@ export const crowdinEndpointSchemas = {
 	'projects.translationsBuildsDirectories.create': crowdinSchemaEntry(
 		'projects.translationsBuildsDirectories.create',
 	),
-	'projects.translationsBuildsDownload.get': crowdinSchemaEntry(
-		'projects.translationsBuildsDownload.get',
+	'projects.translationsBuilds.download': crowdinSchemaEntry(
+		'projects.translationsBuilds.download',
 	),
 	'projects.translationsBuildsFiles.create': crowdinSchemaEntry(
 		'projects.translationsBuildsFiles.create',
@@ -1548,7 +1514,7 @@ export const crowdinEndpointSchemas = {
 	'tms.delete': crowdinSchemaEntry('tms.delete'),
 	'tms.exports.create': crowdinSchemaEntry('tms.exports.create'),
 	'tms.exports.get': crowdinSchemaEntry('tms.exports.get'),
-	'tms.exportsDownload.get': crowdinSchemaEntry('tms.exportsDownload.get'),
+	'tms.exports.download': crowdinSchemaEntry('tms.exports.download'),
 	'tms.get': crowdinSchemaEntry('tms.get'),
 	'tms.imports.create': crowdinSchemaEntry('tms.imports.create'),
 	'tms.imports.get': crowdinSchemaEntry('tms.imports.get'),
@@ -1575,8 +1541,8 @@ export const crowdinEndpointSchemas = {
 	'users.aiFileTranslations.get': crowdinSchemaEntry(
 		'users.aiFileTranslations.get',
 	),
-	'users.aiFileTranslationsDownload.get': crowdinSchemaEntry(
-		'users.aiFileTranslationsDownload.get',
+	'users.aiFileTranslations.download': crowdinSchemaEntry(
+		'users.aiFileTranslations.download',
 	),
 	'users.aiFileTranslationsTranslations.get': crowdinSchemaEntry(
 		'users.aiFileTranslationsTranslations.get',
@@ -1598,8 +1564,8 @@ export const crowdinEndpointSchemas = {
 	'users.aiPromptsCompletions.get': crowdinSchemaEntry(
 		'users.aiPromptsCompletions.get',
 	),
-	'users.aiPromptsCompletionsDownload.get': crowdinSchemaEntry(
-		'users.aiPromptsCompletionsDownload.get',
+	'users.aiPromptsCompletions.download': crowdinSchemaEntry(
+		'users.aiPromptsCompletions.download',
 	),
 	'users.aiPromptsFineTuningDatasets.create': crowdinSchemaEntry(
 		'users.aiPromptsFineTuningDatasets.create',
@@ -1607,8 +1573,8 @@ export const crowdinEndpointSchemas = {
 	'users.aiPromptsFineTuningDatasets.get': crowdinSchemaEntry(
 		'users.aiPromptsFineTuningDatasets.get',
 	),
-	'users.aiPromptsFineTuningDatasetsDownload.get': crowdinSchemaEntry(
-		'users.aiPromptsFineTuningDatasetsDownload.get',
+	'users.aiPromptsFineTuningDatasets.download': crowdinSchemaEntry(
+		'users.aiPromptsFineTuningDatasets.download',
 	),
 	'users.aiPromptsFineTuningJobs.create': crowdinSchemaEntry(
 		'users.aiPromptsFineTuningJobs.create',
@@ -1653,9 +1619,7 @@ export const crowdinEndpointSchemas = {
 	),
 	'users.aiReports.create': crowdinSchemaEntry('users.aiReports.create'),
 	'users.aiReports.get': crowdinSchemaEntry('users.aiReports.get'),
-	'users.aiReportsDownload.get': crowdinSchemaEntry(
-		'users.aiReportsDownload.get',
-	),
+	'users.aiReports.download': crowdinSchemaEntry('users.aiReports.download'),
 	'users.aiRequestLogs.list': crowdinSchemaEntry('users.aiRequestLogs.list'),
 	'users.aiRequestLogsExports.create': crowdinSchemaEntry(
 		'users.aiRequestLogsExports.create',
@@ -1663,8 +1627,8 @@ export const crowdinEndpointSchemas = {
 	'users.aiRequestLogsExports.get': crowdinSchemaEntry(
 		'users.aiRequestLogsExports.get',
 	),
-	'users.aiRequestLogsExportsDownload.get': crowdinSchemaEntry(
-		'users.aiRequestLogsExportsDownload.get',
+	'users.aiRequestLogsExports.download': crowdinSchemaEntry(
+		'users.aiRequestLogsExports.download',
 	),
 	'users.aiSettings.get': crowdinSchemaEntry('users.aiSettings.get'),
 	'users.aiSettings.update': crowdinSchemaEntry('users.aiSettings.update'),
@@ -1699,8 +1663,8 @@ export const crowdinEndpointSchemas = {
 	'users.reportsArchivesExports.get': crowdinSchemaEntry(
 		'users.reportsArchivesExports.get',
 	),
-	'users.reportsArchivesExportsDownload.get': crowdinSchemaEntry(
-		'users.reportsArchivesExportsDownload.get',
+	'users.reportsArchivesExports.download': crowdinSchemaEntry(
+		'users.reportsArchivesExports.download',
 	),
 	'users.reportsSettingsTemplates.create': crowdinSchemaEntry(
 		'users.reportsSettingsTemplates.create',
@@ -1867,7 +1831,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Check Application Credit Transactions Export Status.',
 	},
-	'applications.creditsTransactionsExportsDownload.get': {
+	'applications.creditsTransactionsExports.download': {
 		riskLevel: 'read',
 		description: 'Download Application Credit Transactions Export.',
 	},
@@ -1904,7 +1868,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Edit Application Installation.',
 	},
-	'applications.installationsDownload.get': {
+	'applications.installations.download': {
 		riskLevel: 'read',
 		description: 'Download Application File.',
 	},
@@ -2014,7 +1978,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Check Glossary Export Status.',
 	},
-	'glossaries.exportsDownload.get': {
+	'glossaries.exports.download': {
 		riskLevel: 'read',
 		description:
 			'Download Glossary (GET /glossaries/{glossaryId}/exports/{exportId}/download).',
@@ -2129,11 +2093,11 @@ export const crowdinEndpointMeta = {
 		description: 'Add OAuth Client (POST /oauth-clients).',
 	},
 	'oauthClients.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'Get OAuth Client (GET /oauth-clients/{clientId}).',
 	},
 	'oauthClients.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: 'List OAuth Clients (GET /oauth-clients).',
 	},
 	'projects.advisorsChecks.create': {
@@ -2295,7 +2259,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Check Bundle Export Status.',
 	},
-	'projects.bundlesExportsDownload.get': {
+	'projects.bundlesExports.download': {
 		riskLevel: 'read',
 		description:
 			'Download Bundle (GET /projects/{projectId}/bundles/{bundleId}/exports/{exportId}/download).',
@@ -2515,7 +2479,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Edit File (PATCH /projects/{projectId}/files/{fileId}).',
 	},
-	'projects.filesDownload.get': {
+	'projects.files.download': {
 		riskLevel: 'read',
 		description:
 			'Download File (GET /projects/{projectId}/files/{fileId}/download).',
@@ -2529,7 +2493,7 @@ export const crowdinEndpointMeta = {
 		description:
 			'Get File Progress (GET /projects/{projectId}/files/{fileId}/languages/progress).',
 	},
-	'projects.filesPreview.get': {
+	'projects.files.preview': {
 		riskLevel: 'read',
 		description: 'Download File Preview.',
 	},
@@ -2722,7 +2686,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Check Report Generation Status.',
 	},
-	'projects.reportsDownload.get': {
+	'projects.reports.download': {
 		riskLevel: 'read',
 		description:
 			'Download Report (GET /projects/{projectId}/reports/{reportId}/download).',
@@ -3030,7 +2994,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Build Project Directory Translation.',
 	},
-	'projects.translationsBuildsDownload.get': {
+	'projects.translationsBuilds.download': {
 		riskLevel: 'read',
 		description: 'Download Project Translations.',
 	},
@@ -3216,7 +3180,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Check TM Export Status.',
 	},
-	'tms.exportsDownload.get': {
+	'tms.exports.download': {
 		riskLevel: 'read',
 		description: 'Download TM (GET /tms/{tmId}/exports/{exportId}/download).',
 	},
@@ -3303,7 +3267,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get File Translations Status.',
 	},
-	'users.aiFileTranslationsDownload.get': {
+	'users.aiFileTranslations.download': {
 		riskLevel: 'read',
 		description: 'Download Translated File.',
 	},
@@ -3352,7 +3316,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get AI Prompt Completion Status.',
 	},
-	'users.aiPromptsCompletionsDownload.get': {
+	'users.aiPromptsCompletions.download': {
 		riskLevel: 'read',
 		description: 'Download AI Prompt Completion.',
 	},
@@ -3364,7 +3328,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get AI Prompt Fine-Tuning Dataset Generation Status.',
 	},
-	'users.aiPromptsFineTuningDatasetsDownload.get': {
+	'users.aiPromptsFineTuningDatasets.download': {
 		riskLevel: 'read',
 		description: 'Download AI Prompt Fine-Tuning Dataset.',
 	},
@@ -3454,7 +3418,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Check AI Report Generation Status.',
 	},
-	'users.aiReportsDownload.get': {
+	'users.aiReports.download': {
 		riskLevel: 'read',
 		description:
 			'Download AI Report (GET /users/{userId}/ai/reports/{aiReportId}/download).',
@@ -3471,7 +3435,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Check AI Request Logs Export Status.',
 	},
-	'users.aiRequestLogsExportsDownload.get': {
+	'users.aiRequestLogsExports.download': {
 		riskLevel: 'read',
 		description: 'Download AI Request Logs Export.',
 	},
@@ -3542,7 +3506,7 @@ export const crowdinEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Check Report Archive Export Status.',
 	},
-	'users.reportsArchivesExportsDownload.get': {
+	'users.reportsArchivesExports.download': {
 		riskLevel: 'read',
 		description: 'Download Report Archive.',
 	},

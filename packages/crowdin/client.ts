@@ -42,6 +42,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type CrowdinCallContext = {
+	tenantId?: string;
 	key: string;
 	options: CrowdinAuthOptions;
 	keys?: CrowdinStoredKeys;

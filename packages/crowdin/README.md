@@ -41,17 +41,17 @@ pnpm add @corsair-dev/crowdin
 | `applications.creditsTransactions.get` | `crowdin.api.applications.creditsTransactions.get` | `read` | Get Application Credit Transaction. |
 | `applications.creditsTransactions.list` | `crowdin.api.applications.creditsTransactions.list` | `read` | List Application Credit Transactions. |
 | `applications.creditsTransactionsExports.create` | `crowdin.api.applications.creditsTransactionsExports.create` | `write` | Export Application Credit Transactions. |
+| `applications.creditsTransactionsExports.download` | `crowdin.api.applications.creditsTransactionsExports.download` | `read` | Download Application Credit Transactions Export. |
 | `applications.creditsTransactionsExports.get` | `crowdin.api.applications.creditsTransactionsExports.get` | `read` | Check Application Credit Transactions Export Status. |
-| `applications.creditsTransactionsExportsDownload.get` | `crowdin.api.applications.creditsTransactionsExportsDownload.get` | `read` | Download Application Credit Transactions Export. |
 | `applications.creditsUsage.get` | `crowdin.api.applications.creditsUsage.get` | `read` | Get Application Credit Usage. |
 | `applications.creditsUsageMembers.get` | `crowdin.api.applications.creditsUsageMembers.get` | `read` | Get Application Credit Usage Member. |
 | `applications.creditsUsageMembers.list` | `crowdin.api.applications.creditsUsageMembers.list` | `read` | List Application Credit Usage Members. |
 | `applications.installations.create` | `crowdin.api.applications.installations.create` | `write` | Install Application (POST /applications/installations). |
 | `applications.installations.delete` | `crowdin.api.applications.installations.delete` | `destructive` | Delete Application Installation. |
+| `applications.installations.download` | `crowdin.api.applications.installations.download` | `read` | Download Application File. |
 | `applications.installations.get` | `crowdin.api.applications.installations.get` | `read` | Get Application Installation. |
 | `applications.installations.list` | `crowdin.api.applications.installations.list` | `read` | List Application Installations. |
 | `applications.installations.update` | `crowdin.api.applications.installations.update` | `write` | Edit Application Installation. |
-| `applications.installationsDownload.get` | `crowdin.api.applications.installationsDownload.get` | `read` | Download Application File. |
 | `applications.installationsUpdate.create` | `crowdin.api.applications.installationsUpdate.create` | `write` | Apply Application Installation Update. |
 | `applications.installationsUpdate.get` | `crowdin.api.applications.installationsUpdate.get` | `read` | Get Application Installation Update. |
 | `applications.storageKvRecords.create` | `crowdin.api.applications.storageKvRecords.create` | `write` | Add Application KV Record. |
@@ -76,8 +76,8 @@ pnpm add @corsair-dev/crowdin
 | `glossaries.create` | `crowdin.api.glossaries.create` | `write` | Add Glossary (POST /glossaries). |
 | `glossaries.delete` | `crowdin.api.glossaries.delete` | `destructive` | Delete Glossary (DELETE /glossaries/{glossaryId}). |
 | `glossaries.exports.create` | `crowdin.api.glossaries.exports.create` | `write` | Export Glossary (POST /glossaries/{glossaryId}/exports). |
+| `glossaries.exports.download` | `crowdin.api.glossaries.exports.download` | `read` | Download Glossary (GET /glossaries/{glossaryId}/exports/{exportId}/download). |
 | `glossaries.exports.get` | `crowdin.api.glossaries.exports.get` | `read` | Check Glossary Export Status. |
-| `glossaries.exportsDownload.get` | `crowdin.api.glossaries.exportsDownload.get` | `read` | Download Glossary (GET /glossaries/{glossaryId}/exports/{exportId}/download). |
 | `glossaries.get` | `crowdin.api.glossaries.get` | `read` | Get Glossary (GET /glossaries/{glossaryId}). |
 | `glossaries.imports.create` | `crowdin.api.glossaries.imports.create` | `write` | Import Glossary (POST /glossaries/{glossaryId}/imports). |
 | `glossaries.imports.get` | `crowdin.api.glossaries.imports.get` | `read` | Check Glossary Import Status. |
@@ -104,8 +104,8 @@ pnpm add @corsair-dev/crowdin
 | `mts.translations.create` | `crowdin.api.mts.translations.create` | `write` | Translate via MT (POST /mts/{mtId}/translations). |
 | `notify.create` | `crowdin.api.notify.create` | `destructive` | Send Notification to Authenticated User. |
 | `oauthClients.create` | `crowdin.api.oauthClients.create` | `write` | Add OAuth Client (POST /oauth-clients). |
-| `oauthClients.get` | `crowdin.api.oauthClients.get` | `read` | Get OAuth Client (GET /oauth-clients/{clientId}). |
-| `oauthClients.list` | `crowdin.api.oauthClients.list` | `read` | List OAuth Clients (GET /oauth-clients). |
+| `oauthClients.get` | `crowdin.api.oauthClients.get` | `destructive` | Get OAuth Client (GET /oauth-clients/{clientId}). |
+| `oauthClients.list` | `crowdin.api.oauthClients.list` | `destructive` | List OAuth Clients (GET /oauth-clients). |
 | `projects.advisorsChecks.create` | `crowdin.api.projects.advisorsChecks.create` | `write` | Create Advisor Check. |
 | `projects.advisorsChecks.get` | `crowdin.api.projects.advisorsChecks.get` | `read` | Get Advisor Check Status. |
 | `projects.advisorsInsights.list` | `crowdin.api.projects.advisorsInsights.list` | `read` | List Advisor Insights. |
@@ -141,8 +141,8 @@ pnpm add @corsair-dev/crowdin
 | `projects.bundles.update` | `crowdin.api.projects.bundles.update` | `write` | Edit Bundle (PATCH /projects/{projectId}/bundles/{bundleId}). |
 | `projects.bundlesBranches.get` | `crowdin.api.projects.bundlesBranches.get` | `read` | Bundle List Branches. |
 | `projects.bundlesExports.create` | `crowdin.api.projects.bundlesExports.create` | `write` | Export Bundle (POST /projects/{projectId}/bundles/{bundleId}/exports). |
+| `projects.bundlesExports.download` | `crowdin.api.projects.bundlesExports.download` | `read` | Download Bundle (GET /projects/{projectId}/bundles/{bundleId}/exports/{exportId}/download). |
 | `projects.bundlesExports.get` | `crowdin.api.projects.bundlesExports.get` | `read` | Check Bundle Export Status. |
-| `projects.bundlesExportsDownload.get` | `crowdin.api.projects.bundlesExportsDownload.get` | `read` | Download Bundle (GET /projects/{projectId}/bundles/{bundleId}/exports/{exportId}/download). |
 | `projects.bundlesFiles.get` | `crowdin.api.projects.bundlesFiles.get` | `read` | Bundle List Files (GET /projects/{projectId}/bundles/{bundleId}/files). |
 | `projects.comments.create` | `crowdin.api.projects.comments.create` | `write` | Add String/Asset Comment. |
 | `projects.comments.delete` | `crowdin.api.projects.comments.delete` | `destructive` | Delete String/Asset Comment. |
@@ -188,14 +188,14 @@ pnpm add @corsair-dev/crowdin
 | `projects.fileFormatSettingsCustomSegmentations.get` | `crowdin.api.projects.fileFormatSettingsCustomSegmentations.get` | `read` | Download Project File Format Settings Custom Segmentation. |
 | `projects.files.create` | `crowdin.api.projects.files.create` | `write` | Add File (POST /projects/{projectId}/files). |
 | `projects.files.delete` | `crowdin.api.projects.files.delete` | `destructive` | Delete File (DELETE /projects/{projectId}/files/{fileId}). |
+| `projects.files.download` | `crowdin.api.projects.files.download` | `read` | Download File (GET /projects/{projectId}/files/{fileId}/download). |
 | `projects.files.get` | `crowdin.api.projects.files.get` | `read` | Get File (GET /projects/{projectId}/files/{fileId}). |
 | `projects.files.list` | `crowdin.api.projects.files.list` | `read` | List Files (GET /projects/{projectId}/files). |
+| `projects.files.preview` | `crowdin.api.projects.files.preview` | `read` | Download File Preview. |
 | `projects.files.replace` | `crowdin.api.projects.files.replace` | `write` | Update or Restore File. |
 | `projects.files.update` | `crowdin.api.projects.files.update` | `write` | Edit File (PATCH /projects/{projectId}/files/{fileId}). |
-| `projects.filesDownload.get` | `crowdin.api.projects.filesDownload.get` | `read` | Download File (GET /projects/{projectId}/files/{fileId}/download). |
 | `projects.filesJobs.get` | `crowdin.api.projects.filesJobs.get` | `read` | Check Delete File Job Status. |
 | `projects.filesLanguagesProgress.get` | `crowdin.api.projects.filesLanguagesProgress.get` | `read` | Get File Progress (GET /projects/{projectId}/files/{fileId}/languages/progress). |
-| `projects.filesPreview.get` | `crowdin.api.projects.filesPreview.get` | `read` | Download File Preview. |
 | `projects.filesReferences.create` | `crowdin.api.projects.filesReferences.create` | `write` | Add Asset Reference (POST /projects/{projectId}/files/{fileId}/references). |
 | `projects.filesReferences.delete` | `crowdin.api.projects.filesReferences.delete` | `destructive` | Delete Asset Reference. |
 | `projects.filesReferences.get` | `crowdin.api.projects.filesReferences.get` | `read` | Get Asset Reference (GET /projects/{projectId}/files/{fileId}/references/{referenceId}). |
@@ -239,8 +239,8 @@ pnpm add @corsair-dev/crowdin
 | `projects.qaChecksRevalidate.delete` | `crowdin.api.projects.qaChecksRevalidate.delete` | `destructive` | Cancel QA Checks Revalidation. |
 | `projects.qaChecksRevalidate.get` | `crowdin.api.projects.qaChecksRevalidate.get` | `read` | QA Checks Revalidation Status. |
 | `projects.reports.create` | `crowdin.api.projects.reports.create` | `write` | Generate Report (POST /projects/{projectId}/reports). |
+| `projects.reports.download` | `crowdin.api.projects.reports.download` | `read` | Download Report (GET /projects/{projectId}/reports/{reportId}/download). |
 | `projects.reports.get` | `crowdin.api.projects.reports.get` | `read` | Check Report Generation Status. |
-| `projects.reportsDownload.get` | `crowdin.api.projects.reportsDownload.get` | `read` | Download Report (GET /projects/{projectId}/reports/{reportId}/download). |
 | `projects.reportsSettingsTemplates.create` | `crowdin.api.projects.reportsSettingsTemplates.create` | `write` | Add Report Settings Template. |
 | `projects.reportsSettingsTemplates.delete` | `crowdin.api.projects.reportsSettingsTemplates.delete` | `destructive` | Delete Report Settings Template. |
 | `projects.reportsSettingsTemplates.get` | `crowdin.api.projects.reportsSettingsTemplates.get` | `read` | Get Report Settings Template. |
@@ -306,10 +306,10 @@ pnpm add @corsair-dev/crowdin
 | `projects.translationsAlignment.create` | `crowdin.api.projects.translationsAlignment.create` | `write` | Translation Alignment. |
 | `projects.translationsBuilds.create` | `crowdin.api.projects.translationsBuilds.create` | `write` | Build Project Translation. |
 | `projects.translationsBuilds.delete` | `crowdin.api.projects.translationsBuilds.delete` | `destructive` | Cancel Build (DELETE /projects/{projectId}/translations/builds/{buildId}). |
+| `projects.translationsBuilds.download` | `crowdin.api.projects.translationsBuilds.download` | `read` | Download Project Translations. |
 | `projects.translationsBuilds.get` | `crowdin.api.projects.translationsBuilds.get` | `read` | Check Project Build Status. |
 | `projects.translationsBuilds.list` | `crowdin.api.projects.translationsBuilds.list` | `read` | List Project Builds (GET /projects/{projectId}/translations/builds). |
 | `projects.translationsBuildsDirectories.create` | `crowdin.api.projects.translationsBuildsDirectories.create` | `write` | Build Project Directory Translation. |
-| `projects.translationsBuildsDownload.get` | `crowdin.api.projects.translationsBuildsDownload.get` | `read` | Download Project Translations. |
 | `projects.translationsBuildsFiles.create` | `crowdin.api.projects.translationsBuildsFiles.create` | `write` | Build Project File Translation. |
 | `projects.translationsExports.create` | `crowdin.api.projects.translationsExports.create` | `write` | Export Project Translation. |
 | `projects.translationsImports.create` | `crowdin.api.projects.translationsImports.create` | `write` | Import Translations (POST /projects/{projectId}/translations/imports). |
@@ -352,8 +352,8 @@ pnpm add @corsair-dev/crowdin
 | `tms.create` | `crowdin.api.tms.create` | `write` | Create a translation memory. |
 | `tms.delete` | `crowdin.api.tms.delete` | `destructive` | Delete TM (DELETE /tms/{tmId}). |
 | `tms.exports.create` | `crowdin.api.tms.exports.create` | `write` | Export TM (POST /tms/{tmId}/exports). |
+| `tms.exports.download` | `crowdin.api.tms.exports.download` | `read` | Download TM (GET /tms/{tmId}/exports/{exportId}/download). |
 | `tms.exports.get` | `crowdin.api.tms.exports.get` | `read` | Check TM Export Status. |
-| `tms.exportsDownload.get` | `crowdin.api.tms.exportsDownload.get` | `read` | Download TM (GET /tms/{tmId}/exports/{exportId}/download). |
 | `tms.get` | `crowdin.api.tms.get` | `read` | Get TM (GET /tms/{tmId}). |
 | `tms.imports.create` | `crowdin.api.tms.imports.create` | `write` | Import TM (POST /tms/{tmId}/imports). |
 | `tms.imports.get` | `crowdin.api.tms.imports.get` | `read` | Check TM Import Status. |
@@ -373,8 +373,8 @@ pnpm add @corsair-dev/crowdin
 | `user.update` | `crowdin.api.user.update` | `write` | Edit Authenticated User. |
 | `users.aiFileTranslations.create` | `crowdin.api.users.aiFileTranslations.create` | `write` | AI File Translations. |
 | `users.aiFileTranslations.delete` | `crowdin.api.users.aiFileTranslations.delete` | `destructive` | Cancel File Translations. |
+| `users.aiFileTranslations.download` | `crowdin.api.users.aiFileTranslations.download` | `read` | Download Translated File. |
 | `users.aiFileTranslations.get` | `crowdin.api.users.aiFileTranslations.get` | `read` | Get File Translations Status. |
-| `users.aiFileTranslationsDownload.get` | `crowdin.api.users.aiFileTranslationsDownload.get` | `read` | Download Translated File. |
 | `users.aiFileTranslationsTranslations.get` | `crowdin.api.users.aiFileTranslationsTranslations.get` | `read` | Download Translated File Strings. |
 | `users.aiPrompts.create` | `crowdin.api.users.aiPrompts.create` | `write` | Add AI Prompt (POST /users/{userId}/ai/prompts). |
 | `users.aiPrompts.delete` | `crowdin.api.users.aiPrompts.delete` | `destructive` | Delete AI Prompt (DELETE /users/{userId}/ai/prompts/{aiPromptId}). |
@@ -384,11 +384,11 @@ pnpm add @corsair-dev/crowdin
 | `users.aiPromptsClones.create` | `crowdin.api.users.aiPromptsClones.create` | `write` | Clone AI Prompt (POST /users/{userId}/ai/prompts/{aiPromptId}/clones). |
 | `users.aiPromptsCompletions.create` | `crowdin.api.users.aiPromptsCompletions.create` | `destructive` | Generate AI Prompt Completion. |
 | `users.aiPromptsCompletions.delete` | `crowdin.api.users.aiPromptsCompletions.delete` | `destructive` | Cancel AI Prompt Completion. |
+| `users.aiPromptsCompletions.download` | `crowdin.api.users.aiPromptsCompletions.download` | `read` | Download AI Prompt Completion. |
 | `users.aiPromptsCompletions.get` | `crowdin.api.users.aiPromptsCompletions.get` | `read` | Get AI Prompt Completion Status. |
-| `users.aiPromptsCompletionsDownload.get` | `crowdin.api.users.aiPromptsCompletionsDownload.get` | `read` | Download AI Prompt Completion. |
 | `users.aiPromptsFineTuningDatasets.create` | `crowdin.api.users.aiPromptsFineTuningDatasets.create` | `destructive` | Generate AI Prompt Fine-Tuning Dataset. |
+| `users.aiPromptsFineTuningDatasets.download` | `crowdin.api.users.aiPromptsFineTuningDatasets.download` | `read` | Download AI Prompt Fine-Tuning Dataset. |
 | `users.aiPromptsFineTuningDatasets.get` | `crowdin.api.users.aiPromptsFineTuningDatasets.get` | `read` | Get AI Prompt Fine-Tuning Dataset Generation Status. |
-| `users.aiPromptsFineTuningDatasetsDownload.get` | `crowdin.api.users.aiPromptsFineTuningDatasetsDownload.get` | `read` | Download AI Prompt Fine-Tuning Dataset. |
 | `users.aiPromptsFineTuningJobs.create` | `crowdin.api.users.aiPromptsFineTuningJobs.create` | `destructive` | Create AI Prompt Fine-Tuning Job. |
 | `users.aiPromptsFineTuningJobs.get` | `crowdin.api.users.aiPromptsFineTuningJobs.get` | `read` | Get AI Prompt Fine-Tuning Job Status. |
 | `users.aiPromptsFineTuningJobs.list` | `crowdin.api.users.aiPromptsFineTuningJobs.list` | `read` | List AI Prompt Fine-Tuning Jobs. |
@@ -407,12 +407,12 @@ pnpm add @corsair-dev/crowdin
 | `users.aiProvidersModels.listByProvider` | `crowdin.api.users.aiProvidersModels.listByProvider` | `read` | List AI Provider Models. |
 | `users.aiProvidersSupportedModels.list` | `crowdin.api.users.aiProvidersSupportedModels.list` | `read` | List Supported AI Provider Models. |
 | `users.aiReports.create` | `crowdin.api.users.aiReports.create` | `write` | Generate AI Report (POST /users/{userId}/ai/reports). |
+| `users.aiReports.download` | `crowdin.api.users.aiReports.download` | `read` | Download AI Report (GET /users/{userId}/ai/reports/{aiReportId}/download). |
 | `users.aiReports.get` | `crowdin.api.users.aiReports.get` | `read` | Check AI Report Generation Status. |
-| `users.aiReportsDownload.get` | `crowdin.api.users.aiReportsDownload.get` | `read` | Download AI Report (GET /users/{userId}/ai/reports/{aiReportId}/download). |
 | `users.aiRequestLogs.list` | `crowdin.api.users.aiRequestLogs.list` | `read` | List AI Request Logs. |
 | `users.aiRequestLogsExports.create` | `crowdin.api.users.aiRequestLogsExports.create` | `write` | Export AI Request Logs. |
+| `users.aiRequestLogsExports.download` | `crowdin.api.users.aiRequestLogsExports.download` | `read` | Download AI Request Logs Export. |
 | `users.aiRequestLogsExports.get` | `crowdin.api.users.aiRequestLogsExports.get` | `read` | Check AI Request Logs Export Status. |
-| `users.aiRequestLogsExportsDownload.get` | `crowdin.api.users.aiRequestLogsExportsDownload.get` | `read` | Download AI Request Logs Export. |
 | `users.aiSettings.get` | `crowdin.api.users.aiSettings.get` | `read` | Get AI Settings (GET /users/{userId}/ai/settings). |
 | `users.aiSettings.update` | `crowdin.api.users.aiSettings.update` | `write` | Edit AI Settings (PATCH /users/{userId}/ai/settings). |
 | `users.aiSettingsSnippets.create` | `crowdin.api.users.aiSettingsSnippets.create` | `write` | Add AI Snippet (POST /users/{userId}/ai/settings/snippets). |
@@ -427,8 +427,8 @@ pnpm add @corsair-dev/crowdin
 | `users.reportsArchives.get` | `crowdin.api.users.reportsArchives.get` | `read` | Get Report Archive (GET /users/{userId}/reports/archives/{archiveId}). |
 | `users.reportsArchives.list` | `crowdin.api.users.reportsArchives.list` | `read` | List Report Archives. |
 | `users.reportsArchivesExports.create` | `crowdin.api.users.reportsArchivesExports.create` | `write` | Export Report Archive. |
+| `users.reportsArchivesExports.download` | `crowdin.api.users.reportsArchivesExports.download` | `read` | Download Report Archive. |
 | `users.reportsArchivesExports.get` | `crowdin.api.users.reportsArchivesExports.get` | `read` | Check Report Archive Export Status. |
-| `users.reportsArchivesExportsDownload.get` | `crowdin.api.users.reportsArchivesExportsDownload.get` | `read` | Download Report Archive. |
 | `users.reportsSettingsTemplates.create` | `crowdin.api.users.reportsSettingsTemplates.create` | `write` | Add User Report Settings Template. |
 | `users.reportsSettingsTemplates.delete` | `crowdin.api.users.reportsSettingsTemplates.delete` | `destructive` | Delete User Report Settings Template. |
 | `users.reportsSettingsTemplates.get` | `crowdin.api.users.reportsSettingsTemplates.get` | `read` | Get User Report Settings Template. |

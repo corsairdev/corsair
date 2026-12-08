@@ -45,7 +45,7 @@ export const CROWDIN_OPERATION_IDS = [
 	'applications.creditsTransactions.list',
 	'applications.creditsTransactionsExports.create',
 	'applications.creditsTransactionsExports.get',
-	'applications.creditsTransactionsExportsDownload.get',
+	'applications.creditsTransactionsExports.download',
 	'applications.creditsUsage.get',
 	'applications.creditsUsageMembers.get',
 	'applications.creditsUsageMembers.list',
@@ -54,7 +54,7 @@ export const CROWDIN_OPERATION_IDS = [
 	'applications.installations.get',
 	'applications.installations.list',
 	'applications.installations.update',
-	'applications.installationsDownload.get',
+	'applications.installations.download',
 	'applications.installationsUpdate.create',
 	'applications.installationsUpdate.get',
 	'applications.storageKvRecords.create',
@@ -80,7 +80,7 @@ export const CROWDIN_OPERATION_IDS = [
 	'glossaries.delete',
 	'glossaries.exports.create',
 	'glossaries.exports.get',
-	'glossaries.exportsDownload.get',
+	'glossaries.exports.download',
 	'glossaries.get',
 	'glossaries.imports.create',
 	'glossaries.imports.get',
@@ -145,7 +145,7 @@ export const CROWDIN_OPERATION_IDS = [
 	'projects.bundlesBranches.get',
 	'projects.bundlesExports.create',
 	'projects.bundlesExports.get',
-	'projects.bundlesExportsDownload.get',
+	'projects.bundlesExports.download',
 	'projects.bundlesFiles.get',
 	'projects.comments.create',
 	'projects.comments.delete',
@@ -195,10 +195,10 @@ export const CROWDIN_OPERATION_IDS = [
 	'projects.files.list',
 	'projects.files.replace',
 	'projects.files.update',
-	'projects.filesDownload.get',
+	'projects.files.download',
 	'projects.filesJobs.get',
 	'projects.filesLanguagesProgress.get',
-	'projects.filesPreview.get',
+	'projects.files.preview',
 	'projects.filesReferences.create',
 	'projects.filesReferences.delete',
 	'projects.filesReferences.get',
@@ -243,7 +243,7 @@ export const CROWDIN_OPERATION_IDS = [
 	'projects.qaChecksRevalidate.get',
 	'projects.reports.create',
 	'projects.reports.get',
-	'projects.reportsDownload.get',
+	'projects.reports.download',
 	'projects.reportsSettingsTemplates.create',
 	'projects.reportsSettingsTemplates.delete',
 	'projects.reportsSettingsTemplates.get',
@@ -312,7 +312,7 @@ export const CROWDIN_OPERATION_IDS = [
 	'projects.translationsBuilds.get',
 	'projects.translationsBuilds.list',
 	'projects.translationsBuildsDirectories.create',
-	'projects.translationsBuildsDownload.get',
+	'projects.translationsBuilds.download',
 	'projects.translationsBuildsFiles.create',
 	'projects.translationsExports.create',
 	'projects.translationsImports.create',
@@ -356,7 +356,7 @@ export const CROWDIN_OPERATION_IDS = [
 	'tms.delete',
 	'tms.exports.create',
 	'tms.exports.get',
-	'tms.exportsDownload.get',
+	'tms.exports.download',
 	'tms.get',
 	'tms.imports.create',
 	'tms.imports.get',
@@ -377,7 +377,7 @@ export const CROWDIN_OPERATION_IDS = [
 	'users.aiFileTranslations.create',
 	'users.aiFileTranslations.delete',
 	'users.aiFileTranslations.get',
-	'users.aiFileTranslationsDownload.get',
+	'users.aiFileTranslations.download',
 	'users.aiFileTranslationsTranslations.get',
 	'users.aiPrompts.create',
 	'users.aiPrompts.delete',
@@ -388,10 +388,10 @@ export const CROWDIN_OPERATION_IDS = [
 	'users.aiPromptsCompletions.create',
 	'users.aiPromptsCompletions.delete',
 	'users.aiPromptsCompletions.get',
-	'users.aiPromptsCompletionsDownload.get',
+	'users.aiPromptsCompletions.download',
 	'users.aiPromptsFineTuningDatasets.create',
 	'users.aiPromptsFineTuningDatasets.get',
-	'users.aiPromptsFineTuningDatasetsDownload.get',
+	'users.aiPromptsFineTuningDatasets.download',
 	'users.aiPromptsFineTuningJobs.create',
 	'users.aiPromptsFineTuningJobs.get',
 	'users.aiPromptsFineTuningJobs.list',
@@ -411,11 +411,11 @@ export const CROWDIN_OPERATION_IDS = [
 	'users.aiProvidersSupportedModels.list',
 	'users.aiReports.create',
 	'users.aiReports.get',
-	'users.aiReportsDownload.get',
+	'users.aiReports.download',
 	'users.aiRequestLogs.list',
 	'users.aiRequestLogsExports.create',
 	'users.aiRequestLogsExports.get',
-	'users.aiRequestLogsExportsDownload.get',
+	'users.aiRequestLogsExports.download',
 	'users.aiSettings.get',
 	'users.aiSettings.update',
 	'users.aiSettingsSnippets.create',
@@ -431,7 +431,7 @@ export const CROWDIN_OPERATION_IDS = [
 	'users.reportsArchives.list',
 	'users.reportsArchivesExports.create',
 	'users.reportsArchivesExports.get',
-	'users.reportsArchivesExportsDownload.get',
+	'users.reportsArchivesExports.download',
 	'users.reportsSettingsTemplates.create',
 	'users.reportsSettingsTemplates.delete',
 	'users.reportsSettingsTemplates.get',
@@ -10380,7 +10380,7 @@ export type CrowdinOperationInputs = {
 		/** ID of the export. Get via [Export Application Credit Transactions](#operation/api.applications.credits.transactions.exports.post) */
 		exportId: string;
 	};
-	'applications.creditsTransactionsExportsDownload.get': {
+	'applications.creditsTransactionsExports.download': {
 		/** Identifier of the calling application. Required with an access token of an installed application, where it must name the calling application */
 		applicationIdentifier?: string;
 		/** ID of the export. Get via [Export Application Credit Transactions](#operation/api.applications.credits.transactions.exports.post) */
@@ -10445,7 +10445,7 @@ export type CrowdinOperationInputs = {
 		identifier: string;
 		body?: CrowdinApplicationInstallationPatchInput;
 	};
-	'applications.installationsDownload.get': {
+	'applications.installations.download': {
 		/** Application Identifier. Get via [List Applications](#operation/api.applications.getMany) */
 		identifier: string;
 	};
@@ -10745,7 +10745,7 @@ export type CrowdinOperationInputs = {
 		/** Export Identifier, consists of 36 characters. Get via [Export Glossary](#operation/api.glossaries.exports.post) */
 		exportId: string;
 	};
-	'glossaries.exportsDownload.get': {
+	'glossaries.exports.download': {
 		/** Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) */
 		glossaryId: number;
 		/** Export Identifier, consists of 36 characters. Get via [Export Glossary](#operation/api.glossaries.exports.post) */
@@ -11412,7 +11412,7 @@ export type CrowdinOperationInputs = {
 		/** Export Identifier, consists of 36 characters. Get via [Export Bundle](#operation/api.projects.bundles.exports.post) */
 		exportId: string;
 	};
-	'projects.bundlesExportsDownload.get': {
+	'projects.bundlesExports.download': {
 		/** Project Identifier. Get via [List Projects](#operation/api.projects.getMany) */
 		projectId: number;
 		/** Bundle Identifier. Get via [List Bundles](#operation/api.projects.bundles.getMany) */
@@ -12061,7 +12061,7 @@ export type CrowdinOperationInputs = {
 		fileId: number;
 		body?: CrowdinFilePatchInput;
 	};
-	'projects.filesDownload.get': {
+	'projects.files.download': {
 		/** Project Identifier. Get via [List Projects](#operation/api.projects.getMany) */
 		projectId: number;
 		/** File Identifier. Get via [List Files](#operation/api.projects.files.getMany) */
@@ -12085,7 +12085,7 @@ export type CrowdinOperationInputs = {
 		/** File Identifier. Get via [List Files](#operation/api.projects.files.getMany) */
 		fileId: number;
 	};
-	'projects.filesPreview.get': {
+	'projects.files.preview': {
 		/** Project Identifier. Get via [List Projects](#operation/api.projects.getMany) */
 		projectId: number;
 		/** File Identifier. Get via [List Files](#operation/api.projects.files.getMany) */
@@ -12675,7 +12675,7 @@ export type CrowdinOperationInputs = {
 		/** Report Identifier, consists of 36 characters */
 		reportId: string;
 	};
-	'projects.reportsDownload.get': {
+	'projects.reports.download': {
 		/** Project Identifier. Get via [List Projects](#operation/api.projects.getMany) */
 		projectId: number;
 		/** Report Identifier, consists of 36 characters */
@@ -13451,7 +13451,7 @@ export type CrowdinOperationInputs = {
 		/** Preserve folder hierarchy */
 		preserveFolderHierarchy?: boolean;
 	};
-	'projects.translationsBuildsDownload.get': {
+	'projects.translationsBuilds.download': {
 		/** Project Identifier. Get via [List Projects](#operation/api.projects.getMany) */
 		projectId: number;
 		/** Project Build Identifier. Get via [List Project Builds](#operation/api.projects.translations.builds.getMany) */
@@ -13920,7 +13920,7 @@ export type CrowdinOperationInputs = {
 		/** Export Identifier, consists of 36 characters. Get via [Export TM](#operation/api.tms.exports.post) */
 		exportId: string;
 	};
-	'tms.exportsDownload.get': {
+	'tms.exports.download': {
 		/** TM Identifier. Get via [List TMs](#operation/api.tms.getMany) */
 		tmId: number;
 		/** Export Identifier, consists of 36 characters. Get via [Export TM](#operation/api.tms.exports.post) */
@@ -14106,7 +14106,7 @@ export type CrowdinOperationInputs = {
 		/** AI File Translations job identifier */
 		jobIdentifier: string;
 	};
-	'users.aiFileTranslationsDownload.get': {
+	'users.aiFileTranslations.download': {
 		/** User Identifier */
 		userId: number;
 		/** AI File Translations job identifier */
@@ -14224,7 +14224,7 @@ export type CrowdinOperationInputs = {
 		/** Ai Prompt Completion Identifier. [Add AI Prompt Completions Job](#operation/api.ai.prompts.completions.post) */
 		completionId: string;
 	};
-	'users.aiPromptsCompletionsDownload.get': {
+	'users.aiPromptsCompletions.download': {
 		/** User Identifier */
 		userId: number;
 		/** AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) */
@@ -14262,7 +14262,7 @@ export type CrowdinOperationInputs = {
 		/** AI Prompt Fine-Tuning Dataset Generation Identifier, consists of 36 characters. Get via [Generate AI Prompt Fine-Tuning Dataset](#operation/api.ai.prompts.fine-tuning.datasets.post) */
 		jobIdentifier: string;
 	};
-	'users.aiPromptsFineTuningDatasetsDownload.get': {
+	'users.aiPromptsFineTuningDatasets.download': {
 		/** User Identifier */
 		userId: number;
 		/** AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) */
@@ -14491,7 +14491,7 @@ export type CrowdinOperationInputs = {
 		/** AI Report Identifier, consists of 36 characters */
 		aiReportId: string;
 	};
-	'users.aiReportsDownload.get': {
+	'users.aiReports.download': {
 		/** User Identifier */
 		userId: number;
 		/** AI Report Identifier, consists of 36 characters */
@@ -14571,7 +14571,7 @@ export type CrowdinOperationInputs = {
 		/** ID of the AI request logs export, 36 characters. Get via [Export AI Request Logs](#operation/api.ai.requestLogs.exports.post) */
 		exportId: string;
 	};
-	'users.aiRequestLogsExportsDownload.get': {
+	'users.aiRequestLogsExports.download': {
 		/** User Identifier */
 		userId: number;
 		/** ID of the AI request logs export, 36 characters. Get via [Export AI Request Logs](#operation/api.ai.requestLogs.exports.post) */
@@ -14725,7 +14725,7 @@ export type CrowdinOperationInputs = {
 		/** Export Identifier, consists of 36 characters. Get via [Export Report Archive](#operation/api.reports.archives.exports.post) */
 		exportId: string;
 	};
-	'users.reportsArchivesExportsDownload.get': {
+	'users.reportsArchivesExports.download': {
 		/** User Identifier */
 		userId: number;
 		/** Report archive identifier. Get via [List Report Archives](#operation/api.reports.archives.getMany) */
@@ -15050,7 +15050,7 @@ export type CrowdinOperationOutputs = {
 	'applications.creditsTransactions.list': CrowdinApplicationCreditTransactionCollectionResource;
 	'applications.creditsTransactionsExports.create': CrowdinApplicationCreditTransactionExportResource;
 	'applications.creditsTransactionsExports.get': CrowdinApplicationCreditTransactionExportResource;
-	'applications.creditsTransactionsExportsDownload.get': CrowdinDownloadLinkResource;
+	'applications.creditsTransactionsExports.download': CrowdinDownloadLinkResource;
 	'applications.creditsUsage.get': CrowdinApplicationCreditUsageResource;
 	'applications.creditsUsageMembers.get': CrowdinApplicationCreditUsageMemberResource;
 	'applications.creditsUsageMembers.list': CrowdinApplicationCreditUsageMemberCollectionResource;
@@ -15062,7 +15062,7 @@ export type CrowdinOperationOutputs = {
 	'applications.installations.get': CrowdinApplicationInstallationResource;
 	'applications.installations.list': CrowdinApplicationInstallationCollectionResource;
 	'applications.installations.update': CrowdinApplicationInstallationResource;
-	'applications.installationsDownload.get': CrowdinDownloadLinkResource;
+	'applications.installations.download': CrowdinDownloadLinkResource;
 	'applications.installationsUpdate.create': CrowdinApplicationInstallationResource;
 	'applications.installationsUpdate.get': CrowdinApplicationInstallationUpdateResource;
 	'applications.storageKvRecords.create': CrowdinApplicationKvRecordResource;
@@ -15097,7 +15097,7 @@ export type CrowdinOperationOutputs = {
 	};
 	'glossaries.exports.create': CrowdinGlossaryExportResource;
 	'glossaries.exports.get': CrowdinGlossaryExportResource;
-	'glossaries.exportsDownload.get': CrowdinDownloadLinkResource;
+	'glossaries.exports.download': CrowdinDownloadLinkResource;
 	'glossaries.get': CrowdinCrowdinGlossaryResource;
 	'glossaries.imports.create': CrowdinGlossaryImportResource;
 	'glossaries.imports.get': CrowdinGlossaryImportResource;
@@ -15193,7 +15193,7 @@ export type CrowdinOperationOutputs = {
 	'projects.bundlesBranches.get': CrowdinStringBasedStringBasedBranchCollectionResource;
 	'projects.bundlesExports.create': CrowdinCrowdinBundleExportResource;
 	'projects.bundlesExports.get': CrowdinCrowdinBundleExportResource;
-	'projects.bundlesExportsDownload.get': CrowdinDownloadLinkResource;
+	'projects.bundlesExports.download': CrowdinDownloadLinkResource;
 	'projects.bundlesFiles.get':
 		| CrowdinCrowdinFileInfoCollectionResource
 		| CrowdinCrowdinFileCollectionResource;
@@ -15284,10 +15284,10 @@ export type CrowdinOperationOutputs = {
 		| CrowdinCrowdinFileCollectionResource;
 	'projects.files.replace': CrowdinCrowdinFileResource;
 	'projects.files.update': CrowdinCrowdinFileResource;
-	'projects.filesDownload.get': CrowdinDownloadLinkResource;
+	'projects.files.download': CrowdinDownloadLinkResource;
 	'projects.filesJobs.get': CrowdinNodeDeleteResource;
 	'projects.filesLanguagesProgress.get': CrowdinFileProgressCollectionResource;
-	'projects.filesPreview.get': CrowdinDownloadLinkResource;
+	'projects.files.preview': CrowdinDownloadLinkResource;
 	'projects.filesReferences.create': CrowdinReferenceResource;
 	'projects.filesReferences.delete': {
 		/** Crowdin accepted the call; it answered with no body. */
@@ -15356,7 +15356,7 @@ export type CrowdinOperationOutputs = {
 	'projects.qaChecksRevalidate.get': CrowdinQaCheckRevalidationResource;
 	'projects.reports.create': CrowdinReportResource;
 	'projects.reports.get': CrowdinReportResource;
-	'projects.reportsDownload.get': CrowdinDownloadLinkResource;
+	'projects.reports.download': CrowdinDownloadLinkResource;
 	'projects.reportsSettingsTemplates.create': CrowdinReportSettingsTemplateResource;
 	'projects.reportsSettingsTemplates.delete': {
 		/** Crowdin accepted the call; it answered with no body. */
@@ -15465,7 +15465,7 @@ export type CrowdinOperationOutputs = {
 	'projects.translationsBuilds.get': CrowdinCrowdinTranslationProjectBuildResource;
 	'projects.translationsBuilds.list': CrowdinCrowdinTranslationProjectBuildCollectionResource;
 	'projects.translationsBuildsDirectories.create': CrowdinCrowdinTranslationDirectoryBuildResource;
-	'projects.translationsBuildsDownload.get':
+	'projects.translationsBuilds.download':
 		| CrowdinDownloadLinkResource
 		| CrowdinCrowdinTranslationProjectBuildResource;
 	'projects.translationsBuildsFiles.create':
@@ -15534,7 +15534,7 @@ export type CrowdinOperationOutputs = {
 	};
 	'tms.exports.create': CrowdinTmExportResource;
 	'tms.exports.get': CrowdinTmExportResource;
-	'tms.exportsDownload.get': CrowdinDownloadLinkResource;
+	'tms.exports.download': CrowdinDownloadLinkResource;
 	'tms.get': CrowdinCrowdinTmResource;
 	'tms.imports.create': CrowdinTmImportResource;
 	'tms.imports.get': CrowdinTmImportResource;
@@ -15568,7 +15568,7 @@ export type CrowdinOperationOutputs = {
 		success: true;
 	};
 	'users.aiFileTranslations.get': CrowdinAiFileTranslationsJobResource;
-	'users.aiFileTranslationsDownload.get': CrowdinDownloadLinkResource;
+	'users.aiFileTranslations.download': CrowdinDownloadLinkResource;
 	'users.aiFileTranslationsTranslations.get': CrowdinDownloadLinkResource;
 	'users.aiPrompts.create': CrowdinCrowdinAiPromptResource;
 	'users.aiPrompts.delete': {
@@ -15585,10 +15585,10 @@ export type CrowdinOperationOutputs = {
 		success: true;
 	};
 	'users.aiPromptsCompletions.get': CrowdinAiPromptCompletionResource;
-	'users.aiPromptsCompletionsDownload.get': CrowdinDownloadLinkResource;
+	'users.aiPromptsCompletions.download': CrowdinDownloadLinkResource;
 	'users.aiPromptsFineTuningDatasets.create': CrowdinAiFineTuningDatasetResource;
 	'users.aiPromptsFineTuningDatasets.get': CrowdinAiFineTuningDatasetResource;
-	'users.aiPromptsFineTuningDatasetsDownload.get': CrowdinDownloadLinkResource;
+	'users.aiPromptsFineTuningDatasets.download': CrowdinDownloadLinkResource;
 	'users.aiPromptsFineTuningJobs.create': CrowdinAiFineTuningJobResource;
 	'users.aiPromptsFineTuningJobs.get': CrowdinAiFineTuningJobResource;
 	'users.aiPromptsFineTuningJobs.list': CrowdinAiFineTuningJobCollectionResource;
@@ -15611,11 +15611,11 @@ export type CrowdinOperationOutputs = {
 	'users.aiProvidersSupportedModels.list': CrowdinAiSupportedModelCollectionResource;
 	'users.aiReports.create': CrowdinAiReportResource;
 	'users.aiReports.get': CrowdinAiReportResource;
-	'users.aiReportsDownload.get': CrowdinDownloadLinkResource;
+	'users.aiReports.download': CrowdinDownloadLinkResource;
 	'users.aiRequestLogs.list': CrowdinAiRequestLogCollectionResource;
 	'users.aiRequestLogsExports.create': CrowdinAiRequestLogExportResource;
 	'users.aiRequestLogsExports.get': CrowdinAiRequestLogExportResource;
-	'users.aiRequestLogsExportsDownload.get': CrowdinDownloadLinkResource;
+	'users.aiRequestLogsExports.download': CrowdinDownloadLinkResource;
 	'users.aiSettings.get': CrowdinCrowdinAiSettingsResource;
 	'users.aiSettings.update': CrowdinCrowdinAiSettingsResource;
 	'users.aiSettingsSnippets.create': CrowdinAiCustomPlaceholderResource;
@@ -15637,7 +15637,7 @@ export type CrowdinOperationOutputs = {
 	'users.reportsArchives.list': CrowdinReportArchiveCollectionResource;
 	'users.reportsArchivesExports.create': CrowdinReportResource;
 	'users.reportsArchivesExports.get': CrowdinReportResource;
-	'users.reportsArchivesExportsDownload.get': CrowdinDownloadLinkResource;
+	'users.reportsArchivesExports.download': CrowdinDownloadLinkResource;
 	'users.reportsSettingsTemplates.create': CrowdinUserReportSettingsTemplateResource;
 	'users.reportsSettingsTemplates.delete': {
 		/** Crowdin accepted the call; it answered with no body. */
