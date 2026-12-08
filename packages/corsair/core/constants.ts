@@ -92,6 +92,7 @@ export const BaseProviders = [
 	'bettercontact',
 	'betterproposals',
 	'betterstack',
+	'bigcommerce',
 	'bigdatacloud',
 	'bigmailer',
 	'bigml',
@@ -357,6 +358,7 @@ export const BaseProviders = [
 	'googlebigquery',
 	'googlecalendar',
 	'googlecloud',
+	'googleforms',
 	'googlephotos',
 	'googleclassroom',
 	'googlecloudvision',
@@ -373,6 +375,7 @@ export const BaseProviders = [
 	'gosquared',
 	'grafana',
 	'granola',
+	'greenhouse',
 	'griptape',
 	'grist',
 	'groqcloud',
@@ -883,6 +886,7 @@ export const BaseProviders = [
 	'zernio',
 	'zohobigin',
 	'zohobooks',
+	'zohocreator',
 	'zohocrm',
 	'zohodesk',
 	'zohoinventory',
@@ -972,6 +976,7 @@ export const ProviderDisplayNames = {
 	bettercontact: 'BetterContact',
 	betterproposals: 'Better Proposals',
 	betterstack: 'Better Stack',
+	bigcommerce: 'BigCommerce',
 	bigdatacloud: 'BigDataCloud',
 	bigmailer: 'BigMailer',
 	bigml: 'BigML',
@@ -1237,6 +1242,7 @@ export const ProviderDisplayNames = {
 	googlebigquery: 'Google BigQuery',
 	googlecalendar: 'Google Calendar',
 	googlecloud: 'Google Cloud',
+	googleforms: 'Google Forms',
 	googlephotos: 'Google Photos',
 	googleclassroom: 'Google Classroom',
 	googlecloudvision: 'Google Cloud Vision',
@@ -1253,6 +1259,7 @@ export const ProviderDisplayNames = {
 	gosquared: 'GoSquared',
 	grafana: 'Grafana',
 	granola: 'Granola',
+	greenhouse: 'Greenhouse',
 	griptape: 'Griptape',
 	grist: 'Grist',
 	groqcloud: 'GroqCloud',
@@ -1763,6 +1770,7 @@ export const ProviderDisplayNames = {
 	zernio: 'Zernio',
 	zohobigin: 'Zoho Bigin',
 	zohobooks: 'Zoho Books',
+	zohocreator: 'Zoho Creator',
 	zohocrm: 'Zoho CRM',
 	zohodesk: 'Zoho Desk',
 	zohoinventory: 'Zoho Inventory',
@@ -1859,6 +1867,7 @@ export type AllProviders =
 	| 'bettercontact'
 	| 'betterproposals'
 	| 'betterstack'
+	| 'bigcommerce'
 	| 'bigdatacloud'
 	| 'bigmailer'
 	| 'bigml'
@@ -2124,6 +2133,7 @@ export type AllProviders =
 	| 'googlebigquery'
 	| 'googlecalendar'
 	| 'googlecloud'
+	| 'googleforms'
 	| 'googlephotos'
 	| 'googleclassroom'
 	| 'googlecloudvision'
@@ -2140,6 +2150,7 @@ export type AllProviders =
 	| 'gosquared'
 	| 'grafana'
 	| 'granola'
+	| 'greenhouse'
 	| 'griptape'
 	| 'grist'
 	| 'groqcloud'
@@ -2650,6 +2661,7 @@ export type AllProviders =
 	| 'zernio'
 	| 'zohobigin'
 	| 'zohobooks'
+	| 'zohocreator'
 	| 'zohocrm'
 	| 'zohodesk'
 	| 'zohoinventory'
