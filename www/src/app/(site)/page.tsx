@@ -4,16 +4,11 @@ import Link from 'next/link';
 import { Mark, Wordmark } from '@/components/site/brand';
 import { SkillCard } from '@/components/site/catalog/skill-card';
 import { ClaimForm } from '@/components/site/claim-form';
+import { HomeEngineering } from '@/components/site/home-engineering';
+import { HomeHow } from '@/components/site/home-how';
 import { HomeMetrics } from '@/components/site/home-metrics';
-import { HomeProduct } from '@/components/site/home-product';
-import { HomeUseCases } from '@/components/site/home-use-cases';
 import { StatusScreen } from '@/components/site/hub-visuals';
-import {
-	ArcArt,
-	PosterBlocks,
-	StackArt,
-	StripesArt,
-} from '@/components/site/patterns';
+import { PosterBlocks } from '@/components/site/patterns';
 import { Pricing } from '@/components/site/pricing';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
@@ -79,89 +74,34 @@ export default async function Home() {
 					</div>
 				</section>
 
-				<section className="block" id="use-cases">
+				<section className="block" id="how-it-works">
 					<div className="wrap">
 						<div className="center-head">
-							<span className="eyebrow eyebrow-mark">Use cases</span>
-							<h2>Drop it into the agent you already use</h2>
+							<span className="eyebrow eyebrow-mark">How it works</span>
+							<h2>One MCP URL for any agent</h2>
 							<p>
-								Personal agents, coding agents and chat apps all connect the
-								same way: one MCP URL. They spend fewer tokens, answer more
-								accurately and reply sooner.
+								Personal agents, coding agents and chat apps: if it takes MCP,
+								it takes Corsair, and it knows how to use it.
 							</p>
 						</div>
-						<HomeUseCases />
+						<HomeHow />
 					</div>
 				</section>
 
-				<section className="block" id="product">
+				<section className="block" id="engineering">
 					<div className="wrap">
 						<div className="center-head">
-							<span className="eyebrow eyebrow-mark">Product</span>
-							<h2>Your apps, indexed and wired in</h2>
+							<span className="eyebrow eyebrow-mark">Engineering</span>
+							<h2>The engineering behind it</h2>
 							<p>
 								Corsair does the work your agent would otherwise do in its own
 								context window.
 							</p>
 						</div>
-						<HomeProduct />
+						<HomeEngineering />
 					</div>
 				</section>
 
-				<section className="block">
-					<div className="wrap">
-						<div className="center-head">
-							<h2>Why agents run faster through Corsair</h2>
-						</div>
-						<ul className="feats">
-							<li className="card">
-								<div className="card-body">
-									<div className="feat-art step-art">
-										<StripesArt />
-									</div>
-									<div className="feat-text">
-										<span className="eyebrow">Search</span>
-										<h3>Search everything</h3>
-										<p>
-											One question searched across every connected app, always
-											current.
-										</p>
-									</div>
-								</div>
-							</li>
-							<li className="card">
-								<div className="card-body">
-									<div className="feat-art step-art">
-										<ArcArt />
-									</div>
-									<div className="feat-text">
-										<span className="eyebrow">Downloads</span>
-										<h3>Files that travel</h3>
-										<p>
-											Every file is downloaded and parsed once, so any agent can
-											open it.
-										</p>
-									</div>
-								</div>
-							</li>
-							<li className="card">
-								<div className="card-body">
-									<div className="feat-art step-art">
-										<StackArt />
-									</div>
-									<div className="feat-text">
-										<span className="eyebrow">Sharing</span>
-										<h3>Share with limits</h3>
-										<p>
-											Share an integration or a file. Set the access level and
-											when it expires.
-										</p>
-									</div>
-								</div>
-							</li>
-						</ul>
-					</div>
-				</section>
 				<section className="block">
 					<div className="wrap">
 						{/* Hub is a second product: its own panel, so it doesn't read as more of the first */}
