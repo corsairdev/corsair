@@ -136,6 +136,7 @@ export function wistia<const T extends WistiaPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: WistiaKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
 				const secret =
 					ctx.tenantId === 'default' && options.webhookSecret
@@ -144,7 +145,7 @@ export function wistia<const T extends WistiaPluginOptions>(
 				if (!secret) throw new AuthMissingError('wistia', 'webhook_signature');
 				return secret;
 			}
-			if (options.key) return options.key;
+			if (isDefaultTenant && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

@@ -152,6 +152,13 @@ it('routes and verifies the documented media.updated delivery', async () => {
 	await expect(
 		wistiaDelivery.handler(ctx, { rawBody, headers, payload }),
 	).resolves.toEqual({ success: true, data: payload });
+	const deliveredFromHub = await wistiaDelivery.handler({} as WistiaContext, {
+		hubVerified: true,
+		headers: {},
+		payload: payload,
+	});
+	expect(deliveredFromHub).toMatchObject({ success: true, data: payload });
+	expect(deliveredFromHub?.statusCode ?? 200).toBe(200);
 	await expect(
 		wistiaDelivery.handler(ctx, { rawBody: rawBody + ' ', headers, payload }),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
