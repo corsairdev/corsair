@@ -2,7 +2,9 @@ import { z } from 'zod';
 import creatomateManifestJson from '../creatomate-manifest.json';
 
 /**
- * creatomate-manifest.json is Creatomate's published OpenAPI spec (https://creatomate.com/docs/api/reference/introduction)
+ * creatomate-manifest.json is Creatomate's API reference
+ * (https://creatomate.com/docs/api/reference/introduction and
+ * https://creatomate.com/llms/api.md; Creatomate publishes no OpenAPI spec)
  * cut down to what this plugin uses: one entry per operation with a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the

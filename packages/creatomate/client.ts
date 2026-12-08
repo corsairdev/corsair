@@ -77,6 +77,12 @@ export type CreatomateRequest = {
 	 * values sent.
 	 */
 	sensitive?: string[];
+	/**
+	 * The input nests deeper than the scan for caller keys and values reaches:
+	 * an error keeps its status and retry fields but drops Creatomate's body
+	 * and reason, which could quote data the scrub never saw.
+	 */
+	opaqueErrors?: boolean;
 };
 
 /** The API base: the plugin's `baseUrl` option (a proxy), else Creatomate's own. */
@@ -173,7 +179,13 @@ export async function makeCreatomateRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				options.sensitive,
+				options.opaqueErrors === true,
+			);
 		}
 		throw error;
 	}
@@ -199,6 +211,7 @@ export function withoutRequestData(
 	key?: string,
 	base: string = CREATOMATE_API_BASE,
 	sensitive: readonly string[] = [],
+	opaque = false,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
@@ -207,11 +220,17 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = opaque
+		? undefined
+		: withoutEmails(scrubSent(withoutEchoedValues(error.body), sent));
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
-	const scrubbedStatus = scrubSent(error.statusText, sent);
+	const scrubbedStatus = opaque
+		? ''
+		: withoutEmails(scrubSent(error.statusText, sent));
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
-	const message = creatomateErrorMessage(error.status, statusText, body);
+	const message = opaque
+		? `Creatomate ${error.status}: details dropped (the request nests too deeply to check them for the values it sent)`
+		: creatomateErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -332,7 +351,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		if (typeof value === 'number' && secret) {
+		if (typeof value === 'number' && (secret || identifyingNumber(value))) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
@@ -356,6 +375,18 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		.sort((a, b) => b.text.length - a.text.length);
 }
 
+/**
+ * A number that can name a person or a place (a coordinate, an account or
+ * phone number): any fraction, or an integer of four digits or more. Small
+ * integers (a count, a duration) stay, so "at most 10" keeps its meaning.
+ */
+function identifyingNumber(value: number): boolean {
+	return (
+		Number.isFinite(value) &&
+		(!Number.isInteger(value) || Math.abs(value) >= 1000)
+	);
+}
+
 function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -365,6 +396,10 @@ function escapeRegExp(text: string): string {
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	// A structured diagnostic can quote a sent number as a JSON number.
+	if (typeof value === 'number') {
+		return sent.some((item) => item.text === String(value)) ? REDACTED : value;
+	}
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
@@ -386,11 +421,46 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
+		}
+		return result;
+	}
+	return value;
+}
+
+/**
+ * An email address Creatomate names on its own (the owner of a project the
+ * key can't reach) was never sent, so the sent-value scrub misses it. Core's
+ * pattern (async-core/redact.ts) finds it in strings and keys.
+ */
+const EMAIL =
+	/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+// `unknown` because the error body is untrusted provider JSON.
+function withoutEmails(value: unknown, depth = 0): unknown {
+	if (typeof value === 'string') return value.replace(EMAIL, '[email]');
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (Array.isArray(value)) {
+		return value.map((item) => withoutEmails(item, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field keeps its own type.
+		const result: Record<string, unknown> = {};
+		let renamed = 0;
+		for (const [key, inner] of Object.entries(value)) {
+			const name = key.replace(EMAIL, '[email]');
+			result[name === key ? key : `${name}#${renamed++}`] = withoutEmails(
+				inner,
+				depth + 1,
+			);
 		}
 		return result;
 	}

@@ -122,6 +122,29 @@ it('renders RenderScript sent at the top level', async () => {
 	});
 });
 
+// The element type takes element-specific properties in an inline call (no excess-property error).
+it('takes element properties in an inline RenderScript call', async () => {
+	expectCall(
+		'POST',
+		'https://api.creatomate.com/v2/renders',
+		Response.json(
+			{ id: RENDER, status: 'planned', output_format: 'mp4' },
+			{ status: 202 },
+		),
+		(body) =>
+			expect(body).toEqual({
+				output_format: 'mp4',
+				elements: [{ type: 'text', text: 'Hello', fill_color: '#ff0000' }],
+			}),
+	);
+	await expect(
+		api.renders.create({
+			output_format: 'mp4',
+			elements: [{ type: 'text', text: 'Hello', fill_color: '#ff0000' }],
+		}),
+	).resolves.toMatchObject({ status: 'planned' });
+});
+
 // https://creatomate.com/llms/quick-start.md: `dry_run` answers 200 with the validation result.
 it('validates a render with dry_run', async () => {
 	const result = {
@@ -338,6 +361,25 @@ it('renames a template and replaces its tags', async () => {
 	).resolves.toEqual(updated);
 });
 
+// https://creatomate.com/docs/api/reference/update-a-template: at least one of name, tags or source.
+it('refuses an update that changes nothing, and clears tags with an empty list', async () => {
+	const fetch = noFetch();
+	await expect(api.templates.update({ id: TEMPLATE })).rejects.toThrow(
+		'at least one of: name, tags, source',
+	);
+	expect(fetch).not.toHaveBeenCalled();
+	fetch.mockRestore();
+	expectCall(
+		'PATCH',
+		`https://api.creatomate.com/v2/templates/${TEMPLATE}`,
+		Response.json({ id: TEMPLATE, name: 'Promo', tags: [] }),
+		(body) => expect(body).toEqual({ tags: [] }),
+	);
+	await expect(
+		api.templates.update({ id: TEMPLATE, tags: [] }),
+	).resolves.toMatchObject({ tags: [] });
+});
+
 // https://creatomate.com/docs/api/reference/delete-a-template: 204 with an empty body.
 it('deletes a template', async () => {
 	expectCall(
@@ -430,4 +472,111 @@ it('scrubs a sent value from a proxy reason phrase', async () => {
 	const error = await failure(api.renders.get({ id: RENDER }));
 	expect(error.message).not.toContain(RENDER);
 	expect(error.statusText).not.toContain(RENDER);
+});
+
+// Creatomate can name an address the call never sent (the owner of a project the key can't reach).
+it('keeps email addresses out of an error', async () => {
+	const OWNER = 'owner.name@example.com';
+	expectCall(
+		'GET',
+		`https://api.creatomate.com/v2/renders/${RENDER}`,
+		Response.json(
+			{
+				hint: `This render belongs to a project owned by ${OWNER}.`,
+				owners: { [OWNER]: 'admin' },
+			},
+			{ status: 403 },
+		),
+	);
+	const error = await failure(api.renders.get({ id: RENDER }));
+	expect(error.status).toBe(403);
+	expect(error.message).toBe(
+		'Creatomate 403: This render belongs to a project owned by [email].',
+	);
+	expect(error.body).toEqual({
+		hint: 'This render belongs to a project owned by [email].',
+		owners: { '[email]#0': 'admin' },
+	});
+});
+
+it('scrubs a sent coordinate from an error, as text and as a number', async () => {
+	expectCall(
+		'POST',
+		'https://api.creatomate.com/v2/renders',
+		Response.json(
+			{
+				hint: 'Latitude 40.712776 is out of range.',
+				max: 40.712776,
+				limit: 10,
+			},
+			{ status: 400 },
+		),
+	);
+	const error = await failure(
+		api.renders.create({
+			template_id: TEMPLATE,
+			modifications: { 'Map.latitude': 40.712776 },
+		}),
+	);
+	expect(error.message).toBe(
+		'Creatomate 400: Latitude [REDACTED] is out of range.',
+	);
+	expect(error.body).toEqual({
+		hint: 'Latitude [REDACTED] is out of range.',
+		max: '[REDACTED]',
+		limit: 10,
+	});
+});
+
+it('numbers each redacted key', async () => {
+	expectCall(
+		'POST',
+		'https://api.creatomate.com/v2/renders',
+		Response.json(
+			{
+				hint: 'Two modifications match no element.',
+				unmatched: { 'Title-9': 'no element', 'Logo-9': 'no element' },
+			},
+			{ status: 400 },
+		),
+	);
+	const error = await failure(
+		api.renders.create({
+			template_id: TEMPLATE,
+			modifications: {
+				'Title-9': 'Sale',
+				'Logo-9': 'https://example.com/logo.png',
+			},
+		}),
+	);
+	expect(error.body).toEqual({
+		hint: 'Two modifications match no element.',
+		unmatched: { '[REDACTED]#0': 'no element', '[REDACTED]#1': 'no element' },
+	});
+});
+
+it('drops the details of an error when the request nests past the key scan', async () => {
+	// 40 compositions deep: 80 levels of objects and lists, past the 64 the scans reach.
+	let element: Record<string, unknown> = {
+		type: 'text',
+		text: 'Deep caller text',
+	};
+	for (let level = 0; level < 40; level++) {
+		element = { type: 'composition', elements: [element] };
+	}
+	expectCall(
+		'POST',
+		'https://api.creatomate.com/v2/renders',
+		Response.json({ hint: 'Deep caller text is too long.' }, { status: 400 }),
+	);
+	const error = await failure(
+		api.renders.create({
+			output_format: 'mp4',
+			elements: [element],
+		} as unknown as Parameters<typeof api.renders.create>[0]),
+	);
+	expect(error.status).toBe(400);
+	expect(error.body).toBeUndefined();
+	expect(error.message).not.toContain('Deep caller text');
+	expect(error.message).toContain('details dropped');
 });

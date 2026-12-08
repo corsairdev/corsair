@@ -22,7 +22,7 @@ pnpm add @corsair-dev/creatomate
 | `templates.delete` | `creatomate.api.templates.delete` | `destructive` | Deletes a template from the project (204, no body). The template stops resolving for new renders; renders already made from it are not affected. |
 | `templates.get` | `creatomate.api.templates.get` | `read` | Returns one template including its RenderScript in `source`, for example to edit it or render a variation of it. A template ID is also the last part of the template editor URL. |
 | `templates.list` | `creatomate.api.templates.list` | `read` | Returns the metadata of every template in the project (ID, name, tags, creation and update dates), newest update first. It never includes the RenderScript source: use templates.get for that. |
-| `templates.update` | `creatomate.api.templates.update` | `write` | A partial update: only the fields sent change. Send at least one of `name`, `tags` or `source`. `tags` and `source` replace the current values. A `source` is checked like a new template: a rejected value answers 400 and nothing changes; ignored parts are saved and listed in `warnings`. |
+| `templates.update` | `creatomate.api.templates.update` | `destructive` | A partial update: only the fields sent change. Send at least one of `name`, `tags` or `source`. `tags` and `source` replace the current values with no undo (destructive, like the delete). A `source` is checked like a new template: a rejected value answers 400 and nothing changes; ignored parts are saved and listed in `warnings`. |
 
 ## Auth
 

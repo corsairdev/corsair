@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from Creatomate's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from Creatomate's API reference:
 // one entry per operation in creatomate-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -94,9 +94,9 @@ export const creatomateEndpointMeta = {
 			'Returns the metadata of every template in the project (ID, name, tags, creation and update dates), newest update first. It never includes the RenderScript source: use templates.get for that.',
 	},
 	'templates.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'A partial update: only the fields sent change. Send at least one of `name`, `tags` or `source`. `tags` and `source` replace the current values. A `source` is checked like a new template: a rejected value answers 400 and nothing changes; ignored parts are saved and listed in `warnings`.',
+			'A partial update: only the fields sent change. Send at least one of `name`, `tags` or `source`. `tags` and `source` replace the current values with no undo (destructive, like the delete). A `source` is checked like a new template: a rejected value answers 400 and nothing changes; ignored parts are saved and listed in `warnings`.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof creatomateEndpointsNested

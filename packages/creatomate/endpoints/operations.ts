@@ -10,8 +10,10 @@ import {
 	customerMapKeys,
 	getCreatomateInputSchema,
 	getCreatomateOutputSchema,
+	KEY_SCAN_DEPTH,
 	MASKED_KEY,
 	maskedIssuePath,
+	nestsDeeperThan,
 } from './openapi-schema';
 import type {
 	CreatomateOperationId,
@@ -185,6 +187,9 @@ export function createCreatomateOperation<Id extends CreatomateOperationId>(
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			...(nestsDeeperThan(parsedInput.data, KEY_SCAN_DEPTH)
+				? { opaqueErrors: true }
+				: {}),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];

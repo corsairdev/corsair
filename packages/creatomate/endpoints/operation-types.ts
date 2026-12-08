@@ -1,5 +1,6 @@
-// Generated from Creatomate's OpenAPI spec (https://creatomate.com/docs/api/reference/introduction,
-// fetched 2026-12-08); creatomate-manifest.json is the same contract as JSON.
+// Generated from Creatomate's API reference (https://creatomate.com/docs/api/reference/introduction
+// and https://creatomate.com/llms/api.md, fetched 2026-12-08; Creatomate publishes
+// no OpenAPI spec); creatomate-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
@@ -110,6 +111,8 @@ export type CreatomateOperationInputs = {
 		/** RenderScript: the elements that make up the video or image. Each needs a type: text, image, video, audio, shape or composition (https://creatomate.com/docs/api/render-script/json-structure). */
 		elements?: Array<{
 			type: 'text' | 'image' | 'video' | 'audio' | 'shape' | 'composition';
+			/** Element-specific RenderScript properties: text, source, fill_color, x, y... */
+			[property: string]: CreatomateJsonValue;
 		}>;
 	};
 	'renders.createForTags': {

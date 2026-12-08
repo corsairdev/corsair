@@ -288,12 +288,13 @@ function schemaFromOpenApi(
 		schema = strict ? enumSchema(members) : openScalarSchema(type, members);
 	} else if (type === 'string') {
 		let stringSchema = z.string();
-		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is one.
+		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is
+		// one. Counted in place, since a value can be a data URI of many megabytes.
 		const minLength = value.minLength;
 		const maxLength = value.maxLength;
 		if (strict && typeof minLength === 'number') {
 			stringSchema = stringSchema.refine(
-				(text) => [...text].length >= minLength,
+				(text) => hasMinCodePoints(text, minLength),
 				{
 					message: `Too short: expected at least ${minLength} characters`,
 				},
@@ -301,7 +302,7 @@ function schemaFromOpenApi(
 		}
 		if (strict && typeof maxLength === 'number') {
 			stringSchema = stringSchema.refine(
-				(text) => [...text].length <= maxLength,
+				(text) => hasMaxCodePoints(text, maxLength),
 				{
 					message: `Too long: expected at most ${maxLength} characters`,
 				},
@@ -595,6 +596,25 @@ export function creatomateInputFields(
 }
 
 /**
+ * How deep the scan for caller keys goes: as deep as the client's scrub of
+ * sent values. The error of a request nested deeper drops Creatomate's body.
+ */
+export const KEY_SCAN_DEPTH = 64;
+
+/** Whether a value holds an object or a list `limit` levels down or deeper. */
+// `unknown` because the value is any validated input.
+export function nestsDeeperThan(
+	value: unknown,
+	limit: number,
+	depth = 0,
+): boolean {
+	if (value === null || typeof value !== 'object') return false;
+	if (depth >= limit) return true;
+	const items = Array.isArray(value) ? value : Object.values(value);
+	return items.some((item) => nestsDeeperThan(item, limit, depth + 1));
+}
+
+/**
  * The keys a caller chose inside map-shaped fields (metadata, filters by
  * key): customer data the transport can't tell from field names, so the
  * client scrubs them from error bodies too. Declared field names are not
@@ -606,7 +626,9 @@ export function customerMapKeys(
 	value: unknown,
 	depth = 0,
 ): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
+	if (depth > KEY_SCAN_DEPTH || value === null || typeof value !== 'object') {
+		return [];
+	}
 	const options = alternatives(schema);
 	if (Array.isArray(value)) {
 		const items = options.find((option) => option.items !== undefined)?.items;
@@ -713,4 +735,34 @@ function withinBounds(number: number, value: OpenApiDocument): boolean {
 	if (typeof exclusiveMaximum === 'number' && number >= exclusiveMaximum)
 		return false;
 	return true;
+}
+
+/** Whether `text` has at least `min` code points. */
+function hasMinCodePoints(text: string, min: number): boolean {
+	// A code point is one or two UTF-16 units, so the length settles most cases.
+	if (text.length < min) return false;
+	if (text.length >= 2 * min) return true;
+	return countCodePoints(text, min) >= min;
+}
+
+/** Whether `text` has at most `max` code points. */
+function hasMaxCodePoints(text: string, max: number): boolean {
+	if (text.length <= max) return true;
+	if (text.length > 2 * max) return false;
+	return countCodePoints(text, max + 1) <= max;
+}
+
+/** Counts the code points of `text`, stopping at `stop`, without copying it. */
+function countCodePoints(text: string, stop: number): number {
+	let count = 0;
+	for (let index = 0; index < text.length && count < stop; index++) {
+		const unit = text.charCodeAt(index);
+		// A high surrogate followed by a low one is one code point; a lone one counts alone.
+		if (unit >= 0xd800 && unit <= 0xdbff) {
+			const next = text.charCodeAt(index + 1);
+			if (next >= 0xdc00 && next <= 0xdfff) index++;
+		}
+		count++;
+	}
+	return count;
 }
