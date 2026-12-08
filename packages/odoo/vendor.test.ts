@@ -288,32 +288,41 @@ it('still searches a name that is only secret on other models, and any field thr
 	]);
 });
 
-it('keeps the user and record names of an AccessError out of the error', async () => {
-	// The record rule message of Odoo 19 (odoo/addons/base/models/ir_rule.py).
-	answer({
-		status: 403,
-		body: {
-			name: 'odoo.exceptions.AccessError',
-			message:
-				"Uh-oh! Looks like you have stumbled upon some top-secret records.\n\nSorry, Mitchell Admin (id=2) doesn't have 'read' access to:\n- Contact, Azure Interior (res.partner: 14)",
-			arguments: [],
-			context: {},
-			debug: 'Traceback (most recent call last): ...',
-		},
-	});
-	const error = (await createOdooOperation('contacts.getMany')(ctx(), {
-		ids: [14],
-		fields: ['name'],
-	}).catch((e: unknown) => e)) as ApiError;
-	expect(error).toBeInstanceOf(ApiError);
-	expect(error.status).toBe(403);
-	expect(error.message).toBe(
-		'Odoo 403 AccessError: An access right or record rule refused this for the API user (the user and record names Odoo sends are left out)',
-	);
-	const text = JSON.stringify(error);
-	expect(text).not.toContain('Mitchell Admin');
-	expect(text).not.toContain('Azure Interior');
-});
+it.each([
+	['no context', undefined, 'AccessError'],
+	// A caller value equal to the exception type must not hide it from the
+	// check; the label itself is then scrubbed, as the caller sent it.
+	['AccessError in the context', { note: 'AccessError' }, '[REDACTED]'],
+])(
+	'keeps the user and record names of an AccessError out of the error (%s)',
+	async (_case, context, label) => {
+		// The record rule message of Odoo 19 (odoo/addons/base/models/ir_rule.py).
+		answer({
+			status: 403,
+			body: {
+				name: 'odoo.exceptions.AccessError',
+				message:
+					"Uh-oh! Looks like you have stumbled upon some top-secret records.\n\nSorry, Mitchell Admin (id=2) doesn't have 'read' access to:\n- Contact, Azure Interior (res.partner: 14)",
+				arguments: [],
+				context: {},
+				debug: 'Traceback (most recent call last): ...',
+			},
+		});
+		const error = (await createOdooOperation('contacts.getMany')(ctx(), {
+			ids: [14],
+			fields: ['name'],
+			...(context ? { context } : {}),
+		}).catch((e: unknown) => e)) as ApiError;
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.status).toBe(403);
+		expect(error.message).toBe(
+			`Odoo 403 ${label}: An access right or record rule refused this for the API user (the user and record names Odoo sends are left out)`,
+		);
+		const text = JSON.stringify(error);
+		expect(text).not.toContain('Mitchell Admin');
+		expect(text).not.toContain('Azure Interior');
+	},
+);
 
 it('refuses values JSON cannot carry and incomplete domains before sending', async () => {
 	answer({ status: 200, body: 0 });

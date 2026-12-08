@@ -213,8 +213,11 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = withoutAccessDetails(
-		scrubSent(withoutEchoedValues(error.body), sent),
+	// The exception type is read before scrubbing: a caller value such as
+	// `AccessError` in `context` would otherwise be scrubbed out of `name`.
+	const body = scrubSent(
+		withoutAccessDetails(withoutEchoedValues(error.body)),
+		sent,
 	);
 	const message = odooErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
