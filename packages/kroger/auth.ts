@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { makeKrogerTokenRequest } from './client';
 
@@ -15,6 +15,7 @@ const tokenSchema = z.object({
 	expires_in: z.number().int().positive(),
 });
 type Token = { value: string; expires: number };
+const tokenCacheKey = randomBytes(32);
 const cache = new Map<string, Token>();
 const inFlight = new Map<string, Promise<Token>>();
 
@@ -24,7 +25,7 @@ export async function getKrogerAppToken(
 	scope: string,
 	expiredToken?: string,
 ): Promise<string> {
-	const fingerprint = createHash('sha256')
+	const fingerprint = createHmac('sha256', tokenCacheKey)
 		.update(JSON.stringify([clientId, clientSecret, scope]))
 		.digest('hex');
 	const current = cache.get(fingerprint);

@@ -327,3 +327,25 @@ it('uses a named tenant’s stored application and scope', async () => {
 		`Basic ${Buffer.from('shopper-team-app:mock-shopper-team-secret').toString('base64')}`,
 	);
 });
+
+it('exchanges a fresh token after the app secret rotates', async () => {
+	const { getKrogerAppToken } = await import('./auth');
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'before-rotation', expires_in: 7200 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'after-rotation', expires_in: 7200 }),
+		);
+	await expect(
+		getKrogerAppToken('rotating-app', 'old-mock-secret', 'product.compact'),
+	).resolves.toBe('before-rotation');
+	await expect(
+		getKrogerAppToken('rotating-app', 'new-mock-secret', 'product.compact'),
+	).resolves.toBe('after-rotation');
+	await expect(
+		getKrogerAppToken('rotating-app', 'new-mock-secret', 'product.compact'),
+	).resolves.toBe('after-rotation');
+	expect(fetchMock).toHaveBeenCalledTimes(2);
+});
