@@ -65,6 +65,10 @@ export function orderCapabilityGroups(
 		}));
 }
 
+export function countActions(groups: IntegrationCapabilityGroup[]): number {
+	return groups.reduce((n, group) => n + group.actions.length, 0);
+}
+
 /**
  * The first `limit` actions in page order, dropping groups left empty. Every
  * action is rendered into the HTML and sent again as client props, so a few

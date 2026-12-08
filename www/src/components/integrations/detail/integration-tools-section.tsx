@@ -6,6 +6,7 @@ import { useId, useMemo, useState } from 'react';
 import { IntegrationRiskChip } from '@/components/integrations/detail/integration-risk-chip';
 import type { CapabilityCard } from '@/lib/integration-capabilities';
 import {
+	countActions,
 	flattenCapabilityGroups,
 	matchesCapabilityQuery,
 } from '@/lib/integration-capabilities';
@@ -43,13 +44,13 @@ function ToolCard({ card }: { card: CapabilityCard }) {
 }
 
 export function IntegrationToolsSection({
-	id,
+	pluginId,
 	displayName,
 	operations,
 	toolTotal,
 	triggers,
 }: {
-	id: string;
+	pluginId: string;
 	displayName: string;
 	/** May be the first part of the list: see toolTotal. */
 	operations: IntegrationCapabilityGroup[];
@@ -67,8 +68,8 @@ export function IntegrationToolsSection({
 		() => flattenCapabilityGroups(groups, kind),
 		[groups, kind],
 	);
-	const toolsShown = operations.reduce((n, g) => n + g.actions.length, 0);
-	const triggerCount = triggers.reduce((n, g) => n + g.actions.length, 0);
+	const toolsShown = countActions(operations);
+	const triggerCount = countActions(triggers);
 
 	const visible = cards.filter(
 		(card) =>
@@ -255,7 +256,7 @@ export function IntegrationToolsSection({
 						? `This page lists ${toolsShown} of ${displayName}'s ${toolTotal} tools. `
 						: null}
 					<a
-						href={pluginDocsUrl(id)}
+						href={pluginDocsUrl(pluginId)}
 						className="font-medium text-[#4a38f5] no-underline hover:underline"
 					>
 						{displayName} SDK docs

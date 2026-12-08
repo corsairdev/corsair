@@ -6,6 +6,7 @@ import { IntegrationMcpSetup } from '@/components/integrations/detail/integratio
 import { IntegrationToolsSection } from '@/components/integrations/detail/integration-tools-section';
 import { IntegrationUseCasesSection } from '@/components/integrations/detail/integration-use-cases-section';
 import {
+	countActions,
 	limitCapabilityGroups,
 	orderCapabilityGroups,
 	visibleTriggerGroups,
@@ -66,7 +67,7 @@ export function IntegrationDetailPage({
 					// Match the Triggers tab, which leaves out webhook plumbing.
 					counts: {
 						...integration.counts,
-						webhooks: triggers.reduce((n, g) => n + g.actions.length, 0),
+						webhooks: countActions(triggers),
 					},
 				}}
 			/>
@@ -79,10 +80,10 @@ export function IntegrationDetailPage({
 				displayName={integration.displayName}
 			/>
 			<IntegrationToolsSection
-				id={integration.id}
+				pluginId={integration.id}
 				displayName={integration.displayName}
 				operations={operations}
-				toolTotal={allOperations.reduce((n, g) => n + g.actions.length, 0)}
+				toolTotal={countActions(allOperations)}
 				triggers={triggers}
 			/>
 			<IntegrationMcpSetup integration={integration} />
