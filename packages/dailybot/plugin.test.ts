@@ -124,7 +124,7 @@ describe('dailybot plugin', () => {
 });
 
 describe('error handlers', () => {
-	it('does not retry a 429 again (core already did)', async () => {
+	it('does not retry a 429 again (the client already did)', async () => {
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(apiError(429))).toBe(true);
 		await expect(errorHandlers.RATE_LIMIT_ERROR.handler()).resolves.toEqual({
 			maxRetries: 0,
