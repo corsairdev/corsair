@@ -1,0 +1,231 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Etsy's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Etsy
+domain: etsy.com
+description: "Manage an Etsy shop through the Open API v3: listings, inventory, images, videos and digital files, orders (receipts, transactions, shipments), payments and ledger entries, shipping and return policies, sections, reviews and taxonomy."
+recommendedAuth: oauth_2
+overviewNote: |
+  Covers Etsy's Open API v3 for one connected seller: listings (drafts, updates, inventory and products, images, videos, digital files, personalization, properties, translations, variation images), orders (receipts, transactions, shipments with tracking), payments and payment account ledger entries, shipping profiles with destinations and upgrades, return policies, processing profiles (readiness states), shop sections, holiday preferences, EU economic operators, reviews, the user's addresses, and the public catalogue (active listing search, shops, buyer and seller taxonomy, shipping carriers). Every request carries Etsy's app key, `x-api-key: <keystring>:<shared_secret>`. Connect with your own Etsy app (`oauth_2`, the default): authorization code with PKCE, one-hour access tokens and 90-day refresh tokens; the app's keystring and shared secret are the client id and client secret, and they also make the `x-api-key` header. With `api_key`, pass `keystring:shared_secret` as the key: only Etsy's public routes (marked "no OAuth scope" below) answer without a user token. New Etsy apps are Seller Apps: approved within minutes for a seller with an active shop, and they can only connect that seller's own shop; an app other sellers connect needs Etsy's manual Commercial Access review. Webhooks (Etsy's order, listing and inventory events) route by `shop_id`, which the plugin stores from `users.getMe` on the first call; each Webhook Portal endpoint has its own `whsec_` signing secret, and several can be stored separated by spaces. The webhooks work with processWebhook (self-hosted); Hub delivery needs Hub support. The `x-api-key` header needs the shared secret where the plugin runs: a sign-in brokered by Corsair Hub that keeps the client secret leaves the plugin no way to build it, so each call is refused until Hub passes the secret or sets the header.
+examples:
+  read:
+    path: receipts.list
+    title: List paid orders
+    args: {"shop_id": 12345678, "was_paid": true, "was_shipped": false, "limit": 25}
+  write:
+    path: listings.createDraft
+    title: Create a draft listing
+    args: {"shop_id": 12345678, "quantity": 5, "title": "Vintage Duncan Toys Butterfly Yo-Yo, Red", "description": "Vintage Duncan Yo-Yo from 1976 with string, steel axle, and plastic body.", "price": 10.0, "who_made": "someone_else", "when_made": "1970s", "taxonomy_id": 1, "shipping_profile_id": 6722757781, "readiness_state_id": 18201076875}
+apiExamples:
+  app.getTokenScopes:
+    args: {"token": "northwind-token"}
+  app.ping:
+    args: {}
+  buyerTaxonomy.listNodes:
+    args: {}
+  buyerTaxonomy.listProperties:
+    args: {"taxonomy_id": 1}
+  economicOperators.create:
+    args: {"shop_id": 12345678, "operator_name": "northwind-operatorname", "email": "ada@northwind-outfitters.com", "first_line": "northwind-firstline", "city": "northwind-city", "zip": "northwind-zip", "country_iso": "northwind-countryiso", "phone": "northwind-phone"}
+  economicOperators.get:
+    args: {"shop_id": 12345678, "economic_operator_id": 1}
+  economicOperators.list:
+    args: {"shop_id": 12345678}
+  economicOperators.update:
+    args: {"shop_id": 12345678, "economic_operator_id": 1}
+  holidayPreferences.list:
+    args: {"shop_id": 12345678}
+  holidayPreferences.update:
+    args: {"shop_id": 12345678, "holiday_id": 1, "is_working": true}
+  ledgerEntries.get:
+    args: {"shop_id": 12345678, "ledger_entry_id": 1}
+  ledgerEntries.list:
+    args: {"shop_id": 12345678, "min_created": 946684800, "max_created": 946684800}
+  listingFiles.delete:
+    args: {"shop_id": 12345678, "listing_id": 192837465, "listing_file_id": 1}
+  listingFiles.get:
+    args: {"shop_id": 12345678, "listing_id": 192837465, "listing_file_id": 1}
+  listingFiles.list:
+    args: {"listing_id": 192837465, "shop_id": 12345678}
+  listingFiles.upload:
+    args: {"shop_id": 12345678, "listing_id": 192837465}
+  listingImages.delete:
+    args: {"shop_id": 12345678, "listing_id": 192837465, "listing_image_id": 1}
+  listingImages.get:
+    args: {"listing_id": 192837465, "listing_image_id": 1}
+  listingImages.list:
+    args: {"listing_id": 192837465}
+  listingImages.upload:
+    args: {"shop_id": 12345678, "listing_id": 192837465}
+  listingInventory.get:
+    args: {"listing_id": 192837465}
+  listingInventory.getProduct:
+    args: {"listing_id": 192837465, "product_id": 1}
+  listingInventory.update:
+    args: {"listing_id": 192837465, "products": [{"offerings": [{"price": 1, "quantity": 1, "is_enabled": true, "readiness_state_id": 18201076875}]}]}
+  listingPersonalization.delete:
+    args: {"shop_id": 12345678, "listing_id": 192837465}
+  listingPersonalization.get:
+    args: {"listing_id": 192837465}
+  listingPersonalization.update:
+    args: {"shop_id": 12345678, "listing_id": 192837465, "personalization_questions": [{"question_text": "northwind-questiontext", "question_type": "text_input", "required": true}]}
+  listingProperties.delete:
+    args: {"shop_id": 12345678, "listing_id": 192837465, "property_id": 1}
+  listingProperties.list:
+    args: {"shop_id": 12345678, "listing_id": 192837465}
+  listingProperties.update:
+    args: {"shop_id": 12345678, "listing_id": 192837465, "property_id": 1, "value_ids": [1], "values": ["northwind-values"]}
+  listingTranslations.create:
+    args: {"shop_id": 12345678, "listing_id": 192837465, "language": "de", "title": "Spring collection", "description": "Spring collection inventory"}
+  listingTranslations.get:
+    args: {"shop_id": 12345678, "listing_id": 192837465, "language": "de"}
+  listingTranslations.update:
+    args: {"shop_id": 12345678, "listing_id": 192837465, "language": "de", "title": "Spring collection", "description": "Spring collection inventory"}
+  listingVariationImages.list:
+    args: {"shop_id": 12345678, "listing_id": 192837465}
+  listingVariationImages.update:
+    args: {"shop_id": 12345678, "listing_id": 192837465, "variation_images": [{"property_id": 1, "value_id": 1, "image_id": 1}]}
+  listingVideos.delete:
+    args: {"shop_id": 12345678, "listing_id": 192837465, "video_id": 1}
+  listingVideos.get:
+    args: {"video_id": 1, "listing_id": 192837465}
+  listingVideos.list:
+    args: {"listing_id": 192837465}
+  listingVideos.upload:
+    args: {"shop_id": 12345678, "listing_id": 192837465}
+  listings.createDraft:
+    args: {"shop_id": 12345678, "quantity": 1, "title": "Spring collection", "description": "Spring collection inventory", "price": 1, "who_made": "i_did", "when_made": "made_to_order", "taxonomy_id": 1}
+  listings.delete:
+    args: {"listing_id": 192837465}
+  listings.get:
+    args: {"listing_id": 192837465}
+  listings.getMany:
+    args: {"listing_ids": [192837465]}
+  listings.getManyInventory:
+    args: {"listing_ids": [192837465]}
+  listings.getManyShipping:
+    args: {"listing_ids": [192837465]}
+  listings.listActive:
+    args: {}
+  listings.listActiveByShop:
+    args: {"shop_id": 12345678}
+  listings.listByReceipt:
+    args: {"receipt_id": 1, "shop_id": 12345678}
+  listings.listByReturnPolicy:
+    args: {"return_policy_id": 1, "shop_id": 12345678}
+  listings.listBySections:
+    args: {"shop_id": 12345678, "shop_section_ids": [1]}
+  listings.listByShop:
+    args: {"shop_id": 12345678}
+  listings.listFeaturedByShop:
+    args: {"shop_id": 12345678}
+  listings.update:
+    args: {"shop_id": 12345678, "listing_id": 192837465}
+  payments.list:
+    args: {"shop_id": 12345678, "payment_ids": [1]}
+  payments.listByLedgerEntries:
+    args: {"shop_id": 12345678, "ledger_entry_ids": [1]}
+  payments.listByReceipt:
+    args: {"shop_id": 12345678, "receipt_id": 1}
+  productionPartners.list:
+    args: {"shop_id": 12345678}
+  readinessStates.create:
+    args: {"shop_id": 12345678, "readiness_state": "ready_to_ship", "min_processing_time": 1, "max_processing_time": 1}
+  readinessStates.delete:
+    args: {"shop_id": 12345678, "readiness_state_definition_id": 18201076875}
+  readinessStates.get:
+    args: {"shop_id": 12345678, "readiness_state_definition_id": 18201076875}
+  readinessStates.list:
+    args: {"shop_id": 12345678}
+  readinessStates.update:
+    args: {"shop_id": 12345678, "readiness_state_definition_id": 18201076875}
+  receipts.createShipment:
+    args: {"shop_id": 12345678, "receipt_id": 1}
+  receipts.get:
+    args: {"shop_id": 12345678, "receipt_id": 1}
+  receipts.list:
+    args: {"shop_id": 12345678}
+  receipts.update:
+    args: {"shop_id": 12345678, "receipt_id": 1}
+  returnPolicies.consolidate:
+    args: {"shop_id": 12345678, "source_return_policy_id": 1, "destination_return_policy_id": 1}
+  returnPolicies.create:
+    args: {"shop_id": 12345678, "accepts_returns": true, "accepts_exchanges": true}
+  returnPolicies.delete:
+    args: {"shop_id": 12345678, "return_policy_id": 1}
+  returnPolicies.get:
+    args: {"shop_id": 12345678, "return_policy_id": 1}
+  returnPolicies.list:
+    args: {"shop_id": 12345678}
+  returnPolicies.update:
+    args: {"shop_id": 12345678, "return_policy_id": 1, "accepts_returns": true, "accepts_exchanges": true}
+  reviews.listByListing:
+    args: {"listing_id": 192837465}
+  reviews.listByShop:
+    args: {"shop_id": 12345678}
+  sellerTaxonomy.listNodes:
+    args: {}
+  sellerTaxonomy.listProperties:
+    args: {"taxonomy_id": 1}
+  shippingCarriers.list:
+    args: {"origin_country_iso": "US"}
+  shippingProfiles.create:
+    args: {"shop_id": 12345678, "title": "Spring collection", "origin_country_iso": "US", "primary_cost": 1, "secondary_cost": 1}
+  shippingProfiles.createDestination:
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "primary_cost": 1, "secondary_cost": 1}
+  shippingProfiles.createUpgrade:
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "type": 0, "upgrade_name": "northwind-upgradename", "price": 1, "secondary_price": 1}
+  shippingProfiles.delete:
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781}
+  shippingProfiles.deleteDestination:
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "shipping_profile_destination_id": 1}
+  shippingProfiles.deleteUpgrade:
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "upgrade_id": 1}
+  shippingProfiles.get:
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781}
+  shippingProfiles.list:
+    args: {"shop_id": 12345678}
+  shippingProfiles.listDestinations:
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781}
+  shippingProfiles.listUpgrades:
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781}
+  shippingProfiles.update:
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781}
+  shippingProfiles.updateDestination:
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "shipping_profile_destination_id": 1}
+  shippingProfiles.updateUpgrade:
+    args: {"shop_id": 12345678, "shipping_profile_id": 6722757781, "upgrade_id": 1}
+  shopSections.create:
+    args: {"shop_id": 12345678, "title": "Spring collection"}
+  shopSections.delete:
+    args: {"shop_id": 12345678, "shop_section_id": 1}
+  shopSections.get:
+    args: {"shop_id": 12345678, "shop_section_id": 1}
+  shopSections.list:
+    args: {"shop_id": 12345678}
+  shopSections.update:
+    args: {"shop_id": 12345678, "shop_section_id": 1, "title": "Spring collection"}
+  shops.get:
+    args: {"shop_id": 12345678}
+  shops.getByOwner:
+    args: {"user_id": 12345678}
+  shops.search:
+    args: {"shop_name": "VintageToyAttic"}
+  shops.update:
+    args: {"shop_id": 12345678}
+  transactions.get:
+    args: {"shop_id": 12345678, "transaction_id": 1}
+  transactions.list:
+    args: {"shop_id": 12345678}
+  transactions.listByListing:
+    args: {"shop_id": 12345678, "listing_id": 192837465}
+  transactions.listByReceipt:
+    args: {"shop_id": 12345678, "receipt_id": 1}
+  userAddresses.get:
+    args: {"user_address_id": 1}
+  userAddresses.list:
+    args: {}
+  users.get:
+    args: {"user_id": 12345678}
+  users.getMe:
+    args: {}

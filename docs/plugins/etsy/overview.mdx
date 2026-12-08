@@ -1,0 +1,168 @@
+---
+title: "Etsy plugin"
+sidebarTitle: "Overview"
+description: "Manage an Etsy shop through the Open API v3: listings, inventory, images, videos and digital files, orders (receipts, transactions, shipments), payments and ledger entries, shipping and return policies, sections, reviews and taxonomy."
+---
+
+Use **Etsy** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Covers Etsy's Open API v3 for one connected seller: listings (drafts, updates, inventory and products, images, videos, digital files, personalization, properties, translations, variation images), orders (receipts, transactions, shipments with tracking), payments and payment account ledger entries, shipping profiles with destinations and upgrades, return policies, processing profiles (readiness states), shop sections, holiday preferences, EU economic operators, reviews, the user's addresses, and the public catalogue (active listing search, shops, buyer and seller taxonomy, shipping carriers). Every request carries Etsy's app key, `x-api-key: <keystring>:<shared_secret>`. Connect with your own Etsy app (`oauth_2`, the default): authorization code with PKCE, one-hour access tokens and 90-day refresh tokens; the app's keystring and shared secret are the client id and client secret, and they also make the `x-api-key` header. With `api_key`, pass `keystring:shared_secret` as the key: only Etsy's public routes (marked "no OAuth scope" below) answer without a user token. New Etsy apps are Seller Apps: approved within minutes for a seller with an active shop, and they can only connect that seller's own shop; an app other sellers connect needs Etsy's manual Commercial Access review. Webhooks (Etsy's order, listing and inventory events) route by `shop_id`, which the plugin stores from `users.getMe` on the first call; each Webhook Portal endpoint has its own `whsec_` signing secret, and several can be stored separated by spaces. The webhooks work with processWebhook (self-hosted); Hub delivery needs Hub support. The `x-api-key` header needs the shared secret where the plugin runs: a sign-in brokered by Corsair Hub that keeps the client secret leaves the plugin no way to build it, so each call is refused until Hub passes the secret or sets the header.
+
+**What you get:**
+
+- 106 typed API operations
+- 11 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/etsy better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/etsy better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/etsy better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/etsy better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { etsy } from '@corsair-dev/etsy';
+
+export const corsair = createCorsair({
+	plugins: [
+		etsy(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Etsy OAuth app.
+
+```ts
+etsy()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="API Key">
+
+Store the Etsy API key before the first call: `pnpm corsair setup --plugin=etsy --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+etsy({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'etsy',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List paid orders**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.etsy.api.receipts.list({
+	shop_id: 12345678,
+	was_paid: true,
+	was_shipped: false,
+	limit: 25,
+});
+```
+
+
+**Create a draft listing**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.etsy.api.listings.createDraft({
+	shop_id: 12345678,
+	quantity: 5,
+	title: 'Vintage Duncan Toys Butterfly Yo-Yo, Red',
+	description: 'Vintage Duncan Yo-Yo from 1976 with string, steel axle, and plastic body.',
+	price: 10,
+	who_made: 'someone_else',
+	when_made: '1970s',
+	taxonomy_id: 1,
+	shipping_profile_id: 6722757781,
+	readiness_state_id: 18201076875,
+});
+```
+
+
+See the full list on the [API](/plugins/etsy/api) page.
+
+## Webhooks
+
+This plugin registers **11** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/etsy/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/etsy/api">
+    Every `etsy.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/etsy/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

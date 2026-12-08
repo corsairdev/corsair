@@ -1,0 +1,604 @@
+import { AuthMissingError } from 'corsair/core';
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
+
+/**
+ * Etsy's HTTP API (https://www.etsy.com/openapi/generated/oas/3.0.0.json (Etsy Open API v3, read 2026-12-08, sha256 c75529452b61)). Every route takes Etsy's app key (`keystring:shared_secret`) in
+ * the `x-api-key` header.
+ */
+export const ETSY_API_BASE = 'https://api.etsy.com/v3/application';
+
+export const ETSY_DEFAULT_TIMEOUT_MS = 60_000;
+
+/** Largest file the upload routes send. */
+export const ETSY_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
+
+const NO_DEK_ERROR_PATTERN = /no dek found/i;
+
+/**
+ * Reads a stored value. `ctx.keys.get_*()` throws, rather than returning
+ * null, when the account has no DEK at all: a valid state for an account that
+ * passes the key in plugin options. Anything else thrown is a real failure
+ * and propagates.
+ */
+export async function tryGetStoredKey(
+	getter: () => Promise<string | null | undefined>,
+): Promise<string | undefined> {
+	try {
+		const value = await getter();
+		return value ?? undefined;
+	} catch (error) {
+		if (error instanceof Error && NO_DEK_ERROR_PATTERN.test(error.message)) {
+			return undefined;
+		}
+		throw error;
+	}
+}
+
+/** What a call needs from the endpoint context. */
+export type EtsyCallContext = {
+	tenantId?: string;
+	/** The access token (`oauth_2`) or the app key `keystring:shared_secret` (`api_key`). */
+	key: string;
+	options: { baseUrl?: string; authType?: string };
+	/** An OAuth account's keys: the connected app's id and secret make `x-api-key`. */
+	keys?: object;
+};
+
+type AppCredentials = {
+	client_id: string | null;
+	client_secret: string | null;
+};
+
+/** The connected app's credentials, from an OAuth account's keys. */
+async function appCredentials(
+	keys: object | undefined,
+): Promise<AppCredentials | undefined> {
+	if (!keys || !('get_integration_credentials' in keys)) return undefined;
+	const read = keys.get_integration_credentials;
+	return typeof read === 'function'
+		? ((await read.call(keys)) as AppCredentials)
+		: undefined;
+}
+
+/** Etsy's app key: `keystring:shared_secret`, neither part empty. */
+const ETSY_APP_KEY = /^[^:\s]+:[^:\s]+$/;
+
+/** The headers a call carries, and the secrets no error may repeat. */
+export type EtsyAuth = { headers: Record<string, string>; secrets: string[] };
+
+/**
+ * Every Etsy request carries `x-api-key: <keystring>:<shared_secret>`
+ * (developers.etsy.com/documentation/essentials/authentication). With
+ * `api_key` the key is that pair, and only Etsy's public routes answer. With
+ * `oauth_2` the pair is the connected app's client id (keystring) and client
+ * secret (shared secret), and the access token goes as a Bearer token.
+ */
+export async function etsyAuth(ctx: EtsyCallContext): Promise<EtsyAuth> {
+	if (ctx.options.authType !== 'oauth_2') {
+		if (!ETSY_APP_KEY.test(ctx.key)) {
+			throw new Error(
+				"The Etsy key must be the app's `keystring:shared_secret` from Your Apps",
+			);
+		}
+		const secret = ctx.key.slice(ctx.key.indexOf(':') + 1);
+		return { headers: { 'x-api-key': ctx.key }, secrets: [ctx.key, secret] };
+	}
+	const credentials = await appCredentials(ctx.keys);
+	const keystring = credentials?.client_id;
+	const secret = credentials?.client_secret;
+	if (!keystring) throw new AuthMissingError('etsy', 'client_id');
+	if (!secret) throw new AuthMissingError('etsy', 'client_secret');
+	const appKey = `${keystring}:${secret}`;
+	return {
+		headers: { 'x-api-key': appKey, Authorization: `Bearer ${ctx.key}` },
+		secrets: [appKey, secret],
+	};
+}
+
+/**
+ * Path values are ids and names. Core's default encodeURI keeps `/` and `..`,
+ * so a value like `../keys` would reach a different route than the one whose
+ * permission was checked.
+ */
+export function encodeEtsyPathValue(value: string): string {
+	if (value === '' || value === '.' || value === '..') {
+		throw new Error('Invalid Etsy path value');
+	}
+	return encodeURIComponent(value);
+}
+
+export type EtsyHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+export type EtsyRequest = {
+	method: EtsyHttpMethod;
+	/** The route with `{name}` placeholders, filled from `pathParameters`. */
+	path: string;
+	pathParameters?: Record<string, string>;
+	// `unknown` because query values are validated scalars or lists.
+	query?: Record<string, unknown>;
+	headers?: Record<string, string>;
+	/** A JSON value, a multipart or URL-encoded form, or raw bytes. */
+	// `unknown` because a JSON body is any validated value (an object or a list).
+	body?: unknown;
+	/** The content type of a raw body. */
+	mediaType?: string;
+	/** `binary`: the success comes back as `{ bytes, contentType }`. */
+	responseType?: 'binary';
+	timeoutMs?: number;
+	/**
+	 * Caller strings that aren't values the transport can see: map keys
+	 * (metadata keys) and file names. Scrubbed from error bodies like the
+	 * values sent.
+	 */
+	sensitive?: string[];
+};
+
+function configuredBaseUrl(ctx: EtsyCallContext): string | undefined {
+	return (ctx.tenantId ?? 'default') === 'default'
+		? ctx.options.baseUrl?.trim()
+		: undefined;
+}
+
+/** The API base: the plugin's `baseUrl` option (a proxy in front of it), else Etsy's own. */
+export function baseUrlOf(ctx: EtsyCallContext): string {
+	const configured = configuredBaseUrl(ctx);
+	if (!configured) return ETSY_API_BASE;
+	const url = new URL(configured);
+	if (url.href.includes('?') || url.href.includes('#')) {
+		throw new Error('Etsy baseUrl cannot include a query or fragment');
+	}
+	// The key travels in a header: plain http only to this machine (a local proxy).
+	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
+		throw new Error(
+			'Etsy baseUrl must be an https URL (plain http only for localhost)',
+		);
+	}
+	return configured.replace(/\/+$/, '');
+}
+
+function configFor(
+	base: string,
+	auth: Record<string, string>,
+	timeoutMs?: number,
+) {
+	return {
+		BASE: base,
+		VERSION: '1',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		ENCODE_PATH: encodeEtsyPathValue,
+		TIMEOUT: Math.ceil(timeoutMs ?? ETSY_DEFAULT_TIMEOUT_MS),
+		HEADERS: {
+			Accept: 'application/json',
+			...auth,
+		},
+	} satisfies OpenAPIConfig;
+}
+
+/**
+ * Etsy limits each API key per second (QPS) and over a rolling 24 hours
+ * (QPD), checked in that order, and answers either with a 429 and
+ * `retry-after`, "the estimated time (in seconds) the client should wait"
+ * (developers.etsy.com/documentation/essentials/rate-limits). Core's retry is
+ * off because it would wait out any retry-after with no cap: `makeEtsyRequest`
+ * retries a 429 itself when retry-after is a minute or less, and raises a spent
+ * daily quota at once.
+ */
+export const ETSY_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: {
+		retryAfter: 'retry-after',
+		limit: 'x-limit-per-day',
+		remaining: 'x-remaining-today',
+	},
+};
+
+/** How many times a 429 is retried when retry-after is a minute or less. */
+export const ETSY_RATE_LIMIT_RETRIES = 3;
+
+/** The longest wait for a 429; a later retry-after is a spent daily quota. */
+export const ETSY_MAX_RATE_LIMIT_WAIT_MS = 60_000;
+
+/**
+ * The wait before retry `retry` (0-based) of a failed call, or undefined to
+ * raise it: only a 429 is retried, after `retry-after` (1, 2 and 4 s when the
+ * header is missing), and never when that is more than a minute away. A 429
+ * means Etsy refused the call, so a write is retried too.
+ */
+export function etsyRateLimitWait(
+	error: ApiError,
+	retry: number,
+): number | undefined {
+	if (error.status !== 429 || retry >= ETSY_RATE_LIMIT_RETRIES) {
+		return undefined;
+	}
+	const wait =
+		error.retryAfter ||
+		ETSY_RATE_LIMIT_CONFIG.initialRetryDelay *
+			ETSY_RATE_LIMIT_CONFIG.backoffMultiplier ** retry;
+	return wait > ETSY_MAX_RATE_LIMIT_WAIT_MS ? undefined : wait;
+}
+
+function mediaTypeFor(options: EtsyRequest): string | undefined {
+	if (options.mediaType) return options.mediaType;
+	const body = options.body;
+	if (body === undefined) return undefined;
+	if (typeof FormData !== 'undefined' && body instanceof FormData) {
+		return undefined;
+	}
+	if (
+		typeof URLSearchParams !== 'undefined' &&
+		body instanceof URLSearchParams
+	) {
+		return 'application/x-www-form-urlencoded';
+	}
+	return 'application/json';
+}
+
+export async function makeEtsyRequest(
+	ctx: EtsyCallContext,
+	options: EtsyRequest,
+): Promise<unknown> {
+	if (!ctx.key) {
+		throw new AuthMissingError(
+			'etsy',
+			ctx.options.authType === 'oauth_2' ? 'access_token' : 'api_key',
+		);
+	}
+	const base = baseUrlOf(ctx);
+	const auth = await etsyAuth(ctx);
+	const config = configFor(base, auth.headers, options.timeoutMs);
+	const hidden = [...(options.sensitive ?? []), ...auth.secrets];
+	const requestOptions: ApiRequestOptions = {
+		method: options.method,
+		url: options.path,
+		path: options.pathParameters,
+		query: options.query,
+		headers: options.headers,
+		body: options.body,
+		mediaType: mediaTypeFor(options),
+		...(options.responseType ? { responseType: options.responseType } : {}),
+	};
+	for (let retry = 0; ; retry++) {
+		try {
+			return await request<unknown>(config, requestOptions, {
+				rateLimitConfig: ETSY_RATE_LIMIT_CONFIG,
+			});
+		} catch (error) {
+			if (!(error instanceof ApiError)) throw error;
+			const wait = etsyRateLimitWait(error, retry);
+			if (wait !== undefined) {
+				await new Promise((done) => setTimeout(done, wait));
+				continue;
+			}
+			throw withoutRequestData(error, ctx.key, base, hidden, options.query);
+		}
+	}
+}
+
+const REDACTED = '[REDACTED]';
+
+/** How deep into an error body values are checked; anything deeper is replaced. */
+const MAX_ERROR_DEPTH = 6;
+
+/**
+ * An email address anywhere in a string (the shape core masks in its own
+ * messages). A match only starts where a run of address characters starts,
+ * so a long run without `@` is scanned once, not once per character.
+ */
+const EMAIL_ADDRESS =
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+/** Strings (and keys) longer than this are replaced whole, before any matching. */
+const MAX_MASKED_LENGTH = 4_096;
+
+function maskText(text: string): string {
+	if (text.length > MAX_MASKED_LENGTH) return REDACTED;
+	return text.replace(EMAIL_ADDRESS, '[email]');
+}
+
+/**
+ * Masks every email address left in an error body, keys included. A call can
+ * send several addresses in one string, and the provider may quote back just
+ * one of them, which the scrub of sent values can't match.
+ */
+// `unknown` because error bodies are untrusted provider JSON.
+function maskEmails(value: unknown, depth = 0): unknown {
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') return maskText(value);
+	if (Array.isArray(value)) {
+		return value.map((item) => maskEmails(item, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is masked by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			const name = maskText(key);
+			result[name === key ? key : `${name}#${Object.keys(result).length}`] =
+				maskEmails(inner, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
+
+/**
+ * Core keeps the sent body on `ApiError.request`. An Etsy request can contain customer data, so the error
+ * is rebuilt without it (and without request headers, which carry the API
+ * key), keeping the status and rate-limit fields the error handlers and
+ * core's retries read. Strings the call sent are also scrubbed from the error
+ * body, in case Etsy quotes them back.
+ *
+ * Core also writes a bare status text ("Not Found") for the common statuses,
+ * which hides Etsy's reason. The message is rebuilt from the error body.
+ */
+export function withoutRequestData(
+	error: ApiError,
+	key?: string,
+	base: string = ETSY_API_BASE,
+	sensitive: readonly string[] = [],
+	originalQuery?: Record<string, unknown>,
+): ApiError {
+	const sent = [
+		...(key ? [{ text: key, wholeWord: false }] : []),
+		...sensitive
+			.filter((text) => text.length >= 2)
+			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
+		...sentStrings({
+			...error.request,
+			query: originalQuery ?? error.request.query,
+		}),
+	].sort((a, b) => b.text.length - a.text.length);
+	const body = maskEmails(scrubSent(withoutEchoedValues(error.body), sent));
+	const message = etsyErrorMessage(error.status, error.statusText, body);
+	return new ApiError(
+		{
+			...error.request,
+			body: error.request.body === undefined ? undefined : REDACTED,
+			formData: undefined,
+			headers: undefined,
+			path: redactedValues(error.request.path),
+			query: redactedValues(error.request.query),
+		},
+		{
+			url: routeUrl(error.url, error.request.url, base),
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body,
+		},
+		message,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+}
+
+// `unknown` because error bodies are untrusted provider JSON, narrowed below.
+function textOf(value: unknown): string | undefined {
+	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
+	if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+		// `unknown` because the nested error object's fields are narrowed one by one.
+		const inner = value as Record<string, unknown>;
+		return textOf(inner.message) ?? textOf(inner.msg) ?? textOf(inner.detail);
+	}
+	if (Array.isArray(value)) {
+		const parts = value
+			.map((item) => {
+				if (typeof item === 'string') return item;
+				if (typeof item !== 'object' || item === null) return undefined;
+				// `unknown` because a validation entry's fields are narrowed one by one.
+				const entry = item as Record<string, unknown>;
+				const text = textOf(entry.msg) ?? textOf(entry.message);
+				const where = Array.isArray(entry.loc)
+					? entry.loc.filter((part) => part !== 'body').join('.')
+					: typeof entry.path === 'string'
+						? entry.path
+						: Array.isArray(entry.path)
+							? entry.path.join('.')
+							: undefined;
+				return text && where ? `${where}: ${text}` : text;
+			})
+			.filter((part): part is string => typeof part === 'string')
+			.slice(0, 5);
+		return parts.length > 0 ? parts.join('; ') : undefined;
+	}
+	return undefined;
+}
+
+/**
+ * The reason in an Etsy error body: `message`, `error` (a string or an object
+ * with a message), `detail` (a string or a list of validation entries) or
+ * `errors`. A bare text body counts unless it is an HTML page.
+ */
+// `unknown` because the body is untrusted provider JSON or text.
+export function etsyErrorMessage(
+	status: number,
+	statusText: string,
+	body: unknown,
+): string {
+	const fields =
+		typeof body === 'object' && body !== null && !Array.isArray(body)
+			? // `unknown` because an error body's fields are narrowed one by one below.
+				(body as Record<string, unknown>)
+			: {};
+	let reason =
+		textOf(fields.message) ??
+		textOf(fields.error) ??
+		textOf(fields.detail) ??
+		textOf(fields.errors) ??
+		textOf(fields.details);
+	if (!reason && typeof body === 'string') {
+		const text = body.trim();
+		if (text.length > 0 && !text.startsWith('<')) reason = text;
+	}
+	const text = `Etsy ${status}: ${reason || statusText || 'request failed'}`;
+	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
+}
+
+/** Strings shorter than this are matched as whole words only... */
+const WHOLE_WORD_BELOW = 6;
+/**
+ * ...and one-character strings are left alone, unless they sit under a key
+ * like these (a password, a token, a code, a phone number), where every
+ * length counts.
+ */
+const SECRET_KEY =
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+
+type SentString = { text: string; wholeWord: boolean };
+
+/**
+ * Every string this call sent (JSON body, query values, path values), longest
+ * first, so a message that quotes one back loses it while keeping its reason.
+ * Any of them can be user data (a name, a note), so length doesn't exempt
+ * one; short ones are matched as whole words, so they can't take out letters
+ * or digits inside other words.
+ */
+function sentStrings(request: ApiError['request']): SentString[] {
+	const found = new Map<string, boolean>();
+	// `unknown` because the sent values are any validated JSON.
+	const visit = (value: unknown, depth: number, secret: boolean) => {
+		// Deep enough for any request body a route takes; still bounded.
+		if (depth > 64 || value === undefined || value === null) return;
+		if (typeof value === 'string') {
+			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
+				found.set(value, value.length < WHOLE_WORD_BELOW);
+			}
+			return;
+		}
+		if (typeof value === 'number' && secret) {
+			const text = String(value);
+			if (!found.has(text)) found.set(text, true);
+			return;
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1, secret);
+			return;
+		}
+		if (typeof FormData !== 'undefined' && value instanceof FormData) {
+			// Text fields and file names; file contents are never read.
+			value.forEach((entry) => {
+				if (typeof entry === 'string') visit(entry, depth + 1, secret);
+				else if (typeof File !== 'undefined' && entry instanceof File) {
+					visit(entry.name, depth + 1, secret);
+				}
+			});
+			return;
+		}
+		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
+		if (typeof value === 'object') {
+			for (const [key, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+			}
+		}
+	};
+	visit(request.body, 0, false);
+	visit(request.query, 0, false);
+	visit(request.path, 0, true);
+	return [...found]
+		.map(([text, wholeWord]) => ({ text, wholeWord }))
+		.sort((a, b) => b.text.length - a.text.length);
+}
+
+function escapeRegExp(text: string): string {
+	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Replaces every sent string inside an error body with [REDACTED]. */
+// `unknown` because the error body is untrusted provider JSON.
+function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
+	if (sent.length === 0) return value;
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') {
+		let text = value;
+		for (const item of sent) {
+			text = item.wholeWord
+				? text.replace(
+						new RegExp(
+							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+							'g',
+						),
+						REDACTED,
+					)
+				: text.split(item.text).join(REDACTED);
+		}
+		return text;
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubSent(item, sent, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is scrubbed by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			// A key can be caller data too (a field error keyed by an email).
+			const name = scrubSent(key, sent, depth + 1) as string;
+			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
+				scrubSent(inner, sent, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
+
+function redactedValues(
+	// `unknown` because path and query values are validated scalars or lists.
+	values: Record<string, unknown> | undefined,
+): Record<string, string> | undefined {
+	if (values === undefined) return undefined;
+	return Object.fromEntries(Object.keys(values).map((key) => [key, REDACTED]));
+}
+
+/**
+ * The route the call took, without the caller's values:
+ * `<base>/buyer-taxonomy/nodes/abc/properties?limit=5` → `<base>/buyer-taxonomy/nodes/{taxonomy_id}/properties?[REDACTED]`.
+ */
+export function routeUrl(
+	url: string,
+	route: string | undefined,
+	base: string = ETSY_API_BASE,
+): string {
+	if (typeof route !== 'string' || !route.startsWith('/')) {
+		return withoutQuery(url);
+	}
+	return `${base}${route}${url.includes('?') ? `?${REDACTED}` : ''}`;
+}
+
+/** `https://…/route?query=…` → `https://…/route?[REDACTED]`. */
+export function withoutQuery(url: string): string {
+	const mark = url.indexOf('?');
+	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
+}
+
+/** Fields an error body may use to echo back what was sent. */
+const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+
+/** Drops fields a validation error may use to echo back what was sent. */
+// `unknown` because the error body is untrusted provider JSON.
+function withoutEchoedValues(body: unknown, depth = 0): unknown {
+	if (typeof body !== 'object' || body === null) return body;
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (Array.isArray(body)) {
+		return body.map((item) => withoutEchoedValues(item, depth + 1));
+	}
+	// `unknown` because each field keeps its own type.
+	const result: Record<string, unknown> = {};
+	for (const [key, value] of Object.entries(body)) {
+		if (ECHO_KEYS.has(key)) continue;
+		result[key] = withoutEchoedValues(value, depth + 1);
+	}
+	return result;
+}
