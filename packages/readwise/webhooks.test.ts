@@ -398,6 +398,31 @@ describe('deliveries', () => {
 		expect(result.response).toEqual({ success: true });
 	});
 
+	it('takes a Hub retry (plugin named, no headers, hubVerified) with no secret stored, and 401s it without hubVerified', async () => {
+		for (const [body, action] of [
+			[documentCreated, 'documents.anyCreated'],
+			[highlightCreated, 'highlights.created'],
+		] as const) {
+			const retry = (hubVerified: boolean) =>
+				processWebhook(
+					createCorsair({ plugins: [readwise()] }),
+					{},
+					JSON.stringify(body),
+					undefined,
+					{ plugin: 'readwise', ...(hubVerified ? { hubVerified } : {}) },
+				);
+			await expect(retry(true)).resolves.toMatchObject({
+				plugin: 'readwise',
+				action,
+				response: { success: true },
+			});
+			await expect(retry(false)).resolves.toMatchObject({
+				action,
+				response: { success: false, statusCode: 401 },
+			});
+		}
+	});
+
 	it('hands the payload on without the secret', async () => {
 		const result = await readwiseWebhooksNested.highlights.created.handler(
 			ctxWith(HIGHLIGHT_SECRET),
