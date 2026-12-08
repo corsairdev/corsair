@@ -1,0 +1,681 @@
+{
+  "source": "https://api.census.gov/data.json",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "datasets.get",
+      "method": "GET",
+      "path": "/data/{dataset}.json",
+      "tag": "Other",
+      "summary": "Get catalog metadata for a Census dataset",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$",
+            "maxLength": 256,
+            "x-corsair-in": "path",
+            "x-corsair-slashes": true
+          }
+        },
+        "required": ["dataset"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "identifier": {
+                  "type": "string"
+                },
+                "c_vintage": {
+                  "type": "integer"
+                },
+                "c_dataset": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "c_geographyLink": {
+                  "type": "string"
+                },
+                "c_variablesLink": {
+                  "type": "string"
+                },
+                "c_tagsLink": {
+                  "type": "string"
+                },
+                "c_examplesLink": {
+                  "type": "string"
+                },
+                "c_groupsLink": {
+                  "type": "string"
+                },
+                "c_isAggregate": {
+                  "type": "boolean"
+                },
+                "c_isMicrodata": {
+                  "type": "boolean"
+                },
+                "distribution": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "accessURL": {
+                        "type": "string"
+                      },
+                      "format": {
+                        "type": "string"
+                      },
+                      "mediaType": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "datasets.list",
+      "method": "GET",
+      "path": "/data.json",
+      "tag": "Other",
+      "summary": "Discover datasets available from the Census Data API",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "identifier": {
+                  "type": "string"
+                },
+                "c_vintage": {
+                  "type": "integer"
+                },
+                "c_dataset": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "c_geographyLink": {
+                  "type": "string"
+                },
+                "c_variablesLink": {
+                  "type": "string"
+                },
+                "c_tagsLink": {
+                  "type": "string"
+                },
+                "c_examplesLink": {
+                  "type": "string"
+                },
+                "c_groupsLink": {
+                  "type": "string"
+                },
+                "c_isAggregate": {
+                  "type": "boolean"
+                },
+                "c_isMicrodata": {
+                  "type": "boolean"
+                },
+                "distribution": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "accessURL": {
+                        "type": "string"
+                      },
+                      "format": {
+                        "type": "string"
+                      },
+                      "mediaType": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "datasets.query",
+      "method": "GET",
+      "path": "/data/{dataset}",
+      "tag": "Other",
+      "summary": "Query aggregate, time series, or microdata variables",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$",
+            "maxLength": 256,
+            "x-corsair-in": "path",
+            "x-corsair-slashes": true
+          },
+          "get": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "x-corsair-in": "query"
+          },
+          "for": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "in": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "time": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "ucgid": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "predicates": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["dataset", "get"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      }
+    },
+    {
+      "id": "examples.list",
+      "method": "GET",
+      "path": "/data/{dataset}/examples.json",
+      "tag": "Other",
+      "summary": "List the published query examples for a dataset",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$",
+            "maxLength": 256,
+            "x-corsair-in": "path",
+            "x-corsair-slashes": true
+          }
+        },
+        "required": ["dataset"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "get": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tabulate": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "fips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "exampleValue": {
+                  "type": "string"
+                },
+                "geoLevelDisplay": {
+                  "type": "string"
+                },
+                "referenceDate": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "geographies.list",
+      "method": "GET",
+      "path": "/data/{dataset}/geography.json",
+      "tag": "Other",
+      "summary": "List geography levels and their parent levels",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$",
+            "maxLength": 256,
+            "x-corsair-in": "path",
+            "x-corsair-slashes": true
+          }
+        },
+        "required": ["dataset"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "fips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "geoLevelDisplay": {
+                  "type": "string"
+                },
+                "referenceDate": {
+                  "type": "string"
+                },
+                "requires": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "wildcard": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "optionalWithWCFor": {
+                  "type": "string"
+                },
+                "hierarchy": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "groups.get",
+      "method": "GET",
+      "path": "/data/{dataset}/groups/{group}.json",
+      "tag": "Other",
+      "summary": "Get variables in a Census group",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$",
+            "maxLength": 256,
+            "x-corsair-in": "path",
+            "x-corsair-slashes": true
+          },
+          "group": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "maxLength": 256,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["dataset", "group"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "variables": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "concept": {
+                  "type": "string"
+                },
+                "predicateType": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer"
+                },
+                "attributes": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "string"
+                },
+                "predicateOnly": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "groups.list",
+      "method": "GET",
+      "path": "/data/{dataset}/groups.json",
+      "tag": "Other",
+      "summary": "List Census dataset variable groups",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$",
+            "maxLength": 256,
+            "x-corsair-in": "path",
+            "x-corsair-slashes": true
+          }
+        },
+        "required": ["dataset"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "variables": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tags.list",
+      "method": "GET",
+      "path": "/data/{dataset}/tags.json",
+      "tag": "Other",
+      "summary": "List tags applied to a Census dataset",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$",
+            "maxLength": 256,
+            "x-corsair-in": "path",
+            "x-corsair-slashes": true
+          }
+        },
+        "required": ["dataset"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "variables.get",
+      "method": "GET",
+      "path": "/data/{dataset}/variables/{variable}.json",
+      "tag": "Other",
+      "summary": "Get metadata for one Census variable",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$",
+            "maxLength": 256,
+            "x-corsair-in": "path",
+            "x-corsair-slashes": true
+          },
+          "variable": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "maxLength": 256,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["dataset", "variable"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "concept": {
+            "type": "string"
+          },
+          "predicateType": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "attributes": {
+            "type": "string"
+          },
+          "required": {
+            "type": "string"
+          },
+          "predicateOnly": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "variables.list",
+      "method": "GET",
+      "path": "/data/{dataset}/variables.json",
+      "tag": "Other",
+      "summary": "List variables defined by a Census dataset",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$",
+            "maxLength": 256,
+            "x-corsair-in": "path",
+            "x-corsair-slashes": true
+          }
+        },
+        "required": ["dataset"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "variables": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "concept": {
+                  "type": "string"
+                },
+                "predicateType": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer"
+                },
+                "attributes": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "string"
+                },
+                "predicateOnly": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}
