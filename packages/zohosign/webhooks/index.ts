@@ -65,7 +65,10 @@ function event<const Kind extends string>(kind: Kind, description: string) {
 	const webhook: CorsairWebhook<ZohoSignContext, Event, Event> = {
 		match: (request) => schema().safeParse(parseBody(request.body)).success,
 		handler: async (ctx, request) => {
-			if (!request.hubVerified && !verifyZohoSignSignature(request, ctx.key)) {
+			if (
+				request.hubVerified !== true &&
+				!verifyZohoSignSignature(request, ctx.key)
+			) {
 				return {
 					success: false,
 					statusCode: 401,

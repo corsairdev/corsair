@@ -14,8 +14,8 @@ pnpm add @corsair-dev/zohosign
 |-----------|--------------|------|-------------|
 | `accounts.get` | `zohosign.api.accounts.get` | `read` | Get the connected Zoho Sign account. |
 | `documents.create` | `zohosign.api.documents.create` | `write` | Create a new document. |
-| `documents.createSendingLink` | `zohosign.api.documents.createSendingLink` | `destructive` | Generate an embedded sending URL for a draft document. |
-| `documents.createSigningLink` | `zohosign.api.documents.createSigningLink` | `destructive` | Generate a short-lived embedded signing URL. |
+| `documents.createSendingLink` | `zohosign.api.documents.createSendingLink` | `write` | Generate an embedded sending URL for a draft document. |
+| `documents.createSigningLink` | `zohosign.api.documents.createSigningLink` | `write` | Generate a short-lived embedded signing URL. |
 | `documents.delete` | `zohosign.api.documents.delete` | `destructive` | Deleting a document moves it to trash. |
 | `documents.download` | `zohosign.api.documents.download` | `read` | Retrieve the downloadable PDF content. |
 | `documents.downloadCertificate` | `zohosign.api.documents.downloadCertificate` | `read` | Retrieves the completion certificate. |

@@ -43,6 +43,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type ZohoSignCallContext = {
+	tenantId?: string;
 	key: string;
 	options: { region?: ZohoSignRegion };
 	keys?: ZohoSignApiDomainKeys;
