@@ -522,3 +522,30 @@ it.each(linkPages)(
 		]);
 	},
 );
+
+it('waits for the documented Braze reset timestamp on a header-paged read', async () => {
+	const now = Date.UTC(2026, 11, 8, 9);
+	jest.useFakeTimers({ now });
+	try {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ message: 'Rate limit exceeded' },
+					{
+						status: 429,
+						headers: { 'X-RateLimit-Reset': String(now / 1000 + 3) },
+					},
+				),
+			)
+			.mockResolvedValueOnce(Response.json({ events: [], message: 'success' }));
+		const page = brazeEndpointsNested.events.listDetails(ctx(), {});
+		await jest.advanceTimersByTimeAsync(2000);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1000);
+		await expect(page).resolves.toMatchObject({ events: [], nextCursor: null });
+		expect(fetch).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
+});

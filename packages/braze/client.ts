@@ -605,7 +605,12 @@ export async function makeBrazeHeaderPagedRequest(
 			headers: { ...config.HEADERS, ...options.headers },
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
-		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
+		// Braze documents Retry-After in seconds and Reset as UTC epoch seconds.
+		const reset = retryAfterMs(response.headers.get('x-ratelimit-reset'));
+		const retryAfter =
+			retryAfterMs(response.headers.get('x-ratelimit-retry-after')) ??
+			(reset === undefined ? undefined : Math.max(0, reset - Date.now())) ??
+			retryAfterMs(response.headers.get('retry-after'));
 		if (response.status === 429 && attempt <= maxRetries) {
 			await response.body?.cancel().catch(() => undefined);
 			await new Promise((done) =>
