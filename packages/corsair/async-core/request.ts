@@ -308,13 +308,6 @@ const getResponseBody = async (
 		};
 	}
 	if (response.status !== 204) {
-		if (options?.requireJsonResponse && response.ok) {
-			try {
-				return await response.json();
-			} catch {
-				throw new Error('Expected a valid JSON response');
-			}
-		}
 		// A file is kept as bytes: reading it as text replaces every byte that
 		// is not valid UTF-8. An error is still parsed below for its message.
 		if (options?.responseType === 'binary' && response.ok) {
@@ -322,6 +315,13 @@ const getResponseBody = async (
 				bytes: new Uint8Array(await response.arrayBuffer()),
 				contentType: response.headers.get('Content-Type'),
 			};
+		}
+		if (options?.requireJsonResponse && response.ok) {
+			try {
+				return await response.json();
+			} catch {
+				throw new Error('Expected a valid JSON response');
+			}
 		}
 		try {
 			const contentType = response.headers.get('Content-Type');
@@ -547,7 +547,7 @@ export const request = <T>(
 				catchErrorCodes(
 					options,
 					result,
-					response.status >= 500
+					options.includeServerRetryAfter && response.status >= 500
 						? extractRateLimitInfo(response, rateLimitConfig)
 						: undefined,
 					response.ok ? [] : credentialValues(headers, options, url),

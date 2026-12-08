@@ -76,21 +76,49 @@ it('expands repeated path parameters while preserving literal and unknown segmen
 	jest.restoreAllMocks();
 });
 
-it('keeps Retry-After on a 503 without replaying the failed request', async () => {
-	const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-		new Response('{}', {
-			status: 503,
-			headers: { 'content-type': 'application/json', 'retry-after': '45' },
-		}),
-	);
-	try {
+it.each([
+	['45', 45000],
+	['Wed, 09 Dec 2026 00:00:45 GMT', 45000],
+	['Tuesday, 08-Dec-26 00:00:00 GMT', 0],
+	['Wed Dec  9 00:00:45 2026', 45000],
+	['invalid', undefined],
+])(
+	'reports Retry-After %s on an opted-in 503 without replaying',
+	async (header, expected) => {
+		jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 11, 9));
+		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response('{}', {
+				status: 503,
+				headers: {
+					'content-type': 'application/json',
+					'retry-after': String(header),
+				},
+			}),
+		);
 		await expect(
-			request(config, { method: 'POST', url: '/example' }),
-		).rejects.toMatchObject({ status: 503, retryAfter: 45000 });
+			request(config, {
+				method: 'POST',
+				url: '/example',
+				includeServerRetryAfter: true,
+			}),
+		).rejects.toMatchObject({ status: 503, retryAfter: expected });
 		expect(fetchMock).toHaveBeenCalledTimes(1);
-	} finally {
-		jest.restoreAllMocks();
-	}
+	},
+);
+
+it('preserves bytes when a binary request also requires JSON', async () => {
+	reply(200, { ok: true });
+	await expect(
+		request(config, {
+			method: 'GET',
+			url: '/file',
+			responseType: 'binary',
+			requireJsonResponse: true,
+		}),
+	).resolves.toEqual({
+		bytes: new TextEncoder().encode('{"ok":true}'),
+		contentType: 'application/json',
+	});
 });
 
 it('distinguishes a successful 204 deletion from an invalid JSON body', async () => {

@@ -29,7 +29,9 @@ export type ApiRequestOptions = {
 	 * a file. An error response is still parsed, so its message survives.
 	 */
 	readonly responseType?: 'binary';
-	/** Decode successful responses as JSON, allowing an absent body only for HTTP 204. */
+	/** Require valid JSON on nonbinary successes, allowing an absent body only for HTTP 204. */
 	readonly requireJsonResponse?: boolean;
+	/** Include retry header metadata on server errors without retrying the request. */
+	readonly includeServerRetryAfter?: boolean;
 	readonly errors?: Record<number, string>;
 };

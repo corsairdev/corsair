@@ -32,6 +32,19 @@ export const DEFAULT_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	},
 };
 
+function parseRetryAfter(value: string): number | undefined {
+	if (/^\d+$/.test(value)) {
+		const delay = Number(value) * 1000;
+		return Number.isSafeInteger(delay) ? delay : undefined;
+	}
+	// All three HTTP date formats start with a weekday. asctime omits the UTC zone.
+	if (!/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(value)) return undefined;
+	const timestamp = Date.parse(value.includes(',') ? value : value + ' GMT');
+	return Number.isFinite(timestamp)
+		? Math.max(0, timestamp - Date.now())
+		: undefined;
+}
+
 export function extractRateLimitInfo(
 	response: Response,
 	config: RateLimitConfig,
@@ -41,10 +54,7 @@ export function extractRateLimitInfo(
 	if (config.headerNames.retryAfter) {
 		const retryAfter = response.headers.get(config.headerNames.retryAfter);
 		if (retryAfter) {
-			const seconds = parseInt(retryAfter, 10);
-			if (!isNaN(seconds)) {
-				info.retryAfter = seconds * 1000;
-			}
+			info.retryAfter = parseRetryAfter(retryAfter);
 		}
 	}
 
@@ -57,7 +67,7 @@ export function extractRateLimitInfo(
 				const resetMs =
 					timestamp > 1000000000000 ? timestamp : timestamp * 1000;
 				info.rateLimitReset = resetMs;
-				if (resetMs > now) {
+				if (info.retryAfter === undefined && resetMs > now) {
 					info.retryAfter = resetMs - now;
 				}
 			}
@@ -112,7 +122,7 @@ export function calculateRetryDelay(
 	rateLimitInfo: RateLimitInfo,
 	config: RateLimitConfig,
 ): number {
-	if (rateLimitInfo.retryAfter) {
+	if (rateLimitInfo.retryAfter !== undefined) {
 		return rateLimitInfo.retryAfter;
 	}
 
