@@ -295,7 +295,7 @@ function schemaFromOpenApi(
 		const maxLength = value.maxLength;
 		if (strict && typeof minLength === 'number') {
 			stringSchema = stringSchema.refine(
-				(text) => [...text].length >= minLength,
+				(text) => codePointsUpTo(text, minLength) >= minLength,
 				{
 					message: `Too short: expected at least ${minLength} characters`,
 				},
@@ -303,7 +303,7 @@ function schemaFromOpenApi(
 		}
 		if (strict && typeof maxLength === 'number') {
 			stringSchema = stringSchema.refine(
-				(text) => [...text].length <= maxLength,
+				(text) => codePointsUpTo(text, maxLength) <= maxLength,
 				{
 					message: `Too long: expected at most ${maxLength} characters`,
 				},
@@ -671,4 +671,17 @@ function withinBounds(number: number, value: OpenApiDocument): boolean {
 	if (typeof exclusiveMaximum === 'number' && number >= exclusiveMaximum)
 		return false;
 	return true;
+}
+
+/**
+ * Counts a string's code points, stopping once past `limit`, so an oversized
+ * value is refused without spreading it into an array first.
+ */
+function codePointsUpTo(text: string, limit: number): number {
+	let count = 0;
+	for (const _ of text) {
+		count += 1;
+		if (count > limit) break;
+	}
+	return count;
 }
