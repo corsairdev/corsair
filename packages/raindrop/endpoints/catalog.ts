@@ -158,9 +158,9 @@ export const raindropEndpointMeta = {
 			"Returns the account's backups, newest first, each with its `_id` and `created` date (use the id with backups.download).",
 	},
 	'collections.acceptInvitation': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Joins a shared collection with the secret token from the invitation email. Returns the `role` given.',
+			"Joins a shared collection with the secret token from the invitation email. Returns the `role` given. Needs approval because it joins the account to another person's collection (an access change).",
 	},
 	'collections.create': {
 		riskLevel: 'write',

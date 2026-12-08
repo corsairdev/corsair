@@ -15,7 +15,7 @@ pnpm add @corsair-dev/raindrop
 | `backups.create` | `raindrop.api.backups.create` | `write` | Starts a new backup; it takes some time and then appears in backups.list. Raindrop also emails the account owner the HTML export when it is ready. |
 | `backups.download` | `raindrop.api.backups.download` | `read` | Downloads one backup as an HTML or CSV file. |
 | `backups.list` | `raindrop.api.backups.list` | `read` | Returns the account's backups, newest first, each with its `_id` and `created` date (use the id with backups.download). |
-| `collections.acceptInvitation` | `raindrop.api.collections.acceptInvitation` | `write` | Joins a shared collection with the secret token from the invitation email. Returns the `role` given. |
+| `collections.acceptInvitation` | `raindrop.api.collections.acceptInvitation` | `destructive` | Joins a shared collection with the secret token from the invitation email. Returns the `role` given. Needs approval because it joins the account to another person's collection (an access change). |
 | `collections.create` | `raindrop.api.collections.create` | `write` | Creates a private collection, at the root or under `parent`. Returns it in `item`. Make it public with collections.update. |
 | `collections.delete` | `raindrop.api.collections.delete` | `destructive` | Deletes one collection and all its descendants; their raindrops move to Trash. |
 | `collections.deleteMany` | `raindrop.api.collections.deleteMany` | `destructive` | Deletes several collections at once; their raindrops move to Trash. Nested collections are not included: list their ids too. |
