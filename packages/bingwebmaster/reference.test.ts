@@ -5,7 +5,9 @@ import { bingwebmaster } from './index';
 
 const siteUrl = 'http://contoso.com';
 function connect() {
-	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected Bing Webmaster request'));
 	const client = createCorsair({
 		plugins: [bingwebmaster({ key: 'mock-bing-bearer' })],
 	});
@@ -96,4 +98,27 @@ it('maps Bing’s InvalidApiKey fault and retains the numeric error code', async
 		body: { ErrorCode: 3 },
 	});
 	expect(errorHandlers.AUTH_ERROR.match(error as ApiError)).toBe(true);
+});
+
+it('rejects a non-null Bing response on the void RemoveSite route', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(Response.json({ d: [] }));
+	await expect(api.sites.delete({ siteUrl })).rejects.toThrow(
+		/documented schema/,
+	);
+});
+
+it('scrubs unquoted search terms and retains Bing’s recognized fault code', async () => {
+	const { api, fetchMock } = connect();
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{ ErrorCode: 3, Message: 'InvalidApiKey for private launch plan' },
+			{ status: 400 },
+		),
+	);
+	const error = await api.analytics
+		.listQueryPages({ siteUrl, query: 'private launch plan' })
+		.catch((failure: unknown) => failure);
+	expect(errorHandlers.AUTH_ERROR.match(error as ApiError)).toBe(true);
+	expect(JSON.stringify(error)).not.toContain('private launch plan');
 });

@@ -318,6 +318,7 @@ export function createBingwebmasterOperation<
 		// `unknown` because query values are validated scalars or lists.
 		const query: Record<string, unknown> = {};
 		const headers: Record<string, string> = {};
+		const queryValues: string[] = [];
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;
 		for (const field of fields) {
@@ -338,9 +339,12 @@ export function createBingwebmasterOperation<
 					headers[field.header ?? field.wire] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = jsonQueryFields[id]?.includes(field.wire)
-						? JSON.stringify(value)
-						: queryValue(value, field.join);
+					if (jsonQueryFields[id]?.includes(field.wire)) {
+						if (typeof value === 'string') queryValues.push(value);
+						query[field.wire] = JSON.stringify(value);
+					} else {
+						query[field.wire] = queryValue(value, field.join);
+					}
 					break;
 			}
 		}
@@ -370,7 +374,10 @@ export function createBingwebmasterOperation<
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			sensitive: [
+				...queryValues,
+				...customerMapKeys(operation.input, parsedInput.data),
+			],
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];

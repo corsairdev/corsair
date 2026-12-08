@@ -318,10 +318,10 @@ export type BingwebmasterOperationOutputs = {
 		}> | null;
 	};
 	'blockedUrls.create': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'blockedUrls.delete': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'content.getSubmissionQuota': {
 		d?: {
@@ -331,7 +331,7 @@ export type BingwebmasterOperationOutputs = {
 		} | null;
 	};
 	'content.submit': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'crawlIssues.list': {
 		d?: Array<{
@@ -343,7 +343,7 @@ export type BingwebmasterOperationOutputs = {
 		}> | null;
 	};
 	'crawlSettings.update': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'crawlStats.list': {
 		d?: Array<{
@@ -380,7 +380,7 @@ export type BingwebmasterOperationOutputs = {
 		}> | null;
 	};
 	'feeds.delete': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'feeds.get': {
 		d?: Array<{
@@ -409,7 +409,7 @@ export type BingwebmasterOperationOutputs = {
 		}> | null;
 	};
 	'feeds.submit': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'links.listCounts': {
 		d?: {
@@ -434,10 +434,10 @@ export type BingwebmasterOperationOutputs = {
 		} | null;
 	};
 	'queryParameters.create': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'queryParameters.delete': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'queryParameters.list': {
 		d?: Array<{
@@ -449,10 +449,10 @@ export type BingwebmasterOperationOutputs = {
 		}> | null;
 	};
 	'queryParameters.update': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'siteRoles.grant': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'siteRoles.list': {
 		d?: Array<{
@@ -469,13 +469,13 @@ export type BingwebmasterOperationOutputs = {
 		}> | null;
 	};
 	'siteRoles.revoke': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'sites.create': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'sites.delete': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'sites.list': {
 		d?: Array<{
@@ -538,9 +538,9 @@ export type BingwebmasterOperationOutputs = {
 		}> | null;
 	};
 	'urls.submit': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 	'urls.submitMany': {
-		d?: BingwebmasterJsonValue | null;
+		d?: null;
 	};
 };

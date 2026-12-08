@@ -78,13 +78,38 @@ describe('error handlers', () => {
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = bingwebmasterOperations.find((o) => o.method === 'DELETE');
-		if (write) {
-			await expect(
-				errorHandlers.SERVER_ERROR.handler(
-					apiError(503, write.method, write.path),
-				),
-			).resolves.toEqual({ maxRetries: 0 });
-		}
+		const removeSite = bingwebmasterOperations.find(
+			(o) => o.id === 'sites.delete',
+		);
+		const listChildren = bingwebmasterOperations.find(
+			(o) => o.id === 'urls.listChildren',
+		);
+		expect(removeSite?.method).toBe('POST');
+		expect(listChildren?.method).toBe('POST');
+		const response = (url: string) =>
+			new ApiError(
+				{ method: 'POST', url },
+				{
+					url,
+					status: 503,
+					statusText: 'Service Unavailable',
+					ok: false,
+					body: undefined,
+				},
+				'Service Unavailable',
+			);
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				response('/webmaster/api.svc/json/RemoveSite'),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				response('/webmaster/api.svc/json/GetChildrenUrlInfo'),
+			),
+		).resolves.toEqual({
+			maxRetries: 2,
+			retryStrategy: 'exponential_backoff',
+		});
 	});
 });
