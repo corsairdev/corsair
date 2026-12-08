@@ -544,6 +544,7 @@ export const BaseProviders = [
 	'metabase',
 	'microsoftbookings',
 	'microsoftclarity',
+	'microsoftentraid',
 	'microsoftplanner',
 	'microsofttodo',
 	'minerstat',
@@ -1494,6 +1495,7 @@ export const ProviderDisplayNames = {
 	metabase: 'Metabase',
 	microsoftbookings: 'Microsoft Bookings',
 	microsoftclarity: 'Microsoft Clarity',
+	microsoftentraid: 'Microsoft Entra ID',
 	microsoftplanner: 'Microsoft Planner',
 	microsofttodo: 'Microsoft To Do',
 	minerstat: 'Minerstat',
@@ -2451,6 +2453,7 @@ export type AllProviders =
 	| 'metabase'
 	| 'microsoftbookings'
 	| 'microsoftclarity'
+	| 'microsoftentraid'
 	| 'microsoftplanner'
 	| 'microsofttodo'
 	| 'minerstat'
