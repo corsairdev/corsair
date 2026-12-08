@@ -230,38 +230,40 @@ describe('every operation', () => {
 });
 
 describe('requests', () => {
-	it('encodes path values so they stay one segment', async () => {
-		// A GET whose path field takes free text (no pattern or format).
-		let found: [string, string] | undefined;
-		for (const o of zohosignOperations) {
-			if (o.method !== 'GET') continue;
-			const free = Object.entries(
-				(o.input.properties ?? {}) as Record<
-					string,
-					// `unknown` because property schemas are raw JSON Schema documents.
-					Record<string, unknown>
-				>,
-			).find(
-				([, schema]) =>
-					schema['x-corsair-in'] === 'path' &&
-					schema.type === 'string' &&
-					!schema.pattern &&
-					!schema.format &&
-					!schema.enum,
-			);
-			if (free) {
-				found = [o.id, free[0]];
-				break;
-			}
+	// A GET whose path field takes free text (no pattern or format).
+	let found: [string, string] | undefined;
+	for (const o of zohosignOperations) {
+		if (o.method !== 'GET') continue;
+		const free = Object.entries(
+			(o.input.properties ?? {}) as Record<
+				string,
+				// `unknown` because property schemas are raw JSON Schema documents.
+				Record<string, unknown>
+			>,
+		).find(
+			([, schema]) =>
+				schema['x-corsair-in'] === 'path' &&
+				schema.type === 'string' &&
+				!schema.pattern &&
+				!schema.format &&
+				!schema.enum,
+		);
+		if (free) {
+			found = [o.id, free[0]];
+			break;
 		}
-		if (!found) return;
-		const [id, field] = found;
-		reply(200, {});
-		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
-		args[field] = 'a/../b c';
-		await endpointFor(id)(ctx(), args).catch(() => undefined);
-		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
-	});
+	}
+	const pathExample = found;
+	if (pathExample) {
+		it('encodes path values so they stay one segment', async () => {
+			const [id, field] = pathExample;
+			reply(200, {});
+			const args = { ...(docs.apiExamples[id]?.args ?? {}) };
+			args[field] = 'a/../b c';
+			await endpointFor(id)(ctx(), args).catch(() => undefined);
+			expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
+		});
+	}
 
 	it('chooses a Zoho Sign host for the account data center', async () => {
 		await expect(baseUrlOf({ key: KEY, options: {} })).resolves.toBe(
