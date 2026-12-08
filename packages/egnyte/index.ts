@@ -13,11 +13,10 @@ import type {
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import type { EgnyteAuthOptions } from './auth';
 import {
-	checkEgnyteStoredPairing,
 	domainFor,
 	egnyteAccountFields,
-	egnyteOrigin,
-	resolveEgnyteTarget,
+	oauthConfigForDomain,
+	requestDomain,
 } from './auth';
 import { tryGetStoredKey } from './client';
 import {
@@ -37,25 +36,7 @@ import {
 	matchEgnyteWebhook,
 } from './webhooks';
 
-const defaultScopes = [
-	'Egnyte.filesystem',
-	'Egnyte.link',
-	'Egnyte.user',
-	'Egnyte.group',
-	'Egnyte.audit',
-	'Egnyte.webhooks',
-	'Egnyte.sign',
-	'Egnyte.integrations',
-	'Egnyte.controlleddocs',
-	'Egnyte.documentportal',
-	'Egnyte.etmf',
-	'Egnyte.ai',
-	'Egnyte.permission',
-	'Egnyte.projectfolders',
-	'Egnyte.bookmark',
-	'Egnyte.salesforce',
-	'Egnyte.uploadrequests',
-];
+export { getEgnyteOAuthConfig } from './auth';
 
 export type EgnytePluginOptions = EgnyteAuthOptions & {
 	authType?: PickAuth<'api_key' | 'oauth_2'>;
@@ -143,13 +124,7 @@ export function egnyte<const T extends EgnytePluginOptions>(
 		webhookSchemas: egnyteWebhookSchemas,
 		webhookHooks: options.webhookHooks,
 		oauthConfig: options.domain
-			? {
-					providerName: 'Egnyte',
-					authUrl: `${egnyteOrigin(options.domain)}/puboauth/token`,
-					tokenUrl: `${egnyteOrigin(options.domain)}/puboauth/token`,
-					requiresRegisteredRedirect: true,
-					scopes: options.oauthScopes ?? defaultScopes,
-				}
+			? oauthConfigForDomain(options.domain, options.oauthScopes)
 			: undefined,
 		authConfig: egnyteAuthConfig,
 		endpointMeta: egnyteEndpointMeta,
@@ -171,27 +146,32 @@ export function egnyte<const T extends EgnytePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: EgnyteKeyBuilderContext, source) => {
 			if (source === 'webhook') {
+				const configuredSecret =
+					ctx.tenantId === 'default' ? options.webhookSecret : undefined;
 				return (
-					options.webhookSecret ??
+					configuredSecret ??
 					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ??
 					''
 				);
 			}
-			if (options.key) {
-				await resolveEgnyteTarget({ key: options.key, options });
-				return options.key;
-			}
-			await checkEgnyteStoredPairing(options, ctx.keys);
-			const domain = await domainFor(options, ctx.keys);
+			const useOptionKey = ctx.tenantId === 'default' && Boolean(options.key);
+			const [domain, storedKey] = await Promise.all([
+				domainFor(ctx),
+				ctx.authType === 'api_key' && !useOptionKey
+					? tryGetStoredKey(() => ctx.keys?.get_api_key())
+					: undefined,
+			]);
 			if (!domain) throw new AuthMissingError('egnyte', ctx.authType);
+			// Core copies this per-call context into the endpoint and any retry.
+			Object.assign(ctx, { [requestDomain]: domain });
+			if (ctx.tenantId === 'default' && options.key) return options.key;
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'egnyte',
-					tokenUrl: `${egnyteOrigin(domain)}/puboauth/token`,
+					tokenUrl: oauthConfigForDomain(domain).tokenUrl,
 					tokenAuthMethod: 'body',
 				});
 			}
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (!storedKey) throw new AuthMissingError('egnyte', 'api_key');
 			return storedKey;
 		},

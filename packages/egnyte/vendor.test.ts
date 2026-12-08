@@ -1,7 +1,7 @@
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
 import type { EgnyteContext } from './index';
-import { createEgnyteOperation, egnyte } from './index';
+import { createEgnyteOperation, egnyte, getEgnyteOAuthConfig } from './index';
 
 const ctx = {
 	key: 'bound-access-token',
@@ -179,8 +179,13 @@ it('refreshes OAuth on the configured Egnyte domain and saves the rotated token'
 			expires_in: 2592000,
 		}),
 	);
-	const plugin = egnyte({ domain: 'apidemo', authType: 'oauth_2' });
-	expect(plugin.oauthConfig?.scopes).toContain('Egnyte.filesystem');
+	const plugin = egnyte({ domain: 'different-org', authType: 'oauth_2' });
+	const oauth = await getEgnyteOAuthConfig(keys);
+	expect(oauth).toMatchObject({
+		authUrl: 'https://apidemo.egnyte.com/puboauth/token',
+		tokenUrl: 'https://apidemo.egnyte.com/puboauth/token',
+		scopes: expect.arrayContaining(['Egnyte.filesystem']),
+	});
 	if (!plugin.keyBuilder)
 		throw new Error('Egnyte OAuth key builder is unavailable');
 	await expect(
@@ -219,7 +224,12 @@ it('keeps CSV audit reports as text and JSON audit reports as objects', async ()
 		.mockResolvedValueOnce(
 			new Response(csv, { headers: { 'Content-Type': 'text/csv' } }),
 		)
-		.mockResolvedValueOnce(Response.json(json));
+		.mockResolvedValueOnce(Response.json(json))
+		.mockResolvedValueOnce(
+			new Response('Service unavailable', {
+				headers: { 'Content-Type': 'text/plain' },
+			}),
+		);
 	const get = createEgnyteOperation('audit.get');
 	await expect(get(ctx, { type: 'logins', id: 'report-id' })).resolves.toBe(
 		csv,
@@ -227,6 +237,7 @@ it('keeps CSV audit reports as text and JSON audit reports as objects', async ()
 	await expect(get(ctx, { type: 'logins', id: 'report-id' })).resolves.toEqual(
 		json,
 	);
+	await expect(get(ctx, { type: 'logins', id: 'report-id' })).rejects.toThrow();
 	expect(fetch).toHaveBeenCalledWith(
 		'https://apidemo.egnyte.com/pubapi/v1/audit/logins/report-id',
 		expect.objectContaining({ method: 'GET' }),
@@ -237,7 +248,10 @@ it('preserves the upload ID from a raw chunk response and sends raw bytes', asyn
 	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 		new Response(null, {
 			status: 202,
-			headers: { 'X-Egnyte-Upload-Id': 'upload-fixture' },
+			headers: {
+				'X-Egnyte-Upload-Id': 'upload-fixture',
+				'X-Egnyte-Chunk-Sha512-Checksum': '1e5ffbbbf6ed',
+			},
 		}),
 	);
 	const file = new Blob([new Uint8Array([11, 22])], {
@@ -248,7 +262,10 @@ it('preserves the upload ID from a raw chunk response and sends raw bytes', asyn
 		chunkNumber: 1,
 		file,
 	});
-	expect(result).toMatchObject({ uploadId: 'upload-fixture' });
+	expect(result).toMatchObject({
+		uploadId: 'upload-fixture',
+		chunkChecksum: '1e5ffbbbf6ed',
+	});
 	expect(fetch).toHaveBeenCalledWith(
 		'https://apidemo.egnyte.com/pubapi/v1/fs-content-chunked/Shared/test.txt',
 		expect.objectContaining({ method: 'POST' }),
@@ -267,12 +284,12 @@ it('sends the documented metadata map as the request body for files and folders'
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => new Response(null, { status: 204 }));
 	const metadata = { 'string-key': 'Marketing Campaign', 'int-key': 42 };
-	await createEgnyteOperation('fs.idsFileProperties.replace')(ctx, {
+	await createEgnyteOperation('files.fileMetadata.replace')(ctx, {
 		id: 'file-id',
 		namespaceName: 'my-namespace',
 		metadata,
 	});
-	await createEgnyteOperation('fs.idsFolderProperties.replace')(ctx, {
+	await createEgnyteOperation('files.folderMetadata.replace')(ctx, {
 		id: 'folder-id',
 		namespaceName: 'my-namespace',
 		metadata,
@@ -317,7 +334,10 @@ it('cancels a declared oversized download before buffering the file', async () =
 			'Content-Length': '104857600',
 		},
 	});
-	const read = jest.spyOn(response, 'arrayBuffer');
+	if (!response.body)
+		throw new Error('The file fixture must have a response body');
+	const cancel = jest.spyOn(response.body, 'cancel');
+	const read = jest.spyOn(response.body, 'getReader');
 	jest.spyOn(globalThis, 'fetch').mockResolvedValue(response);
 	await expect(
 		createEgnyteOperation('files.download')(ctx, { path: 'Shared/report.bin' }),
@@ -326,6 +346,7 @@ it('cancels a declared oversized download before buffering the file', async () =
 		byteLength: 104857600,
 		contentOmitted: 'over_limit',
 	});
+	expect(cancel).toHaveBeenCalledTimes(1);
 	expect(read).not.toHaveBeenCalled();
 });
 
@@ -339,4 +360,76 @@ it('forwards a batch webhook hook and protects irreversible project field data r
 		riskLevel: 'destructive',
 		irreversible: true,
 	});
+});
+
+it('requires approval for either namespace value removal route', () => {
+	const plugin = egnyte();
+	for (const id of [
+		'properties.namespaceKeysData.delete',
+		'properties.namespaceKeysData.deleteMany',
+	] as const) {
+		expect(plugin.endpointMeta?.[id]).toMatchObject({
+			riskLevel: 'destructive',
+			irreversible: true,
+		});
+	}
+});
+
+it('rejects a missing first upload ID and a non-object chunk response', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 202 }))
+		.mockResolvedValueOnce(Response.json([]));
+	const upload = createEgnyteOperation('files.uploadChunkById');
+	const params = {
+		id: '4abfdc36-2a1b-44b4-8792-01bf43c0d0f9',
+		file: new Blob(['upload']),
+	};
+	await expect(upload(ctx, { ...params, chunkNumber: 1 })).rejects.toThrow(
+		/upload ID/,
+	);
+	await expect(
+		upload(ctx, { ...params, chunkNumber: 2, uploadId: '5b540209' }),
+	).rejects.toThrow(/object or an empty/);
+});
+
+it('keeps a received server error status when reading its body fails', async () => {
+	const response = new Response(
+		new ReadableStream({
+			start(controller) {
+				controller.error(new Error('Disconnected'));
+			},
+		}),
+		{ status: 503, headers: { 'Retry-After': '2' } },
+	);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+	await expect(
+		createEgnyteOperation('files.download')(ctx, { path: 'Shared/report.bin' }),
+	).rejects.toMatchObject({ status: 503, retryAfter: 2000 });
+});
+
+it('rejects oversized HTML and requires an explicit media type for an empty download', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, {
+				headers: { 'Content-Type': 'text/html', 'Content-Length': '104857600' },
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null))
+		.mockResolvedValueOnce(
+			new Response(null, {
+				headers: { 'Content-Type': 'application/octet-stream' },
+			}),
+		);
+	const download = createEgnyteOperation('files.download');
+	await expect(download(ctx, { path: 'Shared/report.bin' })).rejects.toThrow(
+		/HTML/,
+	);
+	await expect(download(ctx, { path: 'Shared/report.bin' })).rejects.toThrow(
+		/without a file/,
+	);
+	await expect(
+		download(ctx, { path: 'Shared/report.bin' }),
+	).resolves.toMatchObject({ byteLength: 0 });
 });

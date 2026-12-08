@@ -70,3 +70,13 @@ it('rejects a batch mixing two registration identities', async () => {
 		egnyteWebhooks.eventDelivery.handler(ctx, { headers, payload: mixed }),
 	).resolves.toMatchObject({ success: false, statusCode: 400 });
 });
+
+it('accepts a Hub-verified batch without a local secret', async () => {
+	await expect(
+		egnyteWebhooks.eventDelivery.handler({} as EgnyteContext, {
+			payload,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({ success: true, data: payload });
+});

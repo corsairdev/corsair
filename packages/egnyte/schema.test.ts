@@ -12,7 +12,7 @@ import {
 import { EGNYTE_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = egnyteOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 151;
+const OPERATION_COUNT = 146;
 
 describe('egnyte-manifest.json', () => {
 	it('matches the manifest schema', () => {

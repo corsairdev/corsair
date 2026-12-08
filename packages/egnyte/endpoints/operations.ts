@@ -444,14 +444,15 @@ export function createEgnyteOperation<Id extends EgnyteOperationId>(
 				if (!omitted.success || omitted.data.contentOmitted !== 'over_limit') {
 					throw new Error('Egnyte returned no file');
 				}
-				return omitted.data as EgnyteOperationOutputs[Id];
+				response = omitted.data;
+			} else {
+				if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
+					throw new Error(`Egnyte ${id} answered without a file`);
+				}
+				response = toFileOutput(binary.bytes, binary.contentType, {
+					filename: fileNameFor(id, binary.contentType),
+				});
 			}
-			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
-				throw new Error(`Egnyte ${id} answered without a file`);
-			}
-			response = toFileOutput(binary.bytes, binary.contentType, {
-				filename: fileNameFor(id, binary.contentType),
-			});
 		} else if (operation.response === 'text') {
 			request.responseType = 'binary';
 			request.headers = {
@@ -481,12 +482,53 @@ export function createEgnyteOperation<Id extends EgnyteOperationId>(
 			// counting as a success.
 			decodeMaybeEmpty(id, await makeEgnyteRequest(ctx, request));
 			response = { success: true };
+		} else if (id === 'audit.get') {
+			request.headers = { Accept: 'application/json, text/csv', ...headers };
+			const answer = await makeEgnyteHeaderRequest(
+				ctx,
+				request,
+				'content-type',
+			);
+			const mediaType = answer.contentType?.split(';')[0]?.trim().toLowerCase();
+			if (mediaType !== 'application/json' && mediaType !== 'text/csv') {
+				throw new Error('Egnyte audit report must be JSON or CSV');
+			}
+			if (
+				mediaType === 'application/json' &&
+				(typeof answer.body !== 'object' ||
+					answer.body === null ||
+					Array.isArray(answer.body))
+			) {
+				throw new Error('Egnyte JSON audit report must be an object');
+			}
+			response = answer.body;
 		} else if (operation.responseHeader) {
 			const kept = operation.responseHeader;
 			const answer = await makeEgnyteHeaderRequest(ctx, request, kept.header);
+			if (
+				answer.body !== undefined &&
+				(typeof answer.body !== 'object' ||
+					answer.body === null ||
+					Array.isArray(answer.body))
+			) {
+				throw new Error(
+					'Egnyte chunk response must be an object or an empty acknowledgment',
+				);
+			}
+			const uploadId = answer.header?.trim() || null;
+			if (
+				headers['X-Egnyte-Chunk-Num'] === '1' &&
+				headers['X-Egnyte-Last-Chunk'] !== 'true' &&
+				!uploadId
+			) {
+				throw new Error(
+					'Egnyte did not return an upload ID for the first chunk',
+				);
+			}
 			response = {
-				...(answer.body as Record<string, unknown>),
-				[kept.field]: answer.header,
+				...(answer.body as Record<string, unknown> | undefined),
+				uploadId,
+				chunkChecksum: answer.chunkChecksum ?? null,
 			};
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;

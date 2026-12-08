@@ -2625,6 +2625,198 @@
       }
     },
     {
+      "id": "files.fileMetadata.get",
+      "method": "GET",
+      "path": "/pubapi/v1/fs/ids/file/{id}/properties/{namespaceName}",
+      "tag": "metadata",
+      "summary": "Get metadata values for a file or file version",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "namespaceName": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "namespaceName"]
+      },
+      "output": {
+        "$ref": "MetadataValuesResponse"
+      }
+    },
+    {
+      "id": "files.fileMetadata.replace",
+      "method": "PUT",
+      "path": "/pubapi/v1/fs/ids/file/{id}/properties/{namespaceName}",
+      "tag": "metadata",
+      "summary": "Set metadata values on a file or file version",
+      "request": "json",
+      "response": "empty",
+      "bodyField": "metadata",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The file group ID or entry ID.",
+            "x-corsair-in": "path"
+          },
+          "namespaceName": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "namespaceName", "metadata"]
+      }
+    },
+    {
+      "id": "files.folderMetadata.get",
+      "method": "GET",
+      "path": "/pubapi/v1/fs/ids/folder/{id}/properties/{namespaceName}",
+      "tag": "metadata",
+      "summary": "Get metadata values for a folder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "namespaceName": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "namespaceName"]
+      },
+      "output": {
+        "$ref": "MetadataValuesResponse"
+      }
+    },
+    {
+      "id": "files.folderMetadata.replace",
+      "method": "PUT",
+      "path": "/pubapi/v1/fs/ids/folder/{id}/properties/{namespaceName}",
+      "tag": "metadata",
+      "summary": "Set metadata values on a folder",
+      "request": "json",
+      "response": "empty",
+      "bodyField": "metadata",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Folder ID.",
+            "x-corsair-in": "path"
+          },
+          "namespaceName": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "namespaceName", "metadata"]
+      }
+    },
+    {
       "id": "files.get",
       "method": "GET",
       "path": "/pubapi/v1/fs/{path}",
@@ -2981,6 +3173,123 @@
       }
     },
     {
+      "id": "files.trash.create",
+      "method": "POST",
+      "path": "/pubapi/v1/fs/trash",
+      "tag": "Trash",
+      "summary": "Restore or Permanently Delete Items from Trash",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["RESTORE", "PURGE"],
+            "description": "Action to perform on the specified trash items."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "description": "Array of trash item IDs (max 10)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["action", "ids"]
+      },
+      "output": {
+        "$ref": "trashActionResponse207"
+      }
+    },
+    {
+      "id": "files.trash.list",
+      "method": "GET",
+      "path": "/pubapi/v2/fs/trash",
+      "tag": "Trash",
+      "summary": "List Trash Contents (v2)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sort_by": {
+            "type": "string",
+            "enum": [
+              "date_deleted",
+              "name",
+              "deleted_by",
+              "purge_date",
+              "orig_location",
+              "owner",
+              "type"
+            ],
+            "default": "date_deleted",
+            "description": "Field to sort by.",
+            "x-corsair-in": "query"
+          },
+          "sort_direction": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "default": "desc",
+            "description": "Sort order.",
+            "x-corsair-in": "query"
+          },
+          "count": {
+            "type": "integer",
+            "default": 50,
+            "description": "Number of entries per page.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "description": "Zero-based index of the first entry to return.",
+            "x-corsair-in": "query"
+          },
+          "deletedBy": {
+            "type": "string",
+            "description": "Filter by user's first and/or last name (URL-encoded). Required if startDate or endDate is used.",
+            "x-corsair-in": "query"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Start of date range in ISO-8601 format (e.g. 2016-04-18T16:11:38Z). Required if deletedBy or endDate is used.",
+            "x-corsair-in": "query"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "End of date range in ISO-8601 format. Required if deletedBy or startDate is used.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "listTrashV2Response200"
+      }
+    },
+    {
+      "id": "files.trashTotalcount.get",
+      "method": "GET",
+      "path": "/pubapi/v2/fs/trash/totalcount",
+      "tag": "Trash",
+      "summary": "Get Trash Total Count",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "getTrashTotalCountResponse200"
+      }
+    },
+    {
       "id": "files.updateOptions",
       "method": "PATCH",
       "path": "/pubapi/v1/fs/{path}",
@@ -3118,6 +3427,7 @@
         "header": "X-Egnyte-Upload-Id",
         "field": "uploadId"
       },
+      "maxUploadBytes": 104857600,
       "input": {
         "type": "object",
         "properties": {
@@ -3182,7 +3492,20 @@
       "output": {
         "allOf": [
           {
-            "$ref": "UploadResponse"
+            "allOf": [
+              {
+                "$ref": "UploadResponse"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "chunkChecksum": {
+                    "type": ["string", "null"],
+                    "description": "SHA512 checksum Egnyte returned for the accepted chunk."
+                  }
+                }
+              }
+            ]
           },
           {
             "type": "object",
@@ -3210,6 +3533,7 @@
         "header": "X-Egnyte-Upload-Id",
         "field": "uploadId"
       },
+      "maxUploadBytes": 104857600,
       "input": {
         "type": "object",
         "properties": {
@@ -3273,7 +3597,20 @@
       "output": {
         "allOf": [
           {
-            "$ref": "UploadResponse"
+            "allOf": [
+              {
+                "$ref": "UploadResponse"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "chunkChecksum": {
+                    "type": ["string", "null"],
+                    "description": "SHA512 checksum Egnyte returned for the accepted chunk."
+                  }
+                }
+              }
+            ]
           },
           {
             "type": "object",
@@ -3285,461 +3622,6 @@
             }
           }
         ]
-      }
-    },
-    {
-      "id": "fs.create",
-      "method": "POST",
-      "path": "/pubapi/v2/fs/{path}",
-      "tag": "fs",
-      "summary": "Perform a file or folder operation (v2)",
-      "request": "json",
-      "response": "json",
-      "emptyOk": true,
-      "input": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string",
-            "description": "Full path to the file or folder.",
-            "x-corsair-in": "path",
-            "x-corsair-slashes": true
-          },
-          "action": {
-            "type": "string",
-            "enum": ["add_folder", "move", "copy", "rename", "lock", "unlock"]
-          },
-          "destination": {
-            "type": "string"
-          },
-          "new_name": {
-            "type": "string"
-          },
-          "permissions": {
-            "type": "string",
-            "enum": ["keep_original", "inherit_from_parent"]
-          },
-          "folder_options_mode": {
-            "type": "string"
-          },
-          "destination_id": {
-            "type": "string"
-          },
-          "lock_token": {
-            "type": "string"
-          },
-          "lock_timeout": {
-            "type": "integer"
-          },
-          "collaboration": {
-            "type": "string"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["path", "action"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string"
-          },
-          "folder_id": {
-            "type": "string"
-          },
-          "group_id": {
-            "type": "string"
-          },
-          "lock_token": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    {
-      "id": "fs.get",
-      "method": "GET",
-      "path": "/pubapi/v2/fs/{path}",
-      "tag": "fs",
-      "summary": "Retrieve file or folder metadata (v2)",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string",
-            "description": "Full path to the file or folder (URL-encoded).",
-            "x-corsair-in": "path",
-            "x-corsair-slashes": true
-          },
-          "list_content": {
-            "type": "boolean",
-            "x-corsair-in": "query"
-          },
-          "count": {
-            "type": "integer",
-            "minimum": 1,
-            "x-corsair-in": "query"
-          },
-          "offset": {
-            "type": "integer",
-            "minimum": 0,
-            "x-corsair-in": "query"
-          },
-          "sort_by": {
-            "type": "string",
-            "enum": ["name", "last_modified", "uploaded_by", "custom_metadata"],
-            "x-corsair-in": "query"
-          },
-          "sort_direction": {
-            "type": "string",
-            "enum": ["ascending", "descending"],
-            "x-corsair-in": "query"
-          },
-          "perms": {
-            "type": "boolean",
-            "x-corsair-in": "query"
-          },
-          "include_perm": {
-            "type": "boolean",
-            "x-corsair-in": "query"
-          },
-          "include_locks": {
-            "type": "boolean",
-            "x-corsair-in": "query"
-          },
-          "include_collaboration": {
-            "type": "boolean",
-            "x-corsair-in": "query"
-          },
-          "allowed_link_types": {
-            "type": "boolean",
-            "x-corsair-in": "query"
-          },
-          "key": {
-            "type": "string",
-            "x-corsair-in": "query"
-          },
-          "list_custom_metadata": {
-            "type": "boolean",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["path"]
-      },
-      "output": {
-        "$ref": "FsMetadataResponse"
-      }
-    },
-    {
-      "id": "fs.idsFileProperties.get",
-      "method": "GET",
-      "path": "/pubapi/v1/fs/ids/file/{id}/properties/{namespaceName}",
-      "tag": "metadata",
-      "summary": "Get metadata values for a file or file version",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "x-corsair-in": "path"
-          },
-          "namespaceName": {
-            "type": "string",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id", "namespaceName"]
-      },
-      "output": {
-        "$ref": "MetadataValuesResponse"
-      }
-    },
-    {
-      "id": "fs.idsFileProperties.replace",
-      "method": "PUT",
-      "path": "/pubapi/v1/fs/ids/file/{id}/properties/{namespaceName}",
-      "tag": "metadata",
-      "summary": "Set metadata values on a file or file version",
-      "request": "json",
-      "response": "empty",
-      "bodyField": "metadata",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The file group ID or entry ID.",
-            "x-corsair-in": "path"
-          },
-          "namespaceName": {
-            "type": "string",
-            "x-corsair-in": "path"
-          },
-          "metadata": {
-            "anyOf": [
-              {
-                "type": "object",
-                "additionalProperties": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                }
-              }
-            ],
-            "x-corsair-in": "rawBody"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id", "namespaceName", "metadata"]
-      }
-    },
-    {
-      "id": "fs.idsFolderProperties.get",
-      "method": "GET",
-      "path": "/pubapi/v1/fs/ids/folder/{id}/properties/{namespaceName}",
-      "tag": "metadata",
-      "summary": "Get metadata values for a folder",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "x-corsair-in": "path"
-          },
-          "namespaceName": {
-            "type": "string",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id", "namespaceName"]
-      },
-      "output": {
-        "$ref": "MetadataValuesResponse"
-      }
-    },
-    {
-      "id": "fs.idsFolderProperties.replace",
-      "method": "PUT",
-      "path": "/pubapi/v1/fs/ids/folder/{id}/properties/{namespaceName}",
-      "tag": "metadata",
-      "summary": "Set metadata values on a folder",
-      "request": "json",
-      "response": "empty",
-      "bodyField": "metadata",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Folder ID.",
-            "x-corsair-in": "path"
-          },
-          "namespaceName": {
-            "type": "string",
-            "x-corsair-in": "path"
-          },
-          "metadata": {
-            "anyOf": [
-              {
-                "type": "object",
-                "additionalProperties": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                }
-              }
-            ],
-            "x-corsair-in": "rawBody"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id", "namespaceName", "metadata"]
-      }
-    },
-    {
-      "id": "fs.trash.create",
-      "method": "POST",
-      "path": "/pubapi/v1/fs/trash",
-      "tag": "Trash",
-      "summary": "Restore or Permanently Delete Items from Trash",
-      "request": "json",
-      "response": "json",
-      "emptyOk": true,
-      "input": {
-        "type": "object",
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": ["RESTORE", "PURGE"],
-            "description": "Action to perform on the specified trash items."
-          },
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 10,
-            "description": "Array of trash item IDs (max 10)."
-          }
-        },
-        "additionalProperties": false,
-        "required": ["action", "ids"]
-      },
-      "output": {
-        "$ref": "trashActionResponse207"
-      }
-    },
-    {
-      "id": "fs.trash.list",
-      "method": "GET",
-      "path": "/pubapi/v2/fs/trash",
-      "tag": "Trash",
-      "summary": "List Trash Contents (v2)",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "sort_by": {
-            "type": "string",
-            "enum": [
-              "date_deleted",
-              "name",
-              "deleted_by",
-              "purge_date",
-              "orig_location",
-              "owner",
-              "type"
-            ],
-            "default": "date_deleted",
-            "description": "Field to sort by.",
-            "x-corsair-in": "query"
-          },
-          "sort_direction": {
-            "type": "string",
-            "enum": ["asc", "desc"],
-            "default": "desc",
-            "description": "Sort order.",
-            "x-corsair-in": "query"
-          },
-          "count": {
-            "type": "integer",
-            "default": 50,
-            "description": "Number of entries per page.",
-            "x-corsair-in": "query"
-          },
-          "offset": {
-            "type": "integer",
-            "default": 0,
-            "description": "Zero-based index of the first entry to return.",
-            "x-corsair-in": "query"
-          },
-          "deletedBy": {
-            "type": "string",
-            "description": "Filter by user's first and/or last name (URL-encoded). Required if startDate or endDate is used.",
-            "x-corsair-in": "query"
-          },
-          "startDate": {
-            "type": "string",
-            "description": "Start of date range in ISO-8601 format (e.g. 2016-04-18T16:11:38Z). Required if deletedBy or endDate is used.",
-            "x-corsair-in": "query"
-          },
-          "endDate": {
-            "type": "string",
-            "description": "End of date range in ISO-8601 format. Required if deletedBy or startDate is used.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false
-      },
-      "output": {
-        "$ref": "listTrashV2Response200"
-      }
-    },
-    {
-      "id": "fs.trashTotalcount.get",
-      "method": "GET",
-      "path": "/pubapi/v2/fs/trash/totalcount",
-      "tag": "Trash",
-      "summary": "Get Trash Total Count",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "output": {
-        "$ref": "getTrashTotalCountResponse200"
       }
     },
     {
@@ -4126,57 +4008,6 @@
       }
     },
     {
-      "id": "links.createWithDetails",
-      "method": "POST",
-      "path": "/pubapi/v2/links",
-      "tag": "links",
-      "summary": "Create a link (v2)",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string",
-            "enum": ["file", "folder", "upload"]
-          },
-          "accessibility": {
-            "type": "string",
-            "enum": ["anyone", "password", "domain", "recipients"]
-          },
-          "password": {
-            "type": "string"
-          },
-          "expiry_date": {
-            "type": "string"
-          },
-          "expiry_clicks": {
-            "type": "integer"
-          },
-          "notify": {
-            "type": "boolean"
-          },
-          "link_to_current": {
-            "type": "boolean"
-          },
-          "recipients": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "additionalProperties": false,
-        "required": ["path", "type"]
-      },
-      "output": {
-        "$ref": "CreateLinkResponse"
-      }
-    },
-    {
       "id": "links.delete",
       "method": "DELETE",
       "path": "/pubapi/v1/links/{linkId}",
@@ -4211,29 +4042,6 @@
           "linkId": {
             "type": "string",
             "description": "The unique identifier of the link.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["linkId"]
-      },
-      "output": {
-        "$ref": "LinkObject"
-      }
-    },
-    {
-      "id": "links.getDetails",
-      "method": "GET",
-      "path": "/pubapi/v2/links/{linkId}",
-      "tag": "links",
-      "summary": "Get link details (v2)",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "linkId": {
-            "type": "string",
             "x-corsair-in": "path"
           }
         },
@@ -4296,68 +4104,6 @@
       },
       "output": {
         "$ref": "LinkListV2Response"
-      }
-    },
-    {
-      "id": "links.listIds",
-      "method": "GET",
-      "path": "/pubapi/v1/links",
-      "tag": "links",
-      "summary": "List links",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string",
-            "description": "Return only links that point to this file or folder path.",
-            "x-corsair-in": "query"
-          },
-          "username": {
-            "type": "string",
-            "description": "Return only links created by this username.",
-            "x-corsair-in": "query"
-          },
-          "created_before": {
-            "type": "string",
-            "description": "Return only links created before this ISO‑8601 date.",
-            "x-corsair-in": "query"
-          },
-          "created_after": {
-            "type": "string",
-            "description": "Return only links created after this ISO‑8601 date.",
-            "x-corsair-in": "query"
-          },
-          "type": {
-            "type": "string",
-            "enum": ["file", "folder"],
-            "description": "Filter by link type: `file` or `folder`.",
-            "x-corsair-in": "query"
-          },
-          "accessibility": {
-            "type": "string",
-            "enum": ["anyone", "password", "domain", "recipients"],
-            "description": "Filter by accessibility: `anyone`, `password`, `domain`, or `recipients`.",
-            "x-corsair-in": "query"
-          },
-          "offset": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Zero‑based index of the first link to return.",
-            "x-corsair-in": "query"
-          },
-          "count": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Maximum number of links to return (default and max 500).",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false
-      },
-      "output": {
-        "$ref": "LinkListV1Response"
       }
     },
     {
@@ -5242,7 +4988,7 @@
       }
     },
     {
-      "id": "properties.namespaceKeysData.update",
+      "id": "properties.namespaceKeysData.delete",
       "method": "PATCH",
       "path": "/pubapi/v1/properties/namespace/{namespaceName}/keys/{keyName}/data",
       "tag": "metadata",
@@ -5281,7 +5027,7 @@
       }
     },
     {
-      "id": "properties.namespaceKeysData.updateMany",
+      "id": "properties.namespaceKeysData.deleteMany",
       "method": "PATCH",
       "path": "/pubapi/v1/properties/namespace/{namespaceName}/keys/data",
       "tag": "metadata",
@@ -8404,30 +8150,6 @@
             "type": "string"
           },
           "description": "Enumerated values (required for enum and multi_value_enum; optional for labels)."
-        }
-      }
-    },
-    "LinkListV1Response": {
-      "type": "object",
-      "properties": {
-        "ids": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Array of link IDs visible to the user"
-        },
-        "offset": {
-          "type": "integer",
-          "description": "0-based index of the first record returned"
-        },
-        "count": {
-          "type": "integer",
-          "description": "Number of items returned"
-        },
-        "total_count": {
-          "type": "integer",
-          "description": "Total number of links visible to the user"
         }
       }
     },

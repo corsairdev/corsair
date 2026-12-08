@@ -6,7 +6,7 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import type { EgnyteAuthOptions, EgnyteStoredKeys } from './auth';
-import { resolveEgnyteTarget } from './auth';
+import { requestDomain, resolveEgnyteTarget } from './auth';
 
 /**
  * Egnyte's HTTP API (https://developers.egnyte.com/integration/api/openapi/json). Egnyte uses OAuth 2.0 bearer access tokens for an Egnyte domain. The API base and the
@@ -45,6 +45,8 @@ export type EgnyteCallContext = {
 	key: string;
 	options: EgnyteAuthOptions;
 	keys?: EgnyteStoredKeys;
+	tenantId?: string;
+	[requestDomain]?: string;
 };
 
 /**
@@ -321,7 +323,13 @@ export function egnyteErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `Egnyte ${status}: ${reason || statusText || 'request failed'}`;
+	const code = fields.code ?? fields.error_code ?? fields.errorCode;
+	const providerCode = typeof code === 'number' ? String(code) : textOf(code);
+	const message = reason ?? (statusText || undefined);
+	const diagnostic = [providerCode, message]
+		.filter((value, index, all) => value && all.indexOf(value) === index)
+		.join(': ');
+	const text = `Egnyte ${status}${diagnostic ? `: ${diagnostic}` : ''}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -534,6 +542,8 @@ export type EgnyteHeaderPage = {
 	body: unknown;
 	/** The header's value as sent, or null when the response had none. */
 	header: string | null;
+	chunkChecksum?: string | null;
+	contentType?: string | null;
 };
 
 /** The longest backoff when a 429 has no Retry-After, as in core. */
@@ -681,7 +691,9 @@ export async function makeEgnyteHeaderRequest(
 				header: response.headers.get(header),
 			};
 		}
-		const text = await response.text();
+		const text = response.ok
+			? await response.text()
+			: await response.text().catch(() => '');
 		if (!response.ok) {
 			// `unknown` because an error body is untrusted provider JSON or text.
 			let errorBody: unknown = text.length === 0 ? undefined : text;
@@ -710,7 +722,22 @@ export async function makeEgnyteHeaderRequest(
 		}
 		// `unknown` because the page body is validated by the operation's output schema.
 		let body: unknown;
-		if (text.trim().length > 0) {
+		const contentType = response.headers
+			.get('content-type')
+			?.split(';')[0]
+			?.trim()
+			.toLowerCase();
+		if (
+			options.path === '/pubapi/v1/audit/{type}/{id}' &&
+			contentType === 'text/csv'
+		) {
+			body = text;
+		} else if (
+			header === 'X-Egnyte-Upload-Id' &&
+			/^2-\d+-\d+-[0-9a-f]{128}$/i.test(text.trim())
+		) {
+			body = { checksum: text.trim() };
+		} else if (text.trim().length > 0) {
 			try {
 				body = JSON.parse(text);
 			} catch {
@@ -718,7 +745,12 @@ export async function makeEgnyteHeaderRequest(
 				throw new Error('Egnyte answered with a body that is not JSON');
 			}
 		}
-		return { body, header: response.headers.get(header) };
+		return {
+			body,
+			header: response.headers.get(header),
+			chunkChecksum: response.headers.get('x-egnyte-chunk-sha512-checksum'),
+			contentType: response.headers.get('content-type'),
+		};
 	}
 }
 
@@ -739,8 +771,12 @@ function isEgnyteThrottle(body: unknown): boolean {
 const MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024;
 
 async function readBoundedEgnyteDownload(response: Response) {
-	const contentType =
-		response.headers.get('content-type') ?? 'application/octet-stream';
+	const contentType = response.headers.get('content-type');
+	if (contentType?.toLowerCase().includes('html')) {
+		await response.body?.cancel().catch(() => undefined);
+		throw new Error('Egnyte returned HTML instead of a file');
+	}
+	const fileType = contentType ?? 'application/octet-stream';
 	const contentLength = response.headers.get('content-length');
 	const declaredLength =
 		contentLength && /^\d+$/.test(contentLength)
@@ -753,7 +789,7 @@ async function readBoundedEgnyteDownload(response: Response) {
 	if (length !== undefined && length > MAX_DOWNLOAD_BYTES) {
 		await response.body?.cancel().catch(() => undefined);
 		return {
-			contentType,
+			contentType: fileType,
 			byteLength: length,
 			contentOmitted: 'over_limit' as const,
 		};
@@ -769,16 +805,11 @@ async function readBoundedEgnyteDownload(response: Response) {
 			byteLength += value.byteLength;
 			if (byteLength > MAX_DOWNLOAD_BYTES) {
 				await reader.cancel().catch(() => undefined);
-				if (length !== undefined && length >= byteLength) {
-					return {
-						contentType,
-						byteLength: length,
-						contentOmitted: 'over_limit' as const,
-					};
-				}
-				throw new Error(
-					'Egnyte download exceeded the 50 MiB limit without a usable Content-Length',
-				);
+				return {
+					contentType: fileType,
+					byteLength: Math.max(byteLength, length ?? 0),
+					contentOmitted: 'over_limit' as const,
+				};
 			}
 			chunks.push(value);
 		}

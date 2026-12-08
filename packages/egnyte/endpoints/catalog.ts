@@ -148,34 +148,30 @@ export const egnyteEndpointsNested = {
 		deleteById: op('files.deleteById'),
 		download: op('files.download'),
 		downloadById: op('files.downloadById'),
+		fileMetadata: {
+			get: op('files.fileMetadata.get'),
+			replace: op('files.fileMetadata.replace'),
+		},
+		folderMetadata: {
+			get: op('files.folderMetadata.get'),
+			replace: op('files.folderMetadata.replace'),
+		},
 		get: op('files.get'),
 		getById: op('files.getById'),
 		getFolderStats: op('files.getFolderStats'),
 		perform: op('files.perform'),
 		performById: op('files.performById'),
+		trash: {
+			create: op('files.trash.create'),
+			list: op('files.trash.list'),
+		},
+		trashTotalcount: {
+			get: op('files.trashTotalcount.get'),
+		},
 		updateOptions: op('files.updateOptions'),
 		upload: op('files.upload'),
 		uploadChunk: op('files.uploadChunk'),
 		uploadChunkById: op('files.uploadChunkById'),
-	},
-	fs: {
-		create: op('fs.create'),
-		get: op('fs.get'),
-		idsFileProperties: {
-			get: op('fs.idsFileProperties.get'),
-			replace: op('fs.idsFileProperties.replace'),
-		},
-		idsFolderProperties: {
-			get: op('fs.idsFolderProperties.get'),
-			replace: op('fs.idsFolderProperties.replace'),
-		},
-		trash: {
-			create: op('fs.trash.create'),
-			list: op('fs.trash.list'),
-		},
-		trashTotalcount: {
-			get: op('fs.trashTotalcount.get'),
-		},
 	},
 	groups: {
 		create: op('groups.create'),
@@ -195,12 +191,9 @@ export const egnyteEndpointsNested = {
 	},
 	links: {
 		create: op('links.create'),
-		createWithDetails: op('links.createWithDetails'),
 		delete: op('links.delete'),
 		get: op('links.get'),
-		getDetails: op('links.getDetails'),
 		list: op('links.list'),
-		listIds: op('links.listIds'),
 	},
 	notes: {
 		create: op('notes.create'),
@@ -248,8 +241,8 @@ export const egnyteEndpointsNested = {
 			update: op('properties.namespaceKeys.update'),
 		},
 		namespaceKeysData: {
-			update: op('properties.namespaceKeysData.update'),
-			updateMany: op('properties.namespaceKeysData.updateMany'),
+			delete: op('properties.namespaceKeysData.delete'),
+			deleteMany: op('properties.namespaceKeysData.deleteMany'),
 		},
 		projectTagCustomFields: {
 			create: op('properties.projectTagCustomFields.create'),
@@ -411,28 +404,24 @@ export const egnyteEndpointSchemas = {
 	'files.deleteById': egnyteSchemaEntry('files.deleteById'),
 	'files.download': egnyteSchemaEntry('files.download'),
 	'files.downloadById': egnyteSchemaEntry('files.downloadById'),
+	'files.fileMetadata.get': egnyteSchemaEntry('files.fileMetadata.get'),
+	'files.fileMetadata.replace': egnyteSchemaEntry('files.fileMetadata.replace'),
+	'files.folderMetadata.get': egnyteSchemaEntry('files.folderMetadata.get'),
+	'files.folderMetadata.replace': egnyteSchemaEntry(
+		'files.folderMetadata.replace',
+	),
 	'files.get': egnyteSchemaEntry('files.get'),
 	'files.getById': egnyteSchemaEntry('files.getById'),
 	'files.getFolderStats': egnyteSchemaEntry('files.getFolderStats'),
 	'files.perform': egnyteSchemaEntry('files.perform'),
 	'files.performById': egnyteSchemaEntry('files.performById'),
+	'files.trash.create': egnyteSchemaEntry('files.trash.create'),
+	'files.trash.list': egnyteSchemaEntry('files.trash.list'),
+	'files.trashTotalcount.get': egnyteSchemaEntry('files.trashTotalcount.get'),
 	'files.updateOptions': egnyteSchemaEntry('files.updateOptions'),
 	'files.upload': egnyteSchemaEntry('files.upload'),
 	'files.uploadChunk': egnyteSchemaEntry('files.uploadChunk'),
 	'files.uploadChunkById': egnyteSchemaEntry('files.uploadChunkById'),
-	'fs.create': egnyteSchemaEntry('fs.create'),
-	'fs.get': egnyteSchemaEntry('fs.get'),
-	'fs.idsFileProperties.get': egnyteSchemaEntry('fs.idsFileProperties.get'),
-	'fs.idsFileProperties.replace': egnyteSchemaEntry(
-		'fs.idsFileProperties.replace',
-	),
-	'fs.idsFolderProperties.get': egnyteSchemaEntry('fs.idsFolderProperties.get'),
-	'fs.idsFolderProperties.replace': egnyteSchemaEntry(
-		'fs.idsFolderProperties.replace',
-	),
-	'fs.trash.create': egnyteSchemaEntry('fs.trash.create'),
-	'fs.trash.list': egnyteSchemaEntry('fs.trash.list'),
-	'fs.trashTotalcount.get': egnyteSchemaEntry('fs.trashTotalcount.get'),
 	'groups.create': egnyteSchemaEntry('groups.create'),
 	'groups.delete': egnyteSchemaEntry('groups.delete'),
 	'groups.get': egnyteSchemaEntry('groups.get'),
@@ -442,12 +431,9 @@ export const egnyteEndpointSchemas = {
 	'hybridSearch.create': egnyteSchemaEntry('hybridSearch.create'),
 	'insights.files.list': egnyteSchemaEntry('insights.files.list'),
 	'links.create': egnyteSchemaEntry('links.create'),
-	'links.createWithDetails': egnyteSchemaEntry('links.createWithDetails'),
 	'links.delete': egnyteSchemaEntry('links.delete'),
 	'links.get': egnyteSchemaEntry('links.get'),
-	'links.getDetails': egnyteSchemaEntry('links.getDetails'),
 	'links.list': egnyteSchemaEntry('links.list'),
-	'links.listIds': egnyteSchemaEntry('links.listIds'),
 	'notes.create': egnyteSchemaEntry('notes.create'),
 	'notes.deleteByNoteId': egnyteSchemaEntry('notes.deleteByNoteId'),
 	'notes.deleteByUUID': egnyteSchemaEntry('notes.deleteByUUID'),
@@ -488,11 +474,11 @@ export const egnyteEndpointSchemas = {
 	'properties.namespaceKeys.update': egnyteSchemaEntry(
 		'properties.namespaceKeys.update',
 	),
-	'properties.namespaceKeysData.update': egnyteSchemaEntry(
-		'properties.namespaceKeysData.update',
+	'properties.namespaceKeysData.delete': egnyteSchemaEntry(
+		'properties.namespaceKeysData.delete',
 	),
-	'properties.namespaceKeysData.updateMany': egnyteSchemaEntry(
-		'properties.namespaceKeysData.updateMany',
+	'properties.namespaceKeysData.deleteMany': egnyteSchemaEntry(
+		'properties.namespaceKeysData.deleteMany',
 	),
 	'properties.projectTagCustomFields.create': egnyteSchemaEntry(
 		'properties.projectTagCustomFields.create',
@@ -765,6 +751,22 @@ export const egnyteEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Download file content by file ID.',
 	},
+	'files.fileMetadata.get': {
+		riskLevel: 'read',
+		description: 'Get metadata values for a file or file version.',
+	},
+	'files.fileMetadata.replace': {
+		riskLevel: 'write',
+		description: 'Set metadata values on a file or file version.',
+	},
+	'files.folderMetadata.get': {
+		riskLevel: 'read',
+		description: 'Get metadata values for a folder.',
+	},
+	'files.folderMetadata.replace': {
+		riskLevel: 'write',
+		description: 'Set metadata values on a folder.',
+	},
 	'files.get': {
 		riskLevel: 'read',
 		description: 'Retrieve file or folder metadata.',
@@ -785,6 +787,18 @@ export const egnyteEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Perform a file or folder operation by ID.',
 	},
+	'files.trash.create': {
+		riskLevel: 'destructive',
+		description: 'Restore or Permanently Delete Items from Trash.',
+	},
+	'files.trash.list': {
+		riskLevel: 'read',
+		description: 'List Trash Contents (v2).',
+	},
+	'files.trashTotalcount.get': {
+		riskLevel: 'read',
+		description: 'Get Trash Total Count.',
+	},
 	'files.updateOptions': {
 		riskLevel: 'write',
 		description: 'Modify folder options.',
@@ -800,42 +814,6 @@ export const egnyteEndpointMeta = {
 	'files.uploadChunkById': {
 		riskLevel: 'write',
 		description: 'Chunked upload by file ID.',
-	},
-	'fs.create': {
-		riskLevel: 'write',
-		description: 'Perform a file or folder operation (v2).',
-	},
-	'fs.get': {
-		riskLevel: 'read',
-		description: 'Retrieve file or folder metadata (v2).',
-	},
-	'fs.idsFileProperties.get': {
-		riskLevel: 'read',
-		description: 'Get metadata values for a file or file version.',
-	},
-	'fs.idsFileProperties.replace': {
-		riskLevel: 'write',
-		description: 'Set metadata values on a file or file version.',
-	},
-	'fs.idsFolderProperties.get': {
-		riskLevel: 'read',
-		description: 'Get metadata values for a folder.',
-	},
-	'fs.idsFolderProperties.replace': {
-		riskLevel: 'write',
-		description: 'Set metadata values on a folder.',
-	},
-	'fs.trash.create': {
-		riskLevel: 'destructive',
-		description: 'Restore or Permanently Delete Items from Trash.',
-	},
-	'fs.trash.list': {
-		riskLevel: 'read',
-		description: 'List Trash Contents (v2).',
-	},
-	'fs.trashTotalcount.get': {
-		riskLevel: 'read',
-		description: 'Get Trash Total Count.',
 	},
 	'groups.create': {
 		riskLevel: 'destructive',
@@ -874,10 +852,6 @@ export const egnyteEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Create a link (POST /pubapi/v1/links).',
 	},
-	'links.createWithDetails': {
-		riskLevel: 'destructive',
-		description: 'Create a link (v2) (POST /pubapi/v2/links).',
-	},
 	'links.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -887,17 +861,9 @@ export const egnyteEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get link details (GET /pubapi/v1/links/{linkId}).',
 	},
-	'links.getDetails': {
-		riskLevel: 'read',
-		description: 'Get link details (v2).',
-	},
 	'links.list': {
 		riskLevel: 'read',
 		description: 'List links (v2) (GET /pubapi/v2/links).',
-	},
-	'links.listIds': {
-		riskLevel: 'read',
-		description: 'List links (GET /pubapi/v1/links).',
 	},
 	'notes.create': {
 		riskLevel: 'write',
@@ -1010,12 +976,14 @@ export const egnyteEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update a metadata key.',
 	},
-	'properties.namespaceKeysData.update': {
-		riskLevel: 'write',
+	'properties.namespaceKeysData.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete data for a single key.',
 	},
-	'properties.namespaceKeysData.updateMany': {
-		riskLevel: 'write',
+	'properties.namespaceKeysData.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete data for multiple keys.',
 	},
 	'properties.projectTagCustomFields.create': {

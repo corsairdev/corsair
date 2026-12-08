@@ -67,24 +67,22 @@ export const EGNYTE_OPERATION_IDS = [
 	'files.deleteById',
 	'files.download',
 	'files.downloadById',
+	'files.fileMetadata.get',
+	'files.fileMetadata.replace',
+	'files.folderMetadata.get',
+	'files.folderMetadata.replace',
 	'files.get',
 	'files.getById',
 	'files.getFolderStats',
 	'files.perform',
 	'files.performById',
+	'files.trash.create',
+	'files.trash.list',
+	'files.trashTotalcount.get',
 	'files.updateOptions',
 	'files.upload',
 	'files.uploadChunk',
 	'files.uploadChunkById',
-	'fs.create',
-	'fs.get',
-	'fs.idsFileProperties.get',
-	'fs.idsFileProperties.replace',
-	'fs.idsFolderProperties.get',
-	'fs.idsFolderProperties.replace',
-	'fs.trash.create',
-	'fs.trash.list',
-	'fs.trashTotalcount.get',
 	'groups.create',
 	'groups.delete',
 	'groups.get',
@@ -94,12 +92,9 @@ export const EGNYTE_OPERATION_IDS = [
 	'hybridSearch.create',
 	'insights.files.list',
 	'links.create',
-	'links.createWithDetails',
 	'links.delete',
 	'links.get',
-	'links.getDetails',
 	'links.list',
-	'links.listIds',
 	'notes.create',
 	'notes.deleteByNoteId',
 	'notes.deleteByUUID',
@@ -126,8 +121,8 @@ export const EGNYTE_OPERATION_IDS = [
 	'properties.namespaceKeys.create',
 	'properties.namespaceKeys.delete',
 	'properties.namespaceKeys.update',
-	'properties.namespaceKeysData.update',
-	'properties.namespaceKeysData.updateMany',
+	'properties.namespaceKeysData.delete',
+	'properties.namespaceKeysData.deleteMany',
 	'properties.projectTagCustomFields.create',
 	'properties.projectTagCustomFields.delete',
 	'properties.projectTagCustomFields.list',
@@ -763,17 +758,6 @@ export type EgnyteKeyDefinition = {
 	helpText?: string | null;
 	/** Enumerated values (required for enum and multi_value_enum; optional for labels). */
 	data?: Array<string> | null;
-};
-
-export type EgnyteLinkListV1Response = {
-	/** Array of link IDs visible to the user */
-	ids?: Array<string> | null;
-	/** 0-based index of the first record returned */
-	offset?: number | null;
-	/** Number of items returned */
-	count?: number | null;
-	/** Total number of links visible to the user */
-	total_count?: number | null;
 };
 
 export type EgnyteLinkListV2Response = {
@@ -2468,6 +2452,44 @@ export type EgnyteOperationInputs = {
 		/** Optional file version identifier. When provided, the specified revision of the file will be returned instead of the latest. */
 		entry_id?: string;
 	};
+	'files.fileMetadata.get': {
+		id: string;
+		namespaceName: string;
+	};
+	'files.fileMetadata.replace': {
+		/** The file group ID or entry ID. */
+		id: string;
+		namespaceName: string;
+		metadata: {
+			[key: string]:
+				| (
+						| string
+						| number
+						| boolean
+						| Array<(string | number | boolean) | null>
+				  )
+				| null;
+		};
+	};
+	'files.folderMetadata.get': {
+		id: string;
+		namespaceName: string;
+	};
+	'files.folderMetadata.replace': {
+		/** Folder ID. */
+		id: string;
+		namespaceName: string;
+		metadata: {
+			[key: string]:
+				| (
+						| string
+						| number
+						| boolean
+						| Array<(string | number | boolean) | null>
+				  )
+				| null;
+		};
+	};
 	'files.get': {
 		/** Full path to the file or folder (e.g. `/Shared/Documents`). Slashes must be URL-encoded. */
 		path: string;
@@ -2564,6 +2586,36 @@ export type EgnyteOperationInputs = {
 		/** Collaboration token for UI Integration Framework apps (Base64-encoded). */
 		collaboration?: string;
 	};
+	'files.trash.create': {
+		/** Action to perform on the specified trash items. */
+		action: 'RESTORE' | 'PURGE';
+		/** Array of trash item IDs (max 10). */
+		ids: Array<string>;
+	};
+	'files.trash.list': {
+		/** Field to sort by. */
+		sort_by?:
+			| 'date_deleted'
+			| 'name'
+			| 'deleted_by'
+			| 'purge_date'
+			| 'orig_location'
+			| 'owner'
+			| 'type';
+		/** Sort order. */
+		sort_direction?: 'asc' | 'desc';
+		/** Number of entries per page. */
+		count?: number;
+		/** Zero-based index of the first entry to return. */
+		offset?: number;
+		/** Filter by user's first and/or last name (URL-encoded). Required if startDate or endDate is used. */
+		deletedBy?: string;
+		/** Start of date range in ISO-8601 format (e.g. 2016-04-18T16:11:38Z). Required if deletedBy or endDate is used. */
+		startDate?: string;
+		/** End of date range in ISO-8601 format. Required if deletedBy or startDate is used. */
+		endDate?: string;
+	};
+	'files.trashTotalcount.get': Record<string, never>;
 	'files.updateOptions': {
 		/** Full path to the folder (e.g. Shared/Contracts). Each segment must be URL-encoded separately. Do not encode forward slashes. */
 		path: string;
@@ -2640,103 +2692,6 @@ export type EgnyteOperationInputs = {
 		/** The file to upload. */
 		file: FileInput;
 	};
-	'fs.create': {
-		/** Full path to the file or folder. */
-		path: string;
-		action: 'add_folder' | 'move' | 'copy' | 'rename' | 'lock' | 'unlock';
-		destination?: string;
-		new_name?: string;
-		permissions?: 'keep_original' | 'inherit_from_parent';
-		folder_options_mode?: string;
-		destination_id?: string;
-		lock_token?: string;
-		lock_timeout?: number;
-		collaboration?: string;
-	};
-	'fs.get': {
-		/** Full path to the file or folder (URL-encoded). */
-		path: string;
-		list_content?: boolean;
-		count?: number;
-		offset?: number;
-		sort_by?: 'name' | 'last_modified' | 'uploaded_by' | 'custom_metadata';
-		sort_direction?: 'ascending' | 'descending';
-		perms?: boolean;
-		include_perm?: boolean;
-		include_locks?: boolean;
-		include_collaboration?: boolean;
-		allowed_link_types?: boolean;
-		key?: string;
-		list_custom_metadata?: boolean;
-	};
-	'fs.idsFileProperties.get': {
-		id: string;
-		namespaceName: string;
-	};
-	'fs.idsFileProperties.replace': {
-		/** The file group ID or entry ID. */
-		id: string;
-		namespaceName: string;
-		metadata: {
-			[key: string]:
-				| (
-						| string
-						| number
-						| boolean
-						| Array<(string | number | boolean) | null>
-				  )
-				| null;
-		};
-	};
-	'fs.idsFolderProperties.get': {
-		id: string;
-		namespaceName: string;
-	};
-	'fs.idsFolderProperties.replace': {
-		/** Folder ID. */
-		id: string;
-		namespaceName: string;
-		metadata: {
-			[key: string]:
-				| (
-						| string
-						| number
-						| boolean
-						| Array<(string | number | boolean) | null>
-				  )
-				| null;
-		};
-	};
-	'fs.trash.create': {
-		/** Action to perform on the specified trash items. */
-		action: 'RESTORE' | 'PURGE';
-		/** Array of trash item IDs (max 10). */
-		ids: Array<string>;
-	};
-	'fs.trash.list': {
-		/** Field to sort by. */
-		sort_by?:
-			| 'date_deleted'
-			| 'name'
-			| 'deleted_by'
-			| 'purge_date'
-			| 'orig_location'
-			| 'owner'
-			| 'type';
-		/** Sort order. */
-		sort_direction?: 'asc' | 'desc';
-		/** Number of entries per page. */
-		count?: number;
-		/** Zero-based index of the first entry to return. */
-		offset?: number;
-		/** Filter by user's first and/or last name (URL-encoded). Required if startDate or endDate is used. */
-		deletedBy?: string;
-		/** Start of date range in ISO-8601 format (e.g. 2016-04-18T16:11:38Z). Required if deletedBy or endDate is used. */
-		startDate?: string;
-		/** End of date range in ISO-8601 format. Required if deletedBy or startDate is used. */
-		endDate?: string;
-	};
-	'fs.trashTotalcount.get': Record<string, never>;
 	'groups.create': {
 		/** Name of the group. */
 		displayName: string;
@@ -2844,26 +2799,12 @@ export type EgnyteOperationInputs = {
 		/** If true, each recipient's uploads are placed in a separate folder. */
 		folder_per_recipient?: boolean;
 	};
-	'links.createWithDetails': {
-		path: string;
-		type: 'file' | 'folder' | 'upload';
-		accessibility?: 'anyone' | 'password' | 'domain' | 'recipients';
-		password?: string;
-		expiry_date?: string;
-		expiry_clicks?: number;
-		notify?: boolean;
-		link_to_current?: boolean;
-		recipients?: Array<string>;
-	};
 	'links.delete': {
 		/** The unique identifier of the link. */
 		linkId: string;
 	};
 	'links.get': {
 		/** The unique identifier of the link. */
-		linkId: string;
-	};
-	'links.getDetails': {
 		linkId: string;
 	};
 	'links.list': {
@@ -2874,24 +2815,6 @@ export type EgnyteOperationInputs = {
 		type?: 'file' | 'folder';
 		accessibility?: 'anyone' | 'password' | 'domain' | 'recipients';
 		offset?: number;
-		count?: number;
-	};
-	'links.listIds': {
-		/** Return only links that point to this file or folder path. */
-		path?: string;
-		/** Return only links created by this username. */
-		username?: string;
-		/** Return only links created before this ISO‑8601 date. */
-		created_before?: string;
-		/** Return only links created after this ISO‑8601 date. */
-		created_after?: string;
-		/** Filter by link type: `file` or `folder`. */
-		type?: 'file' | 'folder';
-		/** Filter by accessibility: `anyone`, `password`, `domain`, or `recipients`. */
-		accessibility?: 'anyone' | 'password' | 'domain' | 'recipients';
-		/** Zero‑based index of the first link to return. */
-		offset?: number;
-		/** Maximum number of links to return (default and max 500). */
 		count?: number;
 	};
 	'notes.create': {
@@ -3106,7 +3029,7 @@ export type EgnyteOperationInputs = {
 		/** Only applies to `date`-type keys. Once set to `true`, cannot be changed back to `false`. */
 		timezoneIndependent?: boolean;
 	};
-	'properties.namespaceKeysData.update': {
+	'properties.namespaceKeysData.delete': {
 		/** Name of the namespace. */
 		namespaceName: string;
 		/** Name of the key. */
@@ -3115,7 +3038,7 @@ export type EgnyteOperationInputs = {
 		forceDelete?: 'Yes';
 		body?: EgnytePortalProdPatchMetadataKeyDataV1RequestInput;
 	};
-	'properties.namespaceKeysData.updateMany': {
+	'properties.namespaceKeysData.deleteMany': {
 		/** Name of the namespace. */
 		namespaceName: string;
 		/** Set to `Yes` to force delete data that is in use. */
@@ -3615,6 +3538,16 @@ export type EgnyteOperationOutputs = {
 	'files.deleteById': EgnyteDeleteResponse;
 	'files.download': FileOutput;
 	'files.downloadById': FileOutput;
+	'files.fileMetadata.get': EgnyteMetadataValuesResponse;
+	'files.fileMetadata.replace': {
+		/** Egnyte accepted the call; it answered with no body. */
+		success: true;
+	};
+	'files.folderMetadata.get': EgnyteMetadataValuesResponse;
+	'files.folderMetadata.replace': {
+		/** Egnyte accepted the call; it answered with no body. */
+		success: true;
+	};
 	'files.get': EgnyteFsMetadataResponse;
 	'files.getById': EgnyteFsMetadataResponse;
 	'files.getFolderStats': EgnyteFolderStatsResponse;
@@ -3638,44 +3571,29 @@ export type EgnyteOperationOutputs = {
 		| {
 				/** Egnyte accepted the call; it answered with no body. */ success: true;
 		  };
-	'files.updateOptions': EgnytePortalProdPatchFolderOptionsV1Response200;
-	'files.upload': EgnyteUploadResponse;
-	'files.uploadChunk': EgnyteUploadResponse & {
-		/** Upload ID to send with subsequent Egnyte chunks. */
-		uploadId?: string | null;
-	};
-	'files.uploadChunkById': EgnyteUploadResponse & {
-		/** Upload ID to send with subsequent Egnyte chunks. */
-		uploadId?: string | null;
-	};
-	'fs.create':
-		| {
-				path?: string | null;
-				folder_id?: string | null;
-				group_id?: string | null;
-				lock_token?: string | null;
-		  }
-		| {
-				/** Egnyte accepted the call; it answered with no body. */ success: true;
-		  };
-	'fs.get': EgnyteFsMetadataResponse;
-	'fs.idsFileProperties.get': EgnyteMetadataValuesResponse;
-	'fs.idsFileProperties.replace': {
-		/** Egnyte accepted the call; it answered with no body. */
-		success: true;
-	};
-	'fs.idsFolderProperties.get': EgnyteMetadataValuesResponse;
-	'fs.idsFolderProperties.replace': {
-		/** Egnyte accepted the call; it answered with no body. */
-		success: true;
-	};
-	'fs.trash.create':
+	'files.trash.create':
 		| EgnyteTrashActionResponse207
 		| {
 				/** Egnyte accepted the call; it answered with no body. */ success: true;
 		  };
-	'fs.trash.list': EgnyteListTrashV2Response200;
-	'fs.trashTotalcount.get': EgnyteGetTrashTotalCountResponse200;
+	'files.trash.list': EgnyteListTrashV2Response200;
+	'files.trashTotalcount.get': EgnyteGetTrashTotalCountResponse200;
+	'files.updateOptions': EgnytePortalProdPatchFolderOptionsV1Response200;
+	'files.upload': EgnyteUploadResponse;
+	'files.uploadChunk': EgnyteUploadResponse & {
+		/** SHA512 checksum Egnyte returned for the accepted chunk. */
+		chunkChecksum?: string | null;
+	} & {
+		/** Upload ID to send with subsequent Egnyte chunks. */
+		uploadId?: string | null;
+	};
+	'files.uploadChunkById': EgnyteUploadResponse & {
+		/** SHA512 checksum Egnyte returned for the accepted chunk. */
+		chunkChecksum?: string | null;
+	} & {
+		/** Upload ID to send with subsequent Egnyte chunks. */
+		uploadId?: string | null;
+	};
 	'groups.create': EgnyteGroupResource;
 	'groups.delete': {
 		/** Egnyte accepted the call; it answered with no body. */
@@ -3688,15 +3606,12 @@ export type EgnyteOperationOutputs = {
 	'hybridSearch.create': EgnyteHybridSearchResponse;
 	'insights.files.list': EgnytePortalProdGetInsightsFilesV1Response200;
 	'links.create': EgnyteCreateLinkResponse;
-	'links.createWithDetails': EgnyteCreateLinkResponse;
 	'links.delete': {
 		/** Egnyte accepted the call; it answered with no body. */
 		success: true;
 	};
 	'links.get': EgnyteLinkObject;
-	'links.getDetails': EgnyteLinkObject;
 	'links.list': EgnyteLinkListV2Response;
-	'links.listIds': EgnyteLinkListV1Response;
 	'notes.create': EgnyteNoteObject;
 	'notes.deleteByNoteId': {
 		/** Egnyte accepted the call; it answered with no body. */
@@ -3750,11 +3665,11 @@ export type EgnyteOperationOutputs = {
 		/** Egnyte accepted the call; it answered with no body. */
 		success: true;
 	};
-	'properties.namespaceKeysData.update': {
+	'properties.namespaceKeysData.delete': {
 		/** Egnyte accepted the call; it answered with no body. */
 		success: true;
 	};
-	'properties.namespaceKeysData.updateMany': {
+	'properties.namespaceKeysData.deleteMany': {
 		/** Egnyte accepted the call; it answered with no body. */
 		success: true;
 	};

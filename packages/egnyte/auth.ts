@@ -1,3 +1,4 @@
+import type { OAuthConfig } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 
 export const egnyteAccountFields = [
@@ -5,6 +6,8 @@ export const egnyteAccountFields = [
 	'webhook_id',
 	'webhook_signature',
 ] as const;
+
+export const requestDomain = Symbol('Egnyte request domain');
 
 export type EgnyteAuthOptions = {
 	/** The organization label from the Egnyte hostname. */
@@ -36,11 +39,67 @@ async function storedDomain(
 	}
 }
 
-export async function domainFor(
-	options: EgnyteAuthOptions,
-	keys?: EgnyteStoredKeys,
-): Promise<string | undefined> {
-	return options.domain ?? (await storedDomain(keys));
+export async function domainFor(ctx: {
+	options: EgnyteAuthOptions;
+	keys?: EgnyteStoredKeys;
+	tenantId?: string;
+}): Promise<string | undefined> {
+	const saved = await storedDomain(ctx.keys);
+	if (ctx.tenantId && ctx.tenantId !== 'default') return saved;
+	if (
+		saved &&
+		ctx.options.domain &&
+		egnyteOrigin(saved) !== egnyteOrigin(ctx.options.domain)
+	) {
+		throw new Error(
+			'The stored Egnyte credentials belong to a different domain',
+		);
+	}
+	return saved ?? ctx.options.domain;
+}
+
+const defaultScopes = [
+	'Egnyte.filesystem',
+	'Egnyte.link',
+	'Egnyte.user',
+	'Egnyte.group',
+	'Egnyte.audit',
+	'Egnyte.webhooks',
+	'Egnyte.sign',
+	'Egnyte.integrations',
+	'Egnyte.controlleddocs',
+	'Egnyte.documentportal',
+	'Egnyte.etmf',
+	'Egnyte.ai',
+	'Egnyte.permission',
+	'Egnyte.projectfolders',
+	'Egnyte.bookmark',
+	'Egnyte.salesforce',
+	'Egnyte.uploadrequests',
+];
+
+export function oauthConfigForDomain(
+	domain: string,
+	scopes?: string[],
+): OAuthConfig {
+	const url = `${egnyteOrigin(domain)}/puboauth/token`;
+	return {
+		providerName: 'Egnyte',
+		authUrl: url,
+		tokenUrl: url,
+		tokenAuthMethod: 'body',
+		requiresRegisteredRedirect: true,
+		scopes: scopes ?? [...defaultScopes],
+	};
+}
+
+export async function getEgnyteOAuthConfig(
+	keys: EgnyteStoredKeys,
+	scopes?: string[],
+): Promise<OAuthConfig> {
+	const domain = await storedDomain(keys);
+	if (!domain) throw new AuthMissingError('egnyte', 'oauth_2');
+	return oauthConfigForDomain(domain, scopes);
 }
 
 export async function resolveEgnyteTarget(
@@ -48,10 +107,12 @@ export async function resolveEgnyteTarget(
 		key: string;
 		options: EgnyteAuthOptions;
 		keys?: EgnyteStoredKeys;
+		tenantId?: string;
+		[requestDomain]?: string;
 	},
 	_host?: string,
 ) {
-	const domain = await domainFor(ctx.options, ctx.keys);
+	const domain = ctx[requestDomain] ?? (await domainFor(ctx));
 	if (!domain) throw new AuthMissingError('egnyte', 'api_key');
 	return {
 		base: egnyteOrigin(domain),
@@ -59,17 +120,4 @@ export async function resolveEgnyteTarget(
 		query: {},
 		secrets: [ctx.key],
 	};
-}
-
-export async function checkEgnyteStoredPairing(
-	options: EgnyteAuthOptions,
-	keys?: EgnyteStoredKeys,
-): Promise<void> {
-	if (!options.domain) return;
-	const saved = await storedDomain(keys);
-	if (saved && egnyteOrigin(saved) !== egnyteOrigin(options.domain)) {
-		throw new Error(
-			'The stored Egnyte credentials belong to a different domain',
-		);
-	}
 }
