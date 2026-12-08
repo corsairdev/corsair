@@ -1,3 +1,4 @@
+import { createCorsair, getStructuredSchema } from 'corsair';
 import { ApiError } from 'corsair/http';
 import { execute } from './endpoints/execute';
 import { googlechat } from './index';
@@ -186,5 +187,26 @@ it('refreshes a rejected token once and asks Google for offline Chat access', as
 			'chat.users.spacesettings',
 			'chat.users.sections',
 		].map(scope),
+	});
+});
+
+it('shows the Pub/Sub topic of subscriptions.create as a form field, not an unknown', () => {
+	const schema = getStructuredSchema(
+		createCorsair({ plugins: [googlechat()] }),
+		'googlechat.subscriptions.create',
+	);
+	expect(schema?.input).toMatchObject({
+		kind: 'object',
+		fields: {
+			body: {
+				kind: 'object',
+				fields: {
+					notificationEndpoint: {
+						kind: 'object',
+						fields: { pubsubTopic: { kind: 'string' } },
+					},
+				},
+			},
+		},
 	});
 });

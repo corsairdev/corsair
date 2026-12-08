@@ -11,25 +11,42 @@ const definitionCache = {
 	output: new Map<string, z.ZodType>(),
 };
 
-function build(shape: Shape, direction: Direction): z.ZodType {
-	const input = direction === 'input';
-	if (shape.ref) {
-		const ref = shape.ref;
-		return z.lazy(() => {
-			const cache = definitionCache[direction];
-			const cached = cache.get(ref);
-			if (cached) return cached;
-			const definitions = input
-				? discovery.inputDefinitions
-				: discovery.outputDefinitions;
-			const definition = definitions[ref];
-			if (!definition)
-				throw new Error(`Missing Google Discovery definition ${ref}`);
-			const schema = build(definition, direction);
-			cache.set(ref, schema);
-			return schema;
-		});
+/**
+ * A Discovery definition's schema, built once per direction. A reference back
+ * to a definition still being built (a recursive type) is lazy; every other
+ * reference is the schema itself, so tools that walk the schema (Studio's
+ * input form) see its fields.
+ */
+function definitionSchema(
+	ref: string,
+	direction: Direction,
+	building: readonly string[],
+): z.ZodType {
+	const cache = definitionCache[direction];
+	const cached = cache.get(ref);
+	if (cached) return cached;
+	if (building.includes(ref)) {
+		return z.lazy(() => definitionSchema(ref, direction, []));
 	}
+	const definitions =
+		direction === 'input'
+			? discovery.inputDefinitions
+			: discovery.outputDefinitions;
+	const definition = definitions[ref];
+	if (!definition)
+		throw new Error(`Missing Google Discovery definition ${ref}`);
+	const schema = build(definition, direction, [...building, ref]);
+	cache.set(ref, schema);
+	return schema;
+}
+
+function build(
+	shape: Shape,
+	direction: Direction,
+	building: readonly string[] = [],
+): z.ZodType {
+	const input = direction === 'input';
+	if (shape.ref) return definitionSchema(shape.ref, direction, building);
 	if (input && shape.enum?.length) return z.enum(shape.enum);
 	switch (shape.type) {
 		case 'boolean':
@@ -85,7 +102,7 @@ function build(shape: Shape, direction: Direction): z.ZodType {
 			return value;
 		}
 		case 'array': {
-			const item = build(shape.items ?? {}, direction);
+			const item = build(shape.items ?? {}, direction, building);
 			let array = z.array(input ? item : item.nullable());
 			if (input && shape.minItems !== undefined)
 				array = array.min(shape.minItems);
@@ -100,7 +117,7 @@ function build(shape: Shape, direction: Direction): z.ZodType {
 		case 'object': {
 			const fields = Object.fromEntries(
 				Object.entries(shape.properties ?? {}).map(([key, property]) => {
-					const schema = build(property, direction);
+					const schema = build(property, direction, building);
 					return [
 						key,
 						input
@@ -112,7 +129,11 @@ function build(shape: Shape, direction: Direction): z.ZodType {
 				}),
 			);
 			if (typeof shape.additionalProperties === 'object') {
-				const additional = build(shape.additionalProperties, direction);
+				const additional = build(
+					shape.additionalProperties,
+					direction,
+					building,
+				);
 				return z
 					.object(fields)
 					.catchall(input ? additional : additional.nullable());
