@@ -1,0 +1,131 @@
+---
+title: "iLovePDF plugin"
+sidebarTitle: "Overview"
+description: "Process PDFs and images with iLovePDF (iLoveAPI): merge, split, compress, OCR, convert Office, HTML and images to PDF, PDF to JPG, watermark, page numbers, rotate, protect and unlock, PDF/A, extract text, edit, AI summarize and translate, image resize, crop, compress, upscale, convert and background removal, plus task management and legally binding e-signature requests."
+---
+
+Use **iLovePDF** through Corsair: one client, typed API calls.
+
+Every call is signed with the project's public and secret keys: the stored API key is the secret key (`secret_key_...`) and `public_key` is stored beside it; Corsair signs a one-hour JWT for each call, as iLovePDF's own libraries do. A PDF or image job runs in four steps: tasks.start with a `tool` returns a `task` and the `server` that handles it; files.upload adds files to the task (a public URL as `cloud_file`, or the content as `file`) and returns each `server_filename`; tasks.process runs the tool on those files and waits for it to finish; tasks.download returns the result (one file, or a ZIP when there are several). Every call after tasks.start takes that `server`. tasks.process spends credits (the free plan has 2,500 a month, not usable for the AI tools or signature requests); tasks.start and files.upload spend none, but an open task counts toward a limit until it is processed or deleted. Files are kept for an hour or two; tasks.delete removes a task and its files at once. tasks.connect starts a new task on another task's results without uploading again. Signature requests: tasks.start with `tool` `sign`, upload the PDFs, then signatures.create, which emails every signer and spends signature credits. signatures.sendReminders, signatures.fixReceiverEmail and signatures.fixSignerPhone also message the receivers. iLovePDF's webhooks (task.completed, task.fail, signature events, set with webhooks.subscribe) are not signed, so this plugin has no webhook events: read a task with tasks.get, or a signature request with signatures.get.
+
+**What you get:**
+
+- 26 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ilovepdf better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ilovepdf better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ilovepdf better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ilovepdf better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ilovepdf } from '@corsair-dev/ilovepdf';
+
+export const corsair = createCorsair({
+	plugins: [
+		ilovepdf(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the iLovePDF API key before the first call: `pnpm corsair setup --plugin=ilovepdf --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+iLovePDF needs **two keys** from the project's API keys page in the iLoveAPI console (https://www.iloveapi.com/user/projects), stored on the account: the secret key (`secret_key_…`) as `api_key` and the public key (`project_public_…`) as `public_key`. From the CLI: `pnpm corsair setup --plugin=ilovepdf api_key=secret_key_… public_key=project_public_…`. Without a store, pass both to `ilovepdf({ key, publicKey })`.
+
+```ts
+ilovepdf()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ilovepdf',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List finished compress tasks**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ilovepdf.api.signatures.list({ page: 0, 'per-page': 20 });
+```
+
+
+**Start a compress task**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ilovepdf.api.tasks.start({ tool: 'compress' });
+```
+
+
+See the full list on the [API](/plugins/ilovepdf/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ilovepdf/api">
+    Every `ilovepdf.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,3107 @@
+{
+  "source": "https://www.iloveapi.com/openapi/iloveapi.json",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "files.delete",
+      "method": "DELETE",
+      "path": "/v1/upload/{task}/{server_filename}",
+      "tag": "Upload",
+      "summary": "Remove an already uploaded file from server",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "task": {
+            "type": "string",
+            "description": "Task ID.",
+            "x-corsair-in": "path"
+          },
+          "server_filename": {
+            "type": "string",
+            "description": "Upload resource will tell you the assigned server filename.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["server", "task", "server_filename"]
+      }
+    },
+    {
+      "id": "files.upload",
+      "method": "POST",
+      "path": "/v1/upload",
+      "tag": "Upload",
+      "summary": "Upload file",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "task": {
+            "type": "string",
+            "description": "Task ID where the files must be uploaded."
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "The file to upload: its content (`{ base64, filename }` or a Blob). Send `file` or `cloud_file`, not both."
+          },
+          "chunk": {
+            "type": "integer",
+            "description": "If it is a chunk upload this number indicates the number of chunks being uploaded. Always send the chunks in order. First chunk must be 0."
+          },
+          "chunks": {
+            "type": "integer",
+            "description": "If it is a chunk upload this number indicates the total number of chunks for this file."
+          },
+          "cloud_file": {
+            "type": "string",
+            "description": "A public URL of the file; iLovePDF downloads it itself. Send `file` or `cloud_file`, not both."
+          }
+        },
+        "required": ["server", "task"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "server_filename": {
+            "type": "string",
+            "description": "The assigned server filename. Use it in the `files` array of the Process resource."
+          }
+        }
+      }
+    },
+    {
+      "id": "signatures.create",
+      "method": "POST",
+      "path": "/v1/signature",
+      "tag": "Signatures",
+      "summary": "Create signature request",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "task": {
+            "type": "string",
+            "description": "Use the same task ID obtained when calling the tasks.start API call"
+          },
+          "files": {
+            "type": "array",
+            "maxItems": 5,
+            "description": "Files to be signed. The order of the array is the same order as the receivers will see it. *Maximum number allowed is 5* Each file has the following attributes: `server_filename`, `filename`. > **Note:** For each element on this files attribute, one e-Signature credit will be > consumed, please check the following [link](#description/credit-consumption) to see how credit > consumption works.",
+            "items": {
+              "description": "A file to be signed (item of the `files` attribute of [Create signature request](#tag/signatures/POST/v1/signature)). > **Note:** For each element on this files attribute, one e-Signature credit will be > consumed, please check the following [link](#description/credit-consumption) to see how credit consumption > works.",
+              "type": "object",
+              "required": ["server_filename", "filename"],
+              "properties": {
+                "server_filename": {
+                  "type": "string",
+                  "description": "Server file name. It must be one previously uploaded using the `upload` endpoint."
+                },
+                "filename": {
+                  "type": "string",
+                  "description": "Original filename of the file to process."
+                }
+              }
+            }
+          },
+          "brand_name": {
+            "type": "string",
+            "description": "Name of your brand. Displayed in email notifications along with `brand_logo` > **Note:** It is an optional parameter that becomes mandatory when its counterpart > parameter [`brand_logo`](#tag/signatures/POST/v1/signature) is also present"
+          },
+          "brand_logo": {
+            "type": "string",
+            "description": "Server filename of the uploaded logo file. See [`files`](#tag/signatures/POST/v1/signature). Displayed in email notifications along with `brand_name` > **Note:** It is an optional parameter that becomes mandatory when its counterpart > parameter [`brand_name`](#tag/signatures/POST/v1/signature) is also present"
+          },
+          "signers": {
+            "type": "array",
+            "maxItems": 50,
+            "description": "Receivers that participate in the signature process. Each signer has the following attributes: `name`, `email`, `phone`, `files`, `type`, `access_code`, `force_signature_type`. > **Note:** Maximum allowed signers (regardless of it's role) is *50*",
+            "items": {
+              "description": "A receiver that participates in the signature process (item of the `signers` attribute of [Create signature request](#tag/signatures/POST/v1/signature)). > **Note:** Maximum allowed signers (regardless of it's role) is *50*",
+              "type": "object",
+              "required": ["name", "email", "files"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Receiver full name."
+                },
+                "email": {
+                  "type": "string",
+                  "description": "Receiver email."
+                },
+                "phone": {
+                  "type": "string",
+                  "description": "Signer phone. Leave it empty or do not specify this attribute on the request if you don't want to activate the SMS validation feature. It is only valid for type `signer` > **Note:** SMS validation doesn't consume any credits."
+                },
+                "files": {
+                  "type": "array",
+                  "description": "Files that a receiver of type `signer` needs to sign.",
+                  "items": {
+                    "description": "A file that a receiver of type `signer` needs to sign, with its elements.",
+                    "type": "object",
+                    "required": ["server_filename", "elements"],
+                    "properties": {
+                      "server_filename": {
+                        "type": "string",
+                        "description": "Server filename of an uploaded PDF file. See [`files`](#tag/signatures/POST/v1/signature)"
+                      },
+                      "elements": {
+                        "type": "array",
+                        "maxItems": 1000,
+                        "description": "Definition of the elements in a PDF document. > **Note:** The total amount of elements **on the request** (total) is *1000*",
+                        "items": {
+                          "description": "Definition of an element in a PDF document. > **Note:** The total amount of elements **on the request** (total) is *1000*",
+                          "type": "object",
+                          "required": ["position", "pages", "size"],
+                          "properties": {
+                            "position": {
+                              "type": "string",
+                              "description": "Element position in a page (X, Y). It does have two types of formats: **Gravity positioning** which allows you to set the xPositioning and the yPosition, the left value of the string is the \"X\" position, and the right is for the \"Y\". For instance `\"right bottom\"` or `\"center middle\"` (X first: `\"bottom right\"` is not valid). X values: 1. `left` 2. `center` 3. `right` Y values: 1. `top` 2. `middle` 3. `bottom` **Standard positioning**: the position is \"X -Y\", the initial axis on a PDF starts at the top left, therefore, all of the Y position should be equal to 0 or negative. A few examples: 1. `\"0 -30\"` 2. `\"33.21 0\"` 3. `\"254.98 -700.232\"` > **Note:** When using *Gravity positioning*, you can also use the additional parameter > `horizontal_position_adjustment` and `vertical_position_adjustment`"
+                            },
+                            "horizontal_position_adjustment": {
+                              "type": "integer",
+                              "default": 0,
+                              "description": "This parameter only works if the parameter **position** uses the **Gravity positioning** When value is greater than 0, it pushes the element to the right of the PDF. > **Note:** When selecting `left` on \"position\", if the value is less than 0 it'll be > ignored since this means the element would be outside of the PDF. > > When selecting `right` on \"position\", if the value more than 0 it'll be ignored since > this means the element would be outside of the PDF."
+                            },
+                            "vertical_position_adjustment": {
+                              "type": "integer",
+                              "default": 0,
+                              "description": "This parameter only works if the parameter **position** uses the **Gravity positioning** When value is greater than 0, it pushes the element to the top of the PDF, since the initial position of the PDF (0 0) is top left. > **Note:** When selecting `top` on \"position\", if the value is greater than 0 it'll be > ignored since this means the element would be outside of the PDF. > > When selecting `bottom` on \"position\", if the value less than 0 it'll be ignored since > this means the element would be outside of the PDF."
+                            },
+                            "pages": {
+                              "type": "string",
+                              "description": "Page or pages where element will be placed Must have one of the following formats: 1. `1` 2. `3-12` 3. `3,5,9-12` 4. `-1,-2` **Note: negative numbers are allowed only on single pages, but it's not allowed on ranges. -1 is the last page, whereas -2 is the second last page and so on.**"
+                            },
+                            "content": {
+                              "type": "string",
+                              "description": "This property is **required** when the element type is either `date` or `text`. 1. When the type is `text`, it specifies the text that will appear on the text box. 2. When the type is `date`, it specifies the date format. Allowed formats: **d-m-Y**, **d/m/Y**, **d.m.Y**, **Y-m-d**, **Y/m/d**, **Y.m.d**, **m-d-Y**, **m/d/Y**, **m.d.Y**"
+                            },
+                            "size": {
+                              "type": "integer",
+                              "description": "Element size It corresponds to the height of the element. Width will adapt automatically according to its content"
+                            },
+                            "info": {
+                              "type": "string",
+                              "description": "This parameter only applies when the element type is `input`. It must be a JSON string where you can define the attributes of that element, an example is: **`{\"label\": \"my input label text\", \"description\": \"input description\"}`**"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "initials",
+                                "signature",
+                                "name",
+                                "date",
+                                "text",
+                                "input"
+                              ],
+                              "default": "signature",
+                              "description": "- `initials` : Signer initials. - `signature` : Signer signature. - `name` : Signer full name. - `date` : Date when the signature is applied. - `text` : Text to stamp above the pdf content. - `input` : The signer must fill the input."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["signer", "validator", "viewer"],
+                  "default": "signer",
+                  "description": "- `signer` : The signer is a receiver type that can reject or sign a document. - `validator` : The validator is a receiver type that has ability to validate a document. This receiver type is commonly used to either validate the content of a document or the signing process once it is completed. The validator can validate or reject a document. - `viewer` : The viewer (also called witness in the rest of the document) is a receiver type that receives a copy of the original document and the completely signed one as well. Use this type if someone must only receive and view the document but they don't need to take any action on it."
+                },
+                "access_code": {
+                  "type": "string",
+                  "description": "If provided, all receivers will have to insert an access code. Otherwise the receiver will not be able to access the document"
+                },
+                "force_signature_type": {
+                  "type": "string",
+                  "enum": ["all", "text", "sign", "image"],
+                  "default": "all",
+                  "description": "Use this field if you want to force this a receiver of type `signer` to use a specific signature format. - `all` : The signer can choose the preferred signature adoption. - `text` : The signer must sign with a pre-defined font. - `sign` : The signer must sign drawing a signature. - `image` : The signer must sign by uploading a signature."
+                }
+              }
+            }
+          },
+          "language": {
+            "type": "string",
+            "description": "Receivers will receive emails in the provided language. Accepted values: `en-US`, `es`, `fr`, `it`, `ca`, `zh-cn`, `zh-tw`, `ar`, `ru`, `de`, `ja`, `pt`, `bg`, `ko`, `nl`, `el`, `hi`, `id`, `ms`, `pl`, `sv`, `th`, `tr`, `uk`, `vi`, `zh-Hans`, `zh-Hant`",
+            "enum": [
+              "en-US",
+              "es",
+              "fr",
+              "it",
+              "ca",
+              "zh-cn",
+              "zh-tw",
+              "ar",
+              "ru",
+              "de",
+              "ja",
+              "pt",
+              "bg",
+              "ko",
+              "nl",
+              "el",
+              "hi",
+              "id",
+              "ms",
+              "pl",
+              "sv",
+              "th",
+              "tr",
+              "uk",
+              "vi",
+              "zh-Hans",
+              "zh-Hant"
+            ],
+            "default": "en"
+          },
+          "lock_order": {
+            "type": "boolean",
+            "default": false,
+            "description": "- `false` = allows receivers of `signer` type to sign in parallel. - `true` = receivers of `signer` type must sign sequentially in order."
+          },
+          "message_signer": {
+            "type": "string",
+            "description": "Use this if you want to change the body of the initial email sent to the receivers."
+          },
+          "subject_signer": {
+            "type": "string",
+            "description": "Use this if you want to change the subject of the initial email sent to the receivers."
+          },
+          "uuid_visible": {
+            "type": "boolean",
+            "default": true,
+            "description": "**It is highly recommend to enable this, otherwise it lowers the signatures validity.** - `false` = uuid is **not** shown at the bottom of each signature. - `true` = uuid is shown at the bottom of each signature element."
+          },
+          "expiration_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 130,
+            "default": 120,
+            "description": "Days until the signature request will expire. (Value must be between `1` and `130`)"
+          },
+          "signer_reminders": {
+            "type": "boolean",
+            "default": true,
+            "description": "- `false` = No email reminders will be sent to any receivers. - `true` = Email reminders are sent periodically to receivers. See also [`signer_reminder_days_cycle`](#tag/signatures/POST/v1/signature)."
+          },
+          "signer_reminder_days_cycle": {
+            "type": "integer",
+            "default": 1,
+            "description": "It is the time period that will wait between each reminder. See also [`signer_reminders`](#tag/signatures/POST/v1/signature)."
+          },
+          "verify_enabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "- `false` = No QR code is added on the **audit trail**. - `true` = It adds a QR code on the **audit trail** that leads you to the original documents and signed documents where you are free to download them"
+          }
+        },
+        "required": ["server", "task", "files", "signers"]
+      },
+      "output": {
+        "$ref": "Signature"
+      }
+    },
+    {
+      "id": "signatures.delete",
+      "method": "DELETE",
+      "path": "/v1/signature/{token_requester}",
+      "tag": "Signatures",
+      "summary": "Delete Signature",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "token_requester": {
+            "type": "string",
+            "description": "The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/{token_requester})).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["token_requester"]
+      },
+      "output": {
+        "type": "string"
+      }
+    },
+    {
+      "id": "signatures.downloadAudit",
+      "method": "GET",
+      "path": "/v1/signature/{token_requester}/download-audit",
+      "tag": "Signature files",
+      "summary": "Download Audit",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/pdf"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "token_requester": {
+            "type": "string",
+            "description": "The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/{token_requester})).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["server", "token_requester"]
+      }
+    },
+    {
+      "id": "signatures.downloadOriginal",
+      "method": "GET",
+      "path": "/v1/signature/{token_requester}/download-original",
+      "tag": "Signature files",
+      "summary": "Download Original files",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/pdf", "application/zip"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "token_requester": {
+            "type": "string",
+            "description": "The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/{token_requester})).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["server", "token_requester"]
+      }
+    },
+    {
+      "id": "signatures.downloadSigned",
+      "method": "GET",
+      "path": "/v1/signature/{token_requester}/download-signed",
+      "tag": "Signature files",
+      "summary": "Download Signed files",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/pdf", "application/zip"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "token_requester": {
+            "type": "string",
+            "description": "The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/{token_requester})).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["server", "token_requester"]
+      }
+    },
+    {
+      "id": "signatures.extendExpiration",
+      "method": "PUT",
+      "path": "/v1/signature/increase-expiration-days/{token_requester}",
+      "tag": "Signatures",
+      "summary": "Increase Expiration Days",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "token_requester": {
+            "type": "string",
+            "description": "The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/{token_requester})).",
+            "x-corsair-in": "path"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 130,
+            "description": "The number of days to increase; a minimum of `1` and a maximum of `130`. The signature cannot have an expiration date bigger than 130 days from now."
+          }
+        },
+        "required": ["token_requester", "days"]
+      },
+      "output": {
+        "$ref": "Signature"
+      }
+    },
+    {
+      "id": "signatures.fixReceiverEmail",
+      "method": "PUT",
+      "path": "/v1/signature/receiver/fix-email/{receiver_token_requester}",
+      "tag": "Signature receivers",
+      "summary": "Fix Receiver Email",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "receiver_token_requester": {
+            "type": "string",
+            "description": "The `token_requester` of the receiver, i.e. the internal identifier of the receiver (see [Get Receiver info](#tag/signature-receivers/GET/v1/signature/receiver/info/{receiver_token_requester})).",
+            "x-corsair-in": "path"
+          },
+          "email": {
+            "type": "string",
+            "description": "New valid email for the receiver"
+          }
+        },
+        "required": ["receiver_token_requester", "email"]
+      },
+      "output": {
+        "$ref": "SignatureReceiver"
+      }
+    },
+    {
+      "id": "signatures.fixSignerPhone",
+      "method": "PUT",
+      "path": "/v1/signature/signer/fix-phone/{signer_token_requester}",
+      "tag": "Signature receivers",
+      "summary": "Fix Signer Phone",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "signer_token_requester": {
+            "type": "string",
+            "description": "The `token_requester` of the receiver (of type `signer`), see [Get Receiver info](#tag/signature-receivers/GET/v1/signature/receiver/info/{receiver_token_requester}).",
+            "x-corsair-in": "path"
+          },
+          "phone": {
+            "type": "string",
+            "description": "New valid mobile number for the signer. It must contain **only numbers**. Any other characters are not allowed. It is mandatory to specify the **international prefix** followed by the phone number. Several examples: - For +34 737 105 892 (Spain), the number sent to the API should be `34737105892` - For +64 (026) 2511-398 (New Zealand), the number sent to the API should be `640262511398` - For +44 077 8019 6390 (United Kingdom), the number sent to the API should be `4407780196390` - For +1 (379) 254-8609 (United States), the number sent to the API should be `13792548609` - For +55 955 730 5718 (Brazil), the number sent to the API should be `559557305718`"
+          }
+        },
+        "required": ["signer_token_requester", "phone"]
+      },
+      "output": {
+        "$ref": "SignatureReceiver"
+      }
+    },
+    {
+      "id": "signatures.get",
+      "method": "GET",
+      "path": "/v1/signature/requesterview/{token_requester}",
+      "tag": "Signatures",
+      "summary": "Get Signature status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "token_requester": {
+            "type": "string",
+            "description": "The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/{token_requester})).",
+            "x-corsair-in": "path"
+          },
+          "log": {
+            "type": "integer",
+            "enum": [1],
+            "description": "Send `log=1` to include the `log` attribute: the audit trail of the request (emails sent, opened and failed, documents viewed, SMS codes, signatures, voiding...).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["token_requester"]
+      },
+      "output": {
+        "$ref": "Signature"
+      }
+    },
+    {
+      "id": "signatures.getReceiver",
+      "method": "GET",
+      "path": "/v1/signature/receiver/info/{receiver_token_requester}",
+      "tag": "Signature receivers",
+      "summary": "Get Receiver info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "receiver_token_requester": {
+            "type": "string",
+            "description": "The `token_requester` of the receiver, i.e. the internal identifier of the receiver (see [Get Receiver info](#tag/signature-receivers/GET/v1/signature/receiver/info/{receiver_token_requester})).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["receiver_token_requester"]
+      },
+      "output": {
+        "$ref": "SignatureReceiver"
+      }
+    },
+    {
+      "id": "signatures.list",
+      "method": "GET",
+      "path": "/v1/signature/list",
+      "tag": "Signatures",
+      "summary": "List Signatures",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 0,
+            "description": "Lookup page",
+            "x-corsair-in": "query"
+          },
+          "per-page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "Paginator size Accepted values are in the range `[1, 100]`",
+            "x-corsair-in": "query"
+          },
+          "text": {
+            "type": "string",
+            "description": "Search text. Matches file names, receiver names and receiver emails (partial match).",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "description": "Comma-separated list of statuses to filter by, e.g. `sent,expiring`. Accepted values: `draft`, `sent` (sent and not about to expire), `completed`, `void`, `declined`, `expired`, `deleted`, plus: - `expiring`: active requests about to expire (see `expiring` in the Signature request object). - `action_required`: requests with a receiver whose email couldn't be delivered (needs an email fix). Unknown values are ignored.",
+            "x-corsair-in": "query"
+          },
+          "sort_field": {
+            "type": "string",
+            "enum": ["created", "filename"],
+            "default": "created",
+            "description": "Field to sort by.",
+            "x-corsair-in": "query"
+          },
+          "sort_direction": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "default": "asc",
+            "description": "Sort direction.",
+            "x-corsair-in": "query"
+          },
+          "created_more_than": {
+            "type": "string",
+            "description": "Only requests created on or after this date (`YYYY-MM-DD`). Invalid dates are ignored.",
+            "x-corsair-in": "query"
+          },
+          "created_less_than": {
+            "type": "string",
+            "description": "Only requests created on or before this date (`YYYY-MM-DD`). Invalid dates are ignored.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Signature"
+        }
+      }
+    },
+    {
+      "id": "signatures.sendReminders",
+      "method": "POST",
+      "path": "/v1/signature/sendReminder/{token_requester}",
+      "tag": "Signatures",
+      "summary": "Send Reminder emails",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "token_requester": {
+            "type": "string",
+            "description": "The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/{token_requester})).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["token_requester"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "remindersSend": {
+            "type": "integer",
+            "description": "Number of receivers that received a reminder email."
+          }
+        }
+      }
+    },
+    {
+      "id": "signatures.void",
+      "method": "PUT",
+      "path": "/v1/signature/void/{token_requester}",
+      "tag": "Signatures",
+      "summary": "Void Signature",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "token_requester": {
+            "type": "string",
+            "description": "The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/{token_requester})).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["token_requester"]
+      },
+      "output": {
+        "$ref": "Signature"
+      }
+    },
+    {
+      "id": "tasks.connect",
+      "method": "POST",
+      "path": "/v1/task/next",
+      "tag": "Task",
+      "summary": "Connect task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "task": {
+            "type": "string",
+            "description": "The parent task id."
+          },
+          "tool": {
+            "type": "string",
+            "description": "The tool for the next task."
+          }
+        },
+        "required": ["server", "task", "tool"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "The new task ID."
+          },
+          "files": {
+            "type": "object",
+            "description": "The files, where the key is the `server_filename` and `filename` is the value. You will need this information for the process step.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tasks.delete",
+      "method": "DELETE",
+      "path": "/v1/task/{task}",
+      "tag": "Task",
+      "summary": "Delete task",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "task": {
+            "type": "string",
+            "description": "Task ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["server", "task"]
+      },
+      "output": {
+        "type": "object",
+        "description": "When deleting a task, you'll get the `TaskDeleted` status in the response, but if the previous status was `TaskWaiting` the response will contain a `UploadDeleted`.",
+        "additionalProperties": true,
+        "properties": {
+          "status": {
+            "$ref": "TaskStatus"
+          },
+          "upload_status": {
+            "type": "string",
+            "enum": ["UploadDeleted"],
+            "description": "Returned instead of the task when the previous status was `TaskWaiting`."
+          }
+        }
+      }
+    },
+    {
+      "id": "tasks.download",
+      "method": "GET",
+      "path": "/v1/download/{task}",
+      "tag": "Download",
+      "summary": "Download output files",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/octet-stream", "application/zip"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "task": {
+            "type": "string",
+            "description": "Task ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["server", "task"]
+      }
+    },
+    {
+      "id": "tasks.get",
+      "method": "GET",
+      "path": "/v1/task/{task}",
+      "tag": "Task",
+      "summary": "Get task status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "task": {
+            "type": "string",
+            "description": "Task ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["server", "task"]
+      },
+      "output": {
+        "$ref": "TaskInfo"
+      }
+    },
+    {
+      "id": "tasks.getDownloadFilename",
+      "method": "GET",
+      "path": "/v1/download/{task}/filename",
+      "tag": "Download",
+      "summary": "Get output filename",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "task": {
+            "type": "string",
+            "description": "Task ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["server", "task"]
+      },
+      "output": {
+        "type": "string"
+      }
+    },
+    {
+      "id": "tasks.list",
+      "method": "POST",
+      "path": "/v1/task",
+      "tag": "Task",
+      "summary": "List and filter all tasks",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "description": "Results are offered paginated in 50 results per page."
+          },
+          "tool": {
+            "type": "string",
+            "description": "Filter tasks by tool."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "TaskStatus"
+              }
+            ],
+            "description": "Filter tasks by task status type. Accepted values: `TaskProcessing`, `TaskSuccess`, `TaskSuccessWithWarnings`, `TaskError`, `TaskDeleted`. Tasks waiting to be processed (`TaskWaiting`) can't be used as a filter: the request fails with `400` \"Invalid status name\". On 2026-12-08 iLovePDF answered every `status` filter with a 500 ServerError (a valid status too, and in a JSON or a form body alike); filter by `tool` and read each task's `status` instead."
+          },
+          "custom_int": {
+            "type": "integer",
+            "description": "Filter tasks by [custom_int](#shared-objects/ProcessBase) (the `custom_int` Process parameter)."
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "TaskInfo"
+        }
+      }
+    },
+    {
+      "id": "tasks.process",
+      "method": "POST",
+      "path": "/v1/process",
+      "tag": "Process",
+      "summary": "Process files",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "pattern": "^api[0-9]*\\.(ilovepdf|iloveimg)\\.com$",
+            "description": "The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted.",
+            "x-corsair-in": "host"
+          },
+          "task": {
+            "type": "string",
+            "description": "Task ID to be processed."
+          },
+          "tool": {
+            "type": "string",
+            "enum": [
+              "merge",
+              "split",
+              "splitsmart",
+              "compress",
+              "pdfocr",
+              "pdfjpg",
+              "imagepdf",
+              "unlock",
+              "pagenumber",
+              "watermark",
+              "officepdf",
+              "repair",
+              "rotate",
+              "protect",
+              "pdfa",
+              "validatepdfa",
+              "htmlpdf",
+              "extract",
+              "editpdf",
+              "summarize",
+              "pdfmarkdown",
+              "formsdetect",
+              "translate",
+              "organize",
+              "resizeimage",
+              "cropimage",
+              "compressimage",
+              "upscaleimage",
+              "removebackgroundimage",
+              "convertimage",
+              "watermarkimage",
+              "repairimage",
+              "rotateimage",
+              "htmlimage",
+              "blurfaceimage"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "description": "Files to process. The order of the array will be the order that files will be processed. The files has the following attributes: `server_filename`, `filename`, `rotate`, `password`.",
+            "items": {
+              "type": "object",
+              "description": "A file to process.",
+              "required": ["server_filename", "filename"],
+              "properties": {
+                "server_filename": {
+                  "type": "string",
+                  "description": "Server file name."
+                },
+                "filename": {
+                  "type": "string",
+                  "description": "Original filename of the file to process."
+                },
+                "rotate": {
+                  "type": "integer",
+                  "description": "Rotation to apply before process. Accepted values: `0`, `90`, `180`, `270`.",
+                  "enum": [0, 90, 180, 270],
+                  "default": 0
+                },
+                "password": {
+                  "type": "string",
+                  "description": "Password to open the file in case of having one."
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "description": "Optional PDF metadata information which can be inserted or modified. Type: `object<{[key: string]: string}>`.",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "properties": {
+              "Title": {
+                "type": "string",
+                "description": "The title of the document."
+              },
+              "Author": {
+                "type": "string",
+                "description": "The name of the person who created the document."
+              },
+              "Subject": {
+                "type": "string",
+                "description": "The subject of the document."
+              },
+              "Keywords": {
+                "type": "string",
+                "description": "Keywords associated with the document."
+              },
+              "Creator": {
+                "type": "string",
+                "description": "If the document was converted to PDF from another format, the name of the application that created the original document from which it was converted."
+              },
+              "Producer": {
+                "type": "string",
+                "description": "If the document was converted to PDF from another format, the name of the application that converted it to PDF."
+              },
+              "CreationDate": {
+                "type": "string",
+                "description": "The date and time the document was created, in human-readable form."
+              },
+              "ModDate": {
+                "type": "string",
+                "description": "The date and time the document was most recently modified, in human-readable form."
+              },
+              "Trapped": {
+                "type": "string",
+                "description": "A name object indicating whether the document has been modified to include trapping information. Values `true`, `false` or `unknown`.",
+                "enum": ["true", "false", "unknown"]
+              }
+            }
+          },
+          "ignore_errors": {
+            "type": "boolean",
+            "default": true,
+            "description": "Force process although some of the files are damaged or throw an error. If damaged/error files are equal to total files to process, this value does not take effect. On successful response, all files with errors will be listed as warnings. Values: `true`, `false`."
+          },
+          "ignore_password": {
+            "type": "boolean",
+            "default": false,
+            "description": "Force process although some of the files require a password. If files that require a password are equal to total files to process, this value does not take effect. Values: `true`, `false`."
+          },
+          "output_filename": {
+            "type": "string",
+            "description": "`{date}`=current date, `{n}`=file number, `{filename}`=original filename, `{tool}`=the current processing action. **Example:** `file_{n}_{date}`."
+          },
+          "packaged_filename": {
+            "type": "string",
+            "default": "output",
+            "description": "If there are more than one output files, they will be compressed into a ZIP file. Specify the filename of the compressed file. `{date}`=current date, `{n}`=file number, `{filename}`=original filename, `{tool}`=the current processing action. **Example:** `file_{n}_{date}`."
+          },
+          "try_pdf_repair": {
+            "type": "boolean",
+            "default": true,
+            "description": "When a PDF file fails to be processed, we try to repair it automatically."
+          },
+          "custom_int": {
+            "type": "integer",
+            "description": "Use this parameter to store integers as you wish. You can use it to filter your tasks in the GET **/task** resource."
+          },
+          "custom_string": {
+            "type": "string",
+            "description": "Use this parameter to store integers as you wish. You can use it to filter your tasks in the GET **/task** resource."
+          },
+          "webhook": {
+            "type": "string",
+            "description": "Callback URL. If you don't want to maintain the connection open until the task processing is finished, send webhook equal and a valid URL. The API will close the connection immediately and will POST all the /task resource information to the URL provided. Optionally this parameter can be equal to *empty string*. When is equal to *empty string*, the behaviour will be the same but no callback will be sent, this is useful if you don't want to wait the process to end or receive callbacks giving you the freedom of send periodic GET calls to tasks.get to know the status of that task and if it has been completed. > **Note:** For security reasons, you need to register the webhook endpoint in your > [dashboard](https://www.iloveapi.com/user/webhooks)."
+          },
+          "split_mode": {
+            "type": "string",
+            "enum": ["ranges", "fixed_range", "remove_pages", "filesize"],
+            "default": "ranges",
+            "description": "Accepted values: - `ranges`: define different ranges of pages, `{ranges}` parameter is required. - `fixed_range`: define a fixed range of pages to split the PDF., `{fixed_range}` parameter is required. - `remove_pages`: remove pages from a PDF, `{remove_pages}` parameter is required. - `filesize`: split pdf in multiples pdf files with a maximum filesize per page range, `{filesize}` parameter is required. Used by `split`."
+          },
+          "ranges": {
+            "type": "string",
+            "description": "Page ranges to split the files. Every range will be saved as a different PDF file. **Example format:** `1,5,10-14` Required if `split_mode` is `ranges`. Used by `split`."
+          },
+          "fixed_range": {
+            "type": "integer",
+            "default": 1,
+            "description": "Page ranges to split the files. Every range will be saved as a different PDF file. Required if `split_mode` is `fixed_range`. Used by `split`."
+          },
+          "remove_pages": {
+            "type": "string",
+            "description": "Pages to remove from a PDF. Accepted format: `1,4,8-12,16`. Required if `split_mode` is `remove_pages`. Used by `split`."
+          },
+          "merge_after": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "default": false,
+                "description": "Merge all ranges after being split. This param takes effect only when `{mode}` is `range`. Used by `imagepdf`, `split`."
+              },
+              {
+                "type": "boolean",
+                "default": true,
+                "description": "Serve all converted images in an unique PDF if true. If false, serve every image into a separate PDF. Used by `imagepdf`, `split`."
+              }
+            ]
+          },
+          "filesize": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum size of every output file, in **kilobytes** (KB, 1 KB = 1024 bytes). Decimal values are rounded to the nearest integer. Required if `split_mode` is `filesize`. - The value must be at least half of the average page size of the input file (`original filesize / number of pages / 2`); smaller values are rejected with a validation error suggesting to compress the PDF first. - If the input file is already smaller than or equal to `filesize`, it is returned unchanged. - The PDF is split page by page and consecutive pages are grouped into parts (`<filename>_part_<n>.pdf`) that do not exceed `filesize`. A single page that is still bigger than the limit is returned as its own part, even if it exceeds `filesize`. Used by `split`."
+          },
+          "allow_compress": {
+            "type": "boolean",
+            "default": true,
+            "description": "Only used when `split_mode` is `filesize`. If `true`, pages bigger than `filesize` are compressed before being grouped (up to the first 50 pages), and input files with more than 500 pages are compressed before being split, to help keep every part under the limit. If `false`, pages are never compressed. Used by `split`."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Natural-language criteria describing how the document must be split. Used by `splitsmart`."
+          },
+          "compression_level": {
+            "type": "string",
+            "default": "recommended",
+            "description": "Compression level. Accepted values: - `extreme` = Extreme compression - `recommended` = Recommended compression - `low` = Low compression Used by `compress`, `compressimage`.",
+            "enum": ["extreme", "recommended", "low"]
+          },
+          "ocr_mode": {
+            "type": "string",
+            "enum": ["standard", "advanced"],
+            "default": "standard",
+            "description": "OCR engine to use. - `standard`: every page is rendered as an image at `dpi`, optionally pre-processed (`auto_rotate`, `deskew`, `dewarp`, `color`) and recognized with the `ocr_languages`. 5 credits per page. - `advanced`: AI-based OCR engine. It uses `dpi`, `color`, `auto_rotate`, `deskew`, `dewarp` and `textline_orientation`; `ocr_languages` is not used in this mode. 20 credits per page. Used by `pdfocr`."
+          },
+          "ocr_languages": {
+            "type": "array",
+            "description": "OCR languages to apply. A maximum of **3 languages** can be sent at the same time; more languages return a validation error. In `standard` mode, `eng` is always added to the selected languages. A single language can also be sent as a plain value (`ocr_languages=spa`). Used by `pdfocr`.",
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "enum": [
+                "eng",
+                "afr",
+                "amh",
+                "ara",
+                "asm",
+                "aze",
+                "aze_cyrl",
+                "bel",
+                "ben",
+                "bod",
+                "bos",
+                "bre",
+                "bul",
+                "cat",
+                "ceb",
+                "ces",
+                "chi_sim",
+                "chi_tra",
+                "chr",
+                "cos",
+                "cym",
+                "dan",
+                "deu",
+                "deu_latf",
+                "dzo",
+                "ell",
+                "enm",
+                "epo",
+                "equ",
+                "est",
+                "eus",
+                "fao",
+                "fas",
+                "fil",
+                "fin",
+                "fra",
+                "frm",
+                "fry",
+                "gla",
+                "gle",
+                "glg",
+                "grc",
+                "guj",
+                "hat",
+                "heb",
+                "hin",
+                "hrv",
+                "hun",
+                "hye",
+                "iku",
+                "ind",
+                "isl",
+                "ita",
+                "ita_old",
+                "jav",
+                "jpn",
+                "kan",
+                "kat",
+                "kat_old",
+                "kaz",
+                "khm",
+                "kir",
+                "kmr",
+                "kor",
+                "kor_vert",
+                "lao",
+                "lat",
+                "lav",
+                "lit",
+                "ltz",
+                "mal",
+                "mar",
+                "mkd",
+                "mlt",
+                "mon",
+                "mri",
+                "msa",
+                "mya",
+                "nep",
+                "nld",
+                "nor",
+                "oci",
+                "ori",
+                "pan",
+                "pol",
+                "por",
+                "pus",
+                "que",
+                "ron",
+                "rus",
+                "san",
+                "sin",
+                "slk",
+                "slv",
+                "snd",
+                "spa",
+                "spa_old",
+                "sqi",
+                "srp",
+                "srp_latn",
+                "sun",
+                "swa",
+                "swe",
+                "syr",
+                "tam",
+                "tat",
+                "tel",
+                "tgk",
+                "tgl",
+                "tha",
+                "tir",
+                "ton",
+                "tur",
+                "uig",
+                "ukr",
+                "urd",
+                "uzb",
+                "uzb_cyrl",
+                "vie",
+                "yid",
+                "yor"
+              ]
+            }
+          },
+          "dpi": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 72,
+                "maximum": 600,
+                "default": 300,
+                "description": "Resolution (dots per inch) used to rasterize the pages before running OCR. Accepted integer range 72-600. Used by `pdfjpg`, `pdfocr`."
+              },
+              {
+                "type": "integer",
+                "minimum": 24,
+                "maximum": 500,
+                "default": 150,
+                "description": "Resolution (dots per inch) of the generated JPG images. Accepted integer range 24-500. Used when `pdfjpg_mode` is `pages`, and in `extract` mode when a PDF has no images and its pages are converted. Used by `pdfjpg`, `pdfocr`."
+              }
+            ]
+          },
+          "color": {
+            "type": "string",
+            "enum": ["original", "bn", "greyscale"],
+            "default": "original",
+            "description": "Color mode of the page images used for OCR. - `original`: keep the original colors. - `bn`: black and white. - `greyscale`: greyscale. In `standard` mode, any value other than `original` (as well as `deskew` or `dewarp`) enables a page image pre-processing step before recognition. Used by `pdfocr`."
+          },
+          "deskew": {
+            "type": "boolean",
+            "default": false,
+            "description": "Straighten pages that were scanned slightly tilted before running OCR. Used by `pdfocr`."
+          },
+          "dewarp": {
+            "type": "boolean",
+            "default": false,
+            "description": "Correct curved or distorted pages (e.g. book scans or photos of pages) before running OCR. Used by `pdfocr`."
+          },
+          "auto_rotate": {
+            "type": "boolean",
+            "default": false,
+            "description": "Detect the orientation of every page and rotate it (90, 180 or 270 degrees) before running OCR. Used by `pdfocr`."
+          },
+          "textline_orientation": {
+            "type": "boolean",
+            "default": false,
+            "description": "Detect the orientation of individual text lines. Only used when `ocr_mode` is `advanced`. Used by `pdfocr`."
+          },
+          "pdfjpg_mode": {
+            "type": "string",
+            "enum": ["pages", "extract"],
+            "default": "pages",
+            "description": "Accepted values: - `pages` = Convert every PDF page to a JPG image - `extract` = extract all PDF's embedded images to separate JPG images. If a PDF has no images to extract, its pages are converted instead and the file gets the `NoImagesPagesConverted` warning. Used by `pdfjpg`."
+          },
+          "orientation": {
+            "type": "string",
+            "enum": ["portrait", "landscape"],
+            "default": "portrait",
+            "description": "Accepted values: `portrait`, `landscape`. Used by `imagepdf`."
+          },
+          "margin": {
+            "type": "integer",
+            "default": 0,
+            "description": "Define a margin in pixels for the image in the output PDF. Used by `imagepdf`."
+          },
+          "pagesize": {
+            "type": "string",
+            "enum": ["fit", "A4", "letter"],
+            "default": "fit",
+            "description": "Page size of the output PDF. - `fit`: PDF page is the same size of image. - `A4` - `letter` Used by `imagepdf`."
+          },
+          "mode": {
+            "type": "string",
+            "default": "text",
+            "description": "- `text`: stamp one page number text defined by the top-level parameters. - `multi`: stamp several page number texts in a single pass, each one defined in `elements`. In this mode `pages`, `first_cover`, `facing_pages` and `starting_number` apply to all the elements, while position, `text` and font parameters are taken from every element (the top-level ones are ignored). Used by `pagenumber`, `watermark`, `watermarkimage`.",
+            "enum": ["text", "multi", "image", "inside", "outside"]
+          },
+          "elements": {
+            "anyOf": [
+              {
+                "type": "array",
+                "description": "**Required if `mode` is `multi`.** List of page number texts to stamp in one pass (see `PagenumberElement`). Every element is validated; the first invalid element makes the request fail. Used by `editpdf`, `pagenumber`, `watermark`, `watermarkimage`.",
+                "items": {
+                  "description": "Page number text to stamp (item of the `elements` array of the Page numbers tool when `mode` is `multi`). The position of the element is defined by `gravity` plus the optional `vertical_adjustment` and `horizontal_adjustment` offsets. `pages`, `first_cover`, `facing_pages` and `starting_number` are taken from the top-level parameters.",
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["text"],
+                      "default": "text",
+                      "description": "Element type. Page numbers elements are always `text`."
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "Text to stamp. Use `{n}` for the current page number and `{p}` for the total number of pages."
+                    },
+                    "gravity": {
+                      "type": "string",
+                      "enum": [
+                        "NorthWest",
+                        "North",
+                        "NorthEast",
+                        "CenterWest",
+                        "Center",
+                        "CenterEast",
+                        "SouthWest",
+                        "South",
+                        "SouthEast"
+                      ],
+                      "default": "Center",
+                      "description": "Anchor position of the element on the page: `North*` = top, `Center*` = vertical center, `South*` = bottom; `*West` = left, `*East` = right, no suffix = horizontal center."
+                    },
+                    "vertical_adjustment": {
+                      "type": "number",
+                      "default": 0,
+                      "description": "Vertical offset from the `gravity` position. Positive and negative values are accepted. The sign is inverted before stamping when `gravity` is `NorthEast`, `North`, `NorthWest` or `Center`."
+                    },
+                    "horizontal_adjustment": {
+                      "type": "number",
+                      "default": 0,
+                      "description": "Horizontal offset from the `gravity` position. Positive and negative values are accepted. The sign is inverted before stamping when `gravity` is `NorthEast`, `SouthEast` or `CenterWest`."
+                    },
+                    "font_family": {
+                      "type": "string",
+                      "enum": [
+                        "Arial",
+                        "Arial Unicode MS",
+                        "Verdana",
+                        "Courier",
+                        "Comic Sans MS",
+                        "Times New Roman",
+                        "WenQuanYi Zen Hei",
+                        "Lohit Marathi",
+                        "Lohit Devanagari"
+                      ],
+                      "default": "Arial Unicode MS",
+                      "description": "Font of the text. The slugs `arial`, `arial-unicode-ms`, `verdana`, `courier`, `comic`, `times-new-roman`, `wenquanyi-zen-hei`, `lohit-marathi` and `lohit-devanagari` are also accepted. `Impact` is not accepted inside elements."
+                    },
+                    "font_style": {
+                      "type": ["string", "null"],
+                      "enum": [
+                        null,
+                        "Regular",
+                        "Bold",
+                        "Italic",
+                        "Bold Italic"
+                      ],
+                      "default": "Regular",
+                      "description": "Accepted values: `null`, `Regular`, `Bold`, `Italic`, `Bold Italic`."
+                    },
+                    "bold": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "If `true`, `font_style` is forced to `Bold`."
+                    },
+                    "font_size": {
+                      "type": "integer",
+                      "default": 14
+                    },
+                    "font_color": {
+                      "type": "string",
+                      "default": "#000000",
+                      "description": "Hexadecimal color (`#RRGGBB`). `white` and `black` are also accepted."
+                    }
+                  }
+                }
+              },
+              {
+                "type": "array",
+                "description": "**Required if `mode` is `multi`.** List of stamps to apply in one pass (see `WatermarkElement`). Every element is validated; the first invalid element makes the request fail. Used by `editpdf`, `pagenumber`, `watermark`, `watermarkimage`.",
+                "items": {
+                  "description": "Stamp to apply (item of the `elements` array of the Watermark tool when `mode` is `multi`). The position of the element is defined by `gravity` plus the optional `vertical_adjustment` and `horizontal_adjustment` offsets. `pages` and `layer` are taken from the top-level parameters. - **`text`** elements use `text`, `font_family`, `font_style`, `bold`, `font_size` and `font_color`. - **`image`** elements use `image`.",
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["text", "image"],
+                      "default": "text",
+                      "description": "Element type. Accepted values: `text`, `image`."
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "Text to stamp (`text` elements)."
+                    },
+                    "image": {
+                      "type": "string",
+                      "description": "**Required if `type` is `image`.** `server_filename` of the image to stamp (JPG or PNG), previously uploaded with the `/upload` resource."
+                    },
+                    "gravity": {
+                      "type": "string",
+                      "enum": [
+                        "NorthWest",
+                        "North",
+                        "NorthEast",
+                        "CenterWest",
+                        "Center",
+                        "CenterEast",
+                        "SouthWest",
+                        "South",
+                        "SouthEast"
+                      ],
+                      "default": "Center",
+                      "description": "Anchor position of the element on the page: `North*` = top, `Center*` = vertical center, `South*` = bottom; `*West` = left, `*East` = right, no suffix = horizontal center."
+                    },
+                    "vertical_adjustment": {
+                      "type": "number",
+                      "default": 0,
+                      "description": "Vertical offset from the `gravity` position. Positive and negative values are accepted. The sign is inverted before stamping when `gravity` is `NorthEast`, `North`, `NorthWest` or `Center`."
+                    },
+                    "horizontal_adjustment": {
+                      "type": "number",
+                      "default": 0,
+                      "description": "Horizontal offset from the `gravity` position. Positive and negative values are accepted. The sign is inverted before stamping when `gravity` is `NorthEast`, `SouthEast` or `CenterWest`."
+                    },
+                    "rotation": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 360,
+                      "default": 0,
+                      "description": "Angle of rotation. Accepted integer range: 0-360. Note that in `multi` mode the element is rotated in the opposite direction to the top-level `rotation` parameter."
+                    },
+                    "transparency": {
+                      "type": "number",
+                      "default": 100,
+                      "description": "Percentage of opacity of the element (`100` = fully opaque)."
+                    },
+                    "image_resize": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 50,
+                      "default": 1,
+                      "description": "Scale factor of the element (`1` = original size, `0.5` = half size, `2` = double size). Accepted range 0-50."
+                    },
+                    "font_family": {
+                      "type": "string",
+                      "enum": [
+                        "Arial",
+                        "Arial Unicode MS",
+                        "Verdana",
+                        "Courier",
+                        "Comic Sans MS",
+                        "Times New Roman",
+                        "WenQuanYi Zen Hei",
+                        "Lohit Marathi",
+                        "Lohit Devanagari"
+                      ],
+                      "default": "Arial Unicode MS",
+                      "description": "Font of the text. The slugs `arial`, `arial-unicode-ms`, `verdana`, `courier`, `comic`, `times-new-roman`, `wenquanyi-zen-hei`, `lohit-marathi` and `lohit-devanagari` are also accepted. `Impact` is not accepted inside elements."
+                    },
+                    "font_style": {
+                      "type": ["string", "null"],
+                      "enum": [
+                        null,
+                        "Regular",
+                        "Bold",
+                        "Italic",
+                        "Bold Italic"
+                      ],
+                      "default": "Regular",
+                      "description": "Accepted values: `null`, `Regular`, `Bold`, `Italic`, `Bold Italic`."
+                    },
+                    "bold": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "If `true`, `font_style` is forced to `Bold`."
+                    },
+                    "font_size": {
+                      "type": "integer",
+                      "default": 14
+                    },
+                    "font_color": {
+                      "type": "string",
+                      "default": "#000000",
+                      "description": "Hexadecimal color (`#RRGGBB`). `white` and `black` are also accepted."
+                    }
+                  }
+                }
+              },
+              {
+                "type": "array",
+                "description": "Elements to be added into the PDF. They can have several properties including the element type. Each element type has its own properties. See the following for Text, Image and SVG (see `EditPdfElement`). Used by `editpdf`, `pagenumber`, `watermark`, `watermarkimage`.",
+                "items": {
+                  "description": "Element to be added into the PDF (item of the `elements` array of the Edit PDF tool). `type`, `pages`, `zindex`, `dimensions`, `coordinates`, `rotation` and `opacity` are common to all elements. Each element type has its own properties: - **`text`**: The chosen element is a text and these are its properties: `text`, `text_align`, `font_family`, `font_size`, `font_style`, `font_color`, `letter_spacing`, `underline_text`. - **`image`**: The chosen element is an image and these are its properties: `server_filename`. - **`svg`**: The chosen element is a SVG image type and these are its properties: `server_filename`.",
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "pages",
+                    "zindex",
+                    "dimensions",
+                    "coordinates"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["bottom", "text", "image", "svg"],
+                      "description": "Type of element to be added. Accepted values: `bottom`, `text`, `image`, `svg`."
+                    },
+                    "pages": {
+                      "type": "string",
+                      "description": "The page where the element will be inserted. Only numbers format is allowed."
+                    },
+                    "zindex": {
+                      "type": "number",
+                      "description": "Depth value to decide elements order in case of overlay."
+                    },
+                    "dimensions": {
+                      "type": "object",
+                      "description": "Size of the element following the format `{ w: 120, h: 200 }`.",
+                      "required": ["w", "h"],
+                      "properties": {
+                        "w": {
+                          "type": "number"
+                        },
+                        "h": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "coordinates": {
+                      "type": "object",
+                      "description": "Position of the element in X and Y coordinates following the format `{ x: 120, y: 200 }`.",
+                      "required": ["x", "y"],
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "rotation": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 360,
+                      "default": 0,
+                      "description": "Angle of rotation. Accepted integer range: 0-360."
+                    },
+                    "opacity": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100,
+                      "default": 100,
+                      "description": "Percentage of opacity for stamping element. Accepted integer range 1-100."
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "**`text` elements only. Required if `type` is `text`.** Text to be written in the document."
+                    },
+                    "text_align": {
+                      "type": "string",
+                      "enum": ["left", "center", "right"],
+                      "default": "left",
+                      "description": "**`text` elements only.** Horizontal text alignment. Accepted values: `left`, `center`, `right`."
+                    },
+                    "font_family": {
+                      "type": "string",
+                      "default": "Arial Unicode MS",
+                      "description": "**`text` elements only.** Font type of text. See [Fonts compatibility](#description/fonts-compatibility) for complete list."
+                    },
+                    "font_size": {
+                      "type": "integer",
+                      "default": 14,
+                      "description": "**`text` elements only.** Size of text font in pixels."
+                    },
+                    "font_style": {
+                      "type": "string",
+                      "enum": ["Regular", "Bold", "Italic", "Bold italic"],
+                      "default": "Regular",
+                      "description": "**`text` elements only.** Text font styles. Accepted values: `Regular`, `Bold`, `Italic`, `Bold italic`"
+                    },
+                    "font_color": {
+                      "type": "string",
+                      "default": "#000000",
+                      "description": "**`text` elements only.** Text font color. Can be set to `transparent`. Otherwise, the accepted value is hexadecimal."
+                    },
+                    "letter_spacing": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "default": 0,
+                      "description": "**`text` elements only.** Text letter spacing between characters. Accepted values from 0 to infinite."
+                    },
+                    "underline_text": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "**`text` elements only.** Text underline active or inactive. Values can be `true` or `false`."
+                    },
+                    "server_filename": {
+                      "type": "string",
+                      "description": "**`image` and `svg` elements only. Required if `type` is `image` or `svg`.** Upload resource that identifies the image. - `image`: Accepted file formats: `png`, `jpg`, `jpeg`, `jfif` and `gif`. - `svg`: Accepted file formats: `svg`."
+                    }
+                  }
+                }
+              },
+              {
+                "type": "array",
+                "description": "An array of elements to stamp. This means you can set multiple elements to stamp. Used by `editpdf`, `pagenumber`, `watermark`, `watermarkimage`.",
+                "items": {
+                  "type": "object",
+                  "description": "An element to stamp with the `watermarkimage` tool.",
+                  "required": [
+                    "type",
+                    "x_pos_percent",
+                    "y_pos_percent",
+                    "width_percent",
+                    "height_percent"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["image", "text"],
+                      "description": "The type for the element. Accepted values: `image` or `text`."
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "**Required if `type` is `text`.** The text to stamp. Elements with an empty text are skipped. The `@` character is removed."
+                    },
+                    "server_filename": {
+                      "type": "string",
+                      "description": "**Required if `type` is `image`.** The `server_filename` returned by the Upload resource for the stamp image, uploaded to the same task. It must be a JPG or PNG file (`.jpg` or `.png` extension)."
+                    },
+                    "x_pos_percent": {
+                      "type": "number",
+                      "description": "**Required** (must be a number). Currently not used to place the element: the position comes from `gravity` and the adjustment parameters."
+                    },
+                    "y_pos_percent": {
+                      "type": "number",
+                      "description": "**Required** (must be a number). Currently not used to place the element: the position comes from `gravity` and the adjustment parameters."
+                    },
+                    "width_percent": {
+                      "type": "number",
+                      "description": "**Required** (must be a number). Width of the stamped element as a percentage of the image width. The element keeps its aspect ratio."
+                    },
+                    "height_percent": {
+                      "type": "number",
+                      "description": "**Required** (must be a number). Currently not used to size the element: the height follows from `width_percent` and the element aspect ratio."
+                    },
+                    "gravity": {
+                      "type": "string",
+                      "enum": [
+                        "North",
+                        "NorthEast",
+                        "NorthWest",
+                        "Center",
+                        "East",
+                        "West",
+                        "South",
+                        "SouthEast",
+                        "SouthWest"
+                      ],
+                      "default": "Center",
+                      "description": "Anchor position of the element. Accepted values: `North`, `NorthEast`, `NorthWest`, `Center`, `East`, `West`, `South`, `SouthEast`, `SouthWest`. Any other value (including the legacy `CenterEast` and `CenterWest`) is replaced by `NorthWest`."
+                    },
+                    "horizontal_adjustment_percent": {
+                      "type": "number",
+                      "default": 0,
+                      "description": "Horizontal offset from the position defined in `gravity`, as a percentage of the image width. The offset is applied towards the inside of the image from the anchored edge."
+                    },
+                    "vertical_adjustment_percent": {
+                      "type": "number",
+                      "default": 0,
+                      "description": "Vertical offset from the position defined in `gravity`, as a percentage of the image height. The offset is applied towards the inside of the image from the anchored edge."
+                    },
+                    "rotation": {
+                      "type": "integer",
+                      "default": 0,
+                      "description": "Angle of rotation in degrees, clockwise (e.g. `0`-`360`)."
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 100,
+                      "description": "Percentage of opacity for stamping the text or image (`100` = fully opaque). Values outside 0-100 are clamped."
+                    },
+                    "font_family": {
+                      "type": "string",
+                      "enum": [
+                        "Arial",
+                        "Arial Unicode MS",
+                        "Verdana",
+                        "Courier",
+                        "Times New Roman",
+                        "Comic Sans MS",
+                        "WenQuanYi Zen Hei",
+                        "Lohit Marathi"
+                      ],
+                      "default": "Arial Unicode MS",
+                      "description": "Only for `text` elements. Accepted values: `Arial`, `Arial Unicode MS`, `Verdana`, `Courier`, `Times New Roman`, `Comic Sans MS`, `WenQuanYi Zen Hei`, `Lohit Marathi`."
+                    },
+                    "font_style": {
+                      "type": ["string", "null"],
+                      "enum": [
+                        null,
+                        "Normal",
+                        "Regular",
+                        "Bold",
+                        "Italic",
+                        "Bold-Italic"
+                      ],
+                      "default": "Normal",
+                      "description": "Only for `text` elements. Accepted values: `Normal`, `Regular`, `Bold`, `Italic`, `Bold-Italic`, or `null` (the plain font family is used). Sending `bold: true` or `font_weight: bold` on the element turns the style into `Bold` (or `Bold-Italic`)."
+                    },
+                    "font_size": {
+                      "type": "number",
+                      "default": 14,
+                      "description": "Only for `text` elements. Font size in points used to render the text. Except for GIF images, the rendered text is then scaled to `width_percent`, so the final size depends on `width_percent`."
+                    },
+                    "font_color": {
+                      "type": "string",
+                      "default": "#000000",
+                      "description": "Only for `text` elements. Hexadecimal color (e.g. `#000000`)."
+                    },
+                    "color_shadow": {
+                      "type": "string",
+                      "description": "Optional. Color of a shadow drawn around the element (e.g. `#ffffff`). No shadow by default."
+                    },
+                    "mosaic": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "If `true`, this value overrides all position parameters and stamps the image or text 9 times per image, once at each `gravity` position, with no adjustment offsets."
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "facing_pages": {
+            "type": "boolean",
+            "default": false,
+            "description": "Define it to `true` if the PDF is in facing page mode. Used by `pagenumber`."
+          },
+          "first_cover": {
+            "type": "boolean",
+            "default": false,
+            "description": "If the first page is a cover page, it will not be numbered. Used by `pagenumber`."
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "string",
+                "default": "all",
+                "description": "Pages to be numbered. Accepted formats: - `all` - `3-end` - `1,3,4-9` - `-2-end` - `3-234` Used by `pagenumber`, `watermark`."
+              },
+              {
+                "type": "string",
+                "default": "all",
+                "description": "Pages to be stamped. Accepted formats: - `all` - `3-end` - `1,3,4-9` - `-2-end` - `3-234` Used by `pagenumber`, `watermark`."
+              }
+            ]
+          },
+          "starting_number": {
+            "type": "integer",
+            "default": 1,
+            "description": "Start page numbering with this number. Used by `pagenumber`."
+          },
+          "vertical_position": {
+            "type": "string",
+            "default": "bottom",
+            "description": "Define if page number will be at top or bottom. Accepted values: `bottom`, `top`, `center` (vertical center of the page). Used by `pagenumber`, `watermark`.",
+            "enum": ["bottom", "top", "center", "middle"]
+          },
+          "horizontal_position": {
+            "type": "string",
+            "default": "center",
+            "description": "Allows you to position the number on the left, in the center or on the right of the page. However, if the parameter `facing_pages` is set to true, facing pages will have their page numbers positioned symmetrically, on the left and the right. Accepted values: `left`, `center`, `right`. `middle` is also accepted as an alias of `center`. Used by `pagenumber`, `watermark`.",
+            "enum": ["left", "center", "right", "middle"]
+          },
+          "vertical_position_adjustment": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "description": "Adjust the number of pixels displaced from the standard `vertical_position`. It accepts positive and negative values. Used by `pagenumber`, `watermark`."
+              },
+              {
+                "type": "integer",
+                "description": "Adjust the amount of offset pixels from the position defined in `vertical_position`. It accepts positive and negative values. Used by `pagenumber`, `watermark`."
+              }
+            ]
+          },
+          "horizontal_position_adjustment": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "description": "Adjust the number of pixels displaced from the standard `horizontal_position`. It accepts positive and negative values. Used by `pagenumber`, `watermark`."
+              },
+              {
+                "type": "integer",
+                "description": "Adjust the amount of offset pixels from the position defined in `horizontal_position`. It accepts positive and negative values. Used by `pagenumber`, `watermark`."
+              }
+            ]
+          },
+          "font_family": {
+            "type": "string",
+            "enum": [
+              "Arial",
+              "Arial Unicode MS",
+              "Verdana",
+              "Courier",
+              "Impact",
+              "Times New Roman",
+              "Comic Sans MS",
+              "WenQuanYi Zen Hei",
+              "Lohit Marathi",
+              "Lohit Devanagari"
+            ],
+            "default": "Arial Unicode MS",
+            "description": "Accepted values: `Arial`, `Arial Unicode MS`, `Verdana`, `Courier`, `Impact`, `Times New Roman`, `Comic Sans MS`, `WenQuanYi Zen Hei`, `Lohit Marathi`, `Lohit Devanagari`. Used by `pagenumber`, `watermark`."
+          },
+          "font_style": {
+            "type": ["string", "null"],
+            "enum": [null, "Regular", "Bold", "Italic"],
+            "description": "Accepted values: `null` (Regular/Normal), `Regular`, `Bold`, `Italic`. Used by `pagenumber`, `watermark`."
+          },
+          "font_size": {
+            "type": "integer",
+            "default": 14,
+            "description": "Used by `pagenumber`, `watermark`."
+          },
+          "font_color": {
+            "type": "string",
+            "default": "#000000",
+            "description": "Hexadecimal color. Used by `pagenumber`, `watermark`."
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "default": "{n}",
+                "description": "To define text in addition to the number, use `{n}` for current page number and `{p}` for total number of pages for the file. Example Page `{n}` of `{p}`. If null only the page number will be placed. Used by `pagenumber`, `watermark`."
+              },
+              {
+                "type": "string",
+                "description": "**Required if `mode` is `text`.** Text to be stamped. If `mode` is `image` this value does not take effect. Used by `pagenumber`, `watermark`."
+              }
+            ]
+          },
+          "image": {
+            "type": "string",
+            "description": "**Required if `mode` is `image`.** The image to stamp if mode is `image`. The stamped image must be uploaded in the `/upload` resource. This `image` parameter must refer to the `server_filename` (JPG or PNG) to stamp. Used by `watermark`."
+          },
+          "mosaic": {
+            "type": "boolean",
+            "default": false,
+            "description": "If `true`, this value overrides all position parameters and stamps the image or text 9 times per page. Used by `watermark`."
+          },
+          "rotation": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 360,
+            "default": 0,
+            "description": "Angle of rotation. Accepted integer range: 0-360. Used by `watermark`."
+          },
+          "bold": {
+            "type": "boolean",
+            "default": false,
+            "description": "Shortcut for bold text. If `true`, `font_style` is forced to `Bold` (it overrides any `font_style` value). Used by `watermark`."
+          },
+          "image_resize": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50,
+            "default": 1,
+            "description": "Scale factor for the stamped image (`mode` = `image`). `1` keeps the image at its original size, values greater than `1` enlarge it and values lower than `1` reduce it (e.g. `0.5` = half size, `2` = double size). Internally the stamping resolution is set to `1 / image_resize` pixels per point. With `0` the option is not sent to the stamping engine. Accepted range 0-50. Used by `watermark`."
+          },
+          "transparency": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "Percentage of opacity for stamping text or image. Accepted integer range 1-100. Used by `watermark`."
+          },
+          "layer": {
+            "type": "string",
+            "enum": ["above", "below"],
+            "default": "above",
+            "description": "- `above` = Place stamp over content - `below` = Place stamp below content. Used by `watermark`."
+          },
+          "password": {
+            "type": "string",
+            "description": "Password with which the PDF file will be encrypted (user password, required to open the file). **Required if `owner_password` is not set.** At least one of `password` or `owner_password` must be sent. Used by `protect`."
+          },
+          "owner_password": {
+            "type": "string",
+            "description": "Owner (permissions) password. It protects the permissions defined with the `allow_*` parameters. **Required if `password` is not set.** If only `owner_password` is sent, the file can be opened without a password but the permissions restrictions apply. Used by `protect`."
+          },
+          "allow_print": {
+            "type": "boolean",
+            "default": true,
+            "description": "Allow printing the document. Used by `protect`."
+          },
+          "allow_copy": {
+            "type": "boolean",
+            "default": true,
+            "description": "Allow copying text and graphics from the document. Used by `protect`."
+          },
+          "allow_modify": {
+            "type": "boolean",
+            "default": true,
+            "description": "Allow modifying the document contents. Used by `protect`."
+          },
+          "allow_annotate": {
+            "type": "boolean",
+            "default": true,
+            "description": "Allow adding or modifying annotations (comments). Used by `protect`."
+          },
+          "allow_fill": {
+            "type": "boolean",
+            "default": true,
+            "description": "Allow filling in form fields. Used by `protect`."
+          },
+          "allow_accessibility": {
+            "type": "boolean",
+            "default": true,
+            "description": "Allow extracting content for accessibility purposes (e.g. screen readers). Used by `protect`."
+          },
+          "allow_assemble": {
+            "type": "boolean",
+            "default": true,
+            "description": "Allow assembling the document (inserting, rotating or deleting pages, bookmarks and thumbnails). Used by `protect`."
+          },
+          "allow_nothing": {
+            "type": "boolean",
+            "default": false,
+            "description": "If `true`, all permissions are denied and every `allow_*` parameter above is ignored. Note on permission values: the `allow_*` parameters are evaluated as truthy/falsy values. Send JSON booleans (`true`/`false`) or `1`/`0`; any other non-empty string (including the string `\"false\"`) is treated as `true`. Used by `protect`."
+          },
+          "conformance": {
+            "type": "string",
+            "enum": [
+              "pdfa-1b",
+              "pdfa-1a",
+              "pdfa-2b",
+              "pdfa-2u",
+              "pdfa-2a",
+              "pdfa-3b",
+              "pdfa-3u",
+              "pdfa-3a"
+            ],
+            "default": "pdfa-2b",
+            "description": "Set the PDF/A conformance level. Accepted values: `pdfa-1b`, `pdfa-1a`, `pdfa-2b`, `pdfa-2u`, `pdfa-2a`, `pdfa-3b`, `pdfa-3u`, `pdfa-3a`. Used by `pdfa`, `validatepdfa`."
+          },
+          "allow_downgrade": {
+            "type": "boolean",
+            "default": true,
+            "description": "Allows conformance downgrade in case of conversion error. Used by `pdfa`, `validatepdfa`."
+          },
+          "to_format": {
+            "type": "string",
+            "default": "pdf",
+            "description": "Output format. - `pdf`: PDF document. - `jpg`: full-page screenshot of the web page as a JPG image. `page_size`, `page_orientation`, `page_margin` and `single_page` do not apply. - `svg`: the page is rendered as a single-page PDF (`single_page` is forced to `true`) and then converted to SVG. Used by `htmlimage`, `htmlpdf`.",
+            "enum": ["pdf", "jpg", "svg"]
+          },
+          "single_page": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "default": true,
+                "description": "PDF output only. If `true`, the whole web page is rendered as one single long page (page height = height of the web content, minimum 600 px) and `page_size` is ignored. If `false`, the content is split into pages using `page_size`. Used by `htmlimage`, `htmlpdf`."
+              },
+              {
+                "type": "boolean",
+                "default": true,
+                "description": "Only for `pdf`: `true` prints the whole web page as one long page; `false` splits it into pages of `page_size`. `svg` output is always a single page. Used by `htmlimage`, `htmlpdf`."
+              }
+            ]
+          },
+          "page_size": {
+            "type": "string",
+            "default": "A4",
+            "description": "PDF output only, used when `single_page` is `false`. Page size of the output PDF. For `A3`, `A4`, `A5` and `Letter` the result is fitted to that paper size; for `A0`, `A1` and `A2` only the page proportions (A-series aspect ratio) are applied to the rendered width. Used by `htmlimage`, `htmlpdf`.",
+            "enum": ["A0", "A1", "A2", "A3", "A4", "A5", "Letter"]
+          },
+          "page_orientation": {
+            "type": "string",
+            "default": "portrait",
+            "description": "PDF output only. Page orientation. Accepted values: `portrait`, `landscape`. Used by `htmlimage`, `htmlpdf`.",
+            "enum": ["portrait", "landscape"]
+          },
+          "page_margin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "default": 0,
+                "description": "PDF output only. Margin in pixels applied to the four sides of every page. Used by `htmlimage`, `htmlpdf`."
+              },
+              {
+                "type": "integer",
+                "description": "Only for `pdf` and `svg`. Margin, in pixels, applied to the four sides of the page. No margin by default. Used by `htmlimage`, `htmlpdf`."
+              }
+            ]
+          },
+          "view_width": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "default": 2800,
+                "description": "Width in pixels of the browser viewport used to render the web page. It also determines the width of the rendered content. Used by `htmlimage`, `htmlpdf`."
+              },
+              {
+                "type": "integer",
+                "description": "Width in pixels of the browser viewport used to render the page. If not set, `2800` is used. Used by `htmlimage`, `htmlpdf`."
+              }
+            ]
+          },
+          "view_height": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "default": 2800,
+                "description": "Height in pixels of the browser viewport used to load the web page. The height of the output is calculated from the content (`single_page`), from `page_size`, or from the full page (`jpg`). Used by `htmlimage`, `htmlpdf`."
+              },
+              {
+                "type": "integer",
+                "description": "Height in pixels of the browser viewport while the page loads. If not set, `2800` is used. The output height is determined by the page content (or `page_size`). Used by `htmlimage`, `htmlpdf`."
+              }
+            ]
+          },
+          "delay": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "default": 2,
+                "description": "Extra waiting time in **seconds** after the page has loaded and before rendering it, to let animations or delayed content finish. `0` or not set uses the default of 2 seconds. Used by `htmlimage`, `htmlpdf`."
+              },
+              {
+                "type": "integer",
+                "description": "Seconds to wait after the page has loaded before capturing it (e.g. to let animations or lazy content finish). If not set (or `0`), `2` seconds are used. Used by `htmlimage`, `htmlpdf`."
+              }
+            ]
+          },
+          "remove_popups": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "default": false,
+                "description": "Hide pop-ups and overlays (fixed-position elements with a very high `z-index`, such as cookie banners or modals) before rendering. Used by `htmlimage`, `htmlpdf`."
+              },
+              {
+                "type": "boolean",
+                "default": false,
+                "description": "If `true`, tries to hide pop-ups (e.g. cookie banners) by hiding the fixed-position elements with a very high `z-index`. Used by `htmlimage`, `htmlpdf`."
+              }
+            ]
+          },
+          "block_ads": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "default": false,
+                "description": "Block requests to known advertising domains (EasyList based) while loading the page. Send it as a JSON boolean `true`; string values have no effect. Used by `htmlimage`, `htmlpdf`."
+              },
+              {
+                "type": "boolean",
+                "default": false,
+                "description": "If `true`, requests to known ad servers (EasyList) are blocked while the page loads. Send it as a JSON boolean (`true`). Used by `htmlimage`, `htmlpdf`."
+              }
+            ]
+          },
+          "detailed": {
+            "type": "boolean",
+            "description": "Includes the following PDF properties separated by a comma: *PageNo, XPos, YPos, Width, FontName, FontSize, Length and Text* Used by `extract`."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "fr",
+              "de",
+              "it",
+              "pt",
+              "ja",
+              "ru",
+              "ko",
+              "zh-cn",
+              "zh-tw",
+              "ar",
+              "bg",
+              "ca",
+              "nl",
+              "el",
+              "hi",
+              "id",
+              "ms",
+              "pl",
+              "sv",
+              "th",
+              "tr",
+              "uk",
+              "vi"
+            ],
+            "description": "Accepted values: `en`, `es`, `fr`, `de`, `it`, `pt`, `ja`, `ru`, `ko`, `zh-cn`, `zh-tw`, `ar`, `bg`, `ca`, `nl`, `el`, `hi`, `id`, `ms`, `pl`, `sv`, `th`, `tr`, `uk`, `vi`. Used by `summarize`."
+          },
+          "output_format": {
+            "type": "string",
+            "enum": ["pdf", "md"],
+            "default": "pdf",
+            "description": "Accepted values: `pdf`, `md`. Used by `summarize`."
+          },
+          "summarize_length": {
+            "type": "string",
+            "enum": ["short", "medium", "long"],
+            "description": "Length of the summary. Accepted values: `short`, `medium`, `long`. If not set, `medium` is used. Used by `summarize`."
+          },
+          "summarize_tone": {
+            "type": "string",
+            "enum": [
+              "formal",
+              "informal",
+              "original",
+              "academic",
+              "sarcastic",
+              "professional"
+            ],
+            "description": "Tone of the summary. Accepted values: `formal`, `informal`, `original`, `academic`, `sarcastic`, `professional` (professional/business tone). If not set, no specific tone is requested. Used by `summarize`."
+          },
+          "ai_tier": {
+            "type": "string",
+            "description": "AI model tier. Accepted values: `standard`, `advanced`. Note: requests made through iLoveAPI are currently always processed with the `advanced` tier, regardless of this value. Used by `summarize`, `translate`.",
+            "enum": ["standard", "advanced"]
+          },
+          "language_input": {
+            "type": "string",
+            "default": "eng",
+            "description": "Language of the input document. Used by `translate`.",
+            "enum": [
+              "eng",
+              "afr",
+              "amh",
+              "ara",
+              "asm",
+              "aze",
+              "aze_cyrl",
+              "bel",
+              "ben",
+              "bod",
+              "bos",
+              "bre",
+              "bul",
+              "cat",
+              "ceb",
+              "ces",
+              "chi_sim",
+              "chi_tra",
+              "chr",
+              "cos",
+              "cym",
+              "dan",
+              "dan_frak",
+              "deu",
+              "deu_frak",
+              "deu_latf",
+              "dzo",
+              "ell",
+              "enm",
+              "epo",
+              "equ",
+              "est",
+              "eus",
+              "fao",
+              "fas",
+              "fil",
+              "fin",
+              "fra",
+              "frk",
+              "frm",
+              "fry",
+              "gla",
+              "gle",
+              "glg",
+              "grc",
+              "guj",
+              "hat",
+              "heb",
+              "hin",
+              "hrv",
+              "hun",
+              "hye",
+              "iku",
+              "ind",
+              "isl",
+              "ita",
+              "ita_old",
+              "jav",
+              "jpn",
+              "kan",
+              "kat",
+              "kat_old",
+              "kaz",
+              "khm",
+              "kir",
+              "kmr",
+              "kor",
+              "kor_vert",
+              "kur",
+              "lao",
+              "lat",
+              "lav",
+              "lit",
+              "ltz",
+              "mal",
+              "mar",
+              "mkd",
+              "mlt",
+              "mon",
+              "mri",
+              "msa",
+              "mya",
+              "nep",
+              "nld",
+              "nor",
+              "oci",
+              "ori",
+              "pan",
+              "pol",
+              "por",
+              "pus",
+              "que",
+              "ron",
+              "rus",
+              "san",
+              "sin",
+              "slk",
+              "slk_frak",
+              "slv",
+              "snd",
+              "spa",
+              "spa_old",
+              "sqi",
+              "srp",
+              "srp_latn",
+              "sun",
+              "swa",
+              "swe",
+              "syr",
+              "tam",
+              "tat",
+              "tel",
+              "tgk",
+              "tgl",
+              "tha",
+              "tir",
+              "ton",
+              "tur",
+              "uig",
+              "ukr",
+              "urd",
+              "uzb",
+              "uzb_cyrl",
+              "vie",
+              "yid",
+              "yor"
+            ]
+          },
+          "language_output": {
+            "type": "string",
+            "description": "**Required.** Language to translate the document into. Same accepted values as `language_input`. Used by `translate`.",
+            "enum": [
+              "eng",
+              "afr",
+              "amh",
+              "ara",
+              "asm",
+              "aze",
+              "aze_cyrl",
+              "bel",
+              "ben",
+              "bod",
+              "bos",
+              "bre",
+              "bul",
+              "cat",
+              "ceb",
+              "ces",
+              "chi_sim",
+              "chi_tra",
+              "chr",
+              "cos",
+              "cym",
+              "dan",
+              "dan_frak",
+              "deu",
+              "deu_frak",
+              "deu_latf",
+              "dzo",
+              "ell",
+              "enm",
+              "epo",
+              "equ",
+              "est",
+              "eus",
+              "fao",
+              "fas",
+              "fil",
+              "fin",
+              "fra",
+              "frk",
+              "frm",
+              "fry",
+              "gla",
+              "gle",
+              "glg",
+              "grc",
+              "guj",
+              "hat",
+              "heb",
+              "hin",
+              "hrv",
+              "hun",
+              "hye",
+              "iku",
+              "ind",
+              "isl",
+              "ita",
+              "ita_old",
+              "jav",
+              "jpn",
+              "kan",
+              "kat",
+              "kat_old",
+              "kaz",
+              "khm",
+              "kir",
+              "kmr",
+              "kor",
+              "kor_vert",
+              "kur",
+              "lao",
+              "lat",
+              "lav",
+              "lit",
+              "ltz",
+              "mal",
+              "mar",
+              "mkd",
+              "mlt",
+              "mon",
+              "mri",
+              "msa",
+              "mya",
+              "nep",
+              "nld",
+              "nor",
+              "oci",
+              "ori",
+              "pan",
+              "pol",
+              "por",
+              "pus",
+              "que",
+              "ron",
+              "rus",
+              "san",
+              "sin",
+              "slk",
+              "slk_frak",
+              "slv",
+              "snd",
+              "spa",
+              "spa_old",
+              "sqi",
+              "srp",
+              "srp_latn",
+              "sun",
+              "swa",
+              "swe",
+              "syr",
+              "tam",
+              "tat",
+              "tel",
+              "tgk",
+              "tgl",
+              "tha",
+              "tir",
+              "ton",
+              "tur",
+              "uig",
+              "ukr",
+              "urd",
+              "uzb",
+              "uzb_cyrl",
+              "vie",
+              "yid",
+              "yor"
+            ]
+          },
+          "translate_mode": {
+            "type": "string",
+            "enum": ["layout", "text"],
+            "default": "layout",
+            "description": "- `layout`: the translated text is placed in the original document, keeping its layout. - `text`: only the translated text is returned, as a new plain PDF generated from the extracted text (images and links are not kept). Used by `translate`."
+          },
+          "files_organize": {
+            "type": "object",
+            "description": "Map of file identifiers to uploaded files: every key is an identifier of your choice (letters, digits, `_` and `-`; `blank` is reserved) and every value is the `server_filename` of a file of the task's `files`. A JSON-encoded string of the object is also accepted. Used by `organize`.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "type": "array",
+            "description": "Ordered list of the pages of the output PDF. A comma-separated string (e.g. `A:1-3,B:2#90`) is also accepted. Every item has the format `<identifier>:<pages>[#<rotation>]`: - `<identifier>`: a key of `files_organize`, or `blank` to insert a blank page. - `<pages>`: a single page (`3`) or a range (`1-5`) of that file. Only one page or range per item; use several items for non-consecutive pages. For `blank`, the size of the blank page as `<width>x<height>` (each value between 1 and 20000, e.g. `595x842` for A4 portrait). - `#<rotation>` (optional): rotation in degrees, a non-negative multiple of 90 (`90`, `180`, `270`...). Default `0`. Items with an identifier that is not in `files_organize` are ignored, but at least one valid item is required. Used by `organize`.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resize_mode": {
+            "type": "string",
+            "enum": ["pixels", "percentage"],
+            "default": "pixels",
+            "description": "Choose the resize mode. Accepted values: - `pixels`: the resize will be set using pixels. - `percentage`: the resize will be set as a percentage of the original image. Used by `resizeimage`."
+          },
+          "pixels_width": {
+            "type": "integer",
+            "description": "**Required if `resize_mode` is `pixels`.** The width in pixels of the resized image. Used by `resizeimage`."
+          },
+          "pixels_height": {
+            "type": "integer",
+            "description": "**Required if `resize_mode` is `pixels`.** The height in pixels of the resized image. Used by `resizeimage`."
+          },
+          "percentage": {
+            "type": "integer",
+            "description": "**Required if `resize_mode` is `percentage`.** The percentage value to resize. Used by `resizeimage`."
+          },
+          "maintain_ratio": {
+            "type": "boolean",
+            "default": true,
+            "description": "If set as true, resize will keep aspect ratio and images will not be distort. Used by `resizeimage`."
+          },
+          "no_enlarge_if_smaller": {
+            "type": "boolean",
+            "default": true,
+            "description": "Controls if the image can be gigger than the original on resize. Used by `resizeimage`."
+          },
+          "width": {
+            "type": "integer",
+            "description": "The width in pixels of the area to crop. Used by `cropimage`."
+          },
+          "height": {
+            "type": "integer",
+            "description": "The height in pixels of the area to crop. Used by `cropimage`."
+          },
+          "x": {
+            "type": "integer",
+            "description": "The horizontal point (pixels from the left edge) where the crop starts. Used by `cropimage`."
+          },
+          "y": {
+            "type": "integer",
+            "description": "The vertical point (pixels from the top edge) where the crop starts. Used by `cropimage`."
+          },
+          "multiplier": {
+            "type": "integer",
+            "enum": [2, 4],
+            "description": "Upscale multiplier. Accepted values: `2`, `4`. Used by `upscaleimage`."
+          },
+          "to": {
+            "type": "string",
+            "enum": ["jpg", "png", "gif", "gif_animation"],
+            "default": "jpg",
+            "description": "The format to convert to. Accepted values: `jpg`, `png`, `gif` (static) and `gif_animation` (one animated GIF made of all the task images). Used by `convertimage`."
+          },
+          "convert_to": {
+            "type": "string",
+            "enum": ["jpg", "png", "gif", "gif_animation"],
+            "default": "jpg",
+            "description": "Alias of `to`, with the same values. If both are sent, `to` is used. Used by `convertimage`."
+          },
+          "gif_time": {
+            "type": "integer",
+            "default": 50,
+            "description": "Only for `gif_animation`: time each image is shown, in hundredths of a second (`50` = 0.5 seconds). Used by `convertimage`."
+          },
+          "gif_loop": {
+            "type": "boolean",
+            "default": true,
+            "description": "Only for `gif_animation`: `true` loops the animation forever, `false` plays it once and stops at the end. Used by `convertimage`."
+          },
+          "high_res": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only for RAW camera files converted to `jpg`. By default the JPG preview embedded in the RAW file is extracted (fast, but it may be smaller than the full sensor resolution). If `true`, the full RAW data is decoded instead. Used by `convertimage`."
+          },
+          "extra_north": {
+            "type": "number",
+            "default": 0,
+            "description": "Only with `mode` `outside`. Height of the transparent band added **above** the image, as a percentage of the original image height (e.g. `20` adds 20%). Used by `watermarkimage`."
+          },
+          "extra_south": {
+            "type": "number",
+            "default": 0,
+            "description": "Only with `mode` `outside`. Height of the transparent band added **below** the image, as a percentage of the original image height. Used by `watermarkimage`."
+          },
+          "level": {
+            "type": "string",
+            "enum": ["low", "recommended", "high"],
+            "description": "Face detection sensitivity. Accepted values: `low`, `recommended`, `high` (more sensitive: detects more faces). The aliases `low detection`/`light`, `recommended detection` and `high detection`/`forced` are also accepted (case-insensitive). Used by `blurfaceimage`."
+          },
+          "face": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "The `server_filename` of the reference face image (mode `include`)."
+              },
+              {
+                "type": "object",
+                "required": ["server_filename"],
+                "properties": {
+                  "server_filename": {
+                    "type": "string",
+                    "description": "The `server_filename` of the reference face image."
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": ["include", "exclude"],
+                    "default": "include",
+                    "description": "`include` blurs only the faces that match the reference; `exclude` blurs all the faces except the matching ones."
+                  }
+                }
+              }
+            ],
+            "description": "Optional. Reference face image for face recognition, uploaded to the same task with the Upload resource. Send its `server_filename` as a string, or an object `{\"server_filename\": \"...\", \"mode\": \"include|exclude\"}` (`mode` defaults to `include`). If not set, every detected face is blurred. Used by `blurfaceimage`."
+          }
+        },
+        "required": ["server", "task", "tool", "files"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "download_filename": {
+            "type": "string"
+          },
+          "filesize": {
+            "type": "integer"
+          },
+          "output_filesize": {
+            "type": "integer"
+          },
+          "output_filenumber": {
+            "type": "integer"
+          },
+          "output_extensions": {
+            "type": "string",
+            "description": "JSON-encoded array of the output file extensions."
+          },
+          "timer": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "TaskStatus"
+          }
+        }
+      }
+    },
+    {
+      "id": "tasks.start",
+      "method": "GET",
+      "path": "/v1/start/{tool}",
+      "tag": "Start",
+      "summary": "Get Server & Task ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "enum": [
+              "compress",
+              "extract",
+              "htmlpdf",
+              "imagepdf",
+              "merge",
+              "officepdf",
+              "pagenumber",
+              "pdfa",
+              "pdfjpg",
+              "pdfocr",
+              "protect",
+              "repair",
+              "rotate",
+              "split",
+              "unlock",
+              "validatepdfa",
+              "watermark",
+              "editpdf",
+              "resizeimage",
+              "cropimage",
+              "compressimage",
+              "upscaleimage",
+              "removebackgroundimage",
+              "convertimage",
+              "watermarkimage",
+              "repairimage",
+              "rotateimage",
+              "organize",
+              "splitsmart",
+              "summarize",
+              "translate",
+              "pdfmarkdown",
+              "formsdetect",
+              "blurfaceimage",
+              "htmlimage",
+              "sign"
+            ],
+            "description": "The tool you want to access. PDF tools: `compress`, `extract`, `htmlpdf`, `imagepdf`, `merge`, `officepdf`, `organize`, `pagenumber`, `pdfa`, `pdfjpg`, `pdfocr`, `protect`, `repair`, `rotate`, `split`, `unlock`, `validatepdfa`, `editpdf`, `watermark`. AI PDF tools: `splitsmart`, `summarize`, `translate`, `pdfmarkdown`, `formsdetect`. Image tools: `blurfaceimage`, `compressimage`, `cropimage`, `convertimage`, `htmlimage`, `removebackgroundimage`, `repairimage`, `resizeimage`, `rotateimage`, `upscaleimage`, `watermarkimage`. Signature requests: `sign` (then files.upload and signatures.create on the assigned server).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["tool"]
+      },
+      "output": {
+        "type": "object",
+        "description": "Information about which server will be your assigned server and which Task ID to use.",
+        "properties": {
+          "server": {
+            "type": "string",
+            "description": "Assigned server for the task, to be used as `{server}` in the following requests."
+          },
+          "task": {
+            "type": "string",
+            "description": "Task ID."
+          },
+          "remaining_credits": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "tasks.startInRegion",
+      "method": "GET",
+      "path": "/v1/start/{tool}/{region}",
+      "tag": "Start",
+      "summary": "Get Server & Task ID in a region",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "enum": [
+              "compress",
+              "extract",
+              "htmlpdf",
+              "imagepdf",
+              "merge",
+              "officepdf",
+              "pagenumber",
+              "pdfa",
+              "pdfjpg",
+              "pdfocr",
+              "protect",
+              "repair",
+              "rotate",
+              "split",
+              "unlock",
+              "validatepdfa",
+              "watermark",
+              "editpdf",
+              "resizeimage",
+              "cropimage",
+              "compressimage",
+              "upscaleimage",
+              "removebackgroundimage",
+              "convertimage",
+              "watermarkimage",
+              "repairimage",
+              "rotateimage",
+              "organize",
+              "splitsmart",
+              "summarize",
+              "translate",
+              "pdfmarkdown",
+              "formsdetect",
+              "blurfaceimage",
+              "htmlimage",
+              "sign"
+            ],
+            "description": "The tool you want to access. PDF tools: `compress`, `extract`, `htmlpdf`, `imagepdf`, `merge`, `officepdf`, `organize`, `pagenumber`, `pdfa`, `pdfjpg`, `pdfocr`, `protect`, `repair`, `rotate`, `split`, `unlock`, `validatepdfa`, `editpdf`, `watermark`. AI PDF tools: `splitsmart`, `summarize`, `translate`, `pdfmarkdown`, `formsdetect`. Image tools: `blurfaceimage`, `compressimage`, `cropimage`, `convertimage`, `htmlimage`, `removebackgroundimage`, `repairimage`, `resizeimage`, `rotateimage`, `upscaleimage`, `watermarkimage`. Signature requests: `sign` (then files.upload and signatures.create on the assigned server).",
+            "x-corsair-in": "path"
+          },
+          "region": {
+            "type": "string",
+            "enum": ["eu", "us", "ca", "fr", "de", "pl", "in", "sg"],
+            "description": "Optional (when omitted, use `/v1/start/{tool}`). Accepted values: `null` (default), `eu`, `us`, `ca`, `fr`, `de`, `pl`, `in`, `sg`. The region / jurisdiction where the files will be uploaded and processed. Accepted regions: `eu` (Europe), `us` (United States), `ca` (Canada), `fr` (France), `de` (Germany), `pl` (Poland), `in` (India), `sg` (Singapore).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["tool", "region"]
+      },
+      "output": {
+        "type": "object",
+        "description": "Information about which server will be your assigned server and which Task ID to use.",
+        "properties": {
+          "server": {
+            "type": "string",
+            "description": "Assigned server for the task, to be used as `{server}` in the following requests."
+          },
+          "task": {
+            "type": "string",
+            "description": "Task ID."
+          },
+          "remaining_credits": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "webhooks.subscribe",
+      "method": "POST",
+      "path": "/v1/webhook/subscribe",
+      "tag": "Webhook subscriptions",
+      "summary": "Subscribe to an event",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Endpoint that will receive the events (HTTP POST, JSON body)."
+          },
+          "event_type": {
+            "type": "string",
+            "description": "Event to subscribe to.",
+            "enum": [
+              "task.completed",
+              "task.fail",
+              "signature.created",
+              "signature.completed",
+              "signature.declined",
+              "signature.expired",
+              "signature.void",
+              "signature.deleted",
+              "signature.about_expire",
+              "signature.signer.completed",
+              "signature.signer.need_email_fix",
+              "signature.signer.need_sms_fix",
+              "signature.validator.completed",
+              "signature.validator.need_email_fix",
+              "signature.validator.need_sms_fix"
+            ]
+          },
+          "event_name": {
+            "type": "string",
+            "description": "Name of the webhook, shown in your API dashboard."
+          }
+        },
+        "required": ["url", "event_type"]
+      }
+    },
+    {
+      "id": "webhooks.unsubscribe",
+      "method": "POST",
+      "path": "/v1/webhook/unsubscribe",
+      "tag": "Webhook subscriptions",
+      "summary": "Unsubscribe from an event",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Subscribed endpoint."
+          },
+          "event_type": {
+            "type": "string",
+            "description": "Event to unsubscribe from.",
+            "enum": [
+              "task.completed",
+              "task.fail",
+              "signature.created",
+              "signature.completed",
+              "signature.declined",
+              "signature.expired",
+              "signature.void",
+              "signature.deleted",
+              "signature.about_expire",
+              "signature.signer.completed",
+              "signature.signer.need_email_fix",
+              "signature.signer.need_sms_fix",
+              "signature.validator.completed",
+              "signature.validator.need_email_fix",
+              "signature.validator.need_sms_fix"
+            ]
+          }
+        },
+        "required": ["url", "event_type"]
+      }
+    }
+  ],
+  "definitions": {
+    "Signature": {
+      "description": "A signature request (response attributes of [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/{token_requester})).",
+      "type": "object",
+      "properties": {
+        "log": {
+          "type": "array",
+          "description": "Audit trail of the request, oldest first. Only returned by **Get Signature status** with `log=1`.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "description": "Event, for example `request`, `email_signed`, `email_opened`, `email_error`, `viewed`, `sms_sent`, `sms_code_success`, `sms_code_fail`, `completed`, `fixed_email`, `change_phone`, `request_voided`, `certify`."
+              },
+              "action_datetime": {
+                "type": "string",
+                "description": "Date and time of the event."
+              },
+              "who": {
+                "type": "string",
+                "description": "Who triggered the event (`requester`, `signer`, `system`...)."
+              },
+              "signer_id": {
+                "type": ["integer", "null"],
+                "description": "Receiver related to the event, if any."
+              },
+              "ip": {
+                "type": ["string", "null"],
+                "description": "IP address of the person who triggered the event, if available."
+              },
+              "browser": {
+                "type": ["string", "null"],
+                "description": "Browser (user agent) of the person who triggered the event, if available."
+              }
+            }
+          }
+        },
+        "completed_on": {
+          "type": ["string", "null"],
+          "description": "The date when this signature request was successfully signed by all of the signers. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel"
+        },
+        "created": {
+          "type": "string",
+          "description": "The date when this signature request was created. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email from which the signature request was sent. It should match your user's account."
+        },
+        "expires": {
+          "type": "string",
+          "description": "The date when this signature request is going to expire. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel"
+        },
+        "language": {
+          "type": "string",
+          "description": "The language from which the request was sent"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["multiple", "single"],
+          "description": "- `multiple`: Default and only available mode in the API. A signature request is created by a requester and sends it to one or more receivers. > **Note:** The request creator can be also a receiver - `single`: It is the type of signature where the creator is the only one signing. No other receiver participates in the process. It corresponds to the **Only me** signature mode on the website. The `create_signature` endpoint does not allow you to create this kind of signature process."
+        },
+        "name": {
+          "type": "string",
+          "description": "Signature request creator's name. It should match your user's account."
+        },
+        "notes": {
+          "type": ["string", "null"],
+          "description": "It contains the reasons why a signature was declined by a receiver"
+        },
+        "signer_reminder_days_cycle": {
+          "type": "integer",
+          "description": "The number of days between each email remainder."
+        },
+        "subject_signer": {
+          "type": ["string", "null"],
+          "description": "Custom subject of the initial email sent to each receiver."
+        },
+        "message_signer": {
+          "type": ["string", "null"],
+          "description": "Custom body message of the initial email sent to each receiver."
+        },
+        "token_requester": {
+          "type": "string",
+          "description": "It is the internal identifier of the signature. You have to use it in subsequent requests to perform actions on an already created signature request. > **Note:** We encourage not to share this ID outside from your systems of your company"
+        },
+        "uuid": {
+          "type": "string",
+          "description": "This is a public identifier of the signature."
+        },
+        "expiring": {
+          "type": "boolean",
+          "description": "If true, the request is about to expire: less than 2 days left when the request lifetime (from creation to expiration) is under 16 days, or less than 4 days left when it is 16 days or more."
+        },
+        "expired": {
+          "type": "boolean",
+          "description": "If true, the request has already expired."
+        },
+        "files": {
+          "type": "array",
+          "description": "An array of the files used on that signature.",
+          "items": {
+            "description": "A file used on a signature request.",
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "pages": {
+                "type": "integer"
+              },
+              "filesize": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "signers": {
+          "type": "array",
+          "description": "An array of the receivers of the signature request.",
+          "items": {
+            "$ref": "SignatureReceiver"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "sent",
+            "completed",
+            "declined",
+            "expired",
+            "void",
+            "deleted"
+          ],
+          "description": "It can be one of the following: - `draft`: Signature request was created and is being built in order to send the emails to the receivers. - `sent`: All emails were sent to all of the receivers of the signature. - `completed`: Every receiver has finished the process and no further actions are needed. - `declined`: Either a `signer` or a `validator` rejected the signature request. - `expired`: The signature has expired. - `void`: The requester canceled the signature request process before it was completed. - `deleted`: The signature request is completed but it was deleted afterwards."
+        },
+        "certified": {
+          "type": "boolean",
+          "description": "It is true if the request is a Digital Signature. > **Note:** All requests created through the API are Digital Signatures"
+        },
+        "verify_enabled": {
+          "type": "boolean",
+          "description": "- `false` = No QR code is added on the audit trail. - `true` = It adds a QR code on the audit trail from where you can visualize the documents and dowload them (both the original and signed)."
+        },
+        "lock_order": {
+          "type": "boolean",
+          "description": "- `false` = allows signers to sign in any order at any time. - `true` = if set to true, for a signer to be able to sign, it is necessary that the one that is before them sign first. Until then, it must wait."
+        },
+        "signer_reminders": {
+          "type": "boolean",
+          "description": "- `false` = No email reminders will be sent to any receivers. - `true` = Email reminders are sent periodically to the receivers."
+        },
+        "uuid_visible": {
+          "type": "boolean",
+          "description": "- `false` = UUID is not shown at the bottom of each signature element. - `true` = UUID is shown at the bottom of each signature element."
+        },
+        "about_to_expire_reminder": {
+          "type": "boolean"
+        },
+        "disable_notifications": {
+          "type": ["null", "boolean"]
+        },
+        "subject_cc": {
+          "type": ["string", "null"]
+        },
+        "timezone": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "SignatureReceiver": {
+      "description": "A receiver of a signature request (response attributes of [Get Receiver info](#tag/signature-receivers/GET/v1/signature/receiver/info/{receiver_token_requester})).",
+      "type": "object",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "description": "This is a public identifier of the signature."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the receiver."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email of the receiver."
+        },
+        "phone": {
+          "type": ["string", "null"],
+          "description": "Phone of the receiver"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["signer", "validator", "witness"],
+          "description": "- `signer`: The signer is a receiver type that can reject or sign a document. - `validator`: The validator is a receiver type that has ability to validate a document. This receiver type is commonly used to either validate the content of a document or the signing process once it is completed. The validator can validate or reject a document. - `witness`: The witness is a receiver type that receives a copy of the original document and the completely signed one as well. This type is used if someone must only receive and view the document but they don't need to take any action on it."
+        },
+        "token_requester": {
+          "type": "string",
+          "description": "It is the internal identifier of the receiver > **Note:** We encourage not to share this ID outside from your systems of your company"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "sent",
+            "viewed",
+            "signed",
+            "declined",
+            "validated",
+            "nonvalidated",
+            "error"
+          ],
+          "description": "- `waiting`: The receiver is waiting to receive the initial email. - `sent`: The initial email has been successfully sent to the receiver's email provider. - `viewed`: The receiver has viewed the documents - `signed`: The signer has signed the documents. - `declined`: The signer declined the request. - `validated`: The validator has successfully validated the request. - `nonvalidated`: The validator has rejected the request. - `error`: There was an error and further investigation on our side."
+        },
+        "access_code": {
+          "type": "boolean",
+          "description": "`true` if the receiver must provide an access code in order to view the document(s). `false` otherwise."
+        },
+        "force_signature_type": {
+          "type": "string",
+          "enum": ["all", "text", "sign", "image"],
+          "description": "- `all` : The signer can choose the preferred signature adoption. - `text` : The signer must sign with a pre-defined font. - `sign` : The signer must sign drawning a signature. - `image` : The signer must sign by uploading a signature."
+        },
+        "notes": {
+          "type": ["string", "null"],
+          "description": "Reject reason if `signer` or `validator` rejected the request."
+        },
+        "phone_access_code": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TaskInfo": {
+      "type": "object",
+      "description": "Information about a task and the metadata related of its uploaded and result files. The legacy reference does not list the fields of this object.",
+      "additionalProperties": true,
+      "properties": {
+        "status": {
+          "$ref": "TaskStatus"
+        }
+      }
+    },
+    "TaskStatus": {
+      "type": "string",
+      "description": "| Status | Meaning | |---|---| | **TaskWaiting** | Files for the task have been uploaded but processing order has not been received yet | | **TaskProcessing** | The task is currently processing files. | | **TaskSuccess** | The task has already been processed successfully. | | **TaskSuccessWithWarnings** | The task has already been processed successfully with warnings. | | **TaskError** | The task has been processed unsuccessfully. | | **TaskDeleted** | The task has already been deleted. | | **TaskNotFound** | Task not found. |",
+      "enum": [
+        "TaskWaiting",
+        "TaskProcessing",
+        "TaskSuccess",
+        "TaskSuccessWithWarnings",
+        "TaskError",
+        "TaskDeleted",
+        "TaskNotFound"
+      ]
+    }
+  }
+}
