@@ -8,7 +8,11 @@ Use **Zoho Analytics** through Corsair: one client, typed API calls, and incomin
 
 Use organizations.list to find an organization ID. Supply organization_id on operations that require the ZANALYTICS-ORGID header. CONFIG is sent as JSON in the query or form field specified by the operation.
 
-Zoho Analytics can send an alert as a webhook with a custom HTTP header. Set X-Corsair-Analytics-Webhook-Id to a unique alert ID and link it to your Corsair tenant with link type webhook_id. Set X-Corsair-Analytics-Secret to the secret stored as webhook_signature on that account. Configure a JSON body with the alert fields you need. Corsair verifies the configured secret and returns the full payload.
+To receive alerts, connect the Zoho Analytics account first. Save the webhook secret with `corsair.withTenant(tenantId, { accounts: { zohoanalytics: accountRef } }).zohoanalytics.keys.set_webhook_signature(secret)`. In a single-account tenant, the account selector can be omitted.
+
+Register the alert ID with `setWebhookTenantLink` from `corsair`. Pass the SDK database and encryption key, plugin ID `zohoanalytics`, tenant ID, linked account ID, and `link: { linkType: 'webhook_id', externalId: alertId }`. In Zoho's webhook, send that ID as `X-Corsair-Analytics-Webhook-Id` and the stored value as `X-Corsair-Analytics-Secret`. Choose the JSON alert fields you want Corsair to return.
+
+When reordering columns, pass every non-system column ID for the table, in the requested order.
 
 **What you get:**
 

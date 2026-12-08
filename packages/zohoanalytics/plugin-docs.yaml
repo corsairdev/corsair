@@ -8,7 +8,12 @@ recommendedAuth: oauth_2
 overviewNote: |
   Use organizations.list to find an organization ID. Supply organization_id on operations that require the ZANALYTICS-ORGID header. CONFIG is sent as JSON in the query or form field specified by the operation.
 
-  Zoho Analytics can send an alert as a webhook with a custom HTTP header. Set X-Corsair-Analytics-Webhook-Id to a unique alert ID and link it to your Corsair tenant with link type webhook_id. Set X-Corsair-Analytics-Secret to the secret stored as webhook_signature on that account. Configure a JSON body with the alert fields you need. Corsair verifies the configured secret and returns the full payload.
+  To receive alerts, connect the Zoho Analytics account first. Save the webhook secret with `corsair.withTenant(tenantId, { accounts: { zohoanalytics: accountRef } }).zohoanalytics.keys.set_webhook_signature(secret)`. In a single-account tenant, the account selector can be omitted.
+
+  Register the alert ID with `setWebhookTenantLink` from `corsair`. Pass the SDK database and encryption key, plugin ID `zohoanalytics`, tenant ID, linked account ID, and `link: { linkType: 'webhook_id', externalId: alertId }`. In Zoho's webhook, send that ID as `X-Corsair-Analytics-Webhook-Id` and the stored value as `X-Corsair-Analytics-Secret`. Choose the JSON alert fields you want Corsair to return.
+
+  When reordering columns, pass every non-system column ID for the table, in the requested order.
+
 examples:
   read:
     path: organizations.list
@@ -86,7 +91,7 @@ apiExamples:
   columns.hide:
     args: {"workspace_id": "35130000001055707", "view_id": "35130000001055707", "CONFIG": {"columnIds": ["3888833000000114027"]}, "organization_id": "55522777"}
   columns.reorder:
-    args: {"workspace_id": "35130000001055707", "view_id": "35130000001055707", "CONFIG": {"columns": ["Zylker Orders"]}, "organization_id": "55522777"}
+    args: {"workspace_id": "35130000001055707", "view_id": "35130000001055707", "CONFIG": {"columns": ["3888833000000114027", "3888833000000114029"]}, "organization_id": "55522777"}
   columns.show:
     args: {"workspace_id": "35130000001055707", "view_id": "35130000001055707", "CONFIG": {"columnIds": ["3888833000000114027"]}, "organization_id": "55522777"}
   columns.sortDataBy:
@@ -104,7 +109,7 @@ apiExamples:
   connections.updateDatasource:
     args: {"workspace_id": "35130000001055707", "datasource_id": "3888833000000114027", "CONFIG": {"serviceName": "AMAZON RDS", "hostName": "Zylker Orders", "userName": "jason18"}, "organization_id": "55522777"}
   dashboards.create:
-    args: {"workspace_id": "35130000001055707", "CONFIG": {"displayName": "Zylker Orders", "layout": "Zylker Orders"}, "organization_id": "55522777"}
+    args: {"workspace_id": "35130000001055707", "CONFIG": {"displayName": "Zylker Orders", "layout": "{\"1\":{\"type\":\"TITLE\",\"width\":80,\"height\":3,\"left\":0,\"top\":0,\"content\":\"Quarterly orders\"}}"}, "organization_id": "55522777"}
   dashboards.getMetadata:
     args: {"workspace_id": "35130000001055707", "dashboard_id": "3888833000000114027", "organization_id": "55522777"}
   dashboards.update:
@@ -206,7 +211,7 @@ apiExamples:
   imports.importDataNewTable:
     args: {"workspace_id": "35130000001055707", "CONFIG": {}, "organization_id": "55522777"}
   linkedWorkspaces.create:
-    args: {"workspace_id": "35130000001055707", "CONFIG": {"scope": "Zylker Orders"}, "organization_id": "55522777"}
+    args: {"workspace_id": "35130000001055707", "CONFIG": {"scope": "SELECTED", "clients": [{"sandboxId": 137687000012345008, "scope": "ALL"}]}, "organization_id": "55522777"}
   linkedWorkspaces.getLinkableWorkspaces:
     args: {"workspace_id": "35130000001055707", "organization_id": "55522777"}
   linkedWorkspaces.getSyncDetails:
@@ -220,7 +225,7 @@ apiExamples:
   linkedWorkspaces.linkWorkspaces:
     args: {"workspace_id": "35130000001055707", "CONFIG": {"clients": [{}]}, "organization_id": "55522777"}
   linkedWorkspaces.unlinkWorkspaces:
-    args: {"workspace_id": "35130000001055707", "CONFIG": {"scope": "Zylker Orders"}, "organization_id": "55522777"}
+    args: {"workspace_id": "35130000001055707", "CONFIG": {"scope": "SELECTED", "sandboxIds": ["137687000012345001"]}, "organization_id": "55522777"}
   lookups.create:
     args: {"workspace_id": "35130000001055707", "view_id": "35130000001055707", "column_id": "3888833000000114027", "CONFIG": {"referenceViewId": 1, "referenceColumnId": 1}, "organization_id": "55522777"}
   lookups.delete:
