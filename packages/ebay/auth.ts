@@ -41,6 +41,10 @@ export type EbayAuthOptions = {
 	webhookSecret?: string;
 	notificationClientId?: string;
 	notificationClientSecret?: string;
+	/** Supplies app credentials for this tenant when no OAuth credentials are stored. */
+	getNotificationCredentials?: (
+		tenantId: string,
+	) => Promise<{ clientId: string; clientSecret: string } | undefined>;
 };
 
 const tenantOrigins: Readonly<Partial<Record<string, EbayAuthOptions>>> = {
@@ -73,6 +77,25 @@ export async function resolveEbayConnection(
 	if (!Object.hasOwn(tenantOrigins, origin) || !connection)
 		throw new Error('Use a documented eBay API origin');
 	return connection;
+}
+
+export async function getEbayWebhookToken(ctx: {
+	tenantId?: string;
+	options: Pick<EbayAuthOptions, 'webhookSecret'>;
+	keys?: { get_webhook_signature?: () => Promise<string | null | undefined> };
+}): Promise<string | undefined> {
+	const configured =
+		(ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.webhookSecret
+			: undefined;
+	if (configured?.trim()) return configured;
+	return (
+		(await ctx.keys?.get_webhook_signature?.().catch((error: unknown) => {
+			if (error instanceof Error && /no dek found/i.test(error.message))
+				return undefined;
+			throw error;
+		})) ?? undefined
+	);
 }
 
 export function ebayOAuth(options: EbayAuthOptions): OAuthConfig {
@@ -108,7 +131,7 @@ export async function getEbayApplicationToken(
 	const connection = await resolveEbayConnection(ctx);
 	const provided =
 		connection.notificationClientId && connection.notificationClientSecret;
-	const credentials = provided
+	let credentials = provided
 		? {
 				client_id: connection.notificationClientId,
 				client_secret: connection.notificationClientSecret,
@@ -119,6 +142,16 @@ export async function getEbayApplicationToken(
 						.get_integration_credentials as () => Promise<OAuth2IntegrationCredentials>
 				)()
 			: {};
+	if (!credentials.client_id || !credentials.client_secret) {
+		const configured = await ctx.options.getNotificationCredentials?.(
+			ctx.tenantId ?? 'default',
+		);
+		if (configured)
+			credentials = {
+				client_id: configured.clientId,
+				client_secret: configured.clientSecret,
+			};
+	}
 	if (!credentials.client_id || !credentials.client_secret) {
 		throw new Error(
 			'Configure eBay application credentials for notification verification',

@@ -16,6 +16,7 @@ import {
 	ebayAccountFields,
 	ebayOAuth,
 	getEbayApplicationToken,
+	getEbayWebhookToken,
 	resolveEbayConnection,
 	resolveEbaySellerLink,
 } from './auth';
@@ -147,16 +148,12 @@ export function ebay<const T extends EbayPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: EbayKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
-			if (source === 'webhook') {
-				return (
-					(isDefaultTenant ? options.webhookSecret?.trim() : undefined) ||
-					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ||
-					''
-				);
-			}
+			if (source === 'webhook')
+				return (await getEbayWebhookToken({ ...ctx, options })) ?? '';
 			if (
 				ctx.meteredOperationId === 'destination.create' &&
 				(ctx.authType === 'oauth_2' ||
+					options.getNotificationCredentials ||
 					(isDefaultTenant &&
 						options.notificationClientId &&
 						options.notificationClientSecret))

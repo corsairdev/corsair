@@ -13,9 +13,12 @@ const endpoint =
 afterEach(() => jest.restoreAllMocks());
 
 it('answers the endpoint challenge using the exact destination URL', async () => {
-	const options = { notificationEndpoint: endpoint };
+	const options = {
+		notificationEndpoint: endpoint,
+		webhookSecret: 'destination-signature-fixture',
+	};
 	const ctx = {
-		key: 'sample-verification-token-fixture',
+		key: options.webhookSecret,
 		options,
 	} as EbayContext;
 	const query = {
@@ -41,7 +44,7 @@ it('answers the endpoint challenge using the exact destination URL', async () =>
 	});
 	const hubContext = {
 		options,
-		keys: { get_webhook_signature: async () => ctx.key },
+		keys: { get_webhook_signature: async () => 'different-stored-fixture' },
 	} as unknown as EbayContext;
 	const verified = await ebayWebhooks.notifications.verifyEndpoint.handler(
 		hubContext,
@@ -59,77 +62,90 @@ it('answers the endpoint challenge using the exact destination URL', async () =>
 	expect(verified?.statusCode ?? 200).toBe(200);
 });
 
-it('looks up the eBay verification key and rejects any altered notification bytes', async () => {
-	const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-	const identity = { userId: 'test-ebay-user' };
-	const payload = {
-		metadata: { topic: 'MARKETPLACE_ACCOUNT_DELETION' },
-		notification: { notificationId: 'delivery123', data: identity },
-	};
-	const rawBody = JSON.stringify(payload);
-	const signed = sign('sha1', Buffer.from(rawBody), pair.privateKey).toString(
-		'base64',
-	);
-	const headers = {
-		'X-EBAY-SIGNATURE': Buffer.from(
-			JSON.stringify({
-				kid: 'key-fixture-1',
-				alg: 'ecdsa',
-				digest: 'SHA1',
-				signature: signed,
-			}),
-		).toString('base64'),
-	};
-	const ctx = {
-		key: '',
-		options: {
-			sandbox: true,
-			notificationClientId: 'fixture-app',
-			notificationClientSecret: 'fixture-app-secret',
-		},
-	} as EbayContext;
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json({ access_token: 'fixture-application-token' }),
-		)
-		.mockResolvedValueOnce(
-			Response.json({
-				key: String(
-					pair.publicKey.export({ type: 'spki', format: 'pem' }),
-				).replace(/\n/g, ''),
-			}),
+it.each(['default', 'sandbox-seller'])(
+	'looks up the %s notification key on a cold cache and rejects altered bytes',
+	async (tenantId) => {
+		const kid = `notices-${tenantId}`;
+		const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+		const identity = { userId: 'test-ebay-user' };
+		const payload = {
+			metadata: { topic: 'MARKETPLACE_ACCOUNT_DELETION' },
+			notification: { notificationId: 'delivery123', data: identity },
+		};
+		const rawBody = JSON.stringify(payload);
+		const signed = sign('sha1', Buffer.from(rawBody), pair.privateKey).toString(
+			'base64',
 		);
-	expect(matchEbayTenantWebhook({ body: rawBody, headers })).toEqual({
-		linkType: 'ebay_user_id',
-		externalId: 'test-ebay-user',
-	});
-	await expect(
-		ebayWebhooks.notifications.receive.handler(ctx, {
-			headers,
-			payload,
-			rawBody,
-		}),
-	).resolves.toEqual({ success: true, statusCode: 204, data: payload });
-	await expect(
-		ebayWebhooks.notifications.receive.handler({} as EbayContext, {
-			hubVerified: true,
-			headers: {},
-			payload,
-		}),
-	).resolves.toEqual({ success: true, statusCode: 204, data: payload });
-	expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
-		'https://api.sandbox.ebay.com/identity/v1/oauth2/token',
-		'https://api.sandbox.ebay.com/commerce/notification/v1/public_key/key-fixture-1',
-	]);
-	await expect(
-		ebayWebhooks.notifications.receive.handler(ctx, {
-			headers,
-			payload,
-			rawBody: rawBody + ' ',
-		}),
-	).resolves.toMatchObject({ success: false, statusCode: 412 });
-});
+		const headers = {
+			'X-EBAY-SIGNATURE': Buffer.from(
+				JSON.stringify({
+					kid,
+					alg: 'ecdsa',
+					digest: 'SHA1',
+					signature: signed,
+				}),
+			).toString('base64'),
+		};
+		const ctx = {
+			key: '',
+			tenantId,
+			keys: { get_api_domain: async () => 'https://api.sandbox.ebay.com' },
+			options: {
+				sandbox: true,
+				notificationClientId: 'fixture-app',
+				notificationClientSecret: 'fixture-app-secret',
+				getNotificationCredentials: async (id: string) =>
+					id === 'sandbox-seller'
+						? {
+								clientId: 'tenant-app',
+								clientSecret: 'tenant-app-secret-fixture',
+							}
+						: undefined,
+			},
+		} as EbayContext;
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ access_token: 'fixture-application-token' }),
+			)
+			.mockResolvedValueOnce(
+				Response.json({
+					key: String(
+						pair.publicKey.export({ type: 'spki', format: 'pem' }),
+					).replace(/\n/g, ''),
+				}),
+			);
+		expect(matchEbayTenantWebhook({ body: rawBody, headers })).toEqual({
+			linkType: 'ebay_user_id',
+			externalId: 'test-ebay-user',
+		});
+		await expect(
+			ebayWebhooks.notifications.receive.handler(ctx, {
+				headers,
+				payload,
+				rawBody,
+			}),
+		).resolves.toEqual({ success: true, statusCode: 204, data: payload });
+		await expect(
+			ebayWebhooks.notifications.receive.handler({} as EbayContext, {
+				hubVerified: true,
+				headers: {},
+				payload,
+			}),
+		).resolves.toEqual({ success: true, statusCode: 204, data: payload });
+		expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
+			'https://api.sandbox.ebay.com/identity/v1/oauth2/token',
+			`https://api.sandbox.ebay.com/commerce/notification/v1/public_key/${kid}`,
+		]);
+		await expect(
+			ebayWebhooks.notifications.receive.handler(ctx, {
+				headers,
+				payload,
+				rawBody: rawBody + ' ',
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 412 });
+	},
+);
 
 it('uses the application grant for destination creation on a seller connection', async () => {
 	const plugin = ebay<EbayPluginOptions>({

@@ -5,8 +5,11 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
-import { getEbayApplicationToken, resolveEbayTarget } from '../auth';
-import { tryGetStoredKey } from '../client';
+import {
+	getEbayApplicationToken,
+	getEbayWebhookToken,
+	resolveEbayTarget,
+} from '../auth';
 import type { EbayContext } from '../index';
 
 const bodySchema = z.looseObject({
@@ -178,7 +181,7 @@ const verifyEndpoint: CorsairWebhook<
 		const verificationToken =
 			ctx.key ||
 			(request.hubVerified === true
-				? await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())
+				? await getEbayWebhookToken(ctx)
 				: undefined);
 		if (!value || !endpoint || !verificationToken) {
 			return {
