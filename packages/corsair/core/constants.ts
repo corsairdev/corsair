@@ -473,6 +473,7 @@ export const BaseProviders = [
 	'kernel',
 	'keyword',
 	'kibana',
+	'kick',
 	'kickbox',
 	'kit',
 	'klaviyo',
@@ -1410,6 +1411,7 @@ export const ProviderDisplayNames = {
 	kernel: 'Kernel',
 	keyword: 'Keyword',
 	kibana: 'Kibana',
+	kick: 'Kick',
 	kickbox: 'Kickbox',
 	kit: 'Kit',
 	klaviyo: 'Klaviyo',
@@ -2354,6 +2356,7 @@ export type AllProviders =
 	| 'kernel'
 	| 'keyword'
 	| 'kibana'
+	| 'kick'
 	| 'kickbox'
 	| 'kit'
 	| 'klaviyo'
