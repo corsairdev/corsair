@@ -1224,7 +1224,8 @@ export const pinterestEndpointMeta = {
 			'Update advertiser defined event names or mappings for the given ad account.',
 	},
 	'assetGroups.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Create a new asset group with the specified parameters. - An asset group is a custom group of assets based on how you would like to manage your accounts.',
 	},
@@ -1235,7 +1236,8 @@ export const pinterestEndpointMeta = {
 			'Deletes several asset groups of a business (`asset_groups_to_delete`, a list of ids) and returns the deleted ids plus an exception for each id that failed.',
 	},
 	'assetGroups.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Update a batch of asset groups with the specified parameters.',
 	},
@@ -1790,12 +1792,14 @@ export const pinterestEndpointMeta = {
 			'The Pinterest API offers advertisers a way to send Pinterest their conversion information (including web conversions, in-app conversions, or even offline conversions) based on their `ad_account_id`. The request body should be a JSON object. - This endpoint requires an `access_token` be generated through Ads Manager. Review the Conversions Guide for more details. (Note that the authorization header required is `Authorization: Bearer `).',
 	},
 	'customerLists.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Create a customer list from your records (hashed or plain-text email addresses, or hashed MAIDs or IDFAs). A customer list is one of the four types of Pinterest audiences: for more information, see Audience targeting or the Audiences section of the ads management guide. Please review our requirements for what type of information is allowed when uploading a customer list.',
 	},
 	'customerLists.createUpload': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Create a customer list upload request for multipart S3 upload. Note: Each part must be at least 5mb; however the last part can be any size greater than 0. Clients with smaller files can request a single part count. This minimal part size restriction is defined by the AWS S3 API. Please review the update customer list endpoint documentation for additional information.',
 	},

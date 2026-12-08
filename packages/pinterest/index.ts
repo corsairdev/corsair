@@ -121,23 +121,45 @@ export type InternalPinterestPlugin =
 export type ExternalPinterestPlugin<T extends PinterestPluginOptions> =
 	BasePinterestPlugin<T>;
 
-/** The auth type the factory picks: the one passed, `api_key` when a `key` is passed, otherwise {@link defaultAuthType}. */
+/**
+ * The auth type a `key` option picks: `api_key` for a non-empty key, the
+ * default for an empty one, and either for a key typed only as `string`.
+ */
+type PinterestKeyAuthType<T> = T extends { key: infer Key }
+	? Key extends ''
+		? typeof defaultAuthType
+		: string extends Key
+			? 'api_key' | typeof defaultAuthType
+			: Key extends string
+				? 'api_key'
+				: typeof defaultAuthType
+	: typeof defaultAuthType;
+
+/**
+ * The auth type the factory picks: the one passed, `api_key` when a non-empty
+ * `key` is passed, otherwise {@link defaultAuthType}. An `authType` that may be
+ * left out keeps both of its outcomes; one no narrower than the options type
+ * (nothing passed, or an explicit `undefined`) counts as unset.
+ */
 export type PinterestAuthTypeFor<T extends PinterestPluginOptions> = T extends {
 	authType: infer Chosen extends NonNullable<
 		PinterestPluginOptions['authType']
 	>;
 }
 	? Chosen
-	: T extends { key: string }
-		? 'api_key'
-		: typeof defaultAuthType;
+	: PinterestPluginOptions['authType'] extends T['authType']
+		? PinterestKeyAuthType<T>
+		: NonNullable<T['authType']> | PinterestKeyAuthType<T>;
 
 export function pinterest<const T extends PinterestPluginOptions>(
 	// Safe: every PinterestPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: PinterestPluginOptions & T = {} as PinterestPluginOptions &
 		T,
-): ExternalPinterestPlugin<T & { authType: PinterestAuthTypeFor<T> }> {
-	// The runtime choice below is the one PinterestAuthTypeFor<T> names.
+): ExternalPinterestPlugin<
+	Omit<T, 'authType'> & { authType: PinterestAuthTypeFor<T> }
+> {
+	// The runtime choice below is the one PinterestAuthTypeFor<T> names; the
+	// picked type replaces the passed `authType` rather than intersecting it.
 	const options = {
 		...incomingOptions,
 		authType:

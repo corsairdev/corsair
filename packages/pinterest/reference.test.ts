@@ -402,6 +402,25 @@ it('masks an email address Pinterest quotes from a list of several', async () =>
 	expect(JSON.stringify(failure.body)).not.toContain('jordan.lee');
 });
 
+it('replaces an oversized error value whole, without scanning it', async () => {
+	// A long run of address characters with no address in it: scanned once.
+	const long = `${'a'.repeat(32_000)}!`;
+	global.fetch = jest.fn(async () =>
+		Response.json(
+			{ code: 1, message: 'Invalid parameters', details: long },
+			{ status: 400 },
+		),
+	);
+	const started = Date.now();
+	const failure = (await api()
+		.boards.list({})
+		.catch((cause: unknown) => cause)) as ApiError;
+	expect(Date.now() - started).toBeLessThan(1_000);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect((failure.body as { details?: string }).details).toBe('[REDACTED]');
+	expect(failure.message).toContain('Invalid parameters');
+});
+
 it('returns the lead form question type names Pinterest sends', async () => {
 	const names = ['FIRST_NAME', 'LAST_NAME', 'EMAIL', 'PHONE_NUMBER'];
 	global.fetch = jest.fn(async (input) => {

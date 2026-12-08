@@ -139,4 +139,24 @@ describe('pinterest auth type', () => {
 		}).options?.authType;
 		expect(chosen).toBe('oauth_2');
 	});
+
+	it('types an empty key, an optional authType and an unset one as the factory picks them', () => {
+		const empty: 'oauth_2' | undefined = pinterest({ key: '' }).options
+			?.authType;
+		expect(empty).toBe('oauth_2');
+		const unset: 'oauth_2' | undefined = pinterest({
+			authType: undefined,
+		}).options?.authType;
+		expect(unset).toBe('oauth_2');
+		const loose: { key: string; authType?: 'oauth_2' } = {
+			key: 'k3y-for-tests',
+			authType: 'oauth_2',
+		};
+		const plugin = pinterest(loose);
+		const picked: 'api_key' | 'oauth_2' | undefined = plugin.options?.authType;
+		expect(picked).toBe('oauth_2');
+		// Reading a field fails type-checking if the options collapsed to `never`.
+		const key: string | undefined = plugin.options?.key;
+		expect(key).toBe('k3y-for-tests');
+	});
 });
