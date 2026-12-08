@@ -6,7 +6,7 @@ description: "Shorten and manage Bitly links, custom back-halves, QR codes, camp
 
 Use **Bitly** through Corsair: one client, typed API calls.
 
-Covers the Bitly API v4 for the user who connects: short links (shorten, create with a title, tags and deeplinks, update, expand, archive), custom back-halves, link clicks and engagements by country, city, device and referrer, QR codes (create, update, image, scans), campaigns and channels, groups with their preferences, tags and usage, organizations with shorten counts and plan limits, custom domains (add, settings, DNS records) and registering a new domain, Bitly Sites (Link-in-bio pages: blocks, appearance, templates, publishing, metrics), bulk uploads, and webhooks. Most routes take a `group_guid`: `user.get` returns the user's `default_group_guid`, and `groups.list` lists the others. A bitlink id is the short link without its scheme, such as `bit.ly/12a4b6c`. Connect with your own Bitly OAuth app (`oauth_2`, the default): Bitly has no scopes, and its tokens act as the user who signed in and don't expire. Or pass an access token from Bitly's API settings as `api_key`. Bitly limits API calls per hour, per minute (a tenth of the hourly limit) and per month: a 429 `RATE_LIMIT_EXCEEDED` clears after a minute or an hour and `API_USAGE_LIMIT_EXCEEDED` means the month's calls are spent, so neither is retried. Plans also cap the links, custom back-halves and QR codes created each month (`organizations.getPlanLimits`, `user.getPlatformLimits`). Inbound webhook events aren't handled: Bitly signs nothing, and a receiver authenticates deliveries with its own key in the callback URL, basic auth, or its own OAuth server.
+Covers the Bitly API v4 for the user who connects: short links (shorten, create with a title, tags and deeplinks, update, expand, archive), custom back-halves, link clicks and engagements by country, city, device and referrer, QR codes (create, update, image, scans), campaigns and channels, groups with their preferences, tags and usage, organizations with shorten counts and plan limits, custom domains (add, settings, DNS records) and registering a new domain, Bitly Sites (Link-in-bio pages: blocks, appearance, templates, publishing, metrics), bulk uploads, and webhooks. Most routes take a `group_guid`: `user.get` returns the user's `default_group_guid`, and `groups.list` lists the others. A bitlink id is the short link without its scheme, such as `bit.ly/12a4b6c`. Connect with an access token from Bitly's API settings (`api_key`, the default), or with your own Bitly OAuth app (`oauth_2`): Bitly has no scopes, and its tokens act as the user who signed in and don't expire. Many metrics routes (clicks, scans, engagements, top links), campaigns and webhooks need a paid plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`, and each such operation says so. Bitly limits API calls per hour, per minute (a tenth of the hourly limit) and per month: a 429 `RATE_LIMIT_EXCEEDED` clears after a minute or an hour and `API_USAGE_LIMIT_EXCEEDED` means the month's calls are spent, so neither is retried. Plans also cap the links, custom back-halves and QR codes created each month (`organizations.getPlanLimits`, `user.getPlatformLimits`). Inbound webhook events aren't handled: Bitly signs nothing, and a receiver authenticates deliveries with its own key in the callback URL, basic auth, or its own OAuth server.
 
 **What you get:**
 
@@ -64,28 +64,28 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="OAuth 2.0 (Recommended)">
+<Tab title="API Key (Recommended)">
 
-Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Bitly OAuth app.
+Store the Bitly API key before the first call: `pnpm corsair setup --plugin=bitly --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
 ```ts
 bitly()
 ```
 
-More: [OAuth 2.0](/concepts/oauth)
+More: [API Key](/concepts/api-key)
 
 </Tab>
-<Tab title="API Key">
+<Tab title="OAuth 2.0">
 
-Store the Bitly API key before the first call: `pnpm corsair setup --plugin=bitly --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Bitly OAuth app.
 
 ```ts
 bitly({
-	authType: 'api_key',
+	authType: 'oauth_2',
 })
 ```
 
-More: [API Key](/concepts/api-key)
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>

@@ -37,7 +37,7 @@ describe('bitly plugin', () => {
 		const ids = bitlyOperations.map((o) => o.id).sort();
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
-		expect(plugin.options?.authType).toBe('oauth_2');
+		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({ api_key: {}, oauth_2: {} });
 	});
 
@@ -131,8 +131,8 @@ describe('bitly auth type', () => {
 		const withKey: 'api_key' | undefined = bitly({ key: 'k3y-for-tests' })
 			.options?.authType;
 		expect(withKey).toBe('api_key');
-		const byDefault: 'oauth_2' | undefined = bitly().options?.authType;
-		expect(byDefault).toBe('oauth_2');
+		const byDefault: 'api_key' | undefined = bitly().options?.authType;
+		expect(byDefault).toBe('api_key');
 		const chosen: 'oauth_2' | undefined = bitly({
 			key: 'k3y-for-tests',
 			authType: 'oauth_2',
@@ -141,12 +141,12 @@ describe('bitly auth type', () => {
 	});
 
 	it('types an empty key, an optional authType and an unset one as the factory picks them', () => {
-		const empty: 'oauth_2' | undefined = bitly({ key: '' }).options?.authType;
-		expect(empty).toBe('oauth_2');
-		const unset: 'oauth_2' | undefined = bitly({
+		const empty: 'api_key' | undefined = bitly({ key: '' }).options?.authType;
+		expect(empty).toBe('api_key');
+		const unset: 'api_key' | undefined = bitly({
 			authType: undefined,
 		}).options?.authType;
-		expect(unset).toBe('oauth_2');
+		expect(unset).toBe('api_key');
 		const loose: { key: string; authType?: 'oauth_2' } = {
 			key: 'k3y-for-tests',
 			authType: 'oauth_2',

@@ -83,6 +83,71 @@ describe('Bitly requests', () => {
 		);
 	});
 
+	it("pages through a group's links with the search_after token Bitly returns", async () => {
+		// BitlinksPagination: `next` (a URL), `search_after` ("Token used to
+		// search next batch, only use response from API as input value") and `size`.
+		const second = {
+			...bitlink,
+			id: 'bit.ly/9z8y7x6',
+			link: 'https://bit.ly/9z8y7x6',
+		};
+		const calls = record((call) =>
+			Response.json(
+				new URL(call.url).searchParams.has('search_after')
+					? {
+							links: [second],
+							pagination: { next: '', search_after: '', size: 1 },
+						}
+					: {
+							links: [bitlink],
+							pagination: {
+								next: 'https://api-ssl.bitly.com/v4/groups/Ba1bc23dE4F/bitlinks?size=1&search_after=MTcwMDAwMDAwMA',
+								search_after: 'MTcwMDAwMDAwMA',
+								size: 1,
+							},
+						},
+			),
+		);
+		const first = await api().bitlinks.list({
+			group_guid: 'Ba1bc23dE4F',
+			size: 1,
+		});
+		const next = await api().bitlinks.list({
+			group_guid: 'Ba1bc23dE4F',
+			size: 1,
+			search_after: first.pagination?.search_after ?? undefined,
+		});
+		expect(first.links?.map((link) => link.id)).toEqual(['bit.ly/12a4b6c']);
+		expect(next.links?.map((link) => link.id)).toEqual(['bit.ly/9z8y7x6']);
+		expect(next.pagination?.search_after).toBe('');
+		const urls = calls.map((call) => new URL(call.url));
+		expect(urls.map((url) => url.pathname)).toEqual([
+			'/v4/groups/Ba1bc23dE4F/bitlinks',
+			'/v4/groups/Ba1bc23dE4F/bitlinks',
+		]);
+		expect(urls.map((url) => url.searchParams.get('size'))).toEqual(['1', '1']);
+		expect(urls.map((url) => url.searchParams.get('search_after'))).toEqual([
+			null,
+			'MTcwMDAwMDAwMA',
+		]);
+	});
+
+	it('deletes a link and returns the ids Bitly deleted', async () => {
+		// LinkDeletionResponse, the spec's example.
+		const calls = record(() =>
+			Response.json({ links_deleted: [{ id: 'bit.ly/12a4b6c' }] }),
+		);
+		const result = await api().bitlinks.delete({ bitlink: 'bit.ly/12a4b6c' });
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.method).toBe('DELETE');
+		expect(calls[0]?.url).toBe(
+			'https://api-ssl.bitly.com/v4/bitlinks/bit.ly/12a4b6c',
+		);
+		expect(calls[0]?.headers.get('authorization')).toBe(`Bearer ${token}`);
+		expect(calls[0]?.body).toBeUndefined();
+		expect(result).toEqual({ links_deleted: [{ id: 'bit.ly/12a4b6c' }] });
+	});
+
 	it('takes a full short link and drops its scheme', async () => {
 		const calls = record(() => Response.json(bitlink));
 		await api().bitlinks.get({ bitlink: 'https://bit.ly/12a4b6c' });
@@ -348,6 +413,8 @@ describe('Bitly risk levels', () => {
 		['bitlinks.update', 'destructive'],
 		['bitlinks.updateMany', 'destructive'],
 		['customBitlinks.update', 'destructive'],
+		// Moves the group to another organization and sets its branded domains.
+		['groups.update', 'destructive'],
 		['qrCodes.update', 'destructive'],
 		['qrCodes.redirect', 'destructive'],
 		['domains.purchase', 'destructive'],

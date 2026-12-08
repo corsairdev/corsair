@@ -73,7 +73,7 @@ const bitlyEndpointMeta =
 		typeof bitlyEndpointsNested
 	>;
 
-const defaultAuthType = 'oauth_2' as const;
+const defaultAuthType = 'api_key' as const;
 const tokenUrl = 'https://api-ssl.bitly.com/oauth/access_token';
 /** Bitly OAuth has no scopes: a token acts as the user who signed in. */
 export const BITLY_DEFAULT_SCOPES: readonly string[] = [];

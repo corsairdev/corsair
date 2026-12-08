@@ -419,60 +419,62 @@ export const bitlyEndpointMeta = {
 	'bitlinks.getAgenticTraffic': {
 		riskLevel: 'read',
 		description:
-			'Returns agentic traffic (AI agents and assistants) for the specified link over time, broken down by agent.',
+			'Returns agentic traffic (AI agents and assistants) for the specified link over time, broken down by agent. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.getClicks': {
 		riskLevel: 'read',
 		description:
-			'Returns the click counts for the specified link in an array based on a date.',
+			'Returns the click counts for the specified link in an array based on a date. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.getClicksSummary': {
 		riskLevel: 'read',
 		description:
-			'Returns the click counts for the specified link rolled up into a single field.',
+			'Returns the click counts for the specified link rolled up into a single field. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.getEngagements': {
 		riskLevel: 'read',
 		description:
-			'Returns an array of engagement counts for the specified link. The array is comprised of button click, click and scan counts for each time window, where the window is based on the provided unit.',
+			'Returns an array of engagement counts for the specified link. The array is comprised of button click, click and scan counts for each time window, where the window is based on the provided unit. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.getEngagementsSummary': {
 		riskLevel: 'read',
 		description:
-			'Returns the engagement counts for the specified link rolled up into a single field.',
+			'Returns the engagement counts for the specified link rolled up into a single field. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.getMetricsByCity': {
 		riskLevel: 'read',
 		description:
-			'Returns the city origins of click traffic for the specified link.',
+			'Returns the city origins of click traffic for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.getMetricsByCountry': {
 		riskLevel: 'read',
 		description:
-			'Returns the country origins of click traffic for the specified link.',
+			'Returns the country origins of click traffic for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.getMetricsByDevice': {
 		riskLevel: 'read',
 		description:
-			'Returns the device types generating click traffic to the specified link.',
+			'Returns the device types generating click traffic to the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.getMetricsByReferrer': {
 		riskLevel: 'read',
-		description: 'Returns referrer click counts for the specified link.',
+		description:
+			'Returns referrer click counts for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.getMetricsByReferrerName': {
 		riskLevel: 'read',
-		description: 'Returns referrer click counts for the specified link.',
+		description:
+			'Returns referrer click counts for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.getMetricsByReferringDomain': {
 		riskLevel: 'read',
 		description:
-			'Returns the referring domain click counts for the specified link.',
+			'Returns the referring domain click counts for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.getReferrersByDomain': {
 		riskLevel: 'read',
 		description:
-			'Returns click metrics grouped by referrers for the specified link.',
+			'Returns click metrics grouped by referrers for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'bitlinks.list': {
 		riskLevel: 'read',
@@ -528,7 +530,8 @@ export const bitlyEndpointMeta = {
 	},
 	'campaigns.list': {
 		riskLevel: 'read',
-		description: 'Returns the campaigns for the current authenticated user.',
+		description:
+			'Returns the campaigns for the current authenticated user. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'campaigns.update': {
 		riskLevel: 'write',
@@ -591,12 +594,12 @@ export const bitlyEndpointMeta = {
 	'customDomains.get': {
 		riskLevel: 'read',
 		description:
-			'Get one custom domain, with its verification state, group assignments, and SSL status. Any member of a group the domain is assigned to can call it, and so can an administrator of the organization that holds it, which is the only way to read a domain that still waits on DNS verification.',
+			'Get one custom domain, with its verification state, group assignments, and SSL status. Any member of a group the domain is assigned to can call it, and so can an administrator of the organization that holds it, which is the only way to read a domain that still waits on DNS verification. Only for a custom domain the account has added, a paid Bitly feature; any other domain answers 403.',
 	},
 	'customDomains.getDns': {
 		riskLevel: 'read',
 		description:
-			'Get the records to create at your registrar, the records that resolve today, and whether they match. A root domain needs the A records. A subdomain needs the CNAME record.',
+			'Get the records to create at your registrar, the records that resolve today, and whether they match. A root domain needs the A records. A subdomain needs the CNAME record. Only for a custom domain the account has added, a paid Bitly feature; any other domain answers 403.',
 	},
 	'customDomains.list': {
 		riskLevel: 'read',
@@ -648,12 +651,12 @@ export const bitlyEndpointMeta = {
 	'groups.getClicks': {
 		riskLevel: 'read',
 		description:
-			"Returns the number of clicks on a group's links, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now).",
+			"Returns the number of clicks on a group's links, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now). Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.",
 	},
 	'groups.getEngagementsOverTime': {
 		riskLevel: 'read',
 		description:
-			'Get group engagement metrics over time for all links in a group.',
+			'Get group engagement metrics over time for all links in a group. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'groups.getFeatureUsage': {
 		riskLevel: 'read',
@@ -668,51 +671,52 @@ export const bitlyEndpointMeta = {
 	'groups.getLinkClicksByCity': {
 		riskLevel: 'read',
 		description:
-			"Returns clicks on a group's links by city, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows.",
+			"Returns clicks on a group's links by city, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.",
 	},
 	'groups.getLinkClicksByCountry': {
 		riskLevel: 'read',
 		description:
-			"Returns clicks on a group's links by country, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows.",
+			"Returns clicks on a group's links by country, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.",
 	},
 	'groups.getLinkClicksByDevice': {
 		riskLevel: 'read',
 		description:
-			"Returns clicks on a group's links by device type, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows.",
+			"Returns clicks on a group's links by device type, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.",
 	},
 	'groups.getLinkClicksByReferrer': {
 		riskLevel: 'read',
 		description:
-			"Returns clicks on a group's links by referrer, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows.",
+			"Returns clicks on a group's links by referrer, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.",
 	},
 	'groups.getLinkClicksOverTime': {
 		riskLevel: 'read',
 		description:
-			"Returns clicks on a group's links over time, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now).",
+			"Returns clicks on a group's links over time, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now). Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.",
 	},
 	'groups.getMetricsByCity': {
 		riskLevel: 'read',
 		description:
-			'Returns the geographic origins of click traffic by city for the specified group.',
+			'Returns the geographic origins of click traffic by city for the specified group. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'groups.getMetricsByCountry': {
 		riskLevel: 'read',
 		description:
-			'Returns the geographic origins of click traffic by country for the specified group.',
+			'Returns the geographic origins of click traffic by country for the specified group. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'groups.getMetricsByDevice': {
 		riskLevel: 'read',
 		description:
-			"Returns the device types generating click traffic to the specified group's links.",
+			"Returns the device types generating click traffic to the specified group's links. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.",
 	},
 	'groups.getMetricsByReferrer': {
 		riskLevel: 'read',
-		description: "Returns metrics by referrer for the specified group's links.",
+		description:
+			"Returns metrics by referrer for the specified group's links. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.",
 	},
 	'groups.getMetricsByReferringNetwork': {
 		riskLevel: 'read',
 		description:
-			"Returns metrics by referring networks for the specified group's links.",
+			"Returns metrics by referring networks for the specified group's links. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.",
 	},
 	'groups.getPreferences': {
 		riskLevel: 'read',
@@ -721,21 +725,23 @@ export const bitlyEndpointMeta = {
 	},
 	'groups.getScansByCity': {
 		riskLevel: 'read',
-		description: 'Get QR code scan metrics for a group broken down by city.',
+		description:
+			'Get QR code scan metrics for a group broken down by city. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'groups.getScansByCountry': {
 		riskLevel: 'read',
-		description: 'Get QR code scan metrics for a group broken down by country.',
+		description:
+			'Get QR code scan metrics for a group broken down by country. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'groups.getScansOverTime': {
 		riskLevel: 'read',
 		description:
-			'Returns QR code scan counts for a group over time, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now).',
+			'Returns QR code scan counts for a group over time, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now). Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'groups.getShortenCounts': {
 		riskLevel: 'read',
 		description:
-			'Returns how many links were created in a group, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now).',
+			'Returns how many links were created in a group, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now). Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'groups.getTopLinksAndQrCodes': {
 		riskLevel: 'read',
@@ -745,17 +751,17 @@ export const bitlyEndpointMeta = {
 	'groups.getTopLinksByClicks': {
 		riskLevel: 'read',
 		description:
-			"Returns a group's links ranked by clicks, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows.",
+			"Returns a group's links ranked by clicks, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.",
 	},
 	'groups.getTopLinksByEngagement': {
 		riskLevel: 'read',
 		description:
-			"Returns a group's links ranked by engagements (clicks plus QR code scans), over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows.",
+			"Returns a group's links ranked by engagements (clicks plus QR code scans), over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.",
 	},
 	'groups.getTopQrCodesByScans': {
 		riskLevel: 'read',
 		description:
-			'Get top performing QR codes by scan count for all codes in a group.',
+			'Get top performing QR codes by scan count for all codes in a group. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'groups.list': {
 		riskLevel: 'read',
@@ -768,7 +774,8 @@ export const bitlyEndpointMeta = {
 			'Returns the tags currently used in the specified group. Maximum 1000.',
 	},
 	'groups.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Renames a group, moves it to another `organization_guid`, or sets the custom domains (`bsds`) it can shorten with.',
 	},
@@ -779,7 +786,8 @@ export const bitlyEndpointMeta = {
 	},
 	'oauthApps.get': {
 		riskLevel: 'read',
-		description: 'Retrieve the details for the provided OAuth App client ID.',
+		description:
+			"Retrieve the details for the provided OAuth App client ID. Only for an OAuth app the signed-in user registered; another app's client id answers 403.",
 	},
 	'organizations.get': {
 		riskLevel: 'read',
@@ -793,7 +801,7 @@ export const bitlyEndpointMeta = {
 	'organizations.getShortenCounts': {
 		riskLevel: 'read',
 		description:
-			'Returns the shorten counts for a specific organization over a specified time period.',
+			'Returns the shorten counts for a specific organization over a specified time period. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'organizations.getShortenCountsByGroup': {
 		riskLevel: 'read',
@@ -827,32 +835,32 @@ export const bitlyEndpointMeta = {
 	'qrCodes.getScans': {
 		riskLevel: 'read',
 		description:
-			'Returns an array of scan counts for the specified QR code. The array is comprised of scan counts for each time window, where the window is based on the provided unit.',
+			'Returns an array of scan counts for the specified QR code. The array is comprised of scan counts for each time window, where the window is based on the provided unit. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'qrCodes.getScansByBrowser': {
 		riskLevel: 'read',
 		description:
-			'Returns the browsers generating scan traffic to the specified QR Code.',
+			'Returns the browsers generating scan traffic to the specified QR Code. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'qrCodes.getScansByCity': {
 		riskLevel: 'read',
 		description:
-			'Returns the city origins of scan traffic for the specified QR Code.',
+			'Returns the city origins of scan traffic for the specified QR Code. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'qrCodes.getScansByCountry': {
 		riskLevel: 'read',
 		description:
-			'Returns the country origins of scan traffic for the specified QR Code.',
+			'Returns the country origins of scan traffic for the specified QR Code. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'qrCodes.getScansByDeviceOs': {
 		riskLevel: 'read',
 		description:
-			'Returns the device os generating scan traffic for the specified QR Code.',
+			'Returns the device os generating scan traffic for the specified QR Code. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'qrCodes.getScansSummary': {
 		riskLevel: 'read',
 		description:
-			'Returns the scan counts for a QR Code rolled up into a single field for a specified time window, where the window is based on the provided unit.',
+			'Returns the scan counts for a QR Code rolled up into a single field for a specified time window, where the window is based on the provided unit. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'qrCodes.list': {
 		riskLevel: 'read',
@@ -885,17 +893,17 @@ export const bitlyEndpointMeta = {
 	'siteMetrics.getButtonClicksByCity': {
 		riskLevel: 'read',
 		description:
-			'Returns the city origins of button click traffic for the requested Sites.',
+			'Returns the city origins of button click traffic for the requested Sites. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'siteMetrics.getButtonClicksByCountry': {
 		riskLevel: 'read',
 		description:
-			'Returns the country origins of button click traffic for the requested Sites.',
+			'Returns the country origins of button click traffic for the requested Sites. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'siteMetrics.getButtonClicksByDevice': {
 		riskLevel: 'read',
 		description:
-			'Returns the device types generating button click traffic for the requested Sites.',
+			'Returns the device types generating button click traffic for the requested Sites. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'siteMetrics.getButtonClicksOverTime': {
 		riskLevel: 'read',
@@ -920,21 +928,22 @@ export const bitlyEndpointMeta = {
 	'siteMetrics.getViewsByCity': {
 		riskLevel: 'read',
 		description:
-			'Returns the city origins of view traffic for the requested Sites.',
+			'Returns the city origins of view traffic for the requested Sites. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'siteMetrics.getViewsByCountry': {
 		riskLevel: 'read',
 		description:
-			'Returns the country origins of view traffic for the requested Sites.',
+			'Returns the country origins of view traffic for the requested Sites. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'siteMetrics.getViewsByDevice': {
 		riskLevel: 'read',
 		description:
-			'Returns the device types generating view traffic for the requested Sites.',
+			'Returns the device types generating view traffic for the requested Sites. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'siteMetrics.getViewsByReferrer': {
 		riskLevel: 'read',
-		description: 'Returns referrer view counts for the requested Sites.',
+		description:
+			'Returns referrer view counts for the requested Sites. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'siteMetrics.getViewsOverTime': {
 		riskLevel: 'read',
@@ -1004,7 +1013,7 @@ export const bitlyEndpointMeta = {
 	'sites.getMetricsByCity': {
 		riskLevel: 'read',
 		description:
-			'Returns the city origins of view traffic for the specified Site.',
+			'Returns the city origins of view traffic for the specified Site. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'sites.getMetricsByCountry': {
 		riskLevel: 'read',
@@ -1014,11 +1023,12 @@ export const bitlyEndpointMeta = {
 	'sites.getMetricsByDevice': {
 		riskLevel: 'read',
 		description:
-			'Returns the device types generating view traffic to the specified site.',
+			'Returns the device types generating view traffic to the specified site. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'sites.getMetricsByReferrer': {
 		riskLevel: 'read',
-		description: 'Returns referrer view counts for the specified site.',
+		description:
+			'Returns referrer view counts for the specified site. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'sites.getViews': {
 		riskLevel: 'read',
@@ -1100,7 +1110,8 @@ export const bitlyEndpointMeta = {
 	},
 	'webhooks.list': {
 		riskLevel: 'destructive',
-		description: 'Fetch all webhooks available for an Organization.',
+		description:
+			'Fetch all webhooks available for an Organization. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.',
 	},
 	'webhooks.update': {
 		riskLevel: 'destructive',
