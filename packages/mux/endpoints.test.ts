@@ -275,6 +275,28 @@ describe('requests', () => {
 });
 
 describe('responses', () => {
+	it('accepts the empty object Mux returns when no DRM configurations are set', async () => {
+		reply(200, { data: {} });
+		await expect(
+			endpointFor('drmConfigurations.list')(ctx(), {}),
+		).resolves.toEqual({ data: {} });
+	});
+
+	it('requires a dimension when listing metric breakdown values', async () => {
+		reply(400, {
+			error: {
+				type: 'invalid_parameter',
+				messages: ['An invalid parameter was supplied: `group_by` missing'],
+			},
+		});
+		await expect(
+			endpointFor('metrics.listBreakdownValues')(ctx(), {
+				METRIC_ID: 'aggregate_startup_time',
+			}),
+		).rejects.toThrow(/Invalid input.*group_by/);
+		expect(calls).toHaveLength(0);
+	});
+
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(

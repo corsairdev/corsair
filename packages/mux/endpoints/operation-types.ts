@@ -3409,7 +3409,8 @@ export type MuxListBreakdownValuesResponse = {
 };
 
 export type MuxListDRMConfigurationsResponse = {
-	data?: Array<MuxDRMConfiguration> | null;
+	/** Mux returns an empty object when the environment has no DRM configuration. */
+	data?: Array<MuxDRMConfiguration> | Record<string, never> | null;
 };
 
 export type MuxListDeliveryUsageResponse = {
@@ -5612,7 +5613,7 @@ export type MuxOperationInputs = {
 			| 'rendition_upshift_count'
 			| 'rendition_downshift_count';
 		/** Breakdown value to group the results by */
-		group_by?:
+		group_by:
 			| 'asn'
 			| 'asset_id'
 			| 'browser'

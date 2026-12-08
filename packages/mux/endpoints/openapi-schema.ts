@@ -406,6 +406,12 @@ function schemaFromOpenApi(
 		isRecord(value.properties) ||
 		isRecord(value.additionalProperties)
 	) {
+		if (value.maxProperties === 0) {
+			return withDescription(
+				nullable ? z.strictObject({}).nullable() : z.strictObject({}),
+				value,
+			);
+		}
 		const properties = isRecord(value.properties) ? value.properties : {};
 		const required = Array.isArray(value.required)
 			? value.required.filter(
