@@ -143,11 +143,11 @@ export const hiveEndpointsNested = {
 		},
 		projects: {
 			list: op('workspaces.projects.list'),
-			projectTags: {
-				get: op('workspaces.projects.projectTags.get'),
-				list: op('workspaces.projects.projectTags.list'),
-				update: op('workspaces.projects.projectTags.update'),
-			},
+		},
+		projectsProjectTags: {
+			get: op('workspaces.projectsProjectTags.get'),
+			list: op('workspaces.projectsProjectTags.list'),
+			update: op('workspaces.projectsProjectTags.update'),
 		},
 		removedUsers: {
 			list: op('workspaces.removedUsers.list'),
@@ -163,13 +163,13 @@ export const hiveEndpointsNested = {
 		},
 		tables: {
 			list: op('workspaces.tables.list'),
-			records: {
-				create: op('workspaces.tables.records.create'),
-				delete: op('workspaces.tables.records.delete'),
-				get: op('workspaces.tables.records.get'),
-				list: op('workspaces.tables.records.list'),
-				update: op('workspaces.tables.records.update'),
-			},
+		},
+		tablesRecords: {
+			create: op('workspaces.tablesRecords.create'),
+			delete: op('workspaces.tablesRecords.delete'),
+			get: op('workspaces.tablesRecords.get'),
+			list: op('workspaces.tablesRecords.list'),
+			update: op('workspaces.tablesRecords.update'),
 		},
 		teams: {
 			list: op('workspaces.teams.list'),
@@ -182,15 +182,15 @@ export const hiveEndpointsNested = {
 			create: op('workspaces.users.create'),
 			delete: op('workspaces.users.delete'),
 			list: op('workspaces.users.list'),
-			roleTags: {
-				get: op('workspaces.users.roleTags.get'),
-				update: op('workspaces.users.roleTags.update'),
-			},
-			userTags: {
-				get: op('workspaces.users.userTags.get'),
-				list: op('workspaces.users.userTags.list'),
-				update: op('workspaces.users.userTags.update'),
-			},
+		},
+		usersRoleTags: {
+			get: op('workspaces.usersRoleTags.get'),
+			update: op('workspaces.usersRoleTags.update'),
+		},
+		usersUserTags: {
+			get: op('workspaces.usersUserTags.get'),
+			list: op('workspaces.usersUserTags.list'),
+			update: op('workspaces.usersUserTags.update'),
 		},
 		versionedFiles: {
 			list: op('workspaces.versionedFiles.list'),
@@ -298,14 +298,14 @@ export const hiveEndpointSchemas = {
 		'workspaces.projectStatuses.list',
 	),
 	'workspaces.projects.list': hiveSchemaEntry('workspaces.projects.list'),
-	'workspaces.projects.projectTags.get': hiveSchemaEntry(
-		'workspaces.projects.projectTags.get',
+	'workspaces.projectsProjectTags.get': hiveSchemaEntry(
+		'workspaces.projectsProjectTags.get',
 	),
-	'workspaces.projects.projectTags.list': hiveSchemaEntry(
-		'workspaces.projects.projectTags.list',
+	'workspaces.projectsProjectTags.list': hiveSchemaEntry(
+		'workspaces.projectsProjectTags.list',
 	),
-	'workspaces.projects.projectTags.update': hiveSchemaEntry(
-		'workspaces.projects.projectTags.update',
+	'workspaces.projectsProjectTags.update': hiveSchemaEntry(
+		'workspaces.projectsProjectTags.update',
 	),
 	'workspaces.removedUsers.list': hiveSchemaEntry(
 		'workspaces.removedUsers.list',
@@ -318,20 +318,20 @@ export const hiveEndpointSchemas = {
 	'workspaces.roleTags.list': hiveSchemaEntry('workspaces.roleTags.list'),
 	'workspaces.roleTags.update': hiveSchemaEntry('workspaces.roleTags.update'),
 	'workspaces.tables.list': hiveSchemaEntry('workspaces.tables.list'),
-	'workspaces.tables.records.create': hiveSchemaEntry(
-		'workspaces.tables.records.create',
+	'workspaces.tablesRecords.create': hiveSchemaEntry(
+		'workspaces.tablesRecords.create',
 	),
-	'workspaces.tables.records.delete': hiveSchemaEntry(
-		'workspaces.tables.records.delete',
+	'workspaces.tablesRecords.delete': hiveSchemaEntry(
+		'workspaces.tablesRecords.delete',
 	),
-	'workspaces.tables.records.get': hiveSchemaEntry(
-		'workspaces.tables.records.get',
+	'workspaces.tablesRecords.get': hiveSchemaEntry(
+		'workspaces.tablesRecords.get',
 	),
-	'workspaces.tables.records.list': hiveSchemaEntry(
-		'workspaces.tables.records.list',
+	'workspaces.tablesRecords.list': hiveSchemaEntry(
+		'workspaces.tablesRecords.list',
 	),
-	'workspaces.tables.records.update': hiveSchemaEntry(
-		'workspaces.tables.records.update',
+	'workspaces.tablesRecords.update': hiveSchemaEntry(
+		'workspaces.tablesRecords.update',
 	),
 	'workspaces.teams.list': hiveSchemaEntry('workspaces.teams.list'),
 	'workspaces.userSettings.get': hiveSchemaEntry('workspaces.userSettings.get'),
@@ -341,20 +341,20 @@ export const hiveEndpointSchemas = {
 	'workspaces.users.create': hiveSchemaEntry('workspaces.users.create'),
 	'workspaces.users.delete': hiveSchemaEntry('workspaces.users.delete'),
 	'workspaces.users.list': hiveSchemaEntry('workspaces.users.list'),
-	'workspaces.users.roleTags.get': hiveSchemaEntry(
-		'workspaces.users.roleTags.get',
+	'workspaces.usersRoleTags.get': hiveSchemaEntry(
+		'workspaces.usersRoleTags.get',
 	),
-	'workspaces.users.roleTags.update': hiveSchemaEntry(
-		'workspaces.users.roleTags.update',
+	'workspaces.usersRoleTags.update': hiveSchemaEntry(
+		'workspaces.usersRoleTags.update',
 	),
-	'workspaces.users.userTags.get': hiveSchemaEntry(
-		'workspaces.users.userTags.get',
+	'workspaces.usersUserTags.get': hiveSchemaEntry(
+		'workspaces.usersUserTags.get',
 	),
-	'workspaces.users.userTags.list': hiveSchemaEntry(
-		'workspaces.users.userTags.list',
+	'workspaces.usersUserTags.list': hiveSchemaEntry(
+		'workspaces.usersUserTags.list',
 	),
-	'workspaces.users.userTags.update': hiveSchemaEntry(
-		'workspaces.users.userTags.update',
+	'workspaces.usersUserTags.update': hiveSchemaEntry(
+		'workspaces.usersUserTags.update',
 	),
 	'workspaces.versionedFiles.list': hiveSchemaEntry(
 		'workspaces.versionedFiles.list',
@@ -387,7 +387,7 @@ export const hiveEndpointMeta = {
 			'Returns cursor-paginated file and Hive Drive attachments for an action.',
 	},
 	'actions.comments.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Creates a comment on an action. Body requires body.',
 	},
 	'actions.comments.list': {
@@ -684,15 +684,15 @@ export const hiveEndpointMeta = {
 		description:
 			'Returns cursor-paginated projects accessible to the authenticated user. Archived projects are included by default; use filters[archived] to narrow.',
 	},
-	'workspaces.projects.projectTags.get': {
+	'workspaces.projectsProjectTags.get': {
 		riskLevel: 'read',
 		description: 'Retrieves one custom tag assignment for a project.',
 	},
-	'workspaces.projects.projectTags.list': {
+	'workspaces.projectsProjectTags.list': {
 		riskLevel: 'read',
 		description: 'Lists custom tag assignments for a project.',
 	},
-	'workspaces.projects.projectTags.update': {
+	'workspaces.projectsProjectTags.update': {
 		riskLevel: 'write',
 		description: 'Updates selected options for a project custom tag.',
 	},
@@ -731,28 +731,28 @@ export const hiveEndpointMeta = {
 		description:
 			"Lists the tables in the workspace that you can read. Each node has the table's id, name, slug, primaryFieldKey and its active fields: key, label and type, plus options and allowMultiple for select fields. Use a field key as the column name for the table's records.",
 	},
-	'workspaces.tables.records.create': {
+	'workspaces.tablesRecords.create': {
 		riskLevel: 'write',
 		description:
 			'Creates one record from a flat row of field values and returns it as a row. Fields that are not in the body stay empty.',
 	},
-	'workspaces.tables.records.delete': {
+	'workspaces.tablesRecords.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Deletes one record. Hive keeps deleted records, so they can be restored in the app or with the restoreRecords GraphQL mutation.',
 	},
-	'workspaces.tables.records.get': {
+	'workspaces.tablesRecords.get': {
 		riskLevel: 'read',
 		description:
 			'Returns one record as a flat row, the same shape as a node from List table records.',
 	},
-	'workspaces.tables.records.list': {
+	'workspaces.tablesRecords.list': {
 		riskLevel: 'read',
 		description:
 			'Lists the records of a table as flat rows for reporting tools such as Power BI, Excel and Tableau. Each node has `_id`, `_createdAt` and `_modifiedAt`, plus one property for each active field, keyed by field key. Every row has every field, with null for an empty cell. Select cells show option labels. A cell with more than one value (options, users, linked records) is one string, joined with ", ". To get the next page, send `pageInfo.endCursor` as `after`, or send `offset`.',
 	},
-	'workspaces.tables.records.update': {
+	'workspaces.tablesRecords.update': {
 		riskLevel: 'write',
 		description:
 			'Sets the fields in the body and leaves the other fields as they are. Returns the updated record as a row.',
@@ -786,24 +786,24 @@ export const hiveEndpointMeta = {
 		description:
 			'Lists the members of a workspace, cursor paginated. Sort by createdAt.',
 	},
-	'workspaces.users.roleTags.get': {
+	'workspaces.usersRoleTags.get': {
 		riskLevel: 'read',
 		description: 'Gets the role tag assigned to a user.',
 	},
-	'workspaces.users.roleTags.update': {
+	'workspaces.usersRoleTags.update': {
 		riskLevel: 'destructive',
 		description: 'Assigns or changes a user role tag.',
 	},
-	'workspaces.users.userTags.get': {
+	'workspaces.usersUserTags.get': {
 		riskLevel: 'read',
 		description: 'Retrieves one custom tag assignment for a user.',
 	},
-	'workspaces.users.userTags.list': {
+	'workspaces.usersUserTags.list': {
 		riskLevel: 'read',
 		description:
 			'Returns user tag assignments. External workspace members are allowed by this API route when authenticated.',
 	},
-	'workspaces.users.userTags.update': {
+	'workspaces.usersUserTags.update': {
 		riskLevel: 'write',
 		description: 'Updates selected options for a user custom tag.',
 	},

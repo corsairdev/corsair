@@ -4,8 +4,6 @@
 // make every field optional and nullable and keep unknown fields, matching how
 // the zod output schemas parse. Regenerate rather than edit.
 
-import type { FileOutput } from 'corsair/http';
-
 export type HiveJsonValue =
 	| null
 	| boolean
@@ -85,9 +83,9 @@ export const HIVE_OPERATION_IDS = [
 	'workspaces.list',
 	'workspaces.projectStatuses.list',
 	'workspaces.projects.list',
-	'workspaces.projects.projectTags.get',
-	'workspaces.projects.projectTags.list',
-	'workspaces.projects.projectTags.update',
+	'workspaces.projectsProjectTags.get',
+	'workspaces.projectsProjectTags.list',
+	'workspaces.projectsProjectTags.update',
 	'workspaces.removedUsers.list',
 	'workspaces.resourceAssignments.list',
 	'workspaces.roleTags.create',
@@ -95,22 +93,22 @@ export const HIVE_OPERATION_IDS = [
 	'workspaces.roleTags.list',
 	'workspaces.roleTags.update',
 	'workspaces.tables.list',
-	'workspaces.tables.records.create',
-	'workspaces.tables.records.delete',
-	'workspaces.tables.records.get',
-	'workspaces.tables.records.list',
-	'workspaces.tables.records.update',
+	'workspaces.tablesRecords.create',
+	'workspaces.tablesRecords.delete',
+	'workspaces.tablesRecords.get',
+	'workspaces.tablesRecords.list',
+	'workspaces.tablesRecords.update',
 	'workspaces.teams.list',
 	'workspaces.userSettings.get',
 	'workspaces.userSettings.update',
 	'workspaces.users.create',
 	'workspaces.users.delete',
 	'workspaces.users.list',
-	'workspaces.users.roleTags.get',
-	'workspaces.users.roleTags.update',
-	'workspaces.users.userTags.get',
-	'workspaces.users.userTags.list',
-	'workspaces.users.userTags.update',
+	'workspaces.usersRoleTags.get',
+	'workspaces.usersRoleTags.update',
+	'workspaces.usersUserTags.get',
+	'workspaces.usersUserTags.list',
+	'workspaces.usersUserTags.update',
 	'workspaces.versionedFiles.list',
 	'workspaces.workflows.list',
 ] as const;
@@ -1251,7 +1249,7 @@ export type HiveOperationInputs = {
 		/** Filter by parent project ID. */
 		filterParentProject?: string;
 	};
-	'workspaces.projects.projectTags.get': {
+	'workspaces.projectsProjectTags.get': {
 		/** workspaceId identifier. */
 		workspaceId: string;
 		/** projectId identifier. */
@@ -1259,13 +1257,13 @@ export type HiveOperationInputs = {
 		/** projectTagId identifier. */
 		projectTagId: string;
 	};
-	'workspaces.projects.projectTags.list': {
+	'workspaces.projectsProjectTags.list': {
 		/** workspaceId identifier. */
 		workspaceId: string;
 		/** projectId identifier. */
 		projectId: string;
 	};
-	'workspaces.projects.projectTags.update': {
+	'workspaces.projectsProjectTags.update': {
 		/** workspaceId identifier. */
 		workspaceId: string;
 		/** projectId identifier. */
@@ -1336,21 +1334,13 @@ export type HiveOperationInputs = {
 		/** Workspace ID. */
 		workspaceId: string;
 	};
-	'workspaces.tables.records.create': {
+	'workspaces.tablesRecords.create': {
 		/** Workspace ID. */
 		workspaceId: string;
 		/** Table ID, from List tables. */
 		tableId: string;
 	};
-	'workspaces.tables.records.delete': {
-		/** Workspace ID. */
-		workspaceId: string;
-		/** Table ID, from List tables. */
-		tableId: string;
-		/** Record ID: the row's `_id`. */
-		recordId: string;
-	};
-	'workspaces.tables.records.get': {
+	'workspaces.tablesRecords.delete': {
 		/** Workspace ID. */
 		workspaceId: string;
 		/** Table ID, from List tables. */
@@ -1358,7 +1348,15 @@ export type HiveOperationInputs = {
 		/** Record ID: the row's `_id`. */
 		recordId: string;
 	};
-	'workspaces.tables.records.list': {
+	'workspaces.tablesRecords.get': {
+		/** Workspace ID. */
+		workspaceId: string;
+		/** Table ID, from List tables. */
+		tableId: string;
+		/** Record ID: the row's `_id`. */
+		recordId: string;
+	};
+	'workspaces.tablesRecords.list': {
 		/** Workspace ID. */
 		workspaceId: string;
 		/** Table ID, from List tables. */
@@ -1378,7 +1376,7 @@ export type HiveOperationInputs = {
 		/** When true, include totalCount in pageInfo. */
 		total_count?: boolean;
 	};
-	'workspaces.tables.records.update': {
+	'workspaces.tablesRecords.update': {
 		/** Workspace ID. */
 		workspaceId: string;
 		/** Table ID, from List tables. */
@@ -1449,13 +1447,13 @@ export type HiveOperationInputs = {
 		/** Sort expression: field asc|desc. Supported fields depend on the endpoint. */
 		sortBy?: string;
 	};
-	'workspaces.users.roleTags.get': {
+	'workspaces.usersRoleTags.get': {
 		/** workspaceId identifier. */
 		workspaceId: string;
 		/** userId identifier. */
 		userId: string;
 	};
-	'workspaces.users.roleTags.update': {
+	'workspaces.usersRoleTags.update': {
 		/** workspaceId identifier. */
 		workspaceId: string;
 		/** userId identifier. */
@@ -1463,7 +1461,7 @@ export type HiveOperationInputs = {
 		/** roleTagId identifier. */
 		roleTagId: string;
 	};
-	'workspaces.users.userTags.get': {
+	'workspaces.usersUserTags.get': {
 		/** workspaceId identifier. */
 		workspaceId: string;
 		/** userId identifier. */
@@ -1471,13 +1469,13 @@ export type HiveOperationInputs = {
 		/** userTagId identifier. */
 		userTagId: string;
 	};
-	'workspaces.users.userTags.list': {
+	'workspaces.usersUserTags.list': {
 		/** workspaceId identifier. */
 		workspaceId: string;
 		/** userId identifier. */
 		userId: string;
 	};
-	'workspaces.users.userTags.update': {
+	'workspaces.usersUserTags.update': {
 		/** workspaceId identifier. */
 		workspaceId: string;
 		/** userId identifier. */
@@ -1599,9 +1597,9 @@ export type HiveOperationOutputs = {
 	'workspaces.list': HiveGetWorkspaces1ConnectionResponse;
 	'workspaces.projectStatuses.list': HiveGetWorkspacesWorkspaceidProjectStatuses1ConnectionResponse;
 	'workspaces.projects.list': HiveGetWorkspacesWorkspaceidProjects1ConnectionResponse;
-	'workspaces.projects.projectTags.get': Record<string, HiveJsonValue>;
-	'workspaces.projects.projectTags.list': Array<Record<string, HiveJsonValue>>;
-	'workspaces.projects.projectTags.update': Record<string, HiveJsonValue>;
+	'workspaces.projectsProjectTags.get': Record<string, HiveJsonValue>;
+	'workspaces.projectsProjectTags.list': Array<Record<string, HiveJsonValue>>;
+	'workspaces.projectsProjectTags.update': Record<string, HiveJsonValue>;
 	'workspaces.removedUsers.list': HiveGetWorkspacesWorkspaceidRemovedUsersConnectionResponse;
 	'workspaces.resourceAssignments.list': HiveGetWorkspacesWorkspaceidResourceAssignments1ConnectionResponse;
 	'workspaces.roleTags.create': Record<string, HiveJsonValue>;
@@ -1609,25 +1607,25 @@ export type HiveOperationOutputs = {
 	'workspaces.roleTags.list': Array<Record<string, HiveJsonValue>>;
 	'workspaces.roleTags.update': Record<string, HiveJsonValue>;
 	'workspaces.tables.list': HiveGetWorkspacesWorkspaceidTablesConnectionResponse;
-	'workspaces.tables.records.create': Record<string, HiveJsonValue>;
-	'workspaces.tables.records.delete': {
+	'workspaces.tablesRecords.create': Record<string, HiveJsonValue>;
+	'workspaces.tablesRecords.delete': {
 		/** Hive accepted the call; it answered with no body. */
 		success: true;
 	};
-	'workspaces.tables.records.get': Record<string, HiveJsonValue>;
-	'workspaces.tables.records.list': HiveGetWorkspacesWorkspaceidTablesTableidRecordsConnectionResponse;
-	'workspaces.tables.records.update': Record<string, HiveJsonValue>;
+	'workspaces.tablesRecords.get': Record<string, HiveJsonValue>;
+	'workspaces.tablesRecords.list': HiveGetWorkspacesWorkspaceidTablesTableidRecordsConnectionResponse;
+	'workspaces.tablesRecords.update': Record<string, HiveJsonValue>;
 	'workspaces.teams.list': HiveGetWorkspacesWorkspaceidTeams1ConnectionResponse;
 	'workspaces.userSettings.get': Record<string, HiveJsonValue>;
 	'workspaces.userSettings.update': Record<string, HiveJsonValue>;
 	'workspaces.users.create': Record<string, HiveJsonValue>;
 	'workspaces.users.delete': Record<string, HiveJsonValue>;
 	'workspaces.users.list': HiveGetWorkspacesWorkspaceidUsers1ConnectionResponse;
-	'workspaces.users.roleTags.get': Record<string, HiveJsonValue>;
-	'workspaces.users.roleTags.update': Record<string, HiveJsonValue>;
-	'workspaces.users.userTags.get': Record<string, HiveJsonValue>;
-	'workspaces.users.userTags.list': Array<Record<string, HiveJsonValue>>;
-	'workspaces.users.userTags.update': Record<string, HiveJsonValue>;
+	'workspaces.usersRoleTags.get': Record<string, HiveJsonValue>;
+	'workspaces.usersRoleTags.update': Record<string, HiveJsonValue>;
+	'workspaces.usersUserTags.get': Record<string, HiveJsonValue>;
+	'workspaces.usersUserTags.list': Array<Record<string, HiveJsonValue>>;
+	'workspaces.usersUserTags.update': Record<string, HiveJsonValue>;
 	'workspaces.versionedFiles.list': HiveGetWorkspacesWorkspaceidVersionedFiles1ConnectionResponse;
 	'workspaces.workflows.list': HiveGetWorkspacesWorkspaceidWorkflows1ConnectionResponse;
 };
