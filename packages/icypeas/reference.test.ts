@@ -182,7 +182,7 @@ it.each([
 );
 
 it('returns the documented phone search unavailability result', async () => {
-	const body = { type: 'phone-search', data: ['taylor@acme.test'] };
+	const body = { type: 'phone-search' as const, data: ['taylor@acme.test'] };
 	wire('/sync/bulk-search', body, Response.json({ success: false, data: [] }));
 	await expect(api.phones.searchMany(body)).resolves.toEqual({
 		success: false,
