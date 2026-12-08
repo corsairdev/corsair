@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from Copper's Postman collection:
+// Generated with endpoints/operation-types.ts from Copper's OpenAPI spec:
 // one entry per operation in copper-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {

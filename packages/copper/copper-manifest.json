@@ -1590,12 +1590,11 @@
           "entity_type": {
             "type": "string",
             "enum": [
-              "lead",
-              "person",
-              "company",
-              "opportunity",
-              "project",
-              "task"
+              "leads",
+              "people",
+              "companies",
+              "opportunities",
+              "projects"
             ],
             "x-corsair-in": "path"
           },
@@ -1657,12 +1656,11 @@
           "entity": {
             "type": "string",
             "enum": [
-              "lead",
-              "person",
-              "company",
-              "opportunity",
-              "project",
-              "task"
+              "leads",
+              "people",
+              "companies",
+              "opportunities",
+              "projects"
             ],
             "x-corsair-in": "path"
           },
@@ -1721,12 +1719,11 @@
           "entity_type": {
             "type": "string",
             "enum": [
-              "lead",
-              "person",
-              "company",
-              "opportunity",
-              "project",
-              "task"
+              "leads",
+              "people",
+              "companies",
+              "opportunities",
+              "projects"
             ],
             "x-corsair-in": "path"
           },
@@ -2180,7 +2177,8 @@
             "type": "integer"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": ["name"]
       },
       "output": {
         "type": "object",
@@ -2899,10 +2897,26 @@
                   "type": "integer"
                 },
                 "value": {
-                  "type": "array",
-                  "items": {
-                    "type": "integer"
-                  }
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             }
@@ -3053,7 +3067,26 @@
                   "type": "integer"
                 },
                 "value": {
-                  "type": "string"
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             }
@@ -3107,7 +3140,42 @@
                 "type": "string"
               },
               "field_value": {
-                "type": "string"
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "custom_field_definition_id": {
+                        "type": "integer"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": ["custom_field_definition_id", "value"]
+                  }
+                ]
               }
             }
           }
@@ -4054,7 +4122,116 @@
         },
         "required": ["person_id"]
       },
-      "output": {}
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "nullable": true
+          },
+          "first_name": {
+            "type": "string"
+          },
+          "middle_name": {
+            "nullable": true
+          },
+          "last_name": {
+            "type": "string"
+          },
+          "suffix": {
+            "nullable": true
+          },
+          "address": {
+            "nullable": true
+          },
+          "assignee_id": {
+            "nullable": true
+          },
+          "company_id": {
+            "nullable": true
+          },
+          "company_name": {
+            "nullable": true
+          },
+          "contact_type_id": {
+            "type": "integer"
+          },
+          "details": {
+            "nullable": true
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "phone_numbers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "socials": {
+            "type": "array",
+            "items": {}
+          },
+          "tags": {
+            "type": "array",
+            "items": {}
+          },
+          "title": {
+            "nullable": true
+          },
+          "websites": {
+            "type": "array",
+            "items": {}
+          },
+          "custom_fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "custom_field_definition_id": {
+                  "type": "integer"
+                },
+                "value": {
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "date_created": {
+            "type": "integer"
+          },
+          "date_modified": {
+            "type": "integer"
+          },
+          "interaction_count": {
+            "type": "integer"
+          }
+        }
+      }
     },
     {
       "id": "people.getByEmail",
@@ -4071,7 +4248,8 @@
             "type": "string"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": ["email"]
       },
       "output": {
         "type": "object",
@@ -5541,12 +5719,12 @@
           "entity": {
             "type": "string",
             "enum": [
-              "lead",
-              "person",
-              "company",
-              "opportunity",
-              "project",
-              "task"
+              "leads",
+              "people",
+              "companies",
+              "opportunities",
+              "projects",
+              "tasks"
             ],
             "x-corsair-in": "path"
           },
@@ -5603,12 +5781,12 @@
           "entity": {
             "type": "string",
             "enum": [
-              "lead",
-              "person",
-              "company",
-              "opportunity",
-              "project",
-              "task"
+              "leads",
+              "people",
+              "companies",
+              "opportunities",
+              "projects",
+              "tasks"
             ],
             "x-corsair-in": "path"
           },
@@ -5648,12 +5826,12 @@
           "entity": {
             "type": "string",
             "enum": [
-              "lead",
-              "person",
-              "company",
-              "opportunity",
-              "project",
-              "task"
+              "leads",
+              "people",
+              "companies",
+              "opportunities",
+              "projects",
+              "tasks"
             ],
             "x-corsair-in": "path"
           },
@@ -5705,12 +5883,12 @@
           "entity": {
             "type": "string",
             "enum": [
-              "lead",
-              "person",
-              "company",
-              "opportunity",
-              "project",
-              "task"
+              "leads",
+              "people",
+              "companies",
+              "opportunities",
+              "projects",
+              "tasks"
             ],
             "x-corsair-in": "path"
           },
@@ -6147,7 +6325,48 @@
             "x-corsair-in": "path"
           },
           "details": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
             "type": "string"
+          },
+          "related_resource": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "type": {
+                "type": "string"
+              }
+            }
+          },
+          "assignee_id": {
+            "type": "integer"
+          },
+          "due_date": {
+            "type": "integer"
+          },
+          "reminder_date": {
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["None", "Low", "Medium", "High"],
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": ["Open", "Completed"]
+          },
+          "tags": {
+            "type": "array",
+            "items": {}
+          },
+          "custom_fields": {
+            "type": "array",
+            "items": {}
           }
         },
         "additionalProperties": false,

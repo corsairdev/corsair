@@ -1,4 +1,4 @@
-// Generated from Copper's Postman collection (https://developer.copper.com/download/copper_postman_collection.json,
+// Generated from Copper's OpenAPI spec (https://developer.copper.com/download/copper_postman_collection.json,
 // fetched 2026-12-08); copper-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every field optional and nullable and keep unknown fields, matching how
@@ -212,29 +212,27 @@ export type CopperOperationInputs = {
 	'customerSources.list': Record<string, never>;
 	'files.create': {
 		entity_type:
-			| 'lead'
-			| 'person'
-			| 'company'
-			| 'opportunity'
-			| 'project'
-			| 'task';
+			| 'leads'
+			| 'people'
+			| 'companies'
+			| 'opportunities'
+			| 'projects';
 		entity_id: number;
 		file_name?: string;
 		key?: string;
 	};
 	'files.get': {
-		entity: 'lead' | 'person' | 'company' | 'opportunity' | 'project' | 'task';
+		entity: 'leads' | 'people' | 'companies' | 'opportunities' | 'projects';
 		entity_id: number;
 		file_id: number;
 	};
 	'files.list': {
 		entity_type:
-			| 'lead'
-			| 'person'
-			| 'company'
-			| 'opportunity'
-			| 'project'
-			| 'task';
+			| 'leads'
+			| 'people'
+			| 'companies'
+			| 'opportunities'
+			| 'projects';
 		entity_id: number;
 	};
 	'leadStatuses.list': Record<string, never>;
@@ -253,7 +251,7 @@ export type CopperOperationInputs = {
 		};
 	};
 	'leads.create': {
-		name?: string;
+		name: string;
 		email?: {
 			email?: string;
 			category?: string;
@@ -334,7 +332,7 @@ export type CopperOperationInputs = {
 		details?: string;
 		custom_fields?: Array<{
 			custom_field_definition_id?: number;
-			value?: Array<number>;
+			value?: (string | number | boolean | Array<number>) | null;
 		}>;
 	};
 	'leads.upsert': {
@@ -347,7 +345,12 @@ export type CopperOperationInputs = {
 		};
 		match?: {
 			field_name?: string;
-			field_value?: string;
+			field_value?:
+				| string
+				| {
+						custom_field_definition_id: number;
+						value: (string | number | boolean | Array<number>) | null;
+				  };
 		};
 	};
 	'lossReasons.list': Record<string, never>;
@@ -425,7 +428,7 @@ export type CopperOperationInputs = {
 		person_id: number;
 	};
 	'people.getByEmail': {
-		email?: string;
+		email: string;
 	};
 	'people.listActivities': {
 		person_id: number;
@@ -535,7 +538,13 @@ export type CopperOperationInputs = {
 		source_id?: string;
 	};
 	'relationships.create': {
-		entity: 'lead' | 'person' | 'company' | 'opportunity' | 'project' | 'task';
+		entity:
+			| 'leads'
+			| 'people'
+			| 'companies'
+			| 'opportunities'
+			| 'projects'
+			| 'tasks';
 		entity_id: number;
 		resource?: {
 			id?: number;
@@ -543,11 +552,23 @@ export type CopperOperationInputs = {
 		};
 	};
 	'relationships.list': {
-		entity: 'lead' | 'person' | 'company' | 'opportunity' | 'project' | 'task';
+		entity:
+			| 'leads'
+			| 'people'
+			| 'companies'
+			| 'opportunities'
+			| 'projects'
+			| 'tasks';
 		entity_id: number;
 	};
 	'relationships.listByType': {
-		entity: 'lead' | 'person' | 'company' | 'opportunity' | 'project' | 'task';
+		entity:
+			| 'leads'
+			| 'people'
+			| 'companies'
+			| 'opportunities'
+			| 'projects'
+			| 'tasks';
 		entity_id: number;
 		related_entity_name:
 			| 'leads'
@@ -558,7 +579,13 @@ export type CopperOperationInputs = {
 			| 'tasks';
 	};
 	'relationships.remove': {
-		entity: 'lead' | 'person' | 'company' | 'opportunity' | 'project' | 'task';
+		entity:
+			| 'leads'
+			| 'people'
+			| 'companies'
+			| 'opportunities'
+			| 'projects'
+			| 'tasks';
 		entity_id: number;
 		resource?: {
 			id?: number;
@@ -608,7 +635,19 @@ export type CopperOperationInputs = {
 	};
 	'tasks.update': {
 		task_id: number;
-		details?: string;
+		details?: string | null;
+		name?: string;
+		related_resource?: {
+			id?: number;
+			type?: string;
+		};
+		assignee_id?: number;
+		due_date?: number;
+		reminder_date?: CopperJsonValue | null;
+		priority?: 'None' | 'Low' | 'Medium' | 'High' | null;
+		status?: 'Open' | 'Completed';
+		tags?: Array<CopperJsonValue>;
+		custom_fields?: Array<CopperJsonValue>;
 	};
 	'users.get': {
 		user_id: number;
@@ -1278,7 +1317,7 @@ export type CopperOperationOutputs = {
 		}> | null;
 		custom_fields?: Array<{
 			custom_field_definition_id?: number | null;
-			value?: string | null;
+			value?: (string | number | boolean | Array<number>) | null;
 		}> | null;
 		date_created?: number | null;
 		date_modified?: number | null;
@@ -1475,7 +1514,40 @@ export type CopperOperationOutputs = {
 		id?: number | null;
 		is_deleted?: boolean | null;
 	};
-	'people.get': CopperJsonValue;
+	'people.get': {
+		id?: number | null;
+		name?: string | null;
+		prefix?: CopperJsonValue | null;
+		first_name?: string | null;
+		middle_name?: CopperJsonValue | null;
+		last_name?: string | null;
+		suffix?: CopperJsonValue | null;
+		address?: CopperJsonValue | null;
+		assignee_id?: CopperJsonValue | null;
+		company_id?: CopperJsonValue | null;
+		company_name?: CopperJsonValue | null;
+		contact_type_id?: number | null;
+		details?: CopperJsonValue | null;
+		emails?: Array<{
+			email?: string | null;
+			category?: string | null;
+		}> | null;
+		phone_numbers?: Array<{
+			number?: string | null;
+			category?: string | null;
+		}> | null;
+		socials?: Array<CopperJsonValue> | null;
+		tags?: Array<CopperJsonValue> | null;
+		title?: CopperJsonValue | null;
+		websites?: Array<CopperJsonValue> | null;
+		custom_fields?: Array<{
+			custom_field_definition_id?: number | null;
+			value?: CopperJsonValue | null;
+		}> | null;
+		date_created?: number | null;
+		date_modified?: number | null;
+		interaction_count?: number | null;
+	};
 	'people.getByEmail': {
 		id?: number | null;
 		name?: string | null;

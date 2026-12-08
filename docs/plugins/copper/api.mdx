@@ -1264,14 +1264,14 @@ Upload 3: Relate the uploaded file to a specific entity
 **Risk:** `write`
 
 ```ts
-await corsair.copper.api.files.create({ entity_type: 'lead', entity_id: 1 });
+await corsair.copper.api.files.create({ entity_type: 'leads', entity_id: 1 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entity_type` | `lead \| person \| company \| opportunity \| project \| task` | Yes | — |
+| `entity_type` | `leads \| people \| companies \| opportunities \| projects` | Yes | — |
 | `entity_id` | `number` | Yes | — |
 | `file_name` | `string` | No | — |
 | `key` | `string` | No | — |
@@ -1304,14 +1304,14 @@ Get metadata of a specific attached file
 **Risk:** `read`
 
 ```ts
-await corsair.copper.api.files.get({ entity: 'lead', entity_id: 1, file_id: 1 });
+await corsair.copper.api.files.get({ entity: 'leads', entity_id: 1, file_id: 1 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entity` | `lead \| person \| company \| opportunity \| project \| task` | Yes | — |
+| `entity` | `leads \| people \| companies \| opportunities \| projects` | Yes | — |
 | `entity_id` | `number` | Yes | — |
 | `file_id` | `number` | Yes | — |
 
@@ -1343,14 +1343,14 @@ List attached files of an entity record
 **Risk:** `read`
 
 ```ts
-await corsair.copper.api.files.list({ entity_type: 'lead', entity_id: 1 });
+await corsair.copper.api.files.list({ entity_type: 'leads', entity_id: 1 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entity_type` | `lead \| person \| company \| opportunity \| project \| task` | Yes | — |
+| `entity_type` | `leads \| people \| companies \| opportunities \| projects` | Yes | — |
 | `entity_id` | `number` | Yes | — |
 
 
@@ -1538,14 +1538,14 @@ Create a New Lead in Copper.
 **Risk:** `write`
 
 ```ts
-await corsair.copper.api.leads.create({});
+await corsair.copper.api.leads.create({ name: 'Taylor Jordan' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | No | — |
+| `name` | `string` | Yes | — |
 | `email` | `object` | No | — |
 | `phone_numbers` | `object[]` | No | — |
 | `address` | `object` | No | — |
@@ -2043,7 +2043,7 @@ await corsair.copper.api.leads.update({ lead_id: 1 });
 ```ts
 {
   custom_field_definition_id?: number,
-  value?: number[]
+  value?: string | number | boolean | number[] | null
 }[]
 ```
 </Accordion>
@@ -2142,7 +2142,7 @@ await corsair.copper.api.leads.update({ lead_id: 1 });
 ```ts
 {
   custom_field_definition_id?: number | null,
-  value?: string | null
+  value?: string | number | boolean | number[] | null | null
 }[] | null
 ```
 </Accordion>
@@ -2190,7 +2190,10 @@ await corsair.copper.api.leads.upsert({});
 ```ts
 {
   field_name?: string,
-  field_value?: string
+  field_value?: string | {
+    custom_field_definition_id: number,
+    value: string | number | boolean | number[] | null
+  }
 }
 ```
 </Accordion>
@@ -2835,7 +2838,66 @@ await corsair.copper.api.people.get({ person_id: 1 });
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `prefix` | `any \| null \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `middle_name` | `any \| null \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `suffix` | `any \| null \| null` | No | — |
+| `address` | `any \| null \| null` | No | — |
+| `assignee_id` | `any \| null \| null` | No | — |
+| `company_id` | `any \| null \| null` | No | — |
+| `company_name` | `any \| null \| null` | No | — |
+| `contact_type_id` | `number \| null` | No | — |
+| `details` | `any \| null \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `socials` | `any[] \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `title` | `any \| null \| null` | No | — |
+| `websites` | `any[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `date_created` | `number \| null` | No | — |
+| `date_modified` | `number \| null` | No | — |
+| `interaction_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```ts
+{
+  email?: string | null,
+  category?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```ts
+{
+  number?: string | null,
+  category?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```ts
+{
+  custom_field_definition_id?: number | null,
+  value?: any | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -2849,14 +2911,14 @@ Fetch a Person by Email
 **Risk:** `read`
 
 ```ts
-await corsair.copper.api.people.getByEmail({});
+await corsair.copper.api.people.getByEmail({ email: 'contact@example.test' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `email` | `string` | No | — |
+| `email` | `string` | Yes | — |
 
 
 
@@ -3834,14 +3896,14 @@ Relate an existing record to an Entity
 **Risk:** `write`
 
 ```ts
-await corsair.copper.api.relationships.create({ entity: 'lead', entity_id: 1 });
+await corsair.copper.api.relationships.create({ entity: 'leads', entity_id: 1 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entity` | `lead \| person \| company \| opportunity \| project \| task` | Yes | — |
+| `entity` | `leads \| people \| companies \| opportunities \| projects \| tasks` | Yes | — |
 | `entity_id` | `number` | Yes | — |
 | `resource` | `object` | No | — |
 
@@ -3891,14 +3953,14 @@ View all records related to an Entity
 **Risk:** `read`
 
 ```ts
-await corsair.copper.api.relationships.list({ entity: 'lead', entity_id: 1 });
+await corsair.copper.api.relationships.list({ entity: 'leads', entity_id: 1 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entity` | `lead \| person \| company \| opportunity \| project \| task` | Yes | — |
+| `entity` | `leads \| people \| companies \| opportunities \| projects \| tasks` | Yes | — |
 | `entity_id` | `number` | Yes | — |
 
 
@@ -3929,14 +3991,14 @@ View all records of a given Entity Type related to an Entity
 **Risk:** `read`
 
 ```ts
-await corsair.copper.api.relationships.listByType({ entity: 'lead', entity_id: 1, related_entity_name: 'leads' });
+await corsair.copper.api.relationships.listByType({ entity: 'leads', entity_id: 1, related_entity_name: 'leads' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entity` | `lead \| person \| company \| opportunity \| project \| task` | Yes | — |
+| `entity` | `leads \| people \| companies \| opportunities \| projects \| tasks` | Yes | — |
 | `entity_id` | `number` | Yes | — |
 | `related_entity_name` | `leads \| people \| companies \| opportunities \| projects \| tasks` | Yes | — |
 
@@ -3968,14 +4030,14 @@ Remove relationship between record and Entity
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.copper.api.relationships.remove({ entity: 'lead', entity_id: 1 });
+await corsair.copper.api.relationships.remove({ entity: 'leads', entity_id: 1 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entity` | `lead \| person \| company \| opportunity \| project \| task` | Yes | — |
+| `entity` | `leads \| people \| companies \| opportunities \| projects \| tasks` | Yes | — |
 | `entity_id` | `number` | Yes | — |
 | `resource` | `object` | No | — |
 
@@ -4286,7 +4348,28 @@ await corsair.copper.api.tasks.update({ task_id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `task_id` | `number` | Yes | — |
-| `details` | `string` | No | — |
+| `details` | `string \| null` | No | — |
+| `name` | `string` | No | — |
+| `related_resource` | `object` | No | — |
+| `assignee_id` | `number` | No | — |
+| `due_date` | `number` | No | — |
+| `reminder_date` | `any \| null` | No | — |
+| `priority` | `None \| Low \| Medium \| High \| null` | No | — |
+| `status` | `Open \| Completed` | No | — |
+| `tags` | `any[]` | No | — |
+| `custom_fields` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="related_resource full type">
+
+```ts
+{
+  id?: number,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -4409,7 +4492,7 @@ Create new subscription
 **Risk:** `destructive`
 
 ```ts
-await corsair.copper.api.webhooks.create({ target: 'example', type: 'lead', event: 'new' });
+await corsair.copper.api.webhooks.create({ target: 'https://hooks.example.test/copper', type: 'lead', event: 'new' });
 ```
 
 **Input**

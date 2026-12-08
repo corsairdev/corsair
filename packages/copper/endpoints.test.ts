@@ -1,6 +1,7 @@
 import { ApiError } from 'corsair/http';
 import {
 	COPPER_API_BASE,
+	makeCopperHeaderPagedRequest,
 	makeCopperRequest,
 	withoutRequestData,
 } from './client';
@@ -405,4 +406,81 @@ describe('errors', () => {
 			),
 		).rejects.toThrow(/not text/);
 	});
+});
+
+it('uses collection names for file and relationship URLs', async () => {
+	reply(200, []);
+	await endpointFor('files.list')(ctx(), {
+		entity_type: 'leads',
+		entity_id: 210110,
+	});
+	await endpointFor('relationships.list')(ctx(), {
+		entity: 'people',
+		entity_id: 12,
+	});
+	expect(calls[0]?.url).toBe(`${COPPER_API_BASE}/leads/210110/files`);
+	expect(calls[1]?.url).toBe(`${COPPER_API_BASE}/people/12/related`);
+});
+
+it('sends a custom-field lead match unchanged', async () => {
+	reply(200, { id: 12 });
+	const body = {
+		properties: { name: 'Taylor Jordan' },
+		match: {
+			field_name: 'custom',
+			field_value: { custom_field_definition_id: 100764, value: 'Ready' },
+		},
+	};
+	await endpointFor('leads.upsert')(ctx(), body);
+	expect(calls[0]?.method).toBe('PUT');
+	expect(calls[0]?.url).toBe(`${COPPER_API_BASE}/leads/upsert`);
+	expect(JSON.parse(String(calls[0]?.body))).toEqual(body);
+});
+
+it('clears task details and forwards task status', async () => {
+	reply(200, { id: 12 });
+	await endpointFor('tasks.update')(ctx(), {
+		task_id: 12,
+		details: null,
+		status: 'Completed',
+	});
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({
+		details: null,
+		status: 'Completed',
+	});
+});
+
+it('preserves documented custom-field values in both directions', async () => {
+	const custom_fields = [
+		{ custom_field_definition_id: 1, value: 'Ready' },
+		{ custom_field_definition_id: 2, value: [262644, 262645] },
+		{ custom_field_definition_id: 3, value: null },
+	];
+	reply(200, { id: 12, custom_fields });
+	await expect(
+		endpointFor('leads.update')(ctx(), { lead_id: 12, custom_fields }),
+	).resolves.toMatchObject({ custom_fields });
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({ custom_fields });
+});
+
+it('preserves an HTTP-date retry delay on a paged 429', async () => {
+	const now = Date.parse('2026-12-08T00:00:00Z');
+	jest.spyOn(Date, 'now').mockReturnValue(now);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(null, {
+			status: 429,
+			headers: { 'Retry-After': new Date(now + 30_000).toUTCString() },
+		}),
+	);
+	await expect(
+		makeCopperHeaderPagedRequest(
+			ctx(),
+			{
+				method: 'GET',
+				path: '/people',
+				singleAttempt: true,
+			},
+			'Next-Cursor',
+		),
+	).rejects.toMatchObject({ status: 429, retryAfter: 30_000 });
 });
