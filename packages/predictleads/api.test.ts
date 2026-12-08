@@ -15,6 +15,11 @@ if (!key || !apiToken)
 			plugins: [predictleads({ key, apiToken })],
 		});
 		const result = await corsair.predictleads.api.account.getUsage({});
-		expect(result.data).toBeDefined();
+		expect(
+			result.data?.some(
+				(record) =>
+					record?.type === 'api_access' && typeof record.id === 'string',
+			),
+		).toBe(true);
 	});
 });

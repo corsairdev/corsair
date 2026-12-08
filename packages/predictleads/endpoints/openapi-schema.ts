@@ -406,7 +406,9 @@ function schemaFromOpenApi(
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
 					const met = alternatives.some((names) =>
-						names.every((name) => given[name] !== undefined),
+						names.every(
+							(name) => given[name] !== undefined && given[name] !== null,
+						),
 					);
 					if (!met) {
 						ctx.addIssue({
@@ -469,6 +471,37 @@ function buildInputSchema(
 	operation: PredictleadsOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	const properties = operation.input.properties;
+	const usesCompanyFilters =
+		isRecord(properties) &&
+		'company_ids' in properties &&
+		'company_domains' in properties;
+	if (usesCompanyFilters || operation.id === 'technologies.list') {
+		return schema.superRefine((value, ctx) => {
+			if (!isRecord(value)) return;
+			if (
+				usesCompanyFilters &&
+				value.company_ids !== undefined &&
+				value.company_domains !== undefined
+			) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['company_domains'],
+					message: 'Use either company IDs or company domains',
+				});
+			}
+			if (
+				value.order_by === 'fuzzy_score_desc' &&
+				!(typeof value.fuzzy_name === 'string' && value.fuzzy_name.trim())
+			) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['fuzzy_name'],
+					message: 'Required when sorting by fuzzy score',
+				});
+			}
+		});
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

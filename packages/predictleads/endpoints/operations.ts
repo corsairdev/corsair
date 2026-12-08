@@ -471,6 +471,11 @@ export function createPredictleadsOperation<Id extends PredictleadsOperationId>(
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}
+			if (result === undefined) {
+				throw new Error(
+					`Predictleads ${id} answered without a valid JSON body`,
+				);
+			}
 			response = result === EMPTY ? { success: true } : result;
 		}
 

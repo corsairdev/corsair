@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { createHeaderBuilder } from './auth';
 import type { PredictleadsContext } from './index';
 import { predictleads } from './index';
 
@@ -173,4 +174,46 @@ it('routes a deleted job to its linked tenant and validates the raw HMAC', async
 			rawBody: rawBody + ' ',
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
+});
+
+it('preserves Retry-After on a token endpoint failure and allows a later exchange', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '30' } }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'fixture-access', expires_in: 60 }),
+		);
+	const headers = createHeaderBuilder();
+	await expect(headers('client', 'token', true)).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 30_000,
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+	await expect(headers('client', 'token', true)).resolves.toBe(
+		JSON.stringify({ Authorization: 'Bearer fixture-access' }),
+	);
+});
+
+it('shares a pending token exchange while the resolved cache fills', async () => {
+	let finish: ((response: Response) => void) | undefined;
+	const pending = new Promise<Response>((resolve) => {
+		finish = resolve;
+	});
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockReturnValueOnce(pending)
+		.mockImplementation(async () =>
+			Response.json({ access_token: 'fixture-other', expires_in: 60 }),
+		);
+	const headers = createHeaderBuilder();
+	const original = headers('client-pending', 'token', true);
+	await Promise.all(
+		Array.from({ length: 256 }, (_, i) => headers('other-' + i, 'token', true)),
+	);
+	const joined = headers('client-pending', 'token', true);
+	finish?.(Response.json({ access_token: 'fixture-shared', expires_in: 60 }));
+	await expect(joined).resolves.toBe(await original);
+	expect(fetchMock).toHaveBeenCalledTimes(257);
 });

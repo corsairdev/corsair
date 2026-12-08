@@ -1199,7 +1199,7 @@ export type PredictleadsProduct = {
 		/** Provides description about the extracted `Product`. */
 		description?: string | null;
 		/** Array of subpage categories where the `Product` has been found. */
-		sources?: PredictleadsJsonValue | null;
+		sources?: Array<string> | null;
 		/** URL of the subpage where the `Product` was last found on. */
 		source_url?: string | null;
 		/** Date & time (ISO 8601) when the `Product` was discovered. */
@@ -1257,6 +1257,9 @@ export type PredictleadsResponsesFollowing = {
 /** Information about followed companies. */
 export type PredictleadsResponsesFollowings = {
 	data?: Array<PredictleadsResponsesFollowing> | null;
+	meta?: {
+		count?: number | null;
+	} | null;
 };
 
 export type PredictleadsResponsesUnfollowSuccessful = {

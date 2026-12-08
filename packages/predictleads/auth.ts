@@ -39,11 +39,19 @@ async function fetchToken(key: string, token: string) {
 	} catch {
 		throw new Error('PredictLeads OAuth token request failed');
 	}
+	const retryValue = response.headers.get('retry-after')?.trim();
+	const retryAfter =
+		retryValue && /^\d+$/.test(retryValue)
+			? Number(retryValue) * 1000
+			: retryValue
+				? Math.max(0, Date.parse(retryValue) - Date.now())
+				: Number.NaN;
 	const error = (status: number) =>
 		new ApiError(
 			{ method: 'POST', url: '/token' },
 			{ url: tokenUrl, ok: false, status, statusText: '', body: undefined },
 			'PredictLeads OAuth token request failed',
+			Number.isFinite(retryAfter) ? { retryAfter } : undefined,
 		);
 	if (!response.ok) throw error(response.status);
 	const result = tokenSchema.safeParse(
@@ -59,10 +67,9 @@ async function fetchToken(key: string, token: string) {
 export function createHeaderBuilder() {
 	// A single plugin instance can serve multiple connected accounts. Never use
 	// an access token from a different or rotated credential pair.
-	const tokens = new Map<
-		string,
-		Promise<{ value: string; expiresAt: number }>
-	>();
+	type Token = { value: string; expiresAt: number };
+	const tokens = new Map<string, Token>();
+	const pending = new Map<string, Promise<Token>>();
 	return async (
 		key: string,
 		token: string,
@@ -74,27 +81,24 @@ export function createHeaderBuilder() {
 			.update(JSON.stringify([key, token]))
 			.digest('hex');
 		const cached = tokens.get(cacheKey);
-		const previous = await cached;
-		if (previous && previous.expiresAt > Date.now() + 5000) {
-			return JSON.stringify({ Authorization: 'Bearer ' + previous.value });
+		if (cached && cached.expiresAt > Date.now() + 5000) {
+			return JSON.stringify({ Authorization: 'Bearer ' + cached.value });
 		}
-		// A concurrent call might have refreshed the expired entry already.
-		const current = tokens.get(cacheKey);
-		let pending = current !== cached ? current : undefined;
-		if (!pending) {
-			if (tokens.size >= 256 && !tokens.has(cacheKey)) {
-				const oldest = tokens.keys().next().value;
-				if (oldest !== undefined) tokens.delete(oldest);
-			}
-			pending = fetchToken(key, token);
-			tokens.set(cacheKey, pending);
+		let exchange = pending.get(cacheKey);
+		if (!exchange) {
+			exchange = fetchToken(key, token)
+				.then((result) => {
+					if (tokens.size >= 256 && !tokens.has(cacheKey)) {
+						const oldest = tokens.keys().next().value;
+						if (oldest !== undefined) tokens.delete(oldest);
+					}
+					tokens.set(cacheKey, result);
+					return result;
+				})
+				.finally(() => pending.delete(cacheKey));
+			pending.set(cacheKey, exchange);
 		}
-		try {
-			const result = await pending;
-			return JSON.stringify({ Authorization: 'Bearer ' + result.value });
-		} catch (error) {
-			if (tokens.get(cacheKey) === pending) tokens.delete(cacheKey);
-			throw error;
-		}
+		const result = await exchange;
+		return JSON.stringify({ Authorization: 'Bearer ' + result.value });
 	};
 }

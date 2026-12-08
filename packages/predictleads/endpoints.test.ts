@@ -310,17 +310,11 @@ describe('requests', () => {
 
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = predictleadsOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
-		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
-		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not JSON/);
+		await expect(endpointFor('account.getUsage')(ctx(), {})).rejects.toThrow(
+			/not JSON/,
+		);
+		expect(calls).toHaveLength(1);
 	});
 
 	it('refuses an object route that answers a list', async () => {
@@ -400,28 +394,37 @@ describe('errors', () => {
 		expect((error as ApiError).status).toBe(429);
 		expect(calls).toHaveLength(1);
 	});
+});
 
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = predictleadsOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
+it('rejects conflicting or oversized company selections', async () => {
+	await expect(
+		endpointFor('financingEvents.discover')(ctx(), {
+			company_ids: ['a'],
+			company_domains: ['example.test'],
+		}),
+	).rejects.toThrow('company_domains');
+	await expect(
+		endpointFor('financingEvents.discover')(ctx(), {
+			company_ids: Array.from({ length: 201 }, (_, i) => String(i)),
+		}),
+	).rejects.toThrow('company_ids');
+	expect(calls).toHaveLength(0);
+});
 
-	it('refuses an HTML page on a text route', async () => {
-		const operation = predictleadsOperations.find((o) => o.response === 'text');
-		if (!operation) return;
-		reply(200, '<html>login</html>', 'text/html');
-		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not text/);
-	});
+it('requires a fuzzy name when sorting technologies by score', async () => {
+	await expect(
+		endpointFor('technologies.list')(ctx(), {
+			order_by: 'fuzzy_score_desc',
+		}),
+	).rejects.toThrow('fuzzy_name');
+	expect(calls).toHaveLength(0);
+});
+
+it('rejects query or fragment components in a proxy base', () => {
+	expect(() =>
+		baseUrlOf(ctx({ baseUrl: 'https://example.test/api?mode=proxy' })),
+	).toThrow('query or fragment');
+	expect(() =>
+		baseUrlOf(ctx({ baseUrl: 'https://example.test/api#proxy' })),
+	).toThrow('query or fragment');
 });

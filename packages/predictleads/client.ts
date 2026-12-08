@@ -104,6 +104,9 @@ export function baseUrlOf(ctx: PredictleadsCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return PREDICTLEADS_API_BASE;
 	const url = new URL(configured);
+	if (url.href.includes('?') || url.href.includes('#')) {
+		throw new Error('Predictleads baseUrl cannot include a query or fragment');
+	}
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
