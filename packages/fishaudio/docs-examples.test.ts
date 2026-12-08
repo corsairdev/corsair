@@ -20,6 +20,11 @@ describe('plugin-docs.yaml', () => {
 		);
 	});
 
+	it('reads the connected account in wallet examples', () => {
+		expect(docs.apiExamples['wallet.getCredits']?.args.user_id).toBe('self');
+		expect(docs.apiExamples['wallet.getPackage']?.args.user_id).toBe('self');
+	});
+
 	it('gives examples every input schema accepts', () => {
 		const failed: string[] = [];
 		for (const [id, example] of Object.entries(docs.apiExamples)) {
