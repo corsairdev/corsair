@@ -585,31 +585,46 @@ export function fullenrichInputFields(
  * collected.
  */
 // `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
-	schema: unknown,
-	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
+export function customerMapKeys(schema: unknown, value: unknown): string[] {
+	// Past the client's limit on sent strings (2,000) the error text is
+	// withheld anyway.
+	const maxKeys = 2_000;
 	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+	// A list, not recursion: a map nested at any depth has its keys collected
+	// (a depth cutoff would let deeper keys reach the error text unscrubbed),
+	// and keys are appended one at a time (spreading a wide map into push()
+	// passes each as an argument). The walk stops one key past the client's
+	// limit, which withholds the provider's text.
+	// `unknown` because each entry pairs a raw JSON Schema with a validated value.
+	const pending: Array<[unknown, unknown]> = [[schema, value]];
+	// Each object once, so a value with a cycle (which JSON can't send) ends.
+	const seen = new WeakSet<object>();
+	while (pending.length > 0 && keys.length <= maxKeys) {
+		const [nodeSchema, node] = pending.pop() as [unknown, unknown];
+		if (node === null || typeof node !== 'object' || seen.has(node)) continue;
+		seen.add(node);
+		const options = alternatives(nodeSchema);
+		if (Array.isArray(node)) {
+			const items = options.find((option) => option.items !== undefined)?.items;
+			for (const item of node) pending.push([items, item]);
 			continue;
 		}
-		keys.push(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		for (const [key, inner] of Object.entries(node)) {
+			const declared = options.find(
+				(option) => isRecord(option.properties) && key in option.properties,
+			);
+			if (declared && isRecord(declared.properties)) {
+				pending.push([declared.properties[key], inner]);
+				continue;
+			}
+			// The client never scrubs a one-character string, so it isn't counted.
+			if (key.length >= 2) keys.push(key);
+			if (keys.length > maxKeys) break;
+			pending.push([map, inner]);
+		}
 	}
 	return keys;
 }
