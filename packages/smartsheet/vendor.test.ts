@@ -59,6 +59,7 @@ function ctx(
 		},
 		db: {},
 		endpoints: {},
+		$getAccountId: () => Promise.resolve('test-account'),
 		// `unknown` because a test context fills only the fields endpoints read.
 	} as unknown as SmartsheetContext;
 }
