@@ -1,0 +1,768 @@
+{
+  "source": "https://developers.tiktok.com/doc/overview",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "creatorInfo.get",
+      "method": "POST",
+      "path": "/post/publish/creator_info/query/",
+      "tag": "Other",
+      "summary": "Get what the creator can post",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "CreatorInfo"
+      }
+    },
+    {
+      "id": "photos.post",
+      "method": "POST",
+      "path": "/post/publish/content/init/",
+      "tag": "Other",
+      "summary": "Post photos or send them as a draft",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "media_type": {
+            "type": "string",
+            "enum": ["PHOTO"],
+            "description": "Only PHOTO."
+          },
+          "post_mode": {
+            "type": "string",
+            "enum": ["DIRECT_POST", "MEDIA_UPLOAD"],
+            "description": "DIRECT_POST publishes; MEDIA_UPLOAD sends a draft to the user's inbox."
+          },
+          "post_info": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Post title, up to 90 UTF-16 characters."
+              },
+              "description": {
+                "type": "string",
+                "description": "Post description, up to 4,000 UTF-16 characters."
+              },
+              "privacy_level": {
+                "type": "string",
+                "enum": [
+                  "PUBLIC_TO_EVERYONE",
+                  "MUTUAL_FOLLOW_FRIENDS",
+                  "FOLLOWER_OF_CREATOR",
+                  "SELF_ONLY"
+                ],
+                "description": "Required for DIRECT_POST: one of the creator's privacy_level_options."
+              },
+              "disable_comment": {
+                "type": "boolean",
+                "description": "DIRECT_POST only: turn comments off."
+              },
+              "auto_add_music": {
+                "type": "boolean",
+                "description": "DIRECT_POST only: add recommended music."
+              },
+              "brand_content_toggle": {
+                "type": "boolean",
+                "description": "DIRECT_POST only: paid partnership promoting a third party."
+              },
+              "brand_organic_toggle": {
+                "type": "boolean",
+                "description": "DIRECT_POST only: promotes the creator's own business."
+              }
+            },
+            "additionalProperties": true
+          },
+          "source_info": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": ["PULL_FROM_URL"],
+                "description": "Only PULL_FROM_URL."
+              },
+              "photo_images": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 35,
+                "description": "Up to 35 public image URLs on a URL prefix verified for the app."
+              },
+              "photo_cover_index": {
+                "type": "integer",
+                "description": "Index (from 0) of the cover photo."
+              }
+            },
+            "additionalProperties": true,
+            "required": ["source", "photo_images", "photo_cover_index"]
+          },
+          "is_aigc": {
+            "type": "boolean",
+            "description": "Label the photos as AI-generated."
+          }
+        },
+        "required": ["media_type", "post_mode", "post_info", "source_info"]
+      },
+      "output": {
+        "$ref": "PhotoInit"
+      }
+    },
+    {
+      "id": "publishes.cancel",
+      "method": "POST",
+      "path": "/post/publish/cancel/",
+      "tag": "Other",
+      "summary": "Cancel a post still downloading",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "publish_id": {
+            "type": "string",
+            "description": "The post to cancel."
+          }
+        },
+        "required": ["publish_id"]
+      },
+      "output": {
+        "$ref": "ErrorOnly"
+      }
+    },
+    {
+      "id": "publishes.getStatus",
+      "method": "POST",
+      "path": "/post/publish/status/fetch/",
+      "tag": "Other",
+      "summary": "Get a post's status",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "publish_id": {
+            "type": "string",
+            "description": "From videos.post, videos.upload or photos.post."
+          }
+        },
+        "required": ["publish_id"]
+      },
+      "output": {
+        "$ref": "PublishStatus"
+      }
+    },
+    {
+      "id": "users.get",
+      "method": "GET",
+      "path": "/user/info/",
+      "tag": "Other",
+      "summary": "Get the connected user's profile",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated user fields: open_id, union_id, avatar_url, avatar_url_100, avatar_large_url, display_name (user.info.basic); bio_description, profile_deep_link, is_verified, username (user.info.profile); follower_count, following_count, likes_count, video_count (user.info.stats).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["fields"]
+      },
+      "output": {
+        "$ref": "UserInfo"
+      }
+    },
+    {
+      "id": "videos.list",
+      "method": "POST",
+      "path": "/video/list/",
+      "tag": "Other",
+      "summary": "List the user's public videos",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated video fields: id, create_time, cover_image_url, share_url, video_description, duration, height, width, title, embed_html, embed_link, like_count, comment_count, share_count, view_count, is_aigc.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "integer",
+            "description": "From the previous page's `cursor` (Unix milliseconds), or a timestamp to list videos posted before it."
+          },
+          "max_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Videos per page, up to 20 (default 10)."
+          }
+        },
+        "required": ["fields"]
+      },
+      "output": {
+        "$ref": "VideoList"
+      }
+    },
+    {
+      "id": "videos.post",
+      "method": "POST",
+      "path": "/post/publish/video/init/",
+      "tag": "Other",
+      "summary": "Post a video to the user's profile",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "post_info": {
+            "type": "object",
+            "properties": {
+              "privacy_level": {
+                "type": "string",
+                "enum": [
+                  "PUBLIC_TO_EVERYONE",
+                  "MUTUAL_FOLLOW_FRIENDS",
+                  "FOLLOWER_OF_CREATOR",
+                  "SELF_ONLY"
+                ],
+                "description": "One of the creator's privacy_level_options from creatorInfo.get."
+              },
+              "title": {
+                "type": "string",
+                "description": "The caption; hashtags (#) and mentions (@) are matched. Up to 2,200 UTF-16 characters."
+              },
+              "disable_duet": {
+                "type": "boolean",
+                "description": "Stop others from making Duets with the post."
+              },
+              "disable_stitch": {
+                "type": "boolean",
+                "description": "Stop others from making Stitches with the post."
+              },
+              "disable_comment": {
+                "type": "boolean",
+                "description": "Turn comments off."
+              },
+              "video_cover_timestamp_ms": {
+                "type": "integer",
+                "description": "Frame, in milliseconds, to use as the cover (default: the first frame)."
+              },
+              "brand_content_toggle": {
+                "type": "boolean",
+                "description": "True for a paid partnership promoting a third-party business."
+              },
+              "brand_organic_toggle": {
+                "type": "boolean",
+                "description": "True when the post promotes the creator's own business."
+              },
+              "is_aigc": {
+                "type": "boolean",
+                "description": "Label the video as AI-generated."
+              }
+            },
+            "additionalProperties": true,
+            "required": ["privacy_level"]
+          },
+          "source_info": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": ["PULL_FROM_URL", "FILE_UPLOAD"],
+                "description": "PULL_FROM_URL (TikTok downloads `video_url`) or FILE_UPLOAD (you PUT the file to the returned `upload_url`)."
+              },
+              "video_url": {
+                "type": "string",
+                "description": "Public URL of the video on a URL prefix verified for the app (PULL_FROM_URL)."
+              },
+              "video_size": {
+                "type": "integer",
+                "description": "File size in bytes (FILE_UPLOAD)."
+              },
+              "chunk_size": {
+                "type": "integer",
+                "description": "Chunk size in bytes (FILE_UPLOAD)."
+              },
+              "total_chunk_count": {
+                "type": "integer",
+                "description": "Number of chunks (FILE_UPLOAD)."
+              }
+            },
+            "additionalProperties": true,
+            "required": ["source"]
+          }
+        },
+        "required": ["post_info", "source_info"]
+      },
+      "output": {
+        "$ref": "PublishInit"
+      }
+    },
+    {
+      "id": "videos.query",
+      "method": "POST",
+      "path": "/video/query/",
+      "tag": "Other",
+      "summary": "Get the user's videos by id",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated video fields: id, create_time, cover_image_url, share_url, video_description, duration, height, width, title, embed_html, embed_link, like_count, comment_count, share_count, view_count, is_aigc.",
+            "x-corsair-in": "query"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "video_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "description": "Up to 20 video ids."
+              }
+            },
+            "additionalProperties": true,
+            "required": ["video_ids"]
+          }
+        },
+        "required": ["fields", "filters"]
+      },
+      "output": {
+        "$ref": "VideoQuery"
+      }
+    },
+    {
+      "id": "videos.upload",
+      "method": "POST",
+      "path": "/post/publish/inbox/video/init/",
+      "tag": "Other",
+      "summary": "Send a video to the user's inbox as a draft",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source_info": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": ["PULL_FROM_URL", "FILE_UPLOAD"],
+                "description": "PULL_FROM_URL (TikTok downloads `video_url`) or FILE_UPLOAD (you PUT the file to the returned `upload_url`)."
+              },
+              "video_url": {
+                "type": "string",
+                "description": "Public URL of the video on a URL prefix verified for the app (PULL_FROM_URL)."
+              },
+              "video_size": {
+                "type": "integer",
+                "description": "File size in bytes (FILE_UPLOAD)."
+              },
+              "chunk_size": {
+                "type": "integer",
+                "description": "Chunk size in bytes (FILE_UPLOAD)."
+              },
+              "total_chunk_count": {
+                "type": "integer",
+                "description": "Number of chunks (FILE_UPLOAD)."
+              }
+            },
+            "additionalProperties": true,
+            "required": ["source"]
+          }
+        },
+        "required": ["source_info"]
+      },
+      "output": {
+        "$ref": "PublishInit"
+      }
+    }
+  ],
+  "definitions": {
+    "CreatorInfo": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "creator_avatar_url": {
+              "type": "string",
+              "description": "The creator's avatar URL (valid for 2 hours)."
+            },
+            "creator_username": {
+              "type": "string",
+              "description": "The creator's unique id."
+            },
+            "creator_nickname": {
+              "type": "string",
+              "description": "The creator's nickname."
+            },
+            "privacy_level_options": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "PUBLIC_TO_EVERYONE",
+                  "MUTUAL_FOLLOW_FRIENDS",
+                  "FOLLOWER_OF_CREATOR",
+                  "SELF_ONLY"
+                ]
+              },
+              "description": "Privacy levels the creator can post with; a post's `privacy_level` must be one of them."
+            },
+            "comment_disabled": {
+              "type": "boolean",
+              "description": "True when the creator turned comments off for everyone."
+            },
+            "duet_disabled": {
+              "type": "boolean",
+              "description": "True when the account is private or Duets are off."
+            },
+            "stitch_disabled": {
+              "type": "boolean",
+              "description": "True when the account is private or Stitches are off."
+            },
+            "max_video_post_duration_sec": {
+              "type": "integer",
+              "description": "The longest video, in seconds, this creator can post."
+            }
+          },
+          "additionalProperties": true
+        },
+        "error": {
+          "$ref": "Error"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "`ok` on success; otherwise the error category, such as access_token_invalid, scope_not_authorized, rate_limit_exceeded or invalid_params."
+        },
+        "message": {
+          "type": "string",
+          "description": "Human-readable description of the error."
+        },
+        "log_id": {
+          "type": "string",
+          "description": "Request id to quote to TikTok support."
+        }
+      },
+      "additionalProperties": true,
+      "description": "Every response carries this; any code other than `ok` means the request did not succeed."
+    },
+    "ErrorOnly": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "$ref": "Error"
+        }
+      },
+      "additionalProperties": true
+    },
+    "PhotoInit": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "publish_id": {
+              "type": "string",
+              "description": "Tracks the post."
+            }
+          },
+          "additionalProperties": true
+        },
+        "error": {
+          "$ref": "Error"
+        }
+      },
+      "additionalProperties": true
+    },
+    "PublishInit": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "publish_id": {
+              "type": "string",
+              "description": "Tracks the post; pass it to publishes.getStatus or publishes.cancel."
+            },
+            "upload_url": {
+              "type": "string",
+              "description": "For FILE_UPLOAD only: where to PUT the video file, valid for one hour."
+            }
+          },
+          "additionalProperties": true
+        },
+        "error": {
+          "$ref": "Error"
+        }
+      },
+      "additionalProperties": true
+    },
+    "PublishStatus": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "PROCESSING_UPLOAD",
+                "PROCESSING_DOWNLOAD",
+                "SEND_TO_USER_INBOX",
+                "PUBLISH_COMPLETE",
+                "FAILED"
+              ],
+              "description": "Where the post is: uploading, downloading from the URL, waiting in the creator's inbox, posted, or failed."
+            },
+            "fail_reason": {
+              "type": "string",
+              "description": "Why it failed, e.g. file_format_check_failed, video_pull_failed, spam_risk_too_many_posts."
+            },
+            "publicaly_available_post_id": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "description": "Post ids, returned only once the post is public and has passed moderation (TikTok's spelling)."
+            },
+            "uploaded_bytes": {
+              "type": "integer",
+              "description": "Bytes uploaded so far (FILE_UPLOAD)."
+            },
+            "downloaded_bytes": {
+              "type": "integer",
+              "description": "Bytes downloaded so far (PULL_FROM_URL)."
+            }
+          },
+          "additionalProperties": true
+        },
+        "error": {
+          "$ref": "Error"
+        }
+      },
+      "additionalProperties": true
+    },
+    "UserInfo": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object",
+              "properties": {
+                "open_id": {
+                  "type": "string",
+                  "description": "The user's id within this app."
+                },
+                "union_id": {
+                  "type": "string",
+                  "description": "The user's id across the developer's apps."
+                },
+                "avatar_url": {
+                  "type": "string",
+                  "description": "Profile image."
+                },
+                "avatar_url_100": {
+                  "type": "string",
+                  "description": "Profile image, 100x100."
+                },
+                "avatar_large_url": {
+                  "type": "string",
+                  "description": "Profile image, higher resolution."
+                },
+                "display_name": {
+                  "type": "string",
+                  "description": "Profile name."
+                },
+                "bio_description": {
+                  "type": "string",
+                  "description": "Bio (user.info.profile)."
+                },
+                "profile_deep_link": {
+                  "type": "string",
+                  "description": "Link to the TikTok profile (user.info.profile)."
+                },
+                "is_verified": {
+                  "type": "boolean",
+                  "description": "Whether the account has a verified badge (user.info.profile)."
+                },
+                "username": {
+                  "type": "string",
+                  "description": "Username (user.info.profile)."
+                },
+                "follower_count": {
+                  "type": "integer",
+                  "description": "Followers (user.info.stats)."
+                },
+                "following_count": {
+                  "type": "integer",
+                  "description": "Accounts followed (user.info.stats)."
+                },
+                "likes_count": {
+                  "type": "integer",
+                  "description": "Likes received across all videos (user.info.stats)."
+                },
+                "video_count": {
+                  "type": "integer",
+                  "description": "Publicly posted videos (user.info.stats)."
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        },
+        "error": {
+          "$ref": "Error"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Video": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The video's id (also called \"item_id\")."
+        },
+        "create_time": {
+          "type": "integer",
+          "description": "When the video was posted, UTC Unix seconds."
+        },
+        "cover_image_url": {
+          "type": "string",
+          "description": "CDN link to the static cover image; it expires after 6 hours."
+        },
+        "share_url": {
+          "type": "string",
+          "description": "Shareable link to the video."
+        },
+        "video_description": {
+          "type": "string",
+          "description": "The creator's description (up to 150 characters)."
+        },
+        "duration": {
+          "type": "integer",
+          "description": "Duration in seconds."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Video height."
+        },
+        "width": {
+          "type": "integer",
+          "description": "Video width."
+        },
+        "title": {
+          "type": "string",
+          "description": "Video title (up to 150 characters)."
+        },
+        "embed_html": {
+          "type": "string",
+          "description": "HTML that embeds the video."
+        },
+        "embed_link": {
+          "type": "string",
+          "description": "tiktok.com embed link."
+        },
+        "like_count": {
+          "type": "integer",
+          "description": "Number of likes."
+        },
+        "comment_count": {
+          "type": "integer",
+          "description": "Number of comments."
+        },
+        "share_count": {
+          "type": "integer",
+          "description": "Number of shares."
+        },
+        "view_count": {
+          "type": "integer",
+          "description": "Number of views."
+        },
+        "is_aigc": {
+          "type": "boolean",
+          "description": "True when the video is labelled as AI-generated."
+        }
+      },
+      "additionalProperties": true,
+      "description": "A TikTok video; only the fields named in `fields` are returned."
+    },
+    "VideoList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "videos": {
+              "type": "array",
+              "items": {
+                "$ref": "Video"
+              }
+            },
+            "cursor": {
+              "type": "integer",
+              "description": "Pass back as `cursor` for the next page: a UTC Unix timestamp in milliseconds."
+            },
+            "has_more": {
+              "type": "boolean",
+              "description": "Whether more videos follow."
+            }
+          },
+          "additionalProperties": true
+        },
+        "error": {
+          "$ref": "Error"
+        }
+      },
+      "additionalProperties": true
+    },
+    "VideoQuery": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "videos": {
+              "type": "array",
+              "items": {
+                "$ref": "Video"
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "error": {
+          "$ref": "Error"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}
