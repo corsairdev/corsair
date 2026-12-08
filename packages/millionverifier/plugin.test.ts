@@ -40,11 +40,19 @@ describe('millionverifier plugin', () => {
 		expect(plugin.authConfig).toEqual({ api_key: {} });
 	});
 
-	it('prefers the key from options', async () => {
+	it('uses the key option for the default tenant only', async () => {
 		const plugin = millionverifier({ key: 'from-options' });
-		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
+		const keys = { get_api_key: () => Promise.resolve('stored') };
+		await expect(keyBuilderOf(plugin)({ keys }, 'endpoint')).resolves.toBe(
 			'from-options',
 		);
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'default', keys }, 'endpoint'),
+		).resolves.toBe('from-options');
+		// Another tenant never spends the default account's key.
+		await expect(
+			keyBuilderOf(plugin)({ tenantId: 'northwind', keys }, 'endpoint'),
+		).resolves.toBe('stored');
 	});
 
 	it('reads the stored key', async () => {
