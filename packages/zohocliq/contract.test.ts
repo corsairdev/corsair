@@ -191,3 +191,53 @@ it('refreshes the EU account and uses the Cliq OAuth header', async () => {
 	).toBe('Zoho-oauthtoken mock-new-token');
 	expect(keys.set_access_token).toHaveBeenCalledWith('mock-new-token');
 });
+
+// https://www.zoho.com/cliq/help/restapi/v3/pagination/
+it('reads datastore list pages and sends Zoho’s next token as returned', async () => {
+	const nextToken = 'MTB8MTc3NzM2MDM5OTc0OXw=';
+	const first = {
+		url: '/api/v3/datastores',
+		type: 'datastore',
+		data: [{ unique_name: 'zylker_orders' }],
+		next_token: nextToken,
+		sync_token: nextToken,
+	};
+	const last = {
+		url: '/api/v3/datastores',
+		type: 'datastore',
+		data: [],
+		sync_token: 'MTB8MTc3NzM2MDQwMzQ1NXw=',
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(first))
+		.mockResolvedValueOnce(Response.json(last));
+	const page = await api.datastores.getList(ctx, { limit: 20 });
+	expect(page).toEqual(first);
+	const next = await api.datastores.getList(ctx, {
+		limit: 20,
+		next_token: page.next_token ?? undefined,
+	});
+	expect(next).toEqual(last);
+	expect(fetch).toHaveBeenNthCalledWith(
+		2,
+		'https://cliq.zoho.com/api/v3/datastores?limit=20&next_token=MTB8MTc3NzM2MDM5OTc0OXw%3D',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});
+
+it('accepts comma-separated thread message fields and rejects an unknown field', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({}));
+	const thread = { thread_chat_id: '53719000002124012' };
+	await api.threads.getMainMessage(ctx, {
+		...thread,
+		fields: 'read_status,read_status_presence,ocr',
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+	await expect(
+		api.threads.getMainMessage(ctx, { ...thread, fields: 'ocr,unknown' }),
+	).rejects.toThrow(/fields/);
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

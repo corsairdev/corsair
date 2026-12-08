@@ -3629,7 +3629,7 @@ Create a slash command.
 **Risk:** `write`
 
 ```ts
-await corsair.zohocliq.api.commands.creatingExtension({ name: 'Zylker Inventory', hint: 'Zylker Orders', scope: 'organization' });
+await corsair.zohocliq.api.commands.creatingExtension({ name: 'inventory', hint: 'Look up inventory and orders', scope: 'organization' });
 ```
 
 **Input**
@@ -4224,7 +4224,7 @@ Add fields to a datastore.
 ```ts
 await corsair.zohocliq.api.datastores.addFields({
 	datastore_id: '3888833000000114027',
-	fields: [{ unique_name: 'Zylker_Orders', name: 'Zylker Inventory', type: 'boolean' }],
+	fields: [{ unique_name: 'in_stock', name: 'In Stock', type: 'boolean' }],
 });
 ```
 
@@ -4285,10 +4285,10 @@ Create a datastore in Zoho Cliq.
 
 ```ts
 await corsair.zohocliq.api.datastores.creatingForOrg({
-	unique_name: 'Zylker_Orders',
+	unique_name: 'zylker_orders',
 	name: 'Zylker Inventory',
 	description: 'Quarterly inventory and order review',
-	fields: [{ unique_name: 'Zylker_Orders', name: 'Zylker Inventory', type: 'boolean' }],
+	fields: [{ unique_name: 'in_stock', name: 'In Stock', type: 'boolean' }],
 });
 ```
 
@@ -4412,7 +4412,7 @@ Delete a record from a datastore.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zohocliq.api.datastores.deleteRecordInStorage({ datastore_unique_name: 'Zylker Orders', record_id: '3888833000000114027' });
+await corsair.zohocliq.api.datastores.deleteRecordInStorage({ datastore_unique_name: 'zylker_orders', record_id: '3888833000000114027' });
 ```
 
 **Input**
@@ -4444,7 +4444,7 @@ Delete records from a datastore.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zohocliq.api.datastores.deleteRecordsGivenIdsIn({ datastore_unique_name: 'Zylker Orders' });
+await corsair.zohocliq.api.datastores.deleteRecordsGivenIdsIn({ datastore_unique_name: 'zylker_orders' });
 ```
 
 **Input**
@@ -4679,14 +4679,16 @@ await corsair.zohocliq.api.datastores.getList({});
 |------|------|----------|-------------|
 | `url` | `string \| null` | No | — |
 | `type` | `string \| null` | No | — |
-| `data` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `sync_token` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```ts
 {
-} | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -4704,7 +4706,7 @@ Get a record from a datastore.
 **Risk:** `read`
 
 ```ts
-await corsair.zohocliq.api.datastores.getRecord({ datastore_unique_name: 'Zylker Orders', record_id: '3888833000000114027' });
+await corsair.zohocliq.api.datastores.getRecord({ datastore_unique_name: 'zylker_orders', record_id: '3888833000000114027' });
 ```
 
 **Input**
@@ -4751,7 +4753,7 @@ List records from a datastore.
 **Risk:** `read`
 
 ```ts
-await corsair.zohocliq.api.datastores.getRecords({ datastore_unique_name: 'Zylker Orders' });
+await corsair.zohocliq.api.datastores.getRecords({ datastore_unique_name: 'zylker_orders' });
 ```
 
 **Input**
@@ -4801,8 +4803,8 @@ Add records to a datastore.
 
 ```ts
 await corsair.zohocliq.api.datastores.insertRecordInStorage({
-	datastore_unique_name: 'Zylker Orders',
-	values: {},
+	datastore_unique_name: 'zylker_orders',
+	values: { in_stock: true },
 });
 ```
 
@@ -4865,9 +4867,9 @@ Update a record in a datastore.
 
 ```ts
 await corsair.zohocliq.api.datastores.updateRecordInStorage({
-	datastore_unique_name: 'Zylker Orders',
+	datastore_unique_name: 'zylker_orders',
 	record_id: '3888833000000114027',
-	values: {},
+	values: { in_stock: true },
 });
 ```
 
@@ -4927,9 +4929,9 @@ Bulk update records in a datastore.
 
 ```ts
 await corsair.zohocliq.api.datastores.updateRecordsInStorage({
-	datastore_unique_name: 'Zylker Orders',
+	datastore_unique_name: 'zylker_orders',
 	criteria: 'Zylker Orders',
-	values: {},
+	values: { in_stock: true },
 });
 ```
 
@@ -5237,7 +5239,7 @@ Create a handler for a specific extension.
 **Risk:** `write`
 
 ```ts
-await corsair.zohocliq.api.extensions.createHandler({ extension_id: '53719000002124012', type: 'Zylker Orders', script: 'Zylker Orders' });
+await corsair.zohocliq.api.extensions.createHandler({ extension_id: '53719000002124012', type: 'upgrade_handler', script: 'Zylker Orders' });
 ```
 
 **Input**
@@ -5283,7 +5285,7 @@ Delete a handler from a specific extension.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zohocliq.api.extensions.deleteHandler({ extension_handler_type: 'Zylker Orders', extension_id: '53719000002124012' });
+await corsair.zohocliq.api.extensions.deleteHandler({ extension_handler_type: 'upgrade_handler', extension_id: '53719000002124012' });
 ```
 
 **Input**
@@ -5314,7 +5316,7 @@ Delete a specific extension property.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zohocliq.api.extensions.deleteProperty({ extension_id: '53719000002124012', extension_property_key_name: 'Zylker Orders', extension_key: 'Zylker Orders' });
+await corsair.zohocliq.api.extensions.deleteProperty({ extension_id: '53719000002124012', extension_property_key_name: 'region', extension_key: 'Zylker Orders' });
 ```
 
 **Input**
@@ -5346,7 +5348,7 @@ Get details of a specific extension handler.
 **Risk:** `read`
 
 ```ts
-await corsair.zohocliq.api.extensions.getHandler({ extension_handler_type: 'Zylker Orders', extension_id: '53719000002124012' });
+await corsair.zohocliq.api.extensions.getHandler({ extension_handler_type: 'upgrade_handler', extension_id: '53719000002124012' });
 ```
 
 **Input**
@@ -5392,7 +5394,7 @@ Get extension properties.
 **Risk:** `read`
 
 ```ts
-await corsair.zohocliq.api.extensions.getProperties({ extension_id: '53719000002124012', keys: 'Zylker Orders', extension_key: 'Zylker Orders' });
+await corsair.zohocliq.api.extensions.getProperties({ extension_id: '53719000002124012', keys: 'region', extension_key: 'Zylker Orders' });
 ```
 
 **Input**
@@ -5426,7 +5428,7 @@ Get a specific extension property.
 **Risk:** `read`
 
 ```ts
-await corsair.zohocliq.api.extensions.getProperty({ extension_id: '53719000002124012', extension_property_key_name: 'Zylker Orders', extension_key: 'Zylker Orders' });
+await corsair.zohocliq.api.extensions.getProperty({ extension_id: '53719000002124012', extension_property_key_name: 'region', extension_key: 'Zylker Orders' });
 ```
 
 **Input**
@@ -5491,7 +5493,7 @@ List execution records of a specific extension handler.
 **Risk:** `read`
 
 ```ts
-await corsair.zohocliq.api.extensions.listHandlerExecutions({ extension_handler_type: 'Zylker Orders', extension_id: '53719000002124012' });
+await corsair.zohocliq.api.extensions.listHandlerExecutions({ extension_handler_type: 'upgrade_handler', extension_id: '53719000002124012' });
 ```
 
 **Input**
@@ -5573,7 +5575,7 @@ Update a handler for a specific extension.
 **Risk:** `write`
 
 ```ts
-await corsair.zohocliq.api.extensions.updateHandler({ extension_handler_type: 'Zylker Orders', extension_id: '53719000002124012', body: 'Approved for the next release.' });
+await corsair.zohocliq.api.extensions.updateHandler({ extension_handler_type: 'upgrade_handler', extension_id: '53719000002124012', body: 'Approved for the next release.' });
 ```
 
 **Input**
@@ -8126,7 +8128,7 @@ Add a pinned message.
 await corsair.zohocliq.api.pins.addPinnedMessage({
 	chat_id: '2890538000000012345',
 	message_id: '53719000002124012',
-	expiry_time: 'Zylker Orders',
+	expiry_time: -1,
 	notify: true,
 });
 ```
@@ -8335,7 +8337,7 @@ Reorder pinned messages.
 **Risk:** `write`
 
 ```ts
-await corsair.zohocliq.api.pins.reorderPinnedMessages({ chat_id: '2890538000000012345', message_id: '53719000002124012', last_sync_time: 'Zylker Orders' });
+await corsair.zohocliq.api.pins.reorderPinnedMessages({ chat_id: '2890538000000012345', message_id: '53719000002124012', last_sync_time: 1745068184000 });
 ```
 
 **Input**
@@ -8900,7 +8902,7 @@ await corsair.zohocliq.api.schedulers.create({
 	description: 'Quarterly inventory and order review',
 	recurrence: {
 		frequency: 'daily',
-		timezone: 'Zylker Orders',
+		timezone: 'Asia/Kolkata',
 		time: '10:30',
 		interval: 1,
 		ends_on: { type: 'never' },
@@ -10242,7 +10244,7 @@ Update the state of a thread.
 **Risk:** `write`
 
 ```ts
-await corsair.zohocliq.api.threads.updateState({ thread_chat_id: '53719000002124012', action: 'approve' });
+await corsair.zohocliq.api.threads.updateState({ thread_chat_id: '53719000002124012', action: 'close' });
 ```
 
 **Input**

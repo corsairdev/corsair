@@ -5267,7 +5267,13 @@ export type ZohoCliqOperationOutputs = {
 		success: true;
 	};
 	'datastores.get': ZohoCliqDatastoresDatastoreResponse;
-	'datastores.getList': ZohoCliqDatastoresDatastoreResponse;
+	'datastores.getList': {
+		url?: string | null;
+		type?: string | null;
+		data?: Array<Record<string, ZohoCliqJsonValue>> | null;
+		next_token?: string | null;
+		sync_token?: string | null;
+	};
 	'datastores.getRecord': ZohoCliqDatastoresUpdaterecordResponse;
 	'datastores.getRecords': ZohoCliqDatastoresListrecordsResponse;
 	'datastores.insertRecordInStorage': {

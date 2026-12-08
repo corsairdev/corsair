@@ -6,6 +6,10 @@ domain: cliq.zoho.com
 description: "Manage Zoho Cliq chats, channels, messages, platform components, and user settings."
 recommendedAuth: oauth_2
 overviewNote: |
+  For a custom OAuth app outside the US, select its data center before connecting. For an EU app, use `zohocliq({ region: 'eu' })` so consent and the first token exchange go to Zoho's EU accounts server.
+
+  When reordering pinned messages, use the current sync timestamp returned by Zoho. Stale timestamps are rejected.
+
   Use the V3 next_token for list routes that return one. A sync_token asks for updates after an earlier read. Sending or forwarding messages uses destructive permissions. Message formats that share a route use one endpoint with their documented body variants.
 
   Zoho Cliq sends webhook-based extension callbacks when a component is invoked. Set the Cliq extension public key under webhook_signature on the Corsair account. Link the extension ID to its tenant with link type extension_id. The handler verifies X-Cliq-Signature against the raw request body using SHA-256 with RSA.
@@ -134,7 +138,7 @@ apiExamples:
   commands.createHandler:
     args: {"slash_command_id": "53719000002124012", "type": "execution_handler"}
   commands.creatingExtension:
-    args: {"name": "Zylker Inventory", "hint": "Zylker Orders", "scope": "organization"}
+    args: {"name": "inventory", "hint": "Look up inventory and orders", "scope": "organization"}
   commands.deleteHandler:
     args: {"command_handler_type": "execution_handler", "slash_command_id": "53719000002124012"}
   commands.deletingExtension:
@@ -160,17 +164,17 @@ apiExamples:
   customEmail.updateEmailConfig:
     args: {}
   datastores.addFields:
-    args: {"datastore_id": "3888833000000114027", "fields": [{"unique_name": "Zylker_Orders", "name": "Zylker Inventory", "type": "boolean"}]}
+    args: {"datastore_id": "3888833000000114027", "fields": [{"unique_name": "in_stock", "name": "In Stock", "type": "boolean"}]}
   datastores.creatingForOrg:
-    args: {"unique_name": "Zylker_Orders", "name": "Zylker Inventory", "description": "Quarterly inventory and order review", "fields": [{"unique_name": "Zylker_Orders", "name": "Zylker Inventory", "type": "boolean"}]}
+    args: {"unique_name": "zylker_orders", "name": "Zylker Inventory", "description": "Quarterly inventory and order review", "fields": [{"unique_name": "in_stock", "name": "In Stock", "type": "boolean"}]}
   datastores.delete:
     args: {"datastore_id": "3888833000000114027"}
   datastores.deleteFields:
     args: {"datastore_id": "3888833000000114027", "ids": "3888833000000114027"}
   datastores.deleteRecordInStorage:
-    args: {"datastore_unique_name": "Zylker Orders", "record_id": "3888833000000114027"}
+    args: {"datastore_unique_name": "zylker_orders", "record_id": "3888833000000114027"}
   datastores.deleteRecordsGivenIdsIn:
-    args: {"datastore_unique_name": "Zylker Orders"}
+    args: {"datastore_unique_name": "zylker_orders"}
   datastores.edit:
     args: {"datastore_id": "3888833000000114027"}
   datastores.editFields:
@@ -182,15 +186,15 @@ apiExamples:
   datastores.getList:
     args: {}
   datastores.getRecord:
-    args: {"datastore_unique_name": "Zylker Orders", "record_id": "3888833000000114027"}
+    args: {"datastore_unique_name": "zylker_orders", "record_id": "3888833000000114027"}
   datastores.getRecords:
-    args: {"datastore_unique_name": "Zylker Orders"}
+    args: {"datastore_unique_name": "zylker_orders"}
   datastores.insertRecordInStorage:
-    args: {"datastore_unique_name": "Zylker Orders", "values": {}}
+    args: {"datastore_unique_name": "zylker_orders", "values": {"in_stock": true}}
   datastores.updateRecordInStorage:
-    args: {"datastore_unique_name": "Zylker Orders", "record_id": "3888833000000114027", "values": {}}
+    args: {"datastore_unique_name": "zylker_orders", "record_id": "3888833000000114027", "values": {"in_stock": true}}
   datastores.updateRecordsInStorage:
-    args: {"datastore_unique_name": "Zylker Orders", "criteria": "Zylker Orders", "values": {}}
+    args: {"datastore_unique_name": "zylker_orders", "criteria": "Zylker Orders", "values": {"in_stock": true}}
   doNotDisturb.getDndPreferences:
     args: {}
   doNotDisturb.updateDndPreferences:
@@ -206,25 +210,25 @@ apiExamples:
   extensions.addOrUpdateProper:
     args: {"extension_id": "53719000002124012", "extension_key": "Zylker Orders", "properties": {}}
   extensions.createHandler:
-    args: {"extension_id": "53719000002124012", "type": "Zylker Orders", "script": "Zylker Orders"}
+    args: {"extension_id": "53719000002124012", "type": "upgrade_handler", "script": "Zylker Orders"}
   extensions.deleteHandler:
-    args: {"extension_handler_type": "Zylker Orders", "extension_id": "53719000002124012"}
+    args: {"extension_handler_type": "upgrade_handler", "extension_id": "53719000002124012"}
   extensions.deleteProperty:
-    args: {"extension_id": "53719000002124012", "extension_property_key_name": "Zylker Orders", "extension_key": "Zylker Orders"}
+    args: {"extension_id": "53719000002124012", "extension_property_key_name": "region", "extension_key": "Zylker Orders"}
   extensions.getHandler:
-    args: {"extension_handler_type": "Zylker Orders", "extension_id": "53719000002124012"}
+    args: {"extension_handler_type": "upgrade_handler", "extension_id": "53719000002124012"}
   extensions.getProperties:
-    args: {"extension_id": "53719000002124012", "keys": "Zylker Orders", "extension_key": "Zylker Orders"}
+    args: {"extension_id": "53719000002124012", "keys": "region", "extension_key": "Zylker Orders"}
   extensions.getProperty:
-    args: {"extension_id": "53719000002124012", "extension_property_key_name": "Zylker Orders", "extension_key": "Zylker Orders"}
+    args: {"extension_id": "53719000002124012", "extension_property_key_name": "region", "extension_key": "Zylker Orders"}
   extensions.install:
     args: {"extension_id": "53719000002124012", "extension_key": "Zylker Orders", "scope": "organization"}
   extensions.listHandlerExecutions:
-    args: {"extension_handler_type": "Zylker Orders", "extension_id": "53719000002124012"}
+    args: {"extension_handler_type": "upgrade_handler", "extension_id": "53719000002124012"}
   extensions.update:
     args: {"extension_key": "Zylker Orders", "extension_id": "53719000002124012", "scope": "organization"}
   extensions.updateHandler:
-    args: {"extension_handler_type": "Zylker Orders", "extension_id": "53719000002124012", "body": "Approved for the next release."}
+    args: {"extension_handler_type": "upgrade_handler", "extension_id": "53719000002124012", "body": "Approved for the next release."}
   folders.createPinCategory:
     args: {"title": "Quarterly review"}
   folders.deletePinCategory:
@@ -304,13 +308,13 @@ apiExamples:
   mobileSettings.update:
     args: {}
   pins.addPinnedMessage:
-    args: {"chat_id": "2890538000000012345", "message_id": "53719000002124012", "expiry_time": "Zylker Orders", "notify": true}
+    args: {"chat_id": "2890538000000012345", "message_id": "53719000002124012", "expiry_time": -1, "notify": true}
   pins.deletePinnedMessages:
     args: {"chat_id": "2890538000000012345", "message_ids": ["53719000002124012"]}
   pins.getPinnedMessages:
     args: {"chat_id": "2890538000000012345"}
   pins.reorderPinnedMessages:
-    args: {"chat_id": "2890538000000012345", "message_id": "53719000002124012", "last_sync_time": "Zylker Orders"}
+    args: {"chat_id": "2890538000000012345", "message_id": "53719000002124012", "last_sync_time": 1745068184000}
   preferences.getUser:
     args: {}
   preferences.updateUser:
@@ -338,7 +342,7 @@ apiExamples:
   scheduledMessages.sendNow:
     args: {"chat_id": "2890538000000012345", "status": "send"}
   schedulers.create:
-    args: {"name": "Zylker Inventory", "description": "Quarterly inventory and order review", "recurrence": {"frequency": "daily", "timezone": "Zylker Orders", "time": "10:30", "interval": 1, "ends_on": {"type": "never"}}}
+    args: {"name": "Zylker Inventory", "description": "Quarterly inventory and order review", "recurrence": {"frequency": "daily", "timezone": "Asia/Kolkata", "time": "10:30", "interval": 1, "ends_on": {"type": "never"}}}
   schedulers.delete:
     args: {"long_id": "3888833000000114027"}
   schedulers.disable:
@@ -392,4 +396,4 @@ apiExamples:
   threads.sendMessageToExisting:
     args: {"thread_chat_id": "53719000002124012", "text": "Planning starts at 10."}
   threads.updateState:
-    args: {"thread_chat_id": "53719000002124012", "action": "approve"}
+    args: {"thread_chat_id": "53719000002124012", "action": "close"}
