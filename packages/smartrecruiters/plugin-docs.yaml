@@ -1,0 +1,562 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from SmartRecruiters's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: SmartRecruiters
+domain: smartrecruiters.com
+description: "Search and manage SmartRecruiters jobs, job ads, candidates, applications, interviews, offers, reviews, users and webhooks (268 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  SmartRecruiters takes two kinds of credential, both made by an administrator in the **Credential Manager** (Settings > Apps & Integrations > Credential Manager):
+
+  - an **API key**: store it as `api_key` (or pass `key`). It is sent in the `X-SmartToken` header and reaches every API the key's user can.
+  - an **OAuth client credential** (client ID, client secret and the scopes chosen for it): store `client_id` and `client_secret` (or pass `clientId` and `clientSecret`). The plugin exchanges them at `https://api.smartrecruiters.com/identity/oauth/token` for an access token (valid about 30 minutes), keeps it per tenant and gets a new one before it expires. SmartRecruiters recommends client credentials for live integrations.
+
+  The plugin options apply to the default tenant only; every other tenant uses its stored credential. Lists page with `limit` plus `pageId` (the `nextPageId` of the previous page) or `offset`, depending on the API. SmartRecruiters allows about 10 requests per second per credential (2 per second for publishing and offer documents) and 8 at a time (1 at a time for the candidate list), and answers 429 above that.
+
+  Webhooks: create a subscription with `subscriptions.create`, then `subscriptions.activate`. SmartRecruiters POSTs an `X-Hook-Secret` header to the callback URL and expects it back in a 200 response header within 20 seconds; the `subscriptions.activation` webhook returns it in `responseHeaders`. It matches only on a route that names this plugin, since Asana uses the same header. Notifications carry the event in the `event-name` header and only resource ids in the body; SmartRecruiters counts one as delivered only on a 202 answered within 5 seconds, which the handlers return as `statusCode`. To check signatures, generate a key per subscription (`subscriptions.generateSecretKey`) and store the keys of all subscriptions as `webhook_signature` (or `webhookSecret`), separated by spaces, commas or new lines: a notification does not say which subscription sent it.
+examples:
+  read:
+    path: jobs.list
+    title: List jobs
+    args: {"limit": 10}
+  write:
+    path: candidates.addTags
+    title: Tag a candidate
+    args: {"id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "tags": ["java", "remote"]}
+apiExamples:
+  accessGroups.create:
+    args: {"name": "Engineering Hiring Managers", "description": "Built the payments platform team from 3 to 12 engineers."}
+  accessGroups.delete:
+    args: {"accessGroupId": "64b2f0a19c3e5d7f8a1b2c3d"}
+  accessGroups.get:
+    args: {"accessGroupId": "64b2f0a19c3e5d7f8a1b2c3d"}
+  accessGroups.list:
+    args: {}
+  accessGroups.update:
+    args: {"accessGroupId": "64b2f0a19c3e5d7f8a1b2c3d", "name": "Engineering Hiring Managers", "description": "Built the payments platform team from 3 to 12 engineers."}
+  approvals.addComment:
+    args: {"approvalRequestId": "8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910", "content": "Approved; the salary band matches the plan.", "authorId": "5f3a1c9e2b7d4e8a6c0f1b2d"}
+  approvals.approve:
+    args: {"approvalRequestId": "8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910", "approverId": "5f3a1c9e2b7d4e8a6c0f1b2d"}
+  approvals.create:
+    args: {"baseId": "8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910", "type": "sequential", "decisionMode": "any", "steps": [{}]}
+  approvals.get:
+    args: {"approvalRequestId": "8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910"}
+  approvals.list:
+    args: {}
+  approvals.listComments:
+    args: {"approvalRequestId": "8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910"}
+  approvals.reject:
+    args: {"approvalRequestId": "8f7e6d5c-4b3a-4291-8f7e-6d5c4b3a2910", "approverId": "5f3a1c9e2b7d4e8a6c0f1b2d", "comment": "Budget for this role moved to next quarter."}
+  assessmentOrders.list:
+    args: {"applicationId": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90"}
+  auditEvents.list:
+    args: {}
+  candidateAttachments.createForJob:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "attachmentType": "GENERIC_FILE"}
+  candidateAttachments.delete:
+    args: {"attachmentId": "5e6f7a8b-9c0d-4e1f-a2b3-c4d5e6f7a8b9"}
+  candidateAttachments.get:
+    args: {"attachmentId": "5e6f7a8b-9c0d-4e1f-a2b3-c4d5e6f7a8b9"}
+  candidateAttachments.list:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidateAttachments.listForJob:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidateProperties.createValue:
+    args: {"id": "clearance-level", "valueId": "secret-clearance", "label": "Secret clearance"}
+  candidateProperties.deleteValue:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "valueId": "senior"}
+  candidateProperties.get:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidateProperties.getValue:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "valueId": "senior"}
+  candidateProperties.list:
+    args: {}
+  candidateProperties.listValues:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidateProperties.updateValue:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "valueId": "senior", "label": "Senior"}
+  candidateStatus.get:
+    args: {"applicationUuid": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90"}
+  candidates.addTags:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "tags": ["backend", "remote"]}
+  candidates.create:
+    args: {"firstName": "Jane", "lastName": "Doe", "email": "jane.doe@acme.com"}
+  candidates.createForJob:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "firstName": "Jane", "lastName": "Doe", "email": "jane.doe@acme.com"}
+  candidates.createFromResume:
+    args: {}
+  candidates.createFromResumeForJob:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.delete:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.deleteApplication:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.deleteTags:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.get:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.getApplication:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.getConsentStatus:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.getOnboardingStatus:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.getProperties:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.getScreeningAnswers:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.getStatusHistory:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.getTags:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.list:
+    args: {}
+  candidates.listConsentDecisions:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.parseResume:
+    args: {}
+  candidates.replaceTags:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "tags": ["backend", "remote"]}
+  candidates.requestConsent:
+    args: {"content": [{"id": "b4e8c2d1-6f3a-4a9e-8c7b-1e2d3f4a5b6c"}]}
+  candidates.update:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  candidates.updateOnboardingStatus:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "onboardingStatus": "READY_TO_ONBOARD"}
+  candidates.updateProperties:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "values": [{"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}]}
+  candidates.updateSource:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "sourceTypeId": "SOCIAL_NETWORK", "sourceId": "linkedin"}
+  candidates.updateStatus:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "status": "LEAD"}
+  careerSites.get:
+    args: {"careerSiteId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  careerSites.list:
+    args: {}
+  company.get:
+    args: {}
+  countryScopes.create:
+    args: {"name": "Engineering Hiring Managers", "countryCode": "us", "checkboxRequired": true, "translations": [{"language": "en", "label": "Senior"}]}
+  countryScopes.delete:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  countryScopes.list:
+    args: {"countryCode": "us"}
+  countryScopes.replace:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "name": "Engineering Hiring Managers", "countryCode": "us", "checkboxRequired": true, "translations": [{"language": "en", "label": "Senior"}]}
+  departments.create:
+    args: {"label": "Senior"}
+  departments.get:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  departments.list:
+    args: {}
+  events.addApplicants:
+    args: {"eventId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "applicantIds": ["3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"]}
+  events.addSessionApplicants:
+    args: {"eventId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "sessionId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "applicantIds": ["3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"]}
+  events.addSessionInterviewers:
+    args: {"eventId": "4d2c8e1a-7b3f-4a9d-8e6c-5b1a2f3e4d5c", "sessionId": "6e5d4c3b-2a19-4f8e-9d7c-6b5a4f3e2d1c", "interviewers": ["5f3a1c9e2b7d4e8a6c0f1b2d"]}
+  events.create:
+    args: {"title": "Backend engineering hiring day", "hiringState": "INTERVIEW", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "organizerId": "5f3a1c9e2b7d4e8a6c0f1b2d", "timezone": "America/New_York", "sessions": [{"title": "Morning session", "format": "VIDEO", "start": "2026-04-09T14:00:00Z", "end": "2026-04-09T16:00:00Z"}]}
+  events.delete:
+    args: {"eventId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  events.deleteSession:
+    args: {"eventId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "sessionId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  events.get:
+    args: {"eventId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  events.getSession:
+    args: {"eventId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "sessionId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  events.list:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "state": "PAST"}
+  events.listApplicants:
+    args: {"eventId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  events.listForApplication:
+    args: {"applicationId": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90", "state": "PAST"}
+  events.listForCandidate:
+    args: {"profileId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "state": "PAST"}
+  events.listPoolApplicants:
+    args: {"eventId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  events.moveSessionApplicants:
+    args: {"eventId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "sessionId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "applicantIds": ["3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"], "fromSessionId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  events.removeSessionInterviewers:
+    args: {"eventId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "sessionId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "interviewers": ["3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"]}
+  events.update:
+    args: {"eventId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "hiringState": "INTERVIEW", "title": "Senior Backend Engineer"}
+  hiringProcesses.get:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  hiringProcesses.list:
+    args: {}
+  hiringTeam.add:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "role": "HIRING_MANAGER"}
+  hiringTeam.list:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  hiringTeam.remove:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "userId": "5f3a1c9e2b7d4e8a6c0f1b2d"}
+  interviewTemplates.create:
+    args: {"templateName": "Technical interview (60 min)", "templateType": "INDIVIDUAL", "privateInterview": false, "hiringTeamRoleToInterviewerCount": {"HIRING_MANAGER": 1, "ANY": 1}, "slotSetup": {"uniform": {"durationInMinutes": 60, "format": "VIDEO", "organizerId": "5f3a1c9e2b7d4e8a6c0f1b2d"}}, "invitations": [{"email": {"subject": "Interview invitation", "content": "We would like to invite you to a technical interview."}}]}
+  interviewTemplates.delete:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  interviewTemplates.get:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  interviewTemplates.list:
+    args: {}
+  interviewTemplates.update:
+    args: {"id": "7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d", "templateName": "Technical interview (60 min)", "templateType": "INDIVIDUAL", "privateInterview": false, "hiringTeamRoleToInterviewerCount": {"HIRING_MANAGER": 1, "ANY": 1}, "slotSetup": {"uniform": {"durationInMinutes": 60, "format": "VIDEO", "organizerId": "5f3a1c9e2b7d4e8a6c0f1b2d"}}, "invitations": [{"email": {"subject": "Interview invitation", "content": "We would like to invite you to a technical interview."}}]}
+  interviewTimeslots.create:
+    args: {"interviewId": "e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e", "startsOn": "2026-04-09T14:00:00Z", "endsOn": "2026-04-09T15:00:00Z", "interviewers": [{"id": "5f3a1c9e2b7d4e8a6c0f1b2d", "status": "pending"}]}
+  interviewTimeslots.delete:
+    args: {"interviewId": "e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e", "timeslotId": "f1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"}
+  interviewTimeslots.get:
+    args: {"interviewId": "e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e", "timeslotId": "f1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"}
+  interviewTimeslots.setNoShow:
+    args: {"interviewId": "e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e", "timeslotId": "f1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d", "value": true}
+  interviewTimeslots.update:
+    args: {"interviewId": "e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e", "timeslotId": "f1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d", "startsOn": "2026-04-09T15:00:00Z", "endsOn": "2026-04-09T16:00:00Z", "interviewers": [{"id": "5f3a1c9e2b7d4e8a6c0f1b2d", "status": "accepted"}]}
+  interviewTypes.delete:
+    args: {"interviewType": "Technical interview"}
+  interviewTypes.list:
+    args: {}
+  interviewTypes.update:
+    args: {"interviewTypes": ["Technical interview", "Hiring manager interview"]}
+  interviews.create:
+    args: {"candidate": {"id": "b4e8c2d1-6f3a-4a9e-8c7b-1e2d3f4a5b6c"}, "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "organizerId": "5f3a1c9e2b7d4e8a6c0f1b2d", "timezone": "America/New_York", "timeslots": [{"startsOn": "2026-04-09T14:00:00Z", "endsOn": "2026-04-09T15:00:00Z", "interviewers": [{"id": "5f3a1c9e2b7d4e8a6c0f1b2d", "status": "pending"}]}]}
+  interviews.delete:
+    args: {"interviewId": "e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e"}
+  interviews.get:
+    args: {"interviewId": "e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e"}
+  interviews.list:
+    args: {"applicationId": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90"}
+  interviews.setCandidateStatus:
+    args: {"interviewId": "e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e", "timeslotId": "f1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d", "status": "accepted"}
+  interviews.setInterviewerStatus:
+    args: {"interviewId": "e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e", "timeslotId": "f1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d", "userId": "5f3a1c9e2b7d4e8a6c0f1b2d", "status": "accepted"}
+  interviews.update:
+    args: {"interviewId": "e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e"}
+  jobAdFields.get:
+    args: {}
+  jobAdFields.update:
+    args: {"fields": {"JOB_DESCRIPTION": {"requirement": "MANDATORY"}, "QUALIFICATIONS": {"requirement": "OPTIONAL"}}}
+  jobAds.create:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "title": "Senior Backend Engineer"}
+  jobAds.get:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobAdId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d"}
+  jobAds.list:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobAds.listPostings:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobAdId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d"}
+  jobAds.publish:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobAdId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d"}
+  jobAds.unpublish:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobAdId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d"}
+  jobAds.update:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobAdId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d", "title": "Senior Backend Engineer"}
+  jobApplications.delete:
+    args: {"jobApplicationId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  jobApplications.get:
+    args: {"jobApplicationId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  jobApplications.getConsentDecision:
+    args: {"jobApplicationId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  jobApplications.requestConsent:
+    args: {"jobApplicationId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  jobInterviewTemplates.getForApplication:
+    args: {"applicationId": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90"}
+  jobInterviewTemplates.getForStage:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "hiringStage": "INTERVIEW", "hiringStep": "On-Site Interview"}
+  jobInterviewTemplates.listForJob:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobInterviewTemplates.searchByApplications:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "applicationIds": ["3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"]}
+  jobInterviewTemplates.update:
+    args: {"jobInterviewTemplateId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "hiringTeamRoleToInterviewerCount": {}, "invitations": [{"email": {"content": "Strong backend profile; worth a call this week.", "subject": "Interview invitation"}}], "slotSetup": {}, "templateType": "INDIVIDUAL"}
+  jobInterviewTemplates.updateInterviewers:
+    args: {"jobInterviewTemplateId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  jobInterviewTemplates.upsertForStage:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "hiringStage": "INTERVIEW", "hiringStep": "On-Site Interview"}
+  jobProperties.activate:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobProperties.addDependentValues:
+    args: {"id": "seniority", "valueId": "senior", "dependentId": "department", "dependentValueId": "engineering"}
+  jobProperties.addDependents:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "ids": ["engineering"]}
+  jobProperties.archiveValue:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "valueId": "senior"}
+  jobProperties.create:
+    args: {"label": "Senior", "category": "job", "visible": true}
+  jobProperties.createValue:
+    args: {"id": "seniority", "valueId": "staff", "label": "Staff"}
+  jobProperties.deactivate:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobProperties.get:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobProperties.getDependentValues:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "valueId": "senior", "dependentId": "department"}
+  jobProperties.list:
+    args: {}
+  jobProperties.listDependentValues:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "dependentId": "department"}
+  jobProperties.listDependents:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobProperties.listValues:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobProperties.removeDependent:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "dependentId": "department"}
+  jobProperties.removeDependentValue:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "valueId": "senior", "dependentId": "department", "dependentValueId": "engineering"}
+  jobProperties.unarchiveValue:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "valueId": "senior"}
+  jobProperties.update:
+    args: {"id": "seniority", "operations": [{"op": "replace", "path": "/label", "value": "Seniority level"}]}
+  jobProperties.updateTranslations:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "translations": [{"label": "Senior", "language": "en"}]}
+  jobProperties.updateValue:
+    args: {"id": "seniority", "valueId": "senior", "operations": [{"op": "replace", "path": "/label", "value": "Senior"}]}
+  jobProperties.updateValueTranslations:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "valueId": "senior", "translations": [{"label": "Senior", "language": "en"}]}
+  jobs.clearUnpublishDate:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobs.create:
+    args: {"title": "Senior Backend Engineer", "function": {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}, "industry": {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}, "experienceLevel": {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}, "location": {"city": "New York", "countryCode": "us"}}
+  jobs.get:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobs.getLatestApproval:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobs.getNote:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobs.getStatusHistory:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobs.getUnpublishDate:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobs.list:
+    args: {}
+  jobs.listPublications:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobs.publish:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobs.replace:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "title": "Senior Backend Engineer", "function": {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}, "industry": {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}, "experienceLevel": {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}, "location": {"city": "New York", "countryCode": "us"}}
+  jobs.setUnpublishDate:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "unpublishOn": "2026-04-09T10:00:00Z"}
+  jobs.unpublish:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobs.update:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "operations": [{"op": "replace", "path": "/title", "value": "Senior Backend Engineer"}]}
+  jobs.updateHeadcount:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  jobs.updateNote:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "content": "Strong backend profile; worth a call this week."}
+  jobs.updateStatus:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "status": "CREATED"}
+  managedSteps.get:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  managedSteps.update:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  messageTemplates.create:
+    args: {}
+  messageTemplates.delete:
+    args: {"messageTemplateId": "64c3a1b29d4e6f708192a3b4"}
+  messageTemplates.get:
+    args: {"messageTemplateId": "64c3a1b29d4e6f708192a3b4"}
+  messageTemplates.list:
+    args: {}
+  messageTemplates.update:
+    args: {"messageTemplateId": "64c3a1b29d4e6f708192a3b4"}
+  messages.deleteShare:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  messages.list:
+    args: {"candidateId": "b4e8c2d1-6f3a-4a9e-8c7b-1e2d3f4a5b6c"}
+  messages.share:
+    args: {"content": "Strong backend profile; worth a call this week."}
+  notificationPreferences.getEmployee:
+    args: {"channel": "SLACK"}
+  notificationPreferences.getGlobal:
+    args: {}
+  notificationPreferences.listEmployees:
+    args: {}
+  notificationPreferences.listTypes:
+    args: {}
+  notificationPreferences.saveEmployee:
+    args: {"channel": "SLACK", "enabled": true, "hiringTeamRole": "HIRING_MANAGER", "notificationType": "CANDIDATE_APPLIED"}
+  notificationPreferences.updateEmployee:
+    args: {"preferences": [{"enabled": true, "hiringTeamRole": "HIRING_MANAGER", "notificationChannel": "EMAIL", "notificationType": "CANDIDATE_APPLIED"}]}
+  notificationPreferences.updateGlobal:
+    args: {"preferences": [{"enabled": true, "hiringTeamRole": "HIRING_MANAGER", "notificationChannel": "EMAIL", "notificationType": "CANDIDATE_APPLIED"}], "updateMode": "SAVE_ONLY"}
+  notificationPreferences.updatePreference:
+    args: {"preferenceId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  offerProperties.list:
+    args: {}
+  offers.get:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "offerId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e"}
+  offers.getDocument:
+    args: {"offerId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e", "documentId": "2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f"}
+  offers.getLatestApproval:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "offerId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e"}
+  offers.list:
+    args: {}
+  offers.listDocuments:
+    args: {"offerId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e"}
+  offers.listForApplication:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  onboarding.getActivityAttachment:
+    args: {"activityAssignmentId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "attachmentId": "5e6f7a8b-9c0d-4e1f-a2b3-c4d5e6f7a8b9"}
+  onboarding.getAssignment:
+    args: {"onboardingProcessId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "assignmentId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  onboarding.getNewHire:
+    args: {"newHireId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  onboarding.getPdfFormAnswers:
+    args: {"fillablePdfFormAssignmentId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  onboarding.getProcess:
+    args: {"onboardingProcessId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  onboarding.getWebFormAnswers:
+    args: {"webFormAssignmentId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  onboarding.getWebFormFields:
+    args: {"webFormAssignmentId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  onboarding.listActivityAttachments:
+    args: {"activityAssignmentId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  onboarding.listAssignments:
+    args: {"onboardingProcessId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  positions.create:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "type": "NEW", "positionOpenDate": "2026-04-09T10:00:00Z", "targetStartDate": "2026-04-09T10:00:00Z"}
+  positions.delete:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "positionId": "POS-2026-014"}
+  positions.get:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "positionId": "POS-2026-014"}
+  positions.list:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  positions.update:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "positionId": "POS-2026-014", "type": "NEW", "positionOpenDate": "2026-04-09T10:00:00Z", "targetStartDate": "2026-04-09T10:00:00Z"}
+  postings.apply:
+    args: {"uuid": "9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a", "email": "jane.doe@acme.com", "firstName": "Jane", "lastName": "Doe"}
+  postings.get:
+    args: {"companyIdentifier": "smartrecruiters", "postingId": "9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a"}
+  postings.getApplicationStatus:
+    args: {"uuid": "9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a", "candidateId": "b4e8c2d1-6f3a-4a9e-8c7b-1e2d3f4a5b6c"}
+  postings.getApplyConfiguration:
+    args: {"uuid": "9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a"}
+  postings.list:
+    args: {"companyIdentifier": "smartrecruiters"}
+  postings.listDepartments:
+    args: {"companyIdentifier": "smartrecruiters"}
+  predefinedLocations.create:
+    args: {"city": "New York", "countryCode": "us"}
+  predefinedLocations.delete:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  predefinedLocations.deleteMany:
+    args: {"ids": ["3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"]}
+  predefinedLocations.get:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  predefinedLocations.list:
+    args: {}
+  predefinedLocations.update:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "city": "New York", "countryCode": "us"}
+  rejectionReasons.list:
+    args: {}
+  reports.downloadFile:
+    args: {"reportFileId": "b2c3d4e5-f6a7-4890-b1c2-d3e4f5a6b7c8"}
+  reports.downloadLatestFile:
+    args: {"reportId": "a1b2c3d4-e5f6-4789-a0b1-c2d3e4f5a6b7"}
+  reports.generateFile:
+    args: {"reportId": "a1b2c3d4-e5f6-4789-a0b1-c2d3e4f5a6b7"}
+  reports.get:
+    args: {"reportId": "a1b2c3d4-e5f6-4789-a0b1-c2d3e4f5a6b7"}
+  reports.getFile:
+    args: {"reportFileId": "b2c3d4e5-f6a7-4890-b1c2-d3e4f5a6b7c8"}
+  reports.getLatestFile:
+    args: {"reportId": "a1b2c3d4-e5f6-4789-a0b1-c2d3e4f5a6b7"}
+  reports.list:
+    args: {}
+  reports.listFiles:
+    args: {"reportId": "a1b2c3d4-e5f6-4789-a0b1-c2d3e4f5a6b7"}
+  reviews.create:
+    args: {"candidateId": "b4e8c2d1-6f3a-4a9e-8c7b-1e2d3f4a5b6c", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "overallRating": 1}
+  reviews.delete:
+    args: {"reviewId": "a8b7c6d5-e4f3-4210-9fed-cba987654321", "reviewerId": "5f3a1c9e2b7d4e8a6c0f1b2d"}
+  reviews.get:
+    args: {"reviewId": "a8b7c6d5-e4f3-4210-9fed-cba987654321"}
+  reviews.list:
+    args: {"candidateId": "b4e8c2d1-6f3a-4a9e-8c7b-1e2d3f4a5b6c", "jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  reviews.update:
+    args: {"reviewId": "a8b7c6d5-e4f3-4210-9fed-cba987654321", "reviewerId": "5f3a1c9e2b7d4e8a6c0f1b2d"}
+  schedulePreferences.get:
+    args: {"userId": "5f3a1c9e2b7d4e8a6c0f1b2d"}
+  scorecards.listCriteria:
+    args: {"jobId": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  selfSchedules.bookInterview:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "applicationUuid": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90", "endsAt": "2026-04-09T10:00:00Z", "startsAt": "2026-04-09T10:00:00Z"}
+  selfSchedules.cancel:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  selfSchedules.countSlotsByRole:
+    args: {"scheduleType": "INDIVIDUAL", "applicationUuid": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90", "interviewerIdsByRole": {}}
+  selfSchedules.createAutomated:
+    args: {"applicationUuid": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90"}
+  selfSchedules.get:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  selfSchedules.getForApplication:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "applicationUuid": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90"}
+  selfSchedules.getInterview:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "applicationUuid": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90"}
+  selfSchedules.list:
+    args: {"applicationId": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90"}
+  selfSchedules.listSlots:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "applicationUuid": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90"}
+  selfSchedules.requestReschedule:
+    args: {"applicationId": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90", "communicationToCandidate": {"emailMessageTemplateId": "jane.doe@acme.com"}, "format": "ONSITE_JOB", "hiringTeamRoleToInterviewerIds": {"ANY": ["5f7b1b3b1d7f1d0001d7f1d0", "5f7b1b3b1d7f1d0001d7f1d1"], "INTERVIEWER": ["00001b3b1d7f1d0001d73333"], "HIRING_MANAGER": ["11111b3b1d7f1d0001d78888"]}, "selfScheduleId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  selfSchedules.updateInterview:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "applicationUuid": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90", "endsAt": "2026-04-09T10:00:00Z", "startsAt": "2026-04-09T10:00:00Z"}
+  selfSchedules.updateInvite:
+    args: {"applicationId": "7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90", "format": "ONSITE_JOB", "hiringTeamRoleToInterviewerIds": {"ANY": ["5f7b1b3b1d7f1d0001d7f1d0", "5f7b1b3b1d7f1d0001d7f1d1"], "INTERVIEWER": ["00001b3b1d7f1d0001d73333"], "HIRING_MANAGER": ["11111b3b1d7f1d0001d78888"]}, "selfScheduleId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  sources.getByIdentifier:
+    args: {"sourceIdentifier": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  sources.getValue:
+    args: {"sourceType": "SOCIAL_NETWORK", "sourceValueId": "linkedin"}
+  sources.listTypes:
+    args: {}
+  sources.listValues:
+    args: {"sourceType": "SOCIAL_NETWORK"}
+  subscriptions.activate:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  subscriptions.create:
+    args: {"callbackUrl": "https://server.com/send/callback/here", "events": ["job.created"]}
+  subscriptions.delete:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  subscriptions.generateSecretKey:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  subscriptions.get:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  subscriptions.getSecretKey:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  subscriptions.list:
+    args: {}
+  subscriptions.listCallbackLog:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  systemRoles.list:
+    args: {}
+  urls.shorten:
+    args: {}
+  userAccessGroups.addUsers:
+    args: {"accessGroupId": "64b2f0a19c3e5d7f8a1b2c3d", "users": ["5f3a1c9e2b7d4e8a6c0f1b2d"]}
+  userAccessGroups.list:
+    args: {}
+  userAccessGroups.removeUser:
+    args: {"accessGroupId": "64b2f0a19c3e5d7f8a1b2c3d", "id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  users.activate:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  users.create:
+    args: {"firstName": "Jane", "lastName": "Doe", "systemRole": {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}}
+  users.deactivate:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  users.get:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  users.getMe:
+    args: {}
+  users.list:
+    args: {}
+  users.resetPassword:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  users.sendActivationEmail:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f"}
+  users.update:
+    args: {"id": "5f3a1c9e2b7d4e8a6c0f1b2d", "operations": [{"op": "replace", "path": "/jobTitle", "value": "Recruiting Lead"}]}
+  users.updateAvatar:
+    args: {"id": "3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f", "file": {"base64": "SmFuZSBEb2UgLSBTZW5pb3IgQmFja2VuZCBFbmdpbmVlcg==", "filename": "jane-doe-resume.txt", "contentType": "text/plain"}}
+  withdrawalReasons.list:
+    args: {}
