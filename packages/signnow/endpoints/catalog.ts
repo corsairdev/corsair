@@ -2077,11 +2077,11 @@ export const signnowEndpointMeta = {
 		description: 'Update scheduled invite.',
 	},
 	'documentGroups.send': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Complete DG correction.',
 	},
 	'documentGroups.sendEmail.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Email doc group copy.',
 	},
 	'documentGroups.signingLinks.create': {

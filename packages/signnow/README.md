@@ -143,8 +143,8 @@ pnpm add @corsair-dev/signnow
 | `documentGroups.scheduledInvite.delete` | `signnow.api.documentGroups.scheduledInvite.delete` | `destructive` | Cancel scheduled invite. |
 | `documentGroups.scheduledInvite.send` | `signnow.api.documentGroups.scheduledInvite.send` | `destructive` | Send scheduled invite. |
 | `documentGroups.scheduledInvite.update` | `signnow.api.documentGroups.scheduledInvite.update` | `destructive` | Update scheduled invite. |
-| `documentGroups.send` | `signnow.api.documentGroups.send` | `write` | Complete DG correction. |
-| `documentGroups.sendEmail.create` | `signnow.api.documentGroups.sendEmail.create` | `write` | Email doc group copy. |
+| `documentGroups.send` | `signnow.api.documentGroups.send` | `destructive` | Complete DG correction. |
+| `documentGroups.sendEmail.create` | `signnow.api.documentGroups.sendEmail.create` | `destructive` | Email doc group copy. |
 | `documentGroups.signingLinks.create` | `signnow.api.documentGroups.signingLinks.create` | `destructive` | Create/edit signing link for doc group. |
 | `documentGroups.updateEditDocumentGroup` | `signnow.api.documentGroups.updateEditDocumentGroup` | `write` | Edit document group. |
 | `documentGroups.updateRenameDocumentGroup` | `signnow.api.documentGroups.updateRenameDocumentGroup` | `write` | Rename document group. |

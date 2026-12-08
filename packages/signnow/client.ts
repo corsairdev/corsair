@@ -50,6 +50,7 @@ export type SignNowCallContext = {
 	options: SignNowAuthOptions;
 	keys?: SignNowStoredKeys;
 	tenantId?: string;
+	_refreshAuth?: () => Promise<string>;
 	[requestEnvironment]?: SignNowEnvironment;
 };
 
@@ -191,6 +192,23 @@ export async function makeSignNowRequest(
 				: SIGNNOW_RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
+		if (
+			options.method === 'GET' &&
+			error instanceof ApiError &&
+			error.status === 400 &&
+			error.body &&
+			typeof error.body === 'object' &&
+			ctx._refreshAuth
+		) {
+			const body = error.body as Record<string, unknown>;
+			if (body.code === 1537 && body.error === 'invalid_token') {
+				const key = await ctx._refreshAuth();
+				return makeSignNowRequest(
+					{ ...ctx, key, _refreshAuth: undefined },
+					options,
+				);
+			}
+		}
 		if (error instanceof ApiError) {
 			throw withoutRequestData(error, ctx.key, base, [
 				...(options.sensitive ?? []),
@@ -398,9 +416,17 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
 			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string') visit(entry, depth + 1, secret);
-				else if (typeof File !== 'undefined' && entry instanceof File) {
+			value.forEach((entry, name) => {
+				if (typeof entry === 'string') {
+					visit(entry, depth + 1, secret);
+					if (name === 'data') {
+						try {
+							visit(JSON.parse(entry), depth + 1, secret);
+						} catch {
+							// A plain text multipart field was already collected.
+						}
+					}
+				} else if (typeof File !== 'undefined' && entry instanceof File) {
 					visit(entry.name, depth + 1, secret);
 				}
 			});

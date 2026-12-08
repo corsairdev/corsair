@@ -6,6 +6,7 @@ import {
 	getSignNowOAuthConfig,
 	signnow,
 } from './index';
+import { signNowEvents } from './webhook-events';
 import { matchSignNowTenant, signNowWebhooks } from './webhooks';
 
 const ctx = {
@@ -144,10 +145,9 @@ it('authenticates the documented webhook envelope and handles Hub verification',
 			event: 'user.document.open' as const,
 			timestamp: 1728310375,
 			environment: 'https://app.signnow.com/api',
-			metadata: {
-				subscription_id: '63c43ae8c6ea00aae8c516fd16decf8aa7bb2854',
-				source: 'webhook',
-			},
+			callback_url:
+				'https://hooks.northwind.test/signnow?subscription_id=63c43ae8c6ea00aae8c516fd16decf8aa7bb2854',
+			metadata: { source: 'webhook' },
 			access_token: 'redaction-test-token',
 		},
 		content: { document_id: documentId, document_name: 'Sales Agreement' },
@@ -168,6 +168,7 @@ it('authenticates the documented webhook envelope and handles Hub verification',
 		data: { content: payload.content },
 	});
 	expect(JSON.stringify(result)).not.toContain('redaction-test-token');
+	expect(JSON.stringify(payload)).not.toContain('redaction-test-token');
 	await expect(
 		hook.handler(ctx, { headers, payload, rawBody: rawBody + '\n' }),
 	).resolves.toMatchObject({ statusCode: 401 });
@@ -202,3 +203,31 @@ it('returns documented PDF download bytes as a file', async () => {
 		expect.objectContaining({ method: 'GET' }),
 	);
 });
+
+it.each(Object.entries(signNowEvents))(
+	'delivers the signed %s callback',
+	async (name, event) => {
+		const payload = {
+			meta: {
+				event,
+				callback_url:
+					'https://hooks.northwind.test/signnow?subscription_id=63c43ae8c6ea00aae8c516fd16decf8aa7bb2854',
+			},
+			content: { document_id: documentId },
+		};
+		const rawBody = JSON.stringify(payload);
+		const headers = {
+			'x-signnow-signature': createHmac('sha256', ctx.key)
+				.update(rawBody)
+				.digest('base64'),
+		};
+		const handler = signNowWebhooks[name as keyof typeof signNowWebhooks];
+		expect(handler.match({ headers, body: payload })).toBe(true);
+		await expect(
+			handler.handler(ctx, { headers, payload, rawBody }),
+		).resolves.toMatchObject({
+			success: true,
+			data: { meta: { event }, content: payload.content },
+		});
+	},
+);

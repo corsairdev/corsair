@@ -21,9 +21,7 @@ function schemaFor<T extends EventName>(name: T) {
 					callback_url: z.string().nullish(),
 					access_token: z.string().nullish(),
 					initiator_id: z.string().nullish(),
-					metadata: z
-						.object({ subscription_id: z.string().min(1) })
-						.passthrough(),
+					metadata: z.record(z.string(), z.unknown()).nullish(),
 				})
 				.passthrough(),
 			content: z.record(z.string(), z.unknown()).nullish(),
@@ -42,15 +40,11 @@ function readMeta(request: RawWebhookRequest): Record<string, unknown> | null {
 export function matchSignNowTenant(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
-	const metadata = readMeta(request)?.metadata;
-	if (
-		!metadata ||
-		typeof metadata !== 'object' ||
-		!('subscription_id' in metadata)
-	)
-		return null;
-	const id = metadata.subscription_id;
-	return typeof id === 'string' && id.length > 0
+	const callback = readMeta(request)?.callback_url;
+	if (typeof callback !== 'string' || !URL.canParse(callback)) return null;
+	const url = new URL(callback);
+	const id = url.searchParams.get('subscription_id');
+	return url.protocol === 'https:' && id
 		? { linkType: 'signnow_subscription_id', externalId: id }
 		: null;
 }
@@ -94,14 +88,23 @@ function webhookFor(
 				};
 			}
 			const { access_token: _token, callback_url, ...meta } = result.data.meta;
+			const safeCallback = callback_url?.split(/[?#]/, 1)[0] ?? callback_url;
+			// Core returns the original parsed envelope alongside the handler result.
+			// Mutate only the sensitive metadata after checking the signed raw bytes.
+			const receivedMeta = readMeta({
+				headers: request.headers,
+				body: request.payload,
+			});
+			if (receivedMeta) {
+				Reflect.deleteProperty(receivedMeta, 'access_token');
+				if (typeof callback_url === 'string')
+					receivedMeta.callback_url = safeCallback;
+			}
 			return {
 				success: true,
 				data: {
 					...result.data,
-					meta: {
-						...meta,
-						callback_url: callback_url?.split(/[?#]/, 1)[0] ?? callback_url,
-					},
+					meta: { ...meta, callback_url: safeCallback },
 				},
 			};
 		},

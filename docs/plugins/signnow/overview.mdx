@@ -6,7 +6,7 @@ description: "Manage SignNow documents, templates, signature requests, and event
 
 Use **SignNow** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Register a SignNow app and choose the correct production or sandbox environment before authorizing. Store environment on each Corsair account. The default tenant can set environment in plugin options. Supply a short-lived access token for manual tests. Use getSignNowOAuthConfig with the account keys and an application access token to build the SignNow authorize and token URLs. Enable signed webhooks by setting secret_key on the subscription. Include a tenant-owned ID in attributes.metadata.subscription_id and link it to the Corsair account as signnow_subscription_id. Set the documented page, limit or offset to continue a list when those parameters are available.
+Register a SignNow app and choose the correct production or sandbox environment before authorizing. Store environment on each Corsair account. The default tenant can set environment in plugin options. Supply a short-lived access token for manual tests. Use getSignNowOAuthConfig with the account keys and an application access token to build the SignNow authorize and token URLs. Set secret_key and delete_access_token in the subscription attributes. Store the same key as webhook_signature on the Corsair account. Set subscription_id in your HTTPS callback URL to a tenant-owned identifier and link that value as signnow_subscription_id. The signed payload includes the original callback URL. Set the documented page, limit or offset to continue a list when those parameters are available.
 
 **What you get:**
 
@@ -47,7 +47,9 @@ import { signnow } from '@corsair-dev/signnow';
 
 export const corsair = createCorsair({
 	plugins: [
-		signnow(),
+		signnow({
+			appAccessToken: 'SIGNNOW_APP_ACCESS_TOKEN',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -69,8 +71,12 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your SignNow OAuth app.
 
+For the default tenant, supply the application access token from SignNow. For a named tenant, use getSignNowOAuthConfig with that account's stored environment and the application token to build the consent flow.
+
 ```ts
-signnow()
+signnow({
+	appAccessToken: 'SIGNNOW_APP_ACCESS_TOKEN',
+})
 ```
 
 More: [OAuth 2.0](/concepts/oauth)
@@ -80,8 +86,11 @@ More: [OAuth 2.0](/concepts/oauth)
 
 Store the SignNow API key before the first call: `pnpm corsair setup --plugin=signnow --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
+For the default tenant, supply the application access token from SignNow. For a named tenant, use getSignNowOAuthConfig with that account's stored environment and the application token to build the consent flow.
+
 ```ts
 signnow({
+	appAccessToken: 'SIGNNOW_APP_ACCESS_TOKEN',
 	authType: 'api_key',
 })
 ```
