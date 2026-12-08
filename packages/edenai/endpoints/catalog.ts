@@ -793,12 +793,12 @@ export const edenaiEndpointMeta = {
 			"List the search providers available in the caller's region. Each `id` is the value to pass as `model` to POST /v3/search, or in the path of POST /v3/search/{provider}.",
 	},
 	'search.run': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Search the web with a Perplexity-shaped request. Send a `query` and the provider as `model` (`tavily`, `linkup`, `firecrawl`, `deepseek`, `perplexityai`, `zai`; see GET /v3/search/models), optionally `max_results`. Every provider takes `search_domain_filter`; `country` is taken by `tavily`, `perplexityai` and `firecrawl`, any other provider answers it with a 400. Other fields are ignored, except the ones the request body lists as refused. Results come back as `{title, url, snippet}` items; `provider` and `cost` (USD) are Eden AI extensions. With the Perplexity SDK, pass the provider through `extra_body={"model": "tavily"}`.',
 	},
 	'search.runWithProvider': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"Search the web with the provider named in the path. Same request and response as POST /v3/search, for clients whose body is fixed but whose endpoint URL is configurable (Open WebUI's `perplexity_search` engine: set its URL to `/v3/search/tavily`). A `model` in the body, if present, must name the same provider.",
 	},
@@ -810,7 +810,7 @@ export const edenaiEndpointMeta = {
 	'usage.exportRequests': {
 		riskLevel: 'read',
 		description:
-			"Returns the request list as a CSV file, newest first, with one column per tag key. The file holds at most 100,000 rows; the `X-EdenAI-Export-Truncated` header says when it was cut. Filter with `feature`, `subfeature`, `provider`, `api_key` (key ids; `0` for the members' personal keys), `user` (member ids), `team` (team ids: its members' calls and its keys'), `outcome`, `streaming`, `search` and `tag.<key>=value` (or `exclude_tag.<key>`). A filter takes several values separated by commas, except `session_id` and `trace_id`, which each take one exact id: the session the request declared, and the trace id of its `traceparent` header. `begin`/`end` are ISO timestamps; the window defaults to the last 7 days and may not exceed 366 days. Limited to 20 exports an hour per key. Requires the `manage:read` scope.",
+			"Returns the request list as a CSV file, newest first, with one column per tag key. The file holds at most 100,000 rows. Eden AI marks a cut file with the `X-EdenAI-Export-Truncated` header, which this plugin doesn't return (it returns the file's bytes and type only), so a file of 100,000 rows may be cut: export shorter `begin`/`end` windows to get the rest. Filter with `feature`, `subfeature`, `provider`, `api_key` (key ids; `0` for the members' personal keys), `user` (member ids), `team` (team ids: its members' calls and its keys'), `outcome`, `streaming`, `search` and `tag.<key>=value` (or `exclude_tag.<key>`). A filter takes several values separated by commas, except `session_id` and `trace_id`, which each take one exact id: the session the request declared, and the trace id of its `traceparent` header. `begin`/`end` are ISO timestamps; the window defaults to the last 7 days and may not exceed 366 days. Limited to 20 exports an hour per key. Requires the `manage:read` scope.",
 	},
 	'usage.get': {
 		riskLevel: 'read',

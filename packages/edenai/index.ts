@@ -26,7 +26,7 @@ import { EdenAISchema } from './schema';
 
 export type EdenAIPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** An Eden AI key, sent as a Bearer token. Model calls, files, batches, collections and async jobs take an API key (`sk-eden...`, Developers > API Keys); the organization endpoints (API keys, management keys, guardrails, roles, members, groups, usage, billing, whoami) take a management key (`mgmt-eden...`). Routing policies take either: a management key for the organization's, an API key for your own. Connect one account per key when an agent needs both. */
+	/** An Eden AI key, sent as a Bearer token. Model calls, files, batches, collections and async jobs take an API key (`sk-eden...`, Developers > API Keys); the organization endpoints (API keys, management keys, guardrails, roles, members, groups, usage, billing, whoami) take a management key (`mgmt-eden...`). Routing policies take either: a management key for the organization's, an API key for your own. A tenant holds one key, so give each key its own tenant when an agent needs both. */
 	key?: string;
 	/**
 	 * Eden AI API base URL for the default tenant, such as the EU data

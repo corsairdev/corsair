@@ -150,7 +150,17 @@ describe('risk levels (R8)', () => {
 
 	it('marks every non-GET route other than the read POSTs as a change', () => {
 		// Routes that only read although they are not a GET (a search sent as POST).
-		const readPosts = ['messages.countTokens'];
+		const readPosts = [
+			'messages.countTokens',
+			'search.run',
+			'search.runWithProvider',
+		];
+		for (const id of readPosts) {
+			expect([
+				id,
+				edenaiEndpointMeta[id as keyof typeof edenaiEndpointMeta].riskLevel,
+			]).toEqual([id, 'read']);
+		}
 		const wrong = edenaiOperations
 			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
 			.filter(

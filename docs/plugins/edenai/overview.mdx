@@ -6,7 +6,7 @@ description: "Call ~1,000 AI models through Eden AI: chat (OpenAI and Anthropic 
 
 Use **Eden AI** through Corsair: one client, typed API calls.
 
-Every call uses one Eden AI key. An API key (`sk-eden...`) reaches the model and file endpoints; a management key (`mgmt-eden...`) reaches the organization endpoints; connect one account per key when an agent needs both. The model catalog and feature info endpoints need no key. Calls go to the global endpoint `https://api.edenai.run`; an account that must keep data in Europe stores the EU endpoint `https://api.eu.edenai.run` in `base_url` (the default tenant sets the `baseUrl` option instead). The same key works on both, and the EU endpoint only routes to models cleared for EU data residency. A Sandbox API key (created as Sandbox under API Keys) makes no real provider calls and costs nothing: model calls return canned answers, for testing. A call the balance cannot cover answers 402 `insufficient_quota`. Streaming is off: chat, responses and messages return the whole answer. Every model, search, OCR, speech, image and video call spends prepaid credits, and deletes, key revokes and rotations are permanent: those operations are marked destructive.
+Every call uses one Eden AI key. An API key (`sk-eden...`) reaches the model and file endpoints; a management key (`mgmt-eden...`) reaches the organization endpoints; a tenant holds one key, and connecting another or `keys.set_api_key` replaces it. To use both kinds, give each its own tenant, such as `acme` for the API key and `acme-admin` for the management key, and call the organization endpoints through `corsair.withTenant('acme-admin').edenai`. The model catalog and feature info endpoints need no key. Calls go to the global endpoint `https://api.edenai.run`; a tenant that must keep data in Europe stores the EU endpoint `https://api.eu.edenai.run` with `corsair.withTenant(id).edenai.keys.set_base_url(url)` (the default tenant sets the `baseUrl` option instead). The same key works on both, and the EU endpoint only routes to models cleared for EU data residency. A Sandbox API key (created as Sandbox under API Keys) makes no real provider calls and costs nothing: model calls return canned answers, for testing. A call the balance cannot cover answers 402 `insufficient_quota`. Streaming is off: chat, responses and messages return the whole answer. Every model, OCR, speech, image and video call spends prepaid credits, and deletes, key revokes and rotations are permanent: those operations are marked destructive. Web search (`search.run`, `search.runWithProvider`) also spends credits per query but only reads, so it is marked read.
 
 **What you get:**
 
@@ -104,7 +104,7 @@ await tenant.edenai.api.models.list({});
 ```
 
 
-**Create a guardrail with a monthly budget**
+**Create a guardrail with a monthly budget (a management key with `manage:write`)**
 
 ```ts
 const tenant = corsair.withTenant('acme');

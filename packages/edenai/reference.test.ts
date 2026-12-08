@@ -379,3 +379,81 @@ describe('EU data residency endpoint', () => {
 		).rejects.toThrow(/https/);
 	});
 });
+
+describe('response checks', () => {
+	// `view: 'models'` nests endpoints; `view: 'endpoints'` lists them flat. One entry
+	// schema checks the fields of whichever view answered.
+	it('refuses a model entry whose endpoints is not a list', async () => {
+		expectCall(
+			'GET',
+			'https://api.edenai.run/v3/models?view=models',
+			Response.json({
+				object: 'list',
+				data: [{ id: 'gpt-oss-120b', endpoints: 'invalid' }],
+			}),
+		);
+		await expect(api.models.list({ view: 'models' })).rejects.toThrow(
+			'did not match its documented schema',
+		);
+	});
+
+	it('reads both views of the model list', async () => {
+		const endpoint = {
+			id: 'openai/gpt-4o-mini',
+			object: 'model',
+			created: 1721172741,
+			owned_by: 'openai',
+			model_name: 'gpt-4o-mini',
+		};
+		expectCall(
+			'GET',
+			'https://api.edenai.run/v3/models?view=models',
+			Response.json({
+				object: 'list',
+				data: [
+					{
+						id: 'gpt-4o-mini',
+						object: 'model',
+						owned_by: 'openai',
+						endpoints: [endpoint],
+						endpoint_count: 1,
+					},
+				],
+			}),
+		);
+		await expect(api.models.list({ view: 'models' })).resolves.toMatchObject({
+			data: [{ id: 'gpt-4o-mini', endpoint_count: 1 }],
+		});
+		expectCall(
+			'GET',
+			'https://api.edenai.run/v3/models?view=endpoints',
+			Response.json({ object: 'list', data: [endpoint] }),
+		);
+		await expect(api.models.list({ view: 'endpoints' })).resolves.toMatchObject(
+			{ data: [{ model_name: 'gpt-4o-mini' }] },
+		);
+	});
+
+	// `strategy` is a strategy name or null (NullEnum), never an object.
+	it('refuses a routing policy strategy that is neither a string nor null', async () => {
+		expectCall(
+			'GET',
+			'https://api.edenai.run/v3/manage/routing-policies/support-default/',
+			Response.json({
+				name: 'support-default',
+				strategy: { kind: 'fallback' },
+			}),
+		);
+		await expect(
+			api.routingPolicies.get({ name: 'support-default' }),
+		).rejects.toThrow('did not match its documented schema');
+		expectCall(
+			'GET',
+			'https://api.edenai.run/v3/manage/routing-policies/support-default/',
+			Response.json({ name: 'support-default', strategy: null }),
+		);
+		await expect(
+			api.routingPolicies.get({ name: 'support-default' }),
+		).resolves.toMatchObject({ strategy: null });
+	});
+});

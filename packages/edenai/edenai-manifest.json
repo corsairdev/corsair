@@ -3349,7 +3349,7 @@
                 "$ref": "BudgetPeriodEnum"
               },
               {
-                "$ref": "NullEnum"
+                "type": "null"
               }
             ]
           },
@@ -3516,7 +3516,7 @@
                 "$ref": "BudgetPeriodEnum"
               },
               {
-                "$ref": "NullEnum"
+                "type": "null"
               }
             ]
           },
@@ -4934,14 +4934,23 @@
         }
       },
       "output": {
-        "anyOf": [
-          {
-            "$ref": "ListModelsResponse"
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list",
+            "description": "Object type",
+            "default": "list"
           },
-          {
-            "$ref": "ListModelsWithEndpointsResponse"
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "ModelListEntry"
+            },
+            "description": "The models, in the shape the `view` asks for."
           }
-        ]
+        }
       }
     },
     {
@@ -9203,7 +9212,7 @@
               "$ref": "BlankEnum"
             },
             {
-              "$ref": "NullEnum"
+              "type": "null"
             }
           ]
         },
@@ -10788,6 +10797,275 @@
         "secret"
       ]
     },
+    "ModelListEntry": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "View `models`: The routable model name, with no provider prefix (e.g. 'gpt-oss-120b'), or a routing policy you can call (`policy/{name}`). Send this as `model` to let Eden AI choose which provider serves it. A model your organization hosts keeps its full id, as in the `endpoints` view: it runs on your deployment only. View `endpoints`: Model identifier (e.g., 'openai/gpt-4')."
+        },
+        "object": {
+          "type": "string",
+          "const": "model",
+          "description": "View `models`: Object type. View `endpoints`: Object type."
+        },
+        "created": {
+          "type": "integer",
+          "description": "View `models`: Unix timestamp of the newest endpoint serving this model. View `endpoints`: Unix timestamp of model creation/release."
+        },
+        "owned_by": {
+          "type": "string",
+          "description": "View `models`: Who authored the model, independent of who sells it; `private/{deployment}` for a model your organization hosts. View `endpoints`: Provider/organization that owns the model."
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models` only. What the model does: 'chat', 'embedding', 'stt', 'tts' or 'image_generation'. Lets a caller tell an LLM from a voice."
+        },
+        "context_length": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models`: The largest context window among the endpoints. A request is only routed to endpoints whose window fits it. View `endpoints`: Context window in tokens: the prompt and the completion together."
+        },
+        "max_input_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models`: The largest prompt an endpoint accepts, when at least one endpoint caps the prompt below its context window; an endpoint without that cap counts its window. A request is only routed to endpoints whose cap holds its prompt. null when no endpoint caps the prompt separately. View `endpoints`: The most tokens the prompt may hold. Below `context_length` when the provider caps the prompt separately. null when unknown."
+        },
+        "max_output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models`: The smallest completion limit among the endpoints that state one: a `max_tokens` up to it is accepted by any of them, as routing may pick any. null when no endpoint states one. View `endpoints`: The most tokens one completion may hold. null when unknown."
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models`: What the model is: the text of the model's own lab when it serves the model, else the text every endpoint shares. null when the endpoints describe it differently. Each endpoint keeps its own. View `endpoints`: Model description."
+        },
+        "capabilities": {
+          "$ref": "Capabilities",
+          "description": "View `models`: What at least one endpoint supports: a flag is true, and a modality listed, when any endpoint has it. `endpoints` says which. View `endpoints`: Model capabilities."
+        },
+        "pricing": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models`: The full price list of the cheapest endpoint a call without a provider can reach, named by `pricing_endpoint`. Among endpoints at the same input and output prices, it is the one with the cheapest cache reads, then cache writes, then the model's own lab when it is one of them. A call routed elsewhere, or to a fallback, is billed at that endpoint's prices. null when no endpoint is priced. View `endpoints`: Pricing information after any applicable discounts have been applied."
+        },
+        "pricing_endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models` only. The endpoint whose prices `pricing` shows."
+        },
+        "regions": {
+          "items": {
+            "$ref": "RegionObject"
+          },
+          "type": "array",
+          "description": "View `models`: Every region at least one endpoint runs in. View `endpoints`: Regions where this model is available."
+        },
+        "hugging_face_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models`: The model's repository on Hugging Face (`owner/name`), where its weights, license and model card are published: https://huggingface.co/{hugging_face_id}. null for a closed-weight model, and for an open one whose repository we have no record of. View `endpoints`: The model's repository on Hugging Face (`owner/name`), where its weights, license and model card are published: https://huggingface.co/{hugging_face_id}. null for a closed-weight model, and for an open one whose repository we have no record of."
+        },
+        "open_weights": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models`: true when the model's weights are published for anyone to download and run (its `hugging_face_id`). This is not a claim the model is open source: its license, on the repository, says what it allows. null when we have no record of published weights, which includes every closed-weight model. View `endpoints`: true when the model's weights are published for anyone to download and run (its `hugging_face_id`). This is not a claim the model is open source: its license, on the repository, says what it allows. null when we have no record of published weights, which includes every closed-weight model."
+        },
+        "knowledge_cutoff": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models`: The date the model's training data ends, as its lab states it. null when not published. View `endpoints`: The date the model's training data ends, as its lab states it. null when not published."
+        },
+        "reasoning": {
+          "anyOf": [
+            {
+              "$ref": "ReasoningDetails"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models`: How the model reasons: whether it always does, the `reasoning_effort` values it accepts and its default, and whether it takes a reasoning token budget. null when we have no details, and on an entry whose `capabilities.supports_reasoning` is false. View `endpoints`: How the model reasons: whether it always does, the `reasoning_effort` values it accepts and its default, and whether it takes a reasoning token budget. null when we have no details, and on an entry whose `capabilities.supports_reasoning` is false."
+        },
+        "alias_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `models`: Set when this entry is an alias (e.g. '~claude-sonnet-latest'): the routable model name it currently resolves to, whose values and endpoints it repeats. The id of such an alias starts with `~`. View `endpoints`: Set when this entry is an alias (e.g. 'google/gemini-pro-latest'): the `provider/model` id it currently resolves to. None for concrete models. An alias of a routable model name (e.g. '~claude-sonnet-latest') names no single endpoint, so it is listed with `view=models` only."
+        },
+        "endpoints": {
+          "items": {
+            "$ref": "ModelObject"
+          },
+          "type": "array",
+          "description": "View `models` only. Every provider endpoint serving this model, each with its own pricing, context length, capabilities and regions. Empty for a routing policy: which of its targets serves a call is decided per request."
+        },
+        "endpoint_count": {
+          "type": "integer",
+          "description": "View `models` only. How many provider endpoints serve this model",
+          "readOnly": true
+        },
+        "model_name": {
+          "type": "string",
+          "description": "View `endpoints` only. Model name without provider prefix"
+        },
+        "quantization": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `endpoints` only. The weight precision this provider serves the model at, as the provider states it: one of int4, int8, fp4, fp6, fp8, fp16, bf16 or fp32. null when the provider does not say, which includes every closed-weight model"
+        },
+        "retirement_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `endpoints` only. The date this provider has announced it will stop serving the model. null when no date is published, which does not promise the model stays"
+        },
+        "supported_parameters": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `endpoints` only. The request parameters that reach this provider for this model, e.g. ['temperature', 'tools', 'response_format']: those Eden AI passes on and, where the provider publishes its own list, that it accepts. A parameter left out may be dropped before the call, ignored, or refused by the provider. Covers temperature, top_p, max_tokens, stop, seed, frequency_penalty, presence_penalty, logit_bias, logprobs, top_logprobs, tools, tool_choice, response_format, reasoning_effort and verbosity. null when unknown, and for models other than chat"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `endpoints` only. Model source URL"
+        },
+        "list_pricing": {
+          "additionalProperties": true,
+          "type": "object",
+          "description": "View `endpoints` only. Provider list pricing, before any discounts are applied"
+        },
+        "discount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `endpoints` only. Discount applied to the model (0-1 range)"
+        },
+        "discount_ends_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `endpoints` only. When the discount ends (UTC); the model goes back to its list price then. null when there is no discount or it has no announced end"
+        },
+        "zero_data_retention": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "View `endpoints` only. true when calls to this entry keep no prompts or outputs after the response (Zero Data Retention), under Eden AI's terms with its provider: the model's own terms when they differ, else the provider's; a customer-hosted model is always true. false when they are kept, null when not verified yet."
+        }
+      },
+      "description": "One entry of models.list: a routable model with its endpoints nested (view `models`, the default), or one provider endpoint (view `endpoints`)."
+    },
     "ModelObject": {
       "properties": {
         "id": {
@@ -11345,9 +11623,6 @@
       "type": "object",
       "required": ["type"],
       "description": "Yes/no question, answered as a probability; ``criteria`` may describe the ``true`` and ``false`` outcomes."
-    },
-    "NullEnum": {
-      "enum": [null]
     },
     "OpenAIModerationResult": {
       "properties": {
@@ -11940,7 +12215,7 @@
               "$ref": "ReasoningEffortEnum"
             },
             {
-              "$ref": "NullEnum"
+              "type": "null"
             }
           ]
         },
@@ -11978,7 +12253,7 @@
               "$ref": "ReasoningEffortEnum"
             },
             {
-              "$ref": "NullEnum"
+              "type": "null"
             }
           ]
         },
@@ -12988,7 +13263,7 @@
               "$ref": "StrategyEnum"
             },
             {
-              "$ref": "NullEnum"
+              "type": "null"
             }
           ]
         },
@@ -13081,7 +13356,7 @@
               "$ref": "SortEnum"
             },
             {
-              "$ref": "NullEnum"
+              "type": "null"
             }
           ]
         },
@@ -13150,7 +13425,7 @@
               "$ref": "SortEnum"
             },
             {
-              "$ref": "NullEnum"
+              "type": "null"
             }
           ]
         },

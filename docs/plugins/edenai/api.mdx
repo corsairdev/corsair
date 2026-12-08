@@ -3435,7 +3435,7 @@ Upload a file for persistent storage. Returns a file_id that can be used in subs
 
 ```ts
 await corsair.edenai.api.files.upload({
-	file: { base64: 'eyJjdXN0b21faWQiOiAicmVxdWVzdC0xIn0K', filename: 'chat-requests.jsonl', contentType: 'application/jsonl' },
+	file: { base64: 'eyJjdXN0b21faWQiOiAicmVxdWVzdC0xIiwgIm1ldGhvZCI6ICJQT1NUIiwgInVybCI6ICIvdjEvY2hhdC9jb21wbGV0aW9ucyIsICJib2R5IjogeyJtb2RlbCI6ICJvcGVuYWkvZ3B0LTRvLW1pbmkiLCAibWVzc2FnZXMiOiBbeyJyb2xlIjogInVzZXIiLCAiY29udGVudCI6ICJTdW1tYXJpemUgb3VyIHJlZnVuZCBwb2xpY3kgaW4gb25lIHNlbnRlbmNlLiJ9XX19Cg==', filename: 'chat-requests.jsonl', contentType: 'application/jsonl' },
 	purpose: 'batch',
 });
 ```
@@ -3760,7 +3760,7 @@ await corsair.edenai.api.guardrails.create({
 | `model_rules` | `any \| null` | No | — |
 | `rate_limit` | `string \| null` | No | — |
 | `budget_cap` | `number \| null` | No | — |
-| `budget_period` | `daily \| weekly \| monthly \| never \| null \| null` | No | — |
+| `budget_period` | `daily \| weekly \| monthly \| null` | No | * `daily` - Daily * `weekly` - Weekly * `monthly` - Monthly |
 | `budget_alert_percent` | `number \| null` | No | — |
 | `pii` | `any \| null` | No | — |
 
@@ -3776,7 +3776,7 @@ await corsair.edenai.api.guardrails.create({
 | `model_rules` | `any \| null \| null` | No | — |
 | `rate_limit` | `string \| null \| null` | No | — |
 | `budget_cap` | `number \| null \| null` | No | — |
-| `budget_period` | `string \| string \| any \| null \| null \| null` | No | — |
+| `budget_period` | `string \| string \| null \| null` | No | — |
 | `budget_alert_percent` | `number \| null \| null` | No | — |
 | `pii` | `any \| null \| null` | No | — |
 | `is_active` | `boolean \| null` | No | — |
@@ -3848,7 +3848,7 @@ await corsair.edenai.api.guardrails.get({ guardrail_id: 4182 });
 | `model_rules` | `any \| null \| null` | No | — |
 | `rate_limit` | `string \| null \| null` | No | — |
 | `budget_cap` | `number \| null \| null` | No | — |
-| `budget_period` | `string \| string \| any \| null \| null \| null` | No | — |
+| `budget_period` | `string \| string \| null \| null` | No | — |
 | `budget_alert_percent` | `number \| null \| null` | No | — |
 | `pii` | `any \| null \| null` | No | — |
 | `is_active` | `boolean \| null` | No | — |
@@ -3903,7 +3903,7 @@ await corsair.edenai.api.guardrails.list({});
   model_rules?: any | null | null,
   rate_limit?: string | null | null,
   budget_cap?: number | null | null,
-  budget_period?: string | string | any | null | null | null,
+  budget_period?: string | string | null | null,
   budget_alert_percent?: number | null | null,
   pii?: any | null | null,
   is_active?: boolean | null,
@@ -3950,7 +3950,7 @@ await corsair.edenai.api.guardrails.setActive({ guardrail_id: 4182, is_active: f
 | `model_rules` | `any \| null \| null` | No | — |
 | `rate_limit` | `string \| null \| null` | No | — |
 | `budget_cap` | `number \| null \| null` | No | — |
-| `budget_period` | `string \| string \| any \| null \| null \| null` | No | — |
+| `budget_period` | `string \| string \| null \| null` | No | — |
 | `budget_alert_percent` | `number \| null \| null` | No | — |
 | `pii` | `any \| null \| null` | No | — |
 | `is_active` | `boolean \| null` | No | — |
@@ -3989,7 +3989,7 @@ await corsair.edenai.api.guardrails.update({
 | `model_rules` | `any \| null` | No | — |
 | `rate_limit` | `string \| null` | No | — |
 | `budget_cap` | `number \| null` | No | — |
-| `budget_period` | `daily \| weekly \| monthly \| never \| null \| null` | No | — |
+| `budget_period` | `daily \| weekly \| monthly \| null` | No | * `daily` - Daily * `weekly` - Weekly * `monthly` - Monthly |
 | `budget_alert_percent` | `number \| null` | No | — |
 | `pii` | `any \| null` | No | — |
 
@@ -4005,7 +4005,7 @@ await corsair.edenai.api.guardrails.update({
 | `model_rules` | `any \| null \| null` | No | — |
 | `rate_limit` | `string \| null \| null` | No | — |
 | `budget_cap` | `number \| null \| null` | No | — |
-| `budget_period` | `string \| string \| any \| null \| null \| null` | No | — |
+| `budget_period` | `string \| string \| null \| null` | No | — |
 | `budget_alert_percent` | `number \| null \| null` | No | — |
 | `pii` | `any \| null \| null` | No | — |
 | `is_active` | `boolean \| null` | No | — |
@@ -5544,15 +5544,62 @@ await corsair.edenai.api.models.list({});
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Object type |
+| `data` | `object[] \| null` | No | The models, in the shape the `view` asks for. |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```ts
 {
+  id?: string | null,
   object?: string | null,
-  data?: {
+  created?: number | null,
+  owned_by?: string | null,
+  mode?: string | null | null,
+  context_length?: number | null | null,
+  max_input_tokens?: number | null | null,
+  max_output_tokens?: number | null | null,
+  description?: string | null | null,
+  capabilities?: {
+    input_modalities?: string[] | null,
+    output_modalities?: string[] | null,
+    supports_reasoning?: boolean | null,
+    supports_web_search?: boolean | null,
+    supports_batch?: boolean | null,
+    supports_tool_choice?: boolean | null,
+    supports_computer_use?: boolean | null,
+    supports_prompt_caching?: boolean | null,
+    supports_response_schema?: boolean | null,
+    supports_system_messages?: boolean | null,
+    supports_function_calling?: boolean | null,
+    supports_native_streaming?: boolean | null,
+    supports_assistant_prefill?: boolean | null,
+    supports_embedding_image_input?: boolean | null,
+    supports_parallel_function_calling?: boolean | null
+  } | null,
+  pricing?: {
+  } | null | null,
+  pricing_endpoint?: string | null | null,
+  regions?: {
+    code?: string | null,
+    name?: string | null
+  }[] | null,
+  hugging_face_id?: string | null | null,
+  open_weights?: boolean | null | null,
+  knowledge_cutoff?: string | null | null,
+  reasoning?: {
+    mandatory?: boolean | null | null,
+    supported_efforts?: string[] | null | null,
+    default_effort?: string | null | null,
+    supports_max_tokens?: boolean | null | null
+  } | null | null,
+  alias_of?: string | null | null,
+  endpoints?: {
     id?: string | null,
     object?: string | null,
     created?: number | null,
@@ -5604,112 +5651,23 @@ await corsair.edenai.api.models.list({});
     }[] | null,
     zero_data_retention?: boolean | null | null,
     alias_of?: string | null | null
-  }[] | null
-} | {
-  object?: string | null,
-  data?: {
-    id?: string | null,
-    object?: string | null,
-    created?: number | null,
-    owned_by?: string | null,
-    mode?: string | null | null,
-    context_length?: number | null | null,
-    max_input_tokens?: number | null | null,
-    max_output_tokens?: number | null | null,
-    description?: string | null | null,
-    capabilities?: {
-      input_modalities?: string[] | null,
-      output_modalities?: string[] | null,
-      supports_reasoning?: boolean | null,
-      supports_web_search?: boolean | null,
-      supports_batch?: boolean | null,
-      supports_tool_choice?: boolean | null,
-      supports_computer_use?: boolean | null,
-      supports_prompt_caching?: boolean | null,
-      supports_response_schema?: boolean | null,
-      supports_system_messages?: boolean | null,
-      supports_function_calling?: boolean | null,
-      supports_native_streaming?: boolean | null,
-      supports_assistant_prefill?: boolean | null,
-      supports_embedding_image_input?: boolean | null,
-      supports_parallel_function_calling?: boolean | null
-    } | null,
-    pricing?: {
-    } | null | null,
-    pricing_endpoint?: string | null | null,
-    regions?: {
-      code?: string | null,
-      name?: string | null
-    }[] | null,
-    hugging_face_id?: string | null | null,
-    open_weights?: boolean | null | null,
-    knowledge_cutoff?: string | null | null,
-    reasoning?: {
-      mandatory?: boolean | null | null,
-      supported_efforts?: string[] | null | null,
-      default_effort?: string | null | null,
-      supports_max_tokens?: boolean | null | null
-    } | null | null,
-    alias_of?: string | null | null,
-    endpoints?: {
-      id?: string | null,
-      object?: string | null,
-      created?: number | null,
-      owned_by?: string | null,
-      model_name?: string | null,
-      context_length?: number | null | null,
-      max_input_tokens?: number | null | null,
-      max_output_tokens?: number | null | null,
-      quantization?: string | null | null,
-      retirement_date?: string | null | null,
-      hugging_face_id?: string | null | null,
-      open_weights?: boolean | null | null,
-      knowledge_cutoff?: string | null | null,
-      reasoning?: {
-        mandatory?: boolean | null | null,
-        supported_efforts?: string[] | null | null,
-        default_effort?: string | null | null,
-        supports_max_tokens?: boolean | null | null
-      } | null | null,
-      supported_parameters?: string[] | null | null,
-      description?: string | null | null,
-      source?: string | null | null,
-      capabilities?: {
-        input_modalities?: string[] | null,
-        output_modalities?: string[] | null,
-        supports_reasoning?: boolean | null,
-        supports_web_search?: boolean | null,
-        supports_batch?: boolean | null,
-        supports_tool_choice?: boolean | null,
-        supports_computer_use?: boolean | null,
-        supports_prompt_caching?: boolean | null,
-        supports_response_schema?: boolean | null,
-        supports_system_messages?: boolean | null,
-        supports_function_calling?: boolean | null,
-        supports_native_streaming?: boolean | null,
-        supports_assistant_prefill?: boolean | null,
-        supports_embedding_image_input?: boolean | null,
-        supports_parallel_function_calling?: boolean | null
-      } | null,
-      pricing?: {
-      } | null,
-      list_pricing?: {
-      } | null,
-      discount?: number | null | null,
-      discount_ends_at?: string | null | null,
-      regions?: {
-        code?: string | null,
-        name?: string | null
-      }[] | null,
-      zero_data_retention?: boolean | null | null,
-      alias_of?: string | null | null
-    }[] | null,
-    endpoint_count?: number | null
-  }[] | null
-}
+  }[] | null,
+  endpoint_count?: number | null,
+  model_name?: string | null,
+  quantization?: string | null | null,
+  retirement_date?: string | null | null,
+  supported_parameters?: string[] | null | null,
+  source?: string | null | null,
+  list_pricing?: {
+  } | null,
+  discount?: number | null | null,
+  discount_ends_at?: string | null | null,
+  zero_data_retention?: boolean | null | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -7153,7 +7111,7 @@ await corsair.edenai.api.routingPolicies.get({ name: 'support-chat' });
 | `scope` | `string \| null` | No | `organization` for a shared policy, `user` for a personal one. * `organization` - Organization * `user` - User |
 | `description` | `string \| null` | No | — |
 | `enabled` | `boolean \| null` | No | — |
-| `strategy` | `string \| any \| null \| null \| null` | No | — |
+| `strategy` | `string \| null \| null` | No | * `fallback` - Fallback * `load_balance` - Load balance * `cheapest` - Cheapest * `fastest` - Fastest |
 | `targets` | `object[] \| null` | No | — |
 | `defaults` | `object \| null` | No | — |
 | `lock` | `string[] \| null` | No | — |
@@ -7174,7 +7132,7 @@ await corsair.edenai.api.routingPolicies.get({ name: 'support-chat' });
   weight?: number | null,
   retries?: number | null,
   routing?: {
-    sort?: string | any | null | null | null,
+    sort?: string | null | null,
     sticky?: boolean | null | null,
     allow_fallbacks?: boolean | null | null,
     allowed_providers?: string[] | null | null,
@@ -7189,7 +7147,7 @@ await corsair.edenai.api.routingPolicies.get({ name: 'support-chat' });
   } | null,
   region?: string | null,
   params?: {
-    reasoning_effort?: string | any | null | null | null,
+    reasoning_effort?: string | null | null,
     max_output_tokens?: number | null | null,
     temperature?: number | null | null,
     top_p?: number | null | null
@@ -7203,7 +7161,7 @@ await corsair.edenai.api.routingPolicies.get({ name: 'support-chat' });
 ```ts
 {
   routing?: {
-    sort?: string | any | null | null | null,
+    sort?: string | null | null,
     sticky?: boolean | null | null,
     allow_fallbacks?: boolean | null | null,
     allowed_providers?: string[] | null | null,
@@ -7218,7 +7176,7 @@ await corsair.edenai.api.routingPolicies.get({ name: 'support-chat' });
   } | null,
   retries?: number | null,
   params?: {
-    reasoning_effort?: string | any | null | null | null,
+    reasoning_effort?: string | null | null,
     max_output_tokens?: number | null | null,
     temperature?: number | null | null,
     top_p?: number | null | null
@@ -7274,13 +7232,13 @@ await corsair.edenai.api.routingPolicies.list({});
   scope?: string | null,
   description?: string | null,
   enabled?: boolean | null,
-  strategy?: string | any | null | null | null,
+  strategy?: string | null | null,
   targets?: {
     model?: string | null,
     weight?: number | null,
     retries?: number | null,
     routing?: {
-      sort?: string | any | null | null | null,
+      sort?: string | null | null,
       sticky?: boolean | null | null,
       allow_fallbacks?: boolean | null | null,
       allowed_providers?: string[] | null | null,
@@ -7295,7 +7253,7 @@ await corsair.edenai.api.routingPolicies.list({});
     } | null,
     region?: string | null,
     params?: {
-      reasoning_effort?: string | any | null | null | null,
+      reasoning_effort?: string | null | null,
       max_output_tokens?: number | null | null,
       temperature?: number | null | null,
       top_p?: number | null | null
@@ -7303,7 +7261,7 @@ await corsair.edenai.api.routingPolicies.list({});
   }[] | null | null,
   defaults?: {
     routing?: {
-      sort?: string | any | null | null | null,
+      sort?: string | null | null,
       sticky?: boolean | null | null,
       allow_fallbacks?: boolean | null | null,
       allowed_providers?: string[] | null | null,
@@ -7318,7 +7276,7 @@ await corsair.edenai.api.routingPolicies.list({});
     } | null,
     retries?: number | null,
     params?: {
-      reasoning_effort?: string | any | null | null | null,
+      reasoning_effort?: string | null | null,
       max_output_tokens?: number | null | null,
       temperature?: number | null | null,
       top_p?: number | null | null
@@ -7383,7 +7341,7 @@ await corsair.edenai.api.routingPolicies.put({
   weight?: number,
   retries?: number,
   routing?: {
-    sort?: cost | speed | latency | exact | never | null | null,
+    sort?: cost | speed | latency | exact | null,
     sticky?: boolean | null,
     allow_fallbacks?: boolean | null,
     allowed_providers?: string[] | null,
@@ -7398,7 +7356,7 @@ await corsair.edenai.api.routingPolicies.put({
   },
   region?: string,
   params?: {
-    reasoning_effort?: none | minimal | low | medium | high | xhigh | max | never | null | null,
+    reasoning_effort?: none | minimal | low | medium | high | xhigh | max | null,
     max_output_tokens?: number | null,
     temperature?: number | null,
     top_p?: number | null
@@ -7412,7 +7370,7 @@ await corsair.edenai.api.routingPolicies.put({
 ```ts
 {
   routing?: {
-    sort?: cost | speed | latency | exact | never | null | null,
+    sort?: cost | speed | latency | exact | null,
     sticky?: boolean | null,
     allow_fallbacks?: boolean | null,
     allowed_providers?: string[] | null,
@@ -7427,7 +7385,7 @@ await corsair.edenai.api.routingPolicies.put({
   },
   retries?: number,
   params?: {
-    reasoning_effort?: none | minimal | low | medium | high | xhigh | max | never | null | null,
+    reasoning_effort?: none | minimal | low | medium | high | xhigh | max | null,
     max_output_tokens?: number | null,
     temperature?: number | null,
     top_p?: number | null
@@ -7447,7 +7405,7 @@ await corsair.edenai.api.routingPolicies.put({
 | `scope` | `string \| null` | No | `organization` for a shared policy, `user` for a personal one. * `organization` - Organization * `user` - User |
 | `description` | `string \| null` | No | — |
 | `enabled` | `boolean \| null` | No | — |
-| `strategy` | `string \| any \| null \| null \| null` | No | — |
+| `strategy` | `string \| null \| null` | No | * `fallback` - Fallback * `load_balance` - Load balance * `cheapest` - Cheapest * `fastest` - Fastest |
 | `targets` | `object[] \| null` | No | — |
 | `defaults` | `object \| null` | No | — |
 | `lock` | `string[] \| null` | No | — |
@@ -7468,7 +7426,7 @@ await corsair.edenai.api.routingPolicies.put({
   weight?: number | null,
   retries?: number | null,
   routing?: {
-    sort?: string | any | null | null | null,
+    sort?: string | null | null,
     sticky?: boolean | null | null,
     allow_fallbacks?: boolean | null | null,
     allowed_providers?: string[] | null | null,
@@ -7483,7 +7441,7 @@ await corsair.edenai.api.routingPolicies.put({
   } | null,
   region?: string | null,
   params?: {
-    reasoning_effort?: string | any | null | null | null,
+    reasoning_effort?: string | null | null,
     max_output_tokens?: number | null | null,
     temperature?: number | null | null,
     top_p?: number | null | null
@@ -7497,7 +7455,7 @@ await corsair.edenai.api.routingPolicies.put({
 ```ts
 {
   routing?: {
-    sort?: string | any | null | null | null,
+    sort?: string | null | null,
     sticky?: boolean | null | null,
     allow_fallbacks?: boolean | null | null,
     allowed_providers?: string[] | null | null,
@@ -7512,7 +7470,7 @@ await corsair.edenai.api.routingPolicies.put({
   } | null,
   retries?: number | null,
   params?: {
-    reasoning_effort?: string | any | null | null | null,
+    reasoning_effort?: string | null | null,
     max_output_tokens?: number | null | null,
     temperature?: number | null | null,
     top_p?: number | null | null
@@ -7583,7 +7541,7 @@ await corsair.edenai.api.search.listModels({});
 
 Search the web with a Perplexity-shaped request. Send a `query` and the provider as `model` (`tavily`, `linkup`, `firecrawl`, `deepseek`, `perplexityai`, `zai`; see GET /v3/search/models), optionally `max_results`. Every provider takes `search_domain_filter`; `country` is taken by `tavily`, `perplexityai` and `firecrawl`, any other provider answers it with a 400. Other fields are ignored, except the ones the request body lists as refused. Results come back as `{title, url, snippet}` items; `provider` and `cost` (USD) are Eden AI extensions. With the Perplexity SDK, pass the provider through `extra_body={"model": "tavily"}`.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.edenai.api.search.run({ model: 'tavily', query: 'EU e-invoicing mandate 2026 B2B' });
@@ -7635,7 +7593,7 @@ await corsair.edenai.api.search.run({ model: 'tavily', query: 'EU e-invoicing ma
 
 Search the web with the provider named in the path. Same request and response as POST /v3/search, for clients whose body is fixed but whose endpoint URL is configurable (Open WebUI's `perplexity_search` engine: set its URL to `/v3/search/tavily`). A `model` in the body, if present, must name the same provider.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.edenai.api.search.runWithProvider({ provider: 'tavily', query: 'EU e-invoicing mandate 2026 B2B' });
@@ -7786,7 +7744,7 @@ await corsair.edenai.api.universalAi.run({
 
 `usage.exportRequests`
 
-Returns the request list as a CSV file, newest first, with one column per tag key. The file holds at most 100,000 rows; the `X-EdenAI-Export-Truncated` header says when it was cut. Filter with `feature`, `subfeature`, `provider`, `api_key` (key ids; `0` for the members' personal keys), `user` (member ids), `team` (team ids: its members' calls and its keys'), `outcome`, `streaming`, `search` and `tag.<key>=value` (or `exclude_tag.<key>`). A filter takes several values separated by commas, except `session_id` and `trace_id`, which each take one exact id: the session the request declared, and the trace id of its `traceparent` header. `begin`/`end` are ISO timestamps; the window defaults to the last 7 days and may not exceed 366 days. Limited to 20 exports an hour per key. Requires the `manage:read` scope.
+Returns the request list as a CSV file, newest first, with one column per tag key. The file holds at most 100,000 rows. Eden AI marks a cut file with the `X-EdenAI-Export-Truncated` header, which this plugin doesn't return (it returns the file's bytes and type only), so a file of 100,000 rows may be cut: export shorter `begin`/`end` windows to get the rest. Filter with `feature`, `subfeature`, `provider`, `api_key` (key ids; `0` for the members' personal keys), `user` (member ids), `team` (team ids: its members' calls and its keys'), `outcome`, `streaming`, `search` and `tag.<key>=value` (or `exclude_tag.<key>`). A filter takes several values separated by commas, except `session_id` and `trace_id`, which each take one exact id: the session the request declared, and the trace id of its `traceparent` header. `begin`/`end` are ISO timestamps; the window defaults to the last 7 days and may not exceed 366 days. Limited to 20 exports an hour per key. Requires the `manage:read` scope.
 
 **Risk:** `read`
 

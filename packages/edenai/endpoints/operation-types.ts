@@ -368,8 +368,6 @@ export type EdenAINoulQuestionInput = {
 	> | null;
 };
 
-export type EdenAINullEnumInput = never | null;
-
 /** Settings applied to every target unless the target overrides them. */
 export type EdenAIPolicyDefaultsRequestInput = {
 	routing?: EdenAIRoutingPreferencesRequestInput;
@@ -381,9 +379,7 @@ export type EdenAIPolicyDefaultsRequestInput = {
 /** Request params the policy sends in place of the caller's own value: what a policy saves is what runs, so to let the caller decide a param, don't save it. A ``null`` means unset and is not stored. A value a model cannot take is not sent, never an error; a max is capped at each model's output limit. */
 export type EdenAIPolicyParamsRequestInput = {
 	/** How much the model thinks before it answers; `none` turns thinking off. The same level buys a different amount of thinking from each provider, so set it per target. * `none` - none * `minimal` - minimal * `low` - low * `medium` - medium * `high` - high * `xhigh` - xhigh * `max` - max */
-	reasoning_effort?:
-		| (EdenAIReasoningEffortEnumInput | EdenAINullEnumInput)
-		| null;
+	reasoning_effort?: EdenAIReasoningEffortEnumInput | null;
 	/** The most tokens the answer may use, capped at each model's output limit. Like a max the caller sends, one that does not fit beside the prompt fails the call, so keep it well under the smallest context window among the targets. */
 	max_output_tokens?: number | null;
 	/** Sampling temperature: higher is more varied, lower more focused. */
@@ -507,7 +503,7 @@ export type EdenAIResponseInputTextInput = {
 
 /** The request ``routing`` object as a policy stores it. A ``null`` means unset: the field then comes from the request or the platform default. */
 export type EdenAIRoutingPreferencesRequestInput = {
-	sort?: (EdenAISortEnumInput | EdenAINullEnumInput) | null;
+	sort?: EdenAISortEnumInput | null;
 	sticky?: boolean | null;
 	allow_fallbacks?: boolean | null;
 	allowed_providers?: Array<string> | null;
@@ -935,9 +931,7 @@ export type EdenAIGuardrail = {
 	model_rules?: EdenAIJsonValue | null;
 	rate_limit?: string | null;
 	budget_cap?: number | null;
-	budget_period?:
-		| (EdenAIBudgetPeriodEnum | EdenAIBlankEnum | EdenAINullEnum)
-		| null;
+	budget_period?: (EdenAIBudgetPeriodEnum | EdenAIBlankEnum) | null;
 	budget_alert_percent?: number | null;
 	pii?: EdenAIJsonValue | null;
 	is_active?: boolean | null;
@@ -1271,6 +1265,68 @@ export type EdenAIMintedManagementKey = {
 	secret?: string | null;
 };
 
+/** One entry of models.list: a routable model with its endpoints nested (view `models`, the default), or one provider endpoint (view `endpoints`). */
+export type EdenAIModelListEntry = {
+	/** View `models`: The routable model name, with no provider prefix (e.g. 'gpt-oss-120b'), or a routing policy you can call (`policy/{name}`). Send this as `model` to let Eden AI choose which provider serves it. A model your organization hosts keeps its full id, as in the `endpoints` view: it runs… */
+	id?: string | null;
+	/** View `models`: Object type. View `endpoints`: Object type. */
+	object?: string | null;
+	/** View `models`: Unix timestamp of the newest endpoint serving this model. View `endpoints`: Unix timestamp of model creation/release. */
+	created?: number | null;
+	/** View `models`: Who authored the model, independent of who sells it; `private/{deployment}` for a model your organization hosts. View `endpoints`: Provider/organization that owns the model. */
+	owned_by?: string | null;
+	/** View `models` only. What the model does: 'chat', 'embedding', 'stt', 'tts' or 'image_generation'. Lets a caller tell an LLM from a voice. */
+	mode?: string | null;
+	/** View `models`: The largest context window among the endpoints. A request is only routed to endpoints whose window fits it. View `endpoints`: Context window in tokens: the prompt and the completion together. */
+	context_length?: number | null;
+	/** View `models`: The largest prompt an endpoint accepts, when at least one endpoint caps the prompt below its context window; an endpoint without that cap counts its window. A request is only routed to endpoints whose cap holds its prompt. null when no endpoint caps the prompt separately. View… */
+	max_input_tokens?: number | null;
+	/** View `models`: The smallest completion limit among the endpoints that state one: a `max_tokens` up to it is accepted by any of them, as routing may pick any. null when no endpoint states one. View `endpoints`: The most tokens one completion may hold. null when unknown. */
+	max_output_tokens?: number | null;
+	/** View `models`: What the model is: the text of the model's own lab when it serves the model, else the text every endpoint shares. null when the endpoints describe it differently. Each endpoint keeps its own. View `endpoints`: Model description. */
+	description?: string | null;
+	/** View `models`: What at least one endpoint supports: a flag is true, and a modality listed, when any endpoint has it. `endpoints` says which. View `endpoints`: Model capabilities. */
+	capabilities?: EdenAICapabilities | null;
+	/** View `models`: The full price list of the cheapest endpoint a call without a provider can reach, named by `pricing_endpoint`. Among endpoints at the same input and output prices, it is the one with the cheapest cache reads, then cache writes, then the model's own lab when it is one of them. A… */
+	pricing?: Record<string, EdenAIJsonValue> | null;
+	/** View `models` only. The endpoint whose prices `pricing` shows. */
+	pricing_endpoint?: string | null;
+	/** View `models`: Every region at least one endpoint runs in. View `endpoints`: Regions where this model is available. */
+	regions?: Array<EdenAIRegionObject> | null;
+	/** View `models`: The model's repository on Hugging Face (`owner/name`), where its weights, license and model card are published: https://huggingface.co/{hugging_face_id}. null for a closed-weight model, and for an open one whose repository we have no record of. View `endpoints`: The model's… */
+	hugging_face_id?: string | null;
+	/** View `models`: true when the model's weights are published for anyone to download and run (its `hugging_face_id`). This is not a claim the model is open source: its license, on the repository, says what it allows. null when we have no record of published weights, which includes every… */
+	open_weights?: boolean | null;
+	/** View `models`: The date the model's training data ends, as its lab states it. null when not published. View `endpoints`: The date the model's training data ends, as its lab states it. null when not published. */
+	knowledge_cutoff?: string | null;
+	/** View `models`: How the model reasons: whether it always does, the `reasoning_effort` values it accepts and its default, and whether it takes a reasoning token budget. null when we have no details, and on an entry whose `capabilities.supports_reasoning` is false. View `endpoints`: How the model… */
+	reasoning?: EdenAIReasoningDetails | null;
+	/** View `models`: Set when this entry is an alias (e.g. '~claude-sonnet-latest'): the routable model name it currently resolves to, whose values and endpoints it repeats. The id of such an alias starts with `~`. View `endpoints`: Set when this entry is an alias (e.g. 'google/gemini-pro-latest'):… */
+	alias_of?: string | null;
+	/** View `models` only. Every provider endpoint serving this model, each with its own pricing, context length, capabilities and regions. Empty for a routing policy: which of its targets serves a call is decided per request. */
+	endpoints?: Array<EdenAIModelObject> | null;
+	/** View `models` only. How many provider endpoints serve this model */
+	endpoint_count?: number | null;
+	/** View `endpoints` only. Model name without provider prefix */
+	model_name?: string | null;
+	/** View `endpoints` only. The weight precision this provider serves the model at, as the provider states it: one of int4, int8, fp4, fp6, fp8, fp16, bf16 or fp32. null when the provider does not say, which includes every closed-weight model */
+	quantization?: string | null;
+	/** View `endpoints` only. The date this provider has announced it will stop serving the model. null when no date is published, which does not promise the model stays */
+	retirement_date?: string | null;
+	/** View `endpoints` only. The request parameters that reach this provider for this model, e.g. ['temperature', 'tools', 'response_format']: those Eden AI passes on and, where the provider publishes its own list, that it accepts. A parameter left out may be dropped before the call, ignored, or… */
+	supported_parameters?: Array<string> | null;
+	/** View `endpoints` only. Model source URL */
+	source?: string | null;
+	/** View `endpoints` only. Provider list pricing, before any discounts are applied */
+	list_pricing?: Record<string, EdenAIJsonValue> | null;
+	/** View `endpoints` only. Discount applied to the model (0-1 range) */
+	discount?: number | null;
+	/** View `endpoints` only. When the discount ends (UTC); the model goes back to its list price then. null when there is no discount or it has no announced end */
+	discount_ends_at?: string | null;
+	/** View `endpoints` only. true when calls to this entry keep no prompts or outputs after the response (Zero Data Retention), under Eden AI's terms with its provider: the model's own terms when they differ, else the provider's; a customer-hosted model is always true. false when they are kept, null… */
+	zero_data_retention?: boolean | null;
+};
+
 /** Extended model object with full metadata. */
 export type EdenAIModelObject = {
 	/** Model identifier (e.g., 'openai/gpt-4') */
@@ -1381,8 +1437,6 @@ export type EdenAINoulAnswer = {
 	type?: string | null;
 	noul?: number | null;
 };
-
-export type EdenAINullEnum = EdenAIJsonValue;
 
 export type EdenAIOpenAIModerationResult = {
 	categories?: Record<string, EdenAIJsonValue> | null;
@@ -1559,7 +1613,7 @@ export type EdenAIPolicyDefaults = {
 /** Request params the policy sends in place of the caller's own value: what a policy saves is what runs, so to let the caller decide a param, don't save it. A ``null`` means unset and is not stored. A value a model cannot take is not sent, never an error; a max is capped at each model's output limit. */
 export type EdenAIPolicyParams = {
 	/** How much the model thinks before it answers; `none` turns thinking off. The same level buys a different amount of thinking from each provider, so set it per target. * `none` - none * `minimal` - minimal * `low` - low * `medium` - medium * `high` - high * `xhigh` - xhigh * `max` - max */
-	reasoning_effort?: (EdenAIReasoningEffortEnum | EdenAINullEnum) | null;
+	reasoning_effort?: EdenAIReasoningEffortEnum | null;
 	/** The most tokens the answer may use, capped at each model's output limit. Like a max the caller sends, one that does not fit beside the prompt fails the call, so keep it well under the smallest context window among the targets. */
 	max_output_tokens?: number | null;
 	/** Sampling temperature: higher is more varied, lower more focused. */
@@ -1722,7 +1776,7 @@ export type EdenAIRoutingPolicy = {
 	scope?: EdenAIScopeEnum | null;
 	description?: string | null;
 	enabled?: boolean | null;
-	strategy?: (EdenAIStrategyEnum | EdenAINullEnum) | null;
+	strategy?: EdenAIStrategyEnum | null;
 	targets?: Array<EdenAIPolicyTarget> | null;
 	defaults?: EdenAIPolicyDefaults | null;
 	lock?: Array<EdenAILockEnum> | null;
@@ -1740,7 +1794,7 @@ export type EdenAIRoutingPolicy = {
 
 /** The request ``routing`` object as a policy stores it. A ``null`` means unset: the field then comes from the request or the platform default. */
 export type EdenAIRoutingPreferences = {
-	sort?: (EdenAISortEnum | EdenAINullEnum) | null;
+	sort?: EdenAISortEnum | null;
 	sticky?: boolean | null;
 	allow_fallbacks?: boolean | null;
 	allowed_providers?: Array<string> | null;
@@ -2688,7 +2742,7 @@ export type EdenAIOperationInputs = {
 		model_rules?: EdenAIJsonValue | null;
 		rate_limit?: string | null;
 		budget_cap?: number | null;
-		budget_period?: (EdenAIBudgetPeriodEnumInput | EdenAINullEnumInput) | null;
+		budget_period?: EdenAIBudgetPeriodEnumInput | null;
 		budget_alert_percent?: number | null;
 		pii?: EdenAIJsonValue | null;
 	};
@@ -2719,7 +2773,7 @@ export type EdenAIOperationInputs = {
 		model_rules?: EdenAIJsonValue | null;
 		rate_limit?: string | null;
 		budget_cap?: number | null;
-		budget_period?: (EdenAIBudgetPeriodEnumInput | EdenAINullEnumInput) | null;
+		budget_period?: EdenAIBudgetPeriodEnumInput | null;
 		budget_alert_percent?: number | null;
 		pii?: EdenAIJsonValue | null;
 	};
@@ -3573,9 +3627,12 @@ export type EdenAIOperationOutputs = {
 	'members.update': EdenAIOrganisationUsers;
 	'messages.countTokens': EdenAIAnthropicCountTokensResponse;
 	'messages.create': EdenAIAnthropicMessagesResponse;
-	'models.list':
-		| EdenAIListModelsResponse
-		| EdenAIListModelsWithEndpointsResponse;
+	'models.list': {
+		/** Object type */
+		object?: string | null;
+		/** The models, in the shape the `view` asks for. */
+		data?: Array<EdenAIModelListEntry> | null;
+	};
 	'moderations.create': EdenAIModerationResponse;
 	'moderations.listModels':
 		| EdenAIListModelsResponse
