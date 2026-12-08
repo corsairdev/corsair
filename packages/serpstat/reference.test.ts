@@ -4,7 +4,11 @@
 // plan.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { makeSerpstatRequest, serpstatTiming } from './client';
+import {
+	makeSerpstatRequest,
+	serpstatTiming,
+	withoutRequestData,
+} from './client';
 import { serpstatOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { serpstat } from './index';
@@ -331,5 +335,74 @@ describe('errors in a 200 answer', () => {
 		await expect(api.credits.getStats({})).rejects.toThrow(
 			/answered without a valid JSON body/,
 		);
+	});
+
+	it('refuses a bare JSON null, number or boolean (no envelope) instead of returning it', async () => {
+		// The CSV export's empty output schema would accept any of these as a result.
+		for (const answer of [null, 0, false]) {
+			respond(answer);
+			await expect(
+				api.domains.exportPositions({ domain: 'serpstat.com', se: 'g_us' }),
+			).rejects.toThrow(/answered without a valid JSON body/);
+			jest.restoreAllMocks();
+		}
+	});
+
+	it('scrubs the key both as configured and as the header sends it (trimmed)', () => {
+		const padded = ` ${KEY}\t`;
+		const error = withoutRequestData(
+			new ApiError(
+				{ method: 'POST', url: '/' },
+				{
+					url: URL_V4,
+					ok: false,
+					status: 401,
+					statusText: 'Unauthorized',
+					body: { message: `Token ${KEY} is invalid` },
+				},
+				'Unauthorized',
+			),
+			padded,
+		);
+		expect(error.message).toBe('Serpstat 401: Token [REDACTED] is invalid');
+		expect(JSON.stringify(error.body)).not.toContain(KEY);
+	});
+});
+
+describe('complexFilter items', () => {
+	const base = { query: 'serpstat.com', searchType: 'domain' };
+
+	it('takes a comparison and a quick filter, each in its own item', async () => {
+		const seen = respond({ id: '1', result: { data: [] } });
+		const complexFilter = [
+			[
+				{ field: 'nofollow', compareType: 'gte', value: [1] },
+				{ additional_filters: 'no_subdomains' },
+			],
+		];
+		await endpointFor('backlinks.listAnchors')({ ...base, complexFilter });
+		expect(only(seen).body).toMatchObject({ params: { complexFilter } });
+	});
+
+	it('refuses an item that mixes or half-fills the two shapes, with no call', async () => {
+		const seen = respond({ id: '1', result: { data: [] } });
+		for (const item of [
+			// A comparison without its value.
+			{ field: 'nofollow', compareType: 'gte' },
+			// A quick filter with a comparison field riding along.
+			{ additional_filters: 'no_subdomains', field: 'total' },
+			// An unknown quick filter.
+			{ additional_filters: 'only_main_page' },
+			// The undocumented camelCase field name.
+			{ field: 'noFollow', compareType: 'gte', value: [1] },
+		]) {
+			await expect(
+				endpointFor('backlinks.listAnchors')({
+					...base,
+					complexFilter: [[item]],
+				}),
+			).rejects.toThrow();
+		}
+		expect(seen).toHaveLength(0);
 	});
 });

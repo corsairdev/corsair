@@ -464,12 +464,12 @@ export const serpstatEndpointMeta = {
 	'keywords.listAdsCompetitors': {
 		riskLevel: 'read',
 		description:
-			'JSON-RPC method `SerpstatKeywordProcedure.getAdsCompetitors`. The `SerpstatDomainProcedure.getAdsCompetitors` method brings in the list of domain competitors in PPC. > **Credits**: **1 credit per row in response.** > The number of charged credits corresponds to the number of results obtained upon request. > **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. > You can get no more than 1000 results per one request.',
+			'JSON-RPC method `SerpstatKeywordProcedure.getAdsCompetitors`. It lists the domains that compete in PPC for the queried keyword. > **Credits**: **1 credit per row in response.** > The number of charged credits corresponds to the number of results obtained upon request. > **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. > You can get no more than 1000 results per one request.',
 	},
 	'keywords.listCompetitors': {
 		riskLevel: 'read',
 		description:
-			'The `SerpstatKeywordProcedure.getCompetitorsV2` method lists the domains that rank for the given keyword in Google top-20 results. Returns a flat array of competitor objects. This is an updated version of `getCompetitors` with a flat response structure, improved parameter naming (`search_engine` instead of `se`), and separate `sort`/`order` parameters instead of a nested sort object. > **Credits**: **1 credit per row** in response.',
+			'The `SerpstatKeywordProcedure.getCompetitorsV2` method lists the domains that rank for the given keyword in Google top-20 results. The answer is an object: `data` holds the competitor list and `summary_info` the paging details. This is an updated version of `getCompetitors` with improved parameter naming (`search_engine` instead of `se`), and separate `sort`/`order` parameters instead of a nested sort object. > **Credits**: **1 credit per row** in response.',
 	},
 	'keywords.listRelated': {
 		riskLevel: 'read',

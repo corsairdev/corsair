@@ -509,14 +509,14 @@ export type SerpstatOperationInputs = {
 			Array<
 				| {
 						/** Filter parameter * **total** - the total number of anchors * **refDomains** - number of referring domains * **nofollow** - anchor attributes * **anchor** - the anchor of the incoming link * **lastupdate** - link detection date. Value format: `DD.MM.YYYY` (01.01.2001) */
-						field?:
+						field:
 							| 'total'
 							| 'refDomains'
 							| 'nofollow'
 							| 'anchor'
 							| 'lastupdate';
 						/** Comparison type * **gt** - greater than (number value) * **lt** - less than (number value) * **gte** - greater than or equal (number value) * **lte** - less than or equal (number value) * **eq** - exact match (number or text value) * **neq** - does not meet the requirement (number or text value)… */
-						compareType?:
+						compareType:
 							| 'gt'
 							| 'lt'
 							| 'gte'
@@ -529,11 +529,11 @@ export type SerpstatOperationInputs = {
 							| 'startsWith'
 							| 'endsWith';
 						/** Value for filtering */
-						value?: Array<number | string>;
+						value: Array<number | string>;
 				  }
 				| {
 						/** Additional quick filters * **no_subdomains** - without links from subdomains of the analyzed domain */
-						additional_filters?: 'no_subdomains';
+						additional_filters: 'no_subdomains';
 				  }
 			>
 		>;
@@ -597,7 +597,7 @@ export type SerpstatOperationInputs = {
 			Array<
 				| {
 						/** Filter parameter * **url_from** - the referring page * **anchor** - the anchor of the backlink * **link_nofollow** - link attributes. Possible values: follow, nofollow, ugc, sponsored * **links_external** - the number of external links from the referring page * **link_type** - the type of the… */
-						field?:
+						field:
 							| 'url_from'
 							| 'anchor'
 							| 'link_nofollow'
@@ -606,7 +606,7 @@ export type SerpstatOperationInputs = {
 							| 'url_to'
 							| 'check';
 						/** Comparisoin type * **gt** - greater than (exact number value) * **lt** - less than (exact number value) * **gte** - greater than or equal (exact number value) * **lte** - less than or equal (exact number value) * **eq** - exact match (number or text value) * **neq** - does not meet the… */
-						compareType?:
+						compareType:
 							| 'gt'
 							| 'lt'
 							| 'gte'
@@ -619,11 +619,11 @@ export type SerpstatOperationInputs = {
 							| 'startsWith'
 							| 'endsWith';
 						/** Value for filtering */
-						value?: Array<number | string>;
+						value: Array<number | string>;
 				  }
 				| {
 						/** Quick filters * **no_subdomains** - without links from subdomains of the analyzed domain * **last_week** - data for the last week * **only_main_page** - only backlinks from main pages */
-						additional_filters?:
+						additional_filters:
 							| 'no_subdomains'
 							| 'only_main_page'
 							| 'last_week';
@@ -706,7 +706,7 @@ export type SerpstatOperationInputs = {
 			Array<
 				| {
 						/** Filter parameter * **url_from** - the referring page * **anchor** - the anchor of the backlink * **link_nofollow** - link attributes. Possible values: follow, nofollow, ugc, sponsored * **links_external** - the number of external links from the referring page * **link_type** - the type of the… */
-						field?:
+						field:
 							| 'url_from'
 							| 'anchor'
 							| 'link_nofollow'
@@ -716,7 +716,7 @@ export type SerpstatOperationInputs = {
 							| 'check'
 							| 'add';
 						/** Comparisoin type * **gt** - greater than (exact number value) * **lt** - less than (exact number value) * **gte** - greater than or equal (exact number value) * **lte** - less than or equal (exact number value) * **eq** - exact match (number or text value) * **neq** - does not meet the… */
-						compareType?:
+						compareType:
 							| 'gt'
 							| 'lt'
 							| 'gte'
@@ -729,11 +729,11 @@ export type SerpstatOperationInputs = {
 							| 'startsWith'
 							| 'endsWith';
 						/** Value for filtering */
-						value?: Array<number | string>;
+						value: Array<number | string>;
 				  }
 				| {
 						/** Quick filters * **no_subdomains** - without links from subdomains of the analyzed domain * **last_week** - data for the last week * **only_main_page** - only backlinks from main pages */
-						additional_filters?:
+						additional_filters:
 							| 'no_subdomains'
 							| 'only_main_page'
 							| 'last_week';
@@ -757,9 +757,9 @@ export type SerpstatOperationInputs = {
 			Array<
 				| {
 						/** Filter parameter * **domain_links** - the number of links to the domain * **domain_from** - domain * **domain_rank** - SDR (Serpstat Domain Rank), an indicator of domain authority */
-						field?: 'domain_links' | 'domain_from' | 'domain_rank';
+						field: 'domain_links' | 'domain_from' | 'domain_rank';
 						/** Comparisoin type * **gt** - greater than (exact number value) * **lt** - less than (exact number value) * **gte** - greater than or equal (exact number value) * **lte** - less than or equal (exact number value) * **eq** - exact match (number or text value) * **neq** - does not meet the… */
-						compareType?:
+						compareType:
 							| 'gt'
 							| 'lt'
 							| 'gte'
@@ -772,11 +772,11 @@ export type SerpstatOperationInputs = {
 							| 'startsWith'
 							| 'endsWith';
 						/** Value for filtering */
-						value?: Array<number | string>;
+						value: Array<number | string>;
 				  }
 				| {
 						/** Quick filters * **only_subdomains** - shows only subdomains * **only_hosts** - shows only hosts * **last_week** - data for the last week */
-						additional_filters?: 'only_subdomains' | 'only_hosts' | 'last_week';
+						additional_filters: 'only_subdomains' | 'only_hosts' | 'last_week';
 				  }
 			>
 		>;
@@ -935,9 +935,9 @@ export type SerpstatOperationInputs = {
 			Array<
 				| {
 						/** Filter parameter * **domain** - the domain from which the redirect was performed * **domain_rank** - SDR (Serpstat Domain Rank), an indicator of domain authority */
-						field?: 'domain' | 'domain_rank';
+						field: 'domain' | 'domain_rank';
 						/** Comparisoin type * **gt** - greater than (exact number value) * **lt** - less than (exact number value) * **gte** - greater than or equal (exact number value) * **lte** - less than or equal (exact number value) * **eq** - exact match (number or text value) * **neq** - does not meet the… */
-						compareType?:
+						compareType:
 							| 'gt'
 							| 'lt'
 							| 'gte'
@@ -950,11 +950,11 @@ export type SerpstatOperationInputs = {
 							| 'startsWith'
 							| 'endsWith';
 						/** Value for filtering */
-						value?: Array<number | string>;
+						value: Array<number | string>;
 				  }
 				| {
 						/** Quick filters ... */
-						additional_filters?: string;
+						additional_filters: string;
 				  }
 			>
 		>;
@@ -975,9 +975,9 @@ export type SerpstatOperationInputs = {
 			Array<
 				| {
 						/** Filter parameter * **domain_links** - the number of links to the domain * **domain_from** - domain * **domain_rank** - SDR (Serpstat Domain Rank), an indicator of domain authority */
-						field?: 'domain_links' | 'domain_from' | 'domain_rank';
+						field: 'domain_links' | 'domain_from' | 'domain_rank';
 						/** Comparisoin type * **gt** - greater than (exact number value) * **lt** - less than (exact number value) * **gte** - greater than or equal (exact number value) * **lte** - less than or equal (exact number value) * **eq** - exact match (number or text value) * **neq** - does not meet the… */
-						compareType?:
+						compareType:
 							| 'gt'
 							| 'lt'
 							| 'gte'
@@ -990,11 +990,11 @@ export type SerpstatOperationInputs = {
 							| 'startsWith'
 							| 'endsWith';
 						/** Value for filtering */
-						value?: Array<number | string>;
+						value: Array<number | string>;
 				  }
 				| {
 						/** Quick filters * **no_subdomains** - without links from subdomains of the analyzed dom * **only_subdomains** - shows only subdomains * **only_hosts** - shows only hosts * **last_week** - data for the last week */
-						additional_filters?:
+						additional_filters:
 							| 'no_subdomains'
 							| 'only_subdomains'
 							| 'only_hosts'
@@ -1109,9 +1109,9 @@ export type SerpstatOperationInputs = {
 			Array<
 				| {
 						/** Filter parameter * **ips** - the number of the referring IP addresses * **count** - the number of results in the given answer * **domains** - number of domains * **url_to** - the landing page * **lastupdate** - link detection date. Value format: `DD.MM.YYYY` (01.01.2001) */
-						field?: 'lastupdate' | 'ips' | 'count' | 'domains' | 'url_to';
+						field: 'lastupdate' | 'ips' | 'count' | 'domains' | 'url_to';
 						/** Comparison type * **gt** - greater than (number value) * **lt** - less than (number value) * **gte** - greater than or equal (number value) * **lte** - less than or equal (number value) * **eq** - exact match (number or text value) * **neq** - does not meet the requirement (number or text value)… */
-						compareType?:
+						compareType:
 							| 'gt'
 							| 'lt'
 							| 'gte'
@@ -1124,11 +1124,11 @@ export type SerpstatOperationInputs = {
 							| 'startsWith'
 							| 'endsWith';
 						/** Value for filtering */
-						value?: Array<number | string>;
+						value: Array<number | string>;
 				  }
 				| {
 						/** Additional quick filters * **no_subdomains** - without links from subdomains of the analyzed domain */
-						additional_filters?: 'no_subdomains';
+						additional_filters: 'no_subdomains';
 				  }
 			>
 		>;

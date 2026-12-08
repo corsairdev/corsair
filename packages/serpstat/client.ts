@@ -175,7 +175,11 @@ export async function makeSerpstatRequest(
 			const answer: unknown = await request<unknown>(config, requestOptions, {
 				rateLimitConfig: SERPSTAT_RATE_LIMIT_CONFIG,
 			});
-			if (typeof answer !== 'object' || answer === null) return answer;
+			// A CSV export answers with text. Any other answer without an envelope
+			// (null, a number, a boolean) carries neither a result nor an error,
+			// so it is refused like an envelope without either.
+			if (typeof answer === 'string') return answer;
+			if (typeof answer !== 'object' || answer === null) return undefined;
 			// `unknown` because the envelope's fields are narrowed one by one.
 			const envelope = answer as Record<string, unknown>;
 			if (envelope.error === undefined || envelope.error === null) {
@@ -210,6 +214,15 @@ const REDACTED = '[REDACTED]';
 const MAX_SCRUB_STRINGS = 2_000;
 /** ...and most sent strings times error-body characters. */
 const MAX_SCRUB_WORK = 20_000_000;
+
+/**
+ * Characters the running scrub may still scan. Replacements can make the text
+ * longer than the estimate above, so every pass is counted.
+ */
+let scrubWorkLeft = 0;
+
+/** The scrub reached MAX_SCRUB_WORK; the provider's text is withheld. */
+class ScrubBudgetSpent extends Error {}
 
 /** Characters in an error body's strings and keys, counted up to `cap`. */
 // `unknown` because the error body is untrusted provider JSON.
@@ -246,30 +259,46 @@ export function withoutRequestData(
 	sensitive: readonly string[] = [],
 ): ApiError {
 	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
+		...(key ? sentKeyForms(key) : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		// The params only: the envelope (id, method name) is not caller data.
 		...sentStrings({ ...error.request, body: paramsOf(error.request) }),
 	];
-	const echoed = withoutEchoedValues(error.body);
+	// The copy that drops echoed fields is counted against the same budget, so
+	// an oversized body is withheld before it is copied or measured in full.
+	const echoed = boundedCopy(error.body);
 	// Each sent string is one pass over the error body (a short one builds a
 	// regular expression), so a large forwarded body could block the event
 	// loop for seconds. Past the budget the provider's text is withheld rather
 	// than shown unchecked; the status and retry fields stay.
-	const withheld =
+	let withheld =
+		echoed === TOO_LARGE ||
 		sent.length > MAX_SCRUB_STRINGS ||
 		sent.length * textLength(echoed, MAX_SCRUB_WORK) > MAX_SCRUB_WORK;
-	const body = withheld
-		? REDACTED
-		: scrubSent(
+	// `unknown` because the scrubbed body keeps the provider's JSON shape.
+	let body: unknown = REDACTED;
+	if (!withheld) {
+		scrubWorkLeft = MAX_SCRUB_WORK;
+		try {
+			body = scrubSent(
 				echoed,
 				sent.sort((a, b) => b.text.length - a.text.length),
 			);
+		} catch (scrubError) {
+			if (!(scrubError instanceof ScrubBudgetSpent)) throw scrubError;
+			body = REDACTED;
+			withheld = true;
+		}
+	}
 	const message = withheld
-		? `Serpstat ${error.status}: error details withheld (the request sent more values than an error is checked against)`
-		: serpstatErrorMessage(error.status, error.statusText, body);
+		? `Serpstat ${error.status}: error details withheld (${
+				echoed === TOO_LARGE
+					? 'the error body is too large to check'
+					: 'the request sent more values than an error is checked against'
+			})`
+		: serpstatErrorMessage(error.status, statusLabel(error.status), body);
 	return new ApiError(
 		{
 			...error.request,
@@ -290,7 +319,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText: statusLabel(error.status),
 			body,
 		},
 		message,
@@ -340,11 +369,11 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? locationText(entry.loc.filter((part) => part !== 'body'))
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? locationText(entry.path)
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -353,6 +382,16 @@ function textOf(value: unknown): string | undefined {
 		return parts.length > 0 ? parts.join('; ') : undefined;
 	}
 	return undefined;
+}
+
+/** A validation entry's location from string and number segments; anything else is [REDACTED]. */
+// `unknown` because location segments are untrusted provider JSON.
+function locationText(parts: unknown[]): string {
+	return parts.every(
+		(part) => typeof part === 'string' || typeof part === 'number',
+	)
+		? parts.join('.')
+		: REDACTED;
 }
 
 /**
@@ -452,6 +491,8 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
+			scrubWorkLeft -= text.length;
+			if (scrubWorkLeft < 0) throw new ScrubBudgetSpent();
 			text = item.wholeWord
 				? text.replace(
 						new RegExp(
@@ -470,11 +511,20 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		// Counted, not taken from the result: a count of its keys per renamed key
+		// is quadratic in the number of keys.
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			let target = key;
+			if (name !== key) {
+				// Never over an existing field of the same object.
+				do {
+					target = `${REDACTED}#${renamed++}`;
+				} while (Object.hasOwn(value, target) || Object.hasOwn(result, target));
+			}
+			result[target] = scrubSent(inner, sent, depth + 1);
 		}
 		return result;
 	}
@@ -515,17 +565,90 @@ const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
+/** The key as given, and as a header sends it (without surrounding whitespace). */
+function sentKeyForms(key: string): SentString[] {
+	const trimmed = key.replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, '');
+	return [key, ...(trimmed && trimmed !== key ? [trimmed] : [])].map(
+		(text) => ({ text, wholeWord: false }),
+	);
+}
+
 function withoutEchoedValues(body: unknown, depth = 0): unknown {
+	copyValuesLeft -= 1;
+	if (copyValuesLeft < 0) throw new ScrubBudgetSpent();
+	if (typeof body === 'string') {
+		scrubWorkLeft -= body.length;
+		if (scrubWorkLeft < 0) throw new ScrubBudgetSpent();
+		return body;
+	}
 	if (typeof body !== 'object' || body === null) return body;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (Array.isArray(body)) {
-		return body.map((item) => withoutEchoedValues(item, depth + 1));
+		// `unknown` because each item keeps its own type.
+		const copy: unknown[] = [];
+		for (const item of body) copy.push(withoutEchoedValues(item, depth + 1));
+		return copy;
 	}
 	// `unknown` because each field keeps its own type.
+	const fields = body as Record<string, unknown>;
+	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
-	for (const [key, value] of Object.entries(body)) {
-		if (ECHO_KEYS.has(key)) continue;
-		result[key] = withoutEchoedValues(value, depth + 1);
+	for (const key in fields) {
+		if (!Object.hasOwn(fields, key) || ECHO_KEYS.has(key)) continue;
+		scrubWorkLeft -= key.length;
+		result[key] = withoutEchoedValues(fields[key], depth + 1);
 	}
 	return result;
+}
+
+/** Most values copied out of one error body; a larger body is withheld. */
+const MAX_ERROR_VALUES = 10_000;
+
+/** Values the running copy may still take. */
+let copyValuesLeft = 0;
+
+/** Stands for an error body past the copy budget. */
+const TOO_LARGE = Symbol('error body too large');
+
+/** The error body without echoed fields, or TOO_LARGE once the copy passes its budget. */
+// `unknown` because the error body is untrusted provider JSON.
+function boundedCopy(body: unknown): unknown {
+	copyValuesLeft = MAX_ERROR_VALUES;
+	scrubWorkLeft = MAX_SCRUB_WORK;
+	try {
+		return withoutEchoedValues(body);
+	} catch (copyError) {
+		if (!(copyError instanceof ScrubBudgetSpent)) throw copyError;
+		return TOO_LARGE;
+	}
+}
+
+/**
+ * A fixed reason phrase per status. The transport's own phrase is provider
+ * text the scrub does not cover, so it is not forwarded.
+ */
+const STATUS_LABELS: Readonly<Record<number, string>> = {
+	400: 'Bad Request',
+	401: 'Unauthorized',
+	402: 'Payment Required',
+	403: 'Forbidden',
+	404: 'Not Found',
+	405: 'Method Not Allowed',
+	408: 'Request Timeout',
+	409: 'Conflict',
+	410: 'Gone',
+	413: 'Payload Too Large',
+	415: 'Unsupported Media Type',
+	422: 'Unprocessable Entity',
+	429: 'Too Many Requests',
+	500: 'Internal Server Error',
+	502: 'Bad Gateway',
+	503: 'Service Unavailable',
+	504: 'Gateway Timeout',
+};
+
+function statusLabel(status: number): string {
+	return (
+		STATUS_LABELS[status] ?? (status >= 500 ? 'Server Error' : 'Request Failed')
+	);
 }
