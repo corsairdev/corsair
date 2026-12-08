@@ -51,7 +51,7 @@ export type PinataPluginOptions = {
 
 /** One API key per connected account, sent in the `Authorization` header. */
 export const pinataAuthConfig = {
-	api_key: {},
+	api_key: { account: ['workspace_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type PinataContext = CorsairPluginContext<
