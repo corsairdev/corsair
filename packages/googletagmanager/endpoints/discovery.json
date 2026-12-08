@@ -1119,6 +1119,36 @@
         "https://www.googleapis.com/auth/tagmanager.readonly"
       ]
     },
+    "containers.getSnippet": {
+      "specId": "tagmanager.accounts.containers.snippet",
+      "method": "GET",
+      "base": "https://tagmanager.googleapis.com/",
+      "path": "tagmanager/v2/{+path}:snippet",
+      "params": {
+        "path": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^accounts/[^/]+/containers/[^/]+$",
+            "description": "Container snippet's API relative path.",
+            "minLength": 1
+          }
+        },
+        "required": ["path"]
+      },
+      "output": {
+        "ref": "tagmanager.GetContainerSnippetResponse"
+      },
+      "risk": "read",
+      "description": "Gets the tagging snippet for a Container.",
+      "scopes": [
+        "https://www.googleapis.com/auth/tagmanager.edit.containers",
+        "https://www.googleapis.com/auth/tagmanager.readonly"
+      ]
+    },
     "containers.list": {
       "specId": "tagmanager.accounts.containers.list",
       "method": "GET",
@@ -1183,36 +1213,6 @@
       },
       "risk": "read",
       "description": "Looks up a Container by destination ID or tag ID.",
-      "scopes": [
-        "https://www.googleapis.com/auth/tagmanager.edit.containers",
-        "https://www.googleapis.com/auth/tagmanager.readonly"
-      ]
-    },
-    "containers.snippet": {
-      "specId": "tagmanager.accounts.containers.snippet",
-      "method": "GET",
-      "base": "https://tagmanager.googleapis.com/",
-      "path": "tagmanager/v2/{+path}:snippet",
-      "params": {
-        "path": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string",
-            "pattern": "^accounts/[^/]+/containers/[^/]+$",
-            "description": "Container snippet's API relative path.",
-            "minLength": 1
-          }
-        },
-        "required": ["path"]
-      },
-      "output": {
-        "ref": "tagmanager.GetContainerSnippetResponse"
-      },
-      "risk": "read",
-      "description": "Gets the tagging snippet for a Container.",
       "scopes": [
         "https://www.googleapis.com/auth/tagmanager.edit.containers",
         "https://www.googleapis.com/auth/tagmanager.readonly"
@@ -1844,41 +1844,6 @@
       "scopes": ["https://www.googleapis.com/auth/tagmanager.edit.containers"],
       "empty": true
     },
-    "folders.entities": {
-      "specId": "tagmanager.accounts.containers.workspaces.folders.entities",
-      "method": "POST",
-      "base": "https://tagmanager.googleapis.com/",
-      "path": "tagmanager/v2/{+path}:entities",
-      "params": {
-        "pageToken": "query",
-        "path": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "pageToken": {
-            "type": "string",
-            "description": "Continuation token for fetching the next page of results."
-          },
-          "path": {
-            "type": "string",
-            "pattern": "^accounts/[^/]+/containers/[^/]+/workspaces/[^/]+/folders/[^/]+$",
-            "description": "GTM Folder's API relative path.",
-            "minLength": 1
-          }
-        },
-        "required": ["path"]
-      },
-      "output": {
-        "ref": "tagmanager.FolderEntities"
-      },
-      "risk": "read",
-      "description": "List all entities in a GTM Folder.",
-      "scopes": [
-        "https://www.googleapis.com/auth/tagmanager.edit.containers",
-        "https://www.googleapis.com/auth/tagmanager.readonly"
-      ]
-    },
     "folders.get": {
       "specId": "tagmanager.accounts.containers.workspaces.folders.get",
       "method": "GET",
@@ -1939,6 +1904,41 @@
       },
       "risk": "read",
       "description": "Lists all GTM Folders of a Container.",
+      "scopes": [
+        "https://www.googleapis.com/auth/tagmanager.edit.containers",
+        "https://www.googleapis.com/auth/tagmanager.readonly"
+      ]
+    },
+    "folders.listEntities": {
+      "specId": "tagmanager.accounts.containers.workspaces.folders.entities",
+      "method": "POST",
+      "base": "https://tagmanager.googleapis.com/",
+      "path": "tagmanager/v2/{+path}:entities",
+      "params": {
+        "pageToken": "query",
+        "path": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "pageToken": {
+            "type": "string",
+            "description": "Continuation token for fetching the next page of results."
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^accounts/[^/]+/containers/[^/]+/workspaces/[^/]+/folders/[^/]+$",
+            "description": "GTM Folder's API relative path.",
+            "minLength": 1
+          }
+        },
+        "required": ["path"]
+      },
+      "output": {
+        "ref": "tagmanager.FolderEntities"
+      },
+      "risk": "read",
+      "description": "List all entities in a GTM Folder.",
       "scopes": [
         "https://www.googleapis.com/auth/tagmanager.edit.containers",
         "https://www.googleapis.com/auth/tagmanager.readonly"
@@ -4525,7 +4525,7 @@
       "description": "Updates a GTM Variable.",
       "scopes": ["https://www.googleapis.com/auth/tagmanager.edit.containers"]
     },
-    "versionHeaders.latest": {
+    "versionHeaders.getLatest": {
       "specId": "tagmanager.accounts.containers.version_headers.latest",
       "method": "GET",
       "base": "https://tagmanager.googleapis.com/",
@@ -4662,7 +4662,7 @@
         "https://www.googleapis.com/auth/tagmanager.readonly"
       ]
     },
-    "versions.live": {
+    "versions.getLive": {
       "specId": "tagmanager.accounts.containers.versions.live",
       "method": "GET",
       "base": "https://tagmanager.googleapis.com/",
@@ -4747,7 +4747,7 @@
       "output": {
         "ref": "tagmanager.ContainerVersion"
       },
-      "risk": "write",
+      "risk": "destructive",
       "description": "Sets the latest version used for synchronization of workspaces when detecting conflicts and errors.",
       "scopes": ["https://www.googleapis.com/auth/tagmanager.edit.containers"]
     },
@@ -5140,6 +5140,36 @@
         "https://www.googleapis.com/auth/tagmanager.readonly"
       ]
     },
+    "workspaces.getStatus": {
+      "specId": "tagmanager.accounts.containers.workspaces.getStatus",
+      "method": "GET",
+      "base": "https://tagmanager.googleapis.com/",
+      "path": "tagmanager/v2/{+path}/status",
+      "params": {
+        "path": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^accounts/[^/]+/containers/[^/]+/workspaces/[^/]+$",
+            "description": "GTM Workspace's API relative path.",
+            "minLength": 1
+          }
+        },
+        "required": ["path"]
+      },
+      "output": {
+        "ref": "tagmanager.GetWorkspaceStatusResponse"
+      },
+      "risk": "read",
+      "description": "Finds conflicting and modified entities in the workspace.",
+      "scopes": [
+        "https://www.googleapis.com/auth/tagmanager.edit.containers",
+        "https://www.googleapis.com/auth/tagmanager.readonly"
+      ]
+    },
     "workspaces.list": {
       "specId": "tagmanager.accounts.containers.workspaces.list",
       "method": "GET",
@@ -5284,36 +5314,6 @@
       "description": "Resolves a merge conflict for a workspace entity by updating it to the resolved entity passed in the request.",
       "scopes": ["https://www.googleapis.com/auth/tagmanager.edit.containers"],
       "empty": true
-    },
-    "workspaces.status": {
-      "specId": "tagmanager.accounts.containers.workspaces.getStatus",
-      "method": "GET",
-      "base": "https://tagmanager.googleapis.com/",
-      "path": "tagmanager/v2/{+path}/status",
-      "params": {
-        "path": "path"
-      },
-      "input": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string",
-            "pattern": "^accounts/[^/]+/containers/[^/]+/workspaces/[^/]+$",
-            "description": "GTM Workspace's API relative path.",
-            "minLength": 1
-          }
-        },
-        "required": ["path"]
-      },
-      "output": {
-        "ref": "tagmanager.GetWorkspaceStatusResponse"
-      },
-      "risk": "read",
-      "description": "Finds conflicting and modified entities in the workspace.",
-      "scopes": [
-        "https://www.googleapis.com/auth/tagmanager.edit.containers",
-        "https://www.googleapis.com/auth/tagmanager.readonly"
-      ]
     },
     "workspaces.sync": {
       "specId": "tagmanager.accounts.containers.workspaces.sync",

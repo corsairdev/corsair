@@ -27,7 +27,7 @@ export function expectRequest(
 }
 
 // Google JSON errors use an HTTP status, a canonical status string and optional
-// ErrorInfo details. Echoed free-form messages and metadata are not safe to log.
+// ErrorInfo details. The diagnostic includes a provider message.
 export function googleFailure(
 	status: number,
 	canonicalStatus: string,
@@ -38,7 +38,7 @@ export function googleFailure(
 			error: {
 				code: status,
 				status: canonicalStatus,
-				message: 'Request includes a private customer value',
+				message: 'The service is temporarily unavailable.',
 				details: [
 					{
 						'@type': 'type.googleapis.com/google.rpc.ErrorInfo',

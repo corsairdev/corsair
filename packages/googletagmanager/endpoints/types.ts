@@ -927,9 +927,9 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'containers.delete': { path: string };
 	'containers.get': { path: string };
+	'containers.getSnippet': { path: string };
 	'containers.list': { pageToken?: string; parent: string };
 	'containers.lookup': { tagId?: string; destinationId?: string };
-	'containers.snippet': { path: string };
 	'containers.update': {
 		fingerprint?: string;
 		path: string;
@@ -1038,9 +1038,9 @@ export type GoogleTagManagerEndpointInputs = {
 		};
 	};
 	'folders.delete': { path: string };
-	'folders.entities': { pageToken?: string; path: string };
 	'folders.get': { path: string };
 	'folders.list': { parent: string; pageToken?: string };
+	'folders.listEntities': { pageToken?: string; path: string };
 	'folders.moveEntities': {
 		triggerId?: Array<string>;
 		path: string;
@@ -1481,7 +1481,7 @@ export type GoogleTagManagerEndpointInputs = {
 			parameter?: Array<In_tagmanager_Parameter>;
 		};
 	};
-	'versionHeaders.latest': { parent: string };
+	'versionHeaders.getLatest': { parent: string };
 	'versionHeaders.list': {
 		parent: string;
 		pageToken?: string;
@@ -1489,7 +1489,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'versions.delete': { path: string };
 	'versions.get': { containerVersionId?: string; path: string };
-	'versions.live': { parent: string };
+	'versions.getLive': { parent: string };
 	'versions.publish': { fingerprint?: string; path: string };
 	'versions.setLatest': { path: string };
 	'versions.undelete': { path: string };
@@ -1542,6 +1542,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'workspaces.delete': { path: string };
 	'workspaces.get': { path: string };
+	'workspaces.getStatus': { path: string };
 	'workspaces.list': { parent: string; pageToken?: string };
 	'workspaces.quickPreview': { path: string };
 	'workspaces.resolveConflict': {
@@ -1566,7 +1567,6 @@ export type GoogleTagManagerEndpointInputs = {
 			builtInVariable?: In_tagmanager_BuiltInVariable;
 		};
 	};
-	'workspaces.status': { path: string };
 	'workspaces.sync': { path: string };
 	'workspaces.update': {
 		fingerprint?: string;
@@ -2219,9 +2219,9 @@ export type GoogleTagManagerEndpointOutputs = {
 	'containers.create': Out_tagmanager_Container | null;
 	'containers.delete': { [key: string]: unknown };
 	'containers.get': Out_tagmanager_Container | null;
+	'containers.getSnippet': Out_tagmanager_GetContainerSnippetResponse | null;
 	'containers.list': Out_tagmanager_ListContainersResponse | null;
 	'containers.lookup': Out_tagmanager_Container | null;
-	'containers.snippet': Out_tagmanager_GetContainerSnippetResponse | null;
 	'containers.update': Out_tagmanager_Container | null;
 	'destinations.list': Out_tagmanager_ListDestinationsResponse | null;
 	'environments.create': Out_tagmanager_Environment | null;
@@ -2232,9 +2232,9 @@ export type GoogleTagManagerEndpointOutputs = {
 	'environments.update': Out_tagmanager_Environment | null;
 	'folders.create': Out_tagmanager_Folder | null;
 	'folders.delete': { [key: string]: unknown };
-	'folders.entities': Out_tagmanager_FolderEntities | null;
 	'folders.get': Out_tagmanager_Folder | null;
 	'folders.list': Out_tagmanager_ListFoldersResponse | null;
+	'folders.listEntities': Out_tagmanager_FolderEntities | null;
 	'folders.moveEntities': { [key: string]: unknown };
 	'folders.revert': Out_tagmanager_RevertFolderResponse | null;
 	'folders.update': Out_tagmanager_Folder | null;
@@ -2279,11 +2279,11 @@ export type GoogleTagManagerEndpointOutputs = {
 	'variables.list': Out_tagmanager_ListVariablesResponse | null;
 	'variables.revert': Out_tagmanager_RevertVariableResponse | null;
 	'variables.update': Out_tagmanager_Variable | null;
-	'versionHeaders.latest': Out_tagmanager_ContainerVersionHeader | null;
+	'versionHeaders.getLatest': Out_tagmanager_ContainerVersionHeader | null;
 	'versionHeaders.list': Out_tagmanager_ListContainerVersionsResponse | null;
 	'versions.delete': { [key: string]: unknown };
 	'versions.get': Out_tagmanager_ContainerVersion | null;
-	'versions.live': Out_tagmanager_ContainerVersion | null;
+	'versions.getLive': Out_tagmanager_ContainerVersion | null;
 	'versions.publish': Out_tagmanager_PublishContainerVersionResponse | null;
 	'versions.setLatest': Out_tagmanager_ContainerVersion | null;
 	'versions.undelete': Out_tagmanager_ContainerVersion | null;
@@ -2293,10 +2293,10 @@ export type GoogleTagManagerEndpointOutputs = {
 	'workspaces.createVersion': Out_tagmanager_CreateContainerVersionResponse | null;
 	'workspaces.delete': { [key: string]: unknown };
 	'workspaces.get': Out_tagmanager_Workspace | null;
+	'workspaces.getStatus': Out_tagmanager_GetWorkspaceStatusResponse | null;
 	'workspaces.list': Out_tagmanager_ListWorkspacesResponse | null;
 	'workspaces.quickPreview': Out_tagmanager_QuickPreviewResponse | null;
 	'workspaces.resolveConflict': { [key: string]: unknown };
-	'workspaces.status': Out_tagmanager_GetWorkspaceStatusResponse | null;
 	'workspaces.sync': Out_tagmanager_SyncWorkspaceResponse | null;
 	'workspaces.update': Out_tagmanager_Workspace | null;
 	'zones.create': Out_tagmanager_Zone | null;

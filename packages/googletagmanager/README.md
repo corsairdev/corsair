@@ -28,9 +28,9 @@ pnpm add @corsair-dev/googletagmanager
 | `containers.create` | `googletagmanager.api.containers.create` | `write` | Creates a Container. |
 | `containers.delete` | `googletagmanager.api.containers.delete` | `destructive` | Deletes a Container. |
 | `containers.get` | `googletagmanager.api.containers.get` | `read` | Gets a Container. |
+| `containers.getSnippet` | `googletagmanager.api.containers.getSnippet` | `read` | Gets the tagging snippet for a Container. |
 | `containers.list` | `googletagmanager.api.containers.list` | `read` | Lists all Containers that belongs to a GTM Account. |
 | `containers.lookup` | `googletagmanager.api.containers.lookup` | `read` | Looks up a Container by destination ID or tag ID. |
-| `containers.snippet` | `googletagmanager.api.containers.snippet` | `read` | Gets the tagging snippet for a Container. |
 | `containers.update` | `googletagmanager.api.containers.update` | `write` | Updates a Container. |
 | `destinations.list` | `googletagmanager.api.destinations.list` | `read` | Lists all Destinations linked to a GTM Container. |
 | `environments.create` | `googletagmanager.api.environments.create` | `write` | Creates a GTM Environment. |
@@ -41,9 +41,9 @@ pnpm add @corsair-dev/googletagmanager
 | `environments.update` | `googletagmanager.api.environments.update` | `write` | Updates a GTM Environment. |
 | `folders.create` | `googletagmanager.api.folders.create` | `write` | Creates a GTM Folder. |
 | `folders.delete` | `googletagmanager.api.folders.delete` | `destructive` | Deletes a GTM Folder. |
-| `folders.entities` | `googletagmanager.api.folders.entities` | `read` | List all entities in a GTM Folder. |
 | `folders.get` | `googletagmanager.api.folders.get` | `read` | Gets a GTM Folder. |
 | `folders.list` | `googletagmanager.api.folders.list` | `read` | Lists all GTM Folders of a Container. |
+| `folders.listEntities` | `googletagmanager.api.folders.listEntities` | `read` | List all entities in a GTM Folder. |
 | `folders.moveEntities` | `googletagmanager.api.folders.moveEntities` | `write` | Moves entities to a GTM Folder. If {folder_id} in the request path equals 0, this will instead move entities out of the folder they currently belong to. |
 | `folders.revert` | `googletagmanager.api.folders.revert` | `write` | Reverts changes to a GTM Folder in a GTM Workspace. |
 | `folders.update` | `googletagmanager.api.folders.update` | `write` | Updates a GTM Folder. |
@@ -88,13 +88,13 @@ pnpm add @corsair-dev/googletagmanager
 | `variables.list` | `googletagmanager.api.variables.list` | `read` | Lists all GTM Variables of a Container. |
 | `variables.revert` | `googletagmanager.api.variables.revert` | `write` | Reverts changes to a GTM Variable in a GTM Workspace. |
 | `variables.update` | `googletagmanager.api.variables.update` | `write` | Updates a GTM Variable. |
-| `versionHeaders.latest` | `googletagmanager.api.versionHeaders.latest` | `read` | Gets the latest container version header |
+| `versionHeaders.getLatest` | `googletagmanager.api.versionHeaders.getLatest` | `read` | Gets the latest container version header |
 | `versionHeaders.list` | `googletagmanager.api.versionHeaders.list` | `read` | Lists all Container Versions of a GTM Container. |
 | `versions.delete` | `googletagmanager.api.versions.delete` | `destructive` | Deletes a Container Version. |
 | `versions.get` | `googletagmanager.api.versions.get` | `read` | Gets a Container Version. |
-| `versions.live` | `googletagmanager.api.versions.live` | `read` | Gets the live (i.e. published) container version |
+| `versions.getLive` | `googletagmanager.api.versions.getLive` | `read` | Gets the live (i.e. published) container version |
 | `versions.publish` | `googletagmanager.api.versions.publish` | `destructive` | Publishes a Container Version. |
-| `versions.setLatest` | `googletagmanager.api.versions.setLatest` | `write` | Sets the latest version used for synchronization of workspaces when detecting conflicts and errors. |
+| `versions.setLatest` | `googletagmanager.api.versions.setLatest` | `destructive` | Sets the latest version used for synchronization of workspaces when detecting conflicts and errors. |
 | `versions.undelete` | `googletagmanager.api.versions.undelete` | `write` | Undeletes a Container Version. |
 | `versions.update` | `googletagmanager.api.versions.update` | `write` | Updates a Container Version. |
 | `workspaces.bulkUpdate` | `googletagmanager.api.workspaces.bulkUpdate` | `destructive` | Applies multiple entity changes to a workspace in one call. When creating new entities, their entity IDs must be unique and in correct format. That is, they must start with "new_" and followed by number, e.g. "new_1", "new_2". Example body snippet to create myNewTag under myNewFolder is: ``` "changes": [ { "folder": { "folderId": "new_1", "name": "myNewFolder", ... }, "changeStatus": "added" }, { "tag": { "tagId": "new_2", "name": "myNewTag", "parentFolderId": "new_1", ... }, "changeStatus": "added" } ] ``` |
@@ -102,10 +102,10 @@ pnpm add @corsair-dev/googletagmanager
 | `workspaces.createVersion` | `googletagmanager.api.workspaces.createVersion` | `destructive` | Creates a Container Version from the entities present in the workspace, deletes the workspace, and sets the base container version to the newly created version. |
 | `workspaces.delete` | `googletagmanager.api.workspaces.delete` | `destructive` | Deletes a Workspace. |
 | `workspaces.get` | `googletagmanager.api.workspaces.get` | `read` | Gets a Workspace. |
+| `workspaces.getStatus` | `googletagmanager.api.workspaces.getStatus` | `read` | Finds conflicting and modified entities in the workspace. |
 | `workspaces.list` | `googletagmanager.api.workspaces.list` | `read` | Lists all Workspaces that belong to a GTM Container. |
 | `workspaces.quickPreview` | `googletagmanager.api.workspaces.quickPreview` | `read` | Quick previews a workspace by creating a fake container version from all entities in the provided workspace. |
 | `workspaces.resolveConflict` | `googletagmanager.api.workspaces.resolveConflict` | `destructive` | Resolves a merge conflict for a workspace entity by updating it to the resolved entity passed in the request. |
-| `workspaces.status` | `googletagmanager.api.workspaces.status` | `read` | Finds conflicting and modified entities in the workspace. |
 | `workspaces.sync` | `googletagmanager.api.workspaces.sync` | `write` | Syncs a workspace to the latest container version by updating all unmodified workspace entities and displaying conflicts for modified entities. |
 | `workspaces.update` | `googletagmanager.api.workspaces.update` | `write` | Updates a Workspace. |
 | `zones.create` | `googletagmanager.api.zones.create` | `write` | Creates a GTM Zone. |
