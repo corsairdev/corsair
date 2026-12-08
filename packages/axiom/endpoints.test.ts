@@ -16,7 +16,7 @@ type Captured = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
-	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	// `unknown` because the sent body is a JSON string.
 	body: unknown;
 };
 

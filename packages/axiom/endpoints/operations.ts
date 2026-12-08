@@ -226,14 +226,14 @@ export function createAxiomOperation<Id extends AxiomOperationId>(
 		} else {
 			let result = await makeAxiomRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Axiom answer.
+			// proxy or login page, never an Axiom answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
 				throw new Error(`Axiom ${id} answered with an HTML page, not JSON`);
 			}
 			if (typeof result === 'string' && VENDOR_JSON_ROUTES.has(id)) {
 				result = parseVendorJson(id, result);
 			}
-			response = result === EMPTY ? { success: true } : result;
+			response = result;
 		}
 
 		// The output schema is built from the documented response; a body that
