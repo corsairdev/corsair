@@ -20,6 +20,11 @@ describe('plugin-docs.yaml', () => {
 		);
 	});
 
+	it('starts the account statistics example at a UTC timestamp', () => {
+		const from = docs.apiExamples['statistics.getAccount']?.args.from;
+		expect(new Date(String(from)).toISOString()).toBe(from);
+	});
+
 	it('gives examples every input schema accepts', () => {
 		const failed: string[] = [];
 		for (const [id, example] of Object.entries(docs.apiExamples)) {
