@@ -6,6 +6,7 @@ const REGION_DOMAIN = {
 	jp: 'jp',
 	ca: 'ca',
 	cn: 'com.cn',
+	sa: 'sa',
 } as const;
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoBookingsRegion, string> = {
@@ -16,6 +17,7 @@ const REGION_ACCOUNTS_DOMAIN: Record<ZohoBookingsRegion, string> = {
 	jp: 'accounts.zoho.jp',
 	ca: 'accounts.zohocloud.ca',
 	cn: 'accounts.zoho.com.cn',
+	sa: 'accounts.zoho.sa',
 };
 
 const API_BASES: Record<ZohoBookingsRegion, string> = {
@@ -26,6 +28,7 @@ const API_BASES: Record<ZohoBookingsRegion, string> = {
 	jp: 'https://www.zohoapis.jp',
 	ca: 'https://www.zohoapis.ca',
 	cn: 'https://www.zohoapis.com.cn',
+	sa: 'https://www.zohoapis.sa',
 };
 export function zohobookingsRegionFromApiDomain(
 	apiDomain: string,

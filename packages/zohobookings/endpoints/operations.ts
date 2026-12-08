@@ -393,7 +393,13 @@ export function createZohoBookingsOperation<Id extends ZohoBookingsOperationId>(
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		} else if (operation.request === 'multipart') {
-			request.body = await buildForm(operation, valid, wire);
+			if (id === 'services.create') {
+				const form = new FormData();
+				form.set('data', JSON.stringify(body));
+				request.body = form;
+			} else {
+				request.body = await buildForm(operation, valid, wire);
+			}
 		} else if (operation.request === 'form') {
 			const form = new URLSearchParams();
 			for (const [name, value] of Object.entries(body)) {

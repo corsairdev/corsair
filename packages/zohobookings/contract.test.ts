@@ -1,4 +1,7 @@
-import { zohobookingsEndpointsNested as api } from './endpoints/catalog';
+import {
+	zohobookingsEndpointsNested as api,
+	zohobookingsEndpointsNested as endpoints,
+} from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
 import type { ZohoBookingsContext } from './index';
 import { zohobookings } from './index';
@@ -216,4 +219,38 @@ it('refreshes on the EU Accounts host and sends the Bookings OAuth header', asyn
 		new Headers(fetch.mock.calls[1]?.[1]?.headers).get('authorization'),
 	).toBe('Zoho-oauthtoken mock-new-token');
 	expect(keys.set_access_token).toHaveBeenCalledWith('mock-new-token');
+});
+
+test('creates a service with Zoho’s multipart data object', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			response: {
+				returnvalue: {
+					message: 'Service created successfully.',
+					status: 'success',
+				},
+				status: 'success',
+			},
+		}),
+	);
+	try {
+		const data = { name: 'Demo Training Session', workspace_id: '12345678' };
+		await endpoints.services.create(
+			{ key: 'mock-token', options: { region: 'sa' } } as Parameters<
+				typeof endpoints.services.create
+			>[0],
+			data,
+		);
+		expect(String(fetch.mock.calls[0]?.[0])).toBe(
+			'https://www.zohoapis.sa/bookings/v1/json/createservice',
+		);
+		expect(fetch.mock.calls[0]?.[1]?.method).toBe('POST');
+		const body = fetch.mock.calls[0]?.[1]?.body;
+		expect(body).toBeInstanceOf(FormData);
+		expect(Array.from((body as FormData).entries())).toEqual([
+			['data', JSON.stringify(data)],
+		]);
+	} finally {
+		fetch.mockRestore();
+	}
 });
