@@ -26,7 +26,7 @@ import { MicrosoftIntuneSchema } from './schema';
 
 export type MicrosoftIntunePluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
-	/** Optional access token for a short-lived run. */
+	/** Optional access token for short-lived runs by the default tenant. */
 	key?: string;
 	/**
 	 * Use a trusted API proxy for the default tenant.
@@ -163,7 +163,11 @@ export function microsoftintune<const T extends MicrosoftIntunePluginOptions>(
 				await attachManagedRefreshAuth(ctx, managed);
 				return result.accessToken;
 			}
-			throw new AuthMissingError('microsoftintune', ctx.authType);
+			throw new AuthMissingError(
+				'microsoftintune',
+				ctx.authType ?? 'oauth_2',
+				ctx.authType ? undefined : 'Connect an OAuth account for this tenant.',
+			);
 		},
 	} satisfies InternalMicrosoftIntunePlugin;
 }
