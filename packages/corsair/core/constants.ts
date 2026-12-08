@@ -465,6 +465,7 @@ export const BaseProviders = [
 	'inboxkit',
 	'incidentio',
 	'infisical',
+	'influxdb',
 	'inkbox',
 	'insightoai',
 	'instabox',
@@ -1456,6 +1457,7 @@ export const ProviderDisplayNames = {
 	inboxkit: 'InboxKit',
 	incidentio: 'incident.io',
 	infisical: 'Infisical',
+	influxdb: 'InfluxDB',
 	inkbox: 'Inkbox',
 	insightoai: 'Insighto.ai',
 	instabox: 'InstaBox',
@@ -2454,6 +2456,7 @@ export type AllProviders =
 	| 'inboxkit'
 	| 'incidentio'
 	| 'infisical'
+	| 'influxdb'
 	| 'inkbox'
 	| 'insightoai'
 	| 'instabox'
