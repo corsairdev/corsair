@@ -145,6 +145,13 @@ test('authenticates the configured portal webhook and returns the JSON', async (
 		workflowEvent.handler(ctx, { payload, headers: {}, query }),
 	).resolves.toEqual({ success: true, data: payload });
 	await expect(
+		workflowEvent.handler({} as typeof ctx, {
+			payload,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
+	await expect(
 		workflowEvent.handler(ctx, {
 			payload,
 			headers: {},

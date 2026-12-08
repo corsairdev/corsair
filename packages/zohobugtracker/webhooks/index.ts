@@ -40,7 +40,7 @@ export const workflowEvent: CorsairWebhook<
 	handler: async (ctx, request) => {
 		const key = request.query?.corsair_bugtracker_credential;
 		if (
-			!request.hubVerified &&
+			request.hubVerified !== true &&
 			(typeof key !== 'string' ||
 				!key ||
 				!ctx.key ||
