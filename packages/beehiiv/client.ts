@@ -41,6 +41,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type BeehiivCallContext = {
+	_refreshAuth?: () => Promise<string>;
 	tenantId?: string;
 	key: string;
 	options: { baseUrl?: string };
@@ -170,6 +171,13 @@ function mediaTypeFor(options: BeehiivRequest): string | undefined {
 	return 'application/json';
 }
 
+// These GETs require approval because their responses can contain credentials.
+const protectedReadPaths = new Set([
+	'/publications/{publicationId}/podcasts/{podcastShowId}/private_feeds/{subscriptionId}',
+	'/publications/{publicationId}/podcasts/{podcastShowId}/private_feeds/by_email/{email}',
+	'/publications/{publicationId}/duplicates/{id}',
+]);
+
 /**
  * Sends one Beehiiv call through core's transport, which retries a 429 three
  * times (honouring Retry-After) and raises `ApiError` with the status.
@@ -206,6 +214,18 @@ export async function makeBeehiivRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
+			if (
+				error.status === 401 &&
+				options.method === 'GET' &&
+				protectedReadPaths.has(options.path) &&
+				ctx._refreshAuth
+			) {
+				const key = await ctx._refreshAuth();
+				return makeBeehiivRequest(
+					{ ...ctx, key, _refreshAuth: undefined },
+					options,
+				);
+			}
 			throw withoutRequestData(error, ctx.key, base, options.sensitive);
 		}
 		throw error;

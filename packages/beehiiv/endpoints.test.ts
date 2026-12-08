@@ -430,3 +430,41 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('refreshes an OAuth token once for an approved private-feed read', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ message: 'Invalid access token' }, { status: 401 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				data: {
+					url: 'https://rss.beehiiv.com/podcasts/tote-news/private/feed.xml',
+				},
+			}),
+		);
+	const refresh = jest.fn(async () => 'refreshed-access-fixture');
+	const options = {
+		method: 'GET',
+		path: '/publications/{publicationId}/podcasts/{podcastShowId}/private_feeds/{subscriptionId}',
+		pathParameters: {
+			publicationId: 'pub_7dc5aa07-e25c-40f0-a8e9-483958c982f5',
+			podcastShowId: 'pod_7dc5aa07-e25c-40f0-a8e9-483958c982f5',
+			subscriptionId: 'sub_7dc5aa07-e25c-40f0-a8e9-483958c982f5',
+		},
+	} as const;
+	await expect(
+		makeBeehiivRequest({ ...ctx(), _refreshAuth: refresh }, options),
+	).resolves.toMatchObject({
+		data: {
+			url: 'https://rss.beehiiv.com/podcasts/tote-news/private/feed.xml',
+		},
+	});
+	expect(refresh).toHaveBeenCalledTimes(1);
+	expect(
+		fetch.mock.calls.map(([, init]) =>
+			new Headers(init?.headers).get('authorization'),
+		),
+	).toEqual([`Bearer ${ctx().key}`, 'Bearer refreshed-access-fixture']);
+});
