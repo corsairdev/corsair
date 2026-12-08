@@ -1,4 +1,5 @@
 import { zohocalendarEndpointsNested as api } from './endpoints/catalog';
+import { getZohoCalendarOutputSchema } from './endpoints/openapi-schema';
 import { errorHandlers } from './error-handlers';
 import type { ZohoCalendarContext } from './index';
 import { zohocalendar } from './index';
@@ -222,4 +223,19 @@ it('refreshes the account in the EU and sends the Calendar authorization header'
 		new Headers(fetch.mock.calls[1]?.[1]?.headers).get('authorization'),
 	).toBe('Zoho-oauthtoken mock-new-token');
 	expect(keys.set_access_token).toHaveBeenCalledWith('mock-new-token');
+});
+
+test('accepts the documented event-based free/busy response', () => {
+	const documented = {
+		freebusy: [
+			{
+				startTime: '20170419T190000Z',
+				endTime: '20170419T193000Z',
+				fbtype: 'busy',
+			},
+		],
+	};
+	expect(
+		getZohoCalendarOutputSchema('availability.get').parse(documented),
+	).toEqual(documented);
 });

@@ -386,7 +386,11 @@ export type ZohoCalendarOperationOutputs = {
 		attachments?: Array<Record<string, ZohoCalendarJsonValue>> | null;
 	};
 	'availability.get': {
-		freebusy?: Record<string, ZohoCalendarJsonValue> | null;
+		freebusy?: Array<{
+			startTime?: string | null;
+			endTime?: string | null;
+			fbtype?: string | null;
+		}> | null;
 	};
 	'calendars.create': {
 		calendars?: Array<Record<string, ZohoCalendarJsonValue>> | null;
