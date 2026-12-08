@@ -1,4 +1,4 @@
-import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	AgileCRMOpenApiSchema,
@@ -425,17 +425,6 @@ function schemaFromOpenApi(
 	return withDescription(nullable ? schema.nullable() : schema, value);
 }
 
-/** What a route that answers with text (Markdown, plain text) returns. */
-export const AgileCRMTextResponseSchema = z
-	.object({
-		text: z.string().describe('The response body as text.'),
-		contentType: z
-			.string()
-			.nullable()
-			.describe('The content type AgileCRM answered with.'),
-	})
-	.strict();
-
 /** What a call that answers 2xx with no body returns. */
 export const AgileCRMEmptyResponseSchema = z
 	.object({
@@ -485,12 +474,13 @@ export function getAgileCRMInputSchema(
 	return schema;
 }
 
-function buildOutputSchema(operation: AgileCRMOperationDefinition): z.ZodType {
+function buildOutputSchema(
+	operation: AgileCRMOperationDefinition,
+	bodyOnly = false,
+): z.ZodType {
 	if (operation.response === 'empty') return AgileCRMEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	if (operation.response === 'text') return AgileCRMTextResponseSchema;
 	const schema = schemaFromOpenApi(
 		operation.output,
 		'response',
@@ -508,7 +498,7 @@ function buildOutputSchema(operation: AgileCRMOperationDefinition): z.ZodType {
 				),
 		});
 	}
-	return operation.emptyOk
+	return operation.emptyOk && !bodyOnly
 		? z.union([schema, AgileCRMEmptyResponseSchema])
 		: schema;
 }
@@ -518,6 +508,22 @@ export function getAgileCRMOutputSchema(id: string): z.ZodType {
 	if (!schema) {
 		schema = buildOutputSchema(agilecrmOperationFor(id));
 		outputSchemaCache.set(id, schema);
+	}
+	return schema;
+}
+
+const bodySchemaCache = new Map<string, z.ZodType>();
+
+/**
+ * The documented body alone. A route that may answer with no body still has
+ * to match it when a body comes back: `{ success: true }` stands only for an
+ * empty answer, never for a body that happens to look like it.
+ */
+export function getAgileCRMResponseBodySchema(id: string): z.ZodType {
+	let schema = bodySchemaCache.get(id);
+	if (!schema) {
+		schema = buildOutputSchema(agilecrmOperationFor(id), true);
+		bodySchemaCache.set(id, schema);
 	}
 	return schema;
 }
@@ -639,14 +645,20 @@ export function customerMapKeys(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+			for (const found of customerMapKeys(
+				declared.properties[key],
+				inner,
+				depth + 1,
+			))
+				keys.push(found);
 			continue;
 		}
 		keys.push(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		for (const found of customerMapKeys(map, inner, depth + 1))
+			keys.push(found);
 	}
 	return keys;
 }

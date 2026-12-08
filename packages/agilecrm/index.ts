@@ -146,8 +146,14 @@ export function agilecrm<const T extends AgileCRMPluginOptions>(
 				tryGetStoredKey(() => ctx.keys?.get_domain?.()),
 			]);
 			if (!storedKey) throw new AuthMissingError('agilecrm', 'api_key');
-			if (!email || !domain) return storedKey;
-			return JSON.stringify({ key: storedKey, email, domain });
+			if (!email && !domain) return storedKey;
+			// Every stored field goes with the key, even when another is missing:
+			// a stored domain must still be checked against the domain option.
+			return JSON.stringify({
+				key: storedKey,
+				...(email ? { email } : {}),
+				...(domain ? { domain } : {}),
+			});
 		},
 	} satisfies InternalAgileCRMPlugin;
 }

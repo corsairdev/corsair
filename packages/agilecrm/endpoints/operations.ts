@@ -10,6 +10,7 @@ import {
 	customerMapKeys,
 	getAgileCRMInputSchema,
 	getAgileCRMOutputSchema,
+	getAgileCRMResponseBodySchema,
 	MASKED_KEY,
 	maskedIssuePath,
 } from './openapi-schema';
@@ -206,6 +207,8 @@ export function createAgileCRMOperation<Id extends AgileCRMOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		// A body came back on a route that may answer without one.
+		let bodyOnly = false;
 		if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: JSON is fine, but bytes that aren't JSON point at
@@ -226,12 +229,15 @@ export function createAgileCRMOperation<Id extends AgileCRMOperationId>(
 			if (result === undefined) {
 				throw new Error(`AgileCRM ${id} answered without a valid JSON body`);
 			}
+			bodyOnly = operation.emptyOk === true && result !== EMPTY;
 			response = result === EMPTY ? { success: true } : result;
 		}
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getAgileCRMOutputSchema(id).safeParse(response);
+		const parsedOutput = (
+			bodyOnly ? getAgileCRMResponseBodySchema(id) : getAgileCRMOutputSchema(id)
+		).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(
 				`AgileCRM ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

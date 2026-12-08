@@ -334,31 +334,6 @@
       }
     },
     {
-      "id": "contacts.deleteNote",
-      "method": "DELETE",
-      "path": "/api/contacts/{contact_id}/notes/{note_id}",
-      "tag": "Notes",
-      "summary": "Delete a contact's note",
-      "request": "none",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "contact_id": {
-            "type": "string",
-            "description": "Contact id.",
-            "x-corsair-in": "path"
-          },
-          "note_id": {
-            "type": "string",
-            "description": "Note id.",
-            "x-corsair-in": "path"
-          }
-        },
-        "required": ["contact_id", "note_id"]
-      }
-    },
-    {
       "id": "contacts.findByEmails",
       "method": "POST",
       "path": "/api/contacts/search/email",
@@ -576,33 +551,6 @@
         "type": "array",
         "items": {
           "$ref": "Event"
-        }
-      }
-    },
-    {
-      "id": "contacts.listNotes",
-      "method": "GET",
-      "path": "/api/contacts/{contact_id}/notes",
-      "tag": "Notes",
-      "summary": "List a contact's notes",
-      "request": "none",
-      "response": "json",
-      "emptyOk": true,
-      "input": {
-        "type": "object",
-        "properties": {
-          "contact_id": {
-            "type": "string",
-            "description": "Contact id.",
-            "x-corsair-in": "path"
-          }
-        },
-        "required": ["contact_id"]
-      },
-      "output": {
-        "type": "array",
-        "items": {
-          "$ref": "Note"
         }
       }
     },
@@ -879,44 +827,6 @@
       },
       "output": {
         "$ref": "Contact"
-      }
-    },
-    {
-      "id": "deals.addNote",
-      "method": "POST",
-      "path": "/api/opportunity/deals/notes",
-      "tag": "Notes",
-      "summary": "Create a deal note",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "subject": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "deal_ids": {
-            "type": "array",
-            "items": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "string"
-                }
-              ],
-              "description": "An Agile CRM id (a long; some routes send it as a string)."
-            }
-          }
-        },
-        "required": ["subject", "deal_ids"]
-      },
-      "output": {
-        "$ref": "Deal"
       }
     },
     {
@@ -1355,34 +1265,6 @@
       }
     },
     {
-      "id": "deals.listNotes",
-      "method": "GET",
-      "path": "/api/opportunity/{deal-id}/notes",
-      "tag": "Notes",
-      "summary": "List a deal's notes",
-      "request": "none",
-      "response": "json",
-      "emptyOk": true,
-      "input": {
-        "type": "object",
-        "properties": {
-          "deal_id": {
-            "type": "string",
-            "description": "Deal id.",
-            "x-corsair-in": "path",
-            "x-corsair-name": "deal-id"
-          }
-        },
-        "required": ["deal_id"]
-      },
-      "output": {
-        "type": "array",
-        "items": {
-          "$ref": "Note"
-        }
-      }
-    },
-    {
       "id": "deals.listTrackByMilestone",
       "method": "GET",
       "path": "/api/opportunity/byPipeline/based",
@@ -1596,62 +1478,6 @@
       },
       "output": {
         "$ref": "Deal"
-      }
-    },
-    {
-      "id": "deals.updateNote",
-      "method": "PUT",
-      "path": "/api/opportunity/deals/notes",
-      "tag": "Notes",
-      "summary": "Update a deal note",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "An Agile CRM id (a long; some routes send it as a string)."
-          },
-          "subject": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "deal_ids": {
-            "type": "array",
-            "items": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "string"
-                }
-              ],
-              "description": "An Agile CRM id (a long; some routes send it as a string)."
-            }
-          }
-        },
-        "required": ["id", "subject", "deal_ids"]
-      },
-      "output": {
-        "anyOf": [
-          {
-            "$ref": "Note"
-          },
-          {
-            "$ref": "Deal"
-          }
-        ]
       }
     },
     {
@@ -2036,7 +1862,10 @@
                     "CONDITION": {
                       "type": "string"
                     },
-                    "RHS": {}
+                    "RHS": {},
+                    "RHS_NEW": {
+                      "description": "The upper bound of a BETWEEN rule (RHS is the lower one), such as 1574312399999."
+                    }
                   },
                   "additionalProperties": true
                 }
@@ -2052,7 +1881,10 @@
                     "CONDITION": {
                       "type": "string"
                     },
-                    "RHS": {}
+                    "RHS": {},
+                    "RHS_NEW": {
+                      "description": "The upper bound of a BETWEEN rule (RHS is the lower one), such as 1574312399999."
+                    }
                   },
                   "additionalProperties": true
                 }
@@ -2062,7 +1894,7 @@
                 "description": "PERSON, COMPANY or OPPORTUNITY."
               }
             },
-            "description": "Filter rules. LHS is a field (tags, created_time, updated_time or a custom field), CONDITION an operator such as EQUALS, ON, AFTER or LAST, RHS the value; contact_type picks contacts, companies or deals.",
+            "description": "Filter rules. LHS is a field (tags, created_time, updated_time or a custom field), CONDITION an operator such as EQUALS, ON, AFTER, LAST or BETWEEN, RHS the value (RHS and RHS_NEW the two bounds of BETWEEN); contact_type picks contacts, companies or deals.",
             "additionalProperties": true
           }
         },
@@ -2080,41 +1912,6 @@
             }
           ]
         }
-      }
-    },
-    {
-      "id": "notes.addByEmail",
-      "method": "POST",
-      "path": "/api/contacts/email/note/add",
-      "tag": "Notes",
-      "summary": "Add a note by email",
-      "request": "form",
-      "response": "json",
-      "emptyOk": true,
-      "input": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "description": "Email address of the contact."
-          },
-          "note": {
-            "type": "object",
-            "properties": {
-              "subject": {
-                "type": "string"
-              },
-              "description": {
-                "type": "string"
-              }
-            },
-            "required": ["subject"]
-          }
-        },
-        "required": ["email", "note"]
-      },
-      "output": {
-        "$ref": "Note"
       }
     },
     {
@@ -2156,6 +1953,104 @@
       }
     },
     {
+      "id": "notes.createByEmail",
+      "method": "POST",
+      "path": "/api/contacts/email/note/add",
+      "tag": "Notes",
+      "summary": "Add a note by email",
+      "request": "form",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address of the contact."
+          },
+          "note": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": ["subject"]
+          }
+        },
+        "required": ["email", "note"]
+      },
+      "output": {
+        "$ref": "Note"
+      }
+    },
+    {
+      "id": "notes.createForDeal",
+      "method": "POST",
+      "path": "/api/opportunity/deals/notes",
+      "tag": "Notes",
+      "summary": "Create a deal note",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "deal_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            }
+          }
+        },
+        "required": ["subject", "deal_ids"]
+      },
+      "output": {
+        "$ref": "Deal"
+      }
+    },
+    {
+      "id": "notes.deleteForContact",
+      "method": "DELETE",
+      "path": "/api/contacts/{contact_id}/notes/{note_id}",
+      "tag": "Notes",
+      "summary": "Delete a contact's note",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "description": "Contact id.",
+            "x-corsair-in": "path"
+          },
+          "note_id": {
+            "type": "string",
+            "description": "Note id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["contact_id", "note_id"]
+      }
+    },
+    {
       "id": "notes.deleteMany",
       "method": "POST",
       "path": "/api/contacts/notes/bulk",
@@ -2175,6 +2070,117 @@
           }
         },
         "required": ["ids"]
+      }
+    },
+    {
+      "id": "notes.listForContact",
+      "method": "GET",
+      "path": "/api/contacts/{contact_id}/notes",
+      "tag": "Notes",
+      "summary": "List a contact's notes",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "description": "Contact id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["contact_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Note"
+        }
+      }
+    },
+    {
+      "id": "notes.listForDeal",
+      "method": "GET",
+      "path": "/api/opportunity/{deal-id}/notes",
+      "tag": "Notes",
+      "summary": "List a deal's notes",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "deal_id": {
+            "type": "string",
+            "description": "Deal id.",
+            "x-corsair-in": "path",
+            "x-corsair-name": "deal-id"
+          }
+        },
+        "required": ["deal_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Note"
+        }
+      }
+    },
+    {
+      "id": "notes.updateForDeal",
+      "method": "PUT",
+      "path": "/api/opportunity/deals/notes",
+      "tag": "Notes",
+      "summary": "Update a deal note",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "deal_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            }
+          }
+        },
+        "required": ["id", "subject", "deal_ids"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "Note"
+          },
+          {
+            "$ref": "Deal"
+          }
+        ]
       }
     },
     {
@@ -2817,7 +2823,9 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "nullable": true,
+            "description": "Ticket labels; the README sends null for none."
           }
         },
         "required": [
@@ -2841,7 +2849,7 @@
       "tag": "Tickets",
       "summary": "Delete a ticket",
       "request": "none",
-      "response": "empty",
+      "response": "json",
       "input": {
         "type": "object",
         "properties": {
@@ -2852,6 +2860,17 @@
           }
         },
         "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "success once the ticket is deleted."
+          }
+        },
+        "required": ["status"],
+        "additionalProperties": true
       }
     },
     {

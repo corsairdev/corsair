@@ -23,7 +23,6 @@ export const AGILECRM_OPERATION_IDS = [
 	'contacts.changeOwner',
 	'contacts.create',
 	'contacts.delete',
-	'contacts.deleteNote',
 	'contacts.findByEmails',
 	'contacts.get',
 	'contacts.getByEmail',
@@ -32,7 +31,6 @@ export const AGILECRM_OPERATION_IDS = [
 	'contacts.listDeals',
 	'contacts.listDocuments',
 	'contacts.listEvents',
-	'contacts.listNotes',
 	'contacts.listTasks',
 	'contacts.removeTags',
 	'contacts.removeTagsByEmail',
@@ -41,7 +39,6 @@ export const AGILECRM_OPERATION_IDS = [
 	'contacts.setPropertyByEmail',
 	'contacts.setStarValue',
 	'contacts.updateProperties',
-	'deals.addNote',
 	'deals.create',
 	'deals.createForEmail',
 	'deals.delete',
@@ -50,11 +47,9 @@ export const AGILECRM_OPERATION_IDS = [
 	'deals.listByMilestone',
 	'deals.listByTrack',
 	'deals.listMine',
-	'deals.listNotes',
 	'deals.listTrackByMilestone',
 	'deals.removeContacts',
 	'deals.update',
-	'deals.updateNote',
 	'documents.create',
 	'documents.update',
 	'events.create',
@@ -62,9 +57,14 @@ export const AGILECRM_OPERATION_IDS = [
 	'events.list',
 	'events.update',
 	'filters.run',
-	'notes.addByEmail',
 	'notes.create',
+	'notes.createByEmail',
+	'notes.createForDeal',
+	'notes.deleteForContact',
 	'notes.deleteMany',
+	'notes.listForContact',
+	'notes.listForDeal',
+	'notes.updateForDeal',
 	'tasks.create',
 	'tasks.createForEmail',
 	'tasks.delete',
@@ -502,12 +502,6 @@ export type AgileCRMOperationInputs = {
 		/** Contact or company id. */
 		id: string;
 	};
-	'contacts.deleteNote': {
-		/** Contact id. */
-		contact_id: string;
-		/** Note id. */
-		note_id: string;
-	};
 	'contacts.findByEmails': {
 		/** Email addresses to look up. */
 		email_ids: Array<string>;
@@ -539,10 +533,6 @@ export type AgileCRMOperationInputs = {
 		contact_id: string;
 	};
 	'contacts.listEvents': {
-		/** Contact id. */
-		contact_id: string;
-	};
-	'contacts.listNotes': {
 		/** Contact id. */
 		contact_id: string;
 	};
@@ -594,11 +584,6 @@ export type AgileCRMOperationInputs = {
 		/** Contact or company id. */
 		id: number | string;
 		properties: Array<AgileCRMPropertyInput>;
-	};
-	'deals.addNote': {
-		subject: string;
-		description?: string;
-		deal_ids: Array<number | string>;
 	};
 	'deals.create': {
 		/** Deal name. */
@@ -686,10 +671,6 @@ export type AgileCRMOperationInputs = {
 		cursor?: string;
 	};
 	'deals.listMine': Record<string, never>;
-	'deals.listNotes': {
-		/** Deal id. */
-		deal_id: string;
-	};
 	'deals.listTrackByMilestone': {
 		/** Track id; 0 for the default track. */
 		pipeline_id: string;
@@ -728,13 +709,6 @@ export type AgileCRMOperationInputs = {
 		/** An Agile CRM id (a long; some routes send it as a string). */
 		lost_reason_id?: number | string;
 		archived?: boolean;
-	};
-	'deals.updateNote': {
-		/** An Agile CRM id (a long; some routes send it as a string). */
-		id: number | string;
-		subject: string;
-		description?: string;
-		deal_ids: Array<number | string>;
 	};
 	'documents.create': {
 		name: string;
@@ -819,28 +793,24 @@ export type AgileCRMOperationInputs = {
 		global_sort_key?: string;
 		/** Cursor from the last item of the previous page. */
 		cursor?: string;
-		/** Filter rules. LHS is a field (tags, created_time, updated_time or a custom field), CONDITION an operator such as EQUALS, ON, AFTER or LAST, RHS the value; contact_type picks contacts, companies or deals. */
+		/** Filter rules. LHS is a field (tags, created_time, updated_time or a custom field), CONDITION an operator such as EQUALS, ON, AFTER, LAST or BETWEEN, RHS the value (RHS and RHS_NEW the two bounds of BETWEEN); contact_type picks contacts, companies or deals. */
 		filterJson: {
 			rules?: Array<{
 				LHS?: string;
 				CONDITION?: string;
 				RHS?: AgileCRMJsonValue;
+				/** The upper bound of a BETWEEN rule (RHS is the lower one), such as 1574312399999. */
+				RHS_NEW?: AgileCRMJsonValue;
 			}>;
 			or_rules?: Array<{
 				LHS?: string;
 				CONDITION?: string;
 				RHS?: AgileCRMJsonValue;
+				/** The upper bound of a BETWEEN rule (RHS is the lower one), such as 1574312399999. */
+				RHS_NEW?: AgileCRMJsonValue;
 			}>;
 			/** PERSON, COMPANY or OPPORTUNITY. */
 			contact_type?: string;
-		};
-	};
-	'notes.addByEmail': {
-		/** Email address of the contact. */
-		email: string;
-		note: {
-			subject: string;
-			description?: string;
 		};
 	};
 	'notes.create': {
@@ -848,9 +818,43 @@ export type AgileCRMOperationInputs = {
 		description?: string;
 		contact_ids: Array<number | string>;
 	};
+	'notes.createByEmail': {
+		/** Email address of the contact. */
+		email: string;
+		note: {
+			subject: string;
+			description?: string;
+		};
+	};
+	'notes.createForDeal': {
+		subject: string;
+		description?: string;
+		deal_ids: Array<number | string>;
+	};
+	'notes.deleteForContact': {
+		/** Contact id. */
+		contact_id: string;
+		/** Note id. */
+		note_id: string;
+	};
 	'notes.deleteMany': {
 		/** Ids of the notes to delete. */
 		ids: Array<string>;
+	};
+	'notes.listForContact': {
+		/** Contact id. */
+		contact_id: string;
+	};
+	'notes.listForDeal': {
+		/** Deal id. */
+		deal_id: string;
+	};
+	'notes.updateForDeal': {
+		/** An Agile CRM id (a long; some routes send it as a string). */
+		id: number | string;
+		subject: string;
+		description?: string;
+		deal_ids: Array<number | string>;
 	};
 	'tasks.create': {
 		/** Task subject. */
@@ -994,7 +998,8 @@ export type AgileCRMOperationInputs = {
 		/** The message. */
 		html_text: string;
 		cc_emails?: Array<string>;
-		labels?: Array<string>;
+		/** Ticket labels; the README sends null for none. */
+		labels?: Array<string> | null;
 	};
 	'tickets.delete': {
 		/** Ticket id. */
@@ -1068,10 +1073,6 @@ export type AgileCRMOperationOutputs = {
 		/** AgileCRM accepted the call; it answered with no body. */
 		success: true;
 	};
-	'contacts.deleteNote': {
-		/** AgileCRM accepted the call; it answered with no body. */
-		success: true;
-	};
 	'contacts.findByEmails': Array<AgileCRMContact | null>;
 	'contacts.get':
 		| AgileCRMContact
@@ -1108,11 +1109,6 @@ export type AgileCRMOperationOutputs = {
 		| {
 				/** AgileCRM accepted the call; it answered with no body. */ success: true;
 		  };
-	'contacts.listNotes':
-		| Array<AgileCRMNote>
-		| {
-				/** AgileCRM accepted the call; it answered with no body. */ success: true;
-		  };
 	'contacts.listTasks':
 		| Array<AgileCRMTask>
 		| {
@@ -1133,7 +1129,6 @@ export type AgileCRMOperationOutputs = {
 	'contacts.setPropertyByEmail': AgileCRMContact;
 	'contacts.setStarValue': AgileCRMContact;
 	'contacts.updateProperties': AgileCRMContact;
-	'deals.addNote': AgileCRMDeal;
 	'deals.create': AgileCRMDeal;
 	'deals.createForEmail': AgileCRMDeal;
 	'deals.delete': {
@@ -1165,11 +1160,6 @@ export type AgileCRMOperationOutputs = {
 		| {
 				/** AgileCRM accepted the call; it answered with no body. */ success: true;
 		  };
-	'deals.listNotes':
-		| Array<AgileCRMNote>
-		| {
-				/** AgileCRM accepted the call; it answered with no body. */ success: true;
-		  };
 	'deals.listTrackByMilestone':
 		| Record<string, Array<AgileCRMDeal>>
 		| {
@@ -1177,7 +1167,6 @@ export type AgileCRMOperationOutputs = {
 		  };
 	'deals.removeContacts': AgileCRMDeal;
 	'deals.update': AgileCRMDeal;
-	'deals.updateNote': AgileCRMNote | AgileCRMDeal;
 	'documents.create': AgileCRMDocument;
 	'documents.update': AgileCRMDocument;
 	'events.create': AgileCRMEvent;
@@ -1196,16 +1185,32 @@ export type AgileCRMOperationOutputs = {
 		| {
 				/** AgileCRM accepted the call; it answered with no body. */ success: true;
 		  };
-	'notes.addByEmail':
+	'notes.create': AgileCRMNote;
+	'notes.createByEmail':
 		| AgileCRMNote
 		| {
 				/** AgileCRM accepted the call; it answered with no body. */ success: true;
 		  };
-	'notes.create': AgileCRMNote;
+	'notes.createForDeal': AgileCRMDeal;
+	'notes.deleteForContact': {
+		/** AgileCRM accepted the call; it answered with no body. */
+		success: true;
+	};
 	'notes.deleteMany': {
 		/** AgileCRM accepted the call; it answered with no body. */
 		success: true;
 	};
+	'notes.listForContact':
+		| Array<AgileCRMNote>
+		| {
+				/** AgileCRM accepted the call; it answered with no body. */ success: true;
+		  };
+	'notes.listForDeal':
+		| Array<AgileCRMNote>
+		| {
+				/** AgileCRM accepted the call; it answered with no body. */ success: true;
+		  };
+	'notes.updateForDeal': AgileCRMNote | AgileCRMDeal;
 	'tasks.create': AgileCRMTask;
 	'tasks.createForEmail': AgileCRMTask;
 	'tasks.delete': {
@@ -1236,8 +1241,8 @@ export type AgileCRMOperationOutputs = {
 	'tickets.addMessage': AgileCRMTicket;
 	'tickets.create': AgileCRMTicket;
 	'tickets.delete': {
-		/** AgileCRM accepted the call; it answered with no body. */
-		success: true;
+		/** success once the ticket is deleted. */
+		status?: string | null;
 	};
 	'tickets.list':
 		| Array<AgileCRMTicket>

@@ -71,10 +71,9 @@ export type AgileCRMRequest = {
 	mediaType?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
-	timeoutMs?: number;
 	/**
 	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys) and file names. Scrubbed from error bodies like the
+	 * (metadata keys). Scrubbed from error bodies like the
 	 * values sent.
 	 */
 	sensitive?: string[];
@@ -114,13 +113,18 @@ function boundCredential(value: string): {
 			parsed &&
 			typeof parsed === 'object' &&
 			'key' in parsed &&
-			typeof parsed.key === 'string' &&
-			'email' in parsed &&
-			typeof parsed.email === 'string' &&
-			'domain' in parsed &&
-			typeof parsed.domain === 'string'
+			typeof parsed.key === 'string'
 		) {
-			return { key: parsed.key, email: parsed.email, domain: parsed.domain };
+			// A stored field may be missing; the ones present still bind the key.
+			const field = (name: 'email' | 'domain') => {
+				const value: unknown = (parsed as Record<string, unknown>)[name];
+				return typeof value === 'string' && value ? value : undefined;
+			};
+			return {
+				key: parsed.key,
+				email: field('email'),
+				domain: field('domain'),
+			};
 		}
 	} catch {
 		// Only a credential envelope from the key builder has this form.
@@ -157,18 +161,14 @@ export function baseUrlOf(credential: AgileCRMCredential): string {
 	return `https://${credential.domain}.agilecrm.com/dev`;
 }
 
-function configFor(
-	base: string,
-	credential: AgileCRMCredential,
-	timeoutMs?: number,
-) {
+function configFor(base: string, credential: AgileCRMCredential) {
 	return {
 		BASE: base,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		ENCODE_PATH: encodeAgileCRMPathValue,
-		TIMEOUT: Math.ceil(timeoutMs ?? AGILECRM_DEFAULT_TIMEOUT_MS),
+		TIMEOUT: AGILECRM_DEFAULT_TIMEOUT_MS,
 		HEADERS: {
 			Accept: 'application/json',
 			Authorization: `Basic ${Buffer.from(`${credential.email}:${credential.key}`).toString('base64')}`,
@@ -212,7 +212,7 @@ export async function makeAgileCRMRequest(
 	}
 	const credential = credentialOf(ctx);
 	const base = baseUrlOf(credential);
-	const config = configFor(base, credential, options.timeoutMs);
+	const config = configFor(base, credential);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -379,7 +379,7 @@ type SentString = { text: string; wholeWord: boolean };
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a memory, a name), so length doesn't exempt
+ * Any of them can be user data (a note, a name), so length doesn't exempt
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
@@ -395,7 +395,8 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		if (typeof value === 'number' && secret) {
+		// Five digits or more (a phone number, an account id) is customer data under any key.
+		if (typeof value === 'number' && (secret || Math.abs(value) >= 10_000)) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;

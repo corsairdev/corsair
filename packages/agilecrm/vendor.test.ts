@@ -86,6 +86,29 @@ describe('Agile CRM REST API, literal docs examples', () => {
 		expect(sent[0]?.headers.get('accept')).toBe('application/json');
 	});
 
+	it('keeps a stored domain when the stored email is missing, so the domain check still runs', async () => {
+		const keyBuilder = agilecrm({ email: EMAIL, domain: 'northwind' })
+			.keyBuilder as unknown as KeyBuilder;
+		const bound = await keyBuilder(
+			{
+				keys: {
+					get_api_key: async () => KEY,
+					get_email: async () => null,
+					get_domain: async () => 'acme',
+				},
+			},
+			'endpoint',
+		);
+		respond([200, []]);
+		await expect(
+			createAgileCRMOperation('tracks.list')(
+				context({ email: EMAIL, domain: 'northwind' }, bound),
+				{},
+			),
+		).rejects.toThrow('Agile CRM credential belongs to a different account');
+		expect(sent).toHaveLength(0);
+	});
+
 	it('uses the email and domain options only for the default tenant', async () => {
 		respond([200, []]);
 		await createAgileCRMOperation('tracks.list')(
@@ -303,6 +326,84 @@ describe('Agile CRM REST API, literal docs examples', () => {
 		expect(JSON.stringify(error)).not.toContain(KEY);
 	});
 
+	it('drops a long number the call sent when Agile CRM echoes it back, whatever its field name', async () => {
+		respond([400, 'Invalid value 2025550100']);
+		const error = await createAgileCRMOperation('contacts.setPropertyByEmail')(
+			context(),
+			{
+				email: 'samson@walt.ltd',
+				type: 'SYSTEM',
+				name: 'phone',
+				value: 2025550100,
+			},
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toBe(
+			'AgileCRM 400: Invalid value [REDACTED]',
+		);
+	});
+
+	it('reads only a body-less answer as success on a list that may answer with none', async () => {
+		respond([200, { success: true }]);
+		await expect(
+			createAgileCRMOperation('contacts.list')(context(), { page_size: 20 }),
+		).rejects.toThrow('did not match its documented schema');
+		respond([204, undefined]);
+		await expect(
+			createAgileCRMOperation('contacts.list')(context(), { page_size: 20 }),
+		).resolves.toEqual({ success: true });
+	});
+
+	it('reads the ticket delete acknowledgement from the README (10.3)', async () => {
+		respond([200, { status: 'success' }]);
+		await expect(
+			createAgileCRMOperation('tickets.delete')(context(), { id: '100' }),
+		).resolves.toEqual({ status: 'success' });
+		expect(sent[0]?.method).toBe('DELETE');
+		expect(sent[0]?.url).toBe(
+			'https://northwind.agilecrm.com/dev/api/tickets/100',
+		);
+	});
+
+	it('sends the README BETWEEN rule with RHS and RHS_NEW (12.5)', async () => {
+		respond([200, []]);
+		await createAgileCRMOperation('filters.run')(context(), {
+			page_size: 25,
+			global_sort_key: '-created_time',
+			filterJson: {
+				rules: [],
+				or_rules: [
+					{
+						LHS: 'updated_time',
+						CONDITION: 'BETWEEN',
+						RHS: 1574053200000,
+						RHS_NEW: 1574312399999,
+					},
+				],
+				contact_type: 'PERSON',
+			},
+		});
+		expect(new URLSearchParams(String(sent[0]?.body)).get('filterJson')).toBe(
+			'{"rules":[],"or_rules":[{"LHS":"updated_time","CONDITION":"BETWEEN","RHS":1574053200000,"RHS_NEW":1574312399999}],"contact_type":"PERSON"}',
+		);
+	});
+
+	it('creates a ticket with labels: null, as the README example sends it (10.2)', async () => {
+		respond([200, { id: 5639274879778816, subject: 'Test not working ??' }]);
+		await createAgileCRMOperation('tickets.create')(context(), {
+			requester_name: 'yeki',
+			requester_email: 'yeki@yopmail.com',
+			subject: 'Test not working ??',
+			priority: 'LOW',
+			status: 'OPEN',
+			groupID: '5756098678095872',
+			html_text:
+				'Hello I am testing your docs and find that Test is not working. Please help me',
+			labels: null,
+		});
+		expect(JSON.parse(String(sent[0]?.body))).toMatchObject({ labels: null });
+	});
+
 	it('names the likely causes of a bare 403 (a plan limit sent as text under a JSON type)', async () => {
 		// Live answer to tracks.create on the Free plan; core can't parse it, so no reason survives.
 		respond([
@@ -343,11 +444,14 @@ describe('Agile CRM REST API, literal docs examples', () => {
 				note_ids: ['6190109640294400'],
 			},
 		]);
-		const deal = await createAgileCRMOperation('deals.addNote')(context(), {
-			subject: 'corsair-plugin-test',
-			description: 'x',
-			deal_ids: ['6106740667645952'],
-		});
+		const deal = await createAgileCRMOperation('notes.createForDeal')(
+			context(),
+			{
+				subject: 'corsair-plugin-test',
+				description: 'x',
+				deal_ids: ['6106740667645952'],
+			},
+		);
 		expect(JSON.parse(String(sent[0]?.body))).toEqual({
 			subject: 'corsair-plugin-test',
 			description: 'x',

@@ -24,7 +24,6 @@ export const agilecrmEndpointsNested = {
 		changeOwner: op('contacts.changeOwner'),
 		create: op('contacts.create'),
 		delete: op('contacts.delete'),
-		deleteNote: op('contacts.deleteNote'),
 		findByEmails: op('contacts.findByEmails'),
 		get: op('contacts.get'),
 		getByEmail: op('contacts.getByEmail'),
@@ -33,7 +32,6 @@ export const agilecrmEndpointsNested = {
 		listDeals: op('contacts.listDeals'),
 		listDocuments: op('contacts.listDocuments'),
 		listEvents: op('contacts.listEvents'),
-		listNotes: op('contacts.listNotes'),
 		listTasks: op('contacts.listTasks'),
 		removeTags: op('contacts.removeTags'),
 		removeTagsByEmail: op('contacts.removeTagsByEmail'),
@@ -44,7 +42,6 @@ export const agilecrmEndpointsNested = {
 		updateProperties: op('contacts.updateProperties'),
 	},
 	deals: {
-		addNote: op('deals.addNote'),
 		create: op('deals.create'),
 		createForEmail: op('deals.createForEmail'),
 		delete: op('deals.delete'),
@@ -53,11 +50,9 @@ export const agilecrmEndpointsNested = {
 		listByMilestone: op('deals.listByMilestone'),
 		listByTrack: op('deals.listByTrack'),
 		listMine: op('deals.listMine'),
-		listNotes: op('deals.listNotes'),
 		listTrackByMilestone: op('deals.listTrackByMilestone'),
 		removeContacts: op('deals.removeContacts'),
 		update: op('deals.update'),
-		updateNote: op('deals.updateNote'),
 	},
 	documents: {
 		create: op('documents.create'),
@@ -73,9 +68,14 @@ export const agilecrmEndpointsNested = {
 		run: op('filters.run'),
 	},
 	notes: {
-		addByEmail: op('notes.addByEmail'),
 		create: op('notes.create'),
+		createByEmail: op('notes.createByEmail'),
+		createForDeal: op('notes.createForDeal'),
+		deleteForContact: op('notes.deleteForContact'),
 		deleteMany: op('notes.deleteMany'),
+		listForContact: op('notes.listForContact'),
+		listForDeal: op('notes.listForDeal'),
+		updateForDeal: op('notes.updateForDeal'),
 	},
 	tasks: {
 		create: op('tasks.create'),
@@ -114,7 +114,6 @@ export const agilecrmEndpointSchemas = {
 	'contacts.changeOwner': agilecrmSchemaEntry('contacts.changeOwner'),
 	'contacts.create': agilecrmSchemaEntry('contacts.create'),
 	'contacts.delete': agilecrmSchemaEntry('contacts.delete'),
-	'contacts.deleteNote': agilecrmSchemaEntry('contacts.deleteNote'),
 	'contacts.findByEmails': agilecrmSchemaEntry('contacts.findByEmails'),
 	'contacts.get': agilecrmSchemaEntry('contacts.get'),
 	'contacts.getByEmail': agilecrmSchemaEntry('contacts.getByEmail'),
@@ -123,7 +122,6 @@ export const agilecrmEndpointSchemas = {
 	'contacts.listDeals': agilecrmSchemaEntry('contacts.listDeals'),
 	'contacts.listDocuments': agilecrmSchemaEntry('contacts.listDocuments'),
 	'contacts.listEvents': agilecrmSchemaEntry('contacts.listEvents'),
-	'contacts.listNotes': agilecrmSchemaEntry('contacts.listNotes'),
 	'contacts.listTasks': agilecrmSchemaEntry('contacts.listTasks'),
 	'contacts.removeTags': agilecrmSchemaEntry('contacts.removeTags'),
 	'contacts.removeTagsByEmail': agilecrmSchemaEntry(
@@ -136,7 +134,6 @@ export const agilecrmEndpointSchemas = {
 	),
 	'contacts.setStarValue': agilecrmSchemaEntry('contacts.setStarValue'),
 	'contacts.updateProperties': agilecrmSchemaEntry('contacts.updateProperties'),
-	'deals.addNote': agilecrmSchemaEntry('deals.addNote'),
 	'deals.create': agilecrmSchemaEntry('deals.create'),
 	'deals.createForEmail': agilecrmSchemaEntry('deals.createForEmail'),
 	'deals.delete': agilecrmSchemaEntry('deals.delete'),
@@ -145,13 +142,11 @@ export const agilecrmEndpointSchemas = {
 	'deals.listByMilestone': agilecrmSchemaEntry('deals.listByMilestone'),
 	'deals.listByTrack': agilecrmSchemaEntry('deals.listByTrack'),
 	'deals.listMine': agilecrmSchemaEntry('deals.listMine'),
-	'deals.listNotes': agilecrmSchemaEntry('deals.listNotes'),
 	'deals.listTrackByMilestone': agilecrmSchemaEntry(
 		'deals.listTrackByMilestone',
 	),
 	'deals.removeContacts': agilecrmSchemaEntry('deals.removeContacts'),
 	'deals.update': agilecrmSchemaEntry('deals.update'),
-	'deals.updateNote': agilecrmSchemaEntry('deals.updateNote'),
 	'documents.create': agilecrmSchemaEntry('documents.create'),
 	'documents.update': agilecrmSchemaEntry('documents.update'),
 	'events.create': agilecrmSchemaEntry('events.create'),
@@ -159,9 +154,14 @@ export const agilecrmEndpointSchemas = {
 	'events.list': agilecrmSchemaEntry('events.list'),
 	'events.update': agilecrmSchemaEntry('events.update'),
 	'filters.run': agilecrmSchemaEntry('filters.run'),
-	'notes.addByEmail': agilecrmSchemaEntry('notes.addByEmail'),
 	'notes.create': agilecrmSchemaEntry('notes.create'),
+	'notes.createByEmail': agilecrmSchemaEntry('notes.createByEmail'),
+	'notes.createForDeal': agilecrmSchemaEntry('notes.createForDeal'),
+	'notes.deleteForContact': agilecrmSchemaEntry('notes.deleteForContact'),
 	'notes.deleteMany': agilecrmSchemaEntry('notes.deleteMany'),
+	'notes.listForContact': agilecrmSchemaEntry('notes.listForContact'),
+	'notes.listForDeal': agilecrmSchemaEntry('notes.listForDeal'),
+	'notes.updateForDeal': agilecrmSchemaEntry('notes.updateForDeal'),
 	'tasks.create': agilecrmSchemaEntry('tasks.create'),
 	'tasks.createForEmail': agilecrmSchemaEntry('tasks.createForEmail'),
 	'tasks.delete': agilecrmSchemaEntry('tasks.delete'),
@@ -230,11 +230,6 @@ export const agilecrmEndpointMeta = {
 		irreversible: true,
 		description: 'Deletes the contact or company with this id.',
 	},
-	'contacts.deleteNote': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Deletes one note of a contact.',
-	},
 	'contacts.findByEmails': {
 		riskLevel: 'read',
 		description:
@@ -271,10 +266,6 @@ export const agilecrmEndpointMeta = {
 	'contacts.listEvents': {
 		riskLevel: 'read',
 		description: 'Lists the events related to a contact, sorted by date.',
-	},
-	'contacts.listNotes': {
-		riskLevel: 'read',
-		description: 'Lists the notes related to a contact.',
 	},
 	'contacts.listTasks': {
 		riskLevel: 'read',
@@ -314,11 +305,6 @@ export const agilecrmEndpointMeta = {
 		description:
 			'Adds or updates fields of a contact or company by id; fields you leave out keep their values.',
 	},
-	'deals.addNote': {
-		riskLevel: 'write',
-		description:
-			'Creates a note on the listed deals. Agile CRM answers with the deal, its new note in notes.',
-	},
 	'deals.create': {
 		riskLevel: 'write',
 		description:
@@ -356,10 +342,6 @@ export const agilecrmEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Lists the deals owned by the user whose API key is used.',
 	},
-	'deals.listNotes': {
-		riskLevel: 'read',
-		description: 'Lists the notes related to a deal.',
-	},
 	'deals.listTrackByMilestone': {
 		riskLevel: 'read',
 		description:
@@ -374,10 +356,6 @@ export const agilecrmEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Updates the fields you send on a deal; other fields keep their values. Returns the deal.',
-	},
-	'deals.updateNote': {
-		riskLevel: 'write',
-		description: 'Updates a deal note by id.',
 	},
 	'documents.create': {
 		riskLevel: 'write',
@@ -404,25 +382,47 @@ export const agilecrmEndpointMeta = {
 	'events.update': {
 		riskLevel: 'write',
 		description:
-			'Updates an event by id and returns it. Without an id Agile CRM creates a new event.',
+			'Updates the event with this id and returns it. id is required; use events.create for a new event.',
 	},
 	'filters.run': {
 		riskLevel: 'read',
 		description:
 			'Returns the contacts, companies or deals matching filter rules (AND rules and OR rules), sorted by global_sort_key.',
 	},
-	'notes.addByEmail': {
-		riskLevel: 'write',
-		description: 'Adds a note to the contact with this email address.',
-	},
 	'notes.create': {
 		riskLevel: 'write',
 		description: 'Creates a note and relates it to the listed contacts.',
+	},
+	'notes.createByEmail': {
+		riskLevel: 'write',
+		description: 'Adds a note to the contact with this email address.',
+	},
+	'notes.createForDeal': {
+		riskLevel: 'write',
+		description:
+			'Creates a note on the listed deals. Agile CRM answers with the deal, its new note in notes.',
+	},
+	'notes.deleteForContact': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Deletes one note of a contact.',
 	},
 	'notes.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Deletes every note in the id list.',
+	},
+	'notes.listForContact': {
+		riskLevel: 'read',
+		description: 'Lists the notes related to a contact.',
+	},
+	'notes.listForDeal': {
+		riskLevel: 'read',
+		description: 'Lists the notes related to a deal.',
+	},
+	'notes.updateForDeal': {
+		riskLevel: 'write',
+		description: 'Updates a deal note by id.',
 	},
 	'tasks.create': {
 		riskLevel: 'write',
@@ -473,7 +473,8 @@ export const agilecrmEndpointMeta = {
 	'tickets.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes the ticket with this id.',
+		description:
+			'Deletes the ticket with this id. Agile CRM answers {"status": "success"}.',
 	},
 	'tickets.list': {
 		riskLevel: 'read',
@@ -505,6 +506,6 @@ export const agilecrmEndpointMeta = {
 	'tracks.update': {
 		riskLevel: 'write',
 		description:
-			'Updates a deal track by id and returns it; without an id Agile CRM creates a new track. Needs a paid plan: on the Free plan Agile CRM answers 403 "Sorry, Your current plan does not have this option."',
+			'Updates the deal track with this id and returns it. id is required; use tracks.create for a new track. Needs a paid plan: on the Free plan Agile CRM answers 403 "Sorry, Your current plan does not have this option."',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof agilecrmEndpointsNested>;
