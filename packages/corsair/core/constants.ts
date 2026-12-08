@@ -345,6 +345,7 @@ export const BaseProviders = [
 	'fireberry',
 	'firecrawl',
 	'fireflies',
+	'fireworks',
 	'fixer',
 	'flexisign',
 	'float',
@@ -1340,6 +1341,7 @@ export const ProviderDisplayNames = {
 	fireberry: 'Fireberry',
 	firecrawl: 'Firecrawl',
 	fireflies: 'Fireflies',
+	fireworks: 'Fireworks AI',
 	fixer: 'Fixer',
 	flexisign: 'Flexisign',
 	float: 'Float',
@@ -2342,6 +2344,7 @@ export type AllProviders =
 	| 'fireberry'
 	| 'firecrawl'
 	| 'fireflies'
+	| 'fireworks'
 	| 'fixer'
 	| 'flexisign'
 	| 'float'
