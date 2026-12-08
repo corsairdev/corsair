@@ -33,6 +33,7 @@ export const BaseProviders = [
 	'agilitycms',
 	'ahrefs',
 	'aimlapi',
+	'aircall',
 	'airtable',
 	'aivoov',
 	'akta',
@@ -934,6 +935,7 @@ export const ProviderDisplayNames = {
 	agilitycms: 'Agility CMS',
 	ahrefs: 'Ahrefs',
 	aimlapi: 'AI/ML API',
+	aircall: 'Aircall',
 	airtable: 'Airtable',
 	aivoov: 'AiVOOV',
 	akta: 'Akta',
@@ -1842,6 +1844,7 @@ export type AllProviders =
 	| 'agilitycms'
 	| 'ahrefs'
 	| 'aimlapi'
+	| 'aircall'
 	| 'airtable'
 	| 'aivoov'
 	| 'akta'
