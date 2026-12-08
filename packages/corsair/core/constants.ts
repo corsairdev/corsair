@@ -327,6 +327,7 @@ export const BaseProviders = [
 	'fibery',
 	'fidel',
 	'figma',
+	'filescom',
 	'filevine',
 	'filloutforms',
 	'finage',
@@ -1298,6 +1299,7 @@ export const ProviderDisplayNames = {
 	fibery: 'Fibery',
 	fidel: 'Fidel',
 	figma: 'Figma',
+	filescom: 'Files.com',
 	filevine: 'Filevine',
 	filloutforms: 'FilloutForms',
 	finage: 'Finage',
@@ -2276,6 +2278,7 @@ export type AllProviders =
 	| 'fibery'
 	| 'fidel'
 	| 'figma'
+	| 'filescom'
 	| 'filevine'
 	| 'filloutforms'
 	| 'finage'
