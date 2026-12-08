@@ -94,10 +94,29 @@ export async function makeTaskadeRequest(
 	try {
 		return await request<unknown>(config, requestOptions);
 	} catch (error) {
-		// Core's ApiError goes through unchanged: the error handlers and core's
-		// 429 logic read its status and retryAfter. Core already cuts the
-		// credentials it sent out of the message.
-		if (error instanceof ApiError) throw error;
+		// Core's ApiError is rebuilt without the request body, which can hold
+		// task text or an agent prompt. The method, path, status, response body
+		// and rate-limit fields stay, because the error handlers and core read
+		// them. Core already cuts the credentials it sent out of the message.
+		if (error instanceof ApiError) {
+			throw new ApiError(
+				{ method: error.request.method, url: error.request.url },
+				{
+					url: error.url,
+					ok: false,
+					status: error.status,
+					statusText: error.statusText,
+					body: error.body,
+				},
+				error.message,
+				{
+					retryAfter: error.retryAfter,
+					rateLimitReset: error.rateLimitReset,
+					rateLimitRemaining: error.rateLimitRemaining,
+					rateLimitLimit: error.rateLimitLimit,
+				},
+			);
+		}
 		const errorName =
 			error instanceof Error && /^[A-Za-z]+$/.test(error.name)
 				? error.name

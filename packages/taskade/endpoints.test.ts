@@ -226,6 +226,16 @@ describe('tasks', () => {
 		});
 	});
 
+	it('refuses a task with taskId but no placement instead of adding it at the root', async () => {
+		await expect(
+			Tasks.create(ctx, {
+				projectId: 'proj1',
+				tasks: [{ content: 'Child', taskId: 'task9' }],
+			}),
+		).rejects.toBeInstanceOf(ZodError);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
 	it('refuses more than 20 tasks in one call', async () => {
 		const tasks = Array.from({ length: 21 }, (_, i) => ({
 			content: `Task ${i}`,

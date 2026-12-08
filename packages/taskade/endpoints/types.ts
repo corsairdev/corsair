@@ -257,6 +257,9 @@ const NewTaskAtRootSchema = z.object({
 	/** `beforeend` (the default here) adds the task at the end of the project, `afterbegin` at the top. */
 	placement: z.enum(['afterbegin', 'beforeend']).optional(),
 	fields: TaskFieldValues,
+	// A task with `taskId` belongs to the branch below. Without this line, a
+	// relative task with no `placement` passes here and loses its `taskId`.
+	taskId: z.never().optional(),
 });
 
 const NewTaskNearTaskSchema = z.object({

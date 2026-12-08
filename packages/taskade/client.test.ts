@@ -83,7 +83,7 @@ describe('token checks', () => {
 });
 
 describe('HTTP errors', () => {
-	it('passes core ApiError through with its status', async () => {
+	it('keeps the status of core ApiError', async () => {
 		fetchMock.mockResolvedValueOnce(
 			jsonResponse(
 				{ ok: false, code: 'UNAUTHORIZED', message: 'Invalid token' },
@@ -99,6 +99,35 @@ describe('HTTP errors', () => {
 		expect(error instanceof ApiError && error.status).toBe(401);
 		expect(error.message).not.toContain(TOKEN);
 		expect(classify(error)).toBe('AUTH_ERROR');
+	});
+
+	it('drops the request body, which can hold a prompt, and keeps the route', async () => {
+		fetchMock.mockResolvedValueOnce(
+			jsonResponse(
+				{ ok: false, code: 'NOT_FOUND', message: 'Agent not found' },
+				404,
+				{ 'Retry-After': '5' },
+			),
+		);
+
+		const error = await caught(
+			makeTaskadeRequest(TOKEN, {
+				path: '/promptAgent',
+				body: { spaceId: 's', agentId: 'a', prompt: 'private customer text' },
+				readOnly: false,
+			}),
+		);
+
+		expect(error).toBeInstanceOf(ApiError);
+		if (!(error instanceof ApiError)) return;
+		expect(error.status).toBe(404);
+		expect(error.request.method).toBe('POST');
+		expect(error.request.url).toBe('/promptAgent');
+		expect(error.request.body).toBeUndefined();
+		expect(util.inspect(error, { depth: 10 })).not.toContain(
+			'private customer text',
+		);
+		expect(classify(error)).toBe('NOT_FOUND_ERROR');
 	});
 
 	it('honors Retry-After on a 429 and then succeeds', async () => {
