@@ -126,7 +126,7 @@ export function censusbureau<const T extends CensusbureauPluginOptions>(
 			if (source !== 'endpoint') return '';
 			if (ctx.meteredOperationId && ctx.meteredOperationId !== 'datasets.query')
 				return '';
-			if (options.key) return options.key;
+			if (ctx.tenantId === 'default' && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

@@ -64,19 +64,27 @@ it('gets the selected dataset metadata', async () => {
 });
 
 it('gets variables and one variable descriptor', async () => {
-	const list = { variables: { B01001_001E: variable } };
+	const geography = {
+		name: 'GEOCOMP',
+		label: 'GEO_ID Component',
+		required: 'default displayed',
+		predicateType: 'string',
+		group: 'N/A',
+		limit: 0,
+	};
+	const list = { variables: { B01001_001E: variable, GEOCOMP: geography } };
 	expectGet(
 		'https://api.census.gov/data/2024/acs/acs5/variables.json',
 		Response.json(list),
 	);
 	await expect(discovery.variables.list({ dataset })).resolves.toEqual(list);
 	expectGet(
-		'https://api.census.gov/data/2024/acs/acs5/variables/B01001_001E.json',
-		Response.json(variable),
+		'https://api.census.gov/data/2024/acs/acs5/variables/GEOCOMP.json',
+		Response.json(geography),
 	);
 	await expect(
-		discovery.variables.get({ dataset, variable: 'B01001_001E' }),
-	).resolves.toEqual(variable);
+		discovery.variables.get({ dataset, variable: 'GEOCOMP' }),
+	).resolves.toEqual(geography);
 });
 
 it('gets the published group list and its variables', async () => {
@@ -103,9 +111,9 @@ it('gets the available geographies, tags, and published queries', async () => {
 		referenceDate: '2024-01-01',
 	};
 	const geo = { fips: [entry] };
-	const tags = { tags: 'aian' };
+	const tags = { tags: ['aian', 'ancestry', 'black'] };
 	const examples = {
-		get: 'NAME',
+		get: ['NAME', 'B01001_001E'],
 		tabulate: [],
 		fips: [{ ...entry, exampleValue: '1' }],
 	};
@@ -198,4 +206,38 @@ it('rejects path traversal and credential overrides before making requests', asy
 		}),
 	).rejects.toThrow('predicate');
 	expect(mock).not.toHaveBeenCalled();
+});
+
+it('retries a transient 429 using Retry-After and stops on exhausted quota', async () => {
+	const url =
+		'https://api.census.gov/data/2024/acs/acs5?get=NAME&key=fixture-key';
+	const rows = [['NAME'], ['California']];
+	const fetchMock = expectGet(
+		url,
+		new Response('Too many requests', {
+			status: 429,
+			headers: { 'Retry-After': '0' },
+		}),
+	);
+	expectGet(url, Response.json(rows));
+	await expect(api.datasets.query({ dataset, get: 'NAME' })).resolves.toEqual(
+		rows,
+	);
+	expect(fetchMock).toHaveBeenCalledTimes(2);
+
+	expectGet(
+		url,
+		new Response('Daily quota exhausted', {
+			status: 429,
+			headers: { 'Retry-After': '86400' },
+		}),
+	);
+	await expect(
+		api.datasets.query({ dataset, get: 'NAME' }),
+	).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 86400000,
+		message: 'US Census Bureau 429: Daily quota exhausted',
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(3);
 });

@@ -115,7 +115,7 @@ export type CensusbureauOperationOutputs = {
 	};
 	'datasets.query': Array<Array<(string | number | boolean) | null>>;
 	'examples.list': {
-		get?: string | null;
+		get?: Array<string> | null;
 		tabulate?: Array<Record<string, CensusbureauJsonValue>> | null;
 		fips?: Array<{
 			name?: string | null;
@@ -146,7 +146,7 @@ export type CensusbureauOperationOutputs = {
 				group?: string | null;
 				limit?: number | null;
 				attributes?: string | null;
-				required?: boolean | null;
+				required?: string | null;
 				predicateOnly?: boolean | null;
 			}
 		> | null;
@@ -159,7 +159,7 @@ export type CensusbureauOperationOutputs = {
 		}> | null;
 	};
 	'tags.list': {
-		tags?: string | null;
+		tags?: Array<string> | null;
 	};
 	'variables.get': {
 		name?: string | null;
@@ -169,7 +169,7 @@ export type CensusbureauOperationOutputs = {
 		group?: string | null;
 		limit?: number | null;
 		attributes?: string | null;
-		required?: boolean | null;
+		required?: string | null;
 		predicateOnly?: boolean | null;
 	};
 	'variables.list': {
@@ -183,7 +183,7 @@ export type CensusbureauOperationOutputs = {
 				group?: string | null;
 				limit?: number | null;
 				attributes?: string | null;
-				required?: boolean | null;
+				required?: string | null;
 				predicateOnly?: boolean | null;
 			}
 		> | null;
