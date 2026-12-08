@@ -34,7 +34,7 @@ export const MICROSOFTINTUNE_OPERATION_IDS = [
 	'managedDevices.list',
 	'managedDevices.rebootNow',
 	'managedDevices.retire',
-	'managedDevices.syncDevice',
+	'managedDevices.sync',
 	'managedDevices.update',
 	'managedDevices.wipe',
 	'mobileAppConfigurations.assign',
@@ -823,7 +823,7 @@ export type MicrosoftIntuneOperationInputs = {
 		/** The unique identifier of managedDevice */
 		managedDeviceId: string;
 	};
-	'managedDevices.syncDevice': {
+	'managedDevices.sync': {
 		/** The unique identifier of managedDevice */
 		managedDeviceId: string;
 	};
@@ -1137,7 +1137,7 @@ export type MicrosoftIntuneOperationOutputs = {
 		/** MicrosoftIntune accepted the call; it answered with no body. */
 		success: true;
 	};
-	'managedDevices.syncDevice': {
+	'managedDevices.sync': {
 		/** MicrosoftIntune accepted the call; it answered with no body. */
 		success: true;
 	};

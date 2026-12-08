@@ -39,7 +39,7 @@ export const microsoftintuneEndpointsNested = {
 		list: op('managedDevices.list'),
 		rebootNow: op('managedDevices.rebootNow'),
 		retire: op('managedDevices.retire'),
-		syncDevice: op('managedDevices.syncDevice'),
+		sync: op('managedDevices.sync'),
 		update: op('managedDevices.update'),
 		wipe: op('managedDevices.wipe'),
 	},
@@ -112,9 +112,7 @@ export const microsoftintuneEndpointSchemas = {
 		'managedDevices.rebootNow',
 	),
 	'managedDevices.retire': microsoftintuneSchemaEntry('managedDevices.retire'),
-	'managedDevices.syncDevice': microsoftintuneSchemaEntry(
-		'managedDevices.syncDevice',
-	),
+	'managedDevices.sync': microsoftintuneSchemaEntry('managedDevices.sync'),
 	'managedDevices.update': microsoftintuneSchemaEntry('managedDevices.update'),
 	'managedDevices.wipe': microsoftintuneSchemaEntry('managedDevices.wipe'),
 	'mobileAppConfigurations.assign': microsoftintuneSchemaEntry(
@@ -257,7 +255,7 @@ export const microsoftintuneEndpointMeta = {
 		irreversible: true,
 		description: 'Invoke action retire.',
 	},
-	'managedDevices.syncDevice': {
+	'managedDevices.sync': {
 		riskLevel: 'write',
 		description: 'Invoke action syncDevice.',
 	},

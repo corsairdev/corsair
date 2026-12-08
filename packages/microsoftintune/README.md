@@ -33,7 +33,7 @@ pnpm add @corsair-dev/microsoftintune
 | `managedDevices.list` | `microsoftintune.api.managedDevices.list` | `read` | Get managedDevices from deviceManagement. |
 | `managedDevices.rebootNow` | `microsoftintune.api.managedDevices.rebootNow` | `destructive` | Invoke action rebootNow. |
 | `managedDevices.retire` | `microsoftintune.api.managedDevices.retire` | `destructive` | Invoke action retire. |
-| `managedDevices.syncDevice` | `microsoftintune.api.managedDevices.syncDevice` | `write` | Invoke action syncDevice. |
+| `managedDevices.sync` | `microsoftintune.api.managedDevices.sync` | `write` | Invoke action syncDevice. |
 | `managedDevices.update` | `microsoftintune.api.managedDevices.update` | `write` | Update the navigation property managedDevices in deviceManagement. |
 | `managedDevices.wipe` | `microsoftintune.api.managedDevices.wipe` | `destructive` | Invoke action wipe in Microsoft Intune using the documented API. |
 | `mobileAppConfigurations.assign` | `microsoftintune.api.mobileAppConfigurations.assign` | `destructive` | Invoke action assign. |
