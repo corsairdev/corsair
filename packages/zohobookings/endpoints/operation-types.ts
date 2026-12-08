@@ -368,7 +368,8 @@ export type ZohoBookingsOperationOutputs = {
 		response?: {
 			returnvalue?: {
 				reponse?: boolean | null;
-				data?: Array<string> | null;
+				response?: boolean | null;
+				data?: Array<string> | Record<string, Array<string> | string> | null;
 				time_zone?: string | null;
 			} | null;
 			status?: string | null;

@@ -471,9 +471,33 @@ function buildInputSchema(
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	const input =
+		operation.request === 'none' && schema instanceof z.ZodObject
+			? schema.strict()
+			: schema;
+	if (operation.id !== 'availability.list') return input;
+	return input.superRefine((data, context) => {
+		if (!isRecord(data)) return;
+		if (!data.selected_date && !data.date_list) {
+			context.addIssue({
+				code: 'custom',
+				path: ['selected_date'],
+				message: 'Select a date or provide date_list.',
+			});
+		}
+		if (
+			data.date_list
+				? !data.staff_id
+				: !data.staff_id && !data.group_id && !data.resource_id
+		) {
+			context.addIssue({
+				code: 'custom',
+				path: ['staff_id'],
+				message:
+					'Provide staff_id for date_list, otherwise a staff, group, or resource ID.',
+			});
+		}
+	});
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

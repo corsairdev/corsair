@@ -2,6 +2,10 @@ import {
 	zohobookingsEndpointsNested as api,
 	zohobookingsEndpointsNested as endpoints,
 } from './endpoints/catalog';
+import {
+	getZohoBookingsInputSchema,
+	getZohoBookingsOutputSchema,
+} from './endpoints/openapi-schema';
 import { errorHandlers } from './error-handlers';
 import type { ZohoBookingsContext } from './index';
 import { zohobookings } from './index';
@@ -253,4 +257,34 @@ test('creates a service with Zoho’s multipart data object', async () => {
 	} finally {
 		fetch.mockRestore();
 	}
+});
+
+test('requires an availability date and accepts the documented date-grouped payload', () => {
+	const input = getZohoBookingsInputSchema('availability.list');
+	const service_id = '406669000001231112';
+	const staff_id = '406669000011139014';
+	expect(input.safeParse({ service_id, staff_id }).success).toBe(false);
+	expect(
+		input.safeParse({ service_id, date_list: ['14-Dec-2026'] }).success,
+	).toBe(false);
+	expect(
+		input.safeParse({ service_id, staff_id, date_list: ['14-Dec-2026'] })
+			.success,
+	).toBe(true);
+	const documented = {
+		response: {
+			returnvalue: {
+				response: true,
+				data: {
+					'14-Dec-2026': 'Slots Not Available',
+					'15-Dec-2026': ['07:00 AM'],
+				},
+				time_zone: 'Asia/Kolkata',
+			},
+			status: 'success',
+		},
+	};
+	expect(
+		getZohoBookingsOutputSchema('availability.list').parse(documented),
+	).toEqual(documented);
 });

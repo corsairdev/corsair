@@ -312,7 +312,9 @@
               "minLength": 1
             },
             "description": "A JSON array of dates for which availability is to be fetched. A maximum of 31 dates can be specified in a single request. Dates must be in dd-MMM-yyyy format, and the array must be URL-encoded. Applicable only to group services.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minItems": 1,
+            "maxItems": 31
           },
           "additional_fields": {
             "type": "object",
@@ -336,13 +338,36 @@
                     "type": "boolean"
                   },
                   "data": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      }
+                    ]
                   },
                   "time_zone": {
                     "type": "string"
+                  },
+                  "response": {
+                    "type": "boolean"
                   }
                 }
               },
