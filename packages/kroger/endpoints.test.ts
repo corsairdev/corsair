@@ -296,3 +296,34 @@ it('exchanges app credentials once and reuses the scoped token', async () => {
 	).rejects.toThrow('shopper account');
 	expect(fetchMock).toHaveBeenCalledTimes(3);
 });
+
+it('uses a named tenant’s stored application and scope', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'tenant-access-token', expires_in: 1800 }),
+		);
+	const plugin = kroger({
+		authType: 'api_key',
+		clientId: 'default-kroger-app',
+		clientSecret: 'mock-default-secret',
+	});
+	const context = {
+		authType: 'api_key',
+		tenantId: 'shopper-team',
+		options: plugin.options,
+		keys: {
+			get_kroger_client_id: async () => 'shopper-team-app',
+			get_api_key: async () => 'mock-shopper-team-secret',
+			get_kroger_client_scope: async () => '',
+		},
+	} as Parameters<NonNullable<typeof plugin.keyBuilder>>[0];
+	await expect(plugin.keyBuilder?.(context, 'endpoint')).resolves.toBe(
+		'tenant-access-token',
+	);
+	const [, request] = fetchMock.mock.calls[0] ?? [];
+	expect(request?.body).toBe('grant_type=client_credentials');
+	expect(new Headers(request?.headers).get('Authorization')).toBe(
+		`Basic ${Buffer.from('shopper-team-app:mock-shopper-team-secret').toString('base64')}`,
+	);
+});

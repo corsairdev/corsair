@@ -34,7 +34,7 @@ export type KrogerPluginOptions = {
 };
 
 export const krogerAuthConfig = {
-	api_key: { account: ['kroger_client_id'] as const },
+	api_key: { account: ['kroger_client_id', 'kroger_client_scope'] as const },
 	oauth_2: { account: [] as const },
 } as const satisfies PluginAuthConfig;
 const defaultAuthType = 'oauth_2' as const;
@@ -133,25 +133,35 @@ export function kroger<const T extends KrogerPluginOptions>(
 		keyBuilder: async (ctx: KrogerKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			const authType = ctx.authType ?? options.authType;
+			const tenantOptions: KrogerPluginOptions =
+				ctx.tenantId === 'default' ? options : {};
 			if (authType === 'api_key') {
 				const stored = ctx.authType === 'api_key' ? ctx.keys : undefined;
-				const clientId =
-					options.clientId ?? (await stored?.get_kroger_client_id());
-				const clientSecret =
-					options.clientSecret ?? (await stored?.get_api_key());
+				const inline =
+					tenantOptions.clientId !== undefined ||
+					tenantOptions.clientSecret !== undefined;
+				const clientId = inline
+					? tenantOptions.clientId
+					: await stored?.get_kroger_client_id();
+				const clientSecret = inline
+					? tenantOptions.clientSecret
+					: await stored?.get_api_key();
 				if (!clientId || !clientSecret)
 					throw new AuthMissingError(
 						'kroger',
 						'api_key',
 						'Set the Kroger application ID and client secret',
 					);
-				const scope = options.clientScope ?? 'product.compact';
+				const scope =
+					tenantOptions.clientScope ??
+					(inline ? undefined : await stored?.get_kroger_client_scope()) ??
+					'product.compact';
 				const token = await getKrogerAppToken(clientId, clientSecret, scope);
 				(ctx as Record<string, unknown>)._refreshAuth = () =>
 					getKrogerAppToken(clientId, clientSecret, scope, token);
 				return token;
 			}
-			if (options.key) return options.key;
+			if (tenantOptions.key) return tenantOptions.key;
 			if (ctx.authType !== 'oauth_2' || !ctx.keys)
 				throw new AuthMissingError('kroger', 'oauth_2');
 			return getOAuthAccessToken(ctx, {

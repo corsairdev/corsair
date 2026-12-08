@@ -80,7 +80,11 @@ async function send(
 		if (!(error instanceof ApiError)) throw error;
 		const provider = reasonFrom(error.body);
 		const reason = scrub(provider.reason, options, credentials);
-		const code = scrub(provider.code, options, credentials);
+		const code = scrub(
+			provider.code,
+			{ method: options.method, url: options.url },
+			credentials,
+		);
 		const url = root + options.url;
 		throw new ApiError(
 			{ method: options.method, url: options.url },

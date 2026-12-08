@@ -13,6 +13,12 @@ export const errorHandlers = {
 			error instanceof ApiError && [401, 403].includes(error.status),
 		handler: noRetry,
 	},
+	BAD_REQUEST_ERROR: {
+		match: (error: Error) =>
+			error instanceof ApiError &&
+			[400, 405, 409, 415, 422].includes(error.status),
+		handler: noRetry,
+	},
 	NOT_FOUND_ERROR: {
 		match: (error: Error) => error instanceof ApiError && error.status === 404,
 		handler: noRetry,
