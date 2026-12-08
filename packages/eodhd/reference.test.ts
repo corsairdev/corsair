@@ -288,3 +288,31 @@ it.each([
 		);
 	},
 );
+
+it('omits blank filters and validates the full result as JSON', async () => {
+	const request = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ General: { Code: 'AAPL' } }));
+	await expect(
+		api.fundamentals.getFundamentalData({ ticker: 'AAPL.US', filter: ' ' }),
+	).resolves.toMatchObject({ General: { Code: 'AAPL' } });
+	expect(
+		new URL(String(request.mock.calls[0]?.[0])).searchParams.has('filter'),
+	).toBe(false);
+});
+
+it('distinguishes a JSON scalar from a proxy text response', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response('upstream unavailable', { status: 200 }),
+		)
+		.mockResolvedValueOnce(Response.json('AAPL'));
+	const input = { ticker: 'AAPL.US', filter: 'General::Code' };
+	await expect(api.fundamentals.getFundamentalData(input)).rejects.toThrow(
+		'not JSON',
+	);
+	await expect(api.fundamentals.getFundamentalData(input)).resolves.toBe(
+		'AAPL',
+	);
+});

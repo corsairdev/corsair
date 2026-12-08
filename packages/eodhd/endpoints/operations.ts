@@ -439,6 +439,17 @@ export function createEodhdOperation<Id extends EodhdOperationId>(
 			rawPathValues.add(pathParameters[field.wire] as string);
 		}
 
+		const fundamentals =
+			id === 'fundamentals.getFundamentalData' ||
+			id === 'fundamentals.getExtended';
+		if (
+			fundamentals &&
+			typeof query.filter === 'string' &&
+			query.filter.trim() === ''
+		) {
+			query.filter = undefined;
+		}
+
 		const request: EodhdRequest = {
 			method: operation.method,
 			path: operation.path,
@@ -533,6 +544,12 @@ export function createEodhdOperation<Id extends EodhdOperationId>(
 				[paging.items]: page.body,
 				nextCursor: nextCursorFrom(id, paging.header, page.header),
 			};
+		} else if (fundamentals) {
+			request.responseType = 'binary';
+			const binary = await makeEodhdRequest(ctx, request);
+			if (!isBinaryResponse(binary))
+				throw new Error(`EODHD ${id} returned no JSON body`);
+			response = decodeMaybeEmpty(id, binary);
 		} else {
 			let result = await makeEodhdRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
@@ -561,10 +578,7 @@ export function createEodhdOperation<Id extends EodhdOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const fullFundamentals =
-			(id === 'fundamentals.getFundamentalData' ||
-				id === 'fundamentals.getExtended') &&
-			!query.filter;
+		const fullFundamentals = fundamentals && query.filter === undefined;
 		const parsedOutput = getEodhdOutputSchema(id, fullFundamentals).safeParse(
 			response,
 		);

@@ -2013,6 +2013,8 @@ export type EodhdOperationOutputs = {
 														/** Fiscal quarter identifier. */
 														quarter?: string | null;
 														epsEstimateAvg?: number | null;
+														earningsEstimateAvg?: string | null;
+														fiscalQuarter?: string | null;
 													}
 											  >
 											| Array<{
@@ -2020,6 +2022,8 @@ export type EodhdOperationOutputs = {
 													/** Fiscal quarter identifier. */
 													quarter?: string | null;
 													epsEstimateAvg?: number | null;
+													earningsEstimateAvg?: string | null;
+													fiscalQuarter?: string | null;
 											  }>
 									  )
 									| null;
@@ -2031,11 +2035,13 @@ export type EodhdOperationOutputs = {
 													{
 														period?: string | null;
 														epsEstimateAvg?: number | null;
+														earningsEstimateAvg?: string | null;
 													}
 											  >
 											| Array<{
 													period?: string | null;
 													epsEstimateAvg?: number | null;
+													earningsEstimateAvg?: string | null;
 											  }>
 									  )
 									| null;
@@ -2295,11 +2301,13 @@ export type EodhdOperationOutputs = {
 												{
 													period?: string | null;
 													epsEstimateAvg?: number | null;
+													earningsEstimateAvg?: string | null;
 												}
 										  >
 										| Array<{
 												period?: string | null;
 												epsEstimateAvg?: number | null;
+												earningsEstimateAvg?: string | null;
 										  }>
 								  )
 								| null;
