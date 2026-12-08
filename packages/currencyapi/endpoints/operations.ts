@@ -208,6 +208,17 @@ function isWorkbook(bytes: Uint8Array): boolean {
 	}
 }
 
+const exportNames: Partial<Record<CurrencyapiOperationId, string>> = {
+	'official.listRange': 'official.range',
+	'rates.getAverage': 'rates.average',
+	'rates.getFluctuation': 'rates.fluctuation',
+	'rates.getHistorical': 'rates.historical',
+	'rates.getLatest': 'rates.latest',
+	'rates.getMatrix': 'rates.matrix',
+	'rates.listOhlc': 'rates.ohlc',
+	'rates.listRange': 'rates.range',
+};
+
 function decodeExport(
 	id: string,
 	format: keyof typeof exportMedia,
@@ -239,7 +250,7 @@ function decodeExport(
 	if (format === 'xlsx' && !isWorkbook(response.bytes)) {
 		throw new Error(`Currencyapi ${id} answered without a spreadsheet`);
 	}
-	const filename = `currencyapi-${id.replaceAll('.', '-')}.${format === 'xlsx' ? 'xlsx' : 'csv'}`;
+	const filename = `currencyapi-${(exportNames[id] ?? id).replaceAll('.', '-')}.${format === 'xlsx' ? 'xlsx' : 'csv'}`;
 	const file = toFileOutput(response.bytes, contentType, {
 		filename,
 		text: format !== 'datev' && format !== 'xlsx',

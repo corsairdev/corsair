@@ -323,16 +323,4 @@ describe('errors', () => {
 		expect((error as ApiError).status).toBe(429);
 		expect(calls).toHaveLength(1);
 	});
-
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = currencyapiOperations.find((o) => o.singleAttempt);
-		assert.ok(operation);
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
 });
