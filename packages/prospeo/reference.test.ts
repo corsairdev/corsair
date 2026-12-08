@@ -117,7 +117,7 @@ it('classifies the documented 400 invalid key response without leaking request d
 	await expect(result).rejects.toMatchObject({
 		status: 400,
 		message: 'Prospeo HTTP 400: INVALID_API_KEY',
-		body: undefined,
+		body: { code: 'INVALID_API_KEY' },
 	});
 	await expect(result.catch(errorHandlers.AUTH_ERROR.match)).resolves.toBe(
 		true,
