@@ -43,6 +43,7 @@ export async function tryGetStoredKey(
 
 /** What a call needs from the endpoint context. */
 export type ZohoCalendarCallContext = {
+	tenantId?: string;
 	key: string;
 	options: { region?: ZohoCalendarRegion };
 	keys?: ZohoCalendarApiDomainKeys;

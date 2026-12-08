@@ -49,11 +49,12 @@ export type ZohoCalendarApiDomainKeys = {
 
 /**
  * The data center for a call: the one named by the `api_domain` stored with
- * the account (the token's own data center), else the `region` option, else
+ * the account (the token's own data center), else the default tenant's `region` option, else
  * US. A stored value that is blank or not a Zoho API host is ignored; a read
  * that fails throws.
  */
 export async function resolveZohoCalendarRegion(ctx: {
+	tenantId?: string;
 	options: { region?: ZohoCalendarRegion };
 	keys?: ZohoCalendarApiDomainKeys;
 }): Promise<ZohoCalendarRegion | undefined> {
@@ -64,7 +65,12 @@ export async function resolveZohoCalendarRegion(ctx: {
 		typeof stored === 'string'
 			? zohocalendarRegionFromApiDomain(stored)
 			: undefined;
-	return fromStored ?? ctx.options.region;
+	return (
+		fromStored ??
+		(ctx.tenantId === undefined || ctx.tenantId === 'default'
+			? ctx.options.region
+			: undefined)
+	);
 }
 
 export type ZohoCalendarRegion = keyof typeof REGION_DOMAIN;
