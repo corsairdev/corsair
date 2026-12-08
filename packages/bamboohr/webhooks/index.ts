@@ -73,9 +73,8 @@ function webhook<T extends z.ZodType>(
 	schema: T,
 ): CorsairWebhook<BambooHRContext, unknown, z.output<T>> {
 	return {
-		match: (request) =>
-			Boolean(signedHeaders(request.headers)) &&
-			schema.safeParse(parseBody(request.body)).success,
+		// Routes on the body: Hub retries and replays drop signature headers.
+		match: (request) => schema.safeParse(parseBody(request.body)).success,
 		handler: async (ctx, request) => {
 			if (
 				request.hubVerified !== true &&
@@ -115,8 +114,11 @@ export const bamboohrWebhooksNested = {
 };
 
 export function matchBambooHRWebhook(request: RawWebhookRequest) {
-	return Object.values(bamboohrWebhooksNested.employees).some((event) =>
-		event.match(request),
+	return (
+		Boolean(signedHeaders(request.headers)) &&
+		Object.values(bamboohrWebhooksNested.employees).some((event) =>
+			event.match(request),
+		)
 	);
 }
 
