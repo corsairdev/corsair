@@ -1,4 +1,4 @@
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
 	CorsairWebhook,
 	RawWebhookRequest,
@@ -196,10 +196,15 @@ async function signingKeysFor(
 ): Promise<string[]> {
 	const key = await apiKeyOf(ctx);
 	if (!key) return [];
-	// Keyed by the credentials too: keys read with one account's API key never
-	// verify a delivery for another plugin instance or tenant.
-	const account = createHash('sha256').update(key).digest('hex').slice(0, 32);
-	const cacheKey = `${ctx.tenantId ?? 'default'}:${account}:${scope.configId}:${scope.environmentId}`;
+	// Keyed by the credentials too (in memory only): keys read with one
+	// account's API key never verify a delivery for another plugin instance or
+	// tenant. A JSON array, so no two parts can run into each other.
+	const cacheKey = JSON.stringify([
+		ctx.tenantId ?? 'default',
+		key,
+		scope.configId,
+		scope.environmentId,
+	]);
 	const cached = keyCache.get(cacheKey);
 	const age = cached ? Date.now() - cached.fetchedAt : Number.POSITIVE_INFINITY;
 	const fresh = cached?.keys.length ? age < KEYS_TTL_MS : age < MISSING_TTL_MS;
