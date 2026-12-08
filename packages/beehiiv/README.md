@@ -91,8 +91,8 @@ pnpm add @corsair-dev/beehiiv
 | `paidRecommendationsWallet.get` | `beehiiv.api.paidRecommendationsWallet.get` | `read` | Get paid recommendations wallet <Badge intent="info" minimal outlined>OAuth Scope: posts:read</Badge>. |
 | `podcasts.get` | `beehiiv.api.podcasts.get` | `read` | Get podcast <Badge intent="info" minimal outlined>OAuth Scope: podcasts:read</Badge>. |
 | `podcasts.getEpisode` | `beehiiv.api.podcasts.getEpisode` | `read` | Get podcast episode <Badge intent="info" minimal outlined>OAuth Scope: podcasts:read</Badge>. |
-| `podcasts.getPrivateFeed` | `beehiiv.api.podcasts.getPrivateFeed` | `read` | Get private feed <Badge intent="info" minimal outlined>OAuth Scope: podcasts:read</Badge>. |
-| `podcasts.getPrivateFeedByEmail` | `beehiiv.api.podcasts.getPrivateFeedByEmail` | `read` | Get private feed by email <Badge intent="info" minimal outlined>OAuth Scope: podcasts:read</Badge>. |
+| `podcasts.getPrivateFeed` | `beehiiv.api.podcasts.getPrivateFeed` | `destructive` | Get private feed <Badge intent="info" minimal outlined>OAuth Scope: podcasts:read</Badge>. |
+| `podcasts.getPrivateFeedByEmail` | `beehiiv.api.podcasts.getPrivateFeedByEmail` | `destructive` | Get private feed by email <Badge intent="info" minimal outlined>OAuth Scope: podcasts:read</Badge>. |
 | `podcasts.list` | `beehiiv.api.podcasts.list` | `read` | List podcasts <Badge intent="info" minimal outlined>OAuth Scope: podcasts:read</Badge>. |
 | `podcasts.listEpisodes` | `beehiiv.api.podcasts.listEpisodes` | `read` | List podcast episodes <Badge intent="info" minimal outlined>OAuth Scope: podcasts:read</Badge>. |
 | `podcasts.sendPrivateFeedEmail` | `beehiiv.api.podcasts.sendPrivateFeedEmail` | `destructive` | Send private feed email <Badge intent="info" minimal outlined>OAuth Scope: podcasts:write</Badge>. |
@@ -118,7 +118,7 @@ pnpm add @corsair-dev/beehiiv
 | `postTemplates.listWorkspace` | `beehiiv.api.postTemplates.listWorkspace` | `read` | List workspace post templates <Badge intent="info" minimal outlined>OAuth Scope: posts:read</Badge>. |
 | `postTemplates.update` | `beehiiv.api.postTemplates.update` | `write` | Update post template <Badge intent="info" minimal outlined>OAuth Scope: posts:write</Badge>. |
 | `publicationDuplicates.create` | `beehiiv.api.publicationDuplicates.create` | `destructive` | Create publication duplicate <Badge intent="info" minimal outlined>OAuth Scope: publications:write</Badge>. |
-| `publicationDuplicates.get` | `beehiiv.api.publicationDuplicates.get` | `read` | Get publication duplicate <Badge intent="info" minimal outlined>OAuth Scope: publications:read</Badge>. |
+| `publicationDuplicates.get` | `beehiiv.api.publicationDuplicates.get` | `destructive` | Get publication duplicate <Badge intent="info" minimal outlined>OAuth Scope: publications:read</Badge>. |
 | `publicationFields.create` | `beehiiv.api.publicationFields.create` | `write` | Create publication field <Badge intent="info" minimal outlined>OAuth Scope: publication_fields:write</Badge>. |
 | `publicationFields.get` | `beehiiv.api.publicationFields.get` | `read` | Get publication field <Badge intent="info" minimal outlined>OAuth Scope: publication_fields:read</Badge>. |
 | `publicationFields.list` | `beehiiv.api.publicationFields.list` | `read` | List publication fields <Badge intent="info" minimal outlined>OAuth Scope: publication_fields:read</Badge>. |

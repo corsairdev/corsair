@@ -179,6 +179,7 @@ export function beehiiv<const T extends BeehiivPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: BeehiivKeyBuilderContext, source) => {
+			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
 				const secret =
 					ctx.tenantId === 'default' && options.webhookSecret
@@ -194,7 +195,7 @@ export function beehiiv<const T extends BeehiivPluginOptions>(
 					tokenAuthMethod: 'body',
 				});
 			}
-			if (options.key) return options.key;
+			if (isDefaultTenant && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

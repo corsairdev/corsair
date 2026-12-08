@@ -104,18 +104,23 @@ describe('schemas', () => {
 				string,
 				Record<string, unknown>
 			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
+			const required = (o.input.required ?? []) as string[];
+			return (
+				required.length > 0 &&
+				required.every((name) => {
+					const field = properties[name];
+					return (
+						field?.['x-corsair-in'] === 'path' &&
+						field.type === 'string' &&
+						!field.format &&
+						!field.pattern &&
+						!field.enum
+					);
+				})
+			);
 		});
-		if (!operation) return;
+		expect(operation).toBeDefined();
+		if (!operation) throw new Error('Expected a matching operation');
 		const schema = getBeehiivInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [
@@ -164,16 +169,14 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
-		const wrong = beehiivOperations
-			.filter((o) => o.method === 'GET')
-			.filter(
-				(o) =>
-					beehiivEndpointMeta[o.id as keyof typeof beehiivEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+	it('requires approval for responses that contain credentials', () => {
+		for (const id of [
+			'podcasts.getPrivateFeed',
+			'podcasts.getPrivateFeedByEmail',
+			'publicationDuplicates.get',
+		] as const) {
+			expect(beehiivEndpointMeta[id].riskLevel).toBe('destructive');
+		}
 	});
 
 	it('gives every operation a description', () => {

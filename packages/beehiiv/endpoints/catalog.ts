@@ -934,12 +934,12 @@ export const beehiivEndpointMeta = {
 			'Get podcast episode <Badge intent="info" minimal outlined>OAuth Scope: podcasts:read</Badge>.',
 	},
 	'podcasts.getPrivateFeed': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Get private feed <Badge intent="info" minimal outlined>OAuth Scope: podcasts:read</Badge>.',
 	},
 	'podcasts.getPrivateFeedByEmail': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Get private feed by email <Badge intent="info" minimal outlined>OAuth Scope: podcasts:read</Badge>.',
 	},
@@ -1077,7 +1077,7 @@ export const beehiivEndpointMeta = {
 			'Create publication duplicate <Badge intent="info" minimal outlined>OAuth Scope: publications:write</Badge>.',
 	},
 	'publicationDuplicates.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Get publication duplicate <Badge intent="info" minimal outlined>OAuth Scope: publications:read</Badge>.',
 	},
