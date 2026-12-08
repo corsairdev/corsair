@@ -12,11 +12,7 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type { AhaAuthOptions } from './auth';
-import {
-	ahaAccountFields,
-	checkAhaStoredPairing,
-	resolveAhaTarget,
-} from './auth';
+import { ahaAccountFields, bindAhaOrigin } from './auth';
 import { tryGetStoredKey } from './client';
 import {
 	ahaEndpointSchemas,
@@ -126,19 +122,22 @@ export function aha<const T extends AhaPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: AhaKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) {
-				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
-				await resolveAhaTarget({ key: options.key, options, keys: ctx.keys });
+			if (ctx.tenantId === 'default' && options.key) {
+				bindAhaOrigin(ctx, options.domain);
 				return options.key;
 			}
 
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			// The account key manager shares its in-flight account read between concurrent getters.
+			const [storedKey, domain] = await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key()),
+				tryGetStoredKey(async () => ctx.keys?.get_domain?.()),
+			]);
 			if (!storedKey) throw new AuthMissingError('aha', 'api_key');
-			// A stored key belongs to the stored site: a site option pointing
-			// elsewhere would hand it to another host, so that needs its own key.
-			await checkAhaStoredPairing(options, ctx.keys);
-			await resolveAhaTarget({ key: storedKey, options, keys: ctx.keys });
+			bindAhaOrigin(
+				ctx,
+				domain,
+				ctx.tenantId === 'default' ? options.domain : undefined,
+			);
 			return storedKey;
 		},
 	} satisfies InternalAhaPlugin;

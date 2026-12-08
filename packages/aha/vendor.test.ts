@@ -1,7 +1,7 @@
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
-import type { AhaContext } from './index';
-import { createAhaOperation } from './index';
+import type { AhaContext, AhaKeyBuilderContext } from './index';
+import { aha, createAhaOperation } from './index';
 
 const ctx = {
 	key: 'fixture-key',
@@ -124,4 +124,78 @@ it('sends the account-resolved Bearer token to the configured Aha! hostname', as
 	const headers = new Headers(fetch.mock.calls[0]?.[1]?.headers);
 	expect(headers.get('authorization')).toBe('Bearer fixture-key');
 	expect(headers.get('user-agent')).toBe('Corsair SDK (https://corsair.dev)');
+});
+
+it('dispatches to the company paired with the stored key even if storage changes', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ feature: { id: 'APP-1' } }));
+	const stored = { domain: 'company', key: 'first-key' };
+	const keys = {
+		get_api_key: jest.fn(async () => stored.key),
+		get_domain: jest.fn(async () => stored.domain),
+	};
+	const request = {
+		...ctx,
+		authType: 'api_key',
+		options: {},
+		keys,
+		tenantId: 'fixture-tenant',
+	} as unknown as AhaKeyBuilderContext;
+	const builder = aha().keyBuilder;
+	if (!builder) throw new Error('Missing Aha! key builder');
+	const key = await builder(request, 'endpoint');
+
+	stored.domain = 'other-company';
+	stored.key = 'other-key';
+	await createAhaOperation('features.get')(
+		{ ...ctx, ...request, key } as AhaContext,
+		{
+			id: 'APP-1',
+		},
+	);
+
+	expect(keys.get_domain).toHaveBeenCalledTimes(1);
+	expect(fetch).toHaveBeenCalledWith(
+		'https://company.aha.io/api/v3/features/APP-1',
+		expect.objectContaining({ method: 'GET' }),
+	);
+	expect(
+		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
+	).toBe('Bearer first-key');
+});
+
+it('keeps an allowlisted Aha! reason and drops provider customer details', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(
+			{
+				status: 400,
+				code: 'fields.nested_collection',
+				message: 'A nested record is owned by person@example.test',
+				customer: { name: 'Private Project' },
+			},
+			{ status: 400 },
+		),
+	);
+	const error = await createAhaOperation('features.get')(ctx, {
+		id: 'APP-1',
+	}).catch((failure: unknown) => failure);
+
+	expect(error).toMatchObject({
+		status: 400,
+		body: {
+			status: 400,
+			errors: [
+				{
+					code: 'fields.nested_collection',
+					message:
+						'Nested collections may only be selected on the top-level resource',
+				},
+			],
+		},
+		message: expect.stringContaining('Nested collections may only be selected'),
+	});
+	expect(JSON.stringify(error)).not.toMatch(
+		/person@example\.test|Private Project/,
+	);
 });

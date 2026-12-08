@@ -13,7 +13,17 @@ type KeyBuilder = (
 
 function keyBuilderOf(plugin: ReturnType<typeof aha>): KeyBuilder {
 	// `unknown` because the key builder's real context type is wider than what these cases build.
-	return plugin.keyBuilder as unknown as KeyBuilder;
+	const build = plugin.keyBuilder as unknown as KeyBuilder;
+	return (ctx, source) =>
+		build(
+			{
+				tenantId: 'default',
+				authType: plugin.options?.authType,
+				options: plugin.options,
+				...(ctx as object),
+			},
+			source,
+		);
 }
 
 function apiError(status: number, method = 'GET', url = '/x'): ApiError {

@@ -5,7 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
-import type { AhaAuthOptions, AhaStoredKeys } from './auth';
+import type { AhaAuthOptions, AhaRequestTarget } from './auth';
 import { resolveAhaTarget } from './auth';
 
 /**
@@ -41,10 +41,9 @@ export async function tryGetStoredKey(
 }
 
 /** What a call needs from the endpoint context. */
-export type AhaCallContext = {
+export type AhaCallContext = AhaRequestTarget & {
 	key: string;
 	options: AhaAuthOptions;
-	keys?: AhaStoredKeys;
 };
 
 /**
@@ -226,7 +225,10 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
+	const body = safeAhaError(
+		scrubSent(withoutEchoedValues(unwrapped(error.body)), sent),
+		error.status,
+	);
 	const message = ahaErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
 		{
@@ -321,7 +323,13 @@ export function ahaErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `Aha! ${status}: ${reason || statusText || 'request failed'}`;
+	const code = fields.code ?? fields.error_code ?? fields.errorCode;
+	const providerCode = typeof code === 'number' ? String(code) : textOf(code);
+	const message = reason ?? (statusText || undefined);
+	const diagnostic = [providerCode, message]
+		.filter((value, index, all) => value && all.indexOf(value) === index)
+		.join(': ');
+	const text = `Aha! ${status}${diagnostic ? `: ${diagnostic}` : ''}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -714,4 +722,43 @@ export async function makeAhaHeaderRequest(
 		}
 		return { body, header: response.headers.get(header) };
 	}
+}
+
+const ahaSafeReasons = new Map([
+	['fields.unknown', 'Unknown field'],
+	[
+		'fields.nested_collection',
+		'Nested collections may only be selected on the top-level resource',
+	],
+	['pagination.max_records_exceeded', 'Maximum records exceeded'],
+]);
+
+function safeAhaError(body: unknown, status: number) {
+	const values =
+		body && typeof body === 'object' && !Array.isArray(body)
+			? (body as Record<string, unknown>)
+			: {};
+	const entries = Array.isArray(values.errors)
+		? values.errors.slice(0, 5)
+		: [typeof body === 'string' ? { message: body } : values];
+	const errors = entries.flatMap((entry) => {
+		if (!entry || typeof entry !== 'object') return [];
+		const { code, message } = entry as { code?: unknown; message?: unknown };
+		const reasonCode =
+			typeof code === 'string' && /^[a-z][a-z0-9_.-]{0,79}$/i.test(code)
+				? code
+				: undefined;
+		const reason =
+			typeof message === 'string'
+				? message
+						.replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, REDACTED)
+						.replace(/(["'])(.*?)\1/g, REDACTED)
+				: undefined;
+		const safeMessage =
+			(reasonCode && ahaSafeReasons.get(reasonCode)) || reason;
+		return reasonCode || safeMessage
+			? [{ code: reasonCode, message: safeMessage }]
+			: [];
+	});
+	return errors.length > 0 ? { status, errors } : { status };
 }

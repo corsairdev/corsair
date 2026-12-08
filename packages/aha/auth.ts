@@ -2,9 +2,9 @@ import { AuthMissingError } from 'corsair/core';
 
 export const ahaAccountFields = ['domain'] as const;
 export type AhaAuthOptions = { domain?: string };
-export type AhaStoredKeys = {
-	get_domain?: () => Promise<string | null | undefined>;
-};
+
+const requestOrigin = Symbol('Aha! request origin');
+export type AhaRequestTarget = { [requestOrigin]?: string };
 
 function origin(domain: string): string {
 	const label = domain.trim().toLowerCase();
@@ -14,28 +14,33 @@ function origin(domain: string): string {
 	return `https://${label}.aha.io`;
 }
 
-async function storedDomain(keys?: AhaStoredKeys) {
-	try {
-		return (await keys?.get_domain?.()) ?? undefined;
-	} catch (error) {
-		if (error instanceof Error && /no dek found/i.test(error.message))
-			return undefined;
-		throw error;
+export function bindAhaOrigin(
+	ctx: object,
+	domain: string | null | undefined,
+	requestedDomain?: string,
+) {
+	if (!domain) throw new AuthMissingError('aha', 'api_key');
+	const base = origin(domain);
+	if (requestedDomain && base !== origin(requestedDomain)) {
+		throw new Error('The stored Aha! API key belongs to a different domain');
 	}
+	Object.assign(ctx, { [requestOrigin]: base });
 }
 
-export async function resolveAhaTarget(
-	ctx: {
+export function resolveAhaTarget(
+	ctx: AhaRequestTarget & {
 		key: string;
 		options: AhaAuthOptions;
-		keys?: AhaStoredKeys;
 	},
 	_host?: string,
 ) {
-	const domain = ctx.options.domain ?? (await storedDomain(ctx.keys));
-	if (!domain) throw new AuthMissingError('aha', 'api_key');
+	const base =
+		ctx[requestOrigin] ?? (ctx.options.domain && origin(ctx.options.domain));
+	if (!base) throw new AuthMissingError('aha', 'api_key');
+	if (!/^[\x21-\x7e]+$/.test(ctx.key))
+		throw new Error('Aha! API key contains invalid header characters');
 	return {
-		base: origin(domain),
+		base,
 		headers: {
 			Authorization: `Bearer ${ctx.key}`,
 			'User-Agent': 'Corsair SDK (https://corsair.dev)',
@@ -43,15 +48,4 @@ export async function resolveAhaTarget(
 		query: {},
 		secrets: [ctx.key],
 	};
-}
-
-export async function checkAhaStoredPairing(
-	options: AhaAuthOptions,
-	keys?: AhaStoredKeys,
-) {
-	if (!options.domain) return;
-	const saved = await storedDomain(keys);
-	if (saved && origin(saved) !== origin(options.domain)) {
-		throw new Error('The stored Aha! API key belongs to a different domain');
-	}
 }
