@@ -79,7 +79,7 @@ pnpm add @corsair-dev/zohosalesiq
 | `conversations.initiateProactive` | `zohosalesiq.api.conversations.initiateProactive` | `destructive` | Initiate a proactive conversation. |
 | `conversations.inviteOperatorTo` | `zohosalesiq.api.conversations.inviteOperatorTo` | `destructive` | Invite another operator to join and collaborate on an active conversation. |
 | `conversations.reassign` | `zohosalesiq.api.conversations.reassign` | `write` | Reassign an active conversation to a different operator or department with an optional note. |
-| `conversations.reopen` | `zohosalesiq.api.conversations.reopen` | `write` | Reopen a previously closed conversation with an optional message or file attachment. |
+| `conversations.reopen` | `zohosalesiq.api.conversations.reopen` | `destructive` | Reopen a previously closed conversation with an optional message or file attachment. |
 | `conversations.scheduleClose` | `zohosalesiq.api.conversations.scheduleClose` | `write` | Schedule an automatic close timer for a conversation after a specified duration. |
 | `conversations.shareFile` | `zohosalesiq.api.conversations.shareFile` | `destructive` | Share a file in a conversation. |
 | `conversations.translateMessages` | `zohosalesiq.api.conversations.translateMessages` | `write` | Translate conversation messages. |
