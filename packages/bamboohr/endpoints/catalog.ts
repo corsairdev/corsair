@@ -10,9 +10,9 @@ import { createBambooHROperation as op } from './operations';
 
 export const bamboohrEndpointsNested = {
 	accountInformation: {
-		getAllCurrencyTypes: op('accountInformation.getAllCurrencyTypes'),
-		getCountriesOptions: op('accountInformation.getCountriesOptions'),
-		getStatesByCountryId: op('accountInformation.getStatesByCountryId'),
+		listCountries: op('accountInformation.listCountries'),
+		listCurrencyTypes: op('accountInformation.listCurrencyTypes'),
+		listStates: op('accountInformation.listStates'),
 		listTimezones: op('accountInformation.listTimezones'),
 		listUsers: op('accountInformation.listUsers'),
 	},
@@ -20,11 +20,11 @@ export const bamboohrEndpointsNested = {
 		createApplicationComment: op('applicantTracking.createApplicationComment'),
 		createCandidate: op('applicantTracking.createCandidate'),
 		createJobOpening: op('applicantTracking.createJobOpening'),
-		getApplicationDetails: op('applicantTracking.getApplicationDetails'),
-		getApplications: op('applicantTracking.getApplications'),
-		getHiringLeads: op('applicantTracking.getHiringLeads'),
-		getJobSummaries: op('applicantTracking.getJobSummaries'),
-		getStatuses: op('applicantTracking.getStatuses'),
+		getApplication: op('applicantTracking.getApplication'),
+		listApplications: op('applicantTracking.listApplications'),
+		listHiringLeads: op('applicantTracking.listHiringLeads'),
+		listJobSummaries: op('applicantTracking.listJobSummaries'),
+		listStatuses: op('applicantTracking.listStatuses'),
 		updateApplicantStatus: op('applicantTracking.updateApplicantStatus'),
 	},
 	benefits: {
@@ -32,15 +32,15 @@ export const bamboohrEndpointsNested = {
 		getEmployeeDependent: op('benefits.getEmployeeDependent'),
 		listBenefitCoverages: op('benefits.listBenefitCoverages'),
 		listBenefitDeductionTypes: op('benefits.listBenefitDeductionTypes'),
-		listCompanyBenefits: op('benefits.listCompanyBenefits'),
-		listEmployeeBenefits: op('benefits.listEmployeeBenefits'),
+		listCompanyPlans: op('benefits.listCompanyPlans'),
 		listEmployeeDependents: op('benefits.listEmployeeDependents'),
+		listEmployeePlans: op('benefits.listEmployeePlans'),
 		listMemberBenefitEvents: op('benefits.listMemberBenefitEvents'),
-		listMemberBenefits: op('benefits.listMemberBenefits'),
+		listMemberPlans: op('benefits.listMemberPlans'),
 		updateEmployeeDependent: op('benefits.updateEmployeeDependent'),
 	},
 	calendarEvents: {
-		listCalendarEvents: op('calendarEvents.listCalendarEvents'),
+		list: op('calendarEvents.list'),
 	},
 	changeTracking: {
 		getChangedEmployeeIds: op('changeTracking.getChangedEmployeeIds'),
@@ -49,49 +49,49 @@ export const bamboohrEndpointsNested = {
 		),
 	},
 	companyFiles: {
-		createCompanyFileCategory: op('companyFiles.createCompanyFileCategory'),
-		deleteCompanyFile: op('companyFiles.deleteCompanyFile'),
-		getCompanyFile: op('companyFiles.getCompanyFile'),
-		listCompanyFiles: op('companyFiles.listCompanyFiles'),
-		updateCompanyFile: op('companyFiles.updateCompanyFile'),
-		uploadCompanyFile: op('companyFiles.uploadCompanyFile'),
+		createCategory: op('companyFiles.createCategory'),
+		delete: op('companyFiles.delete'),
+		download: op('companyFiles.download'),
+		list: op('companyFiles.list'),
+		update: op('companyFiles.update'),
+		upload: op('companyFiles.upload'),
 	},
 	companyProfile: {
-		getCompanyProfileIntegrations: op(
-			'companyProfile.getCompanyProfileIntegrations',
-		),
+		listIntegrations: op('companyProfile.listIntegrations'),
 	},
 	customReports: {
-		getReportById: op('customReports.getReportById'),
-		listReports: op('customReports.listReports'),
+		get: op('customReports.get'),
+		list: op('customReports.list'),
 	},
 	datasets: {
-		getDataFromDataset: op('datasets.getDataFromDataset'),
 		getFieldOptions: op('datasets.getFieldOptions'),
-		getFieldsFromDataset: op('datasets.getFieldsFromDataset'),
-		listDatasets: op('datasets.listDatasets'),
+		list: op('datasets.list'),
+		listFields: op('datasets.listFields'),
+		query: op('datasets.query'),
 	},
 	employeeFiles: {
-		createEmployeeFileCategory: op('employeeFiles.createEmployeeFileCategory'),
-		deleteEmployeeFile: op('employeeFiles.deleteEmployeeFile'),
-		getEmployeeFile: op('employeeFiles.getEmployeeFile'),
-		listEmployeeFiles: op('employeeFiles.listEmployeeFiles'),
-		updateEmployeeFile: op('employeeFiles.updateEmployeeFile'),
-		uploadEmployeeFile: op('employeeFiles.uploadEmployeeFile'),
+		createCategory: op('employeeFiles.createCategory'),
+		delete: op('employeeFiles.delete'),
+		download: op('employeeFiles.download'),
+		list: op('employeeFiles.list'),
+		update: op('employeeFiles.update'),
+		upload: op('employeeFiles.upload'),
 	},
 	employeeTables: {
-		createTableRow: op('employeeTables.createTableRow'),
-		deleteEmployeeTableRow: op('employeeTables.deleteEmployeeTableRow'),
-		getEmployeeTableData: op('employeeTables.getEmployeeTableData'),
-		updateTableRow: op('employeeTables.updateTableRow'),
+		createRow: op('employeeTables.createRow'),
+		deleteRow: op('employeeTables.deleteRow'),
+		listRows: op('employeeTables.listRows'),
+		updateRow: op('employeeTables.updateRow'),
 	},
 	employees: {
-		billedStandardContractorIds: op('employees.billedStandardContractorIds'),
 		create: op('employees.create'),
 		get: op('employees.get'),
 		getCompanyInformation: op('employees.getCompanyInformation'),
-		getEmployeesDirectory: op('employees.getEmployeesDirectory'),
 		list: op('employees.list'),
+		listBilledStandardContractorIds: op(
+			'employees.listBilledStandardContractorIds',
+		),
+		listDirectory: op('employees.listDirectory'),
 		update: op('employees.update'),
 	},
 	fieldMetadata: {
@@ -101,43 +101,41 @@ export const bamboohrEndpointsNested = {
 		updateListFieldValues: op('fieldMetadata.updateListFieldValues'),
 	},
 	goals: {
-		closeGoal: op('goals.closeGoal'),
-		createGoal: op('goals.createGoal'),
-		createGoalComment: op('goals.createGoalComment'),
-		deleteGoal: op('goals.deleteGoal'),
-		deleteGoalComment: op('goals.deleteGoalComment'),
-		getAlignableGoalOptions: op('goals.getAlignableGoalOptions'),
-		getGoalAggregate: op('goals.getGoalAggregate'),
-		getGoalCreationPermission: op('goals.getGoalCreationPermission'),
-		getGoalsAggregate: op('goals.getGoalsAggregate'),
-		getGoalsFilters: op('goals.getGoalsFilters'),
-		listGoalComments: op('goals.listGoalComments'),
-		listGoalShareOptions: op('goals.listGoalShareOptions'),
-		listGoals: op('goals.listGoals'),
-		reopenGoal: op('goals.reopenGoal'),
-		updateGoalComment: op('goals.updateGoalComment'),
-		updateGoalMilestoneProgress: op('goals.updateGoalMilestoneProgress'),
-		updateGoalProgress: op('goals.updateGoalProgress'),
-		updateGoalSharing: op('goals.updateGoalSharing'),
+		close: op('goals.close'),
+		create: op('goals.create'),
+		createComment: op('goals.createComment'),
+		delete: op('goals.delete'),
+		deleteComment: op('goals.deleteComment'),
+		getAggregate: op('goals.getAggregate'),
+		getCreationPermission: op('goals.getCreationPermission'),
+		getEmployeeAggregate: op('goals.getEmployeeAggregate'),
+		list: op('goals.list'),
+		listAlignmentOptions: op('goals.listAlignmentOptions'),
+		listComments: op('goals.listComments'),
+		listFilters: op('goals.listFilters'),
+		listShareOptions: op('goals.listShareOptions'),
+		reopen: op('goals.reopen'),
+		updateComment: op('goals.updateComment'),
+		updateMilestoneProgress: op('goals.updateMilestoneProgress'),
+		updateProgress: op('goals.updateProgress'),
+		updateSharing: op('goals.updateSharing'),
 	},
 	holidays: {
-		bulkInsertCompanyHolidays: op('holidays.bulkInsertCompanyHolidays'),
-		createCompanyHoliday: op('holidays.createCompanyHoliday'),
-		deleteCompanyHoliday: op('holidays.deleteCompanyHoliday'),
-		getCatalogHoliday: op('holidays.getCatalogHoliday'),
-		getCompanyHoliday: op('holidays.getCompanyHoliday'),
-		listCatalogHolidays: op('holidays.listCatalogHolidays'),
-		listCompanyHolidays: op('holidays.listCompanyHolidays'),
-		updateCompanyHoliday: op('holidays.updateCompanyHoliday'),
+		create: op('holidays.create'),
+		createMany: op('holidays.createMany'),
+		delete: op('holidays.delete'),
+		get: op('holidays.get'),
+		getCatalogItem: op('holidays.getCatalogItem'),
+		list: op('holidays.list'),
+		listCatalog: op('holidays.listCatalog'),
+		update: op('holidays.update'),
 	},
 	hours: {
-		createOrUpdateTimeTrackingHourRecords: op(
-			'hours.createOrUpdateTimeTrackingHourRecords',
-		),
-		createTimeTrackingHourRecord: op('hours.createTimeTrackingHourRecord'),
-		deleteTimeTrackingHourRecord: op('hours.deleteTimeTrackingHourRecord'),
-		getTimeTrackingRecord: op('hours.getTimeTrackingRecord'),
-		updateTimeTrackingRecord: op('hours.updateTimeTrackingRecord'),
+		create: op('hours.create'),
+		delete: op('hours.delete'),
+		get: op('hours.get'),
+		update: op('hours.update'),
+		upsertMany: op('hours.upsertMany'),
 	},
 	mealRestBreaks: {
 		assignEmployeesToBreakPolicy: op(
@@ -170,8 +168,8 @@ export const bamboohrEndpointsNested = {
 		updateBreakPolicy: op('mealRestBreaks.updateBreakPolicy'),
 	},
 	photos: {
-		getEmployeePhoto: op('photos.getEmployeePhoto'),
-		uploadEmployeePhoto: op('photos.uploadEmployeePhoto'),
+		download: op('photos.download'),
+		upload: op('photos.upload'),
 	},
 	scheduling: {
 		approveShiftClaim: op('scheduling.approveShiftClaim'),
@@ -217,7 +215,6 @@ export const bamboohrEndpointsNested = {
 		getTimeOffRequest: op('timeOff.getTimeOffRequest'),
 		listEmployeeTimeOffPolicies: op('timeOff.listEmployeeTimeOffPolicies'),
 		listPolicyAccrualStarts: op('timeOff.listPolicyAccrualStarts'),
-		listPolicyAccrualStartsV11: op('timeOff.listPolicyAccrualStartsV11'),
 		listTimeOffPolicies: op('timeOff.listTimeOffPolicies'),
 		listTimeOffPoliciesLegacy: op('timeOff.listTimeOffPoliciesLegacy'),
 		listTimeOffPolicyVersions: op('timeOff.listTimeOffPolicyVersions'),
@@ -231,6 +228,7 @@ export const bamboohrEndpointsNested = {
 		updateEmployeeTimeOffPolicyAssignment: op(
 			'timeOff.updateEmployeeTimeOffPolicyAssignment',
 		),
+		updatePolicyAccrualStarts: op('timeOff.updatePolicyAccrualStarts'),
 		updateTimeOffCategory: op('timeOff.updateTimeOffCategory'),
 		updateTimeOffPolicy: op('timeOff.updateTimeOffPolicy'),
 		updateTimeOffRequest: op('timeOff.updateTimeOffRequest'),
@@ -262,6 +260,8 @@ export const bamboohrEndpointsNested = {
 		),
 		deleteClockEntry: op('timeTracking.deleteClockEntry'),
 		deleteHourEntry: op('timeTracking.deleteHourEntry'),
+		deleteManyClockEntries: op('timeTracking.deleteManyClockEntries'),
+		deleteManyHourEntries: op('timeTracking.deleteManyHourEntries'),
 		deleteProject: op('timeTracking.deleteProject'),
 		deleteShiftDifferential: op('timeTracking.deleteShiftDifferential'),
 		deleteTask: op('timeTracking.deleteTask'),
@@ -270,8 +270,6 @@ export const bamboohrEndpointsNested = {
 		),
 		deleteTimeTrackingImport: op('timeTracking.deleteTimeTrackingImport'),
 		deleteTimeTrackingKiosk: op('timeTracking.deleteTimeTrackingKiosk'),
-		deleteTimesheetClockEntries: op('timeTracking.deleteTimesheetClockEntries'),
-		deleteTimesheetHourEntries: op('timeTracking.deleteTimesheetHourEntries'),
 		executeTimeTrackingImport: op('timeTracking.executeTimeTrackingImport'),
 		getClockEntry: op('timeTracking.getClockEntry'),
 		getHourEntry: op('timeTracking.getHourEntry'),
@@ -327,7 +325,7 @@ export const bamboohrEndpointsNested = {
 		deleteEmployeeTrainingRecord: op('training.deleteEmployeeTrainingRecord'),
 		deleteTrainingCategory: op('training.deleteTrainingCategory'),
 		deleteTrainingType: op('training.deleteTrainingType'),
-		listEmployeeTrainings: op('training.listEmployeeTrainings'),
+		listEmployeeRecords: op('training.listEmployeeRecords'),
 		listTrainingCategories: op('training.listTrainingCategories'),
 		listTrainingTypes: op('training.listTrainingTypes'),
 		updateEmployeeTrainingRecord: op('training.updateEmployeeTrainingRecord'),
@@ -340,21 +338,21 @@ export const bamboohrEndpointsNested = {
 		get: op('webhooks.get'),
 		getPostFields: op('webhooks.getPostFields'),
 		list: op('webhooks.list'),
+		listLogs: op('webhooks.listLogs'),
 		listMonitorFields: op('webhooks.listMonitorFields'),
-		listWebhookLogs: op('webhooks.listWebhookLogs'),
 		update: op('webhooks.update'),
 	},
 } as const;
 
 export const bamboohrEndpointSchemas = {
-	'accountInformation.getAllCurrencyTypes': bamboohrSchemaEntry(
-		'accountInformation.getAllCurrencyTypes',
+	'accountInformation.listCurrencyTypes': bamboohrSchemaEntry(
+		'accountInformation.listCurrencyTypes',
 	),
-	'accountInformation.getCountriesOptions': bamboohrSchemaEntry(
-		'accountInformation.getCountriesOptions',
+	'accountInformation.listCountries': bamboohrSchemaEntry(
+		'accountInformation.listCountries',
 	),
-	'accountInformation.getStatesByCountryId': bamboohrSchemaEntry(
-		'accountInformation.getStatesByCountryId',
+	'accountInformation.listStates': bamboohrSchemaEntry(
+		'accountInformation.listStates',
 	),
 	'accountInformation.listTimezones': bamboohrSchemaEntry(
 		'accountInformation.listTimezones',
@@ -371,20 +369,20 @@ export const bamboohrEndpointSchemas = {
 	'applicantTracking.createJobOpening': bamboohrSchemaEntry(
 		'applicantTracking.createJobOpening',
 	),
-	'applicantTracking.getApplicationDetails': bamboohrSchemaEntry(
-		'applicantTracking.getApplicationDetails',
+	'applicantTracking.getApplication': bamboohrSchemaEntry(
+		'applicantTracking.getApplication',
 	),
-	'applicantTracking.getApplications': bamboohrSchemaEntry(
-		'applicantTracking.getApplications',
+	'applicantTracking.listApplications': bamboohrSchemaEntry(
+		'applicantTracking.listApplications',
 	),
-	'applicantTracking.getHiringLeads': bamboohrSchemaEntry(
-		'applicantTracking.getHiringLeads',
+	'applicantTracking.listHiringLeads': bamboohrSchemaEntry(
+		'applicantTracking.listHiringLeads',
 	),
-	'applicantTracking.getJobSummaries': bamboohrSchemaEntry(
-		'applicantTracking.getJobSummaries',
+	'applicantTracking.listJobSummaries': bamboohrSchemaEntry(
+		'applicantTracking.listJobSummaries',
 	),
-	'applicantTracking.getStatuses': bamboohrSchemaEntry(
-		'applicantTracking.getStatuses',
+	'applicantTracking.listStatuses': bamboohrSchemaEntry(
+		'applicantTracking.listStatuses',
 	),
 	'applicantTracking.updateApplicantStatus': bamboohrSchemaEntry(
 		'applicantTracking.updateApplicantStatus',
@@ -401,11 +399,9 @@ export const bamboohrEndpointSchemas = {
 	'benefits.listBenefitDeductionTypes': bamboohrSchemaEntry(
 		'benefits.listBenefitDeductionTypes',
 	),
-	'benefits.listCompanyBenefits': bamboohrSchemaEntry(
-		'benefits.listCompanyBenefits',
-	),
-	'benefits.listEmployeeBenefits': bamboohrSchemaEntry(
-		'benefits.listEmployeeBenefits',
+	'benefits.listCompanyPlans': bamboohrSchemaEntry('benefits.listCompanyPlans'),
+	'benefits.listEmployeePlans': bamboohrSchemaEntry(
+		'benefits.listEmployeePlans',
 	),
 	'benefits.listEmployeeDependents': bamboohrSchemaEntry(
 		'benefits.listEmployeeDependents',
@@ -413,95 +409,55 @@ export const bamboohrEndpointSchemas = {
 	'benefits.listMemberBenefitEvents': bamboohrSchemaEntry(
 		'benefits.listMemberBenefitEvents',
 	),
-	'benefits.listMemberBenefits': bamboohrSchemaEntry(
-		'benefits.listMemberBenefits',
-	),
+	'benefits.listMemberPlans': bamboohrSchemaEntry('benefits.listMemberPlans'),
 	'benefits.updateEmployeeDependent': bamboohrSchemaEntry(
 		'benefits.updateEmployeeDependent',
 	),
-	'calendarEvents.listCalendarEvents': bamboohrSchemaEntry(
-		'calendarEvents.listCalendarEvents',
-	),
+	'calendarEvents.list': bamboohrSchemaEntry('calendarEvents.list'),
 	'changeTracking.getChangedEmployeeIds': bamboohrSchemaEntry(
 		'changeTracking.getChangedEmployeeIds',
 	),
 	'changeTracking.getChangedEmployeeTableData': bamboohrSchemaEntry(
 		'changeTracking.getChangedEmployeeTableData',
 	),
-	'companyFiles.createCompanyFileCategory': bamboohrSchemaEntry(
-		'companyFiles.createCompanyFileCategory',
+	'companyFiles.createCategory': bamboohrSchemaEntry(
+		'companyFiles.createCategory',
 	),
-	'companyFiles.deleteCompanyFile': bamboohrSchemaEntry(
-		'companyFiles.deleteCompanyFile',
+	'companyFiles.delete': bamboohrSchemaEntry('companyFiles.delete'),
+	'companyFiles.download': bamboohrSchemaEntry('companyFiles.download'),
+	'companyFiles.list': bamboohrSchemaEntry('companyFiles.list'),
+	'companyFiles.update': bamboohrSchemaEntry('companyFiles.update'),
+	'companyFiles.upload': bamboohrSchemaEntry('companyFiles.upload'),
+	'companyProfile.listIntegrations': bamboohrSchemaEntry(
+		'companyProfile.listIntegrations',
 	),
-	'companyFiles.getCompanyFile': bamboohrSchemaEntry(
-		'companyFiles.getCompanyFile',
-	),
-	'companyFiles.listCompanyFiles': bamboohrSchemaEntry(
-		'companyFiles.listCompanyFiles',
-	),
-	'companyFiles.updateCompanyFile': bamboohrSchemaEntry(
-		'companyFiles.updateCompanyFile',
-	),
-	'companyFiles.uploadCompanyFile': bamboohrSchemaEntry(
-		'companyFiles.uploadCompanyFile',
-	),
-	'companyProfile.getCompanyProfileIntegrations': bamboohrSchemaEntry(
-		'companyProfile.getCompanyProfileIntegrations',
-	),
-	'customReports.getReportById': bamboohrSchemaEntry(
-		'customReports.getReportById',
-	),
-	'customReports.listReports': bamboohrSchemaEntry('customReports.listReports'),
-	'datasets.getDataFromDataset': bamboohrSchemaEntry(
-		'datasets.getDataFromDataset',
-	),
+	'customReports.get': bamboohrSchemaEntry('customReports.get'),
+	'customReports.list': bamboohrSchemaEntry('customReports.list'),
+	'datasets.query': bamboohrSchemaEntry('datasets.query'),
 	'datasets.getFieldOptions': bamboohrSchemaEntry('datasets.getFieldOptions'),
-	'datasets.getFieldsFromDataset': bamboohrSchemaEntry(
-		'datasets.getFieldsFromDataset',
+	'datasets.listFields': bamboohrSchemaEntry('datasets.listFields'),
+	'datasets.list': bamboohrSchemaEntry('datasets.list'),
+	'employeeFiles.createCategory': bamboohrSchemaEntry(
+		'employeeFiles.createCategory',
 	),
-	'datasets.listDatasets': bamboohrSchemaEntry('datasets.listDatasets'),
-	'employeeFiles.createEmployeeFileCategory': bamboohrSchemaEntry(
-		'employeeFiles.createEmployeeFileCategory',
-	),
-	'employeeFiles.deleteEmployeeFile': bamboohrSchemaEntry(
-		'employeeFiles.deleteEmployeeFile',
-	),
-	'employeeFiles.getEmployeeFile': bamboohrSchemaEntry(
-		'employeeFiles.getEmployeeFile',
-	),
-	'employeeFiles.listEmployeeFiles': bamboohrSchemaEntry(
-		'employeeFiles.listEmployeeFiles',
-	),
-	'employeeFiles.updateEmployeeFile': bamboohrSchemaEntry(
-		'employeeFiles.updateEmployeeFile',
-	),
-	'employeeFiles.uploadEmployeeFile': bamboohrSchemaEntry(
-		'employeeFiles.uploadEmployeeFile',
-	),
-	'employeeTables.createTableRow': bamboohrSchemaEntry(
-		'employeeTables.createTableRow',
-	),
-	'employeeTables.deleteEmployeeTableRow': bamboohrSchemaEntry(
-		'employeeTables.deleteEmployeeTableRow',
-	),
-	'employeeTables.getEmployeeTableData': bamboohrSchemaEntry(
-		'employeeTables.getEmployeeTableData',
-	),
-	'employeeTables.updateTableRow': bamboohrSchemaEntry(
-		'employeeTables.updateTableRow',
-	),
-	'employees.billedStandardContractorIds': bamboohrSchemaEntry(
-		'employees.billedStandardContractorIds',
+	'employeeFiles.delete': bamboohrSchemaEntry('employeeFiles.delete'),
+	'employeeFiles.download': bamboohrSchemaEntry('employeeFiles.download'),
+	'employeeFiles.list': bamboohrSchemaEntry('employeeFiles.list'),
+	'employeeFiles.update': bamboohrSchemaEntry('employeeFiles.update'),
+	'employeeFiles.upload': bamboohrSchemaEntry('employeeFiles.upload'),
+	'employeeTables.createRow': bamboohrSchemaEntry('employeeTables.createRow'),
+	'employeeTables.deleteRow': bamboohrSchemaEntry('employeeTables.deleteRow'),
+	'employeeTables.listRows': bamboohrSchemaEntry('employeeTables.listRows'),
+	'employeeTables.updateRow': bamboohrSchemaEntry('employeeTables.updateRow'),
+	'employees.listBilledStandardContractorIds': bamboohrSchemaEntry(
+		'employees.listBilledStandardContractorIds',
 	),
 	'employees.create': bamboohrSchemaEntry('employees.create'),
 	'employees.get': bamboohrSchemaEntry('employees.get'),
 	'employees.getCompanyInformation': bamboohrSchemaEntry(
 		'employees.getCompanyInformation',
 	),
-	'employees.getEmployeesDirectory': bamboohrSchemaEntry(
-		'employees.getEmployeesDirectory',
-	),
+	'employees.listDirectory': bamboohrSchemaEntry('employees.listDirectory'),
 	'employees.list': bamboohrSchemaEntry('employees.list'),
 	'employees.update': bamboohrSchemaEntry('employees.update'),
 	'fieldMetadata.listFields': bamboohrSchemaEntry('fieldMetadata.listFields'),
@@ -514,71 +470,45 @@ export const bamboohrEndpointSchemas = {
 	'fieldMetadata.updateListFieldValues': bamboohrSchemaEntry(
 		'fieldMetadata.updateListFieldValues',
 	),
-	'goals.closeGoal': bamboohrSchemaEntry('goals.closeGoal'),
-	'goals.createGoal': bamboohrSchemaEntry('goals.createGoal'),
-	'goals.createGoalComment': bamboohrSchemaEntry('goals.createGoalComment'),
-	'goals.deleteGoal': bamboohrSchemaEntry('goals.deleteGoal'),
-	'goals.deleteGoalComment': bamboohrSchemaEntry('goals.deleteGoalComment'),
-	'goals.getAlignableGoalOptions': bamboohrSchemaEntry(
-		'goals.getAlignableGoalOptions',
+	'goals.close': bamboohrSchemaEntry('goals.close'),
+	'goals.create': bamboohrSchemaEntry('goals.create'),
+	'goals.createComment': bamboohrSchemaEntry('goals.createComment'),
+	'goals.delete': bamboohrSchemaEntry('goals.delete'),
+	'goals.deleteComment': bamboohrSchemaEntry('goals.deleteComment'),
+	'goals.listAlignmentOptions': bamboohrSchemaEntry(
+		'goals.listAlignmentOptions',
 	),
-	'goals.getGoalAggregate': bamboohrSchemaEntry('goals.getGoalAggregate'),
-	'goals.getGoalCreationPermission': bamboohrSchemaEntry(
-		'goals.getGoalCreationPermission',
+	'goals.getAggregate': bamboohrSchemaEntry('goals.getAggregate'),
+	'goals.getCreationPermission': bamboohrSchemaEntry(
+		'goals.getCreationPermission',
 	),
-	'goals.getGoalsAggregate': bamboohrSchemaEntry('goals.getGoalsAggregate'),
-	'goals.getGoalsFilters': bamboohrSchemaEntry('goals.getGoalsFilters'),
-	'goals.listGoalComments': bamboohrSchemaEntry('goals.listGoalComments'),
-	'goals.listGoalShareOptions': bamboohrSchemaEntry(
-		'goals.listGoalShareOptions',
+	'goals.getEmployeeAggregate': bamboohrSchemaEntry(
+		'goals.getEmployeeAggregate',
 	),
-	'goals.listGoals': bamboohrSchemaEntry('goals.listGoals'),
-	'goals.reopenGoal': bamboohrSchemaEntry('goals.reopenGoal'),
-	'goals.updateGoalComment': bamboohrSchemaEntry('goals.updateGoalComment'),
-	'goals.updateGoalMilestoneProgress': bamboohrSchemaEntry(
-		'goals.updateGoalMilestoneProgress',
+	'goals.listFilters': bamboohrSchemaEntry('goals.listFilters'),
+	'goals.listComments': bamboohrSchemaEntry('goals.listComments'),
+	'goals.listShareOptions': bamboohrSchemaEntry('goals.listShareOptions'),
+	'goals.list': bamboohrSchemaEntry('goals.list'),
+	'goals.reopen': bamboohrSchemaEntry('goals.reopen'),
+	'goals.updateComment': bamboohrSchemaEntry('goals.updateComment'),
+	'goals.updateMilestoneProgress': bamboohrSchemaEntry(
+		'goals.updateMilestoneProgress',
 	),
-	'goals.updateGoalProgress': bamboohrSchemaEntry('goals.updateGoalProgress'),
-	'goals.updateGoalSharing': bamboohrSchemaEntry('goals.updateGoalSharing'),
-	'holidays.bulkInsertCompanyHolidays': bamboohrSchemaEntry(
-		'holidays.bulkInsertCompanyHolidays',
-	),
-	'holidays.createCompanyHoliday': bamboohrSchemaEntry(
-		'holidays.createCompanyHoliday',
-	),
-	'holidays.deleteCompanyHoliday': bamboohrSchemaEntry(
-		'holidays.deleteCompanyHoliday',
-	),
-	'holidays.getCatalogHoliday': bamboohrSchemaEntry(
-		'holidays.getCatalogHoliday',
-	),
-	'holidays.getCompanyHoliday': bamboohrSchemaEntry(
-		'holidays.getCompanyHoliday',
-	),
-	'holidays.listCatalogHolidays': bamboohrSchemaEntry(
-		'holidays.listCatalogHolidays',
-	),
-	'holidays.listCompanyHolidays': bamboohrSchemaEntry(
-		'holidays.listCompanyHolidays',
-	),
-	'holidays.updateCompanyHoliday': bamboohrSchemaEntry(
-		'holidays.updateCompanyHoliday',
-	),
-	'hours.createOrUpdateTimeTrackingHourRecords': bamboohrSchemaEntry(
-		'hours.createOrUpdateTimeTrackingHourRecords',
-	),
-	'hours.createTimeTrackingHourRecord': bamboohrSchemaEntry(
-		'hours.createTimeTrackingHourRecord',
-	),
-	'hours.deleteTimeTrackingHourRecord': bamboohrSchemaEntry(
-		'hours.deleteTimeTrackingHourRecord',
-	),
-	'hours.getTimeTrackingRecord': bamboohrSchemaEntry(
-		'hours.getTimeTrackingRecord',
-	),
-	'hours.updateTimeTrackingRecord': bamboohrSchemaEntry(
-		'hours.updateTimeTrackingRecord',
-	),
+	'goals.updateProgress': bamboohrSchemaEntry('goals.updateProgress'),
+	'goals.updateSharing': bamboohrSchemaEntry('goals.updateSharing'),
+	'holidays.createMany': bamboohrSchemaEntry('holidays.createMany'),
+	'holidays.create': bamboohrSchemaEntry('holidays.create'),
+	'holidays.delete': bamboohrSchemaEntry('holidays.delete'),
+	'holidays.getCatalogItem': bamboohrSchemaEntry('holidays.getCatalogItem'),
+	'holidays.get': bamboohrSchemaEntry('holidays.get'),
+	'holidays.listCatalog': bamboohrSchemaEntry('holidays.listCatalog'),
+	'holidays.list': bamboohrSchemaEntry('holidays.list'),
+	'holidays.update': bamboohrSchemaEntry('holidays.update'),
+	'hours.upsertMany': bamboohrSchemaEntry('hours.upsertMany'),
+	'hours.create': bamboohrSchemaEntry('hours.create'),
+	'hours.delete': bamboohrSchemaEntry('hours.delete'),
+	'hours.get': bamboohrSchemaEntry('hours.get'),
+	'hours.update': bamboohrSchemaEntry('hours.update'),
 	'mealRestBreaks.assignEmployeesToBreakPolicy': bamboohrSchemaEntry(
 		'mealRestBreaks.assignEmployeesToBreakPolicy',
 	),
@@ -637,10 +567,8 @@ export const bamboohrEndpointSchemas = {
 	'mealRestBreaks.updateBreakPolicy': bamboohrSchemaEntry(
 		'mealRestBreaks.updateBreakPolicy',
 	),
-	'photos.getEmployeePhoto': bamboohrSchemaEntry('photos.getEmployeePhoto'),
-	'photos.uploadEmployeePhoto': bamboohrSchemaEntry(
-		'photos.uploadEmployeePhoto',
-	),
+	'photos.download': bamboohrSchemaEntry('photos.download'),
+	'photos.upload': bamboohrSchemaEntry('photos.upload'),
 	'scheduling.approveShiftClaim': bamboohrSchemaEntry(
 		'scheduling.approveShiftClaim',
 	),
@@ -726,8 +654,8 @@ export const bamboohrEndpointSchemas = {
 	'timeOff.listPolicyAccrualStarts': bamboohrSchemaEntry(
 		'timeOff.listPolicyAccrualStarts',
 	),
-	'timeOff.listPolicyAccrualStartsV11': bamboohrSchemaEntry(
-		'timeOff.listPolicyAccrualStartsV11',
+	'timeOff.updatePolicyAccrualStarts': bamboohrSchemaEntry(
+		'timeOff.updatePolicyAccrualStarts',
 	),
 	'timeOff.listTimeOffPolicies': bamboohrSchemaEntry(
 		'timeOff.listTimeOffPolicies',
@@ -825,11 +753,11 @@ export const bamboohrEndpointSchemas = {
 	'timeTracking.deleteTimeTrackingKiosk': bamboohrSchemaEntry(
 		'timeTracking.deleteTimeTrackingKiosk',
 	),
-	'timeTracking.deleteTimesheetClockEntries': bamboohrSchemaEntry(
-		'timeTracking.deleteTimesheetClockEntries',
+	'timeTracking.deleteManyClockEntries': bamboohrSchemaEntry(
+		'timeTracking.deleteManyClockEntries',
 	),
-	'timeTracking.deleteTimesheetHourEntries': bamboohrSchemaEntry(
-		'timeTracking.deleteTimesheetHourEntries',
+	'timeTracking.deleteManyHourEntries': bamboohrSchemaEntry(
+		'timeTracking.deleteManyHourEntries',
 	),
 	'timeTracking.executeTimeTrackingImport': bamboohrSchemaEntry(
 		'timeTracking.executeTimeTrackingImport',
@@ -948,8 +876,8 @@ export const bamboohrEndpointSchemas = {
 	'training.deleteTrainingType': bamboohrSchemaEntry(
 		'training.deleteTrainingType',
 	),
-	'training.listEmployeeTrainings': bamboohrSchemaEntry(
-		'training.listEmployeeTrainings',
+	'training.listEmployeeRecords': bamboohrSchemaEntry(
+		'training.listEmployeeRecords',
 	),
 	'training.listTrainingCategories': bamboohrSchemaEntry(
 		'training.listTrainingCategories',
@@ -974,22 +902,22 @@ export const bamboohrEndpointSchemas = {
 	'webhooks.listMonitorFields': bamboohrSchemaEntry(
 		'webhooks.listMonitorFields',
 	),
-	'webhooks.listWebhookLogs': bamboohrSchemaEntry('webhooks.listWebhookLogs'),
+	'webhooks.listLogs': bamboohrSchemaEntry('webhooks.listLogs'),
 	'webhooks.update': bamboohrSchemaEntry('webhooks.update'),
 } satisfies RequiredPluginEndpointSchemas<typeof bamboohrEndpointsNested>;
 
 export const bamboohrEndpointMeta = {
-	'accountInformation.getAllCurrencyTypes': {
+	'accountInformation.listCurrencyTypes': {
 		riskLevel: 'read',
 		description:
 			'Returns a JSON array of supported currency catalog entries. Each object includes `id`, `code`, `name`, `symbol` (display symbol), and `symbolPosition`—an integer discriminator: `0` = symbol before the amount (prefix) and `1` = after the amount (postfix), matching the values returned in the JSON body.',
 	},
-	'accountInformation.getCountriesOptions': {
+	'accountInformation.listCountries': {
 		riskLevel: 'read',
 		description:
 			'Returns a JSON array of every country in the catalog, or a single country object when `isoCode` is supplied. Each element has `id` (Country ID), `name` (Country Name), and `isoCode` (ISO 3166-1 alpha-2 code or null when unset). OAuth Scopes: field, meta',
 	},
-	'accountInformation.getStatesByCountryId': {
+	'accountInformation.listStates': {
 		riskLevel: 'read',
 		description:
 			'Returns the list of states or provinces for the specified country, sorted alphabetically by abbreviation (`options[].label`). Each item follows StateProvinceSchema: `label` is the subdivision abbreviation (e.g. "UT"), not the full name; `name` is the full subdivision name; `iso` is the ISO 3166-2 code (e.g. "US-UT"). Use a `countryId` from `GET /api/v1/meta/countries/options` (the `id` field on the row for the country) so it matches the countries list. OAuth Scopes: field',
@@ -1019,27 +947,27 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Create a new job opening. The authenticated caller must have access to ATS settings. Use the Get Company Locations and Get Hiring Leads endpoints to obtain valid IDs for `jobLocation` and `hiringLead`. On success, returns the new job opening ID.',
 	},
-	'applicantTracking.getApplicationDetails': {
+	'applicantTracking.getApplication': {
 		riskLevel: 'read',
 		description:
 			'Get the full details of a single application including applicant info, job details, questions and answers, and status history. The authenticated caller must have access to ATS settings. OAuth Scopes: hiring:applications',
 	},
-	'applicantTracking.getApplications': {
+	'applicantTracking.listApplications': {
 		riskLevel: 'read',
 		description:
 			'Get a list of applications. The authenticated caller must have access to ATS settings. Combine as many different optional parameter filters as you like. OAuth Scopes: hiring:applications',
 	},
-	'applicantTracking.getHiringLeads': {
+	'applicantTracking.listHiringLeads': {
 		riskLevel: 'read',
 		description:
 			'Get the list of employees who can be assigned as a hiring lead when creating a new job opening. The authenticated caller must have access to ATS settings. Use the returned `employeeId` values as the `hiringLead` field when calling the Create Job Opening endpoint.',
 	},
-	'applicantTracking.getJobSummaries': {
+	'applicantTracking.listJobSummaries': {
 		riskLevel: 'read',
 		description:
 			'Get a list of job opening summaries. The authenticated caller must have access to ATS settings. Results can be filtered by status group and sorted by various fields. By default returns all non-deleted job openings. OAuth Scopes: hiring:applications',
 	},
-	'applicantTracking.getStatuses': {
+	'applicantTracking.listStatuses': {
 		riskLevel: 'read',
 		description:
 			'Get a list of applicant statuses configured for the company. The authenticated caller must have access to ATS settings. Returns both system-defined and custom statuses. OAuth Scopes: hiring:applications',
@@ -1069,12 +997,12 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Returns all benefit deduction types available in the system. Each deduction type describes a category of payroll deduction (e.g. 401(k), HSA, Section 125) along with its allowable benefit plan types, default deduction code, and optional sub-types. Some deduction types are grouped under a parent with sub-types (e.g. Pre-Tax groups Health, Dental, etc.); in that case the parent entry has a non-empty `subTypes` array. Requires Benefits Administration permissions. OAuth Scopes: benefit',
 	},
-	'benefits.listCompanyBenefits': {
+	'benefits.listCompanyPlans': {
 		riskLevel: 'read',
 		description:
 			'Returns all active (non-deleted) company benefit plans for the account. Each plan includes summary-level fields such as name, benefit category type, associated vendor and deduction IDs, effective date range, and catch-up eligibility flags. Deleted plans are excluded. To retrieve full detail for a specific plan (including SSO URL, description, and ACA fields), use "Get a company benefit". OAuth Scopes: benefit',
 	},
-	'benefits.listEmployeeBenefits': {
+	'benefits.listEmployeePlans': {
 		riskLevel: 'read',
 		description:
 			"Returns current and scheduled-future benefit enrollment records, grouped by employee. The response is a JSON object with a single `employeeBenefits` array where each entry contains the internal employee ID, the employee's current pay frequency (null when no pay schedule is set), and an `employeeBenefit` array of per-plan records that includes both the current enrollment record and any scheduled future-change records for that plan. Each record includes enrollment status, deduction date range, currency, occurrences-per-year, and the full employee/employer cost-sharing fields. A JSON request body with a `filters` object is required, and the `filters` object must contain at least one of `employeeId`, `companyBenefitId`, or `enrollmentStatusEffectiveDate`. Any combination is accepted. Providing no `filters` object or an empty `filters` object returns a 400 validation error. Filtering by `companyBenefitId` or `enrollmentStatusEffectiveDate` returns enrollments for every accessible employee,",
@@ -1089,7 +1017,7 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Returns benefit enrollment events for all employees and their dependents over the past year, organized by member. Each entry identifies a member (employee or dependent) and lists their per-plan coverage events (eligibility granted, enrolled, or loss of coverage), sorted chronologically. Requires benefit settings access. OAuth Scopes: benefit',
 	},
-	'benefits.listMemberBenefits': {
+	'benefits.listMemberPlans': {
 		riskLevel: 'read',
 		description:
 			'Returns a paginated list of benefit enrollment records for all members (employees and dependents) in the company for a given calendar year. Each record represents one member and includes the plans they held and the date ranges during which they held each enrollment status. Dependents appear alongside their subscribing employee via subscriberId. Use "List Company Benefits" to get valid planId values. OAuth Scopes: benefit',
@@ -1099,7 +1027,7 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Replaces all fields on an existing employee dependent record. The request body must contain the full desired state of the dependent — omitted fields are written as empty or null, not preserved. `employeeId` is required and must reference a valid employee. `relationship` must be a valid relationship type and `gender` must be a valid gender value. `isUsCitizen` and `isStudent` accept "yes" or "no". `state` accepts a state code (e.g. "UT") and `country` accepts an ISO 3166-1 alpha-2 country code (e.g. "US"). `dateOfBirth` must be in YYYY-MM-DD format. SSN and SIN are accepted as plain text and stored encrypted. Accepts both `application/json` and `application/xml` request bodies. The response format mirrors the request `Content-Type` (not the `Accept` header): JSON request bodies receive a JSON response; XML request bodies receive an XML response. A successful update fires an internal dependent-updated event that may trigger downstream benefit enrollment processing. OAuth Scopes: employee',
 	},
-	'calendarEvents.listCalendarEvents': {
+	'calendarEvents.list': {
 		riskLevel: 'read',
 		description:
 			'Lists calendar events (time off, holidays, birthdays, and anniversaries) overlapping the requested date range. Events are sorted by start ascending, then type ascending (ANNIVERSARY, BIRTHDAY, HOLIDAY, TIME_OFF), then id ascending. TIME_OFF events represent approved requests only. Events the caller cannot view are silently omitted. OAuth Scopes: calendar:events',
@@ -1114,53 +1042,53 @@ export const bamboohrEndpointMeta = {
 		description:
 			"Returns table data for employees that have changed since the given timestamp. This is an optimization to avoid downloading all table data for all employees. It operates on an employee-last-changed-timestamp, which means that a change in ANY field in the employee record will cause ALL of that employee's table rows to show up via this API. The response includes the table rows grouped by employee ID with their last-changed timestamps. OAuth Scopes: employee, employee:assets, employee:compensation, employee:custom_fields, employee:custom_fields_encrypted, employee:education, employee:emergency_contacts, employee:job, sensitive_employee:creditcards",
 	},
-	'companyFiles.createCompanyFileCategory': {
+	'companyFiles.createCategory': {
 		riskLevel: 'write',
 		description:
 			'Creates one or more company file categories. Accepts a JSON array of category name strings or an equivalent XML document. An empty payload returns 200 without creating anything. Returns 400 if a name is empty or already exists, 403 if the caller lacks permission or the name is reserved, and 500 on an internal error. OAuth Scopes: company_file.write',
 	},
-	'companyFiles.deleteCompanyFile': {
+	'companyFiles.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Permanently removes a company file and its associated storage. The company must have the Files tool enabled; otherwise the file is treated as not found. Read-only file types (e.g. e-signature templates) are silently skipped. No response body is returned on success. Use "Company Files > List Company Files" to obtain file IDs. OAuth Scopes: company_file.write',
 	},
-	'companyFiles.getCompanyFile': {
+	'companyFiles.download': {
 		riskLevel: 'read',
 		description:
 			"Downloads a company file by its ID. The response body is the raw file content. The `Content-Type` header reflects the file's MIME type and `Content-Disposition` is set to `attachment` with the original filename. Access is permitted if the file or its category is shared with employees, shared directly with the requesting user, or the user has view permission on the file section. OAuth Scopes: company_file",
 	},
-	'companyFiles.listCompanyFiles': {
+	'companyFiles.list': {
 		riskLevel: 'read',
 		description:
 			'Returns all company file categories and the files within each category that the requesting user is permitted to see. The response format is determined by the `Accept` request header: send `application/json` for JSON or omit it (or send `application/xml`) for XML. OAuth Scopes: company_file',
 	},
-	'companyFiles.updateCompanyFile': {
+	'companyFiles.update': {
 		riskLevel: 'write',
 		description:
 			'Updates metadata for an existing company file. Supports renaming the file, moving it to a different category, and toggling employee visibility. Accepts JSON or XML. Only fields included in the request body are updated. OAuth Scopes: company_file.write',
 	},
-	'companyFiles.uploadCompanyFile': {
+	'companyFiles.upload': {
 		riskLevel: 'write',
 		description:
 			'Uploads a file to a company file category. The request must be a `multipart/form-data` POST. On success, a `Location` header is returned with the URL of the newly created file resource. The file must be under 20MB and use a supported extension. Uploading to read-only categories is not permitted. Uploading to implementation categories is not permitted on companies that have completed implementation. OAuth Scopes: company_file.write',
 	},
-	'companyProfile.getCompanyProfileIntegrations': {
+	'companyProfile.listIntegrations': {
 		riskLevel: 'read',
 		description:
 			"Returns the list of integration feature identifiers currently enabled for the company. Each identifier is an uppercase string key (e.g. `BAMBOOHR_PAYROLL`, `TIME_TRACKING`, `E_SIGNATURES`) representing a product feature or integration that has been activated on the account. The list reflects the company's current subscription and configuration. OAuth Scopes: company:details",
 	},
-	'customReports.getReportById': {
+	'customReports.get': {
 		riskLevel: 'read',
 		description:
 			'Executes a saved custom report and returns its data using the report\'s configured fields and filters. The `data` array contains employee record objects whose keys are determined by the fields selected when the report was created — each object is a flat key-value map where keys are field names (e.g. `firstName`, `status`, `hireDate`) and values are strings or `null`. The `aggregations` array is empty unless the report\'s underlying dataset configuration includes aggregation rules. Use "List Reports" to discover available report IDs. Response shape: Each element of `data` is a flat key-value object — field values are top-level keys (e.g. `row["firstName"]`). This differs from `get-data-from-dataset-v2`, where field values are nested under a `fields` key (e.g. `row["fields"]["firstName"]`). The top-level `fields` array lists the report\'s columns in the order the report shows them. Each entry\'s `name` is the key that column uses in every `data` record, and `label` is the column heading the',
 	},
-	'customReports.listReports': {
+	'customReports.list': {
 		riskLevel: 'read',
 		description:
 			'Returns a paginated list of saved custom reports available in the account. Each report entry contains an `id` (integer) and a `name` (string). Pass a report\'s `id` to "Get Report by ID" to execute it and retrieve its data. Results default to page 1 with 500 records per page (maximum 1000). Out-of-range page numbers are clamped to the nearest valid page rather than returning an error. Invalid or zero values for `page` and `page_size` fall back to their defaults. The `pagination` object includes `total_records`, `current_page`, `total_pages`, and nullable `next_page`/`prev_page` links. When there is no next or previous page the corresponding value is `null`. OAuth Scopes: report',
 	},
-	'datasets.getDataFromDataset': {
+	'datasets.query': {
 		riskLevel: 'read',
 		description:
 			"Queries the named dataset and returns the matching rows. The response is a JSON object with `data` (an array of row objects, each wrapping its values under a `fields` object whose keys match the requested field names), `links` (pagination navigation URLs; `prev` and/or `next`, omitted at boundaries), and `meta` (with `page`, `pageSize`, `totalPages`, `totalItems`). Use this for tabular reporting, custom field selection across many employees, and OData-style filtering against the full dataset field catalog. For multiple employees, use List Employees (`list-employees`). For the full set of fields on a single employee, use Get Employee (`get-employee`). Dataset access itself requires elevated permissions, so a caller without them receives `403` here regardless of which fields are requested. For information published in a coworker's company directory entry, such as job title, department, location, work contact details, or who they report to, use Get Employees Directory (`get-employees-dire",
@@ -1170,69 +1098,69 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Returns the allowed values for one or more fields in a dataset, for use as filter values when querying data via "Get Data from Dataset (v2)". Pass field names in the `fields` array of the request body; the response is an object keyed by field name, where each value is an array of `{id, value}` option objects. Optionally supply `filters` to narrow the returned options (e.g. only options that exist for active employees) and `dependentFields` when one field\'s options depend on another field\'s selected value. Use "Get Fields from Dataset (v1.2)" to discover valid field names for a dataset. Use this endpoint when you already have dataset field names from `get-fields-from-dataset-v1_2` and need valid filter/display options for those specific dataset fields. It is dataset-scoped: field names must be dataset field name values such as `jobInformationDepartment`, not account list aliases such as `department`. Note: Compared to "Get Field Options (v1)", error responses (`400`, `403`) use RFC 7807',
 	},
-	'datasets.getFieldsFromDataset': {
+	'datasets.listFields': {
 		riskLevel: 'read',
 		description:
 			'Returns a paginated list of field descriptors for the specified dataset. Each field includes its machine-readable `name`, human-readable `label`, parent section type and name, and `entityName`. Use the returned field `name` values in the `fields` array when querying data via "Get Data from Dataset (v2)". Use "List Datasets (v1.2)" to discover valid `datasetName` values. Pagination defaults to page 1 with 500 fields per page (maximum 1000). Out-of-range page numbers are clamped to the nearest valid page. Some datasets, especially `employee`, may return hundreds of fields. This endpoint does not support filtering by parent/entity/type; retrieve all pages and group client-side. The `employee` dataset field names are fully qualified with their section prefix and differ from the field names used by `list-employees` and `get-employee`. Do not assume a field name from one endpoint works in the other. For fields whose type is `list`, `multilist`, or another option-backed type, the field `id` c',
 	},
-	'datasets.listDatasets': {
+	'datasets.list': {
 		riskLevel: 'read',
 		description:
 			'Returns the catalog of datasets available for querying via the Datasets API. Each entry includes a machine-readable `name` (used as the `datasetName` path parameter in "Get Fields from Dataset (v1.2)" and "Get Data from Dataset (v2)") and a human-readable `label`. Use this endpoint to discover which datasets the current account has access to before building queries. Datasets are queryable reporting datasets for the Datasets API. They are not the same as saved custom reports (`list-reports`), employee tabular table aliases (`list-tabular-fields`), or account list-field definitions (`list-list-fields`). Note: Compared to "List Datasets (v1)", this version returns RFC 7807 `application/problem+json` error responses and includes an `X-Request-ID` correlation header. OAuth Scopes: report',
 	},
-	'employeeFiles.createEmployeeFileCategory': {
+	'employeeFiles.createCategory': {
 		riskLevel: 'write',
 		description:
 			'Creates one or more employee file categories (not company file categories). The request body is a JSON array of category name strings or an equivalent XML document with `<category>` elements. Each name must be non-empty and unique among existing employee file categories. An empty array returns 200 without creating anything. On success, returns 201 with no body. The admin user group is automatically granted edit permission on each new category. OAuth Scopes: employee:file.write',
 	},
-	'employeeFiles.deleteEmployeeFile': {
+	'employeeFiles.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			"Permanently deletes an employee file. This action cannot be undone and removes the file from storage. The special employee ID of 0 resolves to the employee associated with the authenticated caller. Returns 200 even if the file was already deleted (idempotent). Returns 403 if the caller lacks permission or the file belongs to a BambooPayroll-managed section. Returns 404 if the file does not exist for the specified employee or the Files tool is not enabled for the company. Use 'List Employee Files' to obtain file IDs. OAuth Scopes: employee:file.write",
 	},
-	'employeeFiles.getEmployeeFile': {
+	'employeeFiles.download': {
 		riskLevel: 'read',
 		description:
 			'Downloads the binary content of an employee file as an attachment. The response Content-Type header reflects the file\'s stored MIME type (e.g. application/pdf) and includes a Content-Disposition header with the original filename. The special employee ID of 0 resolves to the employee associated with the authenticated caller. Use "List Employee Files" to discover file IDs and their categories for a given employee. Archived or soft-deleted files are excluded and return 404. OAuth Scopes: employee:file',
 	},
-	'employeeFiles.listEmployeeFiles': {
+	'employeeFiles.list': {
 		riskLevel: 'read',
 		description:
 			"Lists the file categories and files visible to the caller for the specified employee. This is a metadata listing (names, sizes, permissions); to download a file's content use `get-employee-file`. The response format is controlled by the Accept header: send `application/json` for JSON or omit/send anything else for XML. Only categories and files the caller is permitted to see are included; employees viewing their own profile also see files shared with them. Returns 404 when the employee has no accessible categories. OAuth Scopes: employee:file",
 	},
-	'employeeFiles.updateEmployeeFile': {
+	'employeeFiles.update': {
 		riskLevel: 'write',
 		description:
 			"Updates metadata for an existing employee file. Supports renaming the file, moving it to a different category, and toggling employee visibility. Accepts JSON or XML; only fields present in the request body are updated. An empty XML document no-ops successfully, while an empty JSON body returns 400. The `categoryId` field is silently ignored when the caller authenticated as the file creator but lacks full file permissions. Moving a file to a new category requires view/edit access to both the current and target category. Returns 403 if the file belongs to a read-only file section. Use 'List Employee Files' to obtain file IDs and category IDs. OAuth Scopes: employee:file.write",
 	},
-	'employeeFiles.uploadEmployeeFile': {
+	'employeeFiles.upload': {
 		riskLevel: 'write',
 		description:
 			"Uploads a file to an employee's file section. The request must be a `multipart/form-data` POST. On success, a `Location` header is returned with the URL of the newly created file resource. The file must be under 20MB and use a supported extension. Pass `0` as the employee ID to use the employee associated with the authenticated caller. Employees may upload to their own folder if the company has employee document uploads enabled. OAuth Scopes: employee:file.write",
 	},
-	'employeeTables.createTableRow': {
+	'employeeTables.createRow': {
 		riskLevel: 'destructive',
 		description:
 			'Add a new row to the specified employee table using the v1.1 table-row creation endpoint. Submit the new row in JSON or XML. This version is largely compatible with v1 and supports the same tabular employee data use cases. OAuth Scopes: employee.write, employee:assets.write, employee:compensation.write, employee:custom_fields.write, employee:custom_fields_encrypted.write, employee:education.write, employee:emergency_contacts.write, employee:job.write, sensitive_employee:creditcards.write',
 	},
-	'employeeTables.deleteEmployeeTableRow': {
+	'employeeTables.deleteRow': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			"Deletes a specific row from an employee's tabular data. The table name identifies which tabular dataset to target (e.g., jobInfo, compensation, customTabularField). Returns `success: true` if the row was deleted, or `success: false` with an error message if the row was not found or could not be deleted. Deletion will fail with a 409 if the row has pending approval changes or is refused by a table's delete validation rule, or a 412 if the row is tied to an active pay schedule. Per-table field schemas are available as named OpenAPI components (e.g., `JobInfoTableRowRequest`, `CompensationTableRowRequest`). See the components/schemas section of this spec for the full list. OAuth Scopes: employee.write, employee:assets.write, employee:compensation.write, employee:custom_fields.write, employee:custom_fields_encrypted.write, employee:education.write, employee:emergency_contacts.write, employee:job.write, sensitive_employee:creditcards.write",
 	},
-	'employeeTables.getEmployeeTableData': {
+	'employeeTables.listRows': {
 		riskLevel: 'read',
 		description:
 			'Returns all rows for a given employee and table combination. The result is not sorted in any particular order. Each row contains the fields defined for that table, subject to field-level permission checks. Fields the caller does not have access to are omitted from the response. OAuth Scopes: employee, employee:assets, employee:compensation, employee:custom_fields, employee:custom_fields_encrypted, employee:education, employee:emergency_contacts, employee:job, employee:job.write, sensitive_employee:creditcards',
 	},
-	'employeeTables.updateTableRow': {
+	'employeeTables.updateRow': {
 		riskLevel: 'destructive',
 		description:
 			'Update an existing row in the specified employee table using the v1.1 table-row update endpoint. Submit the field changes in JSON or XML. This version is largely compatible with v1 and is intended for the same tabular employee data use cases. OAuth Scopes: employee.write, employee:assets.write, employee:compensation.write, employee:custom_fields.write, employee:custom_fields_encrypted.write, employee:education.write, employee:emergency_contacts.write, employee:job.write, sensitive_employee:creditcards.write',
 	},
-	'employees.billedStandardContractorIds': {
+	'employees.listBilledStandardContractorIds': {
 		riskLevel: 'read',
 		description:
 			"Returns a cursor-paginated list of employee ids who are billed standard contractors: Bamboo's seeded Contractor status, or the official Contractor employment type, at a company with the contractor product. Only ids the caller can see are included. Pagination matches List Employees (`page[limit]`, `page[after]`, `page[before]`). Returns an empty list when CONTRACTOR_PRODUCT is off, the company does not have the contractor tool, or none of the visible employees are billed contractors. OAuth Scopes: employee, employee:job",
@@ -1252,7 +1180,7 @@ export const bamboohrEndpointMeta = {
 		description:
 			"Returns basic profile information for the company, including its legal name, display name, primary address, contact phone number, BambooHR subdomain, and configured timezone. For companies using BambooHR Payroll, the legal name and address are sourced from the active payroll client metadata; for all other companies, the data comes from the company's account settings. This information is treated as non-sensitive, publicly-derivable business information (comparable to what's on public business registries or a paycheck) and is available to any authenticated caller holding the company:info scope, regardless of admin status. OAuth Scopes: company:info",
 	},
-	'employees.getEmployeesDirectory': {
+	'employees.listDirectory': {
 		riskLevel: 'read',
 		description:
 			"Returns the company's published employee directory: a fieldset definition plus an array of employee records whose keys match the field ids. **When to use this endpoint.** Use it for basic, non-sensitive information about coworkers who appear in the company's published directory, especially coworkers the caller does not manage. For the authenticated caller's own record, use **Get Employee** (`get-employee`) with the id `0` instead. It answers questions such as who a coworker is, their job title, department, division, or location, how to reach them at work, and who they report to. When the company shares its full directory, every record includes `supervisor`, which makes this the most direct way to answer org chart and reporting structure questions such as who reports to a given manager. Do not assume that field is present: always read the `fields` array in the response to see what a given company actually exposes, because a company that shares only its org chart returns a reduced fields",
@@ -1287,160 +1215,160 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Create, update, or archive options for a list field. To update an existing option, specify its `id`. To create a new option, omit `id`. To archive an option, set `archived` to `yes` — the option is soft-deleted and will continue to appear in GET responses for historical data integrity. To reactivate an archived option, set `archived` to `no`. The `archivedDate` field is server-set when an option is first archived and is not cleared if the option is later reactivated. Options on list fields with `manageable: no` cannot be modified and will return a 405. OAuth Scopes: field.write',
 	},
-	'goals.closeGoal': {
+	'goals.close': {
 		riskLevel: 'write',
 		description:
 			"Closes a goal, moving it to the closed status. An optional comment may be included in the request body to record a note at closing time. Returns the updated goal object. Validate the result using the returned `status`, `percentComplete`, and `completionDate` fields; do not rely solely on `lastChangedDateTime` as the confirmation timestamp, because it may not match the HTTP response time or may reflect BambooHR's internal timezone/update semantics. Note: Cascading goals with visible children cannot be closed. OAuth Scopes: goal.write",
 	},
-	'goals.createGoal': {
+	'goals.create': {
 		riskLevel: 'write',
 		description:
 			'Create a new goal for an employee. To create a simple goal without milestones, omit the `milestones` field; the goal\'s progress can then be changed with `update-goal-progress`. To create a milestone-based goal, provide `milestones` as a non-empty array of `{ "title": string }` objects; the goal\'s percent complete is then derived from milestone completion and should be changed via `update-goal-milestone-progress`. Sending `milestones: null` is treated as omitted (creates a simple goal). OAuth Scopes: goal.write',
 	},
-	'goals.createGoalComment': {
+	'goals.createComment': {
 		riskLevel: 'write',
 		description:
 			'Creates a new comment on a goal. The goal must belong to the specified employee. Returns the newly created comment object including its assigned ID. OAuth Scopes: goal.write',
 	},
-	'goals.deleteGoal': {
+	'goals.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Permanently deletes a goal for an employee. The goal must belong to the specified employee. Returns 204 with no response body on success. For natural-language requests that identify a goal by title or partial title, first call `list-goals` with `filter=status-all` and resolve exactly one matching goal. Do not delete if there are multiple matches or no match; ask for clarification or report that the goal was not found. OAuth Scopes: goal.write',
 	},
-	'goals.deleteGoalComment': {
+	'goals.deleteComment': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			"Deletes a goal comment. The comment must belong to the specified goal, and the goal must belong to the specified employee. Returns 204 with no response body on success. If the user does not provide a comment ID, first call `list-goal-comments` and select a single deletable comment (`canDelete` is true) matching the user's description. If multiple comments match or none are deletable, do not delete; ask for clarification. OAuth Scopes: goal.write",
 	},
-	'goals.getAlignableGoalOptions': {
+	'goals.listAlignmentOptions': {
 		riskLevel: 'read',
 		description:
 			'Returns goals that can be used as alignment targets. When a `goalId` query parameter is provided, the currently aligned goal is included in the results even if it would otherwise be excluded. When `goalId` is omitted, returns alignment options for the authenticated caller. This endpoint is permission-sensitive: the caller may be able to view a goal through `list-goals` or `get-goal-aggregate` but still receive 403 here if they lack permission to view alignment options for the selected goal. Treat 403 as "alignment options are permission-restricted," not as proof that the goal ID is invalid. OAuth Scopes: goal',
 	},
-	'goals.getGoalAggregate': {
+	'goals.getAggregate': {
 		riskLevel: 'read',
 		description:
 			'Returns a single goal with its comments, alignment options, and a list of all persons who are either shared on the goal or have commented on it. Useful for rendering a full goal detail view in a single request. OAuth Scopes: goal',
 	},
-	'goals.getGoalCreationPermission': {
+	'goals.getCreationPermission': {
 		riskLevel: 'read',
 		description:
 			'Determine if the authenticated caller has permission to create a goal for this employee. OAuth Scopes: goal',
 	},
-	'goals.getGoalsAggregate': {
+	'goals.getEmployeeAggregate': {
 		riskLevel: 'read',
 		description:
 			'Provides a goals dashboard for an employee: goals matching the selected filter, status filter counts/actions, comment counts, and people shared with or commenting on those goals. This v1.2 endpoint includes milestone-based goals in the returned goal list. Use the optional `filter` query parameter to control which statuses are included; use `status-all` when the user asks for a complete dashboard across active, completed, and closed goals. Note: Compared to "Get Goals Aggregate (v1.1)", this version returns goals that contain milestones. OAuth Scopes: goal',
 	},
-	'goals.getGoalsFilters': {
+	'goals.listFilters': {
 		riskLevel: 'read',
 		description:
 			'Get the number of goals per status for an employee, including goals with milestones. Note: Compared to "Get Goal Filters (v1.1)", this version returns goals with milestones. OAuth Scopes: goal',
 	},
-	'goals.listGoalComments': {
+	'goals.listComments': {
 		riskLevel: 'read',
 		description:
 			'Returns comments for a goal, including each comment\'s ID, author, text, creation time, and edit/delete permissions. Use this endpoint before updating or deleting a comment when the user identifies a comment by text or says "my comment" rather than providing a comment ID. OAuth Scopes: goal',
 	},
-	'goals.listGoalShareOptions': {
+	'goals.listShareOptions': {
 		riskLevel: 'read',
 		description:
 			"Provides a list of employees with whom the specified employee\\'s goals may be shared. OAuth Scopes: goal",
 	},
-	'goals.listGoals': {
+	'goals.list': {
 		riskLevel: 'read',
 		description:
 			'Returns goals for an employee. Use this endpoint to locate goals by title before updating, commenting on, closing, reopening, or deleting them. Use `filter=status-inProgress` when the user asks for current/active goals, `filter=status-completed` for completed goals, `filter=status-closed` for closed goals, and `filter=status-all` when the user says "all goals", "including closed", or you are resolving a goal by title for a write operation where the status is unknown. If no filter is provided, closed goals are excluded. Results are capped at 50 goals; if a title lookup is ambiguous or absent, do not update or delete a different goal. OAuth Scopes: goal',
 	},
-	'goals.reopenGoal': {
+	'goals.reopen': {
 		riskLevel: 'write',
 		description:
 			"Reopens a closed goal, returning it to the in-progress status. Returns the updated goal object. Validate the result using the returned `status` and `percentComplete` fields; do not rely solely on `lastChangedDateTime` as the confirmation timestamp, because it may not match the HTTP response time or may reflect BambooHR's internal timezone/update semantics. OAuth Scopes: goal.write",
 	},
-	'goals.updateGoalComment': {
+	'goals.updateComment': {
 		riskLevel: 'write',
 		description:
 			"Updates the text of an existing goal comment. The comment must belong to the specified goal, and the goal must belong to the specified employee. Returns the updated comment object. If the user does not provide a comment ID, first call `list-goal-comments` and select a single editable comment (`canEdit` is true) matching the user's description. If multiple comments match or none are editable, do not update; ask for clarification. OAuth Scopes: goal.write",
 	},
-	'goals.updateGoalMilestoneProgress': {
+	'goals.updateMilestoneProgress': {
 		riskLevel: 'write',
 		description:
 			"Update the progress of a milestone in a goal. Validate the result using returned domain fields such as the milestone's `completedDateTime`, plus the goal's `status` and `percentComplete`; do not rely solely on `lastChangedDateTime` as the confirmation timestamp, because it may not match the HTTP response time or may reflect BambooHR's internal timezone/update semantics. OAuth Scopes: goal.write",
 	},
-	'goals.updateGoalProgress': {
+	'goals.updateProgress': {
 		riskLevel: 'write',
 		description:
 			'Update the progress percentage of a simple, non-milestone goal. Do not use this endpoint for goals that contain milestones; BambooHR derives percent complete for milestone-based goals from milestone completion and will reject manual percent updates with a 400 response (`UPDATE_GOAL_WITH_MILESTONE_PROGRESS_ERROR`). For milestone-based goals, use `update-goal-milestone-progress` to mark individual milestones complete or incomplete. OAuth Scopes: goal.write',
 	},
-	'goals.updateGoalSharing': {
+	'goals.updateSharing': {
 		riskLevel: 'write',
 		description:
 			"Replaces the full list of employees this goal is shared with. The provided `sharedWithEmployeeIds` array must include the goal owner's internal employee ID. Returns the updated goal object. OAuth Scopes: goal.write",
 	},
-	'holidays.bulkInsertCompanyHolidays': {
+	'holidays.createMany': {
 		riskLevel: 'write',
 		description:
 			'Creates multiple company holidays in one synchronous call. Each record follows the single-create semantics: it may be fully-specified or carry a globalHolidayUuid that seeds name, dates, and countries from the global catalog entry (mix-and-match within the same request). Records are processed in request order. OAuth Scopes: holidays.write',
 	},
-	'holidays.createCompanyHoliday': {
+	'holidays.create': {
 		riskLevel: 'write',
 		description:
 			'Creates a company holiday. The body may be fully-specified or carry a globalHolidayUuid that seeds name, dates, and countries from the global catalog entry; partner-supplied values override the catalog defaults. OAuth Scopes: holidays.write',
 	},
-	'holidays.deleteCompanyHoliday': {
+	'holidays.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Soft-deletes a company holiday and removes its audience, pay, and country sub-rows. Idempotent: deleting a missing or already-deleted holiday also returns 204. OAuth Scopes: holidays.write',
 	},
-	'holidays.getCatalogHoliday': {
+	'holidays.getCatalogItem': {
 		riskLevel: 'read',
 		description:
 			'Gets a global holiday catalog entry by UUID. OAuth Scopes: holidays',
 	},
-	'holidays.getCompanyHoliday': {
+	'holidays.get': {
 		riskLevel: 'read',
 		description: 'Gets a company holiday by ID. OAuth Scopes: holidays',
 	},
-	'holidays.listCatalogHolidays': {
+	'holidays.listCatalog': {
 		riskLevel: 'read',
 		description:
 			'Lists entries in the global holiday catalog. The catalog is read-only system reference data; use the returned uuid values to seed company holidays. OAuth Scopes: holidays',
 	},
-	'holidays.listCompanyHolidays': {
+	'holidays.list': {
 		riskLevel: 'read',
 		description:
 			'Returns a paginated list of active company holidays. Soft-deleted holidays are never returned. Supports OData filtering via `filter`, sorting via `orderBy`, field projection via `select`, and page-based pagination. OAuth Scopes: holidays',
 	},
-	'holidays.updateCompanyHoliday': {
+	'holidays.update': {
 		riskLevel: 'write',
 		description:
 			'Updates a company holiday with a JSON Merge Patch (RFC 7396) document. Only the fields present in the patch change; countryCodes, audience, and holidayPay replace their stored blocks wholesale when supplied. Send null for endDate to revert to a single-day holiday and null for holidayPay to clear the pay treatment. globalHolidayUuid is read-only and rejected if present. OAuth Scopes: holidays.write',
 	},
-	'hours.createOrUpdateTimeTrackingHourRecords': {
+	'hours.upsertMany': {
 		riskLevel: 'write',
 		description:
 			"Bulk add/edit hour records. The endpoint can return HTTP 201 even when individual items fail validation; inspect each item's `success` flag and per-item `response.message` for partial failures. OAuth Scopes: time_tracking.write",
 	},
-	'hours.createTimeTrackingHourRecord': {
+	'hours.create': {
 		riskLevel: 'write',
 		description:
 			'Adds a single hour record. Use this endpoint when creating one record at a time. For bulk imports, use create-or-update-time-tracking-hour-records. OAuth Scopes: time_tracking.write',
 	},
-	'hours.deleteTimeTrackingHourRecord': {
+	'hours.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Deletes an hour record by `timeTrackingId` (`id` path parameter). This removes all stored revisions associated with that logical time tracking record. Not-found and invalid-id cases are currently returned as a 400 invalid-argument response for backward compatibility. OAuth Scopes: time_tracking.write',
 	},
-	'hours.getTimeTrackingRecord': {
+	'hours.get': {
 		riskLevel: 'read',
 		description:
 			'Retrieves a single time tracking hour record by its ID. Returns the full record details including hours, date, employee, project, task, and shift differential information. The `project` and `shiftDifferential` fields are null when not applicable. For historical compatibility, missing records may surface as an empty/null payload rather than a strict not-found response. OAuth Scopes: time_tracking',
 	},
-	'hours.updateTimeTrackingRecord': {
+	'hours.update': {
 		riskLevel: 'write',
 		description:
 			'Edits an existing hour record by `timeTrackingId`. OAuth Scopes: time_tracking.write',
@@ -1547,12 +1475,12 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Partially updates a break policy identified by its UUID. Only fields provided in the request body are updated. Returns the updated break policy on success. OAuth Scopes: time_tracking:breaks.write',
 	},
-	'photos.getEmployeePhoto': {
+	'photos.download': {
 		riskLevel: 'read',
 		description:
 			"Returns an employee photo at the requested size. Available sizes are: `original` (full resolution), `large` (340×340), `medium` (170×170), `small` (150×150), `xs` (50×50), and `tiny` (20×20). The response shape is selected via standard HTTP content negotiation. By default the body is the stored image bytes and the `Content-Type` response header matches the body (`image/jpeg`, `image/png`, `image/bmp`, `image/gif`, or `image/tiff`). When the caller sends `Accept: application/json`, the body is a JSON object `{ mimeType, fileBase64 }` with the same image bytes base64-encoded. The JSON variant is not recommended for AI connector use, since the base64 payload is too large for an AI model to consume reliably as text input. For AI connectors that need to display or reference a photo, use the `photoUrl` field returned by `list-employees` instead. It is a time-limited signed URL that avoids transferring image bytes through the AI model's context. A 404 response covers three distinct cases: (1)",
 	},
-	'photos.uploadEmployeePhoto': {
+	'photos.upload': {
 		riskLevel: 'write',
 		description:
 			'Uploads a new photo for an employee. Accepts a `multipart/form-data` POST with a `file` field carrying raw binary image bytes (typical browser and SDK usage). An `application/json` POST with a `fileBase64` property is also accepted, but it is not recommended for AI connector use. The base64 payload is too large for an AI model to produce reliably in a single tool call. Supported formats: JPEG, PNG, BMP, GIF. Other formats (HEIC, SVG, AVIF, WebP) are rejected with 415. TIFF is accepted by the format gate but some variants may fail downstream. The image must be square within 1 pixel and at least 150×150 pixels. This endpoint does not perform cropping, so if your source image is not square, you must crop it before uploading. Photo upload through this endpoint is not a viable AI connector workflow. For interactive cropping or any AI-initiated photo change, redirect the user to the BambooHR web UI. Maximum file size is 20MB (applies to the decoded bytes for the JSON variant). The photo repl',
@@ -1756,7 +1684,7 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Returns the time off policies currently assigned to a specific employee, as a list of `{timeOffPolicyId, timeOffTypeId, accrualStartDate}` records. Use this to find which policy governs each time off type for this employee and when their accruals began. This is the per-employee assignment view; use `list-time-off-policies` for the company-wide policy catalog. Includes all policy types (accruing, manual, and unlimited); the v1 form of this endpoint excluded manual and unlimited types — v1.1 includes them. OAuth Scopes: time_off',
 	},
-	'timeOff.listPolicyAccrualStartsV11': {
+	'timeOff.updatePolicyAccrualStarts': {
 		riskLevel: 'read',
 		description:
 			'Assigns time off policies to an employee with accruals starting on the specified date. On success, returns the current list of assigned policies including manual and unlimited policy types. OAuth Scopes: time_off.write',
@@ -1950,12 +1878,12 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Soft-deletes a time tracking kiosk. Deletion is idempotent (REST API Standard 3.3): a 204 is returned whether or not the kiosk currently exists, so deleting a missing or already-deleted kiosk also returns 204. Once deleted, a kiosk is absent from List Kiosks and returns 404 on Get Kiosk. OAuth Scopes: time_tracking:kiosks.write',
 	},
-	'timeTracking.deleteTimesheetClockEntries': {
+	'timeTracking.deleteManyClockEntries': {
 		riskLevel: 'destructive',
 		description:
 			'Deletes one or more timesheet clock entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write',
 	},
-	'timeTracking.deleteTimesheetHourEntries': {
+	'timeTracking.deleteManyHourEntries': {
 		riskLevel: 'destructive',
 		description:
 			'Deletes one or more timesheet hour entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write',
@@ -2178,7 +2106,7 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Delete an existing training type. The authenticated caller must have access to training settings. Deleting a training type will only be successful if all employee trainings for this type have been removed prior to this request. OAuth Scopes: training.write',
 	},
-	'training.listEmployeeTrainings': {
+	'training.listEmployeeRecords': {
 		riskLevel: 'read',
 		description:
 			"Returns all training records for the specified employee as an object keyed by training record ID. Use the optional 'type' query parameter to filter by training type ID. Fields such as instructor, credits, hours, and cost are only included when enabled in the company's training settings. The authenticated caller must have permission to view the employee. OAuth Scopes: training",
@@ -2209,7 +2137,7 @@ export const bamboohrEndpointMeta = {
 			'Updates an existing training type. Only provided fields are updated. To remove a category, pass an empty string or null for the category field. Returns 405 when the training type cannot be modified. The authenticated caller must have access to training settings. OAuth Scopes: training.write',
 	},
 	'webhooks.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Creates a new webhook for the authenticated user. The webhook will fire when the specified events occur or when any of the monitored fields change. The `monitorFields` array is required when `events` includes `employee.updated` or `employee_with_fields.updated`. If `events` is omitted, it defaults to `['employee_with_fields.updated', 'employee_with_fields.deleted', 'employee_with_fields.created']`, which means `monitorFields` is required by default. The `format` field is required. The response includes a `privateKey` that should be used to verify the authenticity of incoming webhook payloads via HMAC-SHA256. This key is only returned at creation time and cannot be retrieved again. For more details refer to the [webhooks documentation](https://documentation.bamboohr.com/docs/webhooks), including guides for [event-based](https://documentation.bamboohr.com/docs/event-based-webhooks) and [field-based](https://documentation.bamboohr.com/docs/field-based-webhooks) webhooks. For details on th",
 	},
@@ -2239,7 +2167,7 @@ export const bamboohrEndpointMeta = {
 		description:
 			'Returns the list of employee fields that can be monitored by a webhook. Monitor fields are only applicable to webhooks that use update events (`employee.updated` or `employee_with_fields.updated`). Use the field IDs or aliases from this response in the `monitorFields` array when creating or updating a webhook via Create Webhook or Update Webhook. OAuth Scopes: webhooks',
 	},
-	'webhooks.listWebhookLogs': {
+	'webhooks.listLogs': {
 		riskLevel: 'read',
 		description:
 			'Returns an array of recent delivery log entries for a webhook. Use List Webhooks to find webhook IDs. Logs cover the last 14 days and are limited to 200 entries. The `lastAttempted` and `lastSuccess` fields are usually UTC datetimes in `YYYY-MM-DD HH:MM:SS` format, but may instead contain status strings such as `Webhook Not Found`. Returns an empty array if no deliveries have occurred in the lookback window. **Rate limiting:** This endpoint is rate-limited. When the rate limit is exceeded the server still returns HTTP 200, but the body is `{"error":{"code":429,"message":"Over rate limit, please try again in 60 seconds"}}` instead of the log array. Callers should check for this shape before processing the response as a log list. OAuth Scopes: webhooks',

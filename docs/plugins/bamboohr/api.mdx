@@ -10,51 +10,16 @@ description: "API reference for the BambooHR plugin in Corsair: every `bamboohr.
 
 ## Account Information
 
-### getAllCurrencyTypes
+### listCountries
 
-`accountInformation.getAllCurrencyTypes`
-
-Returns a JSON array of supported currency catalog entries. Each object includes `id`, `code`, `name`, `symbol` (display symbol), and `symbolPosition`—an integer discriminator: `0` = symbol before the amount (prefix) and `1` = after the amount (postfix), matching the values returned in the JSON body.
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.accountInformation.getAllCurrencyTypes({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id?: number | null,
-  code?: string | null,
-  name?: string | null,
-  symbol?: string | null,
-  symbolPosition?: number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### getCountriesOptions
-
-`accountInformation.getCountriesOptions`
+`accountInformation.listCountries`
 
 Returns a JSON array of every country in the catalog, or a single country object when `isoCode` is supplied. Each element has `id` (Country ID), `name` (Country Name), and `isoCode` (ISO 3166-1 alpha-2 code or null when unset). OAuth Scopes: field, meta
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.accountInformation.getCountriesOptions({});
+await corsair.bamboohr.api.accountInformation.listCountries({});
 ```
 
 **Input**
@@ -87,16 +52,51 @@ await corsair.bamboohr.api.accountInformation.getCountriesOptions({});
 
 ---
 
-### getStatesByCountryId
+### listCurrencyTypes
 
-`accountInformation.getStatesByCountryId`
+`accountInformation.listCurrencyTypes`
+
+Returns a JSON array of supported currency catalog entries. Each object includes `id`, `code`, `name`, `symbol` (display symbol), and `symbolPosition`—an integer discriminator: `0` = symbol before the amount (prefix) and `1` = after the amount (postfix), matching the values returned in the JSON body.
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.accountInformation.listCurrencyTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: number | null,
+  code?: string | null,
+  name?: string | null,
+  symbol?: string | null,
+  symbolPosition?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listStates
+
+`accountInformation.listStates`
 
 Returns the list of states or provinces for the specified country, sorted alphabetically by abbreviation (`options[].label`). Each item follows StateProvinceSchema: `label` is the subdivision abbreviation (e.g. "UT"), not the full name; `name` is the full subdivision name; `iso` is the ISO 3166-2 code (e.g. "US-UT"). Use a `countryId` from `GET /api/v1/meta/countries/options` (the `id` field on the row for the country) so it matches the countries list. OAuth Scopes: field
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.accountInformation.getStatesByCountryId({ countryId: 1 });
+await corsair.bamboohr.api.accountInformation.listStates({ countryId: 1 });
 ```
 
 **Input**
@@ -260,7 +260,7 @@ Add a comment to a job application in Applicant Tracking. Use this only for job 
 **Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.applicantTracking.createApplicationComment({ applicationId: 'example', comment: 'example' });
+await corsair.bamboohr.api.applicantTracking.createApplicationComment({ applicationId: '4312', comment: 'Approved for the afternoon shift.' });
 ```
 
 **Input**
@@ -293,7 +293,7 @@ Create a new candidate application for a job opening. The authenticated caller m
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.applicantTracking.createCandidate({ firstName: 'example', jobId: 1, lastName: 'example' });
+await corsair.bamboohr.api.applicantTracking.createCandidate({ firstName: 'Taylor', jobId: 1, lastName: 'Jordan' });
 ```
 
 **Input**
@@ -377,11 +377,11 @@ Create a new job opening. The authenticated caller must have access to ATS setti
 
 ```ts
 await corsair.bamboohr.api.applicantTracking.createJobOpening({
-	employmentType: 'example',
+	employmentType: 'Full-Time',
 	hiringLead: 1,
-	jobDescription: 'example',
+	jobDescription: 'Build and maintain the payroll integration.',
 	jobStatus: 'Draft',
-	postingTitle: 'example',
+	postingTitle: 'Software Engineer',
 });
 ```
 
@@ -425,16 +425,16 @@ await corsair.bamboohr.api.applicantTracking.createJobOpening({
 
 ---
 
-### getApplicationDetails
+### getApplication
 
-`applicantTracking.getApplicationDetails`
+`applicantTracking.getApplication`
 
 Get the full details of a single application including applicant info, job details, questions and answers, and status history. The authenticated caller must have access to ATS settings. OAuth Scopes: hiring:applications
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.applicantTracking.getApplicationDetails({ applicationId: 'example' });
+await corsair.bamboohr.api.applicantTracking.getApplication({ applicationId: '4312' });
 ```
 
 **Input**
@@ -576,16 +576,16 @@ await corsair.bamboohr.api.applicantTracking.getApplicationDetails({ application
 
 ---
 
-### getApplications
+### listApplications
 
-`applicantTracking.getApplications`
+`applicantTracking.listApplications`
 
 Get a list of applications. The authenticated caller must have access to ATS settings. Combine as many different optional parameter filters as you like. OAuth Scopes: hiring:applications
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.applicantTracking.getApplications({});
+await corsair.bamboohr.api.applicantTracking.listApplications({});
 ```
 
 **Input**
@@ -648,16 +648,16 @@ await corsair.bamboohr.api.applicantTracking.getApplications({});
 
 ---
 
-### getHiringLeads
+### listHiringLeads
 
-`applicantTracking.getHiringLeads`
+`applicantTracking.listHiringLeads`
 
 Get the list of employees who can be assigned as a hiring lead when creating a new job opening. The authenticated caller must have access to ATS settings. Use the returned `employeeId` values as the `hiringLead` field when calling the Create Job Opening endpoint.
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.applicantTracking.getHiringLeads({});
+await corsair.bamboohr.api.applicantTracking.listHiringLeads({});
 ```
 
 **Input:** _empty object_
@@ -680,16 +680,16 @@ await corsair.bamboohr.api.applicantTracking.getHiringLeads({});
 
 ---
 
-### getJobSummaries
+### listJobSummaries
 
-`applicantTracking.getJobSummaries`
+`applicantTracking.listJobSummaries`
 
 Get a list of job opening summaries. The authenticated caller must have access to ATS settings. Results can be filtered by status group and sorted by various fields. By default returns all non-deleted job openings. OAuth Scopes: hiring:applications
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.applicantTracking.getJobSummaries({});
+await corsair.bamboohr.api.applicantTracking.listJobSummaries({});
 ```
 
 **Input**
@@ -738,16 +738,16 @@ await corsair.bamboohr.api.applicantTracking.getJobSummaries({});
 
 ---
 
-### getStatuses
+### listStatuses
 
-`applicantTracking.getStatuses`
+`applicantTracking.listStatuses`
 
 Get a list of applicant statuses configured for the company. The authenticated caller must have access to ATS settings. Returns both system-defined and custom statuses. OAuth Scopes: hiring:applications
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.applicantTracking.getStatuses({});
+await corsair.bamboohr.api.applicantTracking.listStatuses({});
 ```
 
 **Input:** _empty object_
@@ -1050,16 +1050,16 @@ await corsair.bamboohr.api.benefits.listBenefitDeductionTypes({});
 
 ---
 
-### listCompanyBenefits
+### listCompanyPlans
 
-`benefits.listCompanyBenefits`
+`benefits.listCompanyPlans`
 
 Returns all active (non-deleted) company benefit plans for the account. Each plan includes summary-level fields such as name, benefit category type, associated vendor and deduction IDs, effective date range, and catch-up eligibility flags. Deleted plans are excluded. To retrieve full detail for a specific plan (including SSO URL, description, and ACA fields), use "Get a company benefit". OAuth Scopes: benefit
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.benefits.listCompanyBenefits({});
+await corsair.bamboohr.api.benefits.listCompanyPlans({});
 ```
 
 **Input:** _empty object_
@@ -1097,16 +1097,76 @@ await corsair.bamboohr.api.benefits.listCompanyBenefits({});
 
 ---
 
-### listEmployeeBenefits
+### listEmployeeDependents
 
-`benefits.listEmployeeBenefits`
+`benefits.listEmployeeDependents`
+
+Returns employee dependents for the company. When `employeeid` is provided, only dependents for that employee are returned. When omitted, all dependents across all employees are returned. The response is a JSON object with a top-level key "Employee Dependents" containing an array of dependent objects. SSN and SIN are returned as masked values (e.g. "xxx-xx-1234"). State and country are returned as full names. Supports both JSON and XML response formats via the Accept header. Requires Benefits Administration permissions. OAuth Scopes: employee:dependent, employee:dependent:ssn
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.benefits.listEmployeeDependents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+| `employeeid` | `number` | No | The internal employee ID to filter dependents by. When provided, only dependents for that employee are returned. When omitted, all company dependents are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Employee Dependents` | `object[] \| null` | No | Array of employee dependent objects. |
+
+<AccordionGroup>
+<Accordion title="Employee Dependents full type">
+
+```ts
+{
+  id?: string | null,
+  employeeId?: string | null,
+  firstName?: string | null,
+  middleName?: string | null | null,
+  lastName?: string | null,
+  relationship?: string | null,
+  gender?: string | null,
+  maskedSSN?: string | null | null,
+  maskedSIN?: string | null | null,
+  dateOfBirth?: string | null,
+  addressLine1?: string | null | null,
+  addressLine2?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zipCode?: string | null | null,
+  homePhone?: string | null | null,
+  country?: string | null | null,
+  isUsCitizen?: string | null | null,
+  isStudent?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listEmployeePlans
+
+`benefits.listEmployeePlans`
 
 Returns current and scheduled-future benefit enrollment records, grouped by employee. The response is a JSON object with a single `employeeBenefits` array where each entry contains the internal employee ID, the employee's current pay frequency (null when no pay schedule is set), and an `employeeBenefit` array of per-plan records that includes both the current enrollment record and any scheduled future-change records for that plan. Each record includes enrollment status, deduction date range, currency, occurrences-per-year, and the full employee/employer cost-sharing fields. A JSON request body with a `filters` object is required, and the `filters` object must contain at least one of `employeeId`, `companyBenefitId`, or `enrollmentStatusEffectiveDate`. Any combination is accepted. Providing no `filters` object or an empty `filters` object returns a 400 validation error. Filtering by `companyBenefitId` or `enrollmentStatusEffectiveDate` returns enrollments for every accessible employee,
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.benefits.listEmployeeBenefits({
+await corsair.bamboohr.api.benefits.listEmployeePlans({
 	filters: {},
 });
 ```
@@ -1177,66 +1237,6 @@ await corsair.bamboohr.api.benefits.listEmployeeBenefits({
 
 ---
 
-### listEmployeeDependents
-
-`benefits.listEmployeeDependents`
-
-Returns employee dependents for the company. When `employeeid` is provided, only dependents for that employee are returned. When omitted, all dependents across all employees are returned. The response is a JSON object with a top-level key "Employee Dependents" containing an array of dependent objects. SSN and SIN are returned as masked values (e.g. "xxx-xx-1234"). State and country are returned as full names. Supports both JSON and XML response formats via the Accept header. Requires Benefits Administration permissions. OAuth Scopes: employee:dependent, employee:dependent:ssn
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.benefits.listEmployeeDependents({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
-| `employeeid` | `number` | No | The internal employee ID to filter dependents by. When provided, only dependents for that employee are returned. When omitted, all company dependents are returned. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Employee Dependents` | `object[] \| null` | No | Array of employee dependent objects. |
-
-<AccordionGroup>
-<Accordion title="Employee Dependents full type">
-
-```ts
-{
-  id?: string | null,
-  employeeId?: string | null,
-  firstName?: string | null,
-  middleName?: string | null | null,
-  lastName?: string | null,
-  relationship?: string | null,
-  gender?: string | null,
-  maskedSSN?: string | null | null,
-  maskedSIN?: string | null | null,
-  dateOfBirth?: string | null,
-  addressLine1?: string | null | null,
-  addressLine2?: string | null | null,
-  city?: string | null | null,
-  state?: string | null | null,
-  zipCode?: string | null | null,
-  homePhone?: string | null | null,
-  country?: string | null | null,
-  isUsCitizen?: string | null | null,
-  isStudent?: string | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### listMemberBenefitEvents
 
 `benefits.listMemberBenefitEvents`
@@ -1282,16 +1282,16 @@ await corsair.bamboohr.api.benefits.listMemberBenefitEvents({});
 
 ---
 
-### listMemberBenefits
+### listMemberPlans
 
-`benefits.listMemberBenefits`
+`benefits.listMemberPlans`
 
 Returns a paginated list of benefit enrollment records for all members (employees and dependents) in the company for a given calendar year. Each record represents one member and includes the plans they held and the date ranges during which they held each enrollment status. Dependents appear alongside their subscribing employee via subscriberId. Use "List Company Benefits" to get valid planId values. OAuth Scopes: benefit
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.benefits.listMemberBenefits({ calendarYear: '2026' });
+await corsair.bamboohr.api.benefits.listMemberPlans({ calendarYear: '2026' });
 ```
 
 **Input**
@@ -1459,16 +1459,16 @@ await corsair.bamboohr.api.benefits.updateEmployeeDependent({
 
 ## Calendar Events
 
-### listCalendarEvents
+### list
 
-`calendarEvents.listCalendarEvents`
+`calendarEvents.list`
 
 Lists calendar events (time off, holidays, birthdays, and anniversaries) overlapping the requested date range. Events are sorted by start ascending, then type ascending (ANNIVERSARY, BIRTHDAY, HOLIDAY, TIME_OFF), then id ascending. TIME_OFF events represent approved requests only. Events the caller cannot view are silently omitted. OAuth Scopes: calendar:events
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.calendarEvents.listCalendarEvents({ start: '09:00', end: '17:00' });
+await corsair.bamboohr.api.calendarEvents.list({ start: '09:00', end: '17:00' });
 ```
 
 **Input**
@@ -1586,7 +1586,7 @@ Returns a list of employee IDs that have changed since the given timestamp. This
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.changeTracking.getChangedEmployeeIds({ since: 'example' });
+await corsair.bamboohr.api.changeTracking.getChangedEmployeeIds({ since: '2025-01-01T00:00:00Z' });
 ```
 
 **Input**
@@ -1631,7 +1631,7 @@ Returns table data for employees that have changed since the given timestamp. Th
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.changeTracking.getChangedEmployeeTableData({ table: 'example', since: 'example' });
+await corsair.bamboohr.api.changeTracking.getChangedEmployeeTableData({ table: 'employmentStatus', since: '2025-01-01T00:00:00Z' });
 ```
 
 **Input**
@@ -1668,17 +1668,17 @@ Record<string, {
 
 ## Company Files
 
-### createCompanyFileCategory
+### createCategory
 
-`companyFiles.createCompanyFileCategory`
+`companyFiles.createCategory`
 
 Creates one or more company file categories. Accepts a JSON array of category name strings or an equivalent XML document. An empty payload returns 200 without creating anything. Returns 400 if a name is empty or already exists, 403 if the caller lacks permission or the name is reserved, and 500 on an internal error. OAuth Scopes: company_file.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.companyFiles.createCompanyFileCategory({
-	body: ['example'],
+await corsair.bamboohr.api.companyFiles.createCategory({
+	body: ['Please review the updated shift.'],
 });
 ```
 
@@ -1700,16 +1700,16 @@ await corsair.bamboohr.api.companyFiles.createCompanyFileCategory({
 
 ---
 
-### deleteCompanyFile
+### delete
 
-`companyFiles.deleteCompanyFile`
+`companyFiles.delete`
 
 Permanently removes a company file and its associated storage. The company must have the Files tool enabled; otherwise the file is treated as not found. Read-only file types (e.g. e-signature templates) are silently skipped. No response body is returned on success. Use "Company Files &gt; List Company Files" to obtain file IDs. OAuth Scopes: company_file.write
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.bamboohr.api.companyFiles.deleteCompanyFile({ fileId: 1 });
+await corsair.bamboohr.api.companyFiles.delete({ fileId: 1 });
 ```
 
 **Input**
@@ -1730,16 +1730,16 @@ await corsair.bamboohr.api.companyFiles.deleteCompanyFile({ fileId: 1 });
 
 ---
 
-### getCompanyFile
+### download
 
-`companyFiles.getCompanyFile`
+`companyFiles.download`
 
 Downloads a company file by its ID. The response body is the raw file content. The `Content-Type` header reflects the file's MIME type and `Content-Disposition` is set to `attachment` with the original filename. Access is permitted if the file or its category is shared with employees, shared directly with the requesting user, or the user has view permission on the file section. OAuth Scopes: company_file
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.companyFiles.getCompanyFile({ fileId: 1 });
+await corsair.bamboohr.api.companyFiles.download({ fileId: 1 });
 ```
 
 **Input**
@@ -1766,16 +1766,16 @@ await corsair.bamboohr.api.companyFiles.getCompanyFile({ fileId: 1 });
 
 ---
 
-### listCompanyFiles
+### list
 
-`companyFiles.listCompanyFiles`
+`companyFiles.list`
 
 Returns all company file categories and the files within each category that the requesting user is permitted to see. The response format is determined by the `Accept` request header: send `application/json` for JSON or omit it (or send `application/xml`) for XML. OAuth Scopes: company_file
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.companyFiles.listCompanyFiles({});
+await corsair.bamboohr.api.companyFiles.list({});
 ```
 
 **Input:** _empty object_
@@ -1815,16 +1815,16 @@ await corsair.bamboohr.api.companyFiles.listCompanyFiles({});
 
 ---
 
-### updateCompanyFile
+### update
 
-`companyFiles.updateCompanyFile`
+`companyFiles.update`
 
 Updates metadata for an existing company file. Supports renaming the file, moving it to a different category, and toggling employee visibility. Accepts JSON or XML. Only fields included in the request body are updated. OAuth Scopes: company_file.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.companyFiles.updateCompanyFile({ fileId: 1 });
+await corsair.bamboohr.api.companyFiles.update({ fileId: 1 });
 ```
 
 **Input**
@@ -1848,17 +1848,17 @@ await corsair.bamboohr.api.companyFiles.updateCompanyFile({ fileId: 1 });
 
 ---
 
-### uploadCompanyFile
+### upload
 
-`companyFiles.uploadCompanyFile`
+`companyFiles.upload`
 
 Uploads a file to a company file category. The request must be a `multipart/form-data` POST. On success, a `Location` header is returned with the URL of the newly created file resource. The file must be under 20MB and use a supported extension. Uploading to read-only categories is not permitted. Uploading to implementation categories is not permitted on companies that have completed implementation. OAuth Scopes: company_file.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.companyFiles.uploadCompanyFile({
-	fileName: 'example',
+await corsair.bamboohr.api.companyFiles.upload({
+	fileName: 'training-plan.pdf',
 	category: 1,
 	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
 });
@@ -1904,16 +1904,16 @@ string | {
 
 ## Company Profile
 
-### getCompanyProfileIntegrations
+### listIntegrations
 
-`companyProfile.getCompanyProfileIntegrations`
+`companyProfile.listIntegrations`
 
 Returns the list of integration feature identifiers currently enabled for the company. Each identifier is an uppercase string key (e.g. `BAMBOOHR_PAYROLL`, `TIME_TRACKING`, `E_SIGNATURES`) representing a product feature or integration that has been activated on the account. The list reflects the company's current subscription and configuration. OAuth Scopes: company:details
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.companyProfile.getCompanyProfileIntegrations({});
+await corsair.bamboohr.api.companyProfile.listIntegrations({});
 ```
 
 **Input:** _empty object_
@@ -1931,16 +1931,16 @@ await corsair.bamboohr.api.companyProfile.getCompanyProfileIntegrations({});
 
 ## Custom Reports
 
-### getReportById
+### get
 
-`customReports.getReportById`
+`customReports.get`
 
 Executes a saved custom report and returns its data using the report's configured fields and filters. The `data` array contains employee record objects whose keys are determined by the fields selected when the report was created — each object is a flat key-value map where keys are field names (e.g. `firstName`, `status`, `hireDate`) and values are strings or `null`. The `aggregations` array is empty unless the report's underlying dataset configuration includes aggregation rules. Use "List Reports" to discover available report IDs. Response shape: Each element of `data` is a flat key-value object — field values are top-level keys (e.g. `row["firstName"]`). This differs from `get-data-from-dataset-v2`, where field values are nested under a `fields` key (e.g. `row["fields"]["firstName"]`). The top-level `fields` array lists the report's columns in the order the report shows them. Each entry's `name` is the key that column uses in every `data` record, and `label` is the column heading the
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.customReports.getReportById({ reportId: 1 });
+await corsair.bamboohr.api.customReports.get({ reportId: 1 });
 ```
 
 **Input**
@@ -2012,16 +2012,16 @@ await corsair.bamboohr.api.customReports.getReportById({ reportId: 1 });
 
 ---
 
-### listReports
+### list
 
-`customReports.listReports`
+`customReports.list`
 
 Returns a paginated list of saved custom reports available in the account. Each report entry contains an `id` (integer) and a `name` (string). Pass a report's `id` to "Get Report by ID" to execute it and retrieve its data. Results default to page 1 with 500 records per page (maximum 1000). Out-of-range page numbers are clamped to the nearest valid page rather than returning an error. Invalid or zero values for `page` and `page_size` fall back to their defaults. The `pagination` object includes `total_records`, `current_page`, `total_pages`, and nullable `next_page`/`prev_page` links. When there is no next or previous page the corresponding value is `null`. OAuth Scopes: report
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.customReports.listReports({});
+await corsair.bamboohr.api.customReports.list({});
 ```
 
 **Input**
@@ -2071,18 +2071,181 @@ await corsair.bamboohr.api.customReports.listReports({});
 
 ## Datasets
 
-### getDataFromDataset
+### getFieldOptions
 
-`datasets.getDataFromDataset`
+`datasets.getFieldOptions`
+
+Returns the allowed values for one or more fields in a dataset, for use as filter values when querying data via "Get Data from Dataset (v2)". Pass field names in the `fields` array of the request body; the response is an object keyed by field name, where each value is an array of `{id, value}` option objects. Optionally supply `filters` to narrow the returned options (e.g. only options that exist for active employees) and `dependentFields` when one field's options depend on another field's selected value. Use "Get Fields from Dataset (v1.2)" to discover valid field names for a dataset. Use this endpoint when you already have dataset field names from `get-fields-from-dataset-v1_2` and need valid filter/display options for those specific dataset fields. It is dataset-scoped: field names must be dataset field name values such as `jobInformationDepartment`, not account list aliases such as `department`. Note: Compared to "Get Field Options (v1)", error responses (`400`, `403`) use RFC 7807
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.datasets.getFieldOptions({
+	datasetName: 'employee',
+	fields: ['firstName,lastName,jobTitle'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetName` | `string` | Yes | The name of the dataset you want to see field options for. Use "List Datasets (v1.2)" to discover available dataset names. |
+| `fields` | `string[]` | Yes | List of field names to get options for |
+| `dependentFields` | `object \| null` | No | Dependent fields and their values that affect the options of the requested fields |
+| `filters` | `object \| null` | No | Optional filters to apply when retrieving field options. Filters limit the returned options based on other field values. The object contains a `match` key (`all` or `any`) and a `filters` array of objects with `field`, `operator`, and `value` keys. |
+
+<AccordionGroup>
+<Accordion title="dependentFields full type">
+
+```ts
+Record<string, {
+  field?: string,
+  value?: string
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+Record<string, {
+  id?: string | number | null,
+  value?: string | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`datasets.list`
+
+Returns the catalog of datasets available for querying via the Datasets API. Each entry includes a machine-readable `name` (used as the `datasetName` path parameter in "Get Fields from Dataset (v1.2)" and "Get Data from Dataset (v2)") and a human-readable `label`. Use this endpoint to discover which datasets the current account has access to before building queries. Datasets are queryable reporting datasets for the Datasets API. They are not the same as saved custom reports (`list-reports`), employee tabular table aliases (`list-tabular-fields`), or account list-field definitions (`list-list-fields`). Note: Compared to "List Datasets (v1)", this version returns RFC 7807 `application/problem+json` error responses and includes an `X-Request-ID` correlation header. OAuth Scopes: report
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.datasets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasets` | `object[] \| null` | No | Array of available datasets |
+
+<AccordionGroup>
+<Accordion title="datasets full type">
+
+```ts
+{
+  name?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFields
+
+`datasets.listFields`
+
+Returns a paginated list of field descriptors for the specified dataset. Each field includes its machine-readable `name`, human-readable `label`, parent section type and name, and `entityName`. Use the returned field `name` values in the `fields` array when querying data via "Get Data from Dataset (v2)". Use "List Datasets (v1.2)" to discover valid `datasetName` values. Pagination defaults to page 1 with 500 fields per page (maximum 1000). Out-of-range page numbers are clamped to the nearest valid page. Some datasets, especially `employee`, may return hundreds of fields. This endpoint does not support filtering by parent/entity/type; retrieve all pages and group client-side. The `employee` dataset field names are fully qualified with their section prefix and differ from the field names used by `list-employees` and `get-employee`. Do not assume a field name from one endpoint works in the other. For fields whose type is `list`, `multilist`, or another option-backed type, the field `id` c
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.datasets.listFields({ datasetName: 'employee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetName` | `string` | Yes | The name of the dataset to retrieve fields for. Use "List Datasets (v1.2)" to discover valid names. |
+| `page` | `number` | No | The page number to retrieve. Defaults to 1. |
+| `page_size` | `number` | No | The number of records to retrieve per page. Defaults to 500. Maximum is 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `name` | `string \| null` | No | Machine-readable dataset identifier matching the requested datasetName. |
+| `label` | `string \| null` | No | Human-readable display name for the dataset. |
+| `fields` | `object[] \| null` | No | Paginated array of field descriptors for this dataset. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```ts
+{
+  total_records?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null | null,
+  prev_page?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```ts
+{
+  name?: string | null,
+  label?: string | null,
+  parentType?: string | null,
+  parentName?: string | null,
+  entityName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`datasets.query`
 
 Queries the named dataset and returns the matching rows. The response is a JSON object with `data` (an array of row objects, each wrapping its values under a `fields` object whose keys match the requested field names), `links` (pagination navigation URLs; `prev` and/or `next`, omitted at boundaries), and `meta` (with `page`, `pageSize`, `totalPages`, `totalItems`). Use this for tabular reporting, custom field selection across many employees, and OData-style filtering against the full dataset field catalog. For multiple employees, use List Employees (`list-employees`). For the full set of fields on a single employee, use Get Employee (`get-employee`). Dataset access itself requires elevated permissions, so a caller without them receives `403` here regardless of which fields are requested. For information published in a coworker's company directory entry, such as job title, department, location, work contact details, or who they report to, use Get Employees Directory (`get-employees-dire
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.datasets.getDataFromDataset({
-	datasetName: 'example',
-	fields: ['example'],
+await corsair.bamboohr.api.datasets.query({
+	datasetName: 'employee',
+	fields: ['firstName,lastName,jobTitle'],
 });
 ```
 
@@ -2145,182 +2308,19 @@ await corsair.bamboohr.api.datasets.getDataFromDataset({
 
 ---
 
-### getFieldOptions
-
-`datasets.getFieldOptions`
-
-Returns the allowed values for one or more fields in a dataset, for use as filter values when querying data via "Get Data from Dataset (v2)". Pass field names in the `fields` array of the request body; the response is an object keyed by field name, where each value is an array of `{id, value}` option objects. Optionally supply `filters` to narrow the returned options (e.g. only options that exist for active employees) and `dependentFields` when one field's options depend on another field's selected value. Use "Get Fields from Dataset (v1.2)" to discover valid field names for a dataset. Use this endpoint when you already have dataset field names from `get-fields-from-dataset-v1_2` and need valid filter/display options for those specific dataset fields. It is dataset-scoped: field names must be dataset field name values such as `jobInformationDepartment`, not account list aliases such as `department`. Note: Compared to "Get Field Options (v1)", error responses (`400`, `403`) use RFC 7807
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.datasets.getFieldOptions({
-	datasetName: 'example',
-	fields: ['example'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `datasetName` | `string` | Yes | The name of the dataset you want to see field options for. Use "List Datasets (v1.2)" to discover available dataset names. |
-| `fields` | `string[]` | Yes | List of field names to get options for |
-| `dependentFields` | `object \| null` | No | Dependent fields and their values that affect the options of the requested fields |
-| `filters` | `object \| null` | No | Optional filters to apply when retrieving field options. Filters limit the returned options based on other field values. The object contains a `match` key (`all` or `any`) and a `filters` array of objects with `field`, `operator`, and `value` keys. |
-
-<AccordionGroup>
-<Accordion title="dependentFields full type">
-
-```ts
-Record<string, {
-  field?: string,
-  value?: string
-}[]> | null
-```
-</Accordion>
-
-<Accordion title="filters full type">
-
-```ts
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-Record<string, {
-  id?: string | number | null,
-  value?: string | null
-}[]>
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### getFieldsFromDataset
-
-`datasets.getFieldsFromDataset`
-
-Returns a paginated list of field descriptors for the specified dataset. Each field includes its machine-readable `name`, human-readable `label`, parent section type and name, and `entityName`. Use the returned field `name` values in the `fields` array when querying data via "Get Data from Dataset (v2)". Use "List Datasets (v1.2)" to discover valid `datasetName` values. Pagination defaults to page 1 with 500 fields per page (maximum 1000). Out-of-range page numbers are clamped to the nearest valid page. Some datasets, especially `employee`, may return hundreds of fields. This endpoint does not support filtering by parent/entity/type; retrieve all pages and group client-side. The `employee` dataset field names are fully qualified with their section prefix and differ from the field names used by `list-employees` and `get-employee`. Do not assume a field name from one endpoint works in the other. For fields whose type is `list`, `multilist`, or another option-backed type, the field `id` c
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.datasets.getFieldsFromDataset({ datasetName: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `datasetName` | `string` | Yes | The name of the dataset to retrieve fields for. Use "List Datasets (v1.2)" to discover valid names. |
-| `page` | `number` | No | The page number to retrieve. Defaults to 1. |
-| `page_size` | `number` | No | The number of records to retrieve per page. Defaults to 500. Maximum is 1000. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pagination` | `object \| null` | No | — |
-| `name` | `string \| null` | No | Machine-readable dataset identifier matching the requested datasetName. |
-| `label` | `string \| null` | No | Human-readable display name for the dataset. |
-| `fields` | `object[] \| null` | No | Paginated array of field descriptors for this dataset. |
-
-<AccordionGroup>
-<Accordion title="pagination full type">
-
-```ts
-{
-  total_records?: number | null,
-  current_page?: number | null,
-  total_pages?: number | null,
-  next_page?: string | null | null,
-  prev_page?: string | null | null
-} | null
-```
-</Accordion>
-
-<Accordion title="fields full type">
-
-```ts
-{
-  name?: string | null,
-  label?: string | null,
-  parentType?: string | null,
-  parentName?: string | null,
-  entityName?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listDatasets
-
-`datasets.listDatasets`
-
-Returns the catalog of datasets available for querying via the Datasets API. Each entry includes a machine-readable `name` (used as the `datasetName` path parameter in "Get Fields from Dataset (v1.2)" and "Get Data from Dataset (v2)") and a human-readable `label`. Use this endpoint to discover which datasets the current account has access to before building queries. Datasets are queryable reporting datasets for the Datasets API. They are not the same as saved custom reports (`list-reports`), employee tabular table aliases (`list-tabular-fields`), or account list-field definitions (`list-list-fields`). Note: Compared to "List Datasets (v1)", this version returns RFC 7807 `application/problem+json` error responses and includes an `X-Request-ID` correlation header. OAuth Scopes: report
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.datasets.listDatasets({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `datasets` | `object[] \| null` | No | Array of available datasets |
-
-<AccordionGroup>
-<Accordion title="datasets full type">
-
-```ts
-{
-  name?: string | null,
-  label?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ## Employee Files
 
-### createEmployeeFileCategory
+### createCategory
 
-`employeeFiles.createEmployeeFileCategory`
+`employeeFiles.createCategory`
 
 Creates one or more employee file categories (not company file categories). The request body is a JSON array of category name strings or an equivalent XML document with `<category>` elements. Each name must be non-empty and unique among existing employee file categories. An empty array returns 200 without creating anything. On success, returns 201 with no body. The admin user group is automatically granted edit permission on each new category. OAuth Scopes: employee:file.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.employeeFiles.createEmployeeFileCategory({
-	body: ['example'],
+await corsair.bamboohr.api.employeeFiles.createCategory({
+	body: ['Please review the updated shift.'],
 });
 ```
 
@@ -2342,16 +2342,16 @@ await corsair.bamboohr.api.employeeFiles.createEmployeeFileCategory({
 
 ---
 
-### deleteEmployeeFile
+### delete
 
-`employeeFiles.deleteEmployeeFile`
+`employeeFiles.delete`
 
 Permanently deletes an employee file. This action cannot be undone and removes the file from storage. The special employee ID of 0 resolves to the employee associated with the authenticated caller. Returns 200 even if the file was already deleted (idempotent). Returns 403 if the caller lacks permission or the file belongs to a BambooPayroll-managed section. Returns 404 if the file does not exist for the specified employee or the Files tool is not enabled for the company. Use 'List Employee Files' to obtain file IDs. OAuth Scopes: employee:file.write
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.bamboohr.api.employeeFiles.deleteEmployeeFile({ id: 1, fileId: 1 });
+await corsair.bamboohr.api.employeeFiles.delete({ id: 1, fileId: 1 });
 ```
 
 **Input**
@@ -2373,16 +2373,16 @@ await corsair.bamboohr.api.employeeFiles.deleteEmployeeFile({ id: 1, fileId: 1 }
 
 ---
 
-### getEmployeeFile
+### download
 
-`employeeFiles.getEmployeeFile`
+`employeeFiles.download`
 
 Downloads the binary content of an employee file as an attachment. The response Content-Type header reflects the file's stored MIME type (e.g. application/pdf) and includes a Content-Disposition header with the original filename. The special employee ID of 0 resolves to the employee associated with the authenticated caller. Use "List Employee Files" to discover file IDs and their categories for a given employee. Archived or soft-deleted files are excluded and return 404. OAuth Scopes: employee:file
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.employeeFiles.getEmployeeFile({ id: 1, fileId: 1 });
+await corsair.bamboohr.api.employeeFiles.download({ id: 1, fileId: 1 });
 ```
 
 **Input**
@@ -2410,16 +2410,16 @@ await corsair.bamboohr.api.employeeFiles.getEmployeeFile({ id: 1, fileId: 1 });
 
 ---
 
-### listEmployeeFiles
+### list
 
-`employeeFiles.listEmployeeFiles`
+`employeeFiles.list`
 
 Lists the file categories and files visible to the caller for the specified employee. This is a metadata listing (names, sizes, permissions); to download a file's content use `get-employee-file`. The response format is controlled by the Accept header: send `application/json` for JSON or omit/send anything else for XML. Only categories and files the caller is permitted to see are included; employees viewing their own profile also see files shared with them. Returns 404 when the employee has no accessible categories. OAuth Scopes: employee:file
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.employeeFiles.listEmployeeFiles({ id: '42' });
+await corsair.bamboohr.api.employeeFiles.list({ id: '42' });
 ```
 
 **Input**
@@ -2478,16 +2478,16 @@ await corsair.bamboohr.api.employeeFiles.listEmployeeFiles({ id: '42' });
 
 ---
 
-### updateEmployeeFile
+### update
 
-`employeeFiles.updateEmployeeFile`
+`employeeFiles.update`
 
 Updates metadata for an existing employee file. Supports renaming the file, moving it to a different category, and toggling employee visibility. Accepts JSON or XML; only fields present in the request body are updated. An empty XML document no-ops successfully, while an empty JSON body returns 400. The `categoryId` field is silently ignored when the caller authenticated as the file creator but lacks full file permissions. Moving a file to a new category requires view/edit access to both the current and target category. Returns 403 if the file belongs to a read-only file section. Use 'List Employee Files' to obtain file IDs and category IDs. OAuth Scopes: employee:file.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.employeeFiles.updateEmployeeFile({ id: 1, fileId: 1 });
+await corsair.bamboohr.api.employeeFiles.update({ id: 1, fileId: 1 });
 ```
 
 **Input**
@@ -2513,18 +2513,18 @@ await corsair.bamboohr.api.employeeFiles.updateEmployeeFile({ id: 1, fileId: 1 }
 
 ---
 
-### uploadEmployeeFile
+### upload
 
-`employeeFiles.uploadEmployeeFile`
+`employeeFiles.upload`
 
 Uploads a file to an employee's file section. The request must be a `multipart/form-data` POST. On success, a `Location` header is returned with the URL of the newly created file resource. The file must be under 20MB and use a supported extension. Pass `0` as the employee ID to use the employee associated with the authenticated caller. Employees may upload to their own folder if the company has employee document uploads enabled. OAuth Scopes: employee:file.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.employeeFiles.uploadEmployeeFile({
+await corsair.bamboohr.api.employeeFiles.upload({
 	id: '42',
-	fileName: 'example',
+	fileName: 'training-plan.pdf',
 	category: 1,
 	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
 });
@@ -2571,84 +2571,6 @@ string | {
 
 ## Employees
 
-### billedStandardContractorIds
-
-`employees.billedStandardContractorIds`
-
-Returns a cursor-paginated list of employee ids who are billed standard contractors: Bamboo's seeded Contractor status, or the official Contractor employment type, at a company with the contractor product. Only ids the caller can see are included. Pagination matches List Employees (`page[limit]`, `page[after]`, `page[before]`). Returns an empty list when CONTRACTOR_PRODUCT is off, the company does not have the contractor tool, or none of the visible employees are billed contractors. OAuth Scopes: employee, employee:job
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.employees.billedStandardContractorIds({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="page full type">
-
-```ts
-{
-  before?: string,
-  after?: string,
-  limit?: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `employeeIds` | `number[] \| null` | No | — |
-| `meta` | `object \| null` | No | Metadata information for employee list responses including total count and pagination details |
-| `_links` | `object \| null` | No | Navigation links for API pagination |
-
-<AccordionGroup>
-<Accordion title="meta full type">
-
-```ts
-{
-  total?: number | null,
-  page?: {
-    limit?: number | null | null,
-    nextCursor?: string | null | null,
-    prevCursor?: string | null | null
-  } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="_links full type">
-
-```ts
-{
-  self?: {
-    href?: string | null
-  } | null,
-  next?: {
-    href?: string | null
-  } | null,
-  prev?: {
-    href?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### create
 
 `employees.create`
@@ -2658,7 +2580,7 @@ Create a new employee. At minimum, provide a first name and last name in a JSON 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.employees.create({ firstName: 'example', lastName: 'example' });
+await corsair.bamboohr.api.employees.create({ firstName: 'Taylor', lastName: 'Jordan' });
 ```
 
 **Input**
@@ -2848,51 +2770,6 @@ await corsair.bamboohr.api.employees.getCompanyInformation({});
   state?: string | null,
   zip?: string | null
 } | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getEmployeesDirectory
-
-`employees.getEmployeesDirectory`
-
-Returns the company's published employee directory: a fieldset definition plus an array of employee records whose keys match the field ids. **When to use this endpoint.** Use it for basic, non-sensitive information about coworkers who appear in the company's published directory, especially coworkers the caller does not manage. For the authenticated caller's own record, use **Get Employee** (`get-employee`) with the id `0` instead. It answers questions such as who a coworker is, their job title, department, division, or location, how to reach them at work, and who they report to. When the company shares its full directory, every record includes `supervisor`, which makes this the most direct way to answer org chart and reporting structure questions such as who reports to a given manager. Do not assume that field is present: always read the `fields` array in the response to see what a given company actually exposes, because a company that shares only its org chart returns a reduced fields
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.employees.getEmployeesDirectory({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
-| `onlyCurrent` | `boolean` | No | When true (the default), only employees whose hire date and employment-status effective date are on or before today are returned. Set to false to also include employees with a future hire date or future employment-status effective date (typically pre-boarding hires). The fieldset is unaffected. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `fields` | `object[] \| null` | No | Field definitions included in this response. Each entry describes one key that appears on every employee object. The set of fields is fixed by company directory configuration; the `canUploadPhoto` entry is always appended. |
-| `employees` | `Record<string, string \| number \| number \| boolean \| null>[] \| null` | No | One object per directory employee. Every object includes `id` (internal employee ID as a string) and `canUploadPhoto` (1 if the authenticated caller may upload a photo for this employee, 0 otherwise), plus one key per entry in `fields`. The exact key set varies with company directory configuration. Field values are returned in the JSON type indicated by the matching `fields[].type` (for example, `bool` fields are JSON booleans). |
-
-<AccordionGroup>
-<Accordion title="fields full type">
-
-```ts
-{
-  id?: string | null,
-  type?: string | null,
-  name?: string | null
-}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3252,6 +3129,129 @@ await corsair.bamboohr.api.employees.list({});
 
 ---
 
+### listBilledStandardContractorIds
+
+`employees.listBilledStandardContractorIds`
+
+Returns a cursor-paginated list of employee ids who are billed standard contractors: Bamboo's seeded Contractor status, or the official Contractor employment type, at a company with the contractor product. Only ids the caller can see are included. Pagination matches List Employees (`page[limit]`, `page[after]`, `page[before]`). Returns an empty list when CONTRACTOR_PRODUCT is off, the company does not have the contractor tool, or none of the visible employees are billed contractors. OAuth Scopes: employee, employee:job
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.employees.listBilledStandardContractorIds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```ts
+{
+  before?: string,
+  after?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeIds` | `number[] \| null` | No | — |
+| `meta` | `object \| null` | No | Metadata information for employee list responses including total count and pagination details |
+| `_links` | `object \| null` | No | Navigation links for API pagination |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  total?: number | null,
+  page?: {
+    limit?: number | null | null,
+    nextCursor?: string | null | null,
+    prevCursor?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```ts
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  prev?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDirectory
+
+`employees.listDirectory`
+
+Returns the company's published employee directory: a fieldset definition plus an array of employee records whose keys match the field ids. **When to use this endpoint.** Use it for basic, non-sensitive information about coworkers who appear in the company's published directory, especially coworkers the caller does not manage. For the authenticated caller's own record, use **Get Employee** (`get-employee`) with the id `0` instead. It answers questions such as who a coworker is, their job title, department, division, or location, how to reach them at work, and who they report to. When the company shares its full directory, every record includes `supervisor`, which makes this the most direct way to answer org chart and reporting structure questions such as who reports to a given manager. Do not assume that field is present: always read the `fields` array in the response to see what a given company actually exposes, because a company that shares only its org chart returns a reduced fields
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.employees.listDirectory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+| `onlyCurrent` | `boolean` | No | When true (the default), only employees whose hire date and employment-status effective date are on or before today are returned. Set to false to also include employees with a future hire date or future employment-status effective date (typically pre-boarding hires). The fieldset is unaffected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | Field definitions included in this response. Each entry describes one key that appears on every employee object. The set of fields is fixed by company directory configuration; the `canUploadPhoto` entry is always appended. |
+| `employees` | `Record<string, string \| number \| number \| boolean \| null>[] \| null` | No | One object per directory employee. Every object includes `id` (internal employee ID as a string) and `canUploadPhoto` (1 if the authenticated caller may upload a photo for this employee, 0 otherwise), plus one key per entry in `fields`. The exact key set varies with company directory configuration. Field values are returned in the JSON type indicated by the matching `fields[].type` (for example, `bool` fields are JSON booleans). |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```ts
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### update
 
 `employees.update`
@@ -3366,18 +3366,18 @@ await corsair.bamboohr.api.employees.update({
 
 ## Employee Tables
 
-### createTableRow
+### createRow
 
-`employeeTables.createTableRow`
+`employeeTables.createRow`
 
 Add a new row to the specified employee table using the v1.1 table-row creation endpoint. Submit the new row in JSON or XML. This version is largely compatible with v1 and supports the same tabular employee data use cases. OAuth Scopes: employee.write, employee:assets.write, employee:compensation.write, employee:custom_fields.write, employee:custom_fields_encrypted.write, employee:education.write, employee:emergency_contacts.write, employee:job.write, sensitive_employee:creditcards.write
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.employeeTables.createTableRow({
+await corsair.bamboohr.api.employeeTables.createRow({
 	id: '42',
-	table: 'example',
+	table: 'employmentStatus',
 	body: {},
 });
 ```
@@ -3419,16 +3419,16 @@ await corsair.bamboohr.api.employeeTables.createTableRow({
 
 ---
 
-### deleteEmployeeTableRow
+### deleteRow
 
-`employeeTables.deleteEmployeeTableRow`
+`employeeTables.deleteRow`
 
 Deletes a specific row from an employee's tabular data. The table name identifies which tabular dataset to target (e.g., jobInfo, compensation, customTabularField). Returns `success: true` if the row was deleted, or `success: false` with an error message if the row was not found or could not be deleted. Deletion will fail with a 409 if the row has pending approval changes or is refused by a table's delete validation rule, or a 412 if the row is tied to an active pay schedule. Per-table field schemas are available as named OpenAPI components (e.g., `JobInfoTableRowRequest`, `CompensationTableRowRequest`). See the components/schemas section of this spec for the full list. OAuth Scopes: employee.write, employee:assets.write, employee:compensation.write, employee:custom_fields.write, employee:custom_fields_encrypted.write, employee:education.write, employee:emergency_contacts.write, employee:job.write, sensitive_employee:creditcards.write
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.bamboohr.api.employeeTables.deleteEmployeeTableRow({ id: '42', table: 'example', rowId: 'example' });
+await corsair.bamboohr.api.employeeTables.deleteRow({ id: '42', table: 'employmentStatus', rowId: '472' });
 ```
 
 **Input**
@@ -3452,16 +3452,16 @@ await corsair.bamboohr.api.employeeTables.deleteEmployeeTableRow({ id: '42', tab
 
 ---
 
-### getEmployeeTableData
+### listRows
 
-`employeeTables.getEmployeeTableData`
+`employeeTables.listRows`
 
 Returns all rows for a given employee and table combination. The result is not sorted in any particular order. Each row contains the fields defined for that table, subject to field-level permission checks. Fields the caller does not have access to are omitted from the response. OAuth Scopes: employee, employee:assets, employee:compensation, employee:custom_fields, employee:custom_fields_encrypted, employee:education, employee:emergency_contacts, employee:job, employee:job.write, sensitive_employee:creditcards
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.employeeTables.getEmployeeTableData({ id: '42', table: 'example' });
+await corsair.bamboohr.api.employeeTables.listRows({ id: '42', table: 'employmentStatus' });
 ```
 
 **Input**
@@ -3497,19 +3497,19 @@ await corsair.bamboohr.api.employeeTables.getEmployeeTableData({ id: '42', table
 
 ---
 
-### updateTableRow
+### updateRow
 
-`employeeTables.updateTableRow`
+`employeeTables.updateRow`
 
 Update an existing row in the specified employee table using the v1.1 table-row update endpoint. Submit the field changes in JSON or XML. This version is largely compatible with v1 and is intended for the same tabular employee data use cases. OAuth Scopes: employee.write, employee:assets.write, employee:compensation.write, employee:custom_fields.write, employee:custom_fields_encrypted.write, employee:education.write, employee:emergency_contacts.write, employee:job.write, sensitive_employee:creditcards.write
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.employeeTables.updateTableRow({
+await corsair.bamboohr.api.employeeTables.updateRow({
 	id: '42',
-	table: 'example',
-	rowId: 'example',
+	table: 'employmentStatus',
+	rowId: '472',
 	body: {},
 });
 ```
@@ -3696,7 +3696,7 @@ Create, update, or archive options for a list field. To update an existing optio
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.fieldMetadata.updateListFieldValues({ listFieldId: 'example' });
+await corsair.bamboohr.api.fieldMetadata.updateListFieldValues({ listFieldId: '17' });
 ```
 
 **Input**
@@ -3758,16 +3758,16 @@ await corsair.bamboohr.api.fieldMetadata.updateListFieldValues({ listFieldId: 'e
 
 ## Goals
 
-### closeGoal
+### close
 
-`goals.closeGoal`
+`goals.close`
 
 Closes a goal, moving it to the closed status. An optional comment may be included in the request body to record a note at closing time. Returns the updated goal object. Validate the result using the returned `status`, `percentComplete`, and `completionDate` fields; do not rely solely on `lastChangedDateTime` as the confirmation timestamp, because it may not match the HTTP response time or may reflect BambooHR's internal timezone/update semantics. Note: Cascading goals with visible children cannot be closed. OAuth Scopes: goal.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.goals.closeGoal({ employeeId: '42', goalId: '42' });
+await corsair.bamboohr.api.goals.close({ employeeId: '42', goalId: '42' });
 ```
 
 **Input**
@@ -3823,19 +3823,19 @@ await corsair.bamboohr.api.goals.closeGoal({ employeeId: '42', goalId: '42' });
 
 ---
 
-### createGoal
+### create
 
-`goals.createGoal`
+`goals.create`
 
 Create a new goal for an employee. To create a simple goal without milestones, omit the `milestones` field; the goal's progress can then be changed with `update-goal-progress`. To create a milestone-based goal, provide `milestones` as a non-empty array of `{ "title": string }` objects; the goal's percent complete is then derived from milestone completion and should be changed via `update-goal-milestone-progress`. Sending `milestones: null` is treated as omitted (creates a simple goal). OAuth Scopes: goal.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.goals.createGoal({
+await corsair.bamboohr.api.goals.create({
 	employeeId: '42',
-	title: 'example',
-	dueDate: 'example',
+	title: 'Engineering onboarding',
+	dueDate: '2025-01-31',
 	sharedWithEmployeeIds: [1],
 });
 ```
@@ -3910,16 +3910,16 @@ await corsair.bamboohr.api.goals.createGoal({
 
 ---
 
-### createGoalComment
+### createComment
 
-`goals.createGoalComment`
+`goals.createComment`
 
 Creates a new comment on a goal. The goal must belong to the specified employee. Returns the newly created comment object including its assigned ID. OAuth Scopes: goal.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.goals.createGoalComment({ employeeId: '42', goalId: '42', text: 'example' });
+await corsair.bamboohr.api.goals.createComment({ employeeId: '42', goalId: '42', text: 'Review the updated onboarding plan.' });
 ```
 
 **Input**
@@ -3947,16 +3947,16 @@ await corsair.bamboohr.api.goals.createGoalComment({ employeeId: '42', goalId: '
 
 ---
 
-### deleteGoal
+### delete
 
-`goals.deleteGoal`
+`goals.delete`
 
 Permanently deletes a goal for an employee. The goal must belong to the specified employee. Returns 204 with no response body on success. For natural-language requests that identify a goal by title or partial title, first call `list-goals` with `filter=status-all` and resolve exactly one matching goal. Do not delete if there are multiple matches or no match; ask for clarification or report that the goal was not found. OAuth Scopes: goal.write
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.bamboohr.api.goals.deleteGoal({ employeeId: '42', goalId: '42' });
+await corsair.bamboohr.api.goals.delete({ employeeId: '42', goalId: '42' });
 ```
 
 **Input**
@@ -3978,16 +3978,16 @@ await corsair.bamboohr.api.goals.deleteGoal({ employeeId: '42', goalId: '42' });
 
 ---
 
-### deleteGoalComment
+### deleteComment
 
-`goals.deleteGoalComment`
+`goals.deleteComment`
 
 Deletes a goal comment. The comment must belong to the specified goal, and the goal must belong to the specified employee. Returns 204 with no response body on success. If the user does not provide a comment ID, first call `list-goal-comments` and select a single deletable comment (`canDelete` is true) matching the user's description. If multiple comments match or none are deletable, do not delete; ask for clarification. OAuth Scopes: goal.write
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.bamboohr.api.goals.deleteGoalComment({ employeeId: '42', goalId: '42', commentId: 'example' });
+await corsair.bamboohr.api.goals.deleteComment({ employeeId: '42', goalId: '42', commentId: '251' });
 ```
 
 **Input**
@@ -4010,59 +4010,16 @@ await corsair.bamboohr.api.goals.deleteGoalComment({ employeeId: '42', goalId: '
 
 ---
 
-### getAlignableGoalOptions
+### getAggregate
 
-`goals.getAlignableGoalOptions`
-
-Returns goals that can be used as alignment targets. When a `goalId` query parameter is provided, the currently aligned goal is included in the results even if it would otherwise be excluded. When `goalId` is omitted, returns alignment options for the authenticated caller. This endpoint is permission-sensitive: the caller may be able to view a goal through `list-goals` or `get-goal-aggregate` but still receive 403 here if they lack permission to view alignment options for the selected goal. Treat 403 as "alignment options are permission-restricted," not as proof that the goal ID is invalid. OAuth Scopes: goal
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.goals.getAlignableGoalOptions({ employeeId: '42' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `employeeId` | `string` | Yes | The internal employee ID of the employee whose alignable goal options are returned. |
-| `goalId` | `number` | No | Optional goal ID whose current alignment should be included in the results. Only pass a goal ID that belongs to the specified employee. If this endpoint returns 403 for an otherwise visible goal, report that alignment options are restricted by permissions rather than treating the goal ID as invalid. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `alignsWithOptions` | `object[] \| null` | No | Array of goals available as alignment targets for the employee. |
-
-<AccordionGroup>
-<Accordion title="alignsWithOptions full type">
-
-```ts
-{
-  id?: string | null,
-  title?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getGoalAggregate
-
-`goals.getGoalAggregate`
+`goals.getAggregate`
 
 Returns a single goal with its comments, alignment options, and a list of all persons who are either shared on the goal or have commented on it. Useful for rendering a full goal detail view in a single request. OAuth Scopes: goal
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.goals.getGoalAggregate({ employeeId: '42', goalId: '42' });
+await corsair.bamboohr.api.goals.getAggregate({ employeeId: '42', goalId: '42' });
 ```
 
 **Input**
@@ -4159,16 +4116,16 @@ await corsair.bamboohr.api.goals.getGoalAggregate({ employeeId: '42', goalId: '4
 
 ---
 
-### getGoalCreationPermission
+### getCreationPermission
 
-`goals.getGoalCreationPermission`
+`goals.getCreationPermission`
 
 Determine if the authenticated caller has permission to create a goal for this employee. OAuth Scopes: goal
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.goals.getGoalCreationPermission({ employeeId: '42' });
+await corsair.bamboohr.api.goals.getCreationPermission({ employeeId: '42' });
 ```
 
 **Input**
@@ -4189,16 +4146,16 @@ await corsair.bamboohr.api.goals.getGoalCreationPermission({ employeeId: '42' })
 
 ---
 
-### getGoalsAggregate
+### getEmployeeAggregate
 
-`goals.getGoalsAggregate`
+`goals.getEmployeeAggregate`
 
 Provides a goals dashboard for an employee: goals matching the selected filter, status filter counts/actions, comment counts, and people shared with or commenting on those goals. This v1.2 endpoint includes milestone-based goals in the returned goal list. Use the optional `filter` query parameter to control which statuses are included; use `status-all` when the user asks for a complete dashboard across active, completed, and closed goals. Note: Compared to "Get Goals Aggregate (v1.1)", this version returns goals that contain milestones. OAuth Scopes: goal
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.goals.getGoalsAggregate({ employeeId: '42' });
+await corsair.bamboohr.api.goals.getEmployeeAggregate({ employeeId: '42' });
 ```
 
 **Input**
@@ -4302,113 +4259,16 @@ await corsair.bamboohr.api.goals.getGoalsAggregate({ employeeId: '42' });
 
 ---
 
-### getGoalsFilters
+### list
 
-`goals.getGoalsFilters`
-
-Get the number of goals per status for an employee, including goals with milestones. Note: Compared to "Get Goal Filters (v1.1)", this version returns goals with milestones. OAuth Scopes: goal
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.goals.getGoalsFilters({ employeeId: '42' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `employeeId` | `string` | Yes | The internal employee ID of the employee the goals are assigned to. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `filters` | `object[] \| null` | No | Array of goal filter objects with counts |
-
-<AccordionGroup>
-<Accordion title="filters full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  count?: number | null,
-  actions?: {
-    canCloseGoal?: boolean | null,
-    canEditGoal?: boolean | null,
-    canEditGoalProgressBar?: boolean | null,
-    canReopenGoal?: boolean | null,
-    canShareGoal?: boolean | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listGoalComments
-
-`goals.listGoalComments`
-
-Returns comments for a goal, including each comment's ID, author, text, creation time, and edit/delete permissions. Use this endpoint before updating or deleting a comment when the user identifies a comment by text or says "my comment" rather than providing a comment ID. OAuth Scopes: goal
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.goals.listGoalComments({ employeeId: '42', goalId: '42' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
-| `goalId` | `string` | Yes | goalId is the goal ID for the specified employee. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `comments` | `object[] \| null` | No | Array of comment objects for the goal. |
-
-<AccordionGroup>
-<Accordion title="comments full type">
-
-```ts
-{
-  id?: string | null,
-  authorUserId?: number | null,
-  createdAt?: string | null,
-  text?: string | null,
-  canEdit?: boolean | null,
-  canDelete?: boolean | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listGoals
-
-`goals.listGoals`
+`goals.list`
 
 Returns goals for an employee. Use this endpoint to locate goals by title before updating, commenting on, closing, reopening, or deleting them. Use `filter=status-inProgress` when the user asks for current/active goals, `filter=status-completed` for completed goals, `filter=status-closed` for closed goals, and `filter=status-all` when the user says "all goals", "including closed", or you are resolving a goal by title for a write operation where the status is unknown. If no filter is provided, closed goals are excluded. Results are capped at 50 goals; if a title lookup is ambiguous or absent, do not update or delete a different goal. OAuth Scopes: goal
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.goals.listGoals({ employeeId: '42' });
+await corsair.bamboohr.api.goals.list({ employeeId: '42' });
 ```
 
 **Input**
@@ -4463,16 +4323,156 @@ await corsair.bamboohr.api.goals.listGoals({ employeeId: '42' });
 
 ---
 
-### listGoalShareOptions
+### listAlignmentOptions
 
-`goals.listGoalShareOptions`
+`goals.listAlignmentOptions`
+
+Returns goals that can be used as alignment targets. When a `goalId` query parameter is provided, the currently aligned goal is included in the results even if it would otherwise be excluded. When `goalId` is omitted, returns alignment options for the authenticated caller. This endpoint is permission-sensitive: the caller may be able to view a goal through `list-goals` or `get-goal-aggregate` but still receive 403 here if they lack permission to view alignment options for the selected goal. Treat 403 as "alignment options are permission-restricted," not as proof that the goal ID is invalid. OAuth Scopes: goal
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.goals.listAlignmentOptions({ employeeId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee whose alignable goal options are returned. |
+| `goalId` | `number` | No | Optional goal ID whose current alignment should be included in the results. Only pass a goal ID that belongs to the specified employee. If this endpoint returns 403 for an otherwise visible goal, report that alignment options are restricted by permissions rather than treating the goal ID as invalid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alignsWithOptions` | `object[] \| null` | No | Array of goals available as alignment targets for the employee. |
+
+<AccordionGroup>
+<Accordion title="alignsWithOptions full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listComments
+
+`goals.listComments`
+
+Returns comments for a goal, including each comment's ID, author, text, creation time, and edit/delete permissions. Use this endpoint before updating or deleting a comment when the user identifies a comment by text or says "my comment" rather than providing a comment ID. OAuth Scopes: goal
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.goals.listComments({ employeeId: '42', goalId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | goalId is the goal ID for the specified employee. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[] \| null` | No | Array of comment objects for the goal. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```ts
+{
+  id?: string | null,
+  authorUserId?: number | null,
+  createdAt?: string | null,
+  text?: string | null,
+  canEdit?: boolean | null,
+  canDelete?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFilters
+
+`goals.listFilters`
+
+Get the number of goals per status for an employee, including goals with milestones. Note: Compared to "Get Goal Filters (v1.1)", this version returns goals with milestones. OAuth Scopes: goal
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.goals.listFilters({ employeeId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goals are assigned to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[] \| null` | No | Array of goal filter objects with counts |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  count?: number | null,
+  actions?: {
+    canCloseGoal?: boolean | null,
+    canEditGoal?: boolean | null,
+    canEditGoalProgressBar?: boolean | null,
+    canReopenGoal?: boolean | null,
+    canShareGoal?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listShareOptions
+
+`goals.listShareOptions`
 
 Provides a list of employees with whom the specified employee\'s goals may be shared. OAuth Scopes: goal
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.goals.listGoalShareOptions({ employeeId: '42', search: 'example' });
+await corsair.bamboohr.api.goals.listShareOptions({ employeeId: '42', search: 'Engineering' });
 ```
 
 **Input**
@@ -4510,16 +4510,16 @@ await corsair.bamboohr.api.goals.listGoalShareOptions({ employeeId: '42', search
 
 ---
 
-### reopenGoal
+### reopen
 
-`goals.reopenGoal`
+`goals.reopen`
 
 Reopens a closed goal, returning it to the in-progress status. Returns the updated goal object. Validate the result using the returned `status` and `percentComplete` fields; do not rely solely on `lastChangedDateTime` as the confirmation timestamp, because it may not match the HTTP response time or may reflect BambooHR's internal timezone/update semantics. OAuth Scopes: goal.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.goals.reopenGoal({ employeeId: '42', goalId: '42' });
+await corsair.bamboohr.api.goals.reopen({ employeeId: '42', goalId: '42' });
 ```
 
 **Input**
@@ -4574,20 +4574,20 @@ await corsair.bamboohr.api.goals.reopenGoal({ employeeId: '42', goalId: '42' });
 
 ---
 
-### updateGoalComment
+### updateComment
 
-`goals.updateGoalComment`
+`goals.updateComment`
 
 Updates the text of an existing goal comment. The comment must belong to the specified goal, and the goal must belong to the specified employee. Returns the updated comment object. If the user does not provide a comment ID, first call `list-goal-comments` and select a single editable comment (`canEdit` is true) matching the user's description. If multiple comments match or none are editable, do not update; ask for clarification. OAuth Scopes: goal.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.goals.updateGoalComment({
+await corsair.bamboohr.api.goals.updateComment({
 	employeeId: '42',
 	goalId: '42',
-	commentId: 'example',
-	text: 'example',
+	commentId: '251',
+	text: 'Review the updated onboarding plan.',
 });
 ```
 
@@ -4617,19 +4617,19 @@ await corsair.bamboohr.api.goals.updateGoalComment({
 
 ---
 
-### updateGoalMilestoneProgress
+### updateMilestoneProgress
 
-`goals.updateGoalMilestoneProgress`
+`goals.updateMilestoneProgress`
 
 Update the progress of a milestone in a goal. Validate the result using returned domain fields such as the milestone's `completedDateTime`, plus the goal's `status` and `percentComplete`; do not rely solely on `lastChangedDateTime` as the confirmation timestamp, because it may not match the HTTP response time or may reflect BambooHR's internal timezone/update semantics. OAuth Scopes: goal.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.goals.updateGoalMilestoneProgress({
+await corsair.bamboohr.api.goals.updateMilestoneProgress({
 	employeeId: '42',
 	goalId: '42',
-	milestoneId: 'example',
+	milestoneId: '271',
 	complete: true,
 });
 ```
@@ -4688,16 +4688,16 @@ await corsair.bamboohr.api.goals.updateGoalMilestoneProgress({
 
 ---
 
-### updateGoalProgress
+### updateProgress
 
-`goals.updateGoalProgress`
+`goals.updateProgress`
 
 Update the progress percentage of a simple, non-milestone goal. Do not use this endpoint for goals that contain milestones; BambooHR derives percent complete for milestone-based goals from milestone completion and will reject manual percent updates with a 400 response (`UPDATE_GOAL_WITH_MILESTONE_PROGRESS_ERROR`). For milestone-based goals, use `update-goal-milestone-progress` to mark individual milestones complete or incomplete. OAuth Scopes: goal.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.goals.updateGoalProgress({ employeeId: '42', goalId: '42', percentComplete: 1 });
+await corsair.bamboohr.api.goals.updateProgress({ employeeId: '42', goalId: '42', percentComplete: 1 });
 ```
 
 **Input**
@@ -4754,16 +4754,16 @@ await corsair.bamboohr.api.goals.updateGoalProgress({ employeeId: '42', goalId: 
 
 ---
 
-### updateGoalSharing
+### updateSharing
 
-`goals.updateGoalSharing`
+`goals.updateSharing`
 
 Replaces the full list of employees this goal is shared with. The provided `sharedWithEmployeeIds` array must include the goal owner's internal employee ID. Returns the updated goal object. OAuth Scopes: goal.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.goals.updateGoalSharing({ employeeId: '42', goalId: '42' });
+await corsair.bamboohr.api.goals.updateSharing({ employeeId: '42', goalId: '42' });
 ```
 
 **Input**
@@ -4821,16 +4821,112 @@ await corsair.bamboohr.api.goals.updateGoalSharing({ employeeId: '42', goalId: '
 
 ## Holidays
 
-### bulkInsertCompanyHolidays
+### create
 
-`holidays.bulkInsertCompanyHolidays`
+`holidays.create`
+
+Creates a company holiday. The body may be fully-specified or carry a globalHolidayUuid that seeds name, dates, and countries from the global catalog entry; partner-supplied values override the catalog defaults. OAuth Scopes: holidays.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.holidays.create({
+	audience: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `globalHolidayUuid` | `string \| null` | No | UUID of a global catalog entry. When supplied, the server seeds name, startDate, endDate, and countryCodes from the catalog entry; partner-supplied values override the catalog defaults. |
+| `name` | `string \| null` | No | The name of the holiday. Required when globalHolidayUuid is not supplied. 1-255 characters. |
+| `startDate` | `string \| null` | No | The start date of the holiday. Required when globalHolidayUuid is not supplied. |
+| `endDate` | `string \| null` | No | The end date of the holiday. Null means a single-day holiday. Must be greater than or equal to startDate. |
+| `isPublic` | `boolean` | No | Whether the holiday is visible to all employees on calendars, independent of audience. Defaults to true. |
+| `countryCodes` | `string[] \| null` | No | Country filter as ISO 3166-1 alpha-2 codes. An empty array means no country filter. When omitted on a catalog-referenced create, the catalog entry's country is used. |
+| `audience` | `object` | Yes | Defines which employees a company holiday applies to |
+| `holidayPay` | `object \| null` | No | Pay treatment for the holiday. Null means no special pay handling. |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```ts
+{
+  mode?: ALL_EMPLOYEES | FILTERED | SPECIFIC_EMPLOYEES,
+  filterListValueIds?: number[],
+  specificEmployeeIds?: number[],
+  additionalEmployeeIds?: number[],
+  exemptEmployeeIds?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="holidayPay full type">
+
+```ts
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the holiday |
+| `name` | `string \| null` | No | The name of the holiday |
+| `startDate` | `string \| null` | No | The start date of the holiday |
+| `endDate` | `string \| null \| null` | No | The end date of the holiday. Null for single-day holidays. |
+| `isPublic` | `boolean \| null` | No | Whether the holiday is visible to all employees on calendars, independent of audience |
+| `countryCodes` | `string[] \| null` | No | Country filter as ISO 3166-1 alpha-2 codes. Empty means no country filter. |
+| `audience` | `object \| null` | No | Defines which employees a company holiday applies to |
+| `holidayPay` | `object \| null` | No | Pay treatment for the holiday. Null means no special pay handling. |
+| `globalHolidayUuid` | `string \| null \| null` | No | UUID of the global catalog entry this holiday was sourced from. Null for custom holidays. |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the holiday was created |
+| `updatedAt` | `string \| null` | No | ISO 8601 timestamp when the holiday was last updated |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the holiday was soft-deleted. Null for active holidays. |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```ts
+{
+  mode?: string | null,
+  filterListValueIds?: number[] | null,
+  specificEmployeeIds?: number[] | null,
+  additionalEmployeeIds?: number[] | null,
+  exemptEmployeeIds?: number[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="holidayPay full type">
+
+```ts
+{
+} | null | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createMany
+
+`holidays.createMany`
 
 Creates multiple company holidays in one synchronous call. Each record follows the single-create semantics: it may be fully-specified or carry a globalHolidayUuid that seeds name, dates, and countries from the global catalog entry (mix-and-match within the same request). Records are processed in request order. OAuth Scopes: holidays.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.holidays.bulkInsertCompanyHolidays({
+await corsair.bamboohr.api.holidays.createMany({
 	body: [{
 		audience: {},
 	}],
@@ -4936,55 +5032,53 @@ await corsair.bamboohr.api.holidays.bulkInsertCompanyHolidays({
 
 ---
 
-### createCompanyHoliday
+### delete
 
-`holidays.createCompanyHoliday`
+`holidays.delete`
 
-Creates a company holiday. The body may be fully-specified or carry a globalHolidayUuid that seeds name, dates, and countries from the global catalog entry; partner-supplied values override the catalog defaults. OAuth Scopes: holidays.write
+Soft-deletes a company holiday and removes its audience, pay, and country sub-rows. Idempotent: deleting a missing or already-deleted holiday also returns 204. OAuth Scopes: holidays.write
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.bamboohr.api.holidays.createCompanyHoliday({
-	audience: {},
-});
+await corsair.bamboohr.api.holidays.delete({ id: 1 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `globalHolidayUuid` | `string \| null` | No | UUID of a global catalog entry. When supplied, the server seeds name, startDate, endDate, and countryCodes from the catalog entry; partner-supplied values override the catalog defaults. |
-| `name` | `string \| null` | No | The name of the holiday. Required when globalHolidayUuid is not supplied. 1-255 characters. |
-| `startDate` | `string \| null` | No | The start date of the holiday. Required when globalHolidayUuid is not supplied. |
-| `endDate` | `string \| null` | No | The end date of the holiday. Null means a single-day holiday. Must be greater than or equal to startDate. |
-| `isPublic` | `boolean` | No | Whether the holiday is visible to all employees on calendars, independent of audience. Defaults to true. |
-| `countryCodes` | `string[] \| null` | No | Country filter as ISO 3166-1 alpha-2 codes. An empty array means no country filter. When omitted on a catalog-referenced create, the catalog entry's country is used. |
-| `audience` | `object` | Yes | Defines which employees a company holiday applies to |
-| `holidayPay` | `object \| null` | No | Pay treatment for the holiday. Null means no special pay handling. |
+| `id` | `number` | Yes | The company holiday ID. |
 
-<AccordionGroup>
-<Accordion title="audience full type">
 
-```ts
-{
-  mode?: ALL_EMPLOYEES | FILTERED | SPECIFIC_EMPLOYEES,
-  filterListValueIds?: number[],
-  specificEmployeeIds?: number[],
-  additionalEmployeeIds?: number[],
-  exemptEmployeeIds?: number[]
-}
-```
-</Accordion>
 
-<Accordion title="holidayPay full type">
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`holidays.get`
+
+Gets a company holiday by ID. OAuth Scopes: holidays
+
+**Risk:** `read`
 
 ```ts
-{
-} | null | null
+await corsair.bamboohr.api.holidays.get({ id: 1 });
 ```
-</Accordion>
-</AccordionGroup>
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The company holiday ID. |
 
 
 
@@ -5032,46 +5126,16 @@ await corsair.bamboohr.api.holidays.createCompanyHoliday({
 
 ---
 
-### deleteCompanyHoliday
+### getCatalogItem
 
-`holidays.deleteCompanyHoliday`
-
-Soft-deletes a company holiday and removes its audience, pay, and country sub-rows. Idempotent: deleting a missing or already-deleted holiday also returns 204. OAuth Scopes: holidays.write
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.bamboohr.api.holidays.deleteCompanyHoliday({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | The company holiday ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
-
-
-
----
-
-### getCatalogHoliday
-
-`holidays.getCatalogHoliday`
+`holidays.getCatalogItem`
 
 Gets a global holiday catalog entry by UUID. OAuth Scopes: holidays
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.holidays.getCatalogHoliday({ uuid: 'example' });
+await corsair.bamboohr.api.holidays.getCatalogItem({ uuid: 'a61bb180-2214-4cf4-99c4-4c40771aeef4' });
 ```
 
 **Input**
@@ -5098,158 +5162,16 @@ await corsair.bamboohr.api.holidays.getCatalogHoliday({ uuid: 'example' });
 
 ---
 
-### getCompanyHoliday
+### list
 
-`holidays.getCompanyHoliday`
-
-Gets a company holiday by ID. OAuth Scopes: holidays
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.holidays.getCompanyHoliday({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | The company holiday ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | The ID of the holiday |
-| `name` | `string \| null` | No | The name of the holiday |
-| `startDate` | `string \| null` | No | The start date of the holiday |
-| `endDate` | `string \| null \| null` | No | The end date of the holiday. Null for single-day holidays. |
-| `isPublic` | `boolean \| null` | No | Whether the holiday is visible to all employees on calendars, independent of audience |
-| `countryCodes` | `string[] \| null` | No | Country filter as ISO 3166-1 alpha-2 codes. Empty means no country filter. |
-| `audience` | `object \| null` | No | Defines which employees a company holiday applies to |
-| `holidayPay` | `object \| null` | No | Pay treatment for the holiday. Null means no special pay handling. |
-| `globalHolidayUuid` | `string \| null \| null` | No | UUID of the global catalog entry this holiday was sourced from. Null for custom holidays. |
-| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the holiday was created |
-| `updatedAt` | `string \| null` | No | ISO 8601 timestamp when the holiday was last updated |
-| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the holiday was soft-deleted. Null for active holidays. |
-
-<AccordionGroup>
-<Accordion title="audience full type">
-
-```ts
-{
-  mode?: string | null,
-  filterListValueIds?: number[] | null,
-  specificEmployeeIds?: number[] | null,
-  additionalEmployeeIds?: number[] | null,
-  exemptEmployeeIds?: number[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="holidayPay full type">
-
-```ts
-{
-} | null | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listCatalogHolidays
-
-`holidays.listCatalogHolidays`
-
-Lists entries in the global holiday catalog. The catalog is read-only system reference data; use the returned uuid values to seed company holidays. OAuth Scopes: holidays
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.holidays.listCatalogHolidays({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `countryCode` | `string` | No | ISO 3166-1 alpha-2 country code. Filters the catalog to entries for the given country. |
-| `year` | `number` | No | Calendar year. Filters the catalog to entries whose startDate falls in the given year. |
-| `filter` | `string` | No | OData v4 filter expression. Supported fields: name, type, countryCode, startDate. Example: startDate ge '2026-01-01' and type eq 'PUBLIC' |
-| `orderBy` | `string` | No | Sort expression. Allowed fields: startDate, name, with optional asc/desc direction. |
-| `page` | `number` | No | Page number. |
-| `pageSize` | `number` | No | Page size. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[] \| null` | No | Catalog holidays for the current page |
-| `_links` | `object \| null` | No | Pagination navigation links |
-| `meta` | `object \| null` | No | A response object that contains pagination metadata. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  uuid?: string | null,
-  name?: string | null,
-  type?: string | null,
-  startDate?: string | null,
-  endDate?: string | null | null,
-  countryCode?: string | null,
-  source?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="_links full type">
-
-```ts
-{
-  next?: {
-  } | null | null,
-  prev?: {
-  } | null | null
-} | null
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```ts
-{
-  page?: number | null,
-  pageSize?: number | null,
-  totalPages?: number | null,
-  totalItems?: number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listCompanyHolidays
-
-`holidays.listCompanyHolidays`
+`holidays.list`
 
 Returns a paginated list of active company holidays. Soft-deleted holidays are never returned. Supports OData filtering via `filter`, sorting via `orderBy`, field projection via `select`, and page-based pagination. OAuth Scopes: holidays
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.holidays.listCompanyHolidays({});
+await corsair.bamboohr.api.holidays.list({});
 ```
 
 **Input**
@@ -5329,16 +5251,94 @@ await corsair.bamboohr.api.holidays.listCompanyHolidays({});
 
 ---
 
-### updateCompanyHoliday
+### listCatalog
 
-`holidays.updateCompanyHoliday`
+`holidays.listCatalog`
+
+Lists entries in the global holiday catalog. The catalog is read-only system reference data; use the returned uuid values to seed company holidays. OAuth Scopes: holidays
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.holidays.listCatalog({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | No | ISO 3166-1 alpha-2 country code. Filters the catalog to entries for the given country. |
+| `year` | `number` | No | Calendar year. Filters the catalog to entries whose startDate falls in the given year. |
+| `filter` | `string` | No | OData v4 filter expression. Supported fields: name, type, countryCode, startDate. Example: startDate ge '2026-01-01' and type eq 'PUBLIC' |
+| `orderBy` | `string` | No | Sort expression. Allowed fields: startDate, name, with optional asc/desc direction. |
+| `page` | `number` | No | Page number. |
+| `pageSize` | `number` | No | Page size. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Catalog holidays for the current page |
+| `_links` | `object \| null` | No | Pagination navigation links |
+| `meta` | `object \| null` | No | A response object that contains pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  uuid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  startDate?: string | null,
+  endDate?: string | null | null,
+  countryCode?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```ts
+{
+  next?: {
+  } | null | null,
+  prev?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`holidays.update`
 
 Updates a company holiday with a JSON Merge Patch (RFC 7396) document. Only the fields present in the patch change; countryCodes, audience, and holidayPay replace their stored blocks wholesale when supplied. Send null for endDate to revert to a single-day holiday and null for holidayPay to clear the pay treatment. globalHolidayUuid is read-only and rejected if present. OAuth Scopes: holidays.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.holidays.updateCompanyHoliday({ id: 1 });
+await corsair.bamboohr.api.holidays.update({ id: 1 });
 ```
 
 **Input**
@@ -5425,91 +5425,21 @@ await corsair.bamboohr.api.holidays.updateCompanyHoliday({ id: 1 });
 
 ## Hours
 
-### createOrUpdateTimeTrackingHourRecords
+### create
 
-`hours.createOrUpdateTimeTrackingHourRecords`
-
-Bulk add/edit hour records. The endpoint can return HTTP 201 even when individual items fail validation; inspect each item's `success` flag and per-item `response.message` for partial failures. OAuth Scopes: time_tracking.write
-
-**Risk:** `write`
-
-```ts
-await corsair.bamboohr.api.hours.createOrUpdateTimeTrackingHourRecords({
-	body: [{
-		dateHoursWorked: 'example',
-		employeeId: 1,
-		hoursWorked: 1,
-		rateType: 'example',
-		timeTrackingId: 'example',
-	}],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```ts
-{
-  timeTrackingId: string,
-  employeeId: number,
-  divisionId?: number,
-  departmentId?: number,
-  jobTitleId?: number,
-  payCode?: string,
-  dateHoursWorked: string,
-  payRate?: number,
-  rateType: string,
-  hoursWorked: number,
-  jobCode?: number,
-  jobData?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  success?: boolean | null,
-  response?: {
-    id?: string | null,
-    message?: string | null | null
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### createTimeTrackingHourRecord
-
-`hours.createTimeTrackingHourRecord`
+`hours.create`
 
 Adds a single hour record. Use this endpoint when creating one record at a time. For bulk imports, use create-or-update-time-tracking-hour-records. OAuth Scopes: time_tracking.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.hours.createTimeTrackingHourRecord({
-	dateHoursWorked: 'example',
+await corsair.bamboohr.api.hours.create({
+	dateHoursWorked: '2025-01-10',
 	employeeId: 1,
 	hoursWorked: 1,
-	rateType: 'example',
-	timeTrackingId: 'example',
+	rateType: 'Hourly',
+	timeTrackingId: '3852',
 });
 ```
 
@@ -5542,16 +5472,16 @@ await corsair.bamboohr.api.hours.createTimeTrackingHourRecord({
 
 ---
 
-### deleteTimeTrackingHourRecord
+### delete
 
-`hours.deleteTimeTrackingHourRecord`
+`hours.delete`
 
 Deletes an hour record by `timeTrackingId` (`id` path parameter). This removes all stored revisions associated with that logical time tracking record. Not-found and invalid-id cases are currently returned as a 400 invalid-argument response for backward compatibility. OAuth Scopes: time_tracking.write
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.bamboohr.api.hours.deleteTimeTrackingHourRecord({ id: '42' });
+await corsair.bamboohr.api.hours.delete({ id: '42' });
 ```
 
 **Input**
@@ -5573,16 +5503,16 @@ await corsair.bamboohr.api.hours.deleteTimeTrackingHourRecord({ id: '42' });
 
 ---
 
-### getTimeTrackingRecord
+### get
 
-`hours.getTimeTrackingRecord`
+`hours.get`
 
 Retrieves a single time tracking hour record by its ID. Returns the full record details including hours, date, employee, project, task, and shift differential information. The `project` and `shiftDifferential` fields are null when not applicable. For historical compatibility, missing records may surface as an empty/null payload rather than a strict not-found response. OAuth Scopes: time_tracking
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.hours.getTimeTrackingRecord({ id: '42' });
+await corsair.bamboohr.api.hours.get({ id: '42' });
 ```
 
 **Input**
@@ -5641,16 +5571,16 @@ await corsair.bamboohr.api.hours.getTimeTrackingRecord({ id: '42' });
 
 ---
 
-### updateTimeTrackingRecord
+### update
 
-`hours.updateTimeTrackingRecord`
+`hours.update`
 
 Edits an existing hour record by `timeTrackingId`. OAuth Scopes: time_tracking.write
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.hours.updateTimeTrackingRecord({ timeTrackingId: 'example', hoursWorked: 1 });
+await corsair.bamboohr.api.hours.update({ timeTrackingId: '3852', hoursWorked: 1 });
 ```
 
 **Input**
@@ -5672,6 +5602,76 @@ await corsair.bamboohr.api.hours.updateTimeTrackingRecord({ timeTrackingId: 'exa
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | Unique identifier for the time tracking record |
 
+
+
+---
+
+### upsertMany
+
+`hours.upsertMany`
+
+Bulk add/edit hour records. The endpoint can return HTTP 201 even when individual items fail validation; inspect each item's `success` flag and per-item `response.message` for partial failures. OAuth Scopes: time_tracking.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.hours.upsertMany({
+	body: [{
+		dateHoursWorked: '2025-01-10',
+		employeeId: 1,
+		hoursWorked: 1,
+		rateType: 'Hourly',
+		timeTrackingId: '3852',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  timeTrackingId: string,
+  employeeId: number,
+  divisionId?: number,
+  departmentId?: number,
+  jobTitleId?: number,
+  payCode?: string,
+  dateHoursWorked: string,
+  payRate?: number,
+  rateType: string,
+  hoursWorked: number,
+  jobCode?: number,
+  jobData?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  success?: boolean | null,
+  response?: {
+    id?: string | null,
+    message?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -5772,7 +5772,7 @@ Create a break policy. Breaks and assignments can be optionally included and cre
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.mealRestBreaks.createBreakPolicy({ name: 'example' });
+await corsair.bamboohr.api.mealRestBreaks.createBreakPolicy({ name: 'Engineering' });
 ```
 
 **Input**
@@ -5995,7 +5995,7 @@ Uses an AI agent to analyze existing break policies and company context, then re
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.mealRestBreaks.getBreakPolicySuggestions({ prompt: 'example' });
+await corsair.bamboohr.api.mealRestBreaks.getBreakPolicySuggestions({ prompt: 'How is the onboarding plan progressing?' });
 ```
 
 **Input**
@@ -6792,16 +6792,16 @@ await corsair.bamboohr.api.mealRestBreaks.updateBreakPolicy({ id: '42' });
 
 ## Photos
 
-### getEmployeePhoto
+### download
 
-`photos.getEmployeePhoto`
+`photos.download`
 
 Returns an employee photo at the requested size. Available sizes are: `original` (full resolution), `large` (340×340), `medium` (170×170), `small` (150×150), `xs` (50×50), and `tiny` (20×20). The response shape is selected via standard HTTP content negotiation. By default the body is the stored image bytes and the `Content-Type` response header matches the body (`image/jpeg`, `image/png`, `image/bmp`, `image/gif`, or `image/tiff`). When the caller sends `Accept: application/json`, the body is a JSON object `{ mimeType, fileBase64 }` with the same image bytes base64-encoded. The JSON variant is not recommended for AI connector use, since the base64 payload is too large for an AI model to consume reliably as text input. For AI connectors that need to display or reference a photo, use the `photoUrl` field returned by `list-employees` instead. It is a time-limited signed URL that avoids transferring image bytes through the AI model's context. A 404 response covers three distinct cases: (1)
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.photos.getEmployeePhoto({ employeeId: 1, size: 'original' });
+await corsair.bamboohr.api.photos.download({ employeeId: 1, size: 'original' });
 ```
 
 **Input**
@@ -6827,16 +6827,16 @@ await corsair.bamboohr.api.photos.getEmployeePhoto({ employeeId: 1, size: 'origi
 
 ---
 
-### uploadEmployeePhoto
+### upload
 
-`photos.uploadEmployeePhoto`
+`photos.upload`
 
 Uploads a new photo for an employee. Accepts a `multipart/form-data` POST with a `file` field carrying raw binary image bytes (typical browser and SDK usage). An `application/json` POST with a `fileBase64` property is also accepted, but it is not recommended for AI connector use. The base64 payload is too large for an AI model to produce reliably in a single tool call. Supported formats: JPEG, PNG, BMP, GIF. Other formats (HEIC, SVG, AVIF, WebP) are rejected with 415. TIFF is accepted by the format gate but some variants may fail downstream. The image must be square within 1 pixel and at least 150×150 pixels. This endpoint does not perform cropping, so if your source image is not square, you must crop it before uploading. Photo upload through this endpoint is not a viable AI connector workflow. For interactive cropping or any AI-initiated photo change, redirect the user to the BambooHR web UI. Maximum file size is 20MB (applies to the decoded bytes for the JSON variant). The photo repl
 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.photos.uploadEmployeePhoto({ employeeId: 1, fileBase64: 'example' });
+await corsair.bamboohr.api.photos.upload({ employeeId: 1, fileBase64: 'VHJhaW5pbmcgcGxhbg==' });
 ```
 
 **Input**
@@ -6869,7 +6869,7 @@ A manager approves a pending claim, assigning the claimant to the shift at once,
 **Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.scheduling.approveShiftClaim({ claimId: 'example' });
+await corsair.bamboohr.api.scheduling.approveShiftClaim({ claimId: '825' });
 ```
 
 **Input**
@@ -6922,9 +6922,9 @@ Creates a new schedule for the company. Rejects duplicate schedule data for the 
 
 ```ts
 await corsair.bamboohr.api.scheduling.createSchedule({
-	name: 'example',
+	name: 'Engineering',
 	locationId: 1,
-	startOfWeek: 'example',
+	startOfWeek: '2025-01-06',
 	managerUserIds: [1],
 });
 ```
@@ -6987,10 +6987,10 @@ Creates a new shift in the specified schedule. While Open Shifts is enabled, a s
 
 ```ts
 await corsair.bamboohr.api.scheduling.createShift({
-	scheduleId: 'example',
+	scheduleId: '120',
 	status: 'planned',
 	color: 'exampl',
-	timezone: 'example',
+	timezone: 'America/Denver',
 	start: '09:00',
 	end: '17:00',
 });
@@ -7067,7 +7067,7 @@ Claims a shift for the authenticated employee. There is no employee parameter: t
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.scheduling.createShiftClaim({ shiftId: 'example' });
+await corsair.bamboohr.api.scheduling.createShiftClaim({ shiftId: '285' });
 ```
 
 **Input**
@@ -7119,7 +7119,7 @@ A manager declines a pending claim. The claim stays listed as `declined` with th
 **Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.scheduling.declineShiftClaim({ claimId: 'example' });
+await corsair.bamboohr.api.scheduling.declineShiftClaim({ claimId: '825' });
 ```
 
 **Input**
@@ -7234,7 +7234,7 @@ Asks what the scheduling rules say about a claim, without writing anything. A pr
 ```ts
 await corsair.bamboohr.api.scheduling.evaluateShiftClaims({
 	items: [{
-		ref: 'example',
+		ref: 'shift-285',
 		actions: ['CLAIM_SHIFT'],
 	}],
 });
@@ -7476,7 +7476,7 @@ Lists the open shifts the authenticated employee could claim: published, claimab
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.scheduling.listOpenShifts({ filter: 'example' });
+await corsair.bamboohr.api.scheduling.listOpenShifts({ filter: 'jobTitle' });
 ```
 
 **Input**
@@ -7974,7 +7974,7 @@ Publishes one or more planned shifts, making them visible to employees. A shift 
 
 ```ts
 await corsair.bamboohr.api.scheduling.publishShifts({
-	shiftIds: ['example'],
+	shiftIds: ['285'],
 });
 ```
 
@@ -8185,7 +8185,7 @@ The claiming employee withdraws their own pending claim. The claim stays listed 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.scheduling.withdrawShiftClaim({ claimId: 'example' });
+await corsair.bamboohr.api.scheduling.withdrawShiftClaim({ claimId: '825' });
 ```
 
 **Input**
@@ -8242,7 +8242,7 @@ Creates a balance adjustment for an employee's time off type. The adjustment is 
 await corsair.bamboohr.api.timeOff.adjustTimeOffBalance({
 	employeeId: 1,
 	amount: 1,
-	date: 'example',
+	date: '2025-01-10',
 	timeOffTypeId: 1,
 });
 ```
@@ -8273,7 +8273,7 @@ Assigns a time off policy to an employee, effective from `effectiveDate`. An emp
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.timeOff.assignEmployeeTimeOffPolicy({ employeeId: 1, policyId: 1, effectiveDate: 'example' });
+await corsair.bamboohr.api.timeOff.assignEmployeeTimeOffPolicy({ employeeId: 1, policyId: 1, effectiveDate: '2025-01-01' });
 ```
 
 **Input**
@@ -8333,7 +8333,7 @@ Creates a time off category. Category names are unique among all of the company'
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.timeOff.createTimeOffCategory({ name: 'example', unit: 'HOURS' });
+await corsair.bamboohr.api.timeOff.createTimeOffCategory({ name: 'Engineering', unit: 'HOURS' });
 ```
 
 **Input**
@@ -8378,7 +8378,7 @@ Creates a time off history item for an employee. For `used` type entries, a `tim
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.timeOff.createTimeOffHistory({ employeeId: 1, date: 'example' });
+await corsair.bamboohr.api.timeOff.createTimeOffHistory({ employeeId: 1, date: '2025-01-10' });
 ```
 
 **Input**
@@ -8409,7 +8409,7 @@ Creates a time off policy. Accruing policies include an inlined initial version 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.timeOff.createTimeOffPolicy({ name: 'example', categoryId: 1, type: 'ACCRUING' });
+await corsair.bamboohr.api.timeOff.createTimeOffPolicy({ name: 'Engineering', categoryId: 1, type: 'ACCRUING' });
 ```
 
 **Input**
@@ -8511,8 +8511,8 @@ Creates a time off request on behalf of an employee. The request is created with
 await corsair.bamboohr.api.timeOff.createTimeOffRequest({
 	employeeId: 1,
 	categoryId: 1,
-	startDate: 'example',
-	endDate: 'example',
+	startDate: '2025-01-01',
+	endDate: '2025-01-31',
 });
 ```
 
@@ -8740,7 +8740,7 @@ Adds a comment to a time off request. OAuth Scopes: time_off:requests.write
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.timeOff.createTimeOffRequestComment({ id: 1, comment: 'example' });
+await corsair.bamboohr.api.timeOff.createTimeOffRequestComment({ id: 1, comment: 'Approved for the afternoon shift.' });
 ```
 
 **Input**
@@ -8850,7 +8850,7 @@ await corsair.bamboohr.api.timeOff.createTimeOffRequestLegacy({
 	status: 'approved',
 	start: '09:00',
 	end: '17:00',
-	timeOffTypeId: 'example',
+	timeOffTypeId: '4',
 });
 ```
 
@@ -9382,60 +9382,6 @@ await corsair.bamboohr.api.timeOff.listPolicyAccrualStarts({ employeeId: '42' })
 ```ts
 {
   timeOffPolicyId?: string | null,
-  timeOffTypeId?: number | null,
-  accrualStartDate?: string | null | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### listPolicyAccrualStartsV11
-
-`timeOff.listPolicyAccrualStartsV11`
-
-Assigns time off policies to an employee with accruals starting on the specified date. On success, returns the current list of assigned policies including manual and unlimited policy types. OAuth Scopes: time_off.write
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.timeOff.listPolicyAccrualStartsV11({
-	employeeId: 1,
-	body: [{ timeOffPolicyId: 1, accrualStartDate: 'example' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `employeeId` | `number` | Yes | The internal employee ID of the employee whose time off policies are being assigned. |
-| `body` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```ts
-{
-  timeOffPolicyId: number,
-  accrualStartDate: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  timeOffPolicyId?: number | null,
   timeOffTypeId?: number | null,
   accrualStartDate?: string | null | null
 }[]
@@ -10185,6 +10131,60 @@ await corsair.bamboohr.api.timeOff.updateEmployeeTimeOffPolicyAssignment({ emplo
 
 ---
 
+### updatePolicyAccrualStarts
+
+`timeOff.updatePolicyAccrualStarts`
+
+Assigns time off policies to an employee with accruals starting on the specified date. On success, returns the current list of assigned policies including manual and unlimited policy types. OAuth Scopes: time_off.write
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeOff.updatePolicyAccrualStarts({
+	employeeId: 1,
+	body: [{ timeOffPolicyId: 1, accrualStartDate: '2025-01-01' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The internal employee ID of the employee whose time off policies are being assigned. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  timeOffPolicyId: number,
+  accrualStartDate: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  timeOffPolicyId?: number | null,
+  timeOffTypeId?: number | null,
+  accrualStartDate?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ### updateTimeOffCategory
 
 `timeOff.updateTimeOffCategory`
@@ -10520,7 +10520,7 @@ Clocks an employee in at the current server time, creating an open clock entry (
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.timeTracking.clockIn({ employeeId: 1, timezone: 'example' });
+await corsair.bamboohr.api.timeTracking.clockIn({ employeeId: 1, timezone: 'America/Denver' });
 ```
 
 **Input**
@@ -10697,7 +10697,7 @@ await corsair.bamboohr.api.timeTracking.createClockEntry({
 	employeeId: 1,
 	start: '09:00',
 	end: '17:00',
-	timezone: 'example',
+	timezone: 'America/Denver',
 });
 ```
 
@@ -10807,7 +10807,7 @@ Creates a new time tracking hour entry. OAuth Scopes: time_tracking:timesheets.w
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.timeTracking.createHourEntry({ employeeId: 1, date: 'example', hours: 1 });
+await corsair.bamboohr.api.timeTracking.createHourEntry({ employeeId: 1, date: '2025-01-10', hours: 1 });
 ```
 
 **Input**
@@ -10854,7 +10854,7 @@ Creates or updates timesheet clock entries in bulk. Entries with an existing ID 
 await corsair.bamboohr.api.timeTracking.createOrUpdateTimesheetClockEntries({
 	entries: [{
 		employeeId: 1,
-		date: 'example',
+		date: '2025-01-10',
 		start: '09:00',
 		end: '17:00',
 	}],
@@ -11004,7 +11004,7 @@ Creates a new task on the specified time tracking project. OAuth Scopes: time_tr
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.timeTracking.createProjectTask({ projectId: 'example', name: 'example' });
+await corsair.bamboohr.api.timeTracking.createProjectTask({ projectId: '382', name: 'Engineering' });
 ```
 
 **Input**
@@ -11043,8 +11043,8 @@ Creates a new time tracking shift differential. OAuth Scopes: time_tracking:shif
 
 ```ts
 await corsair.bamboohr.api.timeTracking.createShiftDifferential({
-	name: 'example',
-	rate: 'example',
+	name: 'Engineering',
+	rate: '48.50',
 	rateType: 'AMOUNT',
 	times: [{
 		startDay: 'MONDAY',
@@ -11266,11 +11266,11 @@ Creates a new GROUP time tracking configuration together with its approval workf
 
 ```ts
 await corsair.bamboohr.api.timeTracking.createTimeTrackingConfiguration({
-	name: 'example',
+	name: 'Engineering',
 	timesheetType: 'CLOCK',
 	workWeekStartsOn: 'SUNDAY',
 	approverType: 'REPORTS_TO',
-	approvalCutoff: 'example',
+	approvalCutoff: '2025-01-15T17:00:00Z',
 	approvalCutoffDays: 1,
 });
 ```
@@ -11447,6 +11447,70 @@ await corsair.bamboohr.api.timeTracking.deleteHourEntry({ id: 1 });
 
 ---
 
+### deleteManyClockEntries
+
+`timeTracking.deleteManyClockEntries`
+
+Deletes one or more timesheet clock entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteManyClockEntries({
+	clockEntryIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clockEntryIds` | `number[]` | Yes | Array of clock entry IDs to process |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+### deleteManyHourEntries
+
+`timeTracking.deleteManyHourEntries`
+
+Deletes one or more timesheet hour entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteManyHourEntries({
+	hourEntryIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hourEntryIds` | `number[]` | Yes | Array of hour entry IDs to process |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
 ### deleteProject
 
 `timeTracking.deleteProject`
@@ -11524,70 +11588,6 @@ await corsair.bamboohr.api.timeTracking.deleteTask({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number` | Yes | The task ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
-
-
-
----
-
-### deleteTimesheetClockEntries
-
-`timeTracking.deleteTimesheetClockEntries`
-
-Deletes one or more timesheet clock entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write
-
-**Risk:** `destructive`
-
-```ts
-await corsair.bamboohr.api.timeTracking.deleteTimesheetClockEntries({
-	clockEntryIds: [1],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `clockEntryIds` | `number[]` | Yes | Array of clock entry IDs to process |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
-
-
-
----
-
-### deleteTimesheetHourEntries
-
-`timeTracking.deleteTimesheetHourEntries`
-
-Deletes one or more timesheet hour entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write
-
-**Risk:** `destructive`
-
-```ts
-await corsair.bamboohr.api.timeTracking.deleteTimesheetHourEntries({
-	hourEntryIds: [1],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `hourEntryIds` | `number[]` | Yes | Array of hour entry IDs to process |
 
 
 
@@ -13879,7 +13879,7 @@ Updates a time tracking kiosk using JSON Merge Patch (RFC 7396) semantics. Only 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.timeTracking.updateTimeTrackingKiosk({ id: '42', name: 'example' });
+await corsair.bamboohr.api.timeTracking.updateTimeTrackingKiosk({ id: '42', name: 'Engineering' });
 ```
 
 **Input**
@@ -13957,7 +13957,7 @@ Creates a new training record for the specified employee. The 'completed' date (
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.training.createEmployeeTrainingRecord({ employeeId: 1, completed: 'example', type: 1 });
+await corsair.bamboohr.api.training.createEmployeeTrainingRecord({ employeeId: 1, completed: '2025-01-15', type: 1 });
 ```
 
 **Input**
@@ -14014,7 +14014,7 @@ Creates a new training category. The 'name' field is required. Returns the creat
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.training.createTrainingCategory({ name: 'example' });
+await corsair.bamboohr.api.training.createTrainingCategory({ name: 'Engineering' });
 ```
 
 **Input**
@@ -14045,7 +14045,7 @@ Creates a new training type. Only 'name' is required; all other fields are optio
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.training.createTrainingType({ name: 'example' });
+await corsair.bamboohr.api.training.createTrainingType({ name: 'Engineering' });
 ```
 
 **Input**
@@ -14197,16 +14197,16 @@ await corsair.bamboohr.api.training.deleteTrainingType({ trainingTypeId: 1 });
 
 ---
 
-### listEmployeeTrainings
+### listEmployeeRecords
 
-`training.listEmployeeTrainings`
+`training.listEmployeeRecords`
 
 Returns all training records for the specified employee as an object keyed by training record ID. Use the optional 'type' query parameter to filter by training type ID. Fields such as instructor, credits, hours, and cost are only included when enabled in the company's training settings. The authenticated caller must have permission to view the employee. OAuth Scopes: training
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.training.listEmployeeTrainings({ employeeId: 1 });
+await corsair.bamboohr.api.training.listEmployeeRecords({ employeeId: 1 });
 ```
 
 **Input**
@@ -14326,7 +14326,7 @@ Updates an existing employee training record. The 'completed' date (yyyy-mm-dd) 
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.training.updateEmployeeTrainingRecord({ employeeTrainingRecordId: 1, completed: 'example' });
+await corsair.bamboohr.api.training.updateEmployeeTrainingRecord({ employeeTrainingRecordId: 1, completed: '2025-01-15' });
 ```
 
 **Input**
@@ -14382,7 +14382,7 @@ Updates the name of an existing training category. Returns 409 if a category wit
 **Risk:** `write`
 
 ```ts
-await corsair.bamboohr.api.training.updateTrainingCategory({ trainingCategoryId: 1, name: 'example' });
+await corsair.bamboohr.api.training.updateTrainingCategory({ trainingCategoryId: 1, name: 'Engineering' });
 ```
 
 **Input**
@@ -14485,10 +14485,10 @@ await corsair.bamboohr.api.training.updateTrainingType({ trainingTypeId: 1 });
 
 Creates a new webhook for the authenticated user. The webhook will fire when the specified events occur or when any of the monitored fields change. The `monitorFields` array is required when `events` includes `employee.updated` or `employee_with_fields.updated`. If `events` is omitted, it defaults to `['employee_with_fields.updated', 'employee_with_fields.deleted', 'employee_with_fields.created']`, which means `monitorFields` is required by default. The `format` field is required. The response includes a `privateKey` that should be used to verify the authenticity of incoming webhook payloads via HMAC-SHA256. This key is only returned at creation time and cannot be retrieved again. For more details refer to the [webhooks documentation](https://documentation.bamboohr.com/docs/webhooks), including guides for [event-based](https://documentation.bamboohr.com/docs/event-based-webhooks) and [field-based](https://documentation.bamboohr.com/docs/field-based-webhooks) webhooks. For details on th
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.bamboohr.api.webhooks.create({ name: 'example', url: 'https://example.com/article', format: 'json' });
+await corsair.bamboohr.api.webhooks.create({ name: 'Engineering', url: 'https://example.com/article', format: 'json' });
 ```
 
 **Input**
@@ -14751,54 +14751,16 @@ await corsair.bamboohr.api.webhooks.list({});
 
 ---
 
-### listMonitorFields
+### listLogs
 
-`webhooks.listMonitorFields`
-
-Returns the list of employee fields that can be monitored by a webhook. Monitor fields are only applicable to webhooks that use update events (`employee.updated` or `employee_with_fields.updated`). Use the field IDs or aliases from this response in the `monitorFields` array when creating or updating a webhook via Create Webhook or Update Webhook. OAuth Scopes: webhooks
-
-**Risk:** `read`
-
-```ts
-await corsair.bamboohr.api.webhooks.listMonitorFields({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `fields` | `object[] \| null` | No | The list of employee fields available for webhook monitoring. |
-
-<AccordionGroup>
-<Accordion title="fields full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  alias?: string | null | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listWebhookLogs
-
-`webhooks.listWebhookLogs`
+`webhooks.listLogs`
 
 Returns an array of recent delivery log entries for a webhook. Use List Webhooks to find webhook IDs. Logs cover the last 14 days and are limited to 200 entries. The `lastAttempted` and `lastSuccess` fields are usually UTC datetimes in `YYYY-MM-DD HH:MM:SS` format, but may instead contain status strings such as `Webhook Not Found`. Returns an empty array if no deliveries have occurred in the lookback window. **Rate limiting:** This endpoint is rate-limited. When the rate limit is exceeded the server still returns HTTP 200, but the body is `{"error":{"code":429,"message":"Over rate limit, please try again in 60 seconds"}}` instead of the log array. Callers should check for this shape before processing the response as a log list. OAuth Scopes: webhooks
 
 **Risk:** `read`
 
 ```ts
-await corsair.bamboohr.api.webhooks.listWebhookLogs({ id: 1 });
+await corsair.bamboohr.api.webhooks.listLogs({ id: 1 });
 ```
 
 **Input**
@@ -14837,6 +14799,44 @@ await corsair.bamboohr.api.webhooks.listWebhookLogs({ id: 1 });
 
 ---
 
+### listMonitorFields
+
+`webhooks.listMonitorFields`
+
+Returns the list of employee fields that can be monitored by a webhook. Monitor fields are only applicable to webhooks that use update events (`employee.updated` or `employee_with_fields.updated`). Use the field IDs or aliases from this response in the `monitorFields` array when creating or updating a webhook via Create Webhook or Update Webhook. OAuth Scopes: webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.webhooks.listMonitorFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | The list of employee fields available for webhook monitoring. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  alias?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### update
 
 `webhooks.update`
@@ -14848,7 +14848,7 @@ Performs a full replacement update of a webhook — all request body fields over
 ```ts
 await corsair.bamboohr.api.webhooks.update({
 	id: 1,
-	name: 'example',
+	name: 'Engineering',
 	url: 'https://example.com/article',
 	format: 'json',
 });

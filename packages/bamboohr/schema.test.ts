@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { bamboohrEndpointMeta } from './endpoints/catalog';
 import {
 	BambooHRManifestSchema,
@@ -115,7 +116,7 @@ describe('schemas', () => {
 				);
 			});
 		});
-		if (!operation) return;
+		assert.ok(operation);
 		const schema = getBambooHRInputSchema(operation.id);
 		const valid = Object.fromEntries(
 			((operation.input.required ?? []) as string[]).map((name) => [

@@ -6,13 +6,13 @@ domain: bamboohr.com
 description: "Manage BambooHR employees, time off, hiring, benefits, and company records (249 operations)."
 recommendedAuth: api_key
 overviewNote: |
-  Open **API Keys** from your BambooHR user menu and create a key. Set `key` and `companyDomain` in SDK options, or store `api_key` and `company_domain` on the account. Use only the company part of your BambooHR hostname. The key has your BambooHR user's permissions.
+  Open **API Keys** from your BambooHR user menu and create a key. Store `api_key` and `company_domain` on each tenant account. The `key` and `companyDomain` SDK options apply to the default tenant. Use only the company part of your BambooHR hostname. The key has your BambooHR user's permissions.
 
   A dependent update replaces the record. Include every value you want to keep. If an identifier must be retained, use its original value from your records. Masked identifiers from a read cannot be submitted as originals.
 
   This plugin covers the public routes that accept a BambooHR API key. Routes that require a separate OAuth application are outside this plugin's coverage.
 
-  Choose JSON when creating a webhook and keep the private key from the creation response. Give the plugin that private key as `webhookSecret` or store it as `webhook_signature`. Use the webhook URL for the tenant that owns the key. Handlers return the full signed event payload.
+  Choose JSON when creating a webhook and keep the private key from the creation response. Store that private key as `webhook_signature` on the tenant account. The `webhookSecret` SDK option applies to the default tenant. Use the webhook URL for the tenant that owns the key. Handlers return the full signed event payload.
 examples:
   read:
     path: employees.list
@@ -23,31 +23,31 @@ examples:
     title: Create an employee
     args: {"firstName": "Taylor", "lastName": "Jordan"}
 apiExamples:
-  accountInformation.getAllCurrencyTypes:
+  accountInformation.listCurrencyTypes:
     args: {}
-  accountInformation.getCountriesOptions:
+  accountInformation.listCountries:
     args: {}
-  accountInformation.getStatesByCountryId:
+  accountInformation.listStates:
     args: {"countryId": 1}
   accountInformation.listTimezones:
     args: {}
   accountInformation.listUsers:
     args: {}
   applicantTracking.createApplicationComment:
-    args: {"applicationId": "example", "comment": "example"}
+    args: {"applicationId": "4312", "comment": "Approved for the afternoon shift."}
   applicantTracking.createCandidate:
-    args: {"firstName": "example", "jobId": 1, "lastName": "example"}
+    args: {"firstName": "Taylor", "jobId": 1, "lastName": "Jordan"}
   applicantTracking.createJobOpening:
-    args: {"employmentType": "example", "hiringLead": 1, "jobDescription": "example", "jobStatus": "Draft", "postingTitle": "example"}
-  applicantTracking.getApplicationDetails:
-    args: {"applicationId": "example"}
-  applicantTracking.getApplications:
+    args: {"employmentType": "Full-Time", "hiringLead": 1, "jobDescription": "Build and maintain the payroll integration.", "jobStatus": "Draft", "postingTitle": "Software Engineer"}
+  applicantTracking.getApplication:
+    args: {"applicationId": "4312"}
+  applicantTracking.listApplications:
     args: {}
-  applicantTracking.getHiringLeads:
+  applicantTracking.listHiringLeads:
     args: {}
-  applicantTracking.getJobSummaries:
+  applicantTracking.listJobSummaries:
     args: {}
-  applicantTracking.getStatuses:
+  applicantTracking.listStatuses:
     args: {}
   applicantTracking.updateApplicantStatus:
     args: {"applicationId": 1, "status": 1}
@@ -59,79 +59,79 @@ apiExamples:
     args: {}
   benefits.listBenefitDeductionTypes:
     args: {}
-  benefits.listCompanyBenefits:
+  benefits.listCompanyPlans:
     args: {}
-  benefits.listEmployeeBenefits:
+  benefits.listEmployeePlans:
     args: {"filters": {}}
   benefits.listEmployeeDependents:
     args: {}
   benefits.listMemberBenefitEvents:
     args: {}
-  benefits.listMemberBenefits:
+  benefits.listMemberPlans:
     args: {"calendarYear": "2026"}
   benefits.updateEmployeeDependent:
     args: {"id": 1, "employeeId": "42", "firstName": "Sam", "middleName": "Lee", "lastName": "Jordan", "relationship": "child", "gender": "X", "dateOfBirth": "2010-05-12", "addressLine1": "123 Example Street", "addressLine2": "Unit 2", "city": "Salt Lake City", "state": "UT", "zipCode": "84101", "country": "US", "homePhone": "+12025550110", "isUsCitizen": "yes", "isStudent": "yes"}
-  calendarEvents.listCalendarEvents:
+  calendarEvents.list:
     args: {"start": "09:00", "end": "17:00"}
   changeTracking.getChangedEmployeeIds:
-    args: {"since": "example"}
+    args: {"since": "2025-01-01T00:00:00Z"}
   changeTracking.getChangedEmployeeTableData:
-    args: {"table": "example", "since": "example"}
-  companyFiles.createCompanyFileCategory:
-    args: {"body": ["example"]}
-  companyFiles.deleteCompanyFile:
+    args: {"table": "employmentStatus", "since": "2025-01-01T00:00:00Z"}
+  companyFiles.createCategory:
+    args: {"body": ["Please review the updated shift."]}
+  companyFiles.delete:
     args: {"fileId": 1}
-  companyFiles.getCompanyFile:
+  companyFiles.download:
     args: {"fileId": 1}
-  companyFiles.listCompanyFiles:
+  companyFiles.list:
     args: {}
-  companyFiles.updateCompanyFile:
+  companyFiles.update:
     args: {"fileId": 1}
-  companyFiles.uploadCompanyFile:
-    args: {"fileName": "example", "category": 1, "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
-  companyProfile.getCompanyProfileIntegrations:
+  companyFiles.upload:
+    args: {"fileName": "training-plan.pdf", "category": 1, "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  companyProfile.listIntegrations:
     args: {}
-  customReports.getReportById:
+  customReports.get:
     args: {"reportId": 1}
-  customReports.listReports:
+  customReports.list:
     args: {}
-  datasets.getDataFromDataset:
-    args: {"datasetName": "example", "fields": ["example"]}
+  datasets.query:
+    args: {"datasetName": "employee", "fields": ["firstName,lastName,jobTitle"]}
   datasets.getFieldOptions:
-    args: {"datasetName": "example", "fields": ["example"]}
-  datasets.getFieldsFromDataset:
-    args: {"datasetName": "example"}
-  datasets.listDatasets:
+    args: {"datasetName": "employee", "fields": ["firstName,lastName,jobTitle"]}
+  datasets.listFields:
+    args: {"datasetName": "employee"}
+  datasets.list:
     args: {}
-  employeeFiles.createEmployeeFileCategory:
-    args: {"body": ["example"]}
-  employeeFiles.deleteEmployeeFile:
+  employeeFiles.createCategory:
+    args: {"body": ["Please review the updated shift."]}
+  employeeFiles.delete:
     args: {"id": 1, "fileId": 1}
-  employeeFiles.getEmployeeFile:
+  employeeFiles.download:
     args: {"id": 1, "fileId": 1}
-  employeeFiles.listEmployeeFiles:
+  employeeFiles.list:
     args: {"id": "42"}
-  employeeFiles.updateEmployeeFile:
+  employeeFiles.update:
     args: {"id": 1, "fileId": 1}
-  employeeFiles.uploadEmployeeFile:
-    args: {"id": "42", "fileName": "example", "category": 1, "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
-  employeeTables.createTableRow:
-    args: {"id": "42", "table": "example", "body": {}}
-  employeeTables.deleteEmployeeTableRow:
-    args: {"id": "42", "table": "example", "rowId": "example"}
-  employeeTables.getEmployeeTableData:
-    args: {"id": "42", "table": "example"}
-  employeeTables.updateTableRow:
-    args: {"id": "42", "table": "example", "rowId": "example", "body": {}}
-  employees.billedStandardContractorIds:
+  employeeFiles.upload:
+    args: {"id": "42", "fileName": "training-plan.pdf", "category": 1, "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  employeeTables.createRow:
+    args: {"id": "42", "table": "employmentStatus", "body": {}}
+  employeeTables.deleteRow:
+    args: {"id": "42", "table": "employmentStatus", "rowId": "472"}
+  employeeTables.listRows:
+    args: {"id": "42", "table": "employmentStatus"}
+  employeeTables.updateRow:
+    args: {"id": "42", "table": "employmentStatus", "rowId": "472", "body": {}}
+  employees.listBilledStandardContractorIds:
     args: {}
   employees.create:
-    args: {"firstName": "example", "lastName": "example"}
+    args: {"firstName": "Taylor", "lastName": "Jordan"}
   employees.get:
     args: {"id": "42"}
   employees.getCompanyInformation:
     args: {}
-  employees.getEmployeesDirectory:
+  employees.listDirectory:
     args: {}
   employees.list:
     args: {}
@@ -144,75 +144,75 @@ apiExamples:
   fieldMetadata.listTabularFields:
     args: {}
   fieldMetadata.updateListFieldValues:
-    args: {"listFieldId": "example"}
-  goals.closeGoal:
+    args: {"listFieldId": "17"}
+  goals.close:
     args: {"employeeId": "42", "goalId": "42"}
-  goals.createGoal:
-    args: {"employeeId": "42", "title": "example", "dueDate": "example", "sharedWithEmployeeIds": [1]}
-  goals.createGoalComment:
-    args: {"employeeId": "42", "goalId": "42", "text": "example"}
-  goals.deleteGoal:
+  goals.create:
+    args: {"employeeId": "42", "title": "Engineering onboarding", "dueDate": "2025-01-31", "sharedWithEmployeeIds": [1]}
+  goals.createComment:
+    args: {"employeeId": "42", "goalId": "42", "text": "Review the updated onboarding plan."}
+  goals.delete:
     args: {"employeeId": "42", "goalId": "42"}
-  goals.deleteGoalComment:
-    args: {"employeeId": "42", "goalId": "42", "commentId": "example"}
-  goals.getAlignableGoalOptions:
+  goals.deleteComment:
+    args: {"employeeId": "42", "goalId": "42", "commentId": "251"}
+  goals.listAlignmentOptions:
     args: {"employeeId": "42"}
-  goals.getGoalAggregate:
+  goals.getAggregate:
     args: {"employeeId": "42", "goalId": "42"}
-  goals.getGoalCreationPermission:
+  goals.getCreationPermission:
     args: {"employeeId": "42"}
-  goals.getGoalsAggregate:
+  goals.getEmployeeAggregate:
     args: {"employeeId": "42"}
-  goals.getGoalsFilters:
+  goals.listFilters:
     args: {"employeeId": "42"}
-  goals.listGoalComments:
+  goals.listComments:
     args: {"employeeId": "42", "goalId": "42"}
-  goals.listGoalShareOptions:
-    args: {"employeeId": "42", "search": "example"}
-  goals.listGoals:
+  goals.listShareOptions:
+    args: {"employeeId": "42", "search": "Engineering"}
+  goals.list:
     args: {"employeeId": "42"}
-  goals.reopenGoal:
+  goals.reopen:
     args: {"employeeId": "42", "goalId": "42"}
-  goals.updateGoalComment:
-    args: {"employeeId": "42", "goalId": "42", "commentId": "example", "text": "example"}
-  goals.updateGoalMilestoneProgress:
-    args: {"employeeId": "42", "goalId": "42", "milestoneId": "example", "complete": true}
-  goals.updateGoalProgress:
+  goals.updateComment:
+    args: {"employeeId": "42", "goalId": "42", "commentId": "251", "text": "Review the updated onboarding plan."}
+  goals.updateMilestoneProgress:
+    args: {"employeeId": "42", "goalId": "42", "milestoneId": "271", "complete": true}
+  goals.updateProgress:
     args: {"employeeId": "42", "goalId": "42", "percentComplete": 1}
-  goals.updateGoalSharing:
+  goals.updateSharing:
     args: {"employeeId": "42", "goalId": "42"}
-  holidays.bulkInsertCompanyHolidays:
+  holidays.createMany:
     args: {"body": [{"audience": {}}]}
-  holidays.createCompanyHoliday:
+  holidays.create:
     args: {"audience": {}}
-  holidays.deleteCompanyHoliday:
+  holidays.delete:
     args: {"id": 1}
-  holidays.getCatalogHoliday:
-    args: {"uuid": "example"}
-  holidays.getCompanyHoliday:
+  holidays.getCatalogItem:
+    args: {"uuid": "a61bb180-2214-4cf4-99c4-4c40771aeef4"}
+  holidays.get:
     args: {"id": 1}
-  holidays.listCatalogHolidays:
+  holidays.listCatalog:
     args: {}
-  holidays.listCompanyHolidays:
+  holidays.list:
     args: {}
-  holidays.updateCompanyHoliday:
+  holidays.update:
     args: {"id": 1}
-  hours.createOrUpdateTimeTrackingHourRecords:
-    args: {"body": [{"dateHoursWorked": "example", "employeeId": 1, "hoursWorked": 1, "rateType": "example", "timeTrackingId": "example"}]}
-  hours.createTimeTrackingHourRecord:
-    args: {"dateHoursWorked": "example", "employeeId": 1, "hoursWorked": 1, "rateType": "example", "timeTrackingId": "example"}
-  hours.deleteTimeTrackingHourRecord:
+  hours.upsertMany:
+    args: {"body": [{"dateHoursWorked": "2025-01-10", "employeeId": 1, "hoursWorked": 1, "rateType": "Hourly", "timeTrackingId": "3852"}]}
+  hours.create:
+    args: {"dateHoursWorked": "2025-01-10", "employeeId": 1, "hoursWorked": 1, "rateType": "Hourly", "timeTrackingId": "3852"}
+  hours.delete:
     args: {"id": "42"}
-  hours.getTimeTrackingRecord:
+  hours.get:
     args: {"id": "42"}
-  hours.updateTimeTrackingRecord:
-    args: {"timeTrackingId": "example", "hoursWorked": 1}
+  hours.update:
+    args: {"timeTrackingId": "3852", "hoursWorked": 1}
   mealRestBreaks.assignEmployeesToBreakPolicy:
     args: {"id": "42", "employeeIds": [1]}
   mealRestBreaks.createBreak:
     args: {"id": "42"}
   mealRestBreaks.createBreakPolicy:
-    args: {"name": "example"}
+    args: {"name": "Engineering"}
   mealRestBreaks.deleteBreak:
     args: {"id": "42"}
   mealRestBreaks.deleteBreakPolicy:
@@ -222,7 +222,7 @@ apiExamples:
   mealRestBreaks.getBreakPolicy:
     args: {"id": "42"}
   mealRestBreaks.getBreakPolicySuggestions:
-    args: {"prompt": "example"}
+    args: {"prompt": "How is the onboarding plan progressing?"}
   mealRestBreaks.listBreakAssessments:
     args: {}
   mealRestBreaks.listBreakPolicies:
@@ -247,32 +247,32 @@ apiExamples:
     args: {"id": "42"}
   mealRestBreaks.updateBreakPolicy:
     args: {"id": "42"}
-  photos.getEmployeePhoto:
+  photos.download:
     args: {"employeeId": 1, "size": "original"}
-  photos.uploadEmployeePhoto:
-    args: {"employeeId": 1, "fileBase64": "example"}
+  photos.upload:
+    args: {"employeeId": 1, "fileBase64": "VHJhaW5pbmcgcGxhbg=="}
   scheduling.approveShiftClaim:
-    args: {"claimId": "example"}
+    args: {"claimId": "825"}
   scheduling.createSchedule:
-    args: {"name": "example", "locationId": 1, "startOfWeek": "example", "managerUserIds": [1]}
+    args: {"name": "Engineering", "locationId": 1, "startOfWeek": "2025-01-06", "managerUserIds": [1]}
   scheduling.createShift:
-    args: {"scheduleId": "example", "status": "planned", "color": "exampl", "timezone": "example", "start": "09:00", "end": "17:00"}
+    args: {"scheduleId": "120", "status": "planned", "color": "exampl", "timezone": "America/Denver", "start": "09:00", "end": "17:00"}
   scheduling.createShiftClaim:
-    args: {"shiftId": "example"}
+    args: {"shiftId": "285"}
   scheduling.declineShiftClaim:
-    args: {"claimId": "example"}
+    args: {"claimId": "825"}
   scheduling.deleteSchedule:
     args: {"id": "42"}
   scheduling.deleteShift:
     args: {"id": "42"}
   scheduling.evaluateShiftClaims:
-    args: {"items": [{"ref": "example", "actions": ["CLAIM_SHIFT"]}]}
+    args: {"items": [{"ref": "shift-285", "actions": ["CLAIM_SHIFT"]}]}
   scheduling.getSchedule:
     args: {"id": "42"}
   scheduling.getShift:
     args: {"id": "42"}
   scheduling.listOpenShifts:
-    args: {"filter": "example"}
+    args: {"filter": "jobTitle"}
   scheduling.listSchedules:
     args: {}
   scheduling.listShiftAssessments:
@@ -284,35 +284,35 @@ apiExamples:
   scheduling.listTimezones:
     args: {}
   scheduling.publishShifts:
-    args: {"shiftIds": ["example"]}
+    args: {"shiftIds": ["285"]}
   scheduling.updateSchedule:
     args: {"id": "42"}
   scheduling.updateShift:
     args: {"id": "42"}
   scheduling.withdrawShiftClaim:
-    args: {"claimId": "example"}
+    args: {"claimId": "825"}
   timeOff.adjustTimeOffBalance:
-    args: {"employeeId": 1, "amount": 1, "date": "example", "timeOffTypeId": 1}
+    args: {"employeeId": 1, "amount": 1, "date": "2025-01-10", "timeOffTypeId": 1}
   timeOff.assignEmployeeTimeOffPolicy:
-    args: {"employeeId": 1, "policyId": 1, "effectiveDate": "example"}
+    args: {"employeeId": 1, "policyId": 1, "effectiveDate": "2025-01-01"}
   timeOff.createTimeOffCategory:
-    args: {"name": "example", "unit": "HOURS"}
+    args: {"name": "Engineering", "unit": "HOURS"}
   timeOff.createTimeOffHistory:
-    args: {"employeeId": 1, "date": "example"}
+    args: {"employeeId": 1, "date": "2025-01-10"}
   timeOff.createTimeOffPolicy:
-    args: {"name": "example", "categoryId": 1, "type": "ACCRUING"}
+    args: {"name": "Engineering", "categoryId": 1, "type": "ACCRUING"}
   timeOff.createTimeOffRequest:
-    args: {"employeeId": 1, "categoryId": 1, "startDate": "example", "endDate": "example"}
+    args: {"employeeId": 1, "categoryId": 1, "startDate": "2025-01-01", "endDate": "2025-01-31"}
   timeOff.createTimeOffRequestApproval:
     args: {"id": 1}
   timeOff.createTimeOffRequestCancellation:
     args: {"id": 1}
   timeOff.createTimeOffRequestComment:
-    args: {"id": 1, "comment": "example"}
+    args: {"id": 1, "comment": "Approved for the afternoon shift."}
   timeOff.createTimeOffRequestDenial:
     args: {"id": 1}
   timeOff.createTimeOffRequestLegacy:
-    args: {"employeeId": "42", "status": "approved", "start": "09:00", "end": "17:00", "timeOffTypeId": "example"}
+    args: {"employeeId": "42", "status": "approved", "start": "09:00", "end": "17:00", "timeOffTypeId": "4"}
   timeOff.deleteTimeOffCategory:
     args: {"id": 1}
   timeOff.deleteTimeOffPolicy:
@@ -329,8 +329,8 @@ apiExamples:
     args: {"employeeId": 1}
   timeOff.listPolicyAccrualStarts:
     args: {"employeeId": "42"}
-  timeOff.listPolicyAccrualStartsV11:
-    args: {"employeeId": 1, "body": [{"timeOffPolicyId": 1, "accrualStartDate": "example"}]}
+  timeOff.updatePolicyAccrualStarts:
+    args: {"employeeId": 1, "body": [{"timeOffPolicyId": 1, "accrualStartDate": "2025-01-01"}]}
   timeOff.listTimeOffPolicies:
     args: {}
   timeOff.listTimeOffPoliciesLegacy:
@@ -364,23 +364,23 @@ apiExamples:
   timeTracking.bulkUpsertTimeTrackingEmployeeEnrollments:
     args: {"body": [{"employeeId": 1}]}
   timeTracking.clockIn:
-    args: {"employeeId": 1, "timezone": "example"}
+    args: {"employeeId": 1, "timezone": "America/Denver"}
   timeTracking.clockOut:
     args: {"employeeId": 1}
   timeTracking.createClockEntry:
-    args: {"employeeId": 1, "start": "09:00", "end": "17:00", "timezone": "example"}
+    args: {"employeeId": 1, "start": "09:00", "end": "17:00", "timezone": "America/Denver"}
   timeTracking.createHourEntry:
-    args: {"employeeId": 1, "date": "example", "hours": 1}
+    args: {"employeeId": 1, "date": "2025-01-10", "hours": 1}
   timeTracking.createOrUpdateTimesheetClockEntries:
-    args: {"entries": [{"employeeId": 1, "date": "example", "start": "09:00", "end": "17:00"}]}
+    args: {"entries": [{"employeeId": 1, "date": "2025-01-10", "start": "09:00", "end": "17:00"}]}
   timeTracking.createOrUpdateTimesheetHourEntries:
     args: {"hours": [{}]}
   timeTracking.createProjectTask:
-    args: {"projectId": "example", "name": "example"}
+    args: {"projectId": "382", "name": "Engineering"}
   timeTracking.createShiftDifferential:
-    args: {"name": "example", "rate": "example", "rateType": "AMOUNT", "times": [{"startDay": "MONDAY", "endDay": "MONDAY", "start": "09:00", "end": "17:00"}]}
+    args: {"name": "Engineering", "rate": "48.50", "rateType": "AMOUNT", "times": [{"startDay": "MONDAY", "endDay": "MONDAY", "start": "09:00", "end": "17:00"}]}
   timeTracking.createTimeTrackingConfiguration:
-    args: {"name": "example", "timesheetType": "CLOCK", "workWeekStartsOn": "SUNDAY", "approverType": "REPORTS_TO", "approvalCutoff": "example", "approvalCutoffDays": 1}
+    args: {"name": "Engineering", "timesheetType": "CLOCK", "workWeekStartsOn": "SUNDAY", "approverType": "REPORTS_TO", "approvalCutoff": "2025-01-15T17:00:00Z", "approvalCutoffDays": 1}
   timeTracking.createTimeTrackingImport:
     args: {"file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
   timeTracking.createTimesheetClockInEntry:
@@ -403,9 +403,9 @@ apiExamples:
     args: {"id": 1}
   timeTracking.deleteTimeTrackingKiosk:
     args: {"id": "42"}
-  timeTracking.deleteTimesheetClockEntries:
+  timeTracking.deleteManyClockEntries:
     args: {"clockEntryIds": [1]}
-  timeTracking.deleteTimesheetHourEntries:
+  timeTracking.deleteManyHourEntries:
     args: {"hourEntryIds": [1]}
   timeTracking.executeTimeTrackingImport:
     args: {"id": 1}
@@ -478,35 +478,35 @@ apiExamples:
   timeTracking.updateTimeTrackingImportRow:
     args: {"id": 1, "rowId": 1}
   timeTracking.updateTimeTrackingKiosk:
-    args: {"id": "42", "name": "example"}
+    args: {"id": "42", "name": "Engineering"}
   timeTracking.updateTimeTrackingTimeClock:
     args: {"id": "42"}
   training.createEmployeeTrainingRecord:
-    args: {"employeeId": 1, "completed": "example", "type": 1}
+    args: {"employeeId": 1, "completed": "2025-01-15", "type": 1}
   training.createTrainingCategory:
-    args: {"name": "example"}
+    args: {"name": "Engineering"}
   training.createTrainingType:
-    args: {"name": "example"}
+    args: {"name": "Engineering"}
   training.deleteEmployeeTrainingRecord:
     args: {"employeeTrainingRecordId": 1}
   training.deleteTrainingCategory:
     args: {"trainingCategoryId": 1}
   training.deleteTrainingType:
     args: {"trainingTypeId": 1}
-  training.listEmployeeTrainings:
+  training.listEmployeeRecords:
     args: {"employeeId": 1}
   training.listTrainingCategories:
     args: {}
   training.listTrainingTypes:
     args: {}
   training.updateEmployeeTrainingRecord:
-    args: {"employeeTrainingRecordId": 1, "completed": "example"}
+    args: {"employeeTrainingRecordId": 1, "completed": "2025-01-15"}
   training.updateTrainingCategory:
-    args: {"trainingCategoryId": 1, "name": "example"}
+    args: {"trainingCategoryId": 1, "name": "Engineering"}
   training.updateTrainingType:
     args: {"trainingTypeId": 1}
   webhooks.create:
-    args: {"name": "example", "url": "https://example.com/article", "format": "json"}
+    args: {"name": "Engineering", "url": "https://example.com/article", "format": "json"}
   webhooks.delete:
     args: {"id": 1}
   webhooks.get:
@@ -517,7 +517,7 @@ apiExamples:
     args: {}
   webhooks.listMonitorFields:
     args: {}
-  webhooks.listWebhookLogs:
+  webhooks.listLogs:
     args: {"id": 1}
   webhooks.update:
-    args: {"id": 1, "name": "example", "url": "https://example.com/article", "format": "json"}
+    args: {"id": 1, "name": "Engineering", "url": "https://example.com/article", "format": "json"}

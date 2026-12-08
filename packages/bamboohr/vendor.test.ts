@@ -253,10 +253,7 @@ it('preserves both successful and failed results in a bulk hour write', async ()
 		},
 	];
 	await expect(
-		createBambooHROperation('hours.createOrUpdateTimeTrackingHourRecords')(
-			apiContext,
-			{ body },
-		),
+		createBambooHROperation('hours.upsertMany')(apiContext, { body }),
 	).resolves.toEqual(result);
 	expect(fetcher).toHaveBeenCalledWith(
 		'https://example-company.bamboohr.com/api/v1/timetracking/record',

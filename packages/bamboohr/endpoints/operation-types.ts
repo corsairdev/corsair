@@ -15,98 +15,98 @@ export type BambooHRJsonValue =
 	| { [key: string]: BambooHRJsonValue | undefined };
 
 export const BAMBOOHR_OPERATION_IDS = [
-	'accountInformation.getAllCurrencyTypes',
-	'accountInformation.getCountriesOptions',
-	'accountInformation.getStatesByCountryId',
+	'accountInformation.listCurrencyTypes',
+	'accountInformation.listCountries',
+	'accountInformation.listStates',
 	'accountInformation.listTimezones',
 	'accountInformation.listUsers',
 	'applicantTracking.createApplicationComment',
 	'applicantTracking.createCandidate',
 	'applicantTracking.createJobOpening',
-	'applicantTracking.getApplicationDetails',
-	'applicantTracking.getApplications',
-	'applicantTracking.getHiringLeads',
-	'applicantTracking.getJobSummaries',
-	'applicantTracking.getStatuses',
+	'applicantTracking.getApplication',
+	'applicantTracking.listApplications',
+	'applicantTracking.listHiringLeads',
+	'applicantTracking.listJobSummaries',
+	'applicantTracking.listStatuses',
 	'applicantTracking.updateApplicantStatus',
 	'benefits.createEmployeeDependent',
 	'benefits.getEmployeeDependent',
 	'benefits.listBenefitCoverages',
 	'benefits.listBenefitDeductionTypes',
-	'benefits.listCompanyBenefits',
-	'benefits.listEmployeeBenefits',
+	'benefits.listCompanyPlans',
+	'benefits.listEmployeePlans',
 	'benefits.listEmployeeDependents',
 	'benefits.listMemberBenefitEvents',
-	'benefits.listMemberBenefits',
+	'benefits.listMemberPlans',
 	'benefits.updateEmployeeDependent',
-	'calendarEvents.listCalendarEvents',
+	'calendarEvents.list',
 	'changeTracking.getChangedEmployeeIds',
 	'changeTracking.getChangedEmployeeTableData',
-	'companyFiles.createCompanyFileCategory',
-	'companyFiles.deleteCompanyFile',
-	'companyFiles.getCompanyFile',
-	'companyFiles.listCompanyFiles',
-	'companyFiles.updateCompanyFile',
-	'companyFiles.uploadCompanyFile',
-	'companyProfile.getCompanyProfileIntegrations',
-	'customReports.getReportById',
-	'customReports.listReports',
-	'datasets.getDataFromDataset',
+	'companyFiles.createCategory',
+	'companyFiles.delete',
+	'companyFiles.download',
+	'companyFiles.list',
+	'companyFiles.update',
+	'companyFiles.upload',
+	'companyProfile.listIntegrations',
+	'customReports.get',
+	'customReports.list',
+	'datasets.query',
 	'datasets.getFieldOptions',
-	'datasets.getFieldsFromDataset',
-	'datasets.listDatasets',
-	'employeeFiles.createEmployeeFileCategory',
-	'employeeFiles.deleteEmployeeFile',
-	'employeeFiles.getEmployeeFile',
-	'employeeFiles.listEmployeeFiles',
-	'employeeFiles.updateEmployeeFile',
-	'employeeFiles.uploadEmployeeFile',
-	'employeeTables.createTableRow',
-	'employeeTables.deleteEmployeeTableRow',
-	'employeeTables.getEmployeeTableData',
-	'employeeTables.updateTableRow',
-	'employees.billedStandardContractorIds',
+	'datasets.listFields',
+	'datasets.list',
+	'employeeFiles.createCategory',
+	'employeeFiles.delete',
+	'employeeFiles.download',
+	'employeeFiles.list',
+	'employeeFiles.update',
+	'employeeFiles.upload',
+	'employeeTables.createRow',
+	'employeeTables.deleteRow',
+	'employeeTables.listRows',
+	'employeeTables.updateRow',
+	'employees.listBilledStandardContractorIds',
 	'employees.create',
 	'employees.get',
 	'employees.getCompanyInformation',
-	'employees.getEmployeesDirectory',
+	'employees.listDirectory',
 	'employees.list',
 	'employees.update',
 	'fieldMetadata.listFields',
 	'fieldMetadata.listListFields',
 	'fieldMetadata.listTabularFields',
 	'fieldMetadata.updateListFieldValues',
-	'goals.closeGoal',
-	'goals.createGoal',
-	'goals.createGoalComment',
-	'goals.deleteGoal',
-	'goals.deleteGoalComment',
-	'goals.getAlignableGoalOptions',
-	'goals.getGoalAggregate',
-	'goals.getGoalCreationPermission',
-	'goals.getGoalsAggregate',
-	'goals.getGoalsFilters',
-	'goals.listGoalComments',
-	'goals.listGoalShareOptions',
-	'goals.listGoals',
-	'goals.reopenGoal',
-	'goals.updateGoalComment',
-	'goals.updateGoalMilestoneProgress',
-	'goals.updateGoalProgress',
-	'goals.updateGoalSharing',
-	'holidays.bulkInsertCompanyHolidays',
-	'holidays.createCompanyHoliday',
-	'holidays.deleteCompanyHoliday',
-	'holidays.getCatalogHoliday',
-	'holidays.getCompanyHoliday',
-	'holidays.listCatalogHolidays',
-	'holidays.listCompanyHolidays',
-	'holidays.updateCompanyHoliday',
-	'hours.createOrUpdateTimeTrackingHourRecords',
-	'hours.createTimeTrackingHourRecord',
-	'hours.deleteTimeTrackingHourRecord',
-	'hours.getTimeTrackingRecord',
-	'hours.updateTimeTrackingRecord',
+	'goals.close',
+	'goals.create',
+	'goals.createComment',
+	'goals.delete',
+	'goals.deleteComment',
+	'goals.listAlignmentOptions',
+	'goals.getAggregate',
+	'goals.getCreationPermission',
+	'goals.getEmployeeAggregate',
+	'goals.listFilters',
+	'goals.listComments',
+	'goals.listShareOptions',
+	'goals.list',
+	'goals.reopen',
+	'goals.updateComment',
+	'goals.updateMilestoneProgress',
+	'goals.updateProgress',
+	'goals.updateSharing',
+	'holidays.createMany',
+	'holidays.create',
+	'holidays.delete',
+	'holidays.getCatalogItem',
+	'holidays.get',
+	'holidays.listCatalog',
+	'holidays.list',
+	'holidays.update',
+	'hours.upsertMany',
+	'hours.create',
+	'hours.delete',
+	'hours.get',
+	'hours.update',
 	'mealRestBreaks.assignEmployeesToBreakPolicy',
 	'mealRestBreaks.createBreak',
 	'mealRestBreaks.createBreakPolicy',
@@ -127,8 +127,8 @@ export const BAMBOOHR_OPERATION_IDS = [
 	'mealRestBreaks.unassignEmployeesFromBreakPolicy',
 	'mealRestBreaks.updateBreak',
 	'mealRestBreaks.updateBreakPolicy',
-	'photos.getEmployeePhoto',
-	'photos.uploadEmployeePhoto',
+	'photos.download',
+	'photos.upload',
 	'scheduling.approveShiftClaim',
 	'scheduling.createSchedule',
 	'scheduling.createShift',
@@ -168,7 +168,7 @@ export const BAMBOOHR_OPERATION_IDS = [
 	'timeOff.getTimeOffRequest',
 	'timeOff.listEmployeeTimeOffPolicies',
 	'timeOff.listPolicyAccrualStarts',
-	'timeOff.listPolicyAccrualStartsV11',
+	'timeOff.updatePolicyAccrualStarts',
 	'timeOff.listTimeOffPolicies',
 	'timeOff.listTimeOffPoliciesLegacy',
 	'timeOff.listTimeOffPolicyVersions',
@@ -205,8 +205,8 @@ export const BAMBOOHR_OPERATION_IDS = [
 	'timeTracking.deleteTimeTrackingConfiguration',
 	'timeTracking.deleteTimeTrackingImport',
 	'timeTracking.deleteTimeTrackingKiosk',
-	'timeTracking.deleteTimesheetClockEntries',
-	'timeTracking.deleteTimesheetHourEntries',
+	'timeTracking.deleteManyClockEntries',
+	'timeTracking.deleteManyHourEntries',
 	'timeTracking.executeTimeTrackingImport',
 	'timeTracking.getClockEntry',
 	'timeTracking.getHourEntry',
@@ -250,7 +250,7 @@ export const BAMBOOHR_OPERATION_IDS = [
 	'training.deleteEmployeeTrainingRecord',
 	'training.deleteTrainingCategory',
 	'training.deleteTrainingType',
-	'training.listEmployeeTrainings',
+	'training.listEmployeeRecords',
 	'training.listTrainingCategories',
 	'training.listTrainingTypes',
 	'training.updateEmployeeTrainingRecord',
@@ -262,7 +262,7 @@ export const BAMBOOHR_OPERATION_IDS = [
 	'webhooks.getPostFields',
 	'webhooks.list',
 	'webhooks.listMonitorFields',
-	'webhooks.listWebhookLogs',
+	'webhooks.listLogs',
 	'webhooks.update',
 ] as const;
 
@@ -3694,12 +3694,12 @@ export type BambooHRWhosOutV1 = {
 };
 
 export type BambooHROperationInputs = {
-	'accountInformation.getAllCurrencyTypes': Record<string, never>;
-	'accountInformation.getCountriesOptions': {
+	'accountInformation.listCurrencyTypes': Record<string, never>;
+	'accountInformation.listCountries': {
 		/** ISO 3166-1 alpha-2 country code (exactly two letters). When present, returns the matching country as a single object instead of the full array. */
 		isoCode?: string;
 	};
-	'accountInformation.getStatesByCountryId': {
+	'accountInformation.listStates': {
 		/** Numeric id of the country, taken from the countries options list. Use the `id` of the target country from `GET /api/v1/meta/countries/options`. */
 		countryId: number;
 	};
@@ -3840,11 +3840,11 @@ export type BambooHROperationInputs = {
 		/** The location type for the job opening. `0` = on-site (requires `jobLocation`), `1` = remote (no `jobLocation`), `2` = hybrid (requires `jobLocation`). Defaults to `1` if omitted and no `jobLocation` is provided, or `0` if `jobLocation` is provided. */
 		locationType?: 0 | 1 | 2;
 	};
-	'applicantTracking.getApplicationDetails': {
+	'applicantTracking.getApplication': {
 		/** The ID of the application to retrieve details for. */
 		applicationId: string;
 	};
-	'applicantTracking.getApplications': {
+	'applicantTracking.listApplications': {
 		/** The page number */
 		page?: number;
 		/** A Job Id to limit results to */
@@ -3871,8 +3871,8 @@ export type BambooHROperationInputs = {
 		/** Only return applications submitted after this UTC timestamp. Format: `Y-m-d H:i:s` (e.g. `2024-01-01 13:00:00`). Do NOT use ISO 8601 format (no `T` separator or `Z` suffix). */
 		newSince?: string;
 	};
-	'applicantTracking.getHiringLeads': Record<string, never>;
-	'applicantTracking.getJobSummaries': {
+	'applicantTracking.listHiringLeads': Record<string, never>;
+	'applicantTracking.listJobSummaries': {
 		/** One or more status groups to filter positions by, comma-separated (e.g. `Draft,Open`). Allowed values: `ALL`, `DRAFT_AND_OPEN`, `Open`, `Filled`, `Draft`, `Deleted`, `On Hold`, `Canceled`. Defaults to all non-deleted positions. */
 		statusGroups?: string;
 		/** One or more specific job opening status IDs to filter by, comma-separated (e.g. `1,2`). Combined with `statusGroups` when both are provided. */
@@ -3882,7 +3882,7 @@ export type BambooHROperationInputs = {
 		/** Order by which to sort results. */
 		sortOrder?: 'ASC' | 'DESC';
 	};
-	'applicantTracking.getStatuses': Record<string, never>;
+	'applicantTracking.listStatuses': Record<string, never>;
 	'applicantTracking.updateApplicantStatus': {
 		/** The ID of the application whose status should be updated. */
 		applicationId: number;
@@ -3938,8 +3938,8 @@ export type BambooHROperationInputs = {
 		acceptHeaderParameter?: 'application/xml' | 'application/json';
 	};
 	'benefits.listBenefitDeductionTypes': Record<string, never>;
-	'benefits.listCompanyBenefits': Record<string, never>;
-	'benefits.listEmployeeBenefits': {
+	'benefits.listCompanyPlans': Record<string, never>;
+	'benefits.listEmployeePlans': {
 		/** Scope filters for the request. At least one of `employeeId`, `companyBenefitId`, or `enrollmentStatusEffectiveDate` must be provided; none of the three is individually required, but omitting all three returns a 400 validation error. Any combination of the three is accepted. */
 		filters: {
 			/** Return benefit enrollments for a specific employee identified by their internal employee ID. Optional unless neither `companyBenefitId` nor `enrollmentStatusEffectiveDate` is supplied. */
@@ -3957,7 +3957,7 @@ export type BambooHROperationInputs = {
 		employeeid?: number;
 	};
 	'benefits.listMemberBenefitEvents': Record<string, never>;
-	'benefits.listMemberBenefits': {
+	'benefits.listMemberPlans': {
 		/** The 4-digit calendar year (YYYY) to retrieve benefit enrollment data for. */
 		calendarYear: string;
 		/** The 1-based page number for pagination. The value is cast to an integer; values that cast to 0 or below are rejected with a 400. Defaults to 1. */
@@ -4005,7 +4005,7 @@ export type BambooHROperationInputs = {
 		/** Whether the dependent is currently a student. Accepted values: "yes" or "no". */
 		isStudent?: 'yes' | 'no';
 	};
-	'calendarEvents.listCalendarEvents': {
+	'calendarEvents.list': {
 		/** Inclusive start date (YYYY-MM-DD). Interpreted in the company timezone. */
 		start: string;
 		/** Inclusive end date (YYYY-MM-DD). Must be on or after start; the range must span less than one year. */
@@ -4033,19 +4033,19 @@ export type BambooHROperationInputs = {
 		/** ISO 8601 timestamp (URL-encoded). Only employees changed since this timestamp will be returned. */
 		since: string;
 	};
-	'companyFiles.createCompanyFileCategory': {
+	'companyFiles.createCategory': {
 		body: BambooHRNewCompanyFileCategoryInput;
 	};
-	'companyFiles.deleteCompanyFile': {
+	'companyFiles.delete': {
 		/** The ID of the company file to delete. */
 		fileId: number;
 	};
-	'companyFiles.getCompanyFile': {
+	'companyFiles.download': {
 		/** The ID of the company file to download. */
 		fileId: number;
 	};
-	'companyFiles.listCompanyFiles': Record<string, never>;
-	'companyFiles.updateCompanyFile': {
+	'companyFiles.list': Record<string, never>;
+	'companyFiles.update': {
 		/** The ID of the company file to update. */
 		fileId: number;
 		/** The new display name for the file. */
@@ -4055,7 +4055,7 @@ export type BambooHROperationInputs = {
 		/** Whether the file is shared with employees. */
 		shareWithEmployee?: 'yes' | 'no';
 	};
-	'companyFiles.uploadCompanyFile': {
+	'companyFiles.upload': {
 		/** The display name for the uploaded file. */
 		fileName: string;
 		/** The ID of the file category (section) to upload the file into. */
@@ -4065,8 +4065,8 @@ export type BambooHROperationInputs = {
 		/** The file to upload. */
 		file: FileInput;
 	};
-	'companyProfile.getCompanyProfileIntegrations': Record<string, never>;
-	'customReports.getReportById': {
+	'companyProfile.listIntegrations': Record<string, never>;
+	'customReports.get': {
 		/** The numeric ID of the saved custom report to execute. */
 		reportId: number;
 		/** The page number to retrieve. Defaults to 1. */
@@ -4074,13 +4074,13 @@ export type BambooHROperationInputs = {
 		/** The number of records per page. Defaults to 500. Maximum is 1000. */
 		page_size?: number;
 	};
-	'customReports.listReports': {
+	'customReports.list': {
 		/** The page number to retrieve. Out-of-range values are clamped to the nearest valid page. Defaults to 1. */
 		page?: number;
 		/** The number of records to retrieve per page. Defaults to 500. Maximum is 1000. */
 		page_size?: number;
 	};
-	'datasets.getDataFromDataset': {
+	'datasets.query': {
 		/** Machine-readable name of the dataset to query. Discover valid values via List Datasets (v1.2) (`list-datasets-v1_2`); examples include `employee`, `benefit`, and `applicants`. Unknown or inaccessible names return `404`. */
 		datasetName: string;
 		/** Field names to return for each row. Names are dataset-specific; discover valid names via Get Fields from Dataset (v1.2) (`get-fields-from-dataset-v1_2`). The field-name vocabulary differs from the dedicated employee endpoints (e.g., the `employee` dataset uses `jobInformationReportsTo` /… */
@@ -4110,7 +4110,7 @@ export type BambooHROperationInputs = {
 		/** Optional filters to apply when retrieving field options. Filters limit the returned options based on other field values. The object contains a `match` key (`all` or `any`) and a `filters` array of objects with `field`, `operator`, and `value` keys. */
 		filters?: Record<string, BambooHRJsonValue> | null;
 	};
-	'datasets.getFieldsFromDataset': {
+	'datasets.listFields': {
 		/** The name of the dataset to retrieve fields for. Use "List Datasets (v1.2)" to discover valid names. */
 		datasetName: string;
 		/** The page number to retrieve. Defaults to 1. */
@@ -4118,27 +4118,27 @@ export type BambooHROperationInputs = {
 		/** The number of records to retrieve per page. Defaults to 500. Maximum is 1000. */
 		page_size?: number;
 	};
-	'datasets.listDatasets': Record<string, never>;
-	'employeeFiles.createEmployeeFileCategory': {
+	'datasets.list': Record<string, never>;
+	'employeeFiles.createCategory': {
 		body: BambooHRPostNewEmployeeFileCategoryInput;
 	};
-	'employeeFiles.deleteEmployeeFile': {
+	'employeeFiles.delete': {
 		/** The internal employee ID of the employee whose file is being deleted. Use 0 to default to the employee associated with the authenticated caller. */
 		id: number;
 		/** The ID of the employee file to delete. */
 		fileId: number;
 	};
-	'employeeFiles.getEmployeeFile': {
+	'employeeFiles.download': {
 		/** The internal employee ID of the employee whose file is being retrieved. Use 0 to resolve to the employee associated with the authenticated caller. */
 		id: number;
 		/** The ID of the employee file to download. */
 		fileId: number;
 	};
-	'employeeFiles.listEmployeeFiles': {
+	'employeeFiles.list': {
 		/** The internal employee ID of the employee whose files are being listed. */
 		id: string;
 	};
-	'employeeFiles.updateEmployeeFile': {
+	'employeeFiles.update': {
 		/** The internal employee ID of the employee whose file is being updated. */
 		id: number;
 		/** The ID of the employee file to update. */
@@ -4152,7 +4152,7 @@ export type BambooHROperationInputs = {
 		/** Alias for shareWithEmployee. Whether the file is shared with the employee. */
 		shareWithEmployees?: 'yes' | 'no';
 	};
-	'employeeFiles.uploadEmployeeFile': {
+	'employeeFiles.upload': {
 		/** The internal employee ID of the employee to upload the file for. The special employee ID of zero (0) means to use the employee ID associated with the authenticated caller, when one exists. */
 		id: string;
 		/** The display name for the uploaded file. */
@@ -4164,14 +4164,14 @@ export type BambooHROperationInputs = {
 		/** The file to upload. */
 		file: FileInput;
 	};
-	'employeeTables.createTableRow': {
+	'employeeTables.createRow': {
 		/** The employee ID. */
 		id: string;
 		/** The API name of the table to add a row to. See the TableName schema for valid standard values; custom tables use a `custom` prefix. Use GET /api/v1/meta/tables to discover the complete list. */
 		table: BambooHRTableNameInput;
 		body: BambooHRTableRowUpdateInput;
 	};
-	'employeeTables.deleteEmployeeTableRow': {
+	'employeeTables.deleteRow': {
 		/** The internal employee ID. */
 		id: string;
 		/** The API name of the table containing the row to delete. See the TableName schema for valid standard values; custom tables use a `custom` prefix (e.g., `customTabularField`). Use the `list-tabular-fields` tool (GET /api/v1/meta/tables) to discover the complete list. */
@@ -4179,7 +4179,7 @@ export type BambooHROperationInputs = {
 		/** The ID of the specific row to delete. */
 		rowId: string;
 	};
-	'employeeTables.getEmployeeTableData': {
+	'employeeTables.listRows': {
 		/** The internal employee ID. Use the special value "all" to retrieve table data for all employees the authenticated caller has access to. */
 		id: string;
 		/** The API name of the table to retrieve. See the TableName schema for standard values; custom tables also accepted (e.g., `custom1`, `custom42`). Use the `list-tabular-fields` tool (GET /api/v1/meta/tables) to discover custom table names. */
@@ -4187,7 +4187,7 @@ export type BambooHROperationInputs = {
 		/** This endpoint can produce either JSON or XML. */
 		acceptHeaderParameter?: 'application/xml' | 'application/json';
 	};
-	'employeeTables.updateTableRow': {
+	'employeeTables.updateRow': {
 		/** The employee ID. */
 		id: string;
 		/** The API name of the table containing the row to update. See the TableName schema for valid standard values; custom tables use a `custom` prefix. Use GET /api/v1/meta/tables to discover the complete list. */
@@ -4196,7 +4196,7 @@ export type BambooHROperationInputs = {
 		rowId: string;
 		body: BambooHRTableRowUpdateInput;
 	};
-	'employees.billedStandardContractorIds': {
+	'employees.listBilledStandardContractorIds': {
 		/** Cursor-based pagination parameters. `page[limit]` controls page size (default 250, maximum 2500). `page[after]` and `page[before]` accept opaque cursors returned in the previous response's `meta.page.nextCursor` / `prevCursor`; do not specify both at once. The response's `_links.next` /… */
 		page?: BambooHREmployeeCursorPaginationQueryObjectInput;
 	};
@@ -4225,7 +4225,7 @@ export type BambooHROperationInputs = {
 		acceptHeaderParameter?: 'application/xml' | 'application/json';
 	};
 	'employees.getCompanyInformation': Record<string, never>;
-	'employees.getEmployeesDirectory': {
+	'employees.listDirectory': {
 		/** This endpoint can produce either JSON or XML. */
 		acceptHeaderParameter?: 'application/xml' | 'application/json';
 		/** When true (the default), only employees whose hire date and employment-status effective date are on or before today are returned. Set to false to also include employees with a future hire date or future employment-status effective date (typically pre-boarding hires). The fieldset is unaffected. */
@@ -4277,7 +4277,7 @@ export type BambooHROperationInputs = {
 			adpCode?: string;
 		}>;
 	};
-	'goals.closeGoal': {
+	'goals.close': {
 		/** The internal employee ID of the employee the goal is associated with. */
 		employeeId: string;
 		/** goalId is the goal ID for the specified employee. */
@@ -4285,7 +4285,7 @@ export type BambooHROperationInputs = {
 		/** Optional comment to record when closing the goal. */
 		comment?: string | null;
 	};
-	'goals.createGoal': {
+	'goals.create': {
 		/** The internal employee ID of the employee who owns the new goal. */
 		employeeId: string;
 		/** The title of the goal */
@@ -4308,7 +4308,7 @@ export type BambooHROperationInputs = {
 			title?: string;
 		}>;
 	};
-	'goals.createGoalComment': {
+	'goals.createComment': {
 		/** The internal employee ID of the employee the goal is associated with. */
 		employeeId: string;
 		/** goalId is the goal ID for the specified employee. */
@@ -4316,13 +4316,13 @@ export type BambooHROperationInputs = {
 		/** The text content of the comment. */
 		text: string;
 	};
-	'goals.deleteGoal': {
+	'goals.delete': {
 		/** The internal employee ID of the employee the goal is associated with. */
 		employeeId: string;
 		/** The exact goal ID for the specified employee. Do not infer this from a partial title unless you have resolved a single matching goal via `list-goals`. */
 		goalId: string;
 	};
-	'goals.deleteGoalComment': {
+	'goals.deleteComment': {
 		/** The internal employee ID of the employee the goal is associated with. */
 		employeeId: string;
 		/** goalId is the goal ID for the specified employee. */
@@ -4330,39 +4330,39 @@ export type BambooHROperationInputs = {
 		/** commentId is the ID of a specific comment for the specified goal. */
 		commentId: string;
 	};
-	'goals.getAlignableGoalOptions': {
+	'goals.listAlignmentOptions': {
 		/** The internal employee ID of the employee whose alignable goal options are returned. */
 		employeeId: string;
 		/** Optional goal ID whose current alignment should be included in the results. Only pass a goal ID that belongs to the specified employee. If this endpoint returns 403 for an otherwise visible goal, report that alignment options are restricted by permissions rather than treating the goal ID as invalid. */
 		goalId?: number;
 	};
-	'goals.getGoalAggregate': {
+	'goals.getAggregate': {
 		/** The internal employee ID of the employee the goal is associated with. */
 		employeeId: string;
 		/** goalId is the Goal ID used to generate the aggregate information. */
 		goalId: string;
 	};
-	'goals.getGoalCreationPermission': {
+	'goals.getCreationPermission': {
 		/** The internal employee ID of the employee whose goal creation permission is returned. */
 		employeeId: string;
 	};
-	'goals.getGoalsAggregate': {
+	'goals.getEmployeeAggregate': {
 		/** The internal employee ID of the employee whose goals are aggregated. */
 		employeeId: string;
 		/** Optional status filter for the goals collection in the aggregate response. Use `status-all` for a full dashboard across statuses; otherwise pass `status-inProgress`, `status-completed`, or `status-closed`. If omitted or invalid, defaults to the first available filter. The response's `filters`… */
 		filter?: string;
 	};
-	'goals.getGoalsFilters': {
+	'goals.listFilters': {
 		/** The internal employee ID of the employee the goals are assigned to. */
 		employeeId: string;
 	};
-	'goals.listGoalComments': {
+	'goals.listComments': {
 		/** The internal employee ID of the employee the goal is associated with. */
 		employeeId: string;
 		/** goalId is the goal ID for the specified employee. */
 		goalId: string;
 	};
-	'goals.listGoalShareOptions': {
+	'goals.listShareOptions': {
 		/** The internal employee ID of the employee whose goal sharing options are returned. */
 		employeeId: string;
 		/** The search term used to filter employees returned. Will search name, internal employee ID, and email. */
@@ -4370,7 +4370,7 @@ export type BambooHROperationInputs = {
 		/** Maximum number of employees to return. Defaults to 10, maximum 100. */
 		limit?: number;
 	};
-	'goals.listGoals': {
+	'goals.list': {
 		/** The internal employee ID of the employee the goals are assigned to. */
 		employeeId: string;
 		/** Goal status filter. Use `status-inProgress` for current active goals, `status-completed` for completed goals, `status-closed` for closed goals, and `status-all` when locating a goal by title for update/delete/reopen or when the user asks for all goals. If omitted, closed goals are excluded.… */
@@ -4380,13 +4380,13 @@ export type BambooHROperationInputs = {
 			| 'status-closed'
 			| 'status-all';
 	};
-	'goals.reopenGoal': {
+	'goals.reopen': {
 		/** The internal employee ID of the employee the goal is associated with. */
 		employeeId: string;
 		/** goalId is the goal ID for the specified employee. */
 		goalId: string;
 	};
-	'goals.updateGoalComment': {
+	'goals.updateComment': {
 		/** The internal employee ID of the employee the goal is associated with. */
 		employeeId: string;
 		/** goalId is the goal ID for the specified employee. */
@@ -4396,7 +4396,7 @@ export type BambooHROperationInputs = {
 		/** The updated text content of the comment. */
 		text: string;
 	};
-	'goals.updateGoalMilestoneProgress': {
+	'goals.updateMilestoneProgress': {
 		/** The internal employee ID of the employee the goal is associated with. */
 		employeeId: string;
 		/** goalId is the goal ID for the specified employee. */
@@ -4406,7 +4406,7 @@ export type BambooHROperationInputs = {
 		/** Whether the milestone is complete or not */
 		complete: boolean;
 	};
-	'goals.updateGoalProgress': {
+	'goals.updateProgress': {
 		/** The internal employee ID of the employee the goal is associated with. */
 		employeeId: string;
 		/** goalId is the goal ID for the specified employee. */
@@ -4416,7 +4416,7 @@ export type BambooHROperationInputs = {
 		/** The date when the goal was completed in YYYY-MM-DD format. Required when percentComplete is 100. */
 		completionDate?: string | null;
 	};
-	'goals.updateGoalSharing': {
+	'goals.updateSharing': {
 		/** The internal employee ID of the employee the goal is associated with. */
 		employeeId: string;
 		/** goalId is the goal ID for the specified employee. */
@@ -4424,14 +4424,14 @@ export type BambooHROperationInputs = {
 		/** List of internal employee IDs with whom the goal is shared. Must include the internal employee ID of the goal owner. */
 		sharedWithEmployeeIds?: Array<number>;
 	};
-	'holidays.bulkInsertCompanyHolidays': {
+	'holidays.createMany': {
 		/** When true, the entire batch is committed in a single transaction and any per-record failure aborts the whole request with a 422 (no records are created). When false, each record commits independently and failures are reported per record in a 207 response. Accepted values: true/false, 1/0,… */
 		atomic?: boolean;
 		/** When true, each entry in the response records array also includes the full created company holiday under the record key. Accepted values: true/false, 1/0, yes/no, on/off. */
 		returnRecords?: boolean;
 		body: Array<BambooHRHolidayCreateCompanyHolidayRequestV1Input>;
 	};
-	'holidays.createCompanyHoliday': {
+	'holidays.create': {
 		/** UUID of a global catalog entry. When supplied, the server seeds name, startDate, endDate, and countryCodes from the catalog entry; partner-supplied values override the catalog defaults. */
 		globalHolidayUuid?: string | null;
 		/** The name of the holiday. Required when globalHolidayUuid is not supplied. 1-255 characters. */
@@ -4449,19 +4449,19 @@ export type BambooHROperationInputs = {
 		/** Pay treatment for the holiday. Null means no special pay handling. */
 		holidayPay?: BambooHRHolidayCompanyHolidayPayV1Input | null;
 	};
-	'holidays.deleteCompanyHoliday': {
+	'holidays.delete': {
 		/** The company holiday ID. */
 		id: number;
 	};
-	'holidays.getCatalogHoliday': {
+	'holidays.getCatalogItem': {
 		/** The catalog entry UUID. */
 		uuid: string;
 	};
-	'holidays.getCompanyHoliday': {
+	'holidays.get': {
 		/** The company holiday ID. */
 		id: number;
 	};
-	'holidays.listCatalogHolidays': {
+	'holidays.listCatalog': {
 		/** ISO 3166-1 alpha-2 country code. Filters the catalog to entries for the given country. */
 		countryCode?: string;
 		/** Calendar year. Filters the catalog to entries whose startDate falls in the given year. */
@@ -4475,7 +4475,7 @@ export type BambooHROperationInputs = {
 		/** Page size. */
 		pageSize?: number;
 	};
-	'holidays.listCompanyHolidays': {
+	'holidays.list': {
 		/** OData filter expression applied to company holidays. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and`… */
 		filter?: string;
 		/** Comma-separated list of sort terms, each a field optionally followed by `asc` or `desc`. Allowed sort fields: `name`, `startDate`, `endDate`, `createdAt`, `updatedAt`. */
@@ -4487,7 +4487,7 @@ export type BambooHROperationInputs = {
 		/** The number of items to return per page. */
 		pageSize?: number;
 	};
-	'holidays.updateCompanyHoliday': {
+	'holidays.update': {
 		/** The company holiday ID. */
 		id: number;
 		/** The name of the holiday. 1-255 characters. */
@@ -4505,10 +4505,10 @@ export type BambooHROperationInputs = {
 		/** Pay treatment for the holiday. Replaces the stored pay block wholesale; send null to clear it (no special pay handling). */
 		holidayPay?: BambooHRHolidayCompanyHolidayPayV1Input | null;
 	};
-	'hours.createOrUpdateTimeTrackingHourRecords': {
+	'hours.upsertMany': {
 		body: BambooHRTimeTrackingRecordBulkInput;
 	};
-	'hours.createTimeTrackingHourRecord': {
+	'hours.create': {
 		/** A unique identifier for the record. Use this ID to adjust or delete these hours. It can be any ID you use to track the record up to 36 characters in length. (i.e. UUID). */
 		timeTrackingId: string;
 		/** The ID of the employee. */
@@ -4534,15 +4534,15 @@ export type BambooHROperationInputs = {
 		/** [Optional] A list of up to four 20 characters max job numbers in comma delimited format with no spaces. */
 		jobData?: string;
 	};
-	'hours.deleteTimeTrackingHourRecord': {
+	'hours.delete': {
 		/** The time tracking id is the id that was used to track the record up to 36 characters in length. (i.e. UUID). */
 		id: string;
 	};
-	'hours.getTimeTrackingRecord': {
+	'hours.get': {
 		/** The time tracking record ID used to originally create the record. */
 		id: string;
 	};
-	'hours.updateTimeTrackingRecord': {
+	'hours.update': {
 		/** The time tracking id is the id that was used to track the record up to 36 characters in length. (i.e. UUID). */
 		timeTrackingId: string;
 		/** The updated number of hours worked. e.g. if Employee A worked 8.0 hours originally and decided they only worked 6.0, please send 6.0 here not -2.0. */
@@ -4729,7 +4729,7 @@ export type BambooHROperationInputs = {
 		/** Whether all employees are assigned to this break policy */
 		allEmployeesAssigned?: boolean;
 	};
-	'photos.getEmployeePhoto': {
+	'photos.download': {
 		/** The ID of the employee whose photo to retrieve. */
 		employeeId: number;
 		/** The desired photo size. One of: `original`, `large`, `medium`, `small`, `xs`, `tiny`. */
@@ -4741,7 +4741,7 @@ export type BambooHROperationInputs = {
 		/** Optional. The `ETag` value from a previous response for this same photo. If it still matches, the server returns `304 Not Modified` with no body instead of re-sending the image. */
 		ifNoneMatch?: string;
 	};
-	'photos.uploadEmployeePhoto': {
+	'photos.upload': {
 		/** The internal employee ID of the employee whose photo is being uploaded. */
 		employeeId: number;
 		/** Base64-encoded image bytes. Same format, size, and dimension rules as the multipart `file` field. Supported formats: JPEG, PNG, BMP, GIF. Image must be square within 1 pixel and at least 150×150 pixels. Decoded payload must be no larger than 20MB. This endpoint does not perform cropping, so… */
@@ -5177,7 +5177,7 @@ export type BambooHROperationInputs = {
 		/** The internal employee ID. */
 		employeeId: string;
 	};
-	'timeOff.listPolicyAccrualStartsV11': {
+	'timeOff.updatePolicyAccrualStarts': {
 		/** The internal employee ID of the employee whose time off policies are being assigned. */
 		employeeId: number;
 		body: Array<{
@@ -5566,11 +5566,11 @@ export type BambooHROperationInputs = {
 		/** The time tracking kiosk ID. */
 		id: string;
 	};
-	'timeTracking.deleteTimesheetClockEntries': {
+	'timeTracking.deleteManyClockEntries': {
 		/** Array of clock entry IDs to process */
 		clockEntryIds: Array<number>;
 	};
-	'timeTracking.deleteTimesheetHourEntries': {
+	'timeTracking.deleteManyHourEntries': {
 		/** Array of hour entry IDs to process */
 		hourEntryIds: Array<number>;
 	};
@@ -6022,7 +6022,7 @@ export type BambooHROperationInputs = {
 		/** The ID of the training type to delete. */
 		trainingTypeId: number;
 	};
-	'training.listEmployeeTrainings': {
+	'training.listEmployeeRecords': {
 		/** The internal employee ID of the employee to get a list of trainings for. */
 		employeeId: number;
 		/** Optional training type ID to filter records. Omitting this parameter returns all training records for the employee. */
@@ -6111,7 +6111,7 @@ export type BambooHROperationInputs = {
 	'webhooks.getPostFields': Record<string, never>;
 	'webhooks.list': Record<string, never>;
 	'webhooks.listMonitorFields': Record<string, never>;
-	'webhooks.listWebhookLogs': {
+	'webhooks.listLogs': {
 		/** The webhook ID to get logs about. */
 		id: number;
 	};
@@ -6136,7 +6136,7 @@ export type BambooHROperationInputs = {
 };
 
 export type BambooHROperationOutputs = {
-	'accountInformation.getAllCurrencyTypes': Array<{
+	'accountInformation.listCurrencyTypes': Array<{
 		/** Internal currency id */
 		id?: number | null;
 		/** ISO 4217-style currency code (e.g. USD, EUR) */
@@ -6148,10 +6148,10 @@ export type BambooHROperationOutputs = {
 		/** Placement of the symbol relative to the amount: 0 = prefix, 1 = postfix (this is a numeric code, not a string label). */
 		symbolPosition?: number | null;
 	}>;
-	'accountInformation.getCountriesOptions':
+	'accountInformation.listCountries':
 		| BambooHRCountriesResponseSchema
 		| BambooHRCountrySchema;
-	'accountInformation.getStatesByCountryId': BambooHRStateProvinceResponseSchema;
+	'accountInformation.listStates': BambooHRStateProvinceResponseSchema;
 	'accountInformation.listTimezones': BambooHRPagedResponse & {
 		/** Array of timezone resources for the current page */
 		data?: Array<BambooHRTimezoneResource> | null;
@@ -6193,7 +6193,7 @@ export type BambooHROperationOutputs = {
 		/** The ID of the newly created job opening */
 		jobOpeningId?: string | null;
 	};
-	'applicantTracking.getApplicationDetails': {
+	'applicantTracking.getApplication': {
 		/** Application ID */
 		id?: number | null;
 		/** ISO 8601 datetime when the application was submitted */
@@ -6314,7 +6314,7 @@ export type BambooHROperationOutputs = {
 			hiringLead?: Record<string, BambooHRJsonValue> | null;
 		} | null;
 	};
-	'applicantTracking.getApplications': {
+	'applicantTracking.listApplications': {
 		/** Indicates whether there are more pages of results available */
 		paginationComplete?: boolean | null;
 		/** URL to fetch the next page of results, or null if there are no more results */
@@ -6363,13 +6363,13 @@ export type BambooHROperationOutputs = {
 			} | null;
 		}> | null;
 	};
-	'applicantTracking.getHiringLeads': Array<{
+	'applicantTracking.listHiringLeads': Array<{
 		/** The internal employee ID to use as the `hiringLead` value in the Create Job Opening request */
 		employeeId?: number | null;
 		/** The employee's preferred full name */
 		preferredFullName?: string | null;
 	}>;
-	'applicantTracking.getJobSummaries': Array<{
+	'applicantTracking.listJobSummaries': Array<{
 		/** Job opening ID */
 		id?: number | null;
 		/** Job title */
@@ -6403,7 +6403,7 @@ export type BambooHROperationOutputs = {
 		/** Public URL for the job posting, or null if not posted */
 		postingUrl?: string | null;
 	}>;
-	'applicantTracking.getStatuses': Array<{
+	'applicantTracking.listStatuses': Array<{
 		/** Status ID */
 		id?: string | null;
 		/** Internal status code, or null for custom statuses */
@@ -6501,11 +6501,11 @@ export type BambooHROperationOutputs = {
 		/** The display text for the deduction note link. */
 		deductionNoteLinkText?: string | null;
 	}>;
-	'benefits.listCompanyBenefits': {
+	'benefits.listCompanyPlans': {
 		/** List of company benefit plan summaries. */
 		companyBenefits?: Array<BambooHRCompanyBenefitSummary> | null;
 	};
-	'benefits.listEmployeeBenefits': {
+	'benefits.listEmployeePlans': {
 		/** List of per-employee benefit enrollment records. */
 		employeeBenefits?: Array<{
 			/** The internal employee ID. */
@@ -6564,7 +6564,7 @@ export type BambooHROperationOutputs = {
 		/** List of member benefit event records, one entry per employee or dependent. */
 		members?: Array<BambooHRMemberBenefitEvent> | null;
 	};
-	'benefits.listMemberBenefits': {
+	'benefits.listMemberPlans': {
 		data?: Array<{
 			/** The member identifier. Formatted as "employee.{id}" for employees and "dependent.{id}" for dependents. */
 			memberId?: string | null;
@@ -6605,7 +6605,7 @@ export type BambooHROperationOutputs = {
 		} | null;
 	};
 	'benefits.updateEmployeeDependent': BambooHREmployeeDependentsResponse;
-	'calendarEvents.listCalendarEvents': {
+	'calendarEvents.list': {
 		/** Array of calendar event resource objects. */
 		data?: Array<
 			| BambooHRCalendarTimeOffCalendarEventV1
@@ -6681,16 +6681,16 @@ export type BambooHROperationOutputs = {
 			}
 		> | null;
 	};
-	'companyFiles.createCompanyFileCategory': {
+	'companyFiles.createCategory': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'companyFiles.deleteCompanyFile': {
+	'companyFiles.delete': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'companyFiles.getCompanyFile': FileOutput;
-	'companyFiles.listCompanyFiles': {
+	'companyFiles.download': FileOutput;
+	'companyFiles.list': {
 		/** List of company file categories. */
 		categories?: Array<{
 			/** Category ID. */
@@ -6722,21 +6722,21 @@ export type BambooHROperationOutputs = {
 			}> | null;
 		}> | null;
 	};
-	'companyFiles.updateCompanyFile': {
+	'companyFiles.update': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'companyFiles.uploadCompanyFile': {
+	'companyFiles.upload': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'companyProfile.getCompanyProfileIntegrations': {
+	'companyProfile.listIntegrations': {
 		/** List of installed integration identifiers. */
 		integrations?: Array<string> | null;
 	};
-	'customReports.getReportById': BambooHRCustomReportResponse;
-	'customReports.listReports': BambooHRReportsResponse;
-	'datasets.getDataFromDataset': {
+	'customReports.get': BambooHRCustomReportResponse;
+	'customReports.list': BambooHRReportsResponse;
+	'datasets.query': {
 		/** Array of record objects. Each object contains a `fields` object whose keys are the requested field names. Values may be strings, numbers, booleans, arrays/objects, or null depending on the dataset field and value. */
 		data?: Array<{
 			fields?: Record<
@@ -6768,8 +6768,8 @@ export type BambooHROperationOutputs = {
 		string,
 		Array<BambooHRFieldOptionsTransformer>
 	>;
-	'datasets.getFieldsFromDataset': BambooHRDatasetFieldsResponse;
-	'datasets.listDatasets': {
+	'datasets.listFields': BambooHRDatasetFieldsResponse;
+	'datasets.list': {
 		/** Array of available datasets */
 		datasets?: Array<{
 			/** Machine-readable dataset identifier, used as the datasetName path parameter in other Datasets endpoints. */
@@ -6778,16 +6778,16 @@ export type BambooHROperationOutputs = {
 			label?: string | null;
 		}> | null;
 	};
-	'employeeFiles.createEmployeeFileCategory': {
+	'employeeFiles.createCategory': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'employeeFiles.deleteEmployeeFile': {
+	'employeeFiles.delete': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'employeeFiles.getEmployeeFile': FileOutput;
-	'employeeFiles.listEmployeeFiles': {
+	'employeeFiles.download': FileOutput;
+	'employeeFiles.list': {
 		employee?: {
 			/** Employee ID. */
 			id?: number | null;
@@ -6829,20 +6829,20 @@ export type BambooHROperationOutputs = {
 			}> | null;
 		}> | null;
 	};
-	'employeeFiles.updateEmployeeFile': {
+	'employeeFiles.update': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'employeeFiles.uploadEmployeeFile': {
+	'employeeFiles.upload': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'employeeTables.createTableRow': {
+	'employeeTables.createRow': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'employeeTables.deleteEmployeeTableRow': BambooHRTableRowDeleteResponse;
-	'employeeTables.getEmployeeTableData': Array<{
+	'employeeTables.deleteRow': BambooHRTableRowDeleteResponse;
+	'employeeTables.listRows': Array<{
 		/** The table row ID. */
 		id?: string | null;
 		/** The internal employee ID that owns this row. */
@@ -6860,11 +6860,11 @@ export type BambooHROperationOutputs = {
 		/** A grant type name typed by a user. Present only on the equity grants table. */
 		customGrantTypeName?: string | null;
 	}>;
-	'employeeTables.updateTableRow': {
+	'employeeTables.updateRow': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'employees.billedStandardContractorIds': {
+	'employees.listBilledStandardContractorIds': {
 		employeeIds?: Array<number> | null;
 		meta?: BambooHRCursorPagedResponseMetadata | null;
 		/** Navigation links for API pagination */
@@ -6907,7 +6907,7 @@ export type BambooHROperationOutputs = {
 		/** IANA timezone configured for the company. Null when the company has not set one. */
 		timezone?: string | null;
 	};
-	'employees.getEmployeesDirectory': {
+	'employees.listDirectory': {
 		/** Field definitions included in this response. Each entry describes one key that appears on every employee object. The set of fields is fixed by company directory configuration; the `canUploadPhoto` entry is always appended. */
 		fields?: Array<{
 			/** Field identifier; appears as a key on each employee object. */
@@ -6953,11 +6953,11 @@ export type BambooHROperationOutputs = {
 		}> | null;
 	}>;
 	'fieldMetadata.updateListFieldValues': BambooHRListFieldDetail;
-	'goals.closeGoal': {
+	'goals.close': {
 		goal?: BambooHRTransformedApiGoal | null;
 	};
-	'goals.createGoal': BambooHRTransformedApiEmployeeGoalDetails;
-	'goals.createGoalComment': {
+	'goals.create': BambooHRTransformedApiEmployeeGoalDetails;
+	'goals.createComment': {
 		/** The comment ID. */
 		id?: string | null;
 		/** The user ID of the comment author. */
@@ -6971,15 +6971,15 @@ export type BambooHROperationOutputs = {
 		/** Whether the authenticated caller can delete this comment. */
 		canDelete?: boolean | null;
 	};
-	'goals.deleteGoal': {
+	'goals.delete': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'goals.deleteGoalComment': {
+	'goals.deleteComment': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'goals.getAlignableGoalOptions': {
+	'goals.listAlignmentOptions': {
 		/** Array of goals available as alignment targets for the employee. */
 		alignsWithOptions?: Array<{
 			/** The goal ID. */
@@ -6988,7 +6988,7 @@ export type BambooHROperationOutputs = {
 			title?: string | null;
 		}> | null;
 	};
-	'goals.getGoalAggregate': {
+	'goals.getAggregate': {
 		goal?: BambooHRTransformedApiGoal | null;
 		/** The selected user can align goals with other users. */
 		canAlign?: boolean | null;
@@ -7030,11 +7030,11 @@ export type BambooHROperationOutputs = {
 			photoUrl?: string | null;
 		}> | null;
 	};
-	'goals.getGoalCreationPermission': {
+	'goals.getCreationPermission': {
 		/** Whether the authenticated caller can create a goal for this employee. */
 		canCreateGoals?: boolean | null;
 	};
-	'goals.getGoalsAggregate': {
+	'goals.getEmployeeAggregate': {
 		/** The selected user can align goals with other users. */
 		canAlign?: boolean | null;
 		/** The selected user can create a goal. */
@@ -7065,8 +7065,8 @@ export type BambooHROperationOutputs = {
 			commentCount?: number | null;
 		}> | null;
 	};
-	'goals.getGoalsFilters': BambooHRGoalFiltersV11;
-	'goals.listGoalComments': {
+	'goals.listFilters': BambooHRGoalFiltersV11;
+	'goals.listComments': {
 		/** Array of comment objects for the goal. */
 		comments?: Array<{
 			/** The comment ID. */
@@ -7083,18 +7083,18 @@ export type BambooHROperationOutputs = {
 			canDelete?: boolean | null;
 		}> | null;
 	};
-	'goals.listGoalShareOptions': {
+	'goals.listShareOptions': {
 		/** List of employees with whom goals can be shared. */
 		persons?: Array<BambooHRPersonInfoApiTransformer> | null;
 	};
-	'goals.listGoals': {
+	'goals.list': {
 		/** All goals of the selected employee */
 		goals?: Array<BambooHRTransformedApiGoal> | null;
 	};
-	'goals.reopenGoal': {
+	'goals.reopen': {
 		goal?: BambooHRTransformedApiGoal | null;
 	};
-	'goals.updateGoalComment': {
+	'goals.updateComment': {
 		/** The comment ID. */
 		id?: string | null;
 		/** The user ID of the comment author. */
@@ -7108,20 +7108,20 @@ export type BambooHROperationOutputs = {
 		/** Whether the authenticated caller can delete this comment. */
 		canDelete?: boolean | null;
 	};
-	'goals.updateGoalMilestoneProgress': BambooHRTransformedApiEmployeeGoalDetails;
-	'goals.updateGoalProgress': BambooHRTransformedApiEmployeeGoalDetails;
-	'goals.updateGoalSharing': {
+	'goals.updateMilestoneProgress': BambooHRTransformedApiEmployeeGoalDetails;
+	'goals.updateProgress': BambooHRTransformedApiEmployeeGoalDetails;
+	'goals.updateSharing': {
 		goal?: BambooHRTransformedApiGoal | null;
 	};
-	'holidays.bulkInsertCompanyHolidays': BambooHRHolidayBulkInsertCompanyHolidaysResponseV1;
-	'holidays.createCompanyHoliday': BambooHRHolidayCompanyHolidayV1;
-	'holidays.deleteCompanyHoliday': {
+	'holidays.createMany': BambooHRHolidayBulkInsertCompanyHolidaysResponseV1;
+	'holidays.create': BambooHRHolidayCompanyHolidayV1;
+	'holidays.delete': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'holidays.getCatalogHoliday': BambooHRGlobalHolidayGlobalHolidayV1;
-	'holidays.getCompanyHoliday': BambooHRHolidayCompanyHolidayV1;
-	'holidays.listCatalogHolidays': {
+	'holidays.getCatalogItem': BambooHRGlobalHolidayGlobalHolidayV1;
+	'holidays.get': BambooHRHolidayCompanyHolidayV1;
+	'holidays.listCatalog': {
 		/** Catalog holidays for the current page */
 		data?: Array<BambooHRGlobalHolidayGlobalHolidayV1> | null;
 		/** Pagination navigation links */
@@ -7134,7 +7134,7 @@ export type BambooHROperationOutputs = {
 		/** Pagination metadata */
 		meta?: BambooHRPaginationMetaData | null;
 	};
-	'holidays.listCompanyHolidays': {
+	'holidays.list': {
 		/** The company holidays for the requested page. */
 		data?: BambooHRHolidayCompanyHolidayCollectionV1 | null;
 		/** Pagination metadata. */
@@ -7152,12 +7152,12 @@ export type BambooHROperationOutputs = {
 			next?: Record<string, BambooHRJsonValue> | null;
 		} | null;
 	};
-	'holidays.updateCompanyHoliday': BambooHRHolidayCompanyHolidayV1;
-	'hours.createOrUpdateTimeTrackingHourRecords': BambooHRTimeTrackingBulkResponseSchema;
-	'hours.createTimeTrackingHourRecord': BambooHRTimeTrackingIdResponseSchema;
-	'hours.deleteTimeTrackingHourRecord': BambooHRTimeTrackingDeleteResponseSchema;
-	'hours.getTimeTrackingRecord': BambooHRTimeTrackingRecordSchema;
-	'hours.updateTimeTrackingRecord': BambooHRTimeTrackingIdResponseSchema;
+	'holidays.update': BambooHRHolidayCompanyHolidayV1;
+	'hours.upsertMany': BambooHRTimeTrackingBulkResponseSchema;
+	'hours.create': BambooHRTimeTrackingIdResponseSchema;
+	'hours.delete': BambooHRTimeTrackingDeleteResponseSchema;
+	'hours.get': BambooHRTimeTrackingRecordSchema;
+	'hours.update': BambooHRTimeTrackingIdResponseSchema;
 	'mealRestBreaks.assignEmployeesToBreakPolicy': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
@@ -7221,13 +7221,13 @@ export type BambooHROperationOutputs = {
 	};
 	'mealRestBreaks.updateBreak': BambooHRTimeTrackingTimeTrackingBreakV1;
 	'mealRestBreaks.updateBreakPolicy': BambooHRTimeTrackingTimeTrackingBreakPolicyV1;
-	'photos.getEmployeePhoto': {
+	'photos.download': {
 		/** The actual MIME type of the underlying image (e.g. `image/jpeg`, `image/png`, `image/bmp`, `image/gif`, `image/tiff`). Use this to identify the format of the decoded bytes. */
 		mimeType?: string | null;
 		/** Base64-encoded image bytes. Decoding produces the same bytes returned by the binary variant of this endpoint. */
 		fileBase64?: string | null;
 	};
-	'photos.uploadEmployeePhoto': {
+	'photos.upload': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -7503,7 +7503,7 @@ export type BambooHROperationOutputs = {
 		/** The date accruals started in YYYY-MM-DD format. Null for manual and unlimited policy types. */
 		accrualStartDate?: string | null;
 	}>;
-	'timeOff.listPolicyAccrualStartsV11': Array<{
+	'timeOff.updatePolicyAccrualStarts': Array<{
 		/** The ID of the assigned time off policy. */
 		timeOffPolicyId?: number | null;
 		/** The ID of the time off type. */
@@ -7754,11 +7754,11 @@ export type BambooHROperationOutputs = {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'timeTracking.deleteTimesheetClockEntries': {
+	'timeTracking.deleteManyClockEntries': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'timeTracking.deleteTimesheetHourEntries': {
+	'timeTracking.deleteManyHourEntries': {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -7890,7 +7890,7 @@ export type BambooHROperationOutputs = {
 		/** BambooHR accepted the call; it answered with no body. */
 		success: true;
 	};
-	'training.listEmployeeTrainings':
+	'training.listEmployeeRecords':
 		| Record<string, BambooHRTrainingRecord>
 		| Array<BambooHRJsonValue>;
 	'training.listTrainingCategories': Record<string, BambooHRTrainingCategory>;
@@ -7955,7 +7955,7 @@ export type BambooHROperationOutputs = {
 			alias?: string | null;
 		}> | null;
 	};
-	'webhooks.listWebhookLogs':
+	'webhooks.listLogs':
 		| Array<{
 				/** The ID of the webhook. */
 				webhookId?: string | null;

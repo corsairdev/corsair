@@ -6,8 +6,8 @@ const companyDomain = process.env.BAMBOOHR_COMPANY_DOMAIN;
 const credentials = key && companyDomain ? { key, companyDomain } : undefined;
 
 if (!credentials)
-	console.warn(
-		'Skipping BambooHR live test. Set BAMBOOHR_API_KEY and BAMBOOHR_COMPANY_DOMAIN.',
+	process.stderr.write(
+		'Skipping BambooHR live test. Set BAMBOOHR_API_KEY and BAMBOOHR_COMPANY_DOMAIN.\n',
 	);
 
 (credentials ? it : it.skip)(
