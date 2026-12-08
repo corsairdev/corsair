@@ -559,6 +559,7 @@ export const BaseProviders = [
 	'metabase',
 	'microsoftbookings',
 	'microsoftclarity',
+	'microsoftdefender',
 	'microsoftentraid',
 	'microsoftintune',
 	'microsoftplanner',
@@ -1544,6 +1545,7 @@ export const ProviderDisplayNames = {
 	metabase: 'Metabase',
 	microsoftbookings: 'Microsoft Bookings',
 	microsoftclarity: 'Microsoft Clarity',
+	microsoftdefender: 'Microsoft Defender',
 	microsoftentraid: 'Microsoft Entra ID',
 	microsoftintune: 'Microsoft Intune',
 	microsoftplanner: 'Microsoft Planner',
@@ -2536,6 +2538,7 @@ export type AllProviders =
 	| 'metabase'
 	| 'microsoftbookings'
 	| 'microsoftclarity'
+	| 'microsoftdefender'
 	| 'microsoftentraid'
 	| 'microsoftintune'
 	| 'microsoftplanner'
