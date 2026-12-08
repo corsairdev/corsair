@@ -335,6 +335,7 @@ export const BaseProviders = [
 	'fireflies',
 	'fixer',
 	'flexisign',
+	'float',
 	'flutterwave',
 	'fluxguard',
 	'fly',
@@ -1273,6 +1274,7 @@ export const ProviderDisplayNames = {
 	fireflies: 'Fireflies',
 	fixer: 'Fixer',
 	flexisign: 'Flexisign',
+	float: 'Float',
 	flutterwave: 'Flutterwave',
 	fluxguard: 'Fluxguard',
 	fly: 'Fly',
@@ -2218,6 +2220,7 @@ export type AllProviders =
 	| 'fireflies'
 	| 'fixer'
 	| 'flexisign'
+	| 'float'
 	| 'flutterwave'
 	| 'fluxguard'
 	| 'fly'
