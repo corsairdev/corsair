@@ -887,6 +887,7 @@ export const BaseProviders = [
 	'transloadit',
 	'trello',
 	'triggercmd',
+	'triggerdev',
 	'tripadvisor',
 	'trustpilot',
 	'truvera',
@@ -1862,6 +1863,7 @@ export const ProviderDisplayNames = {
 	transloadit: 'Transloadit',
 	trello: 'Trello',
 	triggercmd: 'TRIGGERcmd',
+	triggerdev: 'Trigger.dev',
 	tripadvisor: 'Tripadvisor',
 	trustpilot: 'Trustpilot',
 	truvera: 'Truvera',
@@ -2844,6 +2846,7 @@ export type AllProviders =
 	| 'transloadit'
 	| 'trello'
 	| 'triggercmd'
+	| 'triggerdev'
 	| 'tripadvisor'
 	| 'trustpilot'
 	| 'truvera'
