@@ -3,8 +3,9 @@
  * passwords on clients, sites and assets, a webhook's Basic password, a sales
  * mailbox's OAuth tokens, integration client secrets, a Stripe payment's
  * client secret, integration keys (N-central, ServiceNow, Jira, subscription
- * keys), OAuth codes, and the keys and tokens in approval, closure
- * confirmation, feedback and report links. Halo masks some
+ * keys), OAuth codes, the keys and tokens in approval, closure
+ * confirmation, feedback and report links, and a user's security-question
+ * answers. Halo masks some
  * (a user's portal password comes back as asterisks) but not all, so the
  * plugin drops these fields from every answer: a read never hands a secret to
  * the agent.
@@ -13,6 +14,12 @@ const SECRET_FIELDS = new Set([
 	'_authcode',
 	'_importtoken',
 	'_validation_key',
+	// Security-question answers on a user (question1 to question5 stay).
+	'answer1',
+	'answer2',
+	'answer3',
+	'answer4',
+	'answer5',
 	'api_access_clientsecret',
 	'basic_password',
 	'image_upload_key',
@@ -54,7 +61,10 @@ const SECRET_FIELDS = new Set([
 const SECRET_NAME =
 	/(?:password|passphrase|secret|auth_?token|access_?token|refresh_?token|oauth_?token|api_?key\d*|private_?key|integration_?key|webhook_?key|subscription_?key|validation_?key|authcode|code_verifier|credentials)$/i;
 
-/** How deep into an answer fields are checked; Halo nests records a few levels. */
+/**
+ * How deep into an answer fields are checked; Halo nests records a few levels.
+ * An object or list below this depth is dropped, not returned unchecked.
+ */
 const MAX_DEPTH = 12;
 
 export function isHaloPSASecretField(name: string): boolean {
@@ -71,18 +81,21 @@ function isLinkKey(name: string, value: unknown): boolean {
 
 // `unknown` because answers are untrusted JSON until the output schema parses them.
 export function withoutHaloPSASecrets(value: unknown, depth = 0): unknown {
-	if (depth > MAX_DEPTH || value === null || typeof value !== 'object') {
-		return value;
-	}
+	if (value === null || typeof value !== 'object') return value;
+	// Too deep to check: dropped, since it could hold a credential.
+	if (depth > MAX_DEPTH) return undefined;
 	if (Array.isArray(value)) {
-		return value.map((item) => withoutHaloPSASecrets(item, depth + 1));
+		return value
+			.map((item) => withoutHaloPSASecrets(item, depth + 1))
+			.filter((item) => item !== undefined);
 	}
 	const result: Record<string, unknown> = {};
 	for (const [key, inner] of Object.entries(value)) {
 		// Switches such as show_users_forgot_password stay: only values are dropped.
 		if (isHaloPSASecretField(key) && typeof inner !== 'boolean') continue;
 		if (isLinkKey(key, inner)) continue;
-		result[key] = withoutHaloPSASecrets(inner, depth + 1);
+		const checked = withoutHaloPSASecrets(inner, depth + 1);
+		if (checked !== undefined) result[key] = checked;
 	}
 	return result;
 }

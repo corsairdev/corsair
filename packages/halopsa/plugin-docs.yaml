@@ -8,7 +8,7 @@ recommendedAuth: api_key
 overviewNote: |
   Halo serves each instance from its own URL, such as `https://acme.halopsa.com` (hosted trials use `https://<name>.trial.usehalo.com`). Its API takes an OAuth 2.0 access token from the instance's own authorisation server. Create an API application in Halo (Configuration > Integrations > Halo API > View Applications > New) with the authentication method **Client ID and Secret (Services)**, a login type of Agent and the agent the integration acts as, and give it the permissions it needs (`all`, or `read:tickets`, `edit:tickets` and the like). Store the Client ID as `client_id`, the secret as `client_secret` and the instance URL as `host`, for example `pnpm corsair setup --plugin=halopsa --tenant=acme client_id=<id> client_secret=<secret> host=acme.halopsa.com`. For a single instance you can pass `clientId`, `clientSecret` and `host` in the plugin options instead; the options apply to the default tenant only. When the instance shows a Tenant on its Halo API page, store it as `tenant`: the token request then names it.
 
-  Every resource has the same four routes: `list` (GET), `get` (GET by id), `createOrUpdate` (POST an array in `records`: a record without an id is created, one with an id is updated) and `delete`. Lists return the first records by default; `count` raises the cap, and `pageinate`, `page_size` and `page_no` page through them.
+  Most resources have four routes: `list` (GET), `get` (GET by id), `createOrUpdate` (POST an array in `records`: a record without an id is created, one with an id is updated) and `delete`. Some have fewer (`bookingTypes` has only `list`), so check each operation's contract. Lists return the first records by default and `count` raises the cap; lists that page (most of them, but not FAQ lists) take `pageinate`, `page_size` and `page_no`.
 
   Store `scope` (space-separated, such as `read:tickets edit:tickets`) to ask for less than `all`; the application's permissions cap it either way. The plugin keeps one access token per tenant and mints a new one before it expires (nine hours).
 
@@ -358,7 +358,7 @@ apiExamples:
   dashboardLinks.list:
     args: {}
   distributorInvoices.createOrUpdate:
-    args: {"records": [{"description": "Microsoft 365 Business Standard", "quantity": 12}]}
+    args: {"records": [{"module_id": 0, "description": "Microsoft 365 Business Standard", "quantity": 12}]}
   distributorInvoices.get:
     args: {"id": 1042}
   distributorInvoices.list:
@@ -474,7 +474,7 @@ apiExamples:
   invoicePayments.list:
     args: {}
   invoices.createOrUpdate:
-    args: {"records": [{"client_id": 12, "reference": "PO-8812", "startdate": "2026-12-01T00:00:00Z"}]}
+    args: {"records": [{"client_id": 12, "reference": "PO-8812", "invoice_date": "2026-12-01T00:00:00"}]}
   invoices.delete:
     args: {"id": 1042}
   invoices.get:
@@ -484,7 +484,7 @@ apiExamples:
   invoices.listLines:
     args: {"client_id": 1}
   invoices.updateLines:
-    args: {"records": [{"id": 731, "client_id": 12}]}
+    args: {"records": [{"id": 5012, "ihid": 731, "client_id": 12}]}
   itemGroups.createOrUpdate:
     args: {"records": [{"name": "Networking", "note": "Switches, routers and access points"}]}
   itemGroups.delete:
@@ -514,7 +514,7 @@ apiExamples:
   itemSuppliers.list:
     args: {}
   items.createOrUpdate:
-    args: {"records": [{"name": "24-port PoE switch", "description": "Managed gigabit switch, 24 PoE ports", "supplier_id": 6}]}
+    args: {"records": [{"name": "24-port PoE switch", "description": "Managed gigabit switch, 24 PoE ports", "assetgroup_id": 3, "supplier_id": 6}]}
   items.delete:
     args: {"id": 1042}
   items.get:
@@ -680,7 +680,7 @@ apiExamples:
   recurringInvoices.list:
     args: {}
   recurringInvoices.updateLines:
-    args: {"records": [{"id": 214, "client_id": 12}]}
+    args: {"records": [{"id": 5013, "ihid": -214, "client_id": 12}]}
   recurringItems.list:
     args: {}
   releaseNoteGroups.createOrUpdate:

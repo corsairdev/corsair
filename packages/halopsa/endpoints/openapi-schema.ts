@@ -438,9 +438,15 @@ function schemaFromOpenApi(
 		} else {
 			const shape: Record<string, z.ZodType> = {};
 			for (const [name, property] of Object.entries(properties)) {
-				// Server-set fields (an id, a sync status) are never part of a request.
-				if (strict && isRecord(property) && property.readOnly === true)
+				// Server-set fields (an id, a sync status) are never part of a request:
+				// one passed back from a read is accepted and dropped, not sent.
+				if (strict && isRecord(property) && property.readOnly === true) {
+					shape[name] = z
+						.unknown()
+						.transform(() => undefined)
+						.optional();
 					continue;
+				}
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
 				shape[name] =
 					strict && required.includes(name)

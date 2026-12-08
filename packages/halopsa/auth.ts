@@ -94,7 +94,10 @@ async function mint(credential: HaloPSAClientCredential): Promise<Token> {
  * Keeps one access token per tenant, minted from that tenant's client
  * credential, and mints a new one a minute before it expires or when the
  * credential, host, Halo tenant or scope changes. Concurrent calls share one
- * exchange.
+ * exchange: the pending exchange is published before it is awaited, a call
+ * that finds it waits for the same result (and the same failure), and a call
+ * that resumes to find another call has replaced the entry joins that one.
+ * A failed exchange is removed, so a later call tries again.
  */
 export function createHaloPSATokenResolver() {
 	const cache = new Map<
@@ -105,25 +108,33 @@ export function createHaloPSATokenResolver() {
 		tenant: string,
 		credential: HaloPSAClientCredential,
 	): Promise<string> {
-		const cached = cache.get(tenant);
-		if (cached && sameCredential(cached.credential, credential)) {
-			const token = await cached.next.catch(() => undefined);
-			if (token && token.expiresAt > Date.now() + REFRESH_MARGIN_MS) {
-				return token.accessToken;
+		for (;;) {
+			const cached = cache.get(tenant);
+			if (cached && sameCredential(cached.credential, credential)) {
+				// Rejects with the shared exchange's own error when it fails.
+				const token = await cached.next;
+				if (token.expiresAt > Date.now() + REFRESH_MARGIN_MS) {
+					return token.accessToken;
+				}
+				// Near expiry. Another call may have published the replacement while
+				// this one waited: join it rather than start a second exchange.
+				if (cache.get(tenant) !== cached) continue;
 			}
-		}
-		const next = mint(credential);
-		cache.delete(tenant);
-		cache.set(tenant, { credential, next });
-		if (cache.size > 256) {
-			const oldest = cache.keys().next().value;
-			if (oldest !== undefined) cache.delete(oldest);
-		}
-		try {
-			return (await next).accessToken;
-		} catch (error) {
-			if (cache.get(tenant)?.next === next) cache.delete(tenant);
-			throw error;
+			// No await between the look-up above and this write, so the entry
+			// replaced here is the one just checked.
+			const entry = { credential, next: mint(credential) };
+			cache.delete(tenant);
+			cache.set(tenant, entry);
+			if (cache.size > 256) {
+				const oldest = cache.keys().next().value;
+				if (oldest !== undefined) cache.delete(oldest);
+			}
+			try {
+				return (await entry.next).accessToken;
+			} catch (error) {
+				if (cache.get(tenant) === entry) cache.delete(tenant);
+				throw error;
+			}
 		}
 	};
 }

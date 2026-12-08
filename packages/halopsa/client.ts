@@ -96,6 +96,12 @@ const PRIVATE_SUFFIX =
  * reach a server that holds a certificate for that name.
  */
 export function halopsaHost(value: string): string {
+	// A host name is at most 253 characters (plus a port and a scheme).
+	if (value.length > 300) {
+		throw new Error(
+			'Invalid HaloPSA host: use the instance host, such as acme.halopsa.com',
+		);
+	}
 	const trimmed = value.trim().toLowerCase();
 	if (
 		/^[a-z][a-z0-9+.-]*:\/\//.test(trimmed) &&
@@ -103,10 +109,13 @@ export function halopsaHost(value: string): string {
 	) {
 		throw new Error('Invalid HaloPSA host: use https');
 	}
-	const host = trimmed
-		.replace(/^https:\/\//, '')
-		.replace(/[/?#].*$/, '')
-		.replace(/\.(?=:|$)/, '');
+	const rest = trimmed.startsWith('https://') ? trimmed.slice(8) : trimmed;
+	// The authority ends at the first `/`, `?` or `#`.
+	const end = rest.search(/[/?#]/);
+	const host = (end === -1 ? rest : rest.slice(0, end)).replace(
+		/\.(?=:|$)/,
+		'',
+	);
 	if (
 		!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9](?::\d{1,5})?$/.test(
 			host,
@@ -232,7 +241,13 @@ export async function makeHaloPSARequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, credential.key, base, options.sensitive);
+			throw withoutRequestData(
+				error,
+				credential.key,
+				base,
+				options.sensitive,
+				requestOptions,
+			);
 		}
 		throw error;
 	}
@@ -258,13 +273,19 @@ export function withoutRequestData(
 	key: string | undefined,
 	base: string,
 	sensitive: readonly string[] = [],
+	/**
+	 * The request as sent. Core replaces sensitive query values (`key`,
+	 * `token`, `secret`) on `error.request` with [REDACTED], so the values
+	 * scrubbed from the body are read from here.
+	 */
+	sentRequest: ApiError['request'] = error.request,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 1)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(sentRequest),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = halopsaErrorMessage(
@@ -456,9 +477,13 @@ function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** An email address: a provider's error text can name a person the call never sent. */
+/**
+ * An email address: a provider's error text can name a person the call never
+ * sent. The lookbehind starts a match only at the start of a local part, so a
+ * long run of letters with no `@` is scanned once, not from every position.
+ */
 const EMAIL =
-	/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 
 /**
  * Replaces every sent string inside an error body with [REDACTED], and every
@@ -468,7 +493,8 @@ const EMAIL =
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		// Emails first: a sent value inside an address would otherwise break it.
+		let text = value.replace(EMAIL, '[email]');
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -480,7 +506,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text.replace(EMAIL, '[email]');
+		return text;
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
@@ -488,11 +514,18 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
-			// A key can be caller data too (a field error keyed by an email).
+			// A key can be caller data too (a field error keyed by an email). A
+			// changed key becomes `[REDACTED]#n`, counted per object; a key that
+			// already looks like one is renamed too, so none overwrites another.
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			const kept = name === key && !key.startsWith(`${REDACTED}#`);
+			result[kept ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
 		}
 		return result;
 	}

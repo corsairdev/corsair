@@ -3,6 +3,7 @@
 // differently (12-08 trial instance), the real response trimmed to the fields the test reads.
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { makeHaloPSARequest } from './client';
 import { createHaloPSAOperation } from './endpoints';
 import type { HaloPSAContext } from './index';
 import { halopsa, halopsaHost } from './index';
@@ -271,6 +272,17 @@ describe('HaloPSA API, literal docs examples', () => {
 		expect(() => halopsaHost('acme.halopsa.com@evil.io')).toThrow(
 			'Invalid HaloPSA host',
 		);
+	});
+
+	it('cuts the host at the first path, query or fragment mark, and refuses an overlong one quickly', () => {
+		expect(halopsaHost(`acme.halopsa.com#${'#'.repeat(250)}`)).toBe(
+			'acme.halopsa.com',
+		);
+		const started = performance.now();
+		expect(() => halopsaHost(`#${'#'.repeat(50_000)}\n`)).toThrow(
+			'Invalid HaloPSA host',
+		);
+		expect(performance.now() - started).toBeLessThan(100);
 	});
 
 	it('pages tickets with pageinate, page_size and page_no and reads record_count', async () => {
@@ -575,5 +587,120 @@ describe('HaloPSA API, literal docs examples', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).statusText).toBe('Not Found');
 		expect((error as ApiError).message).not.toContain('jane.smith');
+	});
+
+	it('shares one exchange between concurrent calls, for a new token and for a refusal', async () => {
+		const keyBuilder = halopsa().keyBuilder as unknown as KeyBuilder;
+		let exchanges = 0;
+		const replies: Array<[number, unknown]> = [
+			// The first token is already inside the one-minute refresh margin.
+			[200, { access_token: 'halo-token-short', expires_in: 30 }],
+			[200, { access_token: 'halo-token-next', expires_in: 32400 }],
+			[401, { error: 'invalid_client' }],
+		];
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+			const [status, body] = replies[
+				Math.min(exchanges++, replies.length - 1)
+			] as [number, unknown];
+			return new Response(JSON.stringify(body), {
+				status,
+				headers: { 'content-type': 'application/json' },
+			});
+		});
+		const ctx = keysOf({
+			client_id: CLIENT_ID,
+			client_secret: CLIENT_SECRET,
+			host: HOST,
+		});
+		expect(await keyBuilder(ctx, 'endpoint')).toContain('halo-token-short');
+		const tokens = await Promise.all(
+			[1, 2, 3, 4].map(() => keyBuilder(ctx, 'endpoint')),
+		);
+		expect(new Set(tokens).size).toBe(1);
+		expect(tokens[0]).toContain('halo-token-next');
+		expect(exchanges).toBe(2);
+		// A revoked secret: the concurrent calls share the one refused exchange.
+		const revoked = keysOf({
+			client_id: CLIENT_ID,
+			client_secret: 'revoked-secret',
+			host: HOST,
+		});
+		const results = await Promise.allSettled(
+			[1, 2, 3].map(() => keyBuilder(revoked, 'endpoint')),
+		);
+		expect(
+			results.map((result) =>
+				result.status === 'rejected' &&
+				result.reason instanceof AuthMissingError
+					? 'refused'
+					: result.status,
+			),
+		).toEqual(['refused', 'refused', 'refused']);
+		expect(exchanges).toBe(3);
+	});
+
+	it("drops a user's security-question answers and anything nested too deep to check", async () => {
+		// `unknown` because the nested record is built level by level.
+		let nested: Record<string, unknown> = { password: 'deep-pass-4410' };
+		for (let level = 0; level < 20; level++) nested = { child: nested };
+		respond([
+			[
+				200,
+				{
+					id: 41,
+					name: 'Jane Doe',
+					question1: 3,
+					answer1: 'Northfield Primary',
+					answer2: 'Rex',
+					portal_layout: nested,
+				},
+			],
+		]);
+		const key = await boundKey();
+		const user = await createHaloPSAOperation('users.get')(context(key), {
+			id: 41,
+		});
+		expect(user).toMatchObject({
+			id: 41,
+			question1: 3,
+		});
+		const text = JSON.stringify(user);
+		expect(text).not.toContain('Northfield');
+		expect(text).not.toContain('Rex');
+		expect(text).not.toContain('deep-pass-4410');
+	});
+
+	it('scrubs a query value core redacts on the error from an error body that quotes it', async () => {
+		respond([[400, 'No feedback found for key fb-link-7c21e9']]);
+		const key = await boundKey();
+		const error = await makeHaloPSARequest(context(key), {
+			method: 'GET',
+			path: '/Feedback',
+			query: { key: 'fb-link-7c21e9' },
+		}).catch((caught: unknown) => caught);
+		expect((error as ApiError).message).toBe(
+			'HaloPSA 400: No feedback found for key [REDACTED]',
+		);
+		expect(JSON.stringify((error as ApiError).body)).not.toContain(
+			'fb-link-7c21e9',
+		);
+	});
+
+	it('drops a read-only field from a stock record passed back for a write', async () => {
+		respond([[201, [{ id: 88 }]]]);
+		const key = await boundKey();
+		// A stock record as itemStock.get returns it, with the server-set quantity_issued.
+		const readBack = {
+			id: 88,
+			item_id: 140,
+			quantity_in: 12,
+			quantity_issued: 3,
+		};
+		await createHaloPSAOperation('itemStock.createOrUpdate')(context(key), {
+			records: [readBack],
+		});
+		expect(JSON.parse(String(sent[1]?.body))).toEqual([
+			{ id: 88, item_id: 140, quantity_in: 12 },
+		]);
 	});
 });
