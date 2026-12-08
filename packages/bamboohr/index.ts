@@ -144,9 +144,16 @@ export function bamboohr<const T extends BambooHRPluginOptions>(
 			if (local?.key) return local.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			// Concurrent getters share one account read in core. Bind the key and
+			// its company together so the transport never resolves them separately.
+			const [storedKey, companyDomain] = await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key()),
+				tryGetStoredKey(() => ctx.keys?.get_company_domain?.()),
+			]);
 			if (!storedKey) throw new AuthMissingError('bamboohr', 'api_key');
-			return storedKey;
+			return companyDomain
+				? JSON.stringify({ key: storedKey, companyDomain })
+				: storedKey;
 		},
 	} satisfies InternalBambooHRPlugin;
 }

@@ -104,15 +104,42 @@ function companySlug(value: string): string {
 	return slug;
 }
 
-async function baseUrlOf(ctx: BambooHRCallContext): Promise<string> {
+function boundCredential(value: string): {
+	key: string;
+	companyDomain?: string;
+} {
+	if (!value.startsWith('{')) return { key: value };
+	try {
+		const parsed: unknown = JSON.parse(value);
+		if (
+			parsed &&
+			typeof parsed === 'object' &&
+			'key' in parsed &&
+			typeof parsed.key === 'string' &&
+			'companyDomain' in parsed &&
+			typeof parsed.companyDomain === 'string'
+		)
+			return { key: parsed.key, companyDomain: parsed.companyDomain };
+	} catch {
+		// Only a credential envelope from the key builder has this form.
+	}
+	throw new AuthMissingError('bamboohr', 'api_key');
+}
+
+async function baseUrlOf(
+	ctx: BambooHRCallContext,
+	boundDomain?: string,
+): Promise<string> {
 	const local =
 		(ctx.tenantId ?? 'default') === 'default' ? ctx.options : undefined;
 	const configured = local?.companyDomain;
-	const stored = local?.key
-		? undefined
-		: await tryGetStoredKey(
-				() => ctx.keys?.get_company_domain?.() ?? Promise.resolve(undefined),
-			);
+	const stored =
+		boundDomain ??
+		(local?.key
+			? undefined
+			: await tryGetStoredKey(
+					() => ctx.keys?.get_company_domain?.() ?? Promise.resolve(undefined),
+				));
 	if (stored && configured && companySlug(stored) !== companySlug(configured)) {
 		throw new Error('BambooHR credential belongs to a different company');
 	}
@@ -181,10 +208,11 @@ export async function makeBambooHRRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('bamboohr', 'api_key');
 	}
-	const base = await baseUrlOf(ctx);
+	const credential = boundCredential(ctx.key);
+	const base = await baseUrlOf(ctx, credential.companyDomain);
 	const config = configFor(
 		base,
-		ctx.key,
+		credential.key,
 		options.timeoutMs,
 		options.rawPathValues,
 	);
@@ -345,10 +373,11 @@ export async function makeBambooHRHeaderPagedRequest(
 	if (options.method !== 'GET' || options.body !== undefined) {
 		throw new Error('BambooHR header paging is for GET routes only');
 	}
-	const base = await baseUrlOf(ctx);
+	const credential = boundCredential(ctx.key);
+	const base = await baseUrlOf(ctx, credential.companyDomain);
 	const config = configFor(
 		base,
-		ctx.key,
+		credential.key,
 		options.timeoutMs,
 		options.rawPathValues,
 	);

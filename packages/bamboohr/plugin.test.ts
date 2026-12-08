@@ -49,14 +49,19 @@ describe('bamboohr plugin', () => {
 		);
 	});
 
-	it('reads the stored key', async () => {
+	it('binds the stored key to the company subdomain', async () => {
 		const plugin = bamboohr();
 		await expect(
 			keyBuilderOf(plugin)(
-				{ keys: { get_api_key: () => Promise.resolve('stored') } },
+				{
+					keys: {
+						get_api_key: () => Promise.resolve('stored'),
+						get_company_domain: () => Promise.resolve('acme'),
+					},
+				},
 				'endpoint',
 			),
-		).resolves.toBe('stored');
+		).resolves.toBe(JSON.stringify({ key: 'stored', companyDomain: 'acme' }));
 	});
 
 	it('asks for a connection when no key is stored', async () => {
