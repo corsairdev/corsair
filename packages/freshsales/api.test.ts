@@ -4,8 +4,8 @@ import type { FreshsalesContext } from './index';
 const key = process.env.FRESHSALES_API_KEY;
 const companyDomain = process.env.FRESHSALES_COMPANY_DOMAIN;
 if (!key || !companyDomain)
-	console.warn(
-		'Skipping Freshsales live test. Set FRESHSALES_API_KEY and FRESHSALES_COMPANY_DOMAIN.',
+	process.stderr.write(
+		'Skipping Freshsales live test. Set FRESHSALES_API_KEY and FRESHSALES_COMPANY_DOMAIN.\n',
 	);
 
 (key && companyDomain ? it : it.skip)(

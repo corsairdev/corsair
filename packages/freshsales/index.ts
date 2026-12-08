@@ -127,8 +127,10 @@ export function freshsales<const T extends FreshsalesPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: FreshsalesKeyBuilderContext, source) => {
+			const local =
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (local?.key) return local.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

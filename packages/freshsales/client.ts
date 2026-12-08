@@ -43,6 +43,7 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type FreshsalesCallContext = {
 	key: string;
+	tenantId?: string;
 	options: { companyDomain?: string; key?: string };
 	keys?: { get_company_domain?: () => Promise<string | null> };
 };
@@ -105,8 +106,10 @@ function companySlug(value: string): string {
 }
 
 async function baseUrlOf(ctx: FreshsalesCallContext): Promise<string> {
-	const configured = ctx.options.companyDomain;
-	const stored = ctx.options.key
+	const local =
+		(ctx.tenantId ?? 'default') === 'default' ? ctx.options : undefined;
+	const configured = local?.companyDomain;
+	const stored = local?.key
 		? undefined
 		: await tryGetStoredKey(
 				() => ctx.keys?.get_company_domain?.() ?? Promise.resolve(undefined),
