@@ -433,11 +433,6 @@ export const lookerEndpointsNested = {
 		},
 		update: op('integrations.update'),
 	},
-	internal: {
-		kdaAnalyze: {
-			run: op('internal.kdaAnalyze.run'),
-		},
-	},
 	internalHelpResources: {
 		update: op('internalHelpResources.update'),
 	},
@@ -1321,7 +1316,6 @@ export const lookerEndpointSchemas = {
 	'integrations.list': lookerSchemaEntry('integrations.list'),
 	'integrations.test.create': lookerSchemaEntry('integrations.test.create'),
 	'integrations.update': lookerSchemaEntry('integrations.update'),
-	'internal.kdaAnalyze.run': lookerSchemaEntry('internal.kdaAnalyze.run'),
 	'internalHelpResources.update': lookerSchemaEntry(
 		'internalHelpResources.update',
 	),
@@ -2657,10 +2651,6 @@ export const lookerEndpointMeta = {
 	'integrations.update': {
 		riskLevel: 'write',
 		description: 'Update Integration (PATCH /integrations/{integration_id}).',
-	},
-	'internal.kdaAnalyze.run': {
-		riskLevel: 'write',
-		description: 'Analyze Key Drivers (POST /internal/kda/analyze).',
 	},
 	'internalHelpResources.update': {
 		riskLevel: 'write',

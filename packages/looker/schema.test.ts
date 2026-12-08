@@ -13,7 +13,7 @@ import {
 import { LOOKER_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = lookerOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 493;
+const OPERATION_COUNT = 492;
 
 describe('looker-manifest.json', () => {
 	it('matches the manifest schema', () => {

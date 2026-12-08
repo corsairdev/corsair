@@ -225,7 +225,6 @@ export const LOOKER_OPERATION_IDS = [
 	'integrations.list',
 	'integrations.test.create',
 	'integrations.update',
-	'internal.kdaAnalyze.run',
 	'internalHelpResources.update',
 	'internalHelpResourcesContent.get',
 	'internalHelpResourcesContent.update',
@@ -823,12 +822,6 @@ export type LookerIntegrationParamInput = {
 	value?: string | null;
 	/** When present, the param's value comes from this user attribute instead of the 'value' parameter. Set to null to use the 'value'. */
 	user_attribute_name?: string | null;
-};
-
-export type LookerKdaDataSourceInput = {
-	query_id?: string | null;
-	model_name?: string | null;
-	explore_name?: string | null;
 };
 
 export type LookerLDAPGroupWriteInput = {
@@ -4579,15 +4572,6 @@ export type LookerInternalHelpResourcesContent = {
 	organization_name?: string | null;
 	/** Content to be displayed in the internal help resources page/modal */
 	markdown_content?: string | null;
-};
-
-export type LookerKdaResponsePayload = {
-	/** Status of the analysis (e.g., 'SUCCESS', 'FAILED') */
-	status?: string | null;
-	/** Dimensions that were analyzed */
-	dimensions?: Array<string> | null;
-	/** List of identified key drivers */
-	drivers?: Array<LookerJsonValue> | null;
 };
 
 export type LookerLDAPConfig = {
@@ -10306,19 +10290,6 @@ export type LookerOperationInputs = {
 		/** Whether the integration is available to users. */
 		installed_delegate_oauth_targets?: Array<string>;
 	};
-	'internal.kdaAnalyze.run': {
-		data_source: LookerKdaDataSourceInput;
-		/** The LookML measure to analyze (e.g., 'orders.total_revenue'). */
-		contribution_metric: string | null;
-		/** List of LookML dimensions to analyze as drivers. Max 6 dimensions allowed. */
-		dimensions: Array<string> | null;
-		/** Optional Looker-syntax filters to scope the entire dataset (e.g., {'users.country': 'India'}). */
-		base_filters?: { [key: string]: string } | null;
-		/** Defines the EXPECTED, PAST, or NORMAL group (State A). For time KDA, put the past date filter here (e.g., {'orders.created_date': 'last week'}). For cohort KDA, put the baseline segment here (e.g., {'users.status': 'Active'}). */
-		baseline_filters?: { [key: string]: string } | null;
-		/** Defines the ANOMALOUS, CURRENT, or COMPARISON group (State B). For time KDA, put the current date here. For 'Rest of Population' cohort comparisons, use a minus sign to negate the baseline (e.g., {'users.status': '-Active'}). */
-		breach_filters?: { [key: string]: string } | null;
-	};
 	'internalHelpResources.update': {
 		/** If true and internal help resources content is not blank then the link for internal help resources will be shown in the help menu and the content displayed within Looker */
 		enabled?: boolean;
@@ -14095,7 +14066,6 @@ export type LookerOperationOutputs = {
 	'integrations.list': Array<LookerIntegration>;
 	'integrations.test.create': LookerIntegrationTestResult;
 	'integrations.update': LookerIntegration;
-	'internal.kdaAnalyze.run': LookerKdaResponsePayload;
 	'internalHelpResources.update': LookerInternalHelpResources;
 	'internalHelpResourcesContent.get': LookerInternalHelpResourcesContent;
 	'internalHelpResourcesContent.update': LookerInternalHelpResourcesContent;

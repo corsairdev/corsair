@@ -324,7 +324,7 @@ export function lookerErrorMessage(
 		textOf(fields.code) ??
 		textOf(fields.errorType) ??
 		(typeof fields.code === 'number' ? String(fields.code) : undefined);
-	const text = `Looker ${status}: ${[code, reason || statusText].filter(Boolean).join(' ')}`;
+	const text = `Looker ${status}: ${[code, reason || statusText].filter(Boolean).join(' ') || 'No error detail returned'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 

@@ -222,7 +222,6 @@ pnpm add @corsair-dev/looker
 | `integrations.list` | `looker.api.integrations.list` | `read` | Get All Integrations. |
 | `integrations.test.create` | `looker.api.integrations.test.create` | `write` | Test integration (POST /integrations/{integration_id}/test). |
 | `integrations.update` | `looker.api.integrations.update` | `write` | Update Integration (PATCH /integrations/{integration_id}). |
-| `internal.kdaAnalyze.run` | `looker.api.internal.kdaAnalyze.run` | `write` | Analyze Key Drivers (POST /internal/kda/analyze). |
 | `internalHelpResources.update` | `looker.api.internalHelpResources.update` | `write` | Update internal help resources configuration. |
 | `internalHelpResourcesContent.get` | `looker.api.internalHelpResourcesContent.get` | `read` | Get Internal Help Resources Content. |
 | `internalHelpResourcesContent.update` | `looker.api.internalHelpResourcesContent.update` | `write` | Update internal help resources content. |
