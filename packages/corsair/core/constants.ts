@@ -466,6 +466,7 @@ export const BaseProviders = [
 	'huggingface',
 	'humanitix',
 	'hunterio',
+	'hydradb',
 	'hypeauditor',
 	'hyperbrowser',
 	'icypeas',
@@ -1484,6 +1485,7 @@ export const ProviderDisplayNames = {
 	huggingface: 'Hugging Face',
 	humanitix: 'Humanitix',
 	hunterio: 'Hunter.io',
+	hydradb: 'HydraDB',
 	hypeauditor: 'HypeAuditor',
 	hyperbrowser: 'Hyperbrowser',
 	icypeas: 'Icypeas',
@@ -2509,6 +2511,7 @@ export type AllProviders =
 	| 'huggingface'
 	| 'humanitix'
 	| 'hunterio'
+	| 'hydradb'
 	| 'hypeauditor'
 	| 'hyperbrowser'
 	| 'icypeas'
