@@ -224,8 +224,8 @@ export default function SecurityPage() {
 				</p>
 				<p>
 					Scripts the agent writes there (
-					<code className={code}>run_script</code> and{' '}
-					<code className={code}>read_data</code>) run in an isolated sandbox
+					<code className={code}>run_script</code>, and the live reads{' '}
+					<code className={code}>search</code> runs) run in an isolated sandbox
 					with no network, filesystem or process access. The only thing a script
 					can reach is the person&apos;s own connected apps, through Corsair.
 				</p>
