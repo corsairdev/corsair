@@ -1282,9 +1282,9 @@ export const blandaiEndpointMeta = {
 			"Send the agent's contact card to one number to check how it arrives. Sends the contact card to one phone number as a real message, billed like any outbound message.",
 	},
 	'agentIdentity.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Change the agent's contact card fields and delivery settings.",
+			"Change the agent's contact card fields and delivery settings. Marked destructive (X24): `vcf_delivery_enabled` sends the contact card to callers automatically, like agentIdentity.sendTestContactCard.",
 	},
 	'agentIdentity.uploadLogo': {
 		riskLevel: 'write',
@@ -1353,8 +1353,9 @@ export const blandaiEndpointMeta = {
 		description: "List an environment's variables for an agent.",
 	},
 	'agentVariables.set': {
-		riskLevel: 'write',
-		description: 'Set an environment variable on an agent.',
+		riskLevel: 'destructive',
+		description:
+			'Set an environment variable on an agent. Marked destructive (X45): with `is_secret` it replaces a stored secret.',
 	},
 	'agentVersions.create': {
 		riskLevel: 'write',
@@ -1373,8 +1374,9 @@ export const blandaiEndpointMeta = {
 		description: "List an agent's saved versions, newest first.",
 	},
 	'agents.attachNumbers': {
-		riskLevel: 'write',
-		description: 'Route inbound calls on your phone numbers to an agent.',
+		riskLevel: 'destructive',
+		description:
+			'Route inbound calls on your phone numbers to an agent. Marked destructive: live calls to these numbers reach this agent from now on, like agents.promote.',
 	},
 	'agents.create': {
 		riskLevel: 'write',
@@ -1386,8 +1388,9 @@ export const blandaiEndpointMeta = {
 		description: 'Soft-delete an agent. Versions and history are kept.',
 	},
 	'agents.detachNumbers': {
-		riskLevel: 'write',
-		description: 'Stop routing inbound calls on phone numbers to an agent.',
+		riskLevel: 'destructive',
+		description:
+			'Stop routing inbound calls on phone numbers to an agent. Marked destructive: live calls to these numbers stop reaching this agent.',
 	},
 	'agents.get': {
 		riskLevel: 'read',
@@ -1442,20 +1445,23 @@ export const blandaiEndpointMeta = {
 		description: "Change an agent's display name.",
 	},
 	'alarms.create': {
-		riskLevel: 'write',
-		description: 'Create an alarm configuration for your organization.',
+		riskLevel: 'destructive',
+		description:
+			'Create an alarm configuration for your organization. Marked destructive (X63): when the alarm fires it posts to `webhook_config.url` (with its `headers`) and texts or emails everyone in `sms_numbers` and `email_addresses`.',
 	},
 	'alarms.delete': {
 		riskLevel: 'destructive',
 		description: 'Delete an alarm configuration.',
 	},
 	'alarms.get': {
-		riskLevel: 'read',
-		description: 'Get a single alarm configuration by ID.',
+		riskLevel: 'destructive',
+		description:
+			'Get a single alarm configuration by ID. Marked destructive (X6): `webhook_config.headers` is returned as set, and can carry a token.',
 	},
 	'alarms.list': {
-		riskLevel: 'read',
-		description: 'List alarm configurations for your organization.',
+		riskLevel: 'destructive',
+		description:
+			"List alarm configurations for your organization. Marked destructive (X6): each alarm's `webhook_config.headers` is returned as set, and can carry a token.",
 	},
 	'alarms.listEvents': {
 		riskLevel: 'read',
@@ -1475,8 +1481,9 @@ export const blandaiEndpointMeta = {
 		description: 'Manually trigger alarm evaluation with current data.',
 	},
 	'alarms.update': {
-		riskLevel: 'write',
-		description: 'Update an alarm configuration.',
+		riskLevel: 'destructive',
+		description:
+			'Update an alarm configuration. Marked destructive (X63): changes who the alarm texts, emails or posts to when it fires.',
 	},
 	'apiKeys.create': {
 		riskLevel: 'destructive',
@@ -1707,25 +1714,28 @@ export const blandaiEndpointMeta = {
 		description: "Update an existing contact's information.",
 	},
 	'customTools.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a Custom Tool that can take AI input and call external APIs.',
+			'Create a Custom Tool that can take AI input and call external APIs. Marked destructive (X45): `headers` stores a credential for the API the tool calls, and the agent sends call data to `url`.',
 	},
 	'customTools.delete': {
 		riskLevel: 'destructive',
 		description: 'Delete your Custom Tool.',
 	},
 	'customTools.get': {
-		riskLevel: 'read',
-		description: "Retrieve a Custom Tool you've created.",
+		riskLevel: 'destructive',
+		description:
+			"Retrieve a Custom Tool you've created. Marked destructive (X6): the tool's request `headers` are returned as set, and can carry a token for the API it calls.",
 	},
 	'customTools.list': {
-		riskLevel: 'read',
-		description: "Retrieve Custom Tools you've created.",
+		riskLevel: 'destructive',
+		description:
+			"Retrieve Custom Tools you've created. Marked destructive (X6): each tool's request `headers` are returned as set, and can carry a token for the API it calls.",
 	},
 	'customTools.update': {
-		riskLevel: 'write',
-		description: "Change your Custom Tool's parameters and characteristics.",
+		riskLevel: 'destructive',
+		description:
+			"Change your Custom Tool's parameters and characteristics. Marked destructive (X45): `headers` replaces a stored credential, and the agent sends call data to `url`.",
 	},
 	'dialingPools.create': {
 		riskLevel: 'destructive',
@@ -1822,8 +1832,9 @@ export const blandaiEndpointMeta = {
 		description: "Page through a test run's per-call results.",
 	},
 	'dispositions.create': {
-		riskLevel: 'write',
-		description: 'Create a disposition with an initial draft definition.',
+		riskLevel: 'destructive',
+		description:
+			'Create a disposition with an initial draft definition. Marked destructive (X45): `values[].source.secrets` stores credentials the extractor uses.',
 	},
 	'dispositions.delete': {
 		riskLevel: 'destructive',
@@ -1890,8 +1901,9 @@ export const blandaiEndpointMeta = {
 			'Publish a disposition draft as an immutable version. Publishes the draft; it then runs after every call at a recurring cost. Pass the `id` from dispositions.estimate to acknowledge that cost.',
 	},
 	'dispositions.updateDraft': {
-		riskLevel: 'write',
-		description: "Replace a disposition's draft definition.",
+		riskLevel: 'destructive',
+		description:
+			"Replace a disposition's draft definition. Marked destructive (X45): `values[].source.secrets` replaces stored credentials.",
 	},
 	'evalAgentTemplates.get': {
 		riskLevel: 'read',
@@ -1982,9 +1994,9 @@ export const blandaiEndpointMeta = {
 		description: 'List the per-call results for an eval run.',
 	},
 	'evalTemplates.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Save a new eval agent template, from scratch or by snapshotting an existing eval agent.',
+			'Save a new eval agent template, from scratch or by snapshotting an existing eval agent. Marked destructive (X50): `visibility: public` makes the template visible to everyone.',
 	},
 	'evalTemplates.delete': {
 		riskLevel: 'destructive',
@@ -1999,9 +2011,9 @@ export const blandaiEndpointMeta = {
 		description: "List your organization's saved eval agent templates.",
 	},
 	'evalTemplates.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a saved eval agent template. The source pointers cannot be changed.',
+			'Update a saved eval agent template. The source pointers cannot be changed. Marked destructive (X50): `visibility: public` makes the template visible to everyone.',
 	},
 	'guardRails.create': {
 		riskLevel: 'write',
@@ -2235,8 +2247,9 @@ export const blandaiEndpointMeta = {
 			'Purchase a new phone number (inbound/outbound). ($15/mo. subscription using your stored payment method). Buys a phone number, billed to the organization.',
 	},
 	'numbers.setVoicePool': {
-		riskLevel: 'write',
-		description: 'Replace the voice pool on an inbound number.',
+		riskLevel: 'destructive',
+		description:
+			'Replace the voice pool on an inbound number. Marked destructive: changes the voices live callers on the number hear.',
 	},
 	'numbers.update': {
 		riskLevel: 'destructive',
@@ -2457,9 +2470,9 @@ export const blandaiEndpointMeta = {
 			"Update a conversational pathway's fields - including name, description, nodes and edges.",
 	},
 	'personas.attachNumbers': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Attach one or more inbound phone numbers to a persona. The same endpoint handles voice, SMS, and WhatsApp numbers — channel capability is determined by the number's own configuration, not by this call.",
+			"Attach one or more inbound phone numbers to a persona. The same endpoint handles voice, SMS, and WhatsApp numbers — channel capability is determined by the number's own configuration, not by this call. Marked destructive: live calls to these numbers reach this persona from now on.",
 	},
 	'personas.create': {
 		riskLevel: 'write',
@@ -2471,9 +2484,9 @@ export const blandaiEndpointMeta = {
 			'Delete a persona. Deleting a persona will remove all versions and configuration data permanently. Any phone numbers currently using this persona will need to be reconfigured with a different persona or direct configuration.',
 	},
 	'personas.detachNumbers': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Detach one or more inbound phone numbers from a persona. Detached numbers will no longer use the persona's configuration and will have their persona settings cleared.",
+			"Detach one or more inbound phone numbers from a persona. Detached numbers will no longer use the persona's configuration and will have their persona settings cleared. Marked destructive: live calls to these numbers stop reaching this persona.",
 	},
 	'personas.get': {
 		riskLevel: 'read',
@@ -2541,14 +2554,14 @@ export const blandaiEndpointMeta = {
 			'Retrieve a simulation set with its statistics including pass rates, flakiness detection, and score distributions.',
 	},
 	'sip.attach': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Attach SIP configuration to one or more phone numbers for inbound and/or outbound routing.',
+			'Attach SIP configuration to one or more phone numbers for inbound and/or outbound routing. Marked destructive: live calls on the number go through this SIP trunk, with its auth and headers.',
 	},
 	'sip.detach': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Remove SIP configuration from a phone number for specified directions.',
+			'Remove SIP configuration from a phone number for specified directions. Marked destructive: live calls on the number stop going through the SIP trunk.',
 	},
 	'sip.discover': {
 		riskLevel: 'read',
@@ -2561,8 +2574,9 @@ export const blandaiEndpointMeta = {
 			"Generate a strong, PBX-safe SIP password for register-based authentication, at a configurable length. Generates a cryptographically-random password suitable for a trunk's `register_auth.password`. The character set is unambiguous (no `0`/`O`/`1`/`l`/`I`) and avoids characters that need escaping in PBX configs or SIP URIs, so it pastes safely into Asterisk / FreeSWITCH / 3CX. The result always satisfies the 8–256 length bounds the attach (https://docs.bland.ai/api-v1/post/sip-attach) schema enforces. Marked destructive: it returns a new SIP password.",
 	},
 	'sip.getConfig': {
-		riskLevel: 'read',
-		description: 'Retrieve the current SIP configuration for a phone number.',
+		riskLevel: 'destructive',
+		description:
+			"Retrieve the current SIP configuration for a phone number. Marked destructive (X6): the trunk's custom SIP `headers` are returned as set, and can carry a token.",
 	},
 	'sip.getDiscoveryStatus': {
 		riskLevel: 'read',
@@ -2803,9 +2817,9 @@ export const blandaiEndpointMeta = {
 			'List out-of-box test scenario templates. Templates are automatically seeded on first access.',
 	},
 	'tools.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a new tool. Tools connect to built-in integrations (e.g. Slack, OpenAPI) and are invoked automatically by your agent during calls and SMS conversations.',
+			'Create a new tool. Tools connect to built-in integrations (e.g. Slack, OpenAPI) and are invoked automatically by your agent during calls and SMS conversations. Marked destructive (X50): `public` makes the tool visible to everyone.',
 	},
 	'tools.getLogStats': {
 		riskLevel: 'read',
@@ -2823,9 +2837,9 @@ export const blandaiEndpointMeta = {
 			'Retrieve per-execution logs for your tools with optional filtering and pagination.',
 	},
 	'tools.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update an existing tool. All fields are optional. Only the fields you provide will be updated.',
+			'Update an existing tool. All fields are optional. Only the fields you provide will be updated. Marked destructive (X50): `public` makes the tool visible to everyone.',
 	},
 	'tornado.cancel': {
 		riskLevel: 'write',
@@ -3037,16 +3051,18 @@ export const blandaiEndpointMeta = {
 			'Add a shared library voice to your org so it can be used in your calls and TTS.',
 	},
 	'voices.addSample': {
-		riskLevel: 'write',
-		description: 'Append training samples to an existing voice clone you own.',
+		riskLevel: 'destructive',
+		description:
+			"Append training samples to an existing voice clone you own. Marked destructive (X70): uploads a recording of a person's voice.",
 	},
 	'voices.checkNameAvailability': {
 		riskLevel: 'read',
 		description: 'Check whether a voice name is available before cloning.',
 	},
 	'voices.clone': {
-		riskLevel: 'write',
-		description: 'Create a custom voice clone from audio samples.',
+		riskLevel: 'destructive',
+		description:
+			"Create a custom voice clone from audio samples. Marked destructive (X70): uploads recordings of a person's voice and makes a voice from them.",
 	},
 	'voices.delete': {
 		riskLevel: 'destructive',
@@ -3110,8 +3126,9 @@ export const blandaiEndpointMeta = {
 			'Create a single-use session token for a client to talk with your web agent.',
 	},
 	'webAgents.create': {
-		riskLevel: 'write',
-		description: 'Configure all of the settings for a new web agent.',
+		riskLevel: 'destructive',
+		description:
+			'Configure all of the settings for a new web agent. Marked destructive (X63): `webhook` receives the data of every web call the agent takes.',
 	},
 	'webAgents.delete': {
 		riskLevel: 'destructive',
@@ -3144,8 +3161,9 @@ export const blandaiEndpointMeta = {
 		description: 'Retrieves a specific custom component by ID.',
 	},
 	'widgets.create': {
-		riskLevel: 'write',
-		description: 'Creates a new widget.',
+		riskLevel: 'destructive',
+		description:
+			"Creates a new widget. Marked destructive (X63): `webhook_url` receives the widget's conversations.",
 	},
 	'widgets.get': {
 		riskLevel: 'read',
@@ -3166,9 +3184,9 @@ export const blandaiEndpointMeta = {
 			'Send a message from a live agent to the user, or end the conversation. Use this endpoint to send messages from your live agent platform back to the user in the widget. This is the counterpart to the webhooks Bland sends to your system during a live agent escalation (https://docs.bland.ai/tutorials/chat-widget#escalate-to-live-agents).',
 	},
 	'widgets.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates an existing widget. All fields in the request body are optional.',
+			"Updates an existing widget. All fields in the request body are optional. Marked destructive (X63): `webhook_url` receives the widget's conversations.",
 	},
 	'workbenchSetups.create': {
 		riskLevel: 'write',

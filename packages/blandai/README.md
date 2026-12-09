@@ -35,7 +35,7 @@ pnpm add @corsair-dev/blandai
 | `agentIdentity.downloadContactCard` | `blandai.api.agentIdentity.downloadContactCard` | `read` | Download the agent's contact card as a vCard file. Returns the contact card as a vCard file. |
 | `agentIdentity.get` | `blandai.api.agentIdentity.get` | `read` | Read the agent's branded contact card and its delivery settings. |
 | `agentIdentity.sendTestContactCard` | `blandai.api.agentIdentity.sendTestContactCard` | `destructive` | Send the agent's contact card to one number to check how it arrives. Sends the contact card to one phone number as a real message, billed like any outbound message. |
-| `agentIdentity.update` | `blandai.api.agentIdentity.update` | `write` | Change the agent's contact card fields and delivery settings. |
+| `agentIdentity.update` | `blandai.api.agentIdentity.update` | `destructive` | Change the agent's contact card fields and delivery settings. Marked destructive (X24): `vcf_delivery_enabled` sends the contact card to callers automatically, like agentIdentity.sendTestContactCard. |
 | `agentIdentity.uploadLogo` | `blandai.api.agentIdentity.uploadLogo` | `write` | Upload the logo shown on the agent's contact card. |
 | `agentLibrary.archiveNode` | `blandai.api.agentLibrary.archiveNode` | `write` | Copy a node from an agent into the organization archive. |
 | `agentLibrary.deleteArchivedNode` | `blandai.api.agentLibrary.deleteArchivedNode` | `destructive` | Permanently remove an entry from the node archive. |
@@ -50,10 +50,10 @@ pnpm add @corsair-dev/blandai
 | `agentMigrations.migratePersona` | `blandai.api.agentMigrations.migratePersona` | `write` | Build an agent from a persona and its attached pathways. |
 | `agentMigrations.startTranslation` | `blandai.api.agentMigrations.startTranslation` | `write` | Start an async job translating pathways into scenarios. |
 | `agentOnboarding.approve` | `blandai.api.agentOnboarding.approve` | `destructive` | Claim a device-authorization code after the owner signs up in the browser. Called by the Bland dashboard, not by the bot. |
-| `agents.attachNumbers` | `blandai.api.agents.attachNumbers` | `write` | Route inbound calls on your phone numbers to an agent. |
+| `agents.attachNumbers` | `blandai.api.agents.attachNumbers` | `destructive` | Route inbound calls on your phone numbers to an agent. Marked destructive: live calls to these numbers reach this agent from now on, like agents.promote. |
 | `agents.create` | `blandai.api.agents.create` | `write` | Create an agent with empty dev, staging, and production environments. |
 | `agents.delete` | `blandai.api.agents.delete` | `destructive` | Soft-delete an agent. Versions and history are kept. |
-| `agents.detachNumbers` | `blandai.api.agents.detachNumbers` | `write` | Stop routing inbound calls on phone numbers to an agent. |
+| `agents.detachNumbers` | `blandai.api.agents.detachNumbers` | `destructive` | Stop routing inbound calls on phone numbers to an agent. Marked destructive: live calls to these numbers stop reaching this agent. |
 | `agents.get` | `blandai.api.agents.get` | `read` | Retrieve an agent and its environment pointers. |
 | `agents.getMemorySchema` | `blandai.api.agents.getMemorySchema` | `read` | Read what the agent remembers about each contact between calls. |
 | `agents.getNumberBinding` | `blandai.api.agents.getNumberBinding` | `read` | Check which phone numbers are attached to an agent and whether each one answers on the production or staging environment. |
@@ -68,20 +68,20 @@ pnpm add @corsair-dev/blandai
 | `agents.update` | `blandai.api.agents.update` | `write` | Change an agent's display name. |
 | `agentVariables.delete` | `blandai.api.agentVariables.delete` | `destructive` | Delete an environment variable from an agent. |
 | `agentVariables.list` | `blandai.api.agentVariables.list` | `read` | List an environment's variables for an agent. |
-| `agentVariables.set` | `blandai.api.agentVariables.set` | `write` | Set an environment variable on an agent. |
+| `agentVariables.set` | `blandai.api.agentVariables.set` | `destructive` | Set an environment variable on an agent. Marked destructive (X45): with `is_secret` it replaces a stored secret. |
 | `agentVersions.create` | `blandai.api.agentVersions.create` | `write` | Save an agent configuration snapshot as a new version. |
 | `agentVersions.get` | `blandai.api.agentVersions.get` | `read` | Retrieve a published version by its semantic version. |
 | `agentVersions.getLatest` | `blandai.api.agentVersions.getLatest` | `read` | Retrieve the newest saved version with its full snapshot. |
 | `agentVersions.list` | `blandai.api.agentVersions.list` | `read` | List an agent's saved versions, newest first. |
-| `alarms.create` | `blandai.api.alarms.create` | `write` | Create an alarm configuration for your organization. |
+| `alarms.create` | `blandai.api.alarms.create` | `destructive` | Create an alarm configuration for your organization. Marked destructive (X63): when the alarm fires it posts to `webhook_config.url` (with its `headers`) and texts or emails everyone in `sms_numbers` and `email_addresses`. |
 | `alarms.delete` | `blandai.api.alarms.delete` | `destructive` | Delete an alarm configuration. |
-| `alarms.get` | `blandai.api.alarms.get` | `read` | Get a single alarm configuration by ID. |
-| `alarms.list` | `blandai.api.alarms.list` | `read` | List alarm configurations for your organization. |
+| `alarms.get` | `blandai.api.alarms.get` | `destructive` | Get a single alarm configuration by ID. Marked destructive (X6): `webhook_config.headers` is returned as set, and can carry a token. |
+| `alarms.list` | `blandai.api.alarms.list` | `destructive` | List alarm configurations for your organization. Marked destructive (X6): each alarm's `webhook_config.headers` is returned as set, and can carry a token. |
 | `alarms.listEvents` | `blandai.api.alarms.listEvents` | `read` | Get recent alarm events across all alarms in your organization. |
 | `alarms.testNotifications` | `blandai.api.alarms.testNotifications` | `destructive` | Send a test alarm or recovery notification. |
 | `alarms.toggle` | `blandai.api.alarms.toggle` | `write` | Enable or disable an alarm. |
 | `alarms.trigger` | `blandai.api.alarms.trigger` | `destructive` | Manually trigger alarm evaluation with current data. |
-| `alarms.update` | `blandai.api.alarms.update` | `write` | Update an alarm configuration. |
+| `alarms.update` | `blandai.api.alarms.update` | `destructive` | Update an alarm configuration. Marked destructive (X63): changes who the alarm texts, emails or posts to when it fires. |
 | `apiKeys.create` | `blandai.api.apiKeys.create` | `destructive` | Create a full-access or restricted API key for your organization. Returns the new key once. |
 | `apiKeys.delete` | `blandai.api.apiKeys.delete` | `destructive` | Revoke an API key. Deleting a key revokes it immediately. Any request still using it will fail. |
 | `apiKeys.list` | `blandai.api.apiKeys.list` | `read` | List your organization's API keys and the permissions each one holds. Each `key` is the key's first 14 characters, never the key (live 2026-12-08). `type: org` needs `target_id`, the organization id (orgs.listMemberships). |
@@ -130,11 +130,11 @@ pnpm add @corsair-dev/blandai
 | `contacts.merge` | `blandai.api.contacts.merge` | `destructive` | Merge two contacts into one. All data from the duplicate contact is moved to the primary contact, and the duplicate is deleted. |
 | `contacts.resolve` | `blandai.api.contacts.resolve` | `write` | Find an existing contact or create a new one. |
 | `contacts.update` | `blandai.api.contacts.update` | `write` | Update an existing contact's information. |
-| `customTools.create` | `blandai.api.customTools.create` | `write` | Create a Custom Tool that can take AI input and call external APIs. |
+| `customTools.create` | `blandai.api.customTools.create` | `destructive` | Create a Custom Tool that can take AI input and call external APIs. Marked destructive (X45): `headers` stores a credential for the API the tool calls, and the agent sends call data to `url`. |
 | `customTools.delete` | `blandai.api.customTools.delete` | `destructive` | Delete your Custom Tool. |
-| `customTools.get` | `blandai.api.customTools.get` | `read` | Retrieve a Custom Tool you've created. |
-| `customTools.list` | `blandai.api.customTools.list` | `read` | Retrieve Custom Tools you've created. |
-| `customTools.update` | `blandai.api.customTools.update` | `write` | Change your Custom Tool's parameters and characteristics. |
+| `customTools.get` | `blandai.api.customTools.get` | `destructive` | Retrieve a Custom Tool you've created. Marked destructive (X6): the tool's request `headers` are returned as set, and can carry a token for the API it calls. |
+| `customTools.list` | `blandai.api.customTools.list` | `destructive` | Retrieve Custom Tools you've created. Marked destructive (X6): each tool's request `headers` are returned as set, and can carry a token for the API it calls. |
+| `customTools.update` | `blandai.api.customTools.update` | `destructive` | Change your Custom Tool's parameters and characteristics. Marked destructive (X45): `headers` replaces a stored credential, and the agent sends call data to `url`. |
 | `dialingPools.create` | `blandai.api.dialingPools.create` | `destructive` | Create a new custom dialing pool with phone numbers for optimized call routing. Enterprise Feature - Custom dialing is only available on Enterprise plans. Contact your Bland representative for access. Custom dialing pools allow you to create collections of phone numbers that will be automatically selected based on geographic proximity to optimize call pickup rates. |
 | `dialingPools.get` | `blandai.api.dialingPools.get` | `destructive` | Retrieve a specific custom dialing pool by its ID. Enterprise Feature - Custom dialing is only available on Enterprise plans. Contact your Bland representative for access. Retrieve details for a specific custom dialing pool using its unique identifier. Marked destructive: the response carries the pool's Twilio `encrypted_key`. |
 | `dialingPools.list` | `blandai.api.dialingPools.list` | `destructive` | Retrieve all custom dialing pools for your organization. Enterprise Feature - Custom dialing is only available on Enterprise plans. Retrieve a list of all custom dialing pools that belong to your organization. Marked destructive: each pool carries the `encrypted_key` of the Twilio account it dials from. |
@@ -157,7 +157,7 @@ pnpm add @corsair-dev/blandai
 | `dispositionRuns.list` | `blandai.api.dispositionRuns.list` | `read` | List test runs for a disposition. |
 | `dispositionRuns.listCorrections` | `blandai.api.dispositionRuns.listCorrections` | `read` | List correction revisions for one call and value. |
 | `dispositionRuns.listRows` | `blandai.api.dispositionRuns.listRows` | `read` | Page through a test run's per-call results. |
-| `dispositions.create` | `blandai.api.dispositions.create` | `write` | Create a disposition with an initial draft definition. |
+| `dispositions.create` | `blandai.api.dispositions.create` | `destructive` | Create a disposition with an initial draft definition. Marked destructive (X45): `values[].source.secrets` stores credentials the extractor uses. |
 | `dispositions.delete` | `blandai.api.dispositions.delete` | `destructive` | Retire a disposition so it stops classifying new calls. Dispositions are enabled per organization. If your organization does not have them, every route under `/dispositions` returns `404`. |
 | `dispositions.disable` | `blandai.api.dispositions.disable` | `write` | Stop a disposition from running on new calls. |
 | `dispositions.estimate` | `blandai.api.dispositions.estimate` | `read` | Estimate a disposition's cost before publishing it or backfilling past calls. |
@@ -173,7 +173,7 @@ pnpm add @corsair-dev/blandai
 | `dispositions.listCallRuns` | `blandai.api.dispositions.listCallRuns` | `read` | Get the latest production disposition results for up to 100 of an agent's calls, with each run's values, status, and delivery timing. |
 | `dispositions.listVersions` | `blandai.api.dispositions.listVersions` | `read` | List a disposition's published versions, newest first. |
 | `dispositions.publish` | `blandai.api.dispositions.publish` | `destructive` | Publish a disposition draft as an immutable version. Publishes the draft; it then runs after every call at a recurring cost. Pass the `id` from dispositions.estimate to acknowledge that cost. |
-| `dispositions.updateDraft` | `blandai.api.dispositions.updateDraft` | `write` | Replace a disposition's draft definition. |
+| `dispositions.updateDraft` | `blandai.api.dispositions.updateDraft` | `destructive` | Replace a disposition's draft definition. Marked destructive (X45): `values[].source.secrets` replaces stored credentials. |
 | `evalAgents.create` | `blandai.api.evalAgents.create` | `write` | Create a new eval agent, optionally seeded from a template. |
 | `evalAgents.createVersion` | `blandai.api.evalAgents.createVersion` | `write` | Fork a new editable draft version of an eval agent. |
 | `evalAgents.delete` | `blandai.api.evalAgents.delete` | `destructive` | Soft-delete an eval agent. |
@@ -195,11 +195,11 @@ pnpm add @corsair-dev/blandai
 | `evalRuns.listAgentResults` | `blandai.api.evalRuns.listAgentResults` | `read` | List every individual judge verdict in an eval run. |
 | `evalRuns.listAgentSnapshots` | `blandai.api.evalRuns.listAgentSnapshots` | `read` | List the frozen agent configurations a run scored against. |
 | `evalRuns.listCallResults` | `blandai.api.evalRuns.listCallResults` | `read` | List the per-call results for an eval run. |
-| `evalTemplates.create` | `blandai.api.evalTemplates.create` | `write` | Save a new eval agent template, from scratch or by snapshotting an existing eval agent. |
+| `evalTemplates.create` | `blandai.api.evalTemplates.create` | `destructive` | Save a new eval agent template, from scratch or by snapshotting an existing eval agent. Marked destructive (X50): `visibility: public` makes the template visible to everyone. |
 | `evalTemplates.delete` | `blandai.api.evalTemplates.delete` | `destructive` | Soft-delete a saved eval agent template. |
 | `evalTemplates.get` | `blandai.api.evalTemplates.get` | `read` | Fetch one of your organization's saved eval agent templates. |
 | `evalTemplates.list` | `blandai.api.evalTemplates.list` | `read` | List your organization's saved eval agent templates. |
-| `evalTemplates.update` | `blandai.api.evalTemplates.update` | `write` | Update a saved eval agent template. The source pointers cannot be changed. |
+| `evalTemplates.update` | `blandai.api.evalTemplates.update` | `destructive` | Update a saved eval agent template. The source pointers cannot be changed. Marked destructive (X50): `visibility: public` makes the template visible to everyone. |
 | `guardRails.create` | `blandai.api.guardRails.create` | `write` | Create a new guard rail for compliance monitoring. Guard rails monitor AI responses during calls to catch compliance violations and trigger automated actions. Learn more in the Guard Rails documentation (https://docs.bland.ai/tutorials/guard-rails). |
 | `guardRails.delete` | `blandai.api.guardRails.delete` | `destructive` | Delete a guard rail. Deleting a guard rail will remove it from all attached sources (personas, pathways, inbound numbers). Calls using those sources will no longer be monitored by this guard rail. |
 | `guardRails.get` | `blandai.api.guardRails.get` | `read` | Retrieve a specific guard rail by ID. |
@@ -249,7 +249,7 @@ pnpm add @corsair-dev/blandai
 | `numbers.import` | `blandai.api.numbers.import` | `write` | Add inbound numbers to Bland from your own Twilio account. See Custom Twilio Integration for more information. |
 | `numbers.list` | `blandai.api.numbers.list` | `read` | Retrieves a list of all inbound phone numbers configured for your account, along with their associated settings. |
 | `numbers.purchase` | `blandai.api.numbers.purchase` | `destructive` | Purchase a new phone number (inbound/outbound). ($15/mo. subscription using your stored payment method). Buys a phone number, billed to the organization. |
-| `numbers.setVoicePool` | `blandai.api.numbers.setVoicePool` | `write` | Replace the voice pool on an inbound number. |
+| `numbers.setVoicePool` | `blandai.api.numbers.setVoicePool` | `destructive` | Replace the voice pool on an inbound number. Marked destructive: changes the voices live callers on the number hear. |
 | `numbers.update` | `blandai.api.numbers.update` | `destructive` | Update your inbound agent's settings, prompt and other details. Marked destructive (X63): `webhook` sends every inbound call's transcript and details on this number to that URL. |
 | `numbers.updateLabel` | `blandai.api.numbers.updateLabel` | `write` | Update the label shown for one of your inbound phone numbers. |
 | `orgs.create` | `blandai.api.orgs.create` | `write` | Create a new organization. |
@@ -297,10 +297,10 @@ pnpm add @corsair-dev/blandai
 | `pathwayVersions.get` | `blandai.api.pathwayVersions.get` | `read` | Retrieves a specific version of a pathway, including its name, nodes, edges, version number, and latest status. |
 | `pathwayVersions.list` | `blandai.api.pathwayVersions.list` | `read` | Retrieves all versions of a specific pathway, including version number, creation date, name, and latest status. |
 | `pathwayVersions.update` | `blandai.api.pathwayVersions.update` | `write` | Updates a specific version of a pathway, including its version name, nodes, and edges. |
-| `personas.attachNumbers` | `blandai.api.personas.attachNumbers` | `write` | Attach one or more inbound phone numbers to a persona. The same endpoint handles voice, SMS, and WhatsApp numbers — channel capability is determined by the number's own configuration, not by this call. |
+| `personas.attachNumbers` | `blandai.api.personas.attachNumbers` | `destructive` | Attach one or more inbound phone numbers to a persona. The same endpoint handles voice, SMS, and WhatsApp numbers — channel capability is determined by the number's own configuration, not by this call. Marked destructive: live calls to these numbers reach this persona from now on. |
 | `personas.create` | `blandai.api.personas.create` | `write` | Create a new persona. |
 | `personas.delete` | `blandai.api.personas.delete` | `destructive` | Delete a persona. Deleting a persona will remove all versions and configuration data permanently. Any phone numbers currently using this persona will need to be reconfigured with a different persona or direct configuration. |
-| `personas.detachNumbers` | `blandai.api.personas.detachNumbers` | `write` | Detach one or more inbound phone numbers from a persona. Detached numbers will no longer use the persona's configuration and will have their persona settings cleared. |
+| `personas.detachNumbers` | `blandai.api.personas.detachNumbers` | `destructive` | Detach one or more inbound phone numbers from a persona. Detached numbers will no longer use the persona's configuration and will have their persona settings cleared. Marked destructive: live calls to these numbers stop reaching this persona. |
 | `personas.get` | `blandai.api.personas.get` | `read` | Retrieve a specific persona. |
 | `personas.getVersion` | `blandai.api.personas.getVersion` | `read` | Retrieve a specific persona version. |
 | `personas.list` | `blandai.api.personas.list` | `read` | Retrieve a list of all personas in your organization. |
@@ -316,11 +316,11 @@ pnpm add @corsair-dev/blandai
 | `prompts.list` | `blandai.api.prompts.list` | `read` | Retrieves all your saved prompts. |
 | `simulationSets.create` | `blandai.api.simulationSets.create` | `write` | Create a simulation set that runs each scenario multiple times to detect flaky behavior. Returns immediately while simulations execute asynchronously. |
 | `simulationSets.get` | `blandai.api.simulationSets.get` | `read` | Retrieve a simulation set with its statistics including pass rates, flakiness detection, and score distributions. |
-| `sip.attach` | `blandai.api.sip.attach` | `write` | Attach SIP configuration to one or more phone numbers for inbound and/or outbound routing. |
-| `sip.detach` | `blandai.api.sip.detach` | `write` | Remove SIP configuration from a phone number for specified directions. |
+| `sip.attach` | `blandai.api.sip.attach` | `destructive` | Attach SIP configuration to one or more phone numbers for inbound and/or outbound routing. Marked destructive: live calls on the number go through this SIP trunk, with its auth and headers. |
+| `sip.detach` | `blandai.api.sip.detach` | `destructive` | Remove SIP configuration from a phone number for specified directions. Marked destructive: live calls on the number stop going through the SIP trunk. |
 | `sip.discover` | `blandai.api.sip.discover` | `read` | Auto-discover optimal SIP connection settings by probing your endpoint with DNS resolution and SIP OPTIONS. |
 | `sip.generatePassword` | `blandai.api.sip.generatePassword` | `destructive` | Generate a strong, PBX-safe SIP password for register-based authentication, at a configurable length. Generates a cryptographically-random password suitable for a trunk's `register_auth.password`. The character set is unambiguous (no `0`/`O`/`1`/`l`/`I`) and avoids characters that need escaping in PBX configs or SIP URIs, so it pastes safely into Asterisk / FreeSWITCH / 3CX. The result always satisfies the 8–256 length bounds the attach (https://docs.bland.ai/api-v1/post/sip-attach) schema enforces. Marked destructive: it returns a new SIP password. |
-| `sip.getConfig` | `blandai.api.sip.getConfig` | `read` | Retrieve the current SIP configuration for a phone number. |
+| `sip.getConfig` | `blandai.api.sip.getConfig` | `destructive` | Retrieve the current SIP configuration for a phone number. Marked destructive (X6): the trunk's custom SIP `headers` are returned as set, and can carry a token. |
 | `sip.getDiscoveryStatus` | `blandai.api.sip.getDiscoveryStatus` | `read` | Poll the status and results of a SIP endpoint discovery session. |
 | `sip.getOutboundSetup` | `blandai.api.sip.getOutboundSetup` | `read` | Get Bland's SIP server details and PBX configuration instructions for outbound call routing. |
 | `sip.getTestCallStatus` | `blandai.api.sip.getTestCallStatus` | `read` | Poll the status and trace of a SIP test call. |
@@ -370,11 +370,11 @@ pnpm add @corsair-dev/blandai
 | `testScenarios.update` | `blandai.api.testScenarios.update` | `write` | Update an existing test scenario. If assertions are provided, they replace all existing assertions. |
 | `testTemplates.clone` | `blandai.api.testTemplates.clone` | `write` | Clone a template to create a new scenario bound to your pathway or persona. |
 | `testTemplates.list` | `blandai.api.testTemplates.list` | `read` | List out-of-box test scenario templates. Templates are automatically seeded on first access. |
-| `tools.create` | `blandai.api.tools.create` | `write` | Create a new tool. Tools connect to built-in integrations (e.g. Slack, OpenAPI) and are invoked automatically by your agent during calls and SMS conversations. |
+| `tools.create` | `blandai.api.tools.create` | `destructive` | Create a new tool. Tools connect to built-in integrations (e.g. Slack, OpenAPI) and are invoked automatically by your agent during calls and SMS conversations. Marked destructive (X50): `public` makes the tool visible to everyone. |
 | `tools.getLogStats` | `blandai.api.tools.getLogStats` | `read` | Retrieve aggregated execution statistics for your tools, grouped and filtered by integration, status, date, and more. Maximum date range is 90 days. |
 | `tools.list` | `blandai.api.tools.list` | `read` | Retrieve a paginated list of your tools. Returns tools that are not tied to a specific resource connection. |
 | `tools.listLogs` | `blandai.api.tools.listLogs` | `read` | Retrieve per-execution logs for your tools with optional filtering and pagination. |
-| `tools.update` | `blandai.api.tools.update` | `write` | Update an existing tool. All fields are optional. Only the fields you provide will be updated. |
+| `tools.update` | `blandai.api.tools.update` | `destructive` | Update an existing tool. All fields are optional. Only the fields you provide will be updated. Marked destructive (X50): `public` makes the tool visible to everyone. |
 | `tornado.cancel` | `blandai.api.tornado.cancel` | `write` | Cancel a running tornado session. |
 | `tornado.getActive` | `blandai.api.tornado.getActive` | `read` | Get the currently active tornado session for a pathway. |
 | `tornado.getStatus` | `blandai.api.tornado.getStatus` | `read` | Get detailed progress for a tornado session including iteration data and fix plans. |
@@ -423,9 +423,9 @@ pnpm add @corsair-dev/blandai
 | `vectorStores.uploadMedia` | `blandai.api.vectorStores.uploadMedia` | `write` | Upload a media file as a new knowledge base item. Upload media files along with optional metadata like name and description. |
 | `vectorStores.uploadText` | `blandai.api.vectorStores.uploadText` | `write` | Upload a text file as a new knowledge base item. Upload text files along with optional metadata like name and description. |
 | `voices.addFromLibrary` | `blandai.api.voices.addFromLibrary` | `write` | Add a shared library voice to your org so it can be used in your calls and TTS. |
-| `voices.addSample` | `blandai.api.voices.addSample` | `write` | Append training samples to an existing voice clone you own. |
+| `voices.addSample` | `blandai.api.voices.addSample` | `destructive` | Append training samples to an existing voice clone you own. Marked destructive (X70): uploads a recording of a person's voice. |
 | `voices.checkNameAvailability` | `blandai.api.voices.checkNameAvailability` | `read` | Check whether a voice name is available before cloning. |
-| `voices.clone` | `blandai.api.voices.clone` | `write` | Create a custom voice clone from audio samples. |
+| `voices.clone` | `blandai.api.voices.clone` | `destructive` | Create a custom voice clone from audio samples. Marked destructive (X70): uploads recordings of a person's voice and makes a voice from them. |
 | `voices.delete` | `blandai.api.voices.delete` | `destructive` | Permanently delete a voice you own. |
 | `voices.deleteSamples` | `blandai.api.voices.deleteSamples` | `destructive` | Remove one or more training samples from a voice clone you own. |
 | `voices.get` | `blandai.api.voices.get` | `read` | Get details on a single voice. |
@@ -440,7 +440,7 @@ pnpm add @corsair-dev/blandai
 | `voices.updateSamples` | `blandai.api.voices.updateSamples` | `write` | Update the transcription text on one or more training samples. |
 | `voices.updateSettings` | `blandai.api.voices.updateSettings` | `write` | Update the consistency/expressiveness defaults on a voice you own. |
 | `webAgents.authorize` | `blandai.api.webAgents.authorize` | `destructive` | Create a single-use session token for a client to talk with your web agent. |
-| `webAgents.create` | `blandai.api.webAgents.create` | `write` | Configure all of the settings for a new web agent. |
+| `webAgents.create` | `blandai.api.webAgents.create` | `destructive` | Configure all of the settings for a new web agent. Marked destructive (X63): `webhook` receives the data of every web call the agent takes. |
 | `webAgents.delete` | `blandai.api.webAgents.delete` | `destructive` | Delete a web agent (v1). Web calls that use it stop working. |
 | `webAgents.list` | `blandai.api.webAgents.list` | `read` | Retrieves each web agent you've created, along with their settings. |
 | `webAgents.update` | `blandai.api.webAgents.update` | `destructive` | Update your web agent's settings, prompt and other details. Marked destructive (X63): `webhook` receives the data of every web call the agent takes. |
@@ -448,12 +448,12 @@ pnpm add @corsair-dev/blandai
 | `widgetComponents.delete` | `blandai.api.widgetComponents.delete` | `destructive` | Deletes a specific custom component by ID. |
 | `widgetComponents.list` | `blandai.api.widgetComponents.list` | `read` | Retrieves a specific custom component by ID. |
 | `widgetComponents.update` | `blandai.api.widgetComponents.update` | `write` | Retrieves a specific custom component by ID. |
-| `widgets.create` | `blandai.api.widgets.create` | `write` | Creates a new widget. |
+| `widgets.create` | `blandai.api.widgets.create` | `destructive` | Creates a new widget. Marked destructive (X63): `webhook_url` receives the widget's conversations. |
 | `widgets.get` | `blandai.api.widgets.get` | `read` | Retrieves a specific widget by ID. |
 | `widgets.list` | `blandai.api.widgets.list` | `read` | Retrieves all widgets associated with your account. |
 | `widgets.listThreads` | `blandai.api.widgets.listThreads` | `read` | Retrieves all conversation threads for a specific widget. Returns threads ordered by creation date (newest first) with associated messages ordered chronologically. |
 | `widgets.sendLiveAgentMessage` | `blandai.api.widgets.sendLiveAgentMessage` | `destructive` | Send a message from a live agent to the user, or end the conversation. Use this endpoint to send messages from your live agent platform back to the user in the widget. This is the counterpart to the webhooks Bland sends to your system during a live agent escalation (https://docs.bland.ai/tutorials/chat-widget#escalate-to-live-agents). |
-| `widgets.update` | `blandai.api.widgets.update` | `write` | Updates an existing widget. All fields in the request body are optional. |
+| `widgets.update` | `blandai.api.widgets.update` | `destructive` | Updates an existing widget. All fields in the request body are optional. Marked destructive (X63): `webhook_url` receives the widget's conversations. |
 | `workbenchSetups.create` | `blandai.api.workbenchSetups.create` | `write` | Create a new workbench setup with an empty draft version. |
 | `workbenchSetups.createVersion` | `blandai.api.workbenchSetups.createVersion` | `write` | Fork a new editable draft version of a workbench setup. |
 | `workbenchSetups.delete` | `blandai.api.workbenchSetups.delete` | `destructive` | Soft-delete a workbench setup. |
@@ -471,7 +471,7 @@ Auth: API key. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 
-No webhooks.
+Handles 3 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

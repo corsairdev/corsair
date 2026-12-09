@@ -176,6 +176,44 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
+	it('marks destructive what sends data out, uploads voices, stores credentials, publishes or reroutes live calls', () => {
+		// #3227 review: caller-chosen URLs and notification lists (X63), voice recordings (X70), automatic contact
+		// cards (X24), stored headers and secrets (X6, X45), public visibility (X50), and what live callers reach.
+		const ids = [
+			'webAgents.create',
+			'widgets.create',
+			'widgets.update',
+			'alarms.create',
+			'alarms.update',
+			'voices.clone',
+			'voices.addSample',
+			'agentIdentity.update',
+			'customTools.create',
+			'customTools.update',
+			'agentVariables.set',
+			'dispositions.create',
+			'dispositions.updateDraft',
+			'tools.create',
+			'tools.update',
+			'evalTemplates.create',
+			'evalTemplates.update',
+			'agents.attachNumbers',
+			'agents.detachNumbers',
+			'personas.attachNumbers',
+			'personas.detachNumbers',
+			'sip.attach',
+			'sip.detach',
+			'numbers.setVoicePool',
+		];
+		const notDestructive = ids.filter(
+			(id) =>
+				String(
+					blandaiEndpointMeta[id as keyof typeof blandaiEndpointMeta].riskLevel,
+				) !== 'destructive',
+		);
+		expect(notDestructive).toEqual([]);
+	});
+
 	it('marks every GET read, except the reads that return live credentials', () => {
 		// Reads whose response carries a secret in plain text (rule X6).
 		const readsAboveRead = [
@@ -183,6 +221,12 @@ describe('risk levels (R8)', () => {
 			'dialingPools.list',
 			'pathways.getSessionToken',
 			'sip.generatePassword',
+			// Caller-set request headers come back as set and can carry a token (X6, #3227 review).
+			'alarms.get',
+			'alarms.list',
+			'customTools.get',
+			'customTools.list',
+			'sip.getConfig',
 		];
 		const wrong = blandaiOperations
 			.filter((o) => o.method === 'GET' && !readsAboveRead.includes(o.id))
