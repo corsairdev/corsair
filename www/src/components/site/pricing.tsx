@@ -14,6 +14,8 @@ type Plan = {
 	blurb: string;
 	cta: { label: string; href: string; external?: boolean };
 	features: string[];
+	/** a second list under its own heading, for what a team gets */
+	team?: string[];
 	lead?: boolean;
 };
 
@@ -23,7 +25,7 @@ const PLANS: Plan[] = [
 		price: { monthly: '$0', yearly: '$0' },
 		blurb: 'For trying it with your own apps.',
 		cta: { label: 'Claim your URL', href: '#claim' },
-		features: ['10 connections', '10,000 tool calls a month'],
+		features: ['30 connections', '10,000 tool calls a month'],
 	},
 	{
 		name: 'Pro',
@@ -33,10 +35,14 @@ const PLANS: Plan[] = [
 		blurb: 'For agents that work every day.',
 		cta: { label: 'Claim your URL', href: '#claim' },
 		features: [
-			'30 connections',
+			'Unlimited connections',
 			'100,000 tool calls a month',
 			'Dedicated Slack support',
 			'Everything in Free',
+		],
+		team: [
+			'Share integrations with your team',
+			"Governance: see which apps and tools your team's agents use",
 		],
 		lead: true,
 	},
@@ -46,8 +52,7 @@ const PLANS: Plan[] = [
 		blurb: 'For teams that need more seats and control.',
 		cta: { label: 'Contact us', href: CAL_URL, external: true },
 		features: [
-			'Custom seats and connections',
-			"AI governance: see which apps and tools your team's agents use",
+			'Custom seats',
 			'Priority support with an SLA',
 			'Everything in Pro',
 		],
@@ -117,6 +122,16 @@ export function Pricing() {
 									<li key={f}>{f}</li>
 								))}
 							</ul>
+							{p.team ? (
+								<>
+									<span className="plan-sub">For teams</span>
+									<ul className="plan-features">
+										{p.team.map((f) => (
+											<li key={f}>{f}</li>
+										))}
+									</ul>
+								</>
+							) : null}
 						</div>
 					</li>
 				))}
