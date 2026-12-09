@@ -224,7 +224,13 @@ export async function makeMicrosoftAdvertisingRequest(
 				options.query,
 			);
 		}
-		throw withoutSecrets(error, [ctx.key, ...(options.sensitive ?? [])]);
+		throw withoutSecrets(error, [
+			ctx.key,
+			...(options.sensitive ?? []),
+			// Core's Headers quotes a refused header value (a customer id with a
+			// line break) in its message.
+			...Object.values(options.headers ?? {}).map(String),
+		]);
 	}
 }
 
@@ -252,8 +258,13 @@ function withoutSecrets(
 	const original = error as { message: string; name?: unknown };
 	let message = original.message;
 	for (const secret of secrets) {
-		if (secret && secret.length >= 4) {
-			message = message.split(secret).join(REDACTED);
+		// Headers quotes a rejected value with its HTTP whitespace trimmed, so
+		// that form is replaced too.
+		const trimmed = secret?.replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, '');
+		for (const form of [secret, trimmed]) {
+			if (form && form.length >= 4) {
+				message = message.split(form).join(REDACTED);
+			}
 		}
 	}
 	if (message === original.message) return error;
@@ -267,19 +278,21 @@ const MAX_ERROR_DEPTH = 6;
 
 /**
  * An email address anywhere in a string (the shape core masks in its own
- * messages). A match only starts where a run of address characters starts,
+ * messages). A match only starts where a run of address characters starts
+ * (or right after a `+`, so `a@x.com+b@y.org` masks both),
  * so a long run without `@` is scanned once, not once per character.
  */
 const EMAIL_ADDRESS =
-	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+	/(?<![A-Za-z0-9._%-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 
 /** Strings (and keys) longer than this are replaced whole, before any matching. */
 const MAX_MASKED_LENGTH = 4_096;
 
 /**
- * A phone number anywhere in a string: one written with `+` and 8 to 15
- * digits, or a North American `(NNN) NNN-NNNN` / `NNN-NNN-NNNN`. A bare run
- * of digits is left alone, since ids look the same.
+ * A phone number anywhere in a string: one written with `+` and 8 or more
+ * digits (one that runs into more digits, such as an extension or a second
+ * number, is masked whole), or a North American `(NNN) NNN-NNNN` /
+ * `NNN-NNN-NNNN`. A bare run of digits is left alone, since ids look the same.
  */
 const PHONE_NUMBER =
 	/(?<![\w+])(?:\+\d[\d\s().-]{6,20}\d|\(\d{3}\)\s?\d{3}[-.\s]\d{4}|\d{3}[-.]\d{3}[-.]\d{4})(?!\w)/g;
@@ -291,7 +304,7 @@ function maskText(text: string): string {
 		.replace(PHONE_NUMBER, (found) => {
 			if (!found.startsWith('+')) return '[phone]';
 			const digits = found.replace(/\D/g, '').length;
-			return digits >= 8 && digits <= 15 ? '[phone]' : found;
+			return digits >= 8 ? '[phone]' : found;
 		});
 }
 
@@ -359,9 +372,11 @@ export function withoutRequestData(
 			query: originalQuery ?? error.request.query,
 		}),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = maskEmails(scrubSent(withoutEchoedValues(error.body), sent));
-	// A proxy's reason phrase can quote the request too: scrubbed like the body.
-	const statusText = maskEmails(scrubSent(error.statusText, sent)) as string;
+	// Contacts are masked before sent values are scrubbed (scrub_r2).
+	const body = scrubSent(maskEmails(withoutEchoedValues(error.body)), sent);
+	// A proxy can put anything in the reason phrase, which becomes the message
+	// when the body has no reason.
+	const statusText = String(scrubSent(maskText(error.statusText ?? ''), sent));
 	const message = microsoftadvertisingErrorMessage(
 		error.status,
 		statusText,
@@ -534,10 +549,18 @@ function accountHeaderValues(
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
+/** A field that names an id or ids (`id`, `draft_id`, `payment_ids`, `shopId`). */
+const ID_KEY = /(?:^|_)ids?$|[a-z]Ids?$/;
+
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
-	const visit = (value: unknown, depth: number, secret: boolean) => {
+	const visit = (
+		value: unknown,
+		depth: number,
+		secret: boolean,
+		id = false,
+	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
@@ -546,18 +569,28 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		if (typeof value === 'number' && secret) {
+		// A number counts when its field is secret, or names an id (6+ digits:
+		// shorter ones are more likely codes and counts).
+		if (
+			typeof value === 'number' &&
+			(secret || (id && Number.isInteger(value) && value >= 100_000))
+		) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret);
+			for (const item of value) visit(item, depth + 1, secret, id);
 			return;
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+				visit(
+					inner,
+					depth + 1,
+					secret || SECRET_KEY.test(key),
+					ID_KEY.test(key),
+				);
 			}
 		}
 	};
@@ -575,6 +608,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		visit(request.body, 0, false);
 	}
 	visit(request.query, 0, false);
+	// A list sent in the query goes as one comma-separated value.
+	for (const value of Object.values(request.query ?? {})) {
+		if (typeof value === 'string' && value.includes(',')) {
+			visit(value.split(','), 1, false);
+		}
+	}
 	visit(request.path, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
@@ -610,9 +649,14 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	// likely a fault code than a value the call sent.
 	if (
 		typeof value === 'number' &&
-		Number.isSafeInteger(value) &&
+		Number.isInteger(value) &&
 		value >= 100_000 &&
-		sent.some((item) => item.text === String(value))
+		sent.some(
+			(item) =>
+				item.text === String(value) ||
+				// Past 2^53 JSON parsing rounds the echo, so compare as numbers.
+				(/^\d{16,}$/.test(item.text) && Number(item.text) === value),
+		)
 	) {
 		return REDACTED;
 	}

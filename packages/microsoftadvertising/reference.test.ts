@@ -206,6 +206,18 @@ describe('Microsoft Advertising services', () => {
 		expect(calls).toHaveLength(0);
 	});
 
+	it('keeps a refused customer header value out of the error', async () => {
+		record(() => Response.json({ User: { Id: '712345670' } }));
+		const error = await api()
+			.customerManagement.getUser({ customerId: '251873421\ninvalid' })
+			.then(
+				() => undefined,
+				(reason: Error) => reason,
+			);
+		expect(error).toBeDefined();
+		expect(String(error?.message)).not.toContain('251873421');
+	});
+
 	it("lets a call's own customerId and customerAccountId win over the defaults", async () => {
 		const calls = record(() => Response.json({ Campaigns: [] }));
 		await api().campaigns.listByAccountId({
