@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
+import type { VlmRunKeyBuilderContext, VlmRunPluginOptions } from '../index';
 import { vlmrun } from '../index';
 
 const secret = 'vlmrun-signing-test';
@@ -64,4 +65,49 @@ it('uses the named tenant signing secret instead of the default option', async (
 			'webhook',
 		),
 	).toBe('named-tenant-test-secret');
+});
+
+it('resolves a different signing secret for each named tenant', async () => {
+	const plugin = vlmrun<VlmRunPluginOptions>({ webhookSecret: secret });
+	const instance = createCorsair({
+		multiTenancy: true,
+		plugins: [
+			{
+				...plugin,
+				keyBuilder: (
+					ctx: VlmRunKeyBuilderContext,
+					source: 'endpoint' | 'webhook',
+				) =>
+					plugin.keyBuilder!(
+						{
+							...ctx,
+							keys: {
+								...ctx.keys!,
+								get_webhook_signature: async () => `named-${ctx.tenantId}`,
+							},
+						},
+						source,
+					),
+			},
+		],
+	});
+	const body = JSON.stringify(completions[0]);
+	const headers = (tenant: string) => ({
+		'X-VLMRun-Signature': `sha256=${createHmac('sha256', `named-${tenant}`).update(body).digest('hex')}`,
+	});
+	expect(
+		await processWebhook(instance, headers('a'), body, { tenantId: 'a' }),
+	).toMatchObject({
+		response: { success: true },
+	});
+	expect(
+		await processWebhook(instance, headers('b'), body, { tenantId: 'b' }),
+	).toMatchObject({
+		response: { success: true },
+	});
+	expect(
+		await processWebhook(instance, headers('a'), body, { tenantId: 'b' }),
+	).toMatchObject({
+		response: { success: false, statusCode: 401 },
+	});
 });

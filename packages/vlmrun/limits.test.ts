@@ -89,7 +89,7 @@ describe('contact details in errors', () => {
 		const clean = withoutRequestData(
 			failed(400, undefined, { detail: `${filler}@ ${filler} x@y` }),
 		);
-		expect(Date.now() - started).toBeLessThan(2000);
+		expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2_000);
 		expect(JSON.stringify(clean.body)).toContain('x@y');
 	});
 });

@@ -865,9 +865,9 @@ export type VlmRunGatewayValueAnswer = {
 	/** Probability that the state does not give a value; null where the model reports none */
 	p_null?: number | null;
 	/** Text: [start, end) of the value in a string state */
-	span?: Array<VlmRunJsonValue> | null;
+	span?: [number, number] | null;
 	/** List: the span of each item */
-	spans?: Array<Array<VlmRunJsonValue> | null> | null;
+	spans?: Array<[number, number] | null> | null;
 };
 
 /** Jev's two counters, plus what the gateway bills for them. ``cost`` is this gateway's addition. TypeSafe's decoder ignores a field it does not model, so the official SDK still parses the response; a client that reads the raw JSON (the ``vlmrun`` CLI) can show the price of a read. */
@@ -1257,7 +1257,7 @@ export type VlmRunOperationInputs = {
 		/** Execution ID for the artifacts */
 		execution_id?: string | null;
 		/** Object ID to retrieve a single artifact */
-		object_id: string | null;
+		object_id: string;
 	};
 	'audio.generate': {
 		/** Optional metadata to pass to the model. */
@@ -1289,6 +1289,7 @@ export type VlmRunOperationInputs = {
 	};
 	'chats.listMessages': {
 		session_id: string;
+		session_token?: string;
 	};
 	'decisions.create': {
 		state: string | Record<string, VlmRunJsonValue> | Array<VlmRunJsonValue>;
@@ -1703,9 +1704,9 @@ export type VlmRunOperationInputs = {
 		model: string;
 		language?: string | null;
 		prompt?: string | null;
-		response_format?: string;
+		response_format?: 'json' | 'verbose_json' | 'text' | 'srt' | 'vtt';
 		temperature?: number;
-		'timestamp_granularities[]'?: Array<string> | null;
+		'timestamp_granularities[]'?: Array<'segment' | 'word'> | null;
 	};
 	'videos.generate': {
 		/** Optional metadata to pass to the model. */
@@ -1738,6 +1739,33 @@ export type VlmRunOperationInputs = {
 	};
 };
 
+/** OpenAI-compatible completion with assistant choices and usage. */
+export type VlmRunGatewayChatCompletionResponse = {
+	id?: string | null;
+	object?: string | null;
+	created?: number | null;
+	model?: string | null;
+	choices?:
+		| {
+				index?: number | null;
+				message?: {
+					role?: string | null;
+					content?: string | null;
+					reasoning?: string | null;
+					refusal?: string | null;
+				} | null;
+				logprobs?: Record<string, VlmRunJsonValue> | null;
+				finish_reason?: string | null;
+		  }[]
+		| null;
+	service_tier?: string | null;
+	usage?: {
+		prompt_tokens?: number | null;
+		completion_tokens?: number | null;
+		total_tokens?: number | null;
+	} | null;
+};
+
 export type VlmRunOperationOutputs = {
 	'agentChat.create': Record<string, VlmRunJsonValue> | VlmRunJsonValue;
 	'agentExecutions.create': VlmRunAgentExecutionResponse;
@@ -1765,14 +1793,14 @@ export type VlmRunOperationOutputs = {
 	'feedback.submit': VlmRunFeedbackSubmitResponse;
 	'files.createUploadUrl': VlmRunPresignedUrlResponse;
 	'files.delete': VlmRunStoreFileResponse;
-	'files.findByHash': VlmRunStoreFileResponse;
-	'files.get': VlmRunStoreFileResponse;
-	'files.list': Array<VlmRunStoreFileResponse>;
+	'files.findByHash': Omit<VlmRunStoreFileResponse, 'public_url'>;
+	'files.get': Omit<VlmRunStoreFileResponse, 'public_url'>;
+	'files.list': Array<Omit<VlmRunStoreFileResponse, 'public_url'>>;
 	'files.upload': VlmRunStoreFileResponse;
-	'files.verifyUpload': VlmRunStoreFileResponse;
-	'gatewayChat.create': Record<string, VlmRunJsonValue>;
+	'files.verifyUpload': Omit<VlmRunStoreFileResponse, 'public_url'>;
+	'gatewayChat.create': VlmRunGatewayChatCompletionResponse;
 	'gatewayCompletions.get': VlmRunGatewayCompletionInfo;
-	'gatewayFiles.get': VlmRunGatewayFileObject;
+	'gatewayFiles.get': Omit<VlmRunGatewayFileObject, 'url'>;
 	'gatewayFiles.upload': VlmRunGatewayFileObject;
 	'gatewayModels.get': VlmRunGatewayModelDetail;
 	'gatewayModels.list': VlmRunJsonValue;

@@ -239,6 +239,42 @@ function schemaFromOpenApi(
 		type = rest[0];
 	}
 
+	// Provider answers are tagged. A known type must validate against its own
+	// shape even when another variant would accept the remaining properties.
+	if (!strict && value.discriminator === 'type' && Array.isArray(value.oneOf)) {
+		const tags = new Set<string>();
+		const variants: z.ZodType[] = value.oneOf.map(
+			(member: VlmRunOpenApiSchema) => {
+				const definition =
+					typeof member.$ref === 'string'
+						? vlmrunDefinitions[member.$ref]
+						: member;
+				const kind =
+					isRecord(definition?.properties) &&
+					isRecord(definition.properties.type)
+						? definition.properties.type
+						: {};
+				const names =
+					typeof kind.const === 'string'
+						? [kind.const]
+						: Array.isArray(kind.enum)
+							? kind.enum.filter(
+									(name): name is string => typeof name === 'string',
+								)
+							: [];
+				for (const name of names) tags.add(name);
+				return z.intersection(
+					z.looseObject({ type: enumSchema(names) }),
+					schemaFromOpenApi(member, mode, cache),
+				);
+			},
+		);
+		variants.push(
+			z.looseObject({ type: z.string().refine((tag) => !tags.has(tag)) }),
+		);
+		return unionOf(variants);
+	}
+
 	for (const key of ['oneOf', 'anyOf'] as const) {
 		const list = value[key];
 		if (!Array.isArray(list)) continue;
@@ -346,6 +382,11 @@ function schemaFromOpenApi(
 		schema = z.boolean();
 	} else if (type === 'null') {
 		schema = z.null();
+	} else if (type === 'array' && Array.isArray(value.prefixItems)) {
+		const [first, ...rest] = value.prefixItems.map((item) =>
+			schemaFromOpenApi(item, mode, cache),
+		);
+		schema = first ? z.tuple([first, ...rest]) : z.tuple([]);
 	} else if (type === 'array') {
 		let arraySchema = z.array(schemaFromOpenApi(value.items, mode, cache));
 		if (strict && typeof value.minItems === 'number') {
@@ -376,6 +417,22 @@ function schemaFromOpenApi(
 				z.string(),
 				schemaFromOpenApi(value.additionalProperties, mode, cache),
 			);
+			if (
+				strict &&
+				(typeof value.minProperties === 'number' ||
+					typeof value.maxProperties === 'number')
+			) {
+				const min =
+					typeof value.minProperties === 'number' ? value.minProperties : 0;
+				const max =
+					typeof value.maxProperties === 'number'
+						? value.maxProperties
+						: Infinity;
+				schema = schema.refine((entries) => {
+					const count = Object.keys(entries as object).length;
+					return count >= min && count <= max;
+				}, `Expected between ${min} and ${max} entries`);
+			}
 		} else {
 			const shape: Record<string, z.ZodType> = {};
 			for (const [name, property] of Object.entries(properties)) {
@@ -390,12 +447,15 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
-			let objectSchema =
-				strict && value.additionalProperties === false
-					? z.object(shape).strict()
-					: z.object(shape).passthrough();
+			// Requests accept only declared fields unless the API defines a map or open object.
+			let objectSchema: z.ZodType = z.looseObject(shape);
+			if (strict && isRecord(value.additionalProperties)) {
+				objectSchema = z
+					.object(shape)
+					.catchall(schemaFromOpenApi(value.additionalProperties, mode, cache));
+			} else if (strict && value.additionalProperties !== true) {
+				objectSchema = z.strictObject(shape);
+			}
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
@@ -416,6 +476,20 @@ function schemaFromOpenApi(
 						});
 					}
 				});
+			}
+			const exclusive = value['x-corsair-exactly-one'];
+			if (strict && Array.isArray(exclusive)) {
+				objectSchema = objectSchema.refine(
+					(input) => {
+						const data = input as Record<string, unknown>;
+						return (
+							exclusive.filter(
+								(field) => data[field] != null && data[field] !== '',
+							).length === 1
+						);
+					},
+					`Supply exactly one of ${exclusive.join(', ')}`,
+				);
 			}
 			schema = objectSchema;
 		}
@@ -474,7 +548,10 @@ function buildOutputSchema(operation: VlmRunOperationDefinition): z.ZodType {
 		'response',
 		definitionCache,
 	);
-	return schema;
+	return schema.refine(
+		(data) => data !== null && data !== undefined,
+		'Expected a response body',
+	);
 }
 
 export function getVlmRunOutputSchema(id: string): z.ZodType {
@@ -583,36 +660,7 @@ export function vlmrunInputFields(id: string): readonly VlmRunInputField[] {
  * collected.
  */
 // `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
-	schema: unknown,
-	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
-	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
-			continue;
-		}
-		keys.push(key);
-		const map = options.find((option) =>
-			isRecord(option.additionalProperties),
-		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
-	}
-	return keys;
-}
 
-/** Shown in place of a map key (a metadata key, a header name) in an issue path. */
 export const MASKED_KEY = '<key>';
 
 /** The schemas a value may match: the schema itself, or each union member. */

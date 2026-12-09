@@ -265,12 +265,12 @@ export const vlmrunEndpointMeta = {
 	'evaluations.rerun': {
 		riskLevel: 'destructive',
 		description:
-			'Re-run an evaluation with a different skill. If skill_id is omitted the source skill is optimized first. Returns the skill_id immediately while processing continues in the background. Poll the evaluation run by ID to check completion status.',
+			'Re-run an evaluation with a different skill. If skill_id is omitted the source skill is optimized first. Returns the skill_id immediately while processing continues in the background.',
 	},
 	'evaluations.run': {
 		riskLevel: 'destructive',
 		description:
-			'Run evaluation with pluggable evaluators (field_accuracy, fuzzy_field_match, llm_judge, equals_expected). Set infer_corrections=true for notes-only feedback. Returns immediately with status=running. Poll by ID for completion.',
+			'Run evaluation with pluggable evaluators (field_accuracy, fuzzy_field_match, llm_judge, equals_expected). Set infer_corrections=true for notes-only feedback. Returns immediately with status=running.',
 	},
 	'feedback.list': {
 		riskLevel: 'read',
@@ -290,17 +290,18 @@ export const vlmrunEndpointMeta = {
 			'Delete a file by ID. Only available for Pro and Enterprise users.',
 	},
 	'files.findByHash': {
-		riskLevel: 'destructive',
-		description: 'Check if a file exists by its md5 hash.',
+		riskLevel: 'read',
+		description: 'Look up file metadata by its hash.',
 	},
 	'files.get': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Get a file by ID. The request uses your VLM Run organization key.',
+			'Get file metadata by its file ID. The response omits the signed link.',
 	},
 	'files.list': {
-		riskLevel: 'destructive',
-		description: 'Get all files uploaded by the user with pagination.',
+		riskLevel: 'read',
+		description:
+			'List the account’s uploaded files using skip and limit. The response omits signed links.',
 	},
 	'files.upload': {
 		riskLevel: 'destructive',
@@ -308,8 +309,9 @@ export const vlmrunEndpointMeta = {
 			'Upload a file. The request uses your VLM Run organization key.',
 	},
 	'files.verifyUpload': {
-		riskLevel: 'destructive',
-		description: 'Verify file upload after presigned URL upload.',
+		riskLevel: 'read',
+		description:
+			'Verify an upload and read the file metadata. The response omits the signed link.',
 	},
 	'gatewayChat.create': {
 		riskLevel: 'destructive',
@@ -322,9 +324,9 @@ export const vlmrunEndpointMeta = {
 			'Read usage and cost details for a completion served by the Gateway.',
 	},
 	'gatewayFiles.get': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Get information about a file previously uploaded to the Gateway.',
+			'Get metadata for a Gateway file by ID. The response omits the signed link.',
 	},
 	'gatewayFiles.upload': {
 		riskLevel: 'destructive',

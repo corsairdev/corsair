@@ -10,7 +10,6 @@
       "summary": "Chat Completions",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -270,7 +269,6 @@
       "summary": "Execute Agent",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -366,7 +364,6 @@
       "summary": "Get Agent Execution",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -389,7 +386,6 @@
       "summary": "Get Agent Executions",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -432,7 +428,6 @@
       "summary": "Create Agent",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -519,7 +514,6 @@
       "summary": "Model Info",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -542,7 +536,6 @@
       "summary": "List Agents",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -562,7 +555,6 @@
       "summary": "Models",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -579,7 +571,6 @@
       "summary": "Lookup Agent",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -631,14 +622,14 @@
       "request": "none",
       "response": "file",
       "fileTypes": ["application/octet-stream"],
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
           "session_id": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -650,7 +641,8 @@
           "execution_id": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -660,19 +652,21 @@
             "x-corsair-in": "query"
           },
           "object_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
             "description": "Object ID to retrieve a single artifact",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "type": "string",
+            "minLength": 1
           }
         },
-        "required": ["object_id"]
+        "required": ["object_id"],
+        "anyOf": [
+          {
+            "required": ["session_id"]
+          },
+          {
+            "required": ["execution_id"]
+          }
+        ]
       }
     },
     {
@@ -683,7 +677,6 @@
       "summary": "Audio Generate",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -780,7 +773,6 @@
       "summary": "List Chats",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -816,13 +808,19 @@
       "summary": "Chat Messages",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
           "session_id": {
             "type": "string",
             "x-corsair-in": "query"
+          },
+          "session_token": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Session-Token",
+            "description": "Session token required when accessing a private token-bearing chat you do not own."
           }
         },
         "required": ["session_id"]
@@ -891,7 +889,9 @@
               ]
             },
             "type": "object",
-            "description": "Typed questions to answer, keyed by caller id. At most 16 per decision."
+            "description": "Typed questions to answer, keyed by caller id. At most 16 per decision.",
+            "minProperties": 1,
+            "maxProperties": 16
           },
           "assets": {
             "anyOf": [
@@ -1054,7 +1054,6 @@
       "summary": "Document Generate",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1172,7 +1171,6 @@
       "summary": "Get Domain Schema",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1199,7 +1197,6 @@
       "summary": "List Domains",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -1410,7 +1407,6 @@
       "summary": "Optimize Skill Endpoint",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1481,7 +1477,6 @@
       "summary": "Rerun With Skill",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1589,7 +1584,6 @@
       "summary": "Run Evaluation",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1733,7 +1727,6 @@
       "summary": "Get Feedback",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1774,7 +1767,6 @@
       "summary": "Submit Feedback",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1848,7 +1840,6 @@
       "summary": "Generate Presigned Url",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1877,7 +1868,6 @@
       "summary": "Delete File Route",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1900,7 +1890,6 @@
       "summary": "Get File By Hash",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1912,7 +1901,7 @@
         "required": ["file_hash"]
       },
       "output": {
-        "$ref": "StoreFileResponse"
+        "$ref": "FileMetadata"
       }
     },
     {
@@ -1923,7 +1912,6 @@
       "summary": "Get File Route",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1941,7 +1929,7 @@
         "required": ["file_id"]
       },
       "output": {
-        "$ref": "StoreFileResponse"
+        "$ref": "FileMetadata"
       }
     },
     {
@@ -1952,7 +1940,6 @@
       "summary": "Get Files",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1983,7 +1970,7 @@
       "output": {
         "type": "array",
         "items": {
-          "$ref": "StoreFileResponse"
+          "$ref": "FileMetadata"
         }
       }
     },
@@ -1995,7 +1982,6 @@
       "summary": "Upload File Route",
       "request": "multipart",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2030,7 +2016,6 @@
       "summary": "Verify File Upload",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2042,7 +2027,7 @@
         "required": ["file_id"]
       },
       "output": {
-        "$ref": "StoreFileResponse"
+        "$ref": "FileMetadata"
       }
     },
     {
@@ -2326,8 +2311,7 @@
         "required": ["model", "messages"]
       },
       "output": {
-        "type": "object",
-        "additionalProperties": true
+        "$ref": "GatewayChatCompletionResponse"
       }
     },
     {
@@ -2373,7 +2357,7 @@
         "required": ["file_id"]
       },
       "output": {
-        "$ref": "GatewayFileObject"
+        "$ref": "GatewayFileMetadata"
       }
     },
     {
@@ -2450,7 +2434,6 @@
       "summary": "Health Check",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -2465,7 +2448,6 @@
       "summary": "Info",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -2482,7 +2464,6 @@
       "summary": "Image Generate",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2600,7 +2581,6 @@
       "summary": "Get Models",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -2620,7 +2600,6 @@
       "summary": "Get Prediction",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2643,7 +2622,6 @@
       "summary": "Get Prediction Domain",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2666,7 +2644,6 @@
       "summary": "Get Predictions",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2709,7 +2686,6 @@
       "summary": "Create Skill",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2786,7 +2762,8 @@
             "description": "Whether the skill is publicly accessible",
             "default": false
           }
-        }
+        },
+        "x-corsair-exactly-one": ["file_id", "prompt", "session_id"]
       },
       "output": {
         "$ref": "SkillCreateResponse"
@@ -2800,7 +2777,6 @@
       "summary": "Get Skill",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2823,7 +2799,6 @@
       "summary": "Get Skill Download URL",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2852,7 +2827,6 @@
       "summary": "List Skills",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2906,7 +2880,6 @@
       "summary": "Lookup Skill",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2968,7 +2941,6 @@
       "summary": "Update Skill",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3067,7 +3039,8 @@
           },
           "response_format": {
             "type": "string",
-            "default": "json"
+            "default": "json",
+            "enum": ["json", "verbose_json", "text", "srt", "vtt"]
           },
           "temperature": {
             "type": "number",
@@ -3077,7 +3050,8 @@
             "anyOf": [
               {
                 "items": {
-                  "type": "string"
+                  "type": "string",
+                  "enum": ["segment", "word"]
                 },
                 "type": "array"
               },
@@ -3087,9 +3061,24 @@
             ]
           }
         },
-        "required": ["model"]
+        "required": ["model"],
+        "x-corsair-exactly-one": ["file", "url"]
       },
-      "output": {}
+      "output": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
     },
     {
       "id": "videos.generate",
@@ -3099,7 +3088,6 @@
       "summary": "Video Generate",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -4330,7 +4318,9 @@
               }
             ]
           },
-          "type": "object"
+          "type": "object",
+          "minProperties": 2,
+          "maxProperties": 128
         }
       },
       "additionalProperties": false,
@@ -5447,7 +5437,8 @@
               {
                 "$ref": "GatewayRefusalAnswer"
               }
-            ]
+            ],
+            "discriminator": "type"
           },
           "type": "object"
         },
@@ -5585,6 +5576,14 @@
         "span": {
           "anyOf": [
             {
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
               "type": "array",
               "maxItems": 2,
               "minItems": 2
@@ -5601,6 +5600,14 @@
               "items": {
                 "anyOf": [
                   {
+                    "prefixItems": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "integer"
+                      }
+                    ],
                     "type": "array",
                     "maxItems": 2,
                     "minItems": 2
@@ -6767,6 +6774,293 @@
       "type": "object",
       "required": ["filename", "bytes", "purpose"],
       "description": "Response to the file upload API."
+    },
+    "GatewayFileMetadata": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string",
+          "const": "file",
+          "default": "file"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Upload time, Unix seconds."
+        },
+        "filename": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["id", "bytes", "filename", "purpose"],
+      "description": "File metadata with the signed link omitted."
+    },
+    "FileMetadata": {
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unique identifier of the file"
+        },
+        "filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Name of the file"
+        },
+        "bytes": {
+          "type": "integer",
+          "description": "Size of the file in bytes"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": ["assistants", "batch", "fine-tune", "vision", "datasets"],
+          "description": "Purpose of the file"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time when the file was created (in UTC timezone)"
+        },
+        "object": {
+          "type": "string",
+          "const": "file",
+          "description": "Type of the file",
+          "default": "file"
+        }
+      },
+      "type": "object",
+      "required": ["filename", "bytes", "purpose"],
+      "description": "File metadata with the signed link omitted."
+    },
+    "GatewayChatCompletionResponse": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string",
+          "const": "chat.completion",
+          "default": "chat.completion"
+        },
+        "created": {
+          "type": "integer"
+        },
+        "model": {
+          "type": "string"
+        },
+        "choices": {
+          "items": {
+            "$ref": "GatewayChoice"
+          },
+          "type": "array"
+        },
+        "service_tier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage": {
+          "$ref": "Gatewayvlmrt__chat__types__Usage"
+        }
+      },
+      "type": "object",
+      "required": ["model", "choices"],
+      "description": "OpenAI-compatible chat completion response.\n\n``model`` echoes the *canonical* id, as OpenAI's own ``gpt-4`` resolves to a dated snapshot in its reply. A reply\nnames the model it answers for, never the engine, runtime or upstream that ran it: those stay in the gateway's\nspans (``chat.backend``)."
+    },
+    "GatewayChoice": {
+      "properties": {
+        "index": {
+          "type": "integer",
+          "default": 0
+        },
+        "message": {
+          "$ref": "GatewayChoiceMessage"
+        },
+        "logprobs": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finish_reason": {
+          "type": "string",
+          "enum": ["stop", "length"],
+          "default": "stop"
+        }
+      },
+      "type": "object",
+      "required": ["message"]
+    },
+    "GatewayChoiceMessage": {
+      "properties": {
+        "role": {
+          "type": "string",
+          "const": "assistant",
+          "default": "assistant"
+        },
+        "content": {
+          "type": "string"
+        },
+        "refusal": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "annotations": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "audio": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "function_call": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasoning": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["content"],
+      "description": "OpenAI's assistant message, its optional keys sent as null: every model's reply has the same keys."
+    },
+    "Gatewayvlmrt__chat__types__Usage": {
+      "properties": {
+        "prompt_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "completion_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "total_tokens": {
+          "type": "integer",
+          "default": 0
+        },
+        "prompt_tokens_details": {
+          "anyOf": [
+            {
+              "$ref": "GatewayPromptTokensDetails"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completion_tokens_details": {
+          "anyOf": [
+            {
+              "$ref": "GatewayCompletionTokensDetails"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "GatewayPromptTokensDetails": {
+      "properties": {
+        "cached_tokens": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "type": "object",
+      "description": "OpenAI-compatible breakdown of prompt token categories."
+    },
+    "GatewayCompletionTokensDetails": {
+      "properties": {
+        "reasoning_tokens": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "type": "object",
+      "description": "OpenAI-compatible breakdown of completion token categories."
     }
   }
 }

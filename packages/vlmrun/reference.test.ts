@@ -105,3 +105,179 @@ it('sends the account key to the Gateway host in Authorization', async () => {
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
 	).toBe('Bearer vlmrun-test-key');
 });
+
+it('honors the default tenant proxy for both Agents and Gateway requests', async () => {
+	const client = createCorsair({
+		plugins: [
+			vlmrun({
+				key: 'vlmrun-test-key',
+				baseUrl: 'https://proxy.example.test/vlm',
+			}),
+		],
+	}).vlmrun.api;
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [] }))
+		.mockResolvedValueOnce(Response.json([]));
+	await client.gatewayModels.list({});
+	await client.predictions.list({});
+	expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+		'https://proxy.example.test/vlm/openai/models',
+		'https://proxy.example.test/vlm/v1/predictions',
+	]);
+});
+
+it('rejects plain text or null returned by a JSON-only POST', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('upstream unavailable'))
+		.mockResolvedValueOnce(Response.json(null));
+	await expect(api().gatewayModels.list({})).rejects.toThrow(
+		'Expected a valid JSON response',
+	);
+	await expect(
+		api().audio.generate({
+			domain: 'audio.transcription',
+			file_id: 'file_abc123',
+		}),
+	).rejects.toThrow('Expected a response body');
+});
+
+it('forwards the session token in a header and omits it from errors', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ detail: 'Invalid session token vault-test-token' },
+				{ status: 403 },
+			),
+		);
+	const error = await api()
+		.chats.listMessages({
+			session_id: 'chat_a1b2c3',
+			session_token: 'vault-test-token',
+		})
+		.catch((error: unknown) => error);
+	const [url, request] = fetch.mock.calls[0]!;
+	expect(url).toBe(
+		'https://api.vlm.run/v1/chat/messages?session_id=chat_a1b2c3',
+	);
+	expect(request?.method).toBe('GET');
+	expect(new Headers(request?.headers).get('x-session-token')).toBe(
+		'vault-test-token',
+	);
+	expect(error).toMatchObject({
+		status: 403,
+		message: expect.stringContaining('Invalid session token'),
+	});
+	expect(JSON.stringify(error)).not.toContain('vault-test-token');
+});
+
+it('sends a nullable transcription upload field as a file part', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			object: 'audio.transcription',
+			model: 'nvidia/parakeet-tdt-0.6b-v3',
+			text: 'After reading tons of productivity books, I came across so many rules.',
+		}),
+	);
+	const audio = {
+		base64: 'YQ==',
+		filename: 'sample.wav',
+		mimeType: 'audio/wav',
+	};
+	const result = await api().transcriptions.create({
+		model: 'nvidia/parakeet-tdt-0.6b-v3',
+		file: audio,
+	});
+	expect(result).toHaveProperty('object', 'audio.transcription');
+	const [url, request] = fetch.mock.calls[0]!;
+	expect(url).toBe('https://gateway.vlm.run/openai/audio/transcriptions');
+	expect(request?.method).toBe('POST');
+	const form = request?.body as FormData;
+	expect(form.get('model')).toBe('nvidia/parakeet-tdt-0.6b-v3');
+	const file = form.get('file');
+	expect(file).toBeInstanceOf(Blob);
+	expect((file as File).name).toBe('sample.wav');
+	expect(await (file as Blob).text()).toBe('a');
+});
+
+it('preserves explicitly requested plain text transcriptions', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('example transcript'));
+	await expect(
+		api().transcriptions.create({
+			model: 'nvidia/parakeet-tdt-0.6b-v3',
+			url: 'https://example.com/sample.mp3',
+			response_format: 'text',
+		}),
+	).resolves.toBe('example transcript');
+});
+
+it('keeps the binary artifact operation on the object download path', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(new Uint8Array([1]), {
+			headers: { 'content-type': 'image/png' },
+		}),
+	);
+	const client = api().artifacts;
+	await expect(
+		client.download({ session_id: 'chat_a1b2c3', object_id: '' }),
+	).rejects.toThrow('Invalid input');
+	expect(
+		await client.download({
+			session_id: 'chat_a1b2c3',
+			object_id: 'img_a1b2c3',
+		}),
+	).toMatchObject({ contentType: 'image/png' });
+	expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+		'https://api.vlm.run/v1/artifacts?session_id=chat_a1b2c3&object_id=img_a1b2c3',
+	]);
+});
+
+it('returns file metadata without upstream signed links', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				id: 'file_abc123',
+				bytes: 4,
+				filename: 'report.pdf',
+				url: 'https://example.test/?token=private',
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json([
+				{
+					id: 'file_def456',
+					bytes: 3,
+					filename: 'invoice.pdf',
+					public_url: 'https://example.test/?token=private',
+				},
+			]),
+		);
+	expect(await api().gatewayFiles.get({ file_id: 'file_abc123' })).toEqual({
+		id: 'file_abc123',
+		bytes: 4,
+		filename: 'report.pdf',
+	});
+	expect(await api().files.list({})).toEqual([
+		{ id: 'file_def456', bytes: 3, filename: 'invoice.pdf' },
+	]);
+});
+
+it('rejects a malformed Gateway chat choices field', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			model: 'qwen/qwen3.8-27b',
+			choices: 'wrong',
+		}),
+	);
+	await expect(
+		api().gatewayChat.create({
+			model: 'qwen/qwen3.8-27b',
+			messages: [{ role: 'user', content: 'Summarize this receipt.' }],
+		}),
+	).rejects.toThrow('did not match its documented schema');
+});

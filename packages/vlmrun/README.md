@@ -32,20 +32,20 @@ pnpm add @corsair-dev/vlmrun
 | `domains.list` | `vlmrun.api.domains.list` | `read` | Get the list of supported domains. |
 | `embeddings.create` | `vlmrun.api.embeddings.create` | `destructive` | Generate and return embeddings for text or media using a Gateway model. |
 | `evaluations.optimize` | `vlmrun.api.evaluations.optimize` | `destructive` | Optimize a skill using evaluation data. Fetches model responses and human corrections for the given skill, runs LLM-based optimization to improve the prompt and JSON schema, and saves a new skill version with the same name. |
-| `evaluations.rerun` | `vlmrun.api.evaluations.rerun` | `destructive` | Re-run an evaluation with a different skill. If skill_id is omitted the source skill is optimized first. Returns the skill_id immediately while processing continues in the background. Poll the evaluation run by ID to check completion status. |
-| `evaluations.run` | `vlmrun.api.evaluations.run` | `destructive` | Run evaluation with pluggable evaluators (field_accuracy, fuzzy_field_match, llm_judge, equals_expected). Set infer_corrections=true for notes-only feedback. Returns immediately with status=running. Poll by ID for completion. |
+| `evaluations.rerun` | `vlmrun.api.evaluations.rerun` | `destructive` | Re-run an evaluation with a different skill. If skill_id is omitted the source skill is optimized first. Returns the skill_id immediately while processing continues in the background. |
+| `evaluations.run` | `vlmrun.api.evaluations.run` | `destructive` | Run evaluation with pluggable evaluators (field_accuracy, fuzzy_field_match, llm_judge, equals_expected). Set infer_corrections=true for notes-only feedback. Returns immediately with status=running. |
 | `feedback.list` | `vlmrun.api.feedback.list` | `read` | Get all feedbacks for a specific entity by its ID. |
 | `feedback.submit` | `vlmrun.api.feedback.submit` | `write` | Submit feedback for a request, execution, or chat by its ID. |
 | `files.createUploadUrl` | `vlmrun.api.files.createUploadUrl` | `destructive` | Generate a presigned URL for file upload. |
 | `files.delete` | `vlmrun.api.files.delete` | `destructive` | Delete a file by ID. Only available for Pro and Enterprise users. |
-| `files.findByHash` | `vlmrun.api.files.findByHash` | `destructive` | Check if a file exists by its md5 hash. |
-| `files.get` | `vlmrun.api.files.get` | `destructive` | Get a file by ID. The request uses your VLM Run organization key. |
-| `files.list` | `vlmrun.api.files.list` | `destructive` | Get all files uploaded by the user with pagination. |
+| `files.findByHash` | `vlmrun.api.files.findByHash` | `read` | Look up file metadata by its hash. |
+| `files.get` | `vlmrun.api.files.get` | `read` | Get file metadata by its file ID. The response omits the signed link. |
+| `files.list` | `vlmrun.api.files.list` | `read` | List the account’s uploaded files using skip and limit. The response omits signed links. |
 | `files.upload` | `vlmrun.api.files.upload` | `destructive` | Upload a file. The request uses your VLM Run organization key. |
-| `files.verifyUpload` | `vlmrun.api.files.verifyUpload` | `destructive` | Verify file upload after presigned URL upload. |
+| `files.verifyUpload` | `vlmrun.api.files.verifyUpload` | `read` | Verify an upload and read the file metadata. The response omits the signed link. |
 | `gatewayChat.create` | `vlmrun.api.gatewayChat.create` | `destructive` | Generate a non-streamed chat completion with a Gateway vision or language model. |
 | `gatewayCompletions.get` | `vlmrun.api.gatewayCompletions.get` | `read` | Read usage and cost details for a completion served by the Gateway. |
-| `gatewayFiles.get` | `vlmrun.api.gatewayFiles.get` | `destructive` | Get information about a file previously uploaded to the Gateway. |
+| `gatewayFiles.get` | `vlmrun.api.gatewayFiles.get` | `read` | Get metadata for a Gateway file by ID. The response omits the signed link. |
 | `gatewayFiles.upload` | `vlmrun.api.gatewayFiles.upload` | `destructive` | Upload a file to use as a model input in a new Gateway request. |
 | `gatewayModels.get` | `vlmrun.api.gatewayModels.get` | `read` | Retrieve capabilities and configuration for a Gateway model ID. |
 | `gatewayModels.list` | `vlmrun.api.gatewayModels.list` | `read` | List the model IDs and capabilities available on the VLM Run Gateway. |

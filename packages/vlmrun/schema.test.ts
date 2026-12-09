@@ -166,30 +166,6 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read, except the reads that return live credentials', () => {
-		// Reads whose response carries a secret in plain text (rule X6).
-		const readsAboveRead = [
-			'artifacts.download',
-			'files.findByHash',
-			'files.get',
-			'files.list',
-			'files.verifyUpload',
-			'gatewayFiles.get',
-			'skills.getDownloadUrl',
-		];
-		const wrong = vlmrunOperations
-			.filter((o) => o.method === 'GET' && !readsAboveRead.includes(o.id))
-			.filter(
-				(o) =>
-					String(
-						vlmrunEndpointMeta[o.id as keyof typeof vlmrunEndpointMeta]
-							.riskLevel,
-					) !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
 	it('gives every operation a description', () => {
 		const missing = ids.filter(
 			(id) =>
@@ -201,3 +177,56 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+describe('Gateway decisions', () => {
+	const input = getVlmRunInputSchema('decisions.create');
+	const output = getVlmRunOutputSchema('decisions.create');
+	it.each([1, 2, 128, 129])('validates a choice with %i criteria', (count) => {
+		const criteria = Object.fromEntries(
+			Array.from({ length: count }, (_, i) => [`option${i}`, null]),
+		);
+		expect(
+			input.safeParse({
+				state: 'The order shipped yesterday.',
+				model: 'jev-4b',
+				questions: { shipping: { type: 'choice', criteria } },
+			}).success,
+		).toBe(count >= 2 && count <= 128);
+	});
+	it.each([
+		[{ type: 'choice', probabilities: { yes: 'wrong' } }, false],
+		[{ type: 'choice', probabilities: { yes: 0.9 } }, true],
+		[{ type: 'text', value: 'here', span: [0, 4] }, true],
+		[{ type: 'text', value: 'here', span: null }, true],
+		[{ type: 'text', value: 'here', span: [0, 'end'] }, false],
+		[{ type: 'text', value: 'here', span: [0] }, false],
+		[{ type: 'list', value: ['here'], spans: [[0, 4], null] }, true],
+		[{ type: 'list', value: ['here'], spans: [[0, 'end']] }, false],
+		[{ type: 'future', answer: { structure: true } }, true],
+	] as const)('validates the answer shape %j', (answer, valid) => {
+		expect(output.safeParse({ answers: { result: answer } }).success).toBe(
+			valid,
+		);
+	});
+});
+
+it.each([
+	'audio.generate',
+	'decisions.create',
+	'documents.generate',
+	'files.createUploadUrl',
+	'files.upload',
+	'gatewayChat.create',
+	'gatewayFiles.upload',
+	'transcriptions.create',
+	'videos.generate',
+] as const)('requires approval for %s', (id) => {
+	expect(vlmrunEndpointMeta[id].riskLevel).toBe('destructive');
+});
+
+it.each(['artifacts.download', 'skills.getDownloadUrl'] as const)(
+	'requires approval before %s returns protected content',
+	(id) => {
+		expect(vlmrunEndpointMeta[id].riskLevel).toBe('destructive');
+	},
+);

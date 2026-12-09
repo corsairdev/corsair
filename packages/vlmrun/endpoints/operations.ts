@@ -6,7 +6,6 @@ import { makeVlmRunRequest, VLMRUN_UPLOAD_MAX_BYTES } from '../client';
 import type { VlmRunContext } from '../index';
 import type { VlmRunOperationDefinition } from './manifest';
 import {
-	customerMapKeys,
 	getVlmRunInputSchema,
 	getVlmRunOutputSchema,
 	MASKED_KEY,
@@ -85,19 +84,24 @@ function isFileValue(value: unknown): value is FileInput | Blob {
 	);
 }
 
+function hasBinaryPart(schema: unknown): boolean {
+	if (!schema || typeof schema !== 'object') return false;
+	const value = schema as Record<string, unknown>;
+	if (value.format === 'binary' || hasBinaryPart(value.items)) return true;
+	for (const key of ['anyOf', 'oneOf', 'allOf']) {
+		const variants = value[key];
+		if (Array.isArray(variants) && variants.some(hasBinaryPart)) return true;
+	}
+	return false;
+}
+
 /** Top-level input fields that hold a file. */
 export function fileFields(operation: VlmRunOperationDefinition): Set<string> {
 	const names = new Set<string>();
 	const properties = operation.input.properties;
 	if (typeof properties !== 'object' || properties === null) return names;
 	for (const [name, schema] of Object.entries(properties)) {
-		if (typeof schema !== 'object' || schema === null) continue;
-		// `unknown` because a property schema is raw provider JSON Schema.
-		const record = schema as Record<string, unknown>;
-		const items = record.items as Record<string, unknown> | undefined;
-		if (record.format === 'binary' || items?.format === 'binary') {
-			names.add(name);
-		}
+		if (hasBinaryPart(schema)) names.add(name);
 	}
 	return names;
 }
@@ -231,6 +235,24 @@ export function queryValue(value: unknown, join?: string): unknown {
 	return value;
 }
 
+function omitSignedLinks(id: VlmRunOperationId, result: unknown): unknown {
+	const omit =
+		id === 'gatewayFiles.get'
+			? 'url'
+			: id === 'files.get' ||
+					id === 'files.findByHash' ||
+					id === 'files.list' ||
+					id === 'files.verifyUpload'
+				? 'public_url'
+				: undefined;
+	if (!omit) return result;
+	const remove = (item: unknown) =>
+		item && typeof item === 'object' && !Array.isArray(item)
+			? Object.fromEntries(Object.entries(item).filter(([key]) => key !== omit))
+			: item;
+	return Array.isArray(result) ? result.map(remove) : remove(result);
+}
+
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
@@ -292,15 +314,21 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 			}
 		}
 
+		const transcriptionFormat = valid.response_format;
+		const textTranscription =
+			id === 'transcriptions.create' &&
+			(transcriptionFormat === 'text' ||
+				transcriptionFormat === 'srt' ||
+				transcriptionFormat === 'vtt');
 		const request: VlmRunRequest = {
 			method: operation.method,
 			path: operation.path,
+			requireJsonResponse: operation.response === 'json' && !textTranscription,
 			pathParameters,
 			query,
 			headers,
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
@@ -336,7 +364,7 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 			if (result === undefined) {
 				throw new Error(`VlmRun ${id} answered without a valid JSON body`);
 			}
-			response = result;
+			response = omitSignedLinks(id, result);
 		}
 
 		// The output schema is built from the documented response; a body that
