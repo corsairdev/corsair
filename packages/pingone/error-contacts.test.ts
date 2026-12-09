@@ -211,3 +211,54 @@ it('keeps the ApiError when a sent value holds a lone surrogate', () => {
 	expect(clean.status).toBe(429);
 	expect(JSON.stringify(clean.body)).not.toContain('acme-corp.test');
 });
+
+it('drops a national number whose last group starts with 0 as one number', () => {
+	const clean = withoutRequestData(
+		conflict({ message: 'Call 020 794609 08' }),
+		undefined,
+		'https://api.example.test',
+	);
+	expect(JSON.stringify(clean.body)).toContain('Call [REDACTED]"');
+});
+
+it('keeps every entry when both passes rename keys', () => {
+	const clean = withoutRequestData(
+		conflict({
+			'payroll reviewers': 'invalid name',
+			'other@acme-corp.test': 'already invited',
+		}),
+		undefined,
+		'https://api.example.test',
+		['payroll reviewers'],
+	);
+	const values = Object.values(clean.body as Record<string, unknown>);
+	expect(values).toEqual(
+		expect.arrayContaining(['invalid name', 'already invited']),
+	);
+	expect(JSON.stringify(clean.body)).not.toMatch(/payroll|acme-corp/);
+});
+
+it('drops the URL-encoded form of a value collected separately', () => {
+	const clean = withoutRequestData(
+		conflict({ message: 'No key payroll%20reviewers' }),
+		undefined,
+		'https://api.example.test',
+		['payroll reviewers'],
+	);
+	expect(`${clean.message} ${JSON.stringify(clean.body)}`).not.toContain(
+		'payroll',
+	);
+});
+
+it('drops the numbers in an array under a contact key', () => {
+	const clean = withoutRequestData(
+		conflict({
+			errors: [{ phone: [14155550100, '020 7946 0958'], code: 4091 }],
+		}),
+		undefined,
+		'https://api.example.test',
+	);
+	const text = JSON.stringify(clean.body);
+	expect(text).not.toMatch(/14155550100|7946/);
+	expect(text).toContain('4091');
+});
