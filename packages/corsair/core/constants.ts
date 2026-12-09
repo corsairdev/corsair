@@ -760,6 +760,7 @@ export const BaseProviders = [
 	'publora',
 	'pushbullet',
 	'pushover',
+	'pylon',
 	'qdrant',
 	'quaderno',
 	'quickbooks',
@@ -1827,6 +1828,7 @@ export const ProviderDisplayNames = {
 	publora: 'Publora',
 	pushbullet: 'Pushbullet',
 	pushover: 'Pushover',
+	pylon: 'Pylon',
 	qdrant: 'Qdrant',
 	quaderno: 'Quaderno',
 	quickbooks: 'QuickBooks',
@@ -2901,6 +2903,7 @@ export type AllProviders =
 	| 'publora'
 	| 'pushbullet'
 	| 'pushover'
+	| 'pylon'
 	| 'qdrant'
 	| 'quaderno'
 	| 'quickbooks'
