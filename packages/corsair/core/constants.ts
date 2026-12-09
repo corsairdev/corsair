@@ -830,6 +830,7 @@ export const BaseProviders = [
 	'saperly',
 	'sapsuccessfactors',
 	'satismeter',
+	'saucelabs',
 	'scaleai',
 	'scheduleonce',
 	'scrapecreators',
@@ -1915,6 +1916,7 @@ export const ProviderDisplayNames = {
 	saperly: 'Saperly',
 	sapsuccessfactors: 'SAP SuccessFactors',
 	satismeter: 'SatisMeter',
+	saucelabs: 'Sauce Labs',
 	scaleai: 'Scale AI',
 	scheduleonce: 'ScheduleOnce',
 	scrapecreators: 'ScrapeCreators',
@@ -3007,6 +3009,7 @@ export type AllProviders =
 	| 'saperly'
 	| 'sapsuccessfactors'
 	| 'satismeter'
+	| 'saucelabs'
 	| 'scaleai'
 	| 'scheduleonce'
 	| 'scrapecreators'
