@@ -132,7 +132,8 @@ export type ExternalThreadsPlugin<T extends ThreadsPluginOptions> =
 
 /**
  * The auth type a `key` option picks: `api_key` for a non-empty key, the
- * default for an empty one, and either for a key typed only as `string`.
+ * default for an empty one, and either for a key typed only as `string` or
+ * one that may be left out (unless it can only be empty).
  */
 type ThreadsKeyAuthType<T> = T extends { key: infer Key }
 	? Key extends ''
@@ -142,25 +143,32 @@ type ThreadsKeyAuthType<T> = T extends { key: infer Key }
 			: Key extends string
 				? 'api_key'
 				: typeof defaultAuthType
-	: typeof defaultAuthType;
+	: 'key' extends keyof T
+		? [NonNullable<T[Extract<'key', keyof T>]>] extends ['']
+			? typeof defaultAuthType
+			: 'api_key' | typeof defaultAuthType
+		: typeof defaultAuthType;
 
 /**
  * The auth type the factory picks: the one passed, `api_key` when a non-empty
  * `key` is passed, otherwise {@link defaultAuthType}. An `authType` that may be
- * left out keeps both of its outcomes; one no narrower than the options type
- * (nothing passed, or an explicit `undefined`) counts as unset.
+ * left out keeps every outcome (options typed as the plugin's options type
+ * keep them all); an explicit `undefined` counts as unset.
  */
 export type ThreadsAuthTypeFor<T extends ThreadsPluginOptions> = T extends {
 	authType: infer Chosen extends NonNullable<ThreadsPluginOptions['authType']>;
 }
 	? Chosen
-	: ThreadsPluginOptions['authType'] extends T['authType']
-		? ThreadsKeyAuthType<T>
-		: NonNullable<T['authType']> | ThreadsKeyAuthType<T>;
+	: 'authType' extends keyof T
+		? NonNullable<T['authType']> | ThreadsKeyAuthType<T>
+		: ThreadsKeyAuthType<T>;
 
-export function threads<const T extends ThreadsPluginOptions>(
+export function threads<
+	// No options passed: nothing to infer, so nothing is picked but the default.
+	const T extends ThreadsPluginOptions = Record<never, never>,
+>(
 	// Safe: every ThreadsPluginOptions field is optional, so an empty object satisfies it.
-	incomingOptions: ThreadsPluginOptions & T = {} as ThreadsPluginOptions & T,
+	incomingOptions: T = {} as T,
 ): ExternalThreadsPlugin<
 	Omit<T, 'authType'> & { authType: ThreadsAuthTypeFor<T> }
 > {
