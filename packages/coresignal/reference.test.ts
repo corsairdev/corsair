@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
@@ -367,17 +368,15 @@ it('retains the documented json/ file prefix in export downloads', async () => {
 	const file =
 		'json/part-00000-2c3d41c2-99c2-43ff-a39c-7ad7h63h7cd9-h000.json.gz';
 	const bytes = gzipSync(Buffer.from('[]'));
-	const mock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockImplementationOnce(
-			mockWire(
-				'GET',
-				'https://api.coresignal.com/cdapi/v2/data_requests/433869ec-0a98-4dcd-9b13-db4df58260f5/files/json/part-00000-2c3d41c2-99c2-43ff-a39c-7ad7h63h7cd9-h000.json.gz',
-				new Response(new Uint8Array(bytes), {
-					headers: { 'Content-Type': 'application/gzip' },
-				}),
-			),
-		);
+	const mock = jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
+		mockWire(
+			'GET',
+			'https://api.coresignal.com/cdapi/v2/data_requests/433869ec-0a98-4dcd-9b13-db4df58260f5/files/json/part-00000-2c3d41c2-99c2-43ff-a39c-7ad7h63h7cd9-h000.json.gz',
+			new Response(new Uint8Array(bytes), {
+				headers: { 'Content-Type': 'application/gzip' },
+			}),
+		),
+	);
 	await expect(
 		api.bulkRequests.download({
 			data_request_id: '433869ec-0a98-4dcd-9b13-db4df58260f5',
@@ -388,4 +387,98 @@ it('retains the documented json/ file prefix in export downloads', async () => {
 		contentBase64: bytes.toString('base64'),
 	});
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('decodes the documented semantic results and metadata alongside the cursor', async () => {
+	const data = {
+		metadata: {
+			threshold: 0.9,
+			synonyms_injected: [
+				{
+					field: 'active_experience_title',
+					original: 'Software Engineer',
+					synonym: 'Senior Software Engineer',
+					score: 0.97,
+					boosted: true,
+				},
+				{
+					field: 'active_experience_title',
+					original: 'Software Engineer',
+					synonym: 'Software Developer',
+					score: 0.96,
+					boosted: false,
+				},
+			],
+		},
+		results: [10000, 10001, 10002],
+	};
+	const query = {
+		match_phrase: { active_experience_title: 'Software Engineer' },
+	};
+	const mock = jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
+		mockWire(
+			'POST',
+			'https://api.coresignal.com/cdapi/v2/employee_multi_source/semantic_search/es_dsl?threshold=0.9',
+			Response.json(data, {
+				headers: { 'x-next-page-after': '2025-06-01,10002' },
+			}),
+			{ query },
+		),
+	);
+	await expect(
+		api.employees.searchSemantically({ query, threshold: 0.9 }),
+	).resolves.toMatchObject({
+		items: data.results,
+		metadata: data.metadata,
+		nextCursor: '2025-06-01,10002',
+	});
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('rejects an invalid bulk request ID before returning it to the caller', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			mockWire(
+				'POST',
+				'https://api.coresignal.com/cdapi/v2/data_requests/company_multi_source/ids',
+				Response.json({ request_id: 'not-a-uuid' }, { status: 201 }),
+				{ ids: [1] },
+			),
+		);
+	await expect(api.companies.startByIds({ ids: [1] })).rejects.toThrow(
+		'valid bulk request ID',
+	);
+});
+
+it('does not send an empty second company selector', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected fetch in a build-only test'));
+	await expect(
+		api.companies.enrich({ website: 'thermofisher.com', social_url: '' }),
+	).rejects.toThrow('social_url');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('returns a larger gzip inline to a standalone client', async () => {
+	const bytes = gzipSync(randomBytes(710_000));
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			mockWire(
+				'GET',
+				'https://api.coresignal.com/cdapi/v2/data_requests/433869ec-0a98-4dcd-9b13-db4df58260f5/files/json/123.json.gz',
+				new Response(new Uint8Array(bytes)),
+			),
+		);
+	await expect(
+		api.bulkRequests.download({
+			data_request_id: '433869ec-0a98-4dcd-9b13-db4df58260f5',
+			file_name: 'json/123.json.gz',
+		}),
+	).resolves.toMatchObject({
+		byteLength: bytes.length,
+		contentBase64: bytes.toString('base64'),
+	});
 });

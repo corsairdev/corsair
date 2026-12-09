@@ -2,7 +2,7 @@
 // fetched 2026-12-09); coresignal-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
-// response fields at runtime. Regenerate rather than edit.
+// response fields at runtime. Keep the manifest and these types aligned.
 
 import type { FileOutput } from 'corsair/http';
 
@@ -485,17 +485,17 @@ export type CoresignalOperationInputs = {
 		sort?: string | null;
 		/** Next page of IDs (see x-next-page-after in response header) */
 		after?: string | null;
-		/** Full name (as input in Linkedin's public profile) of an employee. E.g.: 'John Doe' */
+		/** Filter posts by the author’s profile URL. Supports AND and OR. */
 		author_profile_url?: string | null;
-		/** Title (Headline field in Linkedin's public profile) of an employee. E.g.: 'Python developer' */
+		/** Filter by text in the post. Supports AND and OR. */
 		article_body?: string | null;
-		/** Employee's location as input by the employee on Linkedin. E.g.: 'Berlin'; 'Greater Chicago Area' */
+		/** Filter posts by the profile URL of a commenter. Supports AND and OR. */
 		comments_profile_url?: string | null;
-		/** Employee's industry as input by the employee on Linkedin (not directly related to any particular work experience). E.g.: 'Information Technology' OR 'Internet'. For exact match search, use escaped double quotes in the query, e.g.: '"Information Technologies"' */
+		/** Filter posts by text in their comments. Supports AND and OR. */
 		comments_body?: string | null;
-		/** Text in employee’s profile summary field. E.g. 'python'; '(project manager) OR scrum' */
+		/** Include posts published on or after this date, in YYYY-MM-DD format. */
 		date_published_gte?: string | null;
-		/** Date and time when the employee record was created in Coresignal's database. Greater (or equal) than {value}. E.g.: 2021-01-26 12:41:10 */
+		/** Include posts published on or before this date, in YYYY-MM-DD format. */
 		date_published_lte?: string | null;
 	};
 	'employees.enrich': {
@@ -963,6 +963,17 @@ export type CoresignalOperationInputs = {
 	};
 };
 
+type SemanticMetadata = {
+	threshold?: number | null;
+	synonyms_injected?: Array<{
+		field?: string | null;
+		original?: string | null;
+		synonym?: string | null;
+		score?: number | null;
+		boosted?: boolean | null;
+	}> | null;
+};
+
 export type CoresignalOperationOutputs = {
 	'agenticSearch.search': {
 		entity?: string | null;
@@ -1050,6 +1061,7 @@ export type CoresignalOperationOutputs = {
 		totalPages?: number | null;
 	};
 	'companies.searchSemantically': {
+		metadata?: SemanticMetadata | SemanticMetadata[] | null;
 		items?: Array<number> | null;
 		nextCursor?: string | null;
 		totalResults?: number | null;
@@ -1160,6 +1172,7 @@ export type CoresignalOperationOutputs = {
 		totalPages?: number | null;
 	};
 	'employees.searchSemantically': {
+		metadata?: SemanticMetadata | SemanticMetadata[] | null;
 		items?: Array<number> | null;
 		nextCursor?: string | null;
 		totalResults?: number | null;
@@ -1218,6 +1231,7 @@ export type CoresignalOperationOutputs = {
 		totalPages?: number | null;
 	};
 	'jobs.searchSemantically': {
+		metadata?: SemanticMetadata | SemanticMetadata[] | null;
 		items?: Array<number> | null;
 		nextCursor?: string | null;
 		totalResults?: number | null;

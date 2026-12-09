@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import { toFileOutput } from 'corsair/http';
-import { downloadFile, sendCoresignal } from '../client';
+import { downloadFile, MAX_DOWNLOAD_BYTES, sendCoresignal } from '../client';
 import type { CoresignalContext } from '../index';
 import { coresignalEndpointMeta } from './catalog';
 import {
@@ -86,6 +86,7 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 			output = toFileOutput(await downloadFile(response), 'application/gzip', {
 				filename: path.file_name?.split('/').at(-1),
 				text: false,
+				maxBytes: MAX_DOWNLOAD_BYTES,
 			});
 		} else if (operation.response === 'empty') {
 			output = { success: true };
@@ -109,8 +110,19 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 				operation.path.includes('/search/') ||
 				operation.path.includes('/semantic_search/')
 			) {
+				const semantic = operation.path.includes('/semantic_search/');
+				const envelope =
+					semantic &&
+					output &&
+					typeof output === 'object' &&
+					'results' in output
+						? output
+						: undefined;
 				output = {
-					items: output,
+					items: semantic ? envelope?.results : output,
+					...(envelope && 'metadata' in envelope
+						? { metadata: envelope.metadata }
+						: {}),
 					nextCursor: response.headers.get('x-next-page-after'),
 					totalResults: headerCount(response, 'x-total-results'),
 					totalPages: headerCount(response, 'x-total-pages'),
@@ -172,11 +184,12 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 				typeof output === 'object' &&
 				output !== null &&
 				'request_id' in output &&
-				typeof output.request_id === 'string' &&
-				output.request_id.length > 0
+				getCoresignalInputSchema('bulkRequests.listFiles').safeParse({
+					data_request_id: output.request_id,
+				}).success
 			)
 		) {
-			throw new Error('Coresignal did not return a bulk request ID');
+			throw new Error('Coresignal did not return a valid bulk request ID');
 		}
 		await logEventFromContext(
 			ctx,

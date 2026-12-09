@@ -56,10 +56,17 @@ it.each(fixtures)('sends $method for $id', async (fixture) => {
 		});
 	} else if (fixture.status === 204) {
 		expect(result).toEqual({ success: true });
-	} else if (
-		fixture.url.includes('/search/') ||
-		fixture.url.includes('/semantic_search/')
-	) {
+	} else if (fixture.id.endsWith('.searchSemantically')) {
+		const { results, metadata } = fixture.response as {
+			results: number[];
+			metadata: object;
+		};
+		expect(result).toMatchObject({
+			items: results,
+			metadata,
+			totalResults: null,
+		});
+	} else if (fixture.url.includes('/search/')) {
 		expect(result).toMatchObject({
 			items: fixture.response,
 			totalResults: null,

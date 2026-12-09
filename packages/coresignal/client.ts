@@ -79,6 +79,8 @@ export async function sendCoresignal(
 	options: Request,
 ): Promise<Response> {
 	if (!key) throw new AuthMissingError('coresignal', 'api_key');
+	if (!/^[\x21-\x7e]+$/.test(key))
+		throw new Error('Coresignal API key contains invalid characters');
 	const path = options.route.replace(/\{(\w+)\}/g, (_, name: string) => {
 		const value = options.path[name];
 		if (!value) throw new Error('Missing Coresignal path parameter');
@@ -118,7 +120,7 @@ export async function sendCoresignal(
 				retryAfter !== undefined &&
 				attempt === 0);
 		if (canRetry && wait <= MAX_RETRY_WAIT_MS) {
-			await response.body?.cancel();
+			await response.body?.cancel().catch(() => undefined);
 			await delay(wait);
 			continue;
 		}
@@ -144,8 +146,10 @@ export async function sendCoresignal(
 	}
 }
 
+export const MAX_DOWNLOAD_BYTES = 32 * 1024 * 1024;
+
 export async function downloadFile(response: Response): Promise<Uint8Array> {
-	const maxBytes = 32 * 1024 * 1024;
+	const maxBytes = MAX_DOWNLOAD_BYTES;
 	const reader = response.body?.getReader();
 	if (!reader) throw new Error('Coresignal returned an empty export file');
 	const chunks: Uint8Array[] = [];
