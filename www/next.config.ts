@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
 		'/integrations/[slug]': [
 			'../explorer/data/icon-manifest.json',
 			'../explorer/data/catalog.json',
+			'../scripts/plugin-categories.json',
+		],
+		// The category filter, and the checked-in catalog when there's no database.
+		'/integrations': [
+			'../scripts/plugin-categories.json',
+			'../explorer/data/catalog.json',
 		],
 		// /start's app list when there's no database (previews, local runs).
 		'/start': ['../explorer/data/catalog.json'],

@@ -39,6 +39,7 @@ import type {
 	PluginAuthFields,
 	PluginAuthType,
 	PluginCatalogIndex,
+	PluginCategory,
 	PluginEntry,
 } from '../explorer/src/types.ts';
 import { BASE_AUTH_FIELDS } from '../packages/corsair/core/auth/types.ts';
@@ -68,6 +69,33 @@ const KNOWN_AUTH_TYPES: readonly PluginAuthType[] = [
 ];
 
 const PLUGIN_DOCS_FILE = 'plugin-docs.yaml';
+
+type PluginCategoriesFile = {
+	categories: PluginCategory[];
+	plugins: Record<string, string>;
+};
+
+/** scripts/plugin-categories.json: the category list and each plugin's category. */
+function readPluginCategories(): PluginCategoriesFile {
+	const file = readJson<PluginCategoriesFile>(
+		join(repoRoot(), 'scripts', 'plugin-categories.json'),
+	);
+	if (!file || !Array.isArray(file.categories) || !file.plugins) {
+		throw new Error('scripts/plugin-categories.json is missing or malformed');
+	}
+	const known = new Set(file.categories.map((c) => c.id));
+	for (const [pluginId, category] of Object.entries(file.plugins)) {
+		if (!known.has(category)) {
+			throw new Error(
+				`scripts/plugin-categories.json: ${pluginId} has unknown category "${category}"`,
+			);
+		}
+	}
+	return file;
+}
+
+/** A plugin with no entry in the map shows under "other" until someone files it. */
+const FALLBACK_CATEGORY = 'other';
 
 type PluginDocsFile = {
 	displayName?: string;
@@ -362,6 +390,7 @@ function toSummary(entry: PluginEntry) {
 		docsUrl,
 		deprecated,
 		replacedBy,
+		category,
 	} = entry;
 	return {
 		id,
@@ -374,6 +403,7 @@ function toSummary(entry: PluginEntry) {
 		...(docsUrl ? { docsUrl } : {}),
 		...(deprecated ? { deprecated } : {}),
 		...(replacedBy ? { replacedBy } : {}),
+		...(category ? { category } : {}),
 	};
 }
 
@@ -457,6 +487,21 @@ async function main(): Promise<void> {
 
 	plugins.sort((a, b) => a.id.localeCompare(b.id));
 
+	// Categories come from one map, applied here rather than in each plugin's
+	// build chunk, so a category change never has to load a plugin.
+	const pluginCategories = readPluginCategories();
+	const uncategorized: string[] = [];
+	for (const plugin of plugins) {
+		const category = pluginCategories.plugins[plugin.id];
+		if (!category) uncategorized.push(plugin.id);
+		plugin.category = category ?? FALLBACK_CATEGORY;
+	}
+	if (uncategorized.length > 0) {
+		console.warn(
+			`[explorer:catalog] ${uncategorized.length} plugin(s) have no category in scripts/plugin-categories.json and show under "other": ${uncategorized.join(', ')}`,
+		);
+	}
+
 	const corsairPkg =
 		readJson<PackageJson>(join(packagesDir, 'corsair', 'package.json')) ?? {};
 
@@ -482,6 +527,7 @@ async function main(): Promise<void> {
 		generatedAt: new Date().toISOString(),
 		corsairVersion: corsairPkg.version ?? '0.0.0',
 		catalogVersion: 2,
+		categories: pluginCategories.categories,
 		plugins: plugins.map(toSummary),
 		search: buildSearchIndex(plugins),
 	};
